@@ -1,2 +1,406 @@
-// Foundation: buttons and button groups.
-// Intentionally empty: filled by aprom-5062 (inventory: buttons).
+// Foundation: buttons and button groups (aprom-5062, phase 3 of aprom-4999).
+//
+// The fc-buttons rows of docs/ui/foundation/inventory.md at today's computed values (Bootstrap 3 buttons with
+// AdminLTE's overrides applied): .btn with its sizes, .btn-block, .btn-flat, the default, primary, success, danger
+// and link variants, .btn-group (-sm, -xs) and the .btn rules inside .input-group-btn and .modal-footer.
+// Selectors are the vendor ones, in the vendor order, so modules still win exactly as before.
+//
+// Not here: .btn-box-tool (fc-box), and the info and warning variants, btn-toolbar and btn-app, which the
+// inventory does not list because nothing in app/ renders them.
+
+$p4m-btn-active-shadow: var(--p4m-shadow-btn-active);
+
+/* ── Variants ────────────────────────────────────────────────────────────── */
+// $base: AdminLTE's colours. The bootstrap columns are the effective focus, hover, pressed and disabled-hover
+// shades; AdminLTE's own :hover/:active background is $hover-bg and comes last, as it does in the vendor CSS.
+@mixin p4m-btn-variant($sel, $color, $bg, $border, $hover-bg, $focus-bg, $focus-border, $hover-border, $active-bg,
+  $active-border, $press-bg, $press-border, $off-bg, $off-border, $badge-color, $badge-bg) {
+  #{$sel} {
+    color: $color;
+    background-color: $bg;
+    border-color: $border;
+  }
+
+  #{$sel}:focus {
+    color: $color;
+    background-color: $focus-bg;
+    border-color: $focus-border;
+  }
+
+  #{$sel}:hover {
+    color: $color;
+    background-color: $focus-bg;
+    border-color: $hover-border;
+  }
+
+  #{$sel}:active,
+  #{$sel}.active,
+  .open > #{$sel}.dropdown-toggle {
+    color: $color;
+    background-color: $active-bg;
+    background-image: none;
+    border-color: $active-border;
+  }
+
+  #{$sel}:active:hover,
+  #{$sel}:active:focus,
+  #{$sel}.active:hover,
+  #{$sel}.active:focus,
+  .open > #{$sel}.dropdown-toggle:hover,
+  .open > #{$sel}.dropdown-toggle:focus {
+    color: $color;
+    background-color: $press-bg;
+    border-color: $press-border;
+  }
+
+  #{$sel}.disabled:hover,
+  #{$sel}.disabled:focus,
+  #{$sel}[disabled]:hover,
+  #{$sel}[disabled]:focus,
+  fieldset[disabled] #{$sel}:hover,
+  fieldset[disabled] #{$sel}:focus {
+    background-color: $off-bg;
+    border-color: $off-border;
+  }
+
+  #{$sel} .badge {
+    color: $badge-color;
+    background-color: $badge-bg;
+  }
+
+  // AdminLTE
+  #{$sel}:hover,
+  #{$sel}:active {
+    background-color: $hover-bg;
+  }
+}
+
+/* ── Base button ─────────────────────────────────────────────────────────── */
+.btn {
+  display: inline-block;
+  margin-bottom: var(--p4m-space-0);
+  font-weight: normal;
+  text-align: center;
+  white-space: nowrap;
+  vertical-align: middle;
+  touch-action: manipulation;
+  cursor: pointer;
+  background-image: none;
+  border: var(--p4m-border-width-1) solid transparent;
+  padding: var(--p4m-space-6) var(--p4m-space-12);
+  font-size: var(--p4m-font-size-14);
+  line-height: var(--p4m-line-height-1-428571429);
+  border-radius: var(--p4m-radius-3);
+  box-shadow: var(--p4m-shadow-none);
+  user-select: none;
+}
+
+.btn:focus {
+  outline: none;
+}
+
+.btn:active:focus,
+.btn.active:focus {
+  outline: 5px auto -webkit-focus-ring-color;
+  outline-offset: calc(var(--p4m-space-2) * -1);
+}
+
+.btn:hover,
+.btn:focus {
+  color: var(--p4m-grey-800);
+  text-decoration: none;
+}
+
+.btn:active,
+.btn.active {
+  background-image: none;
+  outline: 0;
+  box-shadow: $p4m-btn-active-shadow;
+}
+
+.btn.disabled,
+.btn[disabled],
+fieldset[disabled] .btn {
+  cursor: not-allowed;
+  opacity: 0.65;
+  box-shadow: var(--p4m-shadow-none);
+}
+
+a.btn.disabled,
+fieldset[disabled] a.btn {
+  pointer-events: none;
+}
+
+.btn.uppercase {
+  text-transform: uppercase;
+}
+
+.btn.btn-flat {
+  border-radius: var(--p4m-radius-none);
+  box-shadow: var(--p4m-shadow-none);
+  border-width: var(--p4m-border-width-1);
+}
+
+.btn[class*='bg-']:hover {
+  box-shadow: var(--p4m-shadow-btn-bg-hover);
+}
+
+.btn .caret {
+  margin-left: var(--p4m-space-0);
+}
+
+.btn .label,
+.btn .badge {
+  position: relative;
+  top: calc(var(--p4m-space-1) * -1);
+}
+
+@media print {
+  .btn > .caret {
+    border-top-color: var(--p4m-grey-1000) !important;
+  }
+}
+
+/* ── Sizes ───────────────────────────────────────────────────────────────── */
+.btn-sm,
+.btn-group-sm > .btn {
+  padding: var(--p4m-space-5) var(--p4m-space-10);
+  font-size: var(--p4m-font-size-12);
+  line-height: var(--p4m-line-height-1-5);
+  border-radius: var(--p4m-radius-3);
+}
+
+.btn-xs,
+.btn-group-xs > .btn {
+  padding: var(--p4m-space-1) var(--p4m-space-5);
+  font-size: var(--p4m-font-size-12);
+  line-height: var(--p4m-line-height-1-5);
+  border-radius: var(--p4m-radius-3);
+}
+
+.btn-xs .badge,
+.btn-group-xs > .btn .badge {
+  top: var(--p4m-space-0);
+  padding: var(--p4m-space-1) var(--p4m-space-5);
+}
+
+.btn-block {
+  display: block;
+  width: 100%;
+}
+
+.btn-block + .btn-block {
+  margin-top: var(--p4m-space-5);
+}
+
+input[type=submit].btn-block,
+input[type=reset].btn-block,
+input[type=button].btn-block {
+  width: 100%;
+}
+
+/* ── Variants ────────────────────────────────────────────────────────────── */
+@include p4m-btn-variant('.btn-default', var(--p4m-grey-735), var(--p4m-grey-45), var(--p4m-grey-135),
+  var(--p4m-grey-95), var(--p4m-grey-100), var(--p4m-grey-450), var(--p4m-grey-320), var(--p4m-grey-100),
+  var(--p4m-grey-320), var(--p4m-grey-170), var(--p4m-grey-450), var(--p4m-grey-0), var(--p4m-grey-200),
+  var(--p4m-grey-0), var(--p4m-grey-800));
+
+@include p4m-btn-variant('.btn-primary', var(--p4m-grey-0), var(--p4m-blue-515), var(--p4m-blue-565),
+  var(--p4m-blue-565), var(--p4m-blue-640), var(--p4m-blue-840), var(--p4m-blue-710), var(--p4m-blue-640),
+  var(--p4m-blue-710), var(--p4m-blue-710), var(--p4m-blue-840), var(--p4m-blue-540), var(--p4m-blue-588),
+  var(--p4m-blue-540), var(--p4m-grey-0));
+
+@include p4m-btn-variant('.btn-success', var(--p4m-grey-0), var(--p4m-green-675), var(--p4m-green-725),
+  var(--p4m-green-725), var(--p4m-green-560), var(--p4m-green-760), var(--p4m-green-630), var(--p4m-green-560),
+  var(--p4m-green-630), var(--p4m-green-630), var(--p4m-green-760), var(--p4m-green-459), var(--p4m-green-510),
+  var(--p4m-green-459), var(--p4m-grey-0));
+
+@include p4m-btn-variant('.btn-danger', var(--p4m-grey-0), var(--p4m-red-455), var(--p4m-red-505),
+  var(--p4m-red-505), var(--p4m-red-520), var(--p4m-red-720), var(--p4m-red-590), var(--p4m-red-520),
+  var(--p4m-red-590), var(--p4m-red-590), var(--p4m-red-720), var(--p4m-red-420), var(--p4m-red-470),
+  var(--p4m-red-420), var(--p4m-grey-0));
+
+/* ── Link button ─────────────────────────────────────────────────────────── */
+.btn-link {
+  font-weight: var(--p4m-font-weight-400);
+  color: var(--p4m-blue-540);
+  border-radius: var(--p4m-radius-none);
+  box-shadow: var(--p4m-shadow-none);
+}
+
+.btn-link,
+.btn-link:active,
+.btn-link.active,
+.btn-link[disabled],
+fieldset[disabled] .btn-link {
+  background-color: transparent;
+  box-shadow: var(--p4m-shadow-none);
+}
+
+.btn-link,
+.btn-link:hover,
+.btn-link:focus,
+.btn-link:active {
+  border-color: transparent;
+}
+
+.btn-link:hover,
+.btn-link:focus {
+  color: var(--p4m-blue-690);
+  text-decoration: underline;
+  background-color: transparent;
+}
+
+.btn-link[disabled]:hover,
+.btn-link[disabled]:focus,
+fieldset[disabled] .btn-link:hover,
+fieldset[disabled] .btn-link:focus {
+  color: var(--p4m-grey-535);
+  text-decoration: none;
+}
+
+/* ── Button group ────────────────────────────────────────────────────────── */
+.btn-group {
+  position: relative;
+  display: inline-block;
+  vertical-align: middle;
+}
+
+.btn-group > .btn {
+  position: relative;
+  float: left;
+}
+
+.btn-group > .btn:hover,
+.btn-group > .btn:focus,
+.btn-group > .btn:active,
+.btn-group > .btn.active {
+  z-index: var(--p4m-z-local-2);
+}
+
+.btn-group .btn + .btn,
+.btn-group .btn + .btn-group,
+.btn-group .btn-group + .btn,
+.btn-group .btn-group + .btn-group {
+  margin-left: var(--p4m-space-neg-1);
+}
+
+.btn-group > .btn:not(:first-child):not(:last-child):not(.dropdown-toggle) {
+  border-radius: var(--p4m-radius-none);
+}
+
+.btn-group > .btn:first-child {
+  margin-left: var(--p4m-space-0);
+}
+
+.btn-group > .btn:first-child:not(:last-child):not(.dropdown-toggle) {
+  border-top-right-radius: var(--p4m-radius-none);
+  border-bottom-right-radius: var(--p4m-radius-none);
+}
+
+.btn-group > .btn:last-child:not(:first-child),
+.btn-group > .dropdown-toggle:not(:first-child) {
+  border-top-left-radius: var(--p4m-radius-none);
+  border-bottom-left-radius: var(--p4m-radius-none);
+}
+
+.btn-group > .btn-group {
+  float: left;
+}
+
+.btn-group > .btn-group:not(:first-child):not(:last-child) > .btn {
+  border-radius: var(--p4m-radius-none);
+}
+
+.btn-group > .btn-group:first-child:not(:last-child) > .btn:last-child,
+.btn-group > .btn-group:first-child:not(:last-child) > .dropdown-toggle {
+  border-top-right-radius: var(--p4m-radius-none);
+  border-bottom-right-radius: var(--p4m-radius-none);
+}
+
+.btn-group > .btn-group:last-child:not(:first-child) > .btn:first-child {
+  border-top-left-radius: var(--p4m-radius-none);
+  border-bottom-left-radius: var(--p4m-radius-none);
+}
+
+.btn-group .dropdown-toggle:active,
+.btn-group.open .dropdown-toggle {
+  outline: 0;
+}
+
+.btn-group > .btn + .dropdown-toggle {
+  padding-right: var(--p4m-space-8);
+  padding-left: var(--p4m-space-8);
+}
+
+.btn-group.open .dropdown-toggle {
+  box-shadow: $p4m-btn-active-shadow;
+}
+
+.btn-group.open .dropdown-toggle.btn-link {
+  box-shadow: var(--p4m-shadow-none);
+}
+
+[data-toggle=buttons] > .btn input[type=radio],
+[data-toggle=buttons] > .btn input[type=checkbox],
+[data-toggle=buttons] > .btn-group > .btn input[type=radio],
+[data-toggle=buttons] > .btn-group > .btn input[type=checkbox] {
+  position: absolute;
+  clip: rect(0, 0, 0, 0);
+  pointer-events: none;
+}
+
+/* ── Buttons inside an input group and a modal footer ────────────────────── */
+.input-group-btn:first-child > .btn,
+.input-group-btn:first-child > .btn-group > .btn,
+.input-group-btn:last-child > .btn:not(:last-child):not(.dropdown-toggle),
+.input-group-btn:last-child > .btn-group:not(:last-child) > .btn {
+  border-top-right-radius: var(--p4m-radius-none);
+  border-bottom-right-radius: var(--p4m-radius-none);
+}
+
+.input-group-btn:last-child > .btn,
+.input-group-btn:last-child > .btn-group > .btn,
+.input-group-btn:first-child > .btn:not(:first-child),
+.input-group-btn:first-child > .btn-group:not(:first-child) > .btn {
+  border-top-left-radius: var(--p4m-radius-none);
+  border-bottom-left-radius: var(--p4m-radius-none);
+}
+
+.input-group-btn > .btn {
+  position: relative;
+}
+
+.input-group-btn > .btn + .btn {
+  margin-left: var(--p4m-space-neg-1);
+}
+
+.input-group-btn > .btn:hover,
+.input-group-btn > .btn:focus,
+.input-group-btn > .btn:active {
+  z-index: var(--p4m-z-local-2);
+}
+
+.input-group-btn:first-child > .btn,
+.input-group-btn:first-child > .btn-group {
+  margin-right: var(--p4m-space-neg-1);
+}
+
+.input-group-btn:last-child > .btn,
+.input-group-btn:last-child > .btn-group {
+  z-index: var(--p4m-z-local-2);
+  margin-left: var(--p4m-space-neg-1);
+}
+
+.modal-footer .btn + .btn {
+  margin-bottom: var(--p4m-space-0);
+  margin-left: var(--p4m-space-5);
+}
+
+.modal-footer .btn-group .btn + .btn {
+  margin-left: var(--p4m-space-neg-1);
+}
+
+.modal-footer .btn-block + .btn-block {
+  margin-left: var(--p4m-space-0);
+}
