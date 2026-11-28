@@ -49,10 +49,12 @@
   --p4m-grey-500: #808080;
   --p4m-grey-520: #7a7a7a;
   --p4m-grey-535: #777777;
+  --p4m-grey-550: #737373;
   --p4m-grey-555: #717171;
   --p4m-grey-560: #707070;
   --p4m-grey-600: #666666;
   --p4m-grey-610: #646262;
+  --p4m-grey-630: #5e5e5e;
   --p4m-grey-665: #555555;
   --p4m-grey-735: #444444;
   --p4m-grey-800: #333333;
@@ -107,6 +109,7 @@
   --p4m-red-520: #c9302c;
   --p4m-red-540: #c0392b;
   --p4m-red-590: #ac2925;
+  --p4m-red-555: #c23321;
   --p4m-red-620: #a42a1f;
   --p4m-red-650: #912d21;
   --p4m-red-720: #761c19;
@@ -116,11 +119,15 @@
   --p4m-orange-45: #fff8e8;
   --p4m-orange-60: #fcf8e3;
   --p4m-orange-65: #fff4df;
+  --p4m-orange-160: #f7e1b5;
   --p4m-orange-190: #f0d8ad;
   --p4m-orange-320: #f7bf65;
   --p4m-orange-375: #f0ad4e;
+  --p4m-orange-475: #ec971f;
   --p4m-orange-490: #f39c12;
+  --p4m-orange-540: #e08e0b;
   --p4m-orange-550: #db8b0b;
+  --p4m-orange-590: #c87f0a;
   --p4m-orange-610: #be790a;
   --p4m-orange-615: #8a6d3b;
   --p4m-orange-635: #af700c;
@@ -145,13 +152,16 @@
   --p4m-green-725: #008d4c;
   --p4m-green-750: #008000;
   --p4m-green-760: #255625;
+  --p4m-green-775: #00733e;
   --p4m-green-805: #006432;
 
   // teal
   --p4m-teal-385: #5bc0de;
   --p4m-teal-425: #61c4b8;
+  --p4m-teal-485: #31b0d5;
   --p4m-teal-500: #5497ab;
   --p4m-teal-530: #00c0ef;
+  --p4m-teal-630: #0097bc;
   --p4m-teal-705: #007896;
 
   // blue
@@ -182,6 +192,7 @@
   // crimson
   --p4m-crimson-35: #f9f2f4;
   --p4m-crimson-130: #f4c8d6;
+  --p4m-crimson-190: #e4b9c0;
   --p4m-crimson-505: #d7263d;
   --p4m-crimson-530: #dc143c;
   --p4m-crimson-535: #c7254e;
@@ -277,9 +288,12 @@
   --p4m-space-10: 1rem;
   --p4m-space-12: 1.2rem;
   --p4m-space-15: 1.5rem;
+  --p4m-space-16: 1.6rem;
+  --p4m-space-17: 1.7rem;
   --p4m-space-20: 2rem;
   --p4m-space-25: 2.5rem;
   --p4m-space-30: 3rem;
+  --p4m-space-34: 3.4rem;
   --p4m-space-40: 4rem;
   --p4m-space-42-5: 4.25rem;
   --p4m-space-44: 4.4rem;
@@ -302,6 +316,7 @@
   --p4m-space-0-67em: 0.67em;
   --p4m-space-0-75em: 0.75em;
   --p4m-space-1em: 1em;
+  --p4m-space-1pct: 1%;
   --p4m-space-5pct: 5%;
   --p4m-space-7pct: 7%;
   // named steps (aliases, values unchanged)
@@ -421,6 +436,7 @@
 
   /* ── Motion ───────────────────────────────────────────────────────────── */
   // AdminLTE's shell slide (content, footer, navbar and logo follow the sidebar)
+  --p4m-duration-150: 0.15s;
   --p4m-duration-300: 0.3s;
   --p4m-ease-in-out: ease-in-out;
   // the sidebar menu's active bar (border-left-color)
