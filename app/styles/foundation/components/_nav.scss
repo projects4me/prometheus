@@ -1,2 +1,486 @@
-// Foundation: tabs, pills, breadcrumb and pagination.
-// Intentionally empty: filled by aprom-5066 (inventory: navigation).
+// Foundation: tabs, pills, breadcrumb and pagination (aprom-5066, phase 3 of aprom-4999).
+//
+// The fc-nav rows of docs/ui/foundation/inventory.md at today's values: .nav, .nav-divider, .nav-tabs,
+// .nav-tabs-custom, .nav-pills, .nav-stacked, .tab-content/.tab-pane, .breadcrumb and .pagination, with their
+// .active/.disabled/.open states. Bootstrap's rules come first and AdminLTE's overrides after them, as in the
+// vendor sheets. Selectors are no more specific than the vendor ones, so module overrides (AppUi::Tabs, Task Board
+// milestone tabs, Gantt phone tabs, idea plan tabs) still win. The sidebar menu and the header navbar rules
+// (.sidebar-menu, .main-header .navbar .nav) belong to the shell issues.
+
+/* ── .nav ────────────────────────────────────────────────────────────────── */
+.nav {
+  padding-left: 0;
+  margin-bottom: 0;
+  list-style: none;
+}
+
+.nav:before,
+.nav:after {
+  display: table;
+  content: ' ';
+}
+
+.nav:after {
+  clear: both;
+}
+
+.nav > li {
+  position: relative;
+  display: block;
+}
+
+.nav > li > a {
+  position: relative;
+  display: block;
+  padding: var(--p4m-space-10) var(--p4m-space-15);
+}
+
+.nav > li > a:hover,
+.nav > li > a:focus {
+  text-decoration: none;
+  background-color: var(--p4m-grey-65);
+}
+
+.nav > li.disabled > a {
+  color: var(--p4m-grey-535);
+}
+
+.nav > li.disabled > a:hover,
+.nav > li.disabled > a:focus {
+  color: var(--p4m-grey-535);
+  text-decoration: none;
+  cursor: not-allowed;
+  background-color: transparent;
+}
+
+.nav .open > a,
+.nav .open > a:hover,
+.nav .open > a:focus {
+  background-color: var(--p4m-grey-65);
+  border-color: var(--p4m-blue-540);
+}
+
+.nav .nav-divider {
+  height: var(--p4m-border-width-1);
+  margin: var(--p4m-space-9) var(--p4m-space-0);
+  overflow: hidden;
+  background-color: var(--p4m-grey-100);
+}
+
+.nav > li > a > img {
+  max-width: none;
+}
+
+// AdminLTE
+.nav > li > a:hover,
+.nav > li > a:active,
+.nav > li > a:focus {
+  color: var(--p4m-grey-735);
+  background: var(--p4m-grey-30);
+}
+
+/* ── .nav-tabs ───────────────────────────────────────────────────────────── */
+.nav-tabs {
+  border-bottom: var(--p4m-border-width-1) solid var(--p4m-grey-135);
+}
+
+.nav-tabs > li {
+  float: left;
+  margin-bottom: var(--p4m-space-neg-1);
+}
+
+.nav-tabs > li > a {
+  margin-right: var(--p4m-space-2);
+  line-height: var(--p4m-line-height-1-428571429);
+  border: var(--p4m-border-width-1) solid transparent;
+  border-radius: var(--p4m-radius-4) var(--p4m-radius-4) 0 0;
+}
+
+.nav-tabs > li > a:hover {
+  border-color: var(--p4m-grey-65) var(--p4m-grey-65) var(--p4m-grey-135);
+}
+
+.nav-tabs > li.active > a,
+.nav-tabs > li.active > a:hover,
+.nav-tabs > li.active > a:focus {
+  color: var(--p4m-grey-665);
+  cursor: default;
+  background-color: var(--p4m-grey-0);
+  border: var(--p4m-border-width-1) solid var(--p4m-grey-135);
+  border-bottom-color: transparent;
+}
+
+.nav-tabs .dropdown-menu {
+  margin-top: var(--p4m-space-neg-1);
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+}
+
+/* ── .nav-tabs-custom (AdminLTE) ─────────────────────────────────────────── */
+.nav-tabs-custom {
+  margin-bottom: var(--p4m-space-20);
+  background: var(--p4m-grey-0);
+  box-shadow: var(--p4m-shadow-box);
+  border-radius: var(--p4m-radius-3);
+}
+
+.nav-tabs-custom > .nav-tabs {
+  margin: 0;
+  border-bottom-color: var(--p4m-grey-45);
+  border-top-right-radius: var(--p4m-radius-3);
+  border-top-left-radius: var(--p4m-radius-3);
+}
+
+.nav-tabs-custom > .nav-tabs > li {
+  border-top: var(--p4m-border-width-3) solid transparent;
+  margin-bottom: var(--p4m-space-neg-2);
+  margin-right: var(--p4m-space-5);
+}
+
+.nav-tabs-custom > .nav-tabs > li > a {
+  color: var(--p4m-grey-735);
+  border-radius: 0;
+}
+
+.nav-tabs-custom > .nav-tabs > li > a.text-muted {
+  color: var(--p4m-grey-400);
+}
+
+.nav-tabs-custom > .nav-tabs > li > a,
+.nav-tabs-custom > .nav-tabs > li > a:hover {
+  background: transparent;
+  margin: 0;
+}
+
+.nav-tabs-custom > .nav-tabs > li > a:hover {
+  color: var(--p4m-grey-400);
+}
+
+.nav-tabs-custom > .nav-tabs > li:not(.active) > a:hover,
+.nav-tabs-custom > .nav-tabs > li:not(.active) > a:focus,
+.nav-tabs-custom > .nav-tabs > li:not(.active) > a:active {
+  border-color: transparent;
+}
+
+.nav-tabs-custom > .nav-tabs > li.active {
+  border-top-color: var(--p4m-blue-515);
+}
+
+.nav-tabs-custom > .nav-tabs > li.active > a,
+.nav-tabs-custom > .nav-tabs > li.active:hover > a {
+  background-color: var(--p4m-grey-0);
+  color: var(--p4m-grey-735);
+}
+
+.nav-tabs-custom > .nav-tabs > li.active > a {
+  border-top-color: transparent;
+  border-left-color: var(--p4m-grey-45);
+  border-right-color: var(--p4m-grey-45);
+}
+
+.nav-tabs-custom > .nav-tabs > li:first-of-type {
+  margin-left: 0;
+}
+
+.nav-tabs-custom > .nav-tabs > li:first-of-type.active > a {
+  border-left-color: transparent;
+}
+
+.nav-tabs-custom > .nav-tabs.pull-right {
+  float: none !important;
+}
+
+.nav-tabs-custom > .nav-tabs.pull-right > li {
+  float: right;
+}
+
+.nav-tabs-custom > .nav-tabs.pull-right > li:first-of-type {
+  margin-right: 0;
+}
+
+.nav-tabs-custom > .nav-tabs.pull-right > li:first-of-type > a {
+  border-left-width: var(--p4m-border-width-1);
+}
+
+.nav-tabs-custom > .nav-tabs.pull-right > li:first-of-type.active > a {
+  border-left-color: var(--p4m-grey-45);
+  border-right-color: transparent;
+}
+
+.nav-tabs-custom > .nav-tabs > li.header {
+  line-height: var(--p4m-line-height-35px);
+  padding: 0 var(--p4m-space-10);
+  font-size: var(--p4m-font-size-20);
+  color: var(--p4m-grey-735);
+}
+
+.nav-tabs-custom > .nav-tabs > li.header > .fa,
+.nav-tabs-custom > .nav-tabs > li.header > .glyphicon,
+.nav-tabs-custom > .nav-tabs > li.header > .ion {
+  margin-right: var(--p4m-space-5);
+}
+
+.nav-tabs-custom > .tab-content {
+  background: var(--p4m-grey-0);
+  padding: var(--p4m-space-10);
+  border-bottom-right-radius: var(--p4m-radius-3);
+  border-bottom-left-radius: var(--p4m-radius-3);
+}
+
+.nav-tabs-custom .dropdown.open > a:active,
+.nav-tabs-custom .dropdown.open > a:focus {
+  background: transparent;
+  color: var(--p4m-grey-400);
+}
+
+/* ── Tab content ─────────────────────────────────────────────────────────── */
+.tab-content > .tab-pane {
+  display: none;
+}
+
+.tab-content > .active {
+  display: block;
+}
+
+/* ── .nav-pills ──────────────────────────────────────────────────────────── */
+.nav-pills > li {
+  float: left;
+}
+
+.nav-pills > li > a {
+  border-radius: var(--p4m-radius-4);
+}
+
+.nav-pills > li + li {
+  margin-left: var(--p4m-space-2);
+}
+
+.nav-pills > li.active > a,
+.nav-pills > li.active > a:hover,
+.nav-pills > li.active > a:focus {
+  color: var(--p4m-grey-0);
+  background-color: var(--p4m-blue-540);
+}
+
+.nav-pills > .active > a > .badge {
+  color: var(--p4m-blue-540);
+  background-color: var(--p4m-grey-0);
+}
+
+.nav-pills > li > a > .badge {
+  margin-left: var(--p4m-space-3);
+}
+
+// AdminLTE
+.nav-pills > li > a {
+  border-radius: 0;
+  border-top: var(--p4m-border-width-3) solid transparent;
+  color: var(--p4m-grey-735);
+}
+
+.nav-pills > li > a > .fa,
+.nav-pills > li > a > .glyphicon,
+.nav-pills > li > a > .ion {
+  margin-right: var(--p4m-space-5);
+}
+
+.nav-pills > li.active > a,
+.nav-pills > li.active > a:hover,
+.nav-pills > li.active > a:focus {
+  border-top-color: var(--p4m-blue-515);
+}
+
+.nav-pills > li.active > a {
+  font-weight: var(--p4m-font-weight-600);
+}
+
+/* ── .nav-stacked ────────────────────────────────────────────────────────── */
+.nav-stacked > li {
+  float: none;
+}
+
+.nav-stacked > li + li {
+  margin-top: var(--p4m-space-2);
+  margin-left: 0;
+}
+
+// AdminLTE
+.box .nav-stacked > li {
+  border-bottom: var(--p4m-border-width-1) solid var(--p4m-grey-45);
+  margin: 0;
+}
+
+.box .nav-stacked > li:last-of-type {
+  border-bottom: none;
+}
+
+.nav-stacked > li > a {
+  border-radius: 0;
+  border-top: 0;
+  border-left: var(--p4m-border-width-3) solid transparent;
+  color: var(--p4m-grey-735);
+}
+
+.nav-stacked > li.active > a,
+.nav-stacked > li.active > a:hover {
+  background: transparent;
+  color: var(--p4m-grey-735);
+  border-top: 0;
+  border-left-color: var(--p4m-blue-515);
+}
+
+.nav-stacked > li.header {
+  border-bottom: var(--p4m-border-width-1) solid var(--p4m-grey-135);
+  color: var(--p4m-grey-535);
+  margin-bottom: var(--p4m-space-10);
+  padding: var(--p4m-space-5) var(--p4m-space-10);
+  text-transform: uppercase;
+}
+
+/* ── .breadcrumb ─────────────────────────────────────────────────────────── */
+.breadcrumb {
+  padding: var(--p4m-space-8) var(--p4m-space-15);
+  margin-bottom: var(--p4m-space-20);
+  list-style: none;
+  background-color: var(--p4m-grey-40);
+  border-radius: var(--p4m-radius-4);
+}
+
+.breadcrumb > li {
+  display: inline-block;
+}
+
+.breadcrumb > li + li:before {
+  padding: 0 var(--p4m-space-5);
+  color: var(--p4m-grey-200);
+  content: '/ ';
+}
+
+.breadcrumb > .active {
+  color: var(--p4m-grey-535);
+}
+
+// AdminLTE
+.content-header > .breadcrumb {
+  float: right;
+  background: transparent;
+  margin-top: 0;
+  margin-bottom: 0;
+  font-size: var(--p4m-font-size-12);
+  padding: var(--p4m-space-7) var(--p4m-space-5);
+  position: absolute;
+  top: var(--p4m-space-15);
+  right: var(--p4m-space-10);
+  border-radius: var(--p4m-radius-2);
+}
+
+.content-header > .breadcrumb > li > a {
+  color: var(--p4m-grey-735);
+  text-decoration: none;
+  display: inline-block;
+}
+
+.content-header > .breadcrumb > li > a > .fa,
+.content-header > .breadcrumb > li > a > .glyphicon,
+.content-header > .breadcrumb > li > a > .ion {
+  margin-right: var(--p4m-space-5);
+}
+
+.content-header > .breadcrumb > li + li:before {
+  content: '>\00a0';
+}
+
+@media (max-width: $p4m-screen-sm-max) {
+  .content-header > .breadcrumb {
+    position: relative;
+    margin-top: var(--p4m-space-5);
+    top: 0;
+    right: 0;
+    float: none;
+    background: var(--p4m-slate-155);
+    padding-left: var(--p4m-space-10);
+  }
+
+  .content-header > .breadcrumb li:before {
+    color: var(--p4m-slate-355);
+  }
+}
+
+/* ── .pagination ─────────────────────────────────────────────────────────── */
+.pagination {
+  display: inline-block;
+  padding-left: 0;
+  margin: var(--p4m-space-20) 0;
+  border-radius: var(--p4m-radius-4);
+}
+
+.pagination > li {
+  display: inline;
+}
+
+.pagination > li > a,
+.pagination > li > span {
+  position: relative;
+  float: left;
+  padding: var(--p4m-space-6) var(--p4m-space-12);
+  margin-left: var(--p4m-space-neg-1);
+  line-height: var(--p4m-line-height-1-428571429);
+  color: var(--p4m-blue-540);
+  text-decoration: none;
+  background-color: var(--p4m-grey-0);
+  border: var(--p4m-border-width-1) solid var(--p4m-grey-135);
+}
+
+.pagination > li > a:hover,
+.pagination > li > a:focus,
+.pagination > li > span:hover,
+.pagination > li > span:focus {
+  z-index: 2;
+  color: var(--p4m-blue-690);
+  background-color: var(--p4m-grey-65);
+  border-color: var(--p4m-grey-135);
+}
+
+.pagination > li:first-child > a,
+.pagination > li:first-child > span {
+  margin-left: 0;
+  border-top-left-radius: var(--p4m-radius-4);
+  border-bottom-left-radius: var(--p4m-radius-4);
+}
+
+.pagination > li:last-child > a,
+.pagination > li:last-child > span {
+  border-top-right-radius: var(--p4m-radius-4);
+  border-bottom-right-radius: var(--p4m-radius-4);
+}
+
+.pagination > .active > a,
+.pagination > .active > a:hover,
+.pagination > .active > a:focus,
+.pagination > .active > span,
+.pagination > .active > span:hover,
+.pagination > .active > span:focus {
+  z-index: 3;
+  color: var(--p4m-grey-0);
+  cursor: default;
+  background-color: var(--p4m-blue-540);
+  border-color: var(--p4m-blue-540);
+}
+
+.pagination > .disabled > span,
+.pagination > .disabled > span:hover,
+.pagination > .disabled > span:focus,
+.pagination > .disabled > a,
+.pagination > .disabled > a:hover,
+.pagination > .disabled > a:focus {
+  color: var(--p4m-grey-535);
+  cursor: not-allowed;
+  background-color: var(--p4m-grey-0);
+  border-color: var(--p4m-grey-135);
+}
+
+// AdminLTE
+.pagination > li > a {
+  background: var(--p4m-grey-20);
+  color: var(--p4m-grey-600);
+}
