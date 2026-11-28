@@ -1,2 +1,345 @@
-// Foundation: utility classes.
-// Intentionally empty: filled by aprom-5069 (inventory: utilities).
+// Foundation: utility classes (aprom-5069, phase 3 of aprom-4999).
+//
+// The fc-utilities rows of docs/ui/foundation/inventory.md at today's computed values: where Bootstrap and AdminLTE
+// both set a property, the value that wins today is written once. `!important` stays where the vendor has it.
+// This partial is imported last among the components so utilities keep winning as they do today.
+// hidden-* / visible-* belong to the grid partial. Lengths come from the --p4m-space-N scale (root is 10px).
+
+/* ── Floats ──────────────────────────────────────────────────────────────── */
+.pull-left {
+  float: left !important;
+}
+
+.pull-right {
+  float: right !important;
+}
+
+.dropdown-menu.pull-right,
+.pull-right > .dropdown-menu,
+.box-header > .box-tools.pull-right .dropdown-menu {
+  right: 0;
+  left: auto;
+}
+
+@media (min-width: $p4m-screen-sm) {
+  .sidebar-mini.sidebar-collapse .sidebar-menu > li > a > .pull-right {
+    display: none !important;
+    -webkit-transform: translateZ(0);
+  }
+}
+
+.nav-tabs-custom > .nav-tabs.pull-right {
+  float: none !important;
+}
+
+.nav-tabs-custom > .nav-tabs.pull-right > li {
+  float: right;
+}
+
+.nav-tabs-custom > .nav-tabs.pull-right > li:first-of-type {
+  margin-right: 0;
+}
+
+.nav-tabs-custom > .nav-tabs.pull-right > li:first-of-type > a {
+  border-left-width: var(--p4m-space-1);
+}
+
+.nav-tabs-custom > .nav-tabs.pull-right > li:first-of-type.active > a {
+  border-left-color: var(--p4m-grey-45);
+  border-right-color: transparent;
+}
+
+blockquote.pull-right {
+  padding-right: var(--p4m-space-15);
+  padding-left: 0;
+  text-align: right;
+  border-right: var(--p4m-space-5) solid var(--p4m-grey-65);
+  border-left: 0;
+}
+
+blockquote.pull-right footer::before,
+blockquote.pull-right small::before,
+blockquote.pull-right .small::before {
+  content: "";
+}
+
+blockquote.pull-right footer::after,
+blockquote.pull-right small::after,
+blockquote.pull-right .small::after {
+  content: " —";
+}
+
+/* ── Text alignment, weight and case ─────────────────────────────────────── */
+.text-center {
+  text-align: center;
+}
+
+table.text-center,
+table.text-center td,
+table.text-center th {
+  text-align: center;
+}
+
+.text-right {
+  text-align: right;
+}
+
+.text-bold,
+.text-bold.table td,
+.text-bold.table th {
+  font-weight: var(--p4m-font-weight-700);
+}
+
+.btn.uppercase {
+  text-transform: uppercase;
+}
+
+blockquote .small {
+  display: block;
+  font-size: var(--p4m-font-size-80pct);
+  line-height: var(--p4m-line-height-base);
+  color: var(--p4m-grey-535);
+}
+
+blockquote .small::before {
+  content: "— ";
+}
+
+.lead {
+  margin-bottom: var(--p4m-space-20);
+  font-size: var(--p4m-font-size-16);
+  font-weight: var(--p4m-font-weight-300);
+  line-height: var(--p4m-line-height-1-4);
+}
+
+@media (min-width: $p4m-screen-sm) {
+  .lead {
+    font-size: var(--p4m-font-size-21);
+  }
+}
+
+/* ── Text colours ────────────────────────────────────────────────────────── */
+.text-muted {
+  color: var(--p4m-grey-535);
+}
+
+.box-comments .text-muted {
+  font-weight: var(--p4m-font-weight-400);
+  font-size: var(--p4m-font-size-12);
+}
+
+.nav-tabs-custom > .nav-tabs > li > a.text-muted {
+  color: var(--p4m-grey-400);
+}
+
+.text-primary {
+  color: var(--p4m-blue-540);
+}
+
+a.text-primary:hover,
+a.text-primary:focus {
+  color: var(--p4m-blue-640);
+}
+
+.text-success {
+  color: var(--p4m-green-650);
+}
+
+a.text-success:hover,
+a.text-success:focus {
+  color: var(--p4m-green-765);
+}
+
+.text-info {
+  color: var(--p4m-blue-625);
+}
+
+a.text-info:hover,
+a.text-info:focus {
+  color: var(--p4m-teal-720);
+}
+
+.text-warning {
+  color: var(--p4m-orange-615);
+}
+
+a.text-warning:hover,
+a.text-warning:focus {
+  color: var(--p4m-orange-710);
+}
+
+.text-danger {
+  color: var(--p4m-red-640);
+}
+
+a.text-danger:hover,
+a.text-danger:focus {
+  color: var(--p4m-red-680);
+}
+
+.text-aqua {
+  color: var(--p4m-teal-530) !important;
+}
+
+.text-green {
+  color: var(--p4m-green-675) !important;
+}
+
+.text-red {
+  color: var(--p4m-red-455) !important;
+}
+
+.text-teal {
+  color: var(--p4m-teal-550) !important;
+}
+
+.text-yellow {
+  color: var(--p4m-orange-490) !important;
+}
+
+/* ── Background colours ──────────────────────────────────────────────────── */
+.bg-primary {
+  color: var(--p4m-grey-0);
+  background-color: var(--p4m-blue-540);
+}
+
+a.bg-primary:hover,
+a.bg-primary:focus {
+  background-color: var(--p4m-blue-640);
+}
+
+.bg-aqua {
+  color: var(--p4m-grey-0) !important;
+  background-color: var(--p4m-teal-530) !important;
+}
+
+.bg-blue {
+  color: var(--p4m-grey-0) !important;
+  background-color: var(--p4m-blue-575) !important;
+}
+
+.bg-gray {
+  color: var(--p4m-grey-1000);
+  background-color: var(--p4m-slate-155) !important;
+}
+
+.bg-green {
+  color: var(--p4m-grey-0) !important;
+  background-color: var(--p4m-green-675) !important;
+}
+
+.bg-orange {
+  color: var(--p4m-grey-0) !important;
+  background-color: var(--p4m-orange-505) !important;
+}
+
+.bg-yellow {
+  color: var(--p4m-grey-0) !important;
+  background-color: var(--p4m-orange-490) !important;
+}
+
+.bg-purple {
+  color: var(--p4m-grey-0) !important;
+  background-color: var(--p4m-purple-565) !important;
+}
+
+.bg-red {
+  color: var(--p4m-grey-0) !important;
+  background-color: var(--p4m-red-455) !important;
+}
+
+/* ── Visibility ──────────────────────────────────────────────────────────── */
+.show {
+  display: block !important;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* ── Spacing ─────────────────────────────────────────────────────────────── */
+.no-padding {
+  padding: 0 !important;
+}
+
+.margin-bottom {
+  margin-bottom: var(--p4m-space-20);
+}
+
+/* ── Images and lists ────────────────────────────────────────────────────── */
+.img-responsive {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+.list-unstyled {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.list-inline {
+  padding-left: 0;
+  list-style: none;
+  margin-left: var(--p4m-space-neg-5);
+}
+
+.list-inline > li {
+  display: inline-block;
+  padding-right: var(--p4m-space-5);
+  padding-left: var(--p4m-space-5);
+}
+
+/* ── Caret and close ─────────────────────────────────────────────────────── */
+.caret {
+  display: inline-block;
+  width: 0;
+  height: 0;
+  margin-left: var(--p4m-space-2);
+  vertical-align: middle;
+  border-top: var(--p4m-space-4) dashed;
+  border-right: var(--p4m-space-4) solid transparent;
+  border-left: var(--p4m-space-4) solid transparent;
+}
+
+.btn .caret {
+  margin-left: 0;
+}
+
+@media print {
+  .btn > .caret {
+    border-top-color: var(--p4m-grey-1000) !important;
+  }
+}
+
+.close {
+  float: right;
+  font-size: var(--p4m-font-size-21);
+  font-weight: var(--p4m-font-weight-700);
+  line-height: var(--p4m-line-height-1);
+  color: var(--p4m-grey-1000);
+  text-shadow: 0 var(--p4m-space-1) 0 var(--p4m-grey-0);
+  opacity: 0.2;
+}
+
+.close:hover,
+.close:focus {
+  color: var(--p4m-grey-1000);
+  text-decoration: none;
+  cursor: pointer;
+  opacity: 0.5;
+}
+
+button.close {
+  padding: 0;
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.modal-header .close {
+  margin-top: var(--p4m-space-neg-2);
+}
