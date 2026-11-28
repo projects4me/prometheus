@@ -1,2 +1,228 @@
-// Foundation: dropdown menus.
-// Intentionally empty: filled by aprom-5067 (inventory: dropdowns).
+// Foundation: dropdown menus (aprom-5067, phase 3 of aprom-4999).
+//
+// The fc-dropdown rows of docs/ui/foundation/inventory.md at today's computed values: .dropdown, .dropdown-menu with
+// its right alignment, .dropdown-header, .divider, the item states, .open and the .dropdown-toggle states. Bootstrap's
+// rules come first and AdminLTE's overrides after them, folded into one value, as in the vendor sheets. The behaviour
+// (the .open class) comes from the dropdown-toggle modifier.
+//
+// Selectors are no more specific than the vendor ones, so components/dropdown.scss, the ezSearch menu and toastui's
+// dropdown-menu class still win. Not here: the header navbar and user/notification menus and their phone rules (shell
+// issue), .nav .open > a and .nav-tabs .dropdown-menu (fc-nav) and .box-tools menus (fc-box).
+
+/* ── .dropdown and .dropdown-menu ────────────────────────────────────────── */
+.dropdown {
+  position: relative;
+}
+
+.dropdown-menu {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  z-index: var(--p4m-z-dropdown);
+  display: none;
+  float: left;
+  // 160px
+  min-width: calc(var(--p4m-space-100) + var(--p4m-space-60));
+  padding: var(--p4m-space-5) var(--p4m-space-0);
+  margin: var(--p4m-space-2) var(--p4m-space-0) var(--p4m-space-0);
+  font-size: var(--p4m-font-size-14);
+  text-align: left;
+  list-style: none;
+  background-color: var(--p4m-grey-0);
+  background-clip: padding-box;
+  border: var(--p4m-border-width-1) solid var(--p4m-grey-65);
+  border-radius: var(--p4m-radius-4);
+  box-shadow: var(--p4m-shadow-none);
+
+  &.pull-right {
+    right: 0;
+    left: auto;
+  }
+}
+
+.pull-right > .dropdown-menu,
+.dropdown-menu-right {
+  right: 0;
+  left: auto;
+}
+
+.open > .dropdown-menu {
+  display: block;
+}
+
+/* ── Divider and header ──────────────────────────────────────────────────── */
+.dropdown-menu .divider,
+.dropdown-menu > .divider {
+  height: var(--p4m-border-width-1);
+  margin: var(--p4m-space-9) var(--p4m-space-0);
+  overflow: hidden;
+  background-color: var(--p4m-grey-65);
+}
+
+.dropdown-header {
+  display: block;
+  padding: var(--p4m-space-3) var(--p4m-space-20);
+  font-size: var(--p4m-font-size-12);
+  line-height: var(--p4m-line-height-base);
+  color: var(--p4m-grey-535);
+  white-space: nowrap;
+}
+
+/* ── Items ───────────────────────────────────────────────────────────────── */
+.dropdown-menu > li > a {
+  display: block;
+  padding: var(--p4m-space-3) var(--p4m-space-20);
+  clear: both;
+  font-weight: var(--p4m-font-weight-400);
+  line-height: var(--p4m-line-height-base);
+  color: var(--p4m-grey-535);
+  white-space: nowrap;
+
+  > .glyphicon,
+  > .fa,
+  > .ion {
+    margin-right: var(--p4m-space-10);
+  }
+
+  &:hover {
+    color: var(--p4m-grey-800);
+    text-decoration: none;
+    background-color: var(--p4m-slate-102);
+  }
+
+  &:focus {
+    color: var(--p4m-grey-845);
+    text-decoration: none;
+    background-color: var(--p4m-grey-40);
+  }
+}
+
+.dropdown-menu > .active > a {
+  &,
+  &:hover,
+  &:focus {
+    color: var(--p4m-grey-0);
+    text-decoration: none;
+    background-color: var(--p4m-blue-540);
+    outline: 0;
+  }
+}
+
+.dropdown-menu > .disabled > a {
+  &,
+  &:hover,
+  &:focus {
+    color: var(--p4m-grey-535);
+  }
+
+  &:hover,
+  &:focus {
+    text-decoration: none;
+    cursor: not-allowed;
+    background-color: transparent;
+    background-image: none;
+  }
+}
+
+/* ── Toggles ─────────────────────────────────────────────────────────────── */
+.dropdown-toggle:focus {
+  outline: 0;
+}
+
+.open > a {
+  outline: 0;
+}
+
+.open > .btn-default.dropdown-toggle {
+  color: var(--p4m-grey-800);
+  background-color: var(--p4m-grey-100);
+  background-image: none;
+  border-color: var(--p4m-grey-320);
+
+  &:hover,
+  &:focus {
+    color: var(--p4m-grey-800);
+    background-color: var(--p4m-grey-170);
+    border-color: var(--p4m-grey-450);
+  }
+}
+
+.open > .btn-primary.dropdown-toggle {
+  color: var(--p4m-grey-0);
+  background-color: var(--p4m-blue-640);
+  background-image: none;
+  border-color: var(--p4m-blue-710);
+
+  &:hover,
+  &:focus {
+    color: var(--p4m-grey-0);
+    background-color: var(--p4m-blue-710);
+    border-color: var(--p4m-blue-840);
+  }
+}
+
+.open > .btn-success.dropdown-toggle {
+  color: var(--p4m-grey-0);
+  background-color: var(--p4m-green-560);
+  background-image: none;
+  border-color: var(--p4m-green-630);
+
+  &:hover,
+  &:focus {
+    color: var(--p4m-grey-0);
+    background-color: var(--p4m-green-630);
+    border-color: var(--p4m-green-760);
+  }
+}
+
+.open > .btn-danger.dropdown-toggle {
+  color: var(--p4m-grey-0);
+  background-color: var(--p4m-red-520);
+  background-image: none;
+  border-color: var(--p4m-red-590);
+
+  &:hover,
+  &:focus {
+    color: var(--p4m-grey-0);
+    background-color: var(--p4m-red-590);
+    border-color: var(--p4m-red-720);
+  }
+}
+
+.btn-group > .dropdown-toggle:not(:first-child) {
+  border-top-left-radius: var(--p4m-radius-none);
+  border-bottom-left-radius: var(--p4m-radius-none);
+}
+
+.btn-group > .btn-group:first-child:not(:last-child) > .dropdown-toggle {
+  border-top-right-radius: var(--p4m-radius-none);
+  border-bottom-right-radius: var(--p4m-radius-none);
+}
+
+.btn-group > .btn + .dropdown-toggle {
+  padding-right: var(--p4m-space-8);
+  padding-left: var(--p4m-space-8);
+}
+
+.btn-group .dropdown-toggle:active,
+.btn-group.open .dropdown-toggle {
+  outline: 0;
+}
+
+.btn-group.open .dropdown-toggle {
+  box-shadow: var(--p4m-shadow-btn-active);
+
+  &.btn-link {
+    box-shadow: var(--p4m-shadow-none);
+  }
+}
+
+.input-group-btn:first-child > .dropdown-toggle {
+  border-top-right-radius: var(--p4m-radius-none);
+  border-bottom-right-radius: var(--p4m-radius-none);
+}
+
+.input-group-btn:last-child > .dropdown-toggle {
+  border-top-left-radius: var(--p4m-radius-none);
+  border-bottom-left-radius: var(--p4m-radius-none);
+}
