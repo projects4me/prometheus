@@ -5,7 +5,7 @@ crimson Projects4Me palette, content grouped in boxes, and square edges.** Every
 Nothing gets rebuilt from scratch, restyled to match current trends, or given a new visual language.
 
 **Same look, own foundation.** Prometheus no longer loads Bootstrap 3 or AdminLTE 2: its own CSS foundation
-(aprom-4999, `app/styles/foundation/`) is the only source of the look. The Bootstrap/AdminLTE class names in markup remain as the foundation's compatibility layer, and markup and CSS may still be replaced by our own,
+(aprom-4999, `app/styles/foundation/`) is the only source of the look. The Bootstrap/AdminLTE class names in markup remain as the foundation's compatibility layer (deprecated for new code, section 1a), and markup and CSS may still be replaced by our own,
 **as long as the page still looks the same**. Any visible change needs its own issue. How "looks the same" is
 checked is in [section 1a](#1a-same-look-new-foundation-how-it-is-checked).
 
@@ -20,9 +20,10 @@ documentation tabs, in [`screens/library/`](screens/library/). They were last ta
    cards, tabs or tables. The only round shapes allowed are avatars, status dots and timeline icons, which are
    already round (`50%`). The rounded corners in section 10 are legacy; don't copy them.
 2. **Content lives in AdminLTE boxes.** Each block of related content is one `.box` with a `.box-header
-   with-border` and a `.box-title`. Don't use cards, panels, bare `div`s with shadows, or custom containers.
-3. **Reuse before creating.** Use the existing classes (the foundation's, including its Bootstrap 3 / AdminLTE-named compatibility classes) and the components in `app/components/form-fields/`, `app/components/app-ui/` and
-   `app/components/widgets/` first. Only add a class when nothing existing does the job, and then scope it under
+   with-border` and a `.box-title`; new code renders it with `AppUi::Box` (section 4). Don't use cards, panels, bare `div`s with shadows, or custom containers.
+3. **Reuse before creating.** Use the components in `app/components/form-fields/`, `app/components/app-ui/` and
+   `app/components/widgets/` first, then the foundation's classes. Its Bootstrap 3 / AdminLTE-named compatibility
+   classes are deprecated: use one only where no component does the job yet (section 1a). Only add a class when nothing existing does the job, and then scope it under
    the module's class in `app/styles/modules/<module>.scss`.
 4. **Colours come from `var(--p4m-...)` in `app/styles/tokens.scss`.** Use the semantic token when its role
    matches and the palette token otherwise; a new colour gets a palette token by the naming formula. No hex
@@ -46,6 +47,44 @@ for coverage (35 pages, desktop 1440 px and phone 390 px), not for a pixel compa
 The acceptance tests check behaviour and the DOM, not pixels, so they don't replace this comparison.
 
 What the app uses from Bootstrap 3 and AdminLTE 2 today (classes by issue key, element-level rules, third-party CSS, value lists, grid and float uses) is listed in [`foundation/inventory.md`](foundation/inventory.md); the foundation issues work from it.
+
+#### The compatibility layer is deprecated
+
+The Bootstrap 3 / AdminLTE 2 class names that `app/styles/foundation/` re-creates (the grid and component classes
+below) are a **compatibility layer**: they exist so the templates didn't have to change when Bootstrap and AdminLTE
+were removed. The layer is **deprecated**. Phase 4 of aprom-4999 replaces these classes with components and the
+foundation's own classes; until then:
+
+- **New code doesn't add uses.** Reuse a component instead: `AppUi::Box` for boxes (section 4), `AppUi::Button`,
+  `AppUi::Tabs`, `AppUi::Table` / `AppUi::DataTable`, `AppUi::Modal`, `AppUi::Dropdown`, `FormFields::*` for forms
+  (sections 7 to 9).
+- **Where no component does the job yet** (the page grid, a utility class), a new page may still use the class. The
+  template-lint rule `p4m/no-compat-classes` reports it as a warning; leave it as a warning, don't disable it.
+- **Existing uses stay** until Phase 4 replaces them; they need no todos while the rule warns.
+
+The rule and its class list are described in [`docs/ci/lint.md`](../ci/lint.md#our-own-rules). The list lives in one
+place, `lib/template-lint/compat-classes.mjs`, by foundation file; a test keeps this table in step with it. Phase 4
+moves a class from `warn` to `error` there once it has its replacement.
+
+| Foundation file (`app/styles/foundation/`) | Deprecated classes |
+|---|---|
+| `grid/_grid.scss` | `.clearfix`, `.col-lg-10`, `.col-md-1`, `.col-md-2`, `.col-md-3`, `.col-md-4`, `.col-md-5`, `.col-md-6`, `.col-md-7`, `.col-md-8`, `.col-md-9`, `.col-md-10`, `.col-md-12`, `.col-md-pull-4`, `.col-md-push-8`, `.col-sm-1`, `.col-sm-2`, `.col-sm-3`, `.col-sm-4`, `.col-sm-6`, `.col-sm-10`, `.col-sm-12`, `.col-sm-pull-1`, `.col-sm-push-8`, `.col-xs-1`, `.col-xs-2`, `.col-xs-3`, `.col-xs-6`, `.col-xs-9`, `.col-xs-10`, `.col-xs-12`, `.hidden-sm`, `.hidden-xs`, `.row`, `.visible-xs-inline` |
+| `components/_box.scss` | `.box`, `.box-body`, `.box-danger`, `.box-default`, `.box-footer`, `.box-header`, `.box-info`, `.box-primary`, `.box-solid`, `.box-success`, `.box-title`, `.box-tools`, `.box-warning`, `.btn-box-tool`, `.collapsed-box`, `.overlay`, `.with-border` |
+| `components/_buttons.scss` | `.btn`, `.btn-block`, `.btn-danger`, `.btn-default`, `.btn-flat`, `.btn-group`, `.btn-group-sm`, `.btn-group-xs`, `.btn-link`, `.btn-primary`, `.btn-sm`, `.btn-success`, `.btn-xs` |
+| `components/_forms.scss` | `.checkbox`, `.checkbox-inline`, `.checkbox-primary`, `.form-control`, `.form-control-feedback`, `.form-group`, `.form-inline`, `.has-feedback`, `.help-block`, `.icheck`, `.input-group`, `.input-group-addon`, `.input-group-btn`, `.input-sm` |
+| `components/_tables.scss` | `.table`, `.table-bordered`, `.table-condensed`, `.table-hover`, `.table-responsive`, `.table-striped` |
+| `components/_labels.scss` | `.alert`, `.alert-danger`, `.alert-warning`, `.badge`, `.callout`, `.callout-danger`, `.callout-info`, `.callout-success`, `.callout-warning`, `.info-box`, `.info-box-content`, `.info-box-icon`, `.info-box-number`, `.info-box-text`, `.label`, `.label-danger`, `.label-default`, `.label-info`, `.label-primary`, `.label-success`, `.label-warning`, `.progress`, `.progress-bar`, `.progress-description` |
+| `components/_nav.scss` | `.breadcrumb`, `.nav`, `.nav-divider`, `.nav-pills`, `.nav-stacked`, `.nav-tabs`, `.nav-tabs-custom`, `.pagination`, `.tab-content`, `.tab-pane` |
+| `components/_dropdown.scss` | `.divider`, `.dropdown`, `.dropdown-header`, `.dropdown-menu`, `.dropdown-menu-right`, `.dropdown-toggle` |
+| `components/_modal.scss` | `.modal-body`, `.modal-content`, `.modal-dialog`, `.modal-footer`, `.modal-header`, `.modal-title` |
+| `components/_utilities.scss` | `.bg-aqua`, `.bg-blue`, `.bg-gray`, `.bg-green`, `.bg-orange`, `.bg-primary`, `.bg-purple`, `.bg-red`, `.bg-yellow`, `.caret`, `.close`, `.hidden`, `.img-responsive`, `.lead`, `.list-inline`, `.list-unstyled`, `.margin-bottom`, `.no-padding`, `.pull-left`, `.pull-right`, `.small`, `.text-aqua`, `.text-bold`, `.text-center`, `.text-danger`, `.text-green`, `.text-info`, `.text-muted`, `.text-red`, `.text-right`, `.text-success`, `.text-teal`, `.text-warning`, `.text-yellow`, `.uppercase` |
+| `components/_widgets.scss` | `.box-comment`, `.box-comments`, `.comment-text`, `.error-content`, `.error-page`, `.login-box`, `.login-box-body`, `.login-box-msg`, `.login-logo`, `.product-list-in-box`, `.products-list`, `.time-label`, `.timeline`, `.timeline-body`, `.timeline-header`, `.timeline-item`, `.user-block`, `.users-list`, `.users-list-date`, `.users-list-name` |
+| `vendor/_third-party.scss` | `.glyphicon`, `.glyphicon-envelope`, `.glyphicon-lock` |
+
+Not in the list: the app shell (`shell/`) and base styles (`base/`, `.sr-only`), which are rendered once or aren't
+compatibility classes; the state classes `active`, `disabled`, `open` and `show`, which our own components toggle;
+generic words AdminLTE styles only inside its widgets (`description`, `headline`, `image`, `item`, `name`, `time`,
+`username`), which module styles use too; and Font Awesome (`fa`) and ionicons (`ion`).
 
 ## 2. App shell (never rebuilt per page)
 

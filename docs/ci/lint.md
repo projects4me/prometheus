@@ -64,6 +64,34 @@ git rm --cached -r -q . && git reset --hard
 
 Commit or set aside your work first: `reset --hard` discards uncommitted changes.
 
+## Our own rules
+
+`lib/template-lint/` holds the repo's own template-lint rules: a local plugin (`plugin.mjs`), registered by path in
+`.template-lintrc.js` under `plugins`, with no extra dependency. It is ESM because the linter loads plugins with
+`import()` in its worker threads. Rule names start with `p4m/`.
+
+| Rule | Severity | What it reports |
+|---|---|---|
+| `p4m/no-compat-classes` | warning | A deprecated compatibility-layer class (`docs/ui/design-system.md` section 1a) in a `class` or `@class` attribute or a `class=` hash pair: as plain text, in `"a {{b}}"`, and in string literals passed to `concat`, `if`, `unless`, `or` and `and`. A class name glued to a dynamic part (`col-md-{{size}}`) and literals of other helpers (`{{t "..."}}`, `(eq x "...")`) aren't checked. |
+
+**`p4m/no-compat-classes`**
+
+- The class list is `lib/template-lint/compat-classes.mjs`, by foundation file. A class under `warn` is reported as a
+  warning, one under `error` as an error (also while the rule itself is configured as `warn`).
+- Warnings don't fail `npm run lint:hbs`, so existing uses need no todos. Don't add uses in new code where a component
+  exists, and don't disable the rule.
+- The rule is off for `app/components/app-ui/**` and `app/components/form-fields/**` (an override in
+  `.template-lintrc.js`): those are the components that replace the classes, and they wrap them until Phase 4.
+- Phase 4 turns a class into an error by moving it from `warn` to `error` once its replacement exists. Its remaining
+  uses then fail the lint, so that issue replaces them (or records them as todos if it says so). Update the class
+  table in `docs/ui/design-system.md` section 1a with any change to the list; a test checks that the two match.
+
+The rule's tests are `lib/template-lint/*.test.mjs` on `node:test`; CI runs them after the template lint.
+
+| What | PowerShell | bash |
+|---|---|---|
+| Test our template-lint rules | `docker exec prometheus-dev npm run test:lint-rules` | same |
+
 ## Common rules
 
 | Rule | Satisfy it by |

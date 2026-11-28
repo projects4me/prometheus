@@ -39,6 +39,9 @@ jobs:
     - name: Lint templates
       run: npm run lint:hbs
 
+    - name: Test our template-lint rules
+      run: npm run test:lint-rules
+
     - name: Run Ember test
       run: |
         COVERAGE=true npx ember test

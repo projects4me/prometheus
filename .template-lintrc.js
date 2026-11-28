@@ -9,10 +9,15 @@
  */
 module.exports = {
   extends: 'recommended',
+  // Our own rules (lib/template-lint/, docs/ci/lint.md).
+  plugins: ['./lib/template-lint/plugin.mjs'],
   ignore: ['dist/**', 'tmp/**', 'coverage/**', 'vendor/**', 'public/**', 'custom/**', 'docs/**'],
   rules: {
     // Octane: use tracked state and actions instead of two-way {{mut}}.
     'no-mut-helper': 'error',
+    // The foundation's compatibility classes are deprecated (docs/ui/design-system.md section 1a). A warning for now:
+    // classes listed under `error` in lib/template-lint/compat-classes.mjs are reported as errors.
+    'p4m/no-compat-classes': 'warn',
     // Rich text goes through <AppUi::Editor>; only the editor wraps <AppUi::ToastUi>.
     'no-restricted-invocations': [
       'error',
@@ -30,6 +35,13 @@ module.exports = {
       ],
       rules: {
         'no-restricted-invocations': 'off',
+      },
+    },
+    {
+      // The components that replace the compatibility classes wrap them until Phase 4 rewrites their styles.
+      files: ['app/components/app-ui/**', 'app/components/form-fields/**'],
+      rules: {
+        'p4m/no-compat-classes': 'off',
       },
     },
   ],
