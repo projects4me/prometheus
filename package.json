@@ -23,6 +23,7 @@
     "lint:js": "eslint . --cache",
     "lint:js:fix": "eslint . --fix",
     "lint:js:prune": "eslint . --prune-suppressions",
+    "test:lint-rules": "node --test \"lib/template-lint/**/*.test.mjs\"",
     "start": "ember serve",
     "test": "COVERAGE=true ember test"
   },
