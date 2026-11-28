@@ -305,9 +305,11 @@
   --p4m-space-15: 1.5rem;
   --p4m-space-16: 1.6rem;
   --p4m-space-17: 1.7rem;
+  --p4m-space-18: 1.8rem;
   --p4m-space-20: 2rem;
   --p4m-space-25: 2.5rem;
   --p4m-space-30: 3rem;
+  --p4m-space-31: 3.1rem;
   --p4m-space-34: 3.4rem;
   --p4m-space-40: 4rem;
   --p4m-space-42-5: 4.25rem;
@@ -323,6 +325,8 @@
   --p4m-space-230: 23rem;
   --p4m-space-250: 25rem;
   --p4m-space-280: 28rem;
+  --p4m-space-360: 36rem;
+  --p4m-space-600: 60rem;
   --p4m-space-0-2em: 0.2em;
   --p4m-space-0-3em: 0.3em;
   --p4m-space-0-35em: 0.35em;
@@ -334,6 +338,8 @@
   --p4m-space-1pct: 1%;
   --p4m-space-5pct: 5%;
   --p4m-space-7pct: 7%;
+  --p4m-space-25pct: 25%;
+  --p4m-space-90pct: 90%;
   // named steps (aliases, values unchanged)
   --p4m-space-xs: var(--p4m-space-5);
   --p4m-space-sm: var(--p4m-space-10);
