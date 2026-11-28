@@ -1,2 +1,301 @@
-// Foundation: boxes.
-// Intentionally empty: filled by aprom-5061 (inventory: boxes).
+// Foundation: boxes (aprom-5061, phase 3 of aprom-4999).
+//
+// The fc-box rows of docs/ui/foundation/inventory.md: .box and its colour variants (primary, info, danger,
+// warning, success, default, solid), box-header with-border, box-title, box-tools, btn-box-tool, box-body,
+// box-footer, collapsed-box and the loading overlay, at today's computed values.
+//
+// Selectors are no more specific than the AdminLTE ones, so module overrides still win. The 3px radii are
+// AdminLTE's own (legacy, see design-system.md section 10): kept so nothing changes visibly.
+
+/* ── Box ─────────────────────────────────────────────────────────────────── */
+.box {
+  position: relative;
+  width: 100%;
+  margin-bottom: var(--p4m-space-20);
+  border-top: var(--p4m-border-width-3) solid var(--p4m-slate-155);
+  border-radius: var(--p4m-radius-3);
+  background: var(--p4m-grey-0);
+  box-shadow: var(--p4m-shadow-box);
+}
+
+.box.box-primary {
+  border-top-color: var(--p4m-blue-515);
+}
+
+.box.box-info {
+  border-top-color: var(--p4m-teal-530);
+}
+
+.box.box-danger {
+  border-top-color: var(--p4m-red-455);
+}
+
+.box.box-warning {
+  border-top-color: var(--p4m-orange-490);
+}
+
+.box.box-success {
+  border-top-color: var(--p4m-green-675);
+}
+
+.box.box-default {
+  border-top-color: var(--p4m-slate-155);
+}
+
+.box.collapsed-box .box-body,
+.box.collapsed-box .box-footer {
+  display: none;
+}
+
+.box .nav-stacked > li {
+  margin: var(--p4m-space-0);
+  border-bottom: var(--p4m-border-width-1) solid var(--p4m-grey-45);
+}
+
+.box .nav-stacked > li:last-of-type {
+  border-bottom: none;
+}
+
+/* ── Solid variants ──────────────────────────────────────────────────────── */
+.box.box-solid {
+  border-top: 0;
+}
+
+.box.box-solid > .box-header .btn.btn-default {
+  background: transparent;
+}
+
+.box.box-solid > .box-header .btn:hover,
+.box.box-solid > .box-header a:hover {
+  background: color-mix(in srgb, var(--p4m-grey-1000) 10%, transparent);
+}
+
+.box.box-solid.box-default {
+  border: var(--p4m-border-width-1) solid var(--p4m-slate-155);
+}
+
+.box.box-solid.box-default > .box-header {
+  color: var(--p4m-grey-735);
+  background: var(--p4m-slate-155);
+  background-color: var(--p4m-slate-155);
+}
+
+.box.box-solid.box-default > .box-header a,
+.box.box-solid.box-default > .box-header .btn {
+  color: var(--p4m-grey-735);
+}
+
+.box.box-solid.box-primary {
+  border: var(--p4m-border-width-1) solid var(--p4m-blue-515);
+}
+
+.box.box-solid.box-primary > .box-header {
+  color: var(--p4m-grey-0);
+  background: var(--p4m-blue-515);
+  background-color: var(--p4m-blue-515);
+}
+
+.box.box-solid.box-primary > .box-header a,
+.box.box-solid.box-primary > .box-header .btn {
+  color: var(--p4m-grey-0);
+}
+
+.box.box-solid.box-info {
+  border: var(--p4m-border-width-1) solid var(--p4m-teal-530);
+}
+
+.box.box-solid.box-info > .box-header {
+  color: var(--p4m-grey-0);
+  background: var(--p4m-teal-530);
+  background-color: var(--p4m-teal-530);
+}
+
+.box.box-solid.box-info > .box-header a,
+.box.box-solid.box-info > .box-header .btn {
+  color: var(--p4m-grey-0);
+}
+
+.box.box-solid.box-danger {
+  border: var(--p4m-border-width-1) solid var(--p4m-red-455);
+}
+
+.box.box-solid.box-danger > .box-header {
+  color: var(--p4m-grey-0);
+  background: var(--p4m-red-455);
+  background-color: var(--p4m-red-455);
+}
+
+.box.box-solid.box-danger > .box-header a,
+.box.box-solid.box-danger > .box-header .btn {
+  color: var(--p4m-grey-0);
+}
+
+.box.box-solid.box-warning {
+  border: var(--p4m-border-width-1) solid var(--p4m-orange-490);
+}
+
+.box.box-solid.box-warning > .box-header {
+  color: var(--p4m-grey-0);
+  background: var(--p4m-orange-490);
+  background-color: var(--p4m-orange-490);
+}
+
+.box.box-solid.box-warning > .box-header a,
+.box.box-solid.box-warning > .box-header .btn {
+  color: var(--p4m-grey-0);
+}
+
+.box.box-solid.box-success {
+  border: var(--p4m-border-width-1) solid var(--p4m-green-675);
+}
+
+.box.box-solid.box-success > .box-header {
+  color: var(--p4m-grey-0);
+  background: var(--p4m-green-675);
+  background-color: var(--p4m-green-675);
+}
+
+.box.box-solid.box-success > .box-header a,
+.box.box-solid.box-success > .box-header .btn {
+  color: var(--p4m-grey-0);
+}
+
+.box.box-solid > .box-header > .box-tools .btn {
+  border: 0;
+  box-shadow: none;
+}
+
+.box.box-solid[class*="bg"] > .box-header {
+  color: var(--p4m-grey-0);
+}
+
+/* ── Loading overlay ─────────────────────────────────────────────────────── */
+.box > .overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.box .overlay {
+  z-index: var(--p4m-z-overlay);
+  border-radius: var(--p4m-radius-3);
+  background: color-mix(in srgb, var(--p4m-grey-0) 70%, transparent);
+}
+
+.box .overlay > .fa {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  margin-top: var(--p4m-space-neg-15);
+  margin-left: var(--p4m-space-neg-15);
+  color: var(--p4m-grey-1000);
+  font-size: var(--p4m-font-size-30);
+}
+
+/* ── Header ──────────────────────────────────────────────────────────────── */
+.box-header:before,
+.box-header:after {
+  display: table;
+  content: " ";
+}
+
+.box-header:after {
+  clear: both;
+}
+
+.box-header {
+  position: relative;
+  display: block;
+  padding: var(--p4m-space-10);
+  color: var(--p4m-grey-735);
+}
+
+.box-header.with-border {
+  border-bottom: var(--p4m-border-width-1) solid var(--p4m-grey-45);
+}
+
+.collapsed-box .box-header.with-border {
+  border-bottom: none;
+}
+
+.box-header > .fa,
+.box-header > .glyphicon,
+.box-header > .ion,
+.box-header .box-title {
+  display: inline-block;
+  margin: var(--p4m-space-0);
+  font-size: var(--p4m-font-size-18);
+  line-height: var(--p4m-line-height-1);
+}
+
+.box-header > .fa,
+.box-header > .glyphicon,
+.box-header > .ion {
+  margin-right: var(--p4m-space-5);
+}
+
+.box-header > .box-tools {
+  position: absolute;
+  top: var(--p4m-space-5);
+  right: var(--p4m-space-10);
+}
+
+.box-header > .box-tools [data-toggle="tooltip"] {
+  position: relative;
+}
+
+.box-header > .box-tools.pull-right .dropdown-menu {
+  right: 0;
+  left: auto;
+}
+
+/* ── Box tool button ─────────────────────────────────────────────────────── */
+.btn-box-tool {
+  padding: var(--p4m-space-5);
+  background: transparent;
+  color: var(--p4m-slate-355);
+  font-size: var(--p4m-font-size-12);
+}
+
+.open .btn-box-tool,
+.btn-box-tool:hover {
+  color: var(--p4m-slate-555);
+}
+
+.btn-box-tool.btn:active {
+  box-shadow: none;
+}
+
+/* ── Body and footer ─────────────────────────────────────────────────────── */
+.box-body:before,
+.box-body:after,
+.box-footer:before,
+.box-footer:after {
+  display: table;
+  content: " ";
+}
+
+.box-body:after,
+.box-footer:after {
+  clear: both;
+}
+
+.box-body {
+  padding: var(--p4m-space-10);
+  border-radius: var(--p4m-radius-none) var(--p4m-radius-none)
+    var(--p4m-radius-3) var(--p4m-radius-3);
+}
+
+.box-body > .table {
+  margin-bottom: 0;
+}
+
+.box-footer {
+  padding: var(--p4m-space-10);
+  border-top: var(--p4m-border-width-1) solid var(--p4m-grey-45);
+  border-radius: var(--p4m-radius-none) var(--p4m-radius-none)
+    var(--p4m-radius-3) var(--p4m-radius-3);
+  background-color: var(--p4m-grey-0);
+}
