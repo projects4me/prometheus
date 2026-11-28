@@ -1,11 +1,11 @@
 # Prometheus UI and design system
 
-Prometheus already has a finished look: **the `skin-black-light` look of AdminLTE 2 on Bootstrap 3, the
+Prometheus already has a finished look: **the look the app inherited from AdminLTE 2 (`skin-black-light`) on Bootstrap 3, the
 crimson Projects4Me palette, content grouped in boxes, and square edges.** Every UI change extends that look.
 Nothing gets rebuilt from scratch, restyled to match current trends, or given a new visual language.
 
-**Same look, new foundation.** Prometheus is moving off Bootstrap 3 and AdminLTE 2 onto its own CSS foundation
-(aprom-4999). During that migration, Bootstrap/AdminLTE markup and CSS may be replaced by our own markup and CSS,
+**Same look, own foundation.** Prometheus no longer loads Bootstrap 3 or AdminLTE 2: its own CSS foundation
+(aprom-4999, `app/styles/foundation/`) is the only source of the look. The Bootstrap/AdminLTE class names in markup remain as the foundation's compatibility layer, and markup and CSS may still be replaced by our own,
 **as long as the page still looks the same**. Any visible change needs its own issue. How "looks the same" is
 checked is in [section 1a](#1a-same-look-new-foundation-how-it-is-checked).
 
@@ -21,8 +21,7 @@ documentation tabs, in [`screens/library/`](screens/library/). They were last ta
    already round (`50%`). The rounded corners in section 10 are legacy; don't copy them.
 2. **Content lives in AdminLTE boxes.** Each block of related content is one `.box` with a `.box-header
    with-border` and a `.box-title`. Don't use cards, panels, bare `div`s with shadows, or custom containers.
-3. **Reuse before creating.** Use the existing classes (Bootstrap 3 / AdminLTE until they are migrated, then
-   our own foundation classes) and the components in `app/components/form-fields/`, `app/components/app-ui/` and
+3. **Reuse before creating.** Use the existing classes (the foundation's, including its Bootstrap 3 / AdminLTE-named compatibility classes) and the components in `app/components/form-fields/`, `app/components/app-ui/` and
    `app/components/widgets/` first. Only add a class when nothing existing does the job, and then scope it under
    the module's class in `app/styles/modules/<module>.scss`.
 4. **Colours come from `var(--p4m-...)` in `app/styles/tokens.scss`.** Use the semantic token when its role
