@@ -728,12 +728,38 @@ the foundation CSS can keep them until then.
 
 ## 11. Where styles go
 
-- Module styles: `app/styles/modules/<module>.scss`. Shared components: `app/styles/components/<name>.scss`.
-  Import new files in `app/styles/app.scss` in the matching section.
-- Nest rules under the module's root class (for example `.create-issue …`) so nothing leaks globally.
-- Use `var(--p4m-...)` tokens and the mixins in `mixins.scss`. No hex literals, Sass colour functions or `!important`, unless you are
-  overriding AdminLTE the way `document.scss` does.
-- `custom/` is for customer-specific overrides, not product UI.
+All SCSS lives in `app/styles/`, in layers. Each layer is a folder with one job and one scoping rule, wrapped in
+an `@layer`, and the layers are declared in cascade order (earlier loses to later):
+
+| Layer (folder) | Holds | Scoping rule |
+|---|---|---|
+| `settings/` | tokens, breakpoints, mixins | no CSS output |
+| `vendor/` | third-party CSS and our overrides of it | the library's own classes |
+| `base/` | reset, typography, links, animations | element selectors only |
+| `layout/` | the app shell (section 2) | shell classes only |
+| `legacy/` | the grid compatibility layer and the utilities aprom-5073 marks deprecated; deleted in Phase 4 | as it is today |
+| `components/` | one file per component, mirroring `app/components/`, plus the core classes box, btn, forms, tables, labels, tabs, dropdown, modal | the component's root class only |
+| `modules/` | declarations shared by two or more pages of one module | under the module class |
+| `pages/<module>/<page>.scss` | one page only | under the root class the page's template already has |
+| `utilities/` | single-purpose helpers; last, so they win without `!important` | one class, one job |
+
+### Which layer a new rule goes in
+
+- Used by two or more pages of one module: `modules/`. Used by one page: `pages/`. Reused across modules:
+  `components/`.
+- A page that has no root class in its template keeps its styles in `modules/` until it has one. A route-derived
+  page class may come with the UI reimplementation.
+- Colours and sizes come from `var(--p4m-...)` tokens and the mixins in `settings/`. No hex literals or Sass
+  colour functions.
+- No `!important` outside `vendor/`. With layers, an earlier layer's `!important` beats a later one's, so every
+  remaining one is audited, not left in place.
+- Never add a file outside the layers, and never add to `legacy/`.
+- `app.scss` holds only the `@layer` order and one import per layer index.
+
+### The `custom/` exception
+
+`custom/styles` (deployment customisations, not product UI) is imported unlayered and last, so it still wins over
+every layer. `custom/plugins` is not loaded, because Sass has no glob imports; this is a documented to-do.
 
 ## 12. Checklist for every UI change
 
