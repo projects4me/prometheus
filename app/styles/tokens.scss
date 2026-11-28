@@ -44,6 +44,7 @@
   --p4m-grey-500: #808080;
   --p4m-grey-520: #7a7a7a;
   --p4m-grey-535: #777777;
+  --p4m-grey-550: #737373;
   --p4m-grey-555: #717171;
   --p4m-grey-560: #707070;
   --p4m-grey-600: #666666;
@@ -256,9 +257,12 @@
   --p4m-space-10: 1rem;
   --p4m-space-12: 1.2rem;
   --p4m-space-15: 1.5rem;
+  --p4m-space-16: 1.6rem;
+  --p4m-space-17: 1.7rem;
   --p4m-space-20: 2rem;
   --p4m-space-25: 2.5rem;
   --p4m-space-30: 3rem;
+  --p4m-space-34: 3.4rem;
   --p4m-space-40: 4rem;
   --p4m-space-42-5: 4.25rem;
   --p4m-space-44: 4.4rem;
@@ -281,6 +285,7 @@
   --p4m-space-0-67em: 0.67em;
   --p4m-space-0-75em: 0.75em;
   --p4m-space-1em: 1em;
+  --p4m-space-1pct: 1%;
   --p4m-space-5pct: 5%;
   --p4m-space-7pct: 7%;
   // named steps (aliases, values unchanged)
@@ -400,6 +405,7 @@
 
   /* ── Motion ───────────────────────────────────────────────────────────── */
   // AdminLTE's shell slide (content, footer, navbar and logo follow the sidebar)
+  --p4m-duration-150: 0.15s;
   --p4m-duration-300: 0.3s;
   --p4m-ease-in-out: ease-in-out;
   // the sidebar menu's active bar (border-left-color)

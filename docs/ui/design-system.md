@@ -274,15 +274,18 @@ exact value, so the foundation CSS that replaces Bootstrap and AdminLTE uses tok
 | `--p4m-space-xl` | `var(--p4m-space-30)` (`3rem`) | AdminLTE 30px |
 
 Raw: `--p4m-space-` `neg-20`, `neg-16-5`, `neg-15`, `neg-10`, `neg-8`, `neg-7`, `neg-5`, `neg-3`, `neg-2`, `neg-1`,
-`0`, `1`, `2`, `3`, `4`, `5`, `6`, `7`, `7-5`, `8`, `9`, `9-5`, `10`, `12`, `15`, `20`, `25`, `30`, `40`, `42-5`,
+`0`, `1`, `2`, `3`, `4`, `5`, `6`, `7`, `7-5`, `8`, `9`, `9-5`, `10`, `12`, `15`, `16`, `17`, `20`, `25`, `30`, `34`, `40`, `42-5`,
 `44`, `50`, `60`, `90`, `100`, `175`, `180`, `190`, `200`, `230`, `250`, `280`, `0-2em`, `0-3em`, `0-35em`, `0-6em`,
-`0-625em`, `0-67em`, `0-75em`, `1em`, `5pct`, `7pct`. (`175`, `250`, `280` and `5pct` came with the shell, aprom-5058:
+`0-625em`, `0-67em`, `0-75em`, `1em`, `1pct`, `5pct`, `7pct`. (`175`, `250`, `280` and `5pct` came with the shell, aprom-5058:
 the user card height, the `.content` min-height, the header menu width and the phone menu offset. `44`, `180` and
-`200` came with the sidebar, aprom-5059: the collapsed sidebar's hover flyout top, width and badge offset.)
+`200` came with the sidebar, aprom-5059: the collapsed sidebar's hover flyout top, width and badge offset. `16`,
+`17`, `34` and `1pct` came with the forms, aprom-5063: the checkbox mark and box, the input height and the input-group
+addon width.)
 
 **Motion:** `--p4m-duration-300` (`0.3s`) and `--p4m-ease-in-out` (`ease-in-out`), AdminLTE's shell slide: content,
 footer, navbar and logo follow the sidebar as it collapses or opens. `--p4m-ease` (`ease`): the sidebar menu's
-active bar (`border-left-color`, with `--p4m-duration-300`).
+active bar (`border-left-color`, with `--p4m-duration-300`). `--p4m-duration-150` (`0.15s`, aprom-5063): Bootstrap's
+input and checkbox border-colour transition.
 
 **Shell widths** are Sass variables in `app/styles/variables.scss`, because the foundation shell and
 `modules/nav.scss` both need them: `$sidebarWidth` (`200px`) and `$sidebarCollapsedWidth` (`50px`).
@@ -431,6 +434,7 @@ colours of `rgba()` literals are included; the alpha comes from `color-mix`.
 | `--p4m-grey-500` | `#808080` | user |
 | `--p4m-grey-520` | `#7a7a7a` | role (darken $mediumColor 12%) |
 | `--p4m-grey-535` | `#777777` | gantt, idea, infinite-scroll, notifications-sidebar, profile, role |
+| `--p4m-grey-550` | `#737373` | foundation forms (`.help-block`, aprom-5063) |
 | `--p4m-grey-555` | `#717171` | profile |
 | `--p4m-grey-560` | `#707070` | gantt (darken $mediumColor 16%) |
 | `--p4m-grey-600` | `#666666` | gantt, header (lighten $darkColor 20%), idea, inline-editable, toolbar, uploads |
