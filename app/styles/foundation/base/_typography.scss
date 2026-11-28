@@ -335,3 +335,20 @@ pre code {
   background-color: transparent;
   border-radius: var(--p4m-radius-none);
 }
+
+// User content: long unbroken text (URLs, file names, hashes) wraps at any point when it would
+// overflow. Kept off body on purpose: it lowers min-content width, which would let flex and grid
+// items shrink in layouts that rely on it.
+.comment-text,
+.idea-message-body,
+.issue-subject,
+.toastui-editor-contents {
+  overflow-wrap: anywhere;
+}
+
+// Table cells and box titles use break-word: it wraps only a token that overflows and keeps
+// min-content width, so auto-layout columns and flex headers don't collapse.
+.box-title,
+.table td {
+  overflow-wrap: break-word;
+}
