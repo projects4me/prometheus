@@ -1,0 +1,90 @@
+/*
+  Issue::LinkIssueModal (app/components/issue/link-issue-modal.hbs): an AppUi::Modal whose dialog has the class
+  .link-issue-modal, and .link-issue-modal-phone on phones (aprom-5092).
+  .link-issue-modal.app-modal .modal-dialog (0,3,0) keeps the width over AppUi::Modal's phone sheet
+  (dialog.app-modal .modal-dialog, 0,2,2, components/app-ui-modal.scss, later in this layer).
+*/
+.link-issue-modal {
+  &.app-modal .modal-dialog {
+    width: 860px;
+    max-width: 95%;
+  }
+
+  .link-issue-search {
+    margin-bottom: 10px;
+  }
+
+  .link-issue-rows {
+    margin-top: 10px;
+    margin-bottom: 0;
+  }
+
+  .link-issue-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 4px 0;
+  }
+
+  .link-issue-row-issue {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .link-issue-row-relation {
+    flex: 0 0 200px;
+
+    .form-field {
+      margin: 0;
+    }
+  }
+}
+
+// Phones: the Link issue modal is full screen, one relation for every selected issue
+@media (max-width: 767px) {
+  dialog.app-modal.link-issue-modal-phone .modal-dialog {
+    height: 100vh;
+    height: 100dvh;
+  }
+
+  .link-issue-modal {
+    .link-issue-phone-relations {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-bottom: 10px;
+    }
+
+    .link-issue-phone-results {
+      margin: 0;
+    }
+
+    .link-issue-phone-result {
+      padding: 8px 0;
+      border-bottom: var(--p4m-border-width-1) solid var(--p4m-grey-45);
+
+      label {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        margin: 0;
+        font-weight: var(--p4m-font-weight-400);
+      }
+
+      input[type="checkbox"] {
+        flex: 0 0 auto;
+        margin-top: 3px;
+      }
+    }
+
+    .link-issue-phone-result-info {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+
+    .link-issue-phone-result-subject {
+      display: block;
+      overflow-wrap: anywhere;
+    }
+  }
+}

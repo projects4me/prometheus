@@ -1,1 +1,12 @@
-// The Issues module group's component styles (aprom-5083). Empty until its move issue fills it.
+// The Issues module group's component styles (aprom-5083, filled by aprom-5092): one file per component,
+// scoped under the component's root class.
+@import 'app-ui/status-label.scss';
+@import 'issue/issue-details.scss';
+@import 'issue/assignee-select.scss';
+@import 'issue/blocked-by-tag.scss';
+@import 'issue/issue-tags.scss';
+@import 'issue/linked-issues.scss';
+@import 'issue/link-issue-modal.scss';
+@import 'issue/file-preview.scss';
+@import 'issue/issue-planning.scss';
+@import 'issue/issue-plan-task-node.scss';

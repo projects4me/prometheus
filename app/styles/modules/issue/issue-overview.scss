@@ -1,0 +1,24 @@
+/*
+  Issue overview cell (aprom-5092): td.issue-overview with its .issue-block, on the issue list
+  (app/project/issue/index) and the project dashboard's issue list (app/project/index).
+  .no-child-issues, .child-issue and .current-issue are not in any template today; they are kept as they were.
+*/
+.issue-overview {
+  overflow-y: auto;
+
+  &.no-child-issues {
+    min-height: var(--p4m-space-100);
+  }
+}
+
+.child-issue {
+  margin-left: var(--p4m-space-10);
+  .issue-block {
+    padding-left: var(--p4m-space-5);
+    border-left: 0.4rem solid var(--p4m-color-warning);
+  }
+}
+
+.current-issue {
+  border-left: 0.4rem solid var(--p4m-color-brand);
+}

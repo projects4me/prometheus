@@ -1,0 +1,51 @@
+/*
+  Issue list page (app/templates/app/project/issue/index.hbs), under the root class its template has, .issues
+  (aprom-5092). No ancestor class fits to scope it further: the page sits in the project template's
+  section.content, AdminLTE's generic content wrapper.
+*/
+.issues {
+  .nav-pills {
+    > li > a {
+      margin-right: var(--p4m-space-20);
+    }
+
+    a:hover {
+      color: var(--p4m-color-brand);
+    }
+
+    .search-name {
+      margin-right: var(--p4m-space-10);
+    }
+
+    .btn-group {
+      position: absolute;
+      right: var(--p4m-space-10);
+      top: var(--p4m-space-3);
+    }
+
+    .fa-filter {
+      position: absolute;
+      right: var(--p4m-space-5);
+      top: var(--p4m-space-10);
+    }
+  }
+  .btn-group > .btn-box-tool:hover > .fa {
+    color: var(--p4m-color-brand);
+  }
+
+  .dropdown-menu > li > a:hover {
+    background-color: var(--p4m-color-surface);
+  }
+
+  .dropdown-menu li + li {
+    border-top: 0.1rem solid var(--p4m-color-border);
+  }
+
+  .issue-list {
+    .select-box {
+      input[type="checkbox"] {
+        margin-top: var(--p4m-space-8);
+      }
+    }
+  }
+}

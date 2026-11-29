@@ -1,0 +1,31 @@
+/*
+  Issue status colours (aprom-5092): AppUi::StatusLabel (app/components/app-ui/status-label.hbs) renders
+  span.badge.<status>, and so do the issue details status menu, the dashboard widgets and the project pages; the
+  task board's move-to dots (span.board-move-dot.<status>) use the same classes. The classes stay global because
+  those are not all badges. The inline status-style colour (an important declaration) wins over these when the status has one.
+  No important flag: the modules and pages that paint a status their own way (.issue, the project dashboard, the
+  calendar, the document links, the Gantt) are in a later layer.
+*/
+.done,
+.complete {
+  background-color: var(--p4m-color-status-done);
+}
+
+.closed {
+  background-color: var(--p4m-color-status-closed);
+}
+
+.deferred,
+.pending,
+.feedback {
+  background-color: var(--p4m-color-status-pending);
+}
+
+.in_review,
+.new {
+  background-color: var(--p4m-color-status-new);
+}
+
+.in_progress {
+  background-color: var(--p4m-color-status-in-progress);
+}

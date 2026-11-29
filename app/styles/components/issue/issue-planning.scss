@@ -1,0 +1,113 @@
+/*
+  Issue::IssuePlanning (app/components/issue/issue-planning.hbs): the AI planning AppUi::Modal, whose dialog has
+  the class .issue-plan-modal; its rules are scoped under it (aprom-5092).
+  .issue-plan-modal.app-modal .modal-dialog (0,3,0) keeps the width over AppUi::Modal's phone sheet
+  (dialog.app-modal .modal-dialog, 0,2,2, components/app-ui-modal.scss, later in this layer).
+  .issue-plan-test-case-pre is not in any template today; it is kept as it was.
+*/
+.issue-plan-modal {
+  &.app-modal .modal-dialog {
+    width: 50%;
+  }
+
+  .issue-plan-task-list {
+    margin-top: var(--p4m-space-15);
+  }
+
+  .issue-plan-task-card {
+    box-shadow: rgba(14, 30, 37, 0.12) 0px 0.2rem 0.4rem 0px, rgba(14, 30, 37, 0.32) 0px 0.2rem 1.6rem 0px;
+    border-radius: var(--p4m-radius-6);
+    padding: var(--p4m-space-15);
+    margin-bottom: var(--p4m-space-15);
+    background: var(--p4m-slate-15);
+
+    .task-total-estimated {
+      text-align: end;
+      font-style: italic;
+      font-weight: var(--p4m-font-weight-600);
+    }
+  }
+
+  .issue-plan-task-header {
+    font-weight: var(--p4m-font-weight-600);
+    margin-bottom: var(--p4m-space-5);
+    @include flexbox($display: flex);
+    justify-content: space-between;
+
+    input[type="checkbox"] {
+      margin: 0 var(--p4m-space-5) 0 0;
+    }
+
+    .issue-subject {
+      @include flexbox($display: flex);
+    }
+
+    .issue-estimated-hours {
+      text-align: right;
+    }
+
+    .task-own-estimated {
+      font-style: italic;
+      font-weight: var(--p4m-font-weight-400);
+    }
+  }
+
+  .issue-plan-task-test {
+    box-shadow: rgba(67, 71, 85, 0.27) 0px 0px 0.25rem, rgba(90, 125, 188, 0.05) 0px 0.25rem 1rem;
+    padding: var(--p4m-space-5);
+    border-radius: 0.6rem;
+    margin-bottom: var(--p4m-space-5);
+  }
+
+  .issue-plan-task-test-estimated-hours {
+    font-style: italic;
+  }
+
+  .issue-plan-task-desc {
+    margin-bottom: var(--p4m-space-5);
+    color: var(--p4m-color-text);
+  }
+
+  .issue-plan-task-dependency {
+    margin-top: 0.25rem;
+    font-size: var(--p4m-font-size-90pct);
+    color: var(--p4m-color-brand);
+  }
+
+  .dependency-disabled {
+    text-decoration: line-through;
+  }
+
+  .issue-plan-task-tests {
+    margin-top: var(--p4m-space-10);
+    padding-inline-start: var(--p4m-space-20);
+    ul {
+      list-style: none;
+      padding-left: 0;
+    }
+
+    li {
+      input[type="checkbox"] {
+        margin: 0 var(--p4m-space-5) 0 0;
+      }
+    }
+
+    .issue-plan-task-test-header {
+      @include flexbox($display: flex);
+
+      .issue-plan-task-test-header-scenario {
+        margin-right: var(--p4m-space-5);
+      }
+    }
+  }
+
+  .issue-plan-test-case-pre {
+    white-space: pre-wrap;
+    background: var(--p4m-grey-40);
+    padding: var(--p4m-space-5);
+    border-radius: var(--p4m-radius-4);
+    font-size: 0.95em;
+    margin: 0.25rem 0;
+    color: var(--p4m-grey-865);
+  }
+}

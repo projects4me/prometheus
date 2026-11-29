@@ -1,0 +1,36 @@
+/*
+  Issue::FilePreview (app/components/issue/file-preview.hbs), under its root class .filePreviewModal
+  (aprom-5092). The wiki page (app/project/wiki/page) wraps its own file preview AppUi::Modal in the same class.
+  .filePreviewModal .app-modal .modal-dialog (0,3,0) keeps the size on phones over AppUi::Modal's bottom sheet
+  (dialog.app-modal .modal-dialog, 0,2,2, components/app-ui-modal.scss, later in this layer).
+*/
+.filePreviewModal {
+  .app-modal .modal-dialog {
+    width: var(--p4m-space-90pct);
+    max-width: 1200px;
+    height: 90vh;
+    .modal-content {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      border-radius: var(--p4m-radius-none);
+      .modal-body {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow: auto;
+        text-align: center;
+        iframe, .file-preview-frame {
+          width: 100%;
+          height: 100%;
+          border: 0;
+        }
+        .file-preview-image {
+          max-width: 100%;
+          max-height: 100%;
+          object-fit: contain;
+        }
+      }
+    }
+  }
+}

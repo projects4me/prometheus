@@ -1,0 +1,10 @@
+/*
+  Create issue page (app/templates/app/project/issue/create.hbs), under its root class .create-issue (aprom-5092).
+*/
+.create-issue {
+  [data-form-field="label"] {
+    label {
+      color: var(--p4m-color-brand);
+    }
+  }
+}

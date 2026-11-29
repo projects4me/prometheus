@@ -1,0 +1,304 @@
+/*
+  Issue::IssueDetails (app/components/issue/issue-details.hbs), scoped under its root class .issue (aprom-5092).
+  AppUi::Skeleton::IssueDetail has the same root class and uses the description, conversation and members rules.
+  The add-watchers modal is rendered outside the root, so .project-members-list stays global (no ancestor fits).
+*/
+.issue {
+  .issue-details-assignee-row {
+    display: flex;
+    align-items: flex-start;
+  }
+
+  .issue-details-assignee {
+    flex: 0 0 auto;
+    max-width: var(--p4m-space-25pct); // the avatar steps down (@minSize) to fit
+    min-width: 70px; // the 40px m avatar plus the 15px gutter on both sides
+    padding: 0 15px;
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+
+  .issue-details-assignee-row > .issue-description {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 0 15px;
+  }
+
+  .issue-description {
+    overflow-wrap: break-word;
+
+    img {
+      max-width: 100%;
+      height: auto;
+    }
+  }
+
+  .issue-title {
+    width: var(--p4m-space-90pct);
+  }
+
+  // Status menu of the title badge
+  .issue-status {
+    display: inline-block;
+    cursor: pointer;
+    .dropdown-menu {
+      min-width: auto;
+      padding: var(--p4m-space-5) 0;
+      border-radius: 0.4rem;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+
+    .dropdown-menu li {
+      padding: 0;
+
+      div {
+        padding: var(--p4m-space-8) var(--p4m-space-15);
+        display: block;
+        white-space: nowrap;
+
+        &:hover {
+          background-color: var(--p4m-grey-40);
+        }
+      }
+    }
+
+    i {
+      margin-left: var(--p4m-space-5);
+    }
+  }
+
+  // The AI plan button in the toolbar
+  [data-btn="ai-plan"] {
+    i {
+      color: var(--p4m-color-warning);
+    }
+  }
+
+  // The watcher button and the add-watchers button over it, in the toolbar
+  .watcher-container {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    position: relative;
+
+    .btn-sm {
+      position: absolute;
+      top: var(--p4m-space-neg-3);
+      right: var(--p4m-space-6);
+      height: 0;
+      width: 0;
+      padding: 0;
+
+      // Specificity 0,3,1: beats the toolbar's button icon size (.toolbar-container .toolbar-actions button i,
+      // 0,2,2, later in this layer) without an important flag.
+      i {
+        font-size: var(--p4m-font-size-10);
+      }
+    }
+  }
+
+  .issue-activities {
+    padding-left: var(--p4m-space-15);
+    padding-top: var(--p4m-space-15);
+    padding-bottom: var(--p4m-space-15);
+  }
+
+  .issue-conversation-section {
+    .box-comments .box-footer {
+      background: var(--p4m-grey-0);
+    }
+    margin-top: 0;
+  }
+
+  .attachments .attachment-preview-link {
+    display: block;
+  }
+
+  // Assignee dropdown in the people box (.users-list holds Issue::AssigneeSelect)
+  .users-list {
+    .dropdown {
+      .users-list-name {
+        margin-right: var(--p4m-space-3);
+        cursor: pointer;
+      }
+
+      .dropdown-menu {
+        padding: 0;
+        li {
+          display: flex;
+          align-items: center;
+          padding: var(--p4m-space-5) var(--p4m-space-10);
+          color: var(--p4m-color-text);
+          text-decoration: none;
+          cursor: pointer;
+
+          &:hover,
+          &:focus {
+            background-color: var(--p4m-color-brand);
+            color: var(--p4m-grey-0);
+            outline: none;
+          }
+
+          &:focus-visible {
+            outline: 2px solid var(--p4m-color-brand);
+            outline-offset: -2px;
+          }
+        }
+      }
+    }
+  }
+
+  // Time logs
+  .time-log {
+    list-style: none;
+    margin: 0;
+    padding: 0 var(--p4m-space-5);
+
+    .item {
+      border-radius: var(--p4m-radius-3);
+      -webkit-box-shadow: var(--p4m-shadow-box);
+      box-shadow: var(--p4m-shadow-box);
+      background: var(--p4m-grey-0);
+      padding-bottom: 0;
+      margin-bottom: var(--p4m-space-5);
+    }
+
+    .item:before,
+    .item:after {
+      content: " ";
+      display: table;
+    }
+
+    .item:after {
+      clear: both;
+    }
+
+    .user-title {
+      font-weight: var(--p4m-font-weight-600);
+    }
+
+    .time-log-user {
+      float: left;
+    }
+
+    .log-edit {
+      position: absolute;
+      right: 0;
+      margin-right: var(--p4m-space-20);
+      font-size: var(--p4m-font-size-14);
+      color: var(--p4m-color-text-disabled);
+      cursor: pointer;
+      &:hover {
+        color: var(--p4m-color-danger);
+      }
+    }
+
+    .no-entry {
+      text-align: center;
+      margin: var(--p4m-space-20);
+      color: var(--p4m-color-text-disabled);
+      font-style: italic;
+    }
+
+    .log-info {
+      margin-left: var(--p4m-space-60);
+
+      .log-description {
+        display: block;
+        color: var(--p4m-color-text);
+        max-height: 150px;
+        overflow-y: auto;
+        overflow-x: hidden;
+        white-space: normal;
+        overflow-wrap: anywhere;
+
+        img,
+        video {
+          max-width: 100%;
+          height: auto;
+        }
+
+        iframe {
+          max-width: 100%;
+        }
+
+        table {
+          display: block;
+          max-width: 100%;
+          overflow-x: auto;
+        }
+
+        pre {
+          white-space: pre-wrap;
+          overflow-x: auto;
+        }
+
+        ul,
+        ol {
+          padding-left: var(--p4m-space-20);
+        }
+      }
+
+      .log-entry {
+        font-size: var(--p4m-font-size-20);
+        padding: var(--p4m-space-15);
+      }
+    }
+  }
+
+  .time-log-in-box > .item {
+    -webkit-box-shadow: var(--p4m-shadow-none);
+    box-shadow: var(--p4m-shadow-none);
+    border-radius: var(--p4m-radius-none);
+    border-bottom: var(--p4m-border-width-1) solid var(--p4m-grey-45);
+
+    // The last row has no border, as .product-list-in-box gives it (legacy layer, which this layer overrides)
+    &:last-of-type {
+      border-bottom-width: 0;
+    }
+  }
+}
+
+// The members picker of the add-watchers modal (and its skeleton)
+.project-members-list {
+  display: flex;
+  align-items: center;
+  gap: var(--p4m-space-5);
+  flex-wrap: wrap;
+
+  .member-item {
+    max-width: var(--p4m-space-100);
+    width: var(--p4m-space-100);
+
+    button {
+      position: absolute;
+      right: var(--p4m-space-4);
+      top: var(--p4m-space-2);
+    }
+
+    p {
+      text-align: center;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      width: 100%;
+    }
+
+    // Specificity 0,2,1: beats AppUi::Avatar's picture size (.app-ui-avatar .app-ui-avatar-image, 0,2,0) without an
+    // important flag. The pictures are all inside .member-item.
+    img {
+      width: var(--p4m-space-60);
+      height: var(--p4m-space-60);
+    }
+  }
+
+  .btn-xs {
+    padding: 0.125rem 0.375rem;
+    font-size: 0.75rem;
+    line-height: 1.2;
+    position: relative;
+    top: 0;
+    right: 8px;
+    border-radius: var(--p4m-radius-round);
+  }
+}
