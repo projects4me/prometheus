@@ -1,0 +1,36 @@
+// AppUi::GanttChart::GhostSection: blockers from other projects of the workspace, read-only.
+
+.gantt-ghost-heading {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.gantt-grid-row.gantt-ghost-row {
+  color: var(--p4m-color-text-muted);
+  cursor: default;
+  background: repeating-linear-gradient(45deg, var(--p4m-grey-45), var(--p4m-grey-45) 3px, var(--p4m-color-surface) 3px, var(--p4m-color-surface) 6px);
+
+  &:hover {
+    background: repeating-linear-gradient(45deg, var(--p4m-grey-45), var(--p4m-grey-45) 3px, var(--p4m-color-surface) 3px, var(--p4m-color-surface) 6px);
+  }
+
+  .gantt-ghost-code {
+    color: inherit;
+    font-weight: 600;
+    text-decoration: underline;
+  }
+}
+
+.gantt-bar.gantt-ghost-bar {
+  height: var(--gantt-task-bar-height, 20px);
+  min-width: 20px;
+  border: 1px dashed var(--p4m-color-brand);
+  border-radius: var(--p4m-radius-none);
+  background: var(--p4m-grey-45);
+  box-shadow: none;
+  box-sizing: border-box;
+  cursor: default;
+  opacity: 0.8;
+  z-index: 2;
+}

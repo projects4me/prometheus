@@ -1,0 +1,65 @@
+// The project Gantt page (templates/app/project/gantt.hbs and its loading skeleton), under their root class
+// .gantt-view. The chart's own styles are in components/app-ui/gantt-chart/. The rules here override rules of
+// earlier layers that also match the chart, so they sit in the pages layer.
+
+.gantt-view {
+  width: 100%;
+  overflow: hidden;
+
+  // The loading skeleton (AppUi::Skeleton::Gantt) has a .gantt-container too. The chart's .gantt-container
+  // min-height (components/app-ui/gantt-chart/gantt-chart.scss) has always won over the skeleton's own 42rem;
+  // the skeleton's rule now comes later in the same layer, so the page keeps the old value.
+  &.gantt-skeleton .gantt-container {
+    min-height: 0;
+  }
+
+  // The Task Board's divider on the quick view's edge: its own .board-panel-divider rule sits in the modules
+  // layer.
+  .gantt-quick-view .board-panel-divider {
+    left: -0.1rem;
+  }
+
+  // Gantt bar colours per status: the --p4m-gantt-bar-* tokens, each one gives white text at least 4.5:1 contrast
+  // (guarded by tests/unit/gantt/bar-colours-test.js). Gantt-only: status labels elsewhere keep their own colours.
+  // They override the global status classes (.new, .done, ...) of the modules layer. Unknown statuses fall back
+  // to the deferred colour.
+  .gantt-bar-task {
+    background-color: var(--p4m-gantt-bar-deferred);
+
+    &.new {
+      background-color: var(--p4m-gantt-bar-new);
+    }
+
+    &.in_progress {
+      background-color: var(--p4m-gantt-bar-in-progress);
+    }
+
+    &.in_review {
+      background-color: var(--p4m-gantt-bar-in-review);
+    }
+
+    &.feedback {
+      background-color: var(--p4m-gantt-bar-feedback);
+    }
+
+    &.done {
+      background-color: var(--p4m-gantt-bar-done);
+    }
+
+    &.closed {
+      background-color: var(--p4m-gantt-bar-closed);
+    }
+
+    &.deferred {
+      background-color: var(--p4m-gantt-bar-deferred);
+    }
+
+    &.complete {
+      background-color: var(--p4m-gantt-bar-done);
+    }
+
+    &.pending {
+      background-color: var(--p4m-gantt-bar-deferred);
+    }
+  }
+}

@@ -1,1 +1,14 @@
-// The Gantt module group's component styles (aprom-5083). Empty until its move issue fills it.
+// The Gantt module group's component styles: AppUi::GanttChart and its sub-components, one file each.
+// ghost-section comes after gantt-bar: its ghost bar overrides the bar's look at the same specificity.
+@import 'app-ui/gantt-chart/gantt-chart.scss';
+@import 'app-ui/gantt-chart/timeline-header.scss';
+@import 'app-ui/gantt-chart/gantt-row.scss';
+@import 'app-ui/gantt-chart/task-row.scss';
+@import 'app-ui/gantt-chart/gantt-bar.scss';
+@import 'app-ui/gantt-chart/ghost-section.scss';
+@import 'app-ui/gantt-chart/dependency-layer.scss';
+@import 'app-ui/gantt-chart/issue-details-panel.scss';
+@import 'app-ui/gantt-chart/selection-bar.scss';
+@import 'app-ui/gantt-chart/link-type-picker.scss';
+@import 'app-ui/gantt-chart/edit-sheet.scss';
+@import 'app-ui/gantt-chart/grid-resizer.scss';

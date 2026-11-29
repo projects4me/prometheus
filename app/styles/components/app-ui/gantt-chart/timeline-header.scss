@@ -1,0 +1,120 @@
+// AppUi::GanttChart::TimelineHeader: the two header rows of every scale.
+@import 'variables';
+
+/* Two rows in every scale: the header is 2 x $gantt-header-row-height, the grid header matches it */
+.gantt-header-row {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  height: $gantt-header-row-height;
+  border-bottom: 1px solid var(--p4m-grey-120);
+
+  &.top-row {
+    background: var(--p4m-grey-25);
+    font-weight: 600;
+    font-size: 13px;
+  }
+
+  &.bottom-row {
+    background: var(--p4m-color-surface);
+    font-size: 11px;
+  }
+}
+
+.gantt-header-cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  padding: 0 5px;
+  border-right: 1px solid var(--p4m-grey-120);
+
+  &.month-cell {
+    font-weight: 600;
+    color: var(--p4m-color-text);
+    background: var(--p4m-grey-60);
+  }
+
+  &.day-cell {
+    width: var(--gantt-day-width);
+    min-width: var(--gantt-day-width);
+    color: var(--p4m-grey-600);
+    font-size: 11px;
+
+    &.first-of-month {
+      border-left: 2px solid var(--p4m-grey-200);
+    }
+
+    &.current-week {
+      background: color-mix(in srgb, var(--p4m-color-brand) 10%, transparent);
+    }
+
+    &.current-week-first {
+      border-left: 2px solid var(--p4m-color-brand);
+    }
+
+    &.current-week-last {
+      border-right: 2px solid var(--p4m-color-brand);
+    }
+
+    &.current-day {
+      background: var(--p4m-color-brand);
+      color: var(--p4m-grey-0);
+      font-weight: 600;
+      position: relative;
+
+      &::after {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: var(--p4m-color-brand-strong);
+      }
+    }
+  }
+
+  &.year-cell,
+  &.week-cell {
+    justify-content: center;
+  }
+
+  /* Hours: a working day on top, its hour columns below; a dashed line between two days */
+  &.hours-day-cell {
+    font-weight: 600;
+    color: var(--p4m-color-text);
+    background: var(--p4m-grey-60);
+    border-right: 1px dashed var(--p4m-grey-200);
+  }
+
+  &.hour-cell {
+    width: calc(var(--gantt-day-width) / var(--gantt-hours-per-day, 9));
+    min-width: calc(var(--gantt-day-width) / var(--gantt-hours-per-day, 9));
+    padding: 0;
+    color: var(--p4m-grey-600);
+    font-size: 11px;
+
+    &.day-start {
+      border-left: 1px dashed var(--p4m-grey-200);
+    }
+  }
+
+  /* Year, month and week spans: --span-days is set per cell, the day width once on the chart root */
+  &.year-cell,
+  &.month-cell,
+  &.week-cell,
+  &.hours-day-cell {
+    width: calc(var(--span-days) * var(--gantt-day-width));
+    min-width: calc(var(--span-days) * var(--gantt-day-width));
+  }
+}
+
+.gantt-timeline-header {
+  position: sticky;
+  width: fit-content;
+  top: 0;
+  z-index: 10;
+  background: var(--p4m-color-surface);
+  border-bottom: 2px solid var(--p4m-grey-135);
+}

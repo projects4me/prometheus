@@ -1,0 +1,36 @@
+// AppUi::GanttChart::GanttRow: a milestone's grid row and timeline row (its task rows are TaskRow).
+
+/* The milestone label stays in view while the timeline scrolls sideways */
+.gantt-milestone-label {
+  position: sticky;
+  left: 0;
+  z-index: 5;
+  display: inline-block;
+  padding: 0 10px;
+  line-height: var(--gantt-row-height, 36px);
+  background: color-mix(in srgb, var(--p4m-grey-0) 85%, transparent);
+}
+
+.gantt-milestone-toggle {
+  border: 0;
+  background: transparent;
+  padding: 0;
+
+  i {
+    width: 16px;
+    font-size: 12px;
+    color: var(--p4m-grey-600);
+  }
+}
+
+.gantt-grid-name .gantt-milestone-toggle {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: left;
+}
+
+.gantt-grid-count {
+  flex: 0 0 auto;
+}

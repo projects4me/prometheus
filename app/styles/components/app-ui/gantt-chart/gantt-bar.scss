@@ -1,0 +1,273 @@
+// AppUi::GanttChart::GanttBar: milestone and task bars, their % done fill, label, resize handles and link dots.
+// The status colours are in pages/gantt/gantt.scss: they override the global status classes of the modules layer.
+
+/* Gantt Bars */
+.gantt-bar {
+  position: absolute;
+  /* --bar-start and --bar-days are in day columns (fractions for planned times); --bar-shift and --bar-stretch
+     carry the live drag/resize offset */
+  left: calc(var(--bar-start, 0) * var(--gantt-day-width) + var(--bar-shift, 0px));
+  width: max(
+    4px,
+    calc(var(--bar-days, 1) * var(--gantt-day-width) + var(--bar-stretch, 0px))
+  );
+  height: 28px;
+  top: 50%;
+  transform: translateY(-50%);
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  padding: 0 10px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+
+  &:hover {
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+  }
+
+  /* The assignee's photo at the bar's right end, where the grid has no Who column; the label ends before it */
+  .assignee-avatar {
+    position: absolute;
+    right: 0;
+    top: 0;
+    line-height: 0;
+    pointer-events: none;
+  }
+
+  &.has-assignee-photo .bar-label-clip {
+    right: 24px;
+  }
+}
+
+/* The % done fill: the bar's own colour darkened from the left (tasks), or the brand-strong colour (milestones) */
+.gantt-bar-fill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: calc(var(--bar-progress, 0) * 1%);
+  background: color-mix(in srgb, var(--p4m-grey-1000) 25%, transparent);
+  pointer-events: none;
+}
+
+/* Thin bars: square, flat, with the label after the bar on the same line, so it never reaches the next row */
+.gantt-bar-milestone,
+.gantt-bar-task {
+  padding: 0;
+  /* short bars stay wide enough to grab at the narrow scales */
+  min-width: 20px;
+  border-radius: var(--p4m-radius-none);
+  box-shadow: none;
+
+  &:hover {
+    box-shadow: none;
+  }
+
+  .bar-label {
+    position: absolute;
+    left: calc(100% + 6px);
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 11px;
+    line-height: 1;
+    color: var(--p4m-color-text);
+    white-space: nowrap;
+    pointer-events: none; /* Prevent text selection during drag */
+  }
+}
+
+.gantt-bar-milestone {
+  height: 8px;
+  background: var(--p4m-grey-200);
+
+  .gantt-bar-fill {
+    background: var(--p4m-color-brand-strong);
+  }
+}
+
+.gantt-bar-task {
+  height: var(--gantt-task-bar-height, 20px);
+  z-index: 2;
+
+  /* Selected or keyboard-focused: a square ring, with the resize handles and link dot kept visible */
+  &.selected,
+  &:focus-visible {
+    outline: 2px solid var(--p4m-color-brand-strong);
+    outline-offset: 2px;
+  }
+
+  /* The bar under the pointer while a link is dragged onto it */
+  &.link-target {
+    outline: 2px solid var(--p4m-color-brand);
+    outline-offset: 0;
+  }
+
+  &.draggable {
+    cursor: grab;
+    user-select: none;
+
+    &:active {
+      cursor: grabbing;
+    }
+  }
+
+  &.dragging {
+    cursor: grabbing;
+    opacity: 0.7;
+    z-index: 100;
+  }
+
+  &.resizing {
+    opacity: 0.7;
+  }
+
+  &.resizing-left {
+    cursor: w-resize;
+  }
+
+  &.resizing-right {
+    cursor: e-resize;
+  }
+
+  /* The label lives inside the bar. overflow: clip (not hidden) keeps the clip from being a scroll
+     container, so the sticky label pins to the timeline's scroll edge yet stays inside the bar. */
+  .bar-label-clip {
+    position: absolute;
+    inset: 0;
+    overflow: clip;
+    pointer-events: none;
+  }
+
+  /* Milestone labels sit after the bar */
+  .bar-label.completed:not(.bar-label-inner) {
+    color: var(--p4m-color-text-muted);
+    text-decoration: line-through;
+  }
+
+  .bar-label.bar-label-inner {
+    position: sticky;
+    left: 0;
+    top: auto;
+    transform: none;
+    display: block;
+    box-sizing: border-box;
+    max-width: 100%;
+    height: 100%;
+    padding: 0 6px;
+    line-height: var(--gantt-task-bar-height, 20px);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: var(--p4m-color-text);
+
+    &.completed {
+      text-decoration: line-through;
+    }
+  }
+
+  /* Every bar colour is dark enough for white labels, 11px semibold */
+  .bar-label.bar-label-inner {
+    color: var(--p4m-color-surface);
+    font-size: 11px;
+    font-weight: 600;
+  }
+
+  /* The plum bar would hide the dark % done fill, so it gets a light one */
+  &.in_review .gantt-bar-fill {
+    background: color-mix(in srgb, var(--p4m-color-surface) 30%, transparent);
+  }
+
+  /* Ghost rows (other projects) keep their own look */
+  &.gantt-ghost-bar .bar-label.bar-label-inner {
+    color: var(--p4m-color-text);
+  }
+}
+
+.gantt-bar-hover-zones {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  /* The link dots stay hit-testable above the fill, the label and the resize handles */
+  z-index: 1;
+}
+
+.gantt-bar {
+  .hover-zone {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 24px;
+    pointer-events: auto;
+    display: flex;
+    align-items: center;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+
+    &.hover-zone-left {
+      left: -2.4rem;
+      justify-content: flex-start;
+    }
+
+    &.hover-zone-right {
+      right: -6rem;
+      justify-content: flex-end;
+    }
+  }
+
+  &:hover .hover-zone,
+  &.resizing .hover-zone,
+  &.dragging .hover-zone,
+  &.show-connectors .hover-zone {
+    opacity: 1;
+  }
+
+  .connector-dot {
+    position: relative;
+    width: 14px;
+    height: 14px;
+    border-radius: var(--p4m-radius-round);
+    border: 2px solid var(--p4m-color-brand);
+    background: var(--p4m-color-surface);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+    pointer-events: auto;
+    transition:
+      background 0.2s,
+      border-color 0.2s,
+      transform 0.2s;
+    flex-shrink: 0;
+
+    &:hover {
+      background: var(--p4m-color-brand);
+      border-color: var(--p4m-color-brand-strong);
+      transform: scale(1.1);
+    }
+
+    &:focus {
+      outline: none;
+      transform: scale(1.1);
+    }
+
+    &:active {
+      transform: scale(0.95);
+    }
+  }
+}
+
+/* Visible resize handles at both ends of the selected bar (the edge zones still do the resizing) */
+.gantt-bar-resize-handle {
+  position: absolute;
+  top: 50%;
+  width: 4px;
+  height: 10px;
+  margin-top: -5px;
+  background: var(--p4m-color-brand-strong);
+  pointer-events: none;
+
+  &.gantt-bar-resize-handle-start {
+    left: 1px;
+  }
+
+  &.gantt-bar-resize-handle-end {
+    right: 1px;
+  }
+}

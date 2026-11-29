@@ -1,0 +1,537 @@
+// AppUi::GanttChart: the chart box, its toolbar and search, the grid and timeline frame, the rows and cells
+// its row components share, the footer and the phone layout.
+@import 'variables';
+
+.gantt-chart {
+  width: 100%;
+  height: calc(100vh - 150px);
+  overflow: hidden;
+  background: var(--p4m-color-surface);
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 0;
+}
+
+.gantt-timeline-wrapper {
+  flex: 1;
+  /* Shrinks beside the quick view; the timeline keeps its own horizontal scroll */
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+
+  .nav-tabs-custom {
+    margin: 0;
+  }
+}
+
+.gantt-toolbar {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  padding: 10px 20px 0;
+  background: var(--p4m-color-surface);
+  border-bottom: 1px solid var(--p4m-grey-120);
+}
+
+.gantt-container {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  container: gantt / inline-size;
+}
+
+/* The grid's columns drop as it narrows, Planned start first (the chart carries gantt-grid-cols-N, the count that fits) */
+.gantt-chart {
+  &.gantt-grid-cols-4 .gantt-grid-planned,
+  &.gantt-grid-cols-3 .gantt-grid-planned,
+  &.gantt-grid-cols-2 .gantt-grid-planned,
+  &.gantt-grid-cols-1 .gantt-grid-planned,
+  &.gantt-grid-cols-0 .gantt-grid-planned,
+  &.gantt-grid-cols-3 .gantt-grid-est,
+  &.gantt-grid-cols-2 .gantt-grid-est,
+  &.gantt-grid-cols-1 .gantt-grid-est,
+  &.gantt-grid-cols-0 .gantt-grid-est,
+  &.gantt-grid-cols-2 .gantt-grid-date + .gantt-grid-date,
+  &.gantt-grid-cols-1 .gantt-grid-date + .gantt-grid-date,
+  &.gantt-grid-cols-0 .gantt-grid-date + .gantt-grid-date,
+  &.gantt-grid-cols-1 .gantt-grid-date,
+  &.gantt-grid-cols-0 .gantt-grid-date,
+  &.gantt-grid-cols-0 .gantt-grid-who {
+    display: none;
+  }
+}
+
+/* Phones - the List tab's issue list, with its own vertical scroll */
+.gantt-list-column {
+  width: 25%;
+  min-width: 300px;
+  overflow-y: auto;
+  border-right: 1px solid var(--p4m-grey-120);
+}
+
+/* The search band across the whole panel */
+.gantt-search {
+  position: relative;
+  z-index: 11;
+  padding: 8px 10px;
+  background: var(--p4m-color-surface);
+  border-bottom: 1px solid var(--p4m-grey-120);
+}
+
+/* The strip at the bottom of the panel: interaction hints and the shown range and counts */
+.gantt-footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 6px 10px;
+  border-top: 1px solid var(--p4m-grey-120);
+  background: var(--p4m-color-surface);
+  font-size: 12px;
+  color: var(--p4m-grey-535);
+
+  .gantt-footer-hints > span + span {
+    margin-left: 16px;
+  }
+
+  .gantt-footer-summary {
+    white-space: nowrap;
+  }
+}
+
+/* Right Side - Timeline */
+.gantt-timeline-wrapper {
+  .gantt-timeline-container {
+    flex: 1;
+    overflow-x: auto;
+    overflow-y: auto;
+    background: var(--p4m-color-surface);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+  }
+}
+
+/* One header band and one body: the grid (desktop) on the left, the timeline beside it, row for row */
+.gantt-scroll-header,
+.gantt-scroll-body {
+  display: flex;
+  width: max-content;
+  min-width: 100%;
+}
+
+.gantt-scroll-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: var(--p4m-color-surface);
+}
+
+.gantt-scroll-body {
+  flex: 1 0 auto;
+}
+
+.gantt-grid-header,
+.gantt-grid-column {
+  position: sticky;
+  left: 0;
+  flex: 0 0 auto;
+  width: var(--gantt-grid-width, #{$gantt-grid-width});
+  min-width: var(--gantt-grid-width, #{$gantt-grid-width});
+  background: var(--p4m-color-surface);
+  border-right: 1px solid var(--p4m-grey-120);
+}
+
+.gantt-grid-header {
+  z-index: 11;
+  box-sizing: border-box;
+  height: $gantt-header-row-height * 2 + 2px;
+  display: flex;
+  align-items: flex-end;
+  padding-bottom: 6px;
+  font-weight: 600;
+  border-bottom: 2px solid var(--p4m-grey-135);
+}
+
+/* Above the bars, the dependency lines and the in-row labels that scroll under it */
+.gantt-grid-column {
+  z-index: 9;
+}
+
+/* Grid rows and cells, shared by the milestone rows, task rows and ghost rows */
+.gantt-grid-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: var(--gantt-row-height, 36px);
+  box-sizing: border-box;
+  border-bottom: 1px solid color-mix(in srgb, var(--p4m-blue-890) 5%, transparent);
+
+  &.task-row {
+    cursor: pointer;
+
+    .gantt-grid-name {
+      padding-left: 30px;
+    }
+  }
+
+  &:hover,
+  &.selected {
+    background: color-mix(in srgb, var(--p4m-color-brand) 8%, transparent);
+  }
+
+  .gantt-grid-open {
+    visibility: hidden;
+  }
+
+  &:hover .gantt-grid-open,
+  &.selected .gantt-grid-open,
+  .gantt-grid-open:focus {
+    visibility: visible;
+  }
+}
+
+.gantt-grid-cell {
+  flex: 0 0 auto;
+  padding: 0 6px;
+  overflow: hidden;
+  white-space: nowrap;
+
+  &.gantt-grid-name {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding-left: 10px;
+  }
+
+  &.gantt-grid-who {
+    width: 44px;
+    text-align: center;
+  }
+
+  &.gantt-grid-date {
+    width: 64px;
+  }
+
+  &.gantt-grid-est {
+    width: 44px;
+  }
+
+  &.gantt-grid-planned {
+    width: 96px;
+    white-space: nowrap;
+  }
+}
+
+.gantt-grid-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.gantt-timeline-body {
+  position: relative;
+  /* Its own stacking context, so dragged bars and lines stay under the sticky grid */
+  z-index: 0;
+  width: var(--gantt-timeline-width);
+  min-height: 100%;
+}
+
+.gantt-grid-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--gantt-timeline-width);
+  height: 100%;
+  pointer-events: none;
+  /* Paints in DOM order below the rows, so the weekend shading and grid lines sit under the bars */
+  z-index: 0;
+}
+
+/* Now: a 2px line down the full body height at --today-start day columns (09:00 is a day's left edge, 18:00 its
+   right edge). Above the grid, below the bars */
+.gantt-today-line {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(var(--today-start, 0) * var(--gantt-day-width) - 1px);
+  width: 2px;
+  background: var(--p4m-color-brand);
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Saturday and Sunday columns of the one-week grid pattern */
+.gantt-grid-overlay .grid-weekend {
+  fill: color-mix(in srgb, var(--p4m-grey-200) 30%, transparent);
+}
+
+.gantt-grid-overlay .grid-line-vertical,
+.gantt-grid-overlay .grid-line-horizontal {
+  stroke: color-mix(in srgb, var(--p4m-blue-890) 8%, transparent);
+  stroke-width: 1;
+  shape-rendering: crispEdges;
+}
+
+.gantt-grid-overlay .grid-line-horizontal {
+  stroke: color-mix(in srgb, var(--p4m-blue-890) 5%, transparent);
+}
+
+/* Hours: the dashed line between two working days */
+.gantt-grid-overlay .grid-line-day {
+  stroke: color-mix(in srgb, var(--p4m-blue-890) 25%, transparent);
+  stroke-width: 1;
+  stroke-dasharray: 4 3;
+  shape-rendering: crispEdges;
+}
+
+.gantt-timeline-row {
+  position: relative;
+  height: var(--gantt-row-height, 36px);
+  box-sizing: border-box;
+  transition: background-color 0.2s;
+
+  &.selected {
+    background: color-mix(in srgb, var(--p4m-color-brand) 8%, transparent);
+  }
+
+  &.milestone-row {
+    height: var(--gantt-row-height, 36px);
+  }
+
+  .gantt-no-dates {
+    position: absolute;
+    left: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 12px;
+  }
+}
+
+/* Scrollbar styling */
+.gantt-timeline-wrapper .gantt-timeline-container::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.gantt-timeline-wrapper .gantt-timeline-container::-webkit-scrollbar-track {
+  background: var(--p4m-grey-55);
+}
+
+.gantt-timeline-wrapper .gantt-timeline-container::-webkit-scrollbar-thumb {
+  background: var(--p4m-grey-465);
+  border-radius: 4px;
+}
+
+.gantt-timeline-wrapper .gantt-timeline-container::-webkit-scrollbar-thumb:hover {
+  background: var(--p4m-grey-665);
+}
+
+.gantt-swipe-hint {
+  padding: 4px 10px;
+  font-size: 12px;
+}
+
+/* Phones: List | Timeline tabs under the search, one column at full width */
+@media (max-width: 767px) {
+  .gantt-phone-tabs {
+    margin: 0;
+    position: relative;
+
+    .gantt-options {
+      position: absolute;
+      top: 4px;
+      right: 6px;
+
+      .app-dropdown-btn {
+        border: 0;
+        background: transparent;
+        box-shadow: none;
+      }
+    }
+
+    .gantt-options-menu {
+      // The .app-dropdown-content > :not(hr) padding (components layer), which won here before the layers
+      padding: 0.4rem 0.6rem;
+      white-space: nowrap;
+
+      .form-checkbox {
+        padding: 4px 0;
+      }
+    }
+
+    .gantt-options-heading {
+      margin: 6px 0 2px;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      color: var(--p4m-color-text-muted);
+
+      &:first-child {
+        margin-top: 0;
+      }
+    }
+
+  }
+
+  .gantt-container.gantt-phone {
+    .gantt-list-column {
+      width: 100%;
+      min-width: 0;
+      border-right: 0;
+    }
+
+    .gantt-timeline-wrapper {
+      width: 100%;
+    }
+
+    /* The frozen issue column: fixed width, so long subjects ellipsize instead of growing it */
+    .gantt-grid-header,
+    .gantt-grid-column {
+      width: $gantt-phone-grid-width;
+      min-width: $gantt-phone-grid-width;
+      max-width: $gantt-phone-grid-width;
+      box-sizing: border-box;
+    }
+
+    .gantt-grid-who,
+    .gantt-grid-date,
+    .gantt-grid-est,
+    .gantt-grid-planned,
+    .gantt-grid-count,
+    .gantt-grid-open {
+      display: none;
+    }
+
+    .gantt-grid-header .gantt-grid-name {
+      visibility: hidden;
+    }
+
+    .gantt-grid-row.task-row .gantt-grid-name {
+      padding-left: 10px;
+    }
+
+    &.gantt-phone-list .gantt-timeline-wrapper,
+    &.gantt-phone-timeline .gantt-list-column {
+      display: none;
+    }
+  }
+}
+
+/* One toolbar row under the search band: scale, Today and the two toggles */
+.gantt-toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--p4m-grey-120);
+
+  .checkbox {
+    margin: 0;
+  }
+
+  /* Desktop: the linear search takes the remaining width; it wraps onto its own row when the controls don't fit */
+  .gantt-search {
+    flex: 1 1 240px;
+    min-width: 240px;
+    padding: 0;
+    border-bottom: 0;
+  }
+
+  .gantt-toolbar-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    white-space: nowrap;
+
+    & + .gantt-toolbar-group {
+      padding-left: 10px;
+      border-left: 1px solid var(--p4m-grey-120);
+    }
+  }
+
+  .gantt-legend-info {
+    position: relative;
+    color: var(--p4m-grey-535);
+    cursor: help;
+
+    &:hover .gantt-line-legend,
+    &:focus-within .gantt-line-legend {
+      display: flex;
+    }
+  }
+}
+
+/* Phones: the visible date range on the toolbar's right */
+.gantt-toolbar .gantt-visible-range {
+  margin-left: auto;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+/* Links field in the toolbar: the form field, compact (no form margin, about 210px) */
+.gantt-links-field {
+  width: 210px;
+
+  .form-field {
+    margin: 0;
+  }
+}
+
+/* The legend is the info icon's tooltip: shown on hover and focus */
+.gantt-line-legend {
+  display: none;
+  flex-direction: column;
+  position: absolute;
+  top: 100%;
+  right: 0;
+  z-index: 1100;
+  gap: 6px;
+  padding: 8px 12px;
+  font-size: 12px;
+  white-space: nowrap;
+  background: var(--p4m-color-surface);
+  border: 1px solid var(--p4m-slate-155);
+
+  .gantt-line-legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .gantt-line-sample {
+    display: inline-block;
+    width: 24px;
+    height: 0;
+    border-top: 2px solid var(--p4m-grey-535);
+
+    &.is-splits {
+      border-top-style: dashed;
+    }
+
+    &.is-relates {
+      border-top-style: dotted;
+    }
+
+    &.is-conflict {
+      border-top-color: var(--p4m-red-420);
+    }
+  }
+
+  .gantt-swatch-other {
+    display: inline-block;
+    width: 24px;
+    height: 10px;
+    border: 1px solid var(--p4m-color-text-muted);
+    background: repeating-linear-gradient(45deg, var(--p4m-grey-135), var(--p4m-grey-135) 3px, var(--p4m-color-surface) 3px, var(--p4m-color-surface) 6px);
+  }
+}
+
+/* The grid resizer is positioned against the timeline wrapper */
+.gantt-timeline-wrapper {
+  position: relative;
+}
