@@ -1,0 +1,106 @@
+// AppUi::GanttChart::DependencyLayer: the link lines and arrowheads over the timeline, and the line's context
+// menu (a second root element, scoped under the chart).
+
+.gantt-dependency-layer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: visibleStroke;
+  overflow: visible;
+  z-index: 1;
+
+  .dependency-line {
+    fill: none;
+    stroke: var(--p4m-color-link);
+    stroke-width: 2px;
+    stroke-linejoin: miter;
+    opacity: 1;
+    pointer-events: visibleStroke;
+    cursor: pointer;
+
+    // After the type rules so the highlight wins over a type's colour but keeps its dash style
+    &.selected,
+    &.active {
+      stroke: var(--p4m-color-brand);
+    }
+
+    &.dependency-line-blocks.conflict {
+      stroke: var(--p4m-color-danger);
+    }
+
+    &.dependency-line-splits {
+      stroke: var(--p4m-color-brand-strong);
+      stroke-dasharray: 8 4;
+    }
+
+    &.dependency-line-relates {
+      stroke-dasharray: 2 4;
+      stroke-linecap: round;
+    }
+
+    &.preview {
+      stroke-dasharray: 6;
+      cursor: default;
+      pointer-events: none;
+    }
+  }
+
+  .dependency-arrowhead {
+    fill: var(--p4m-color-link);
+  }
+
+  .dependency-arrowhead-conflict {
+    fill: var(--p4m-color-danger);
+  }
+
+  .dependency-arrowhead-splits {
+    fill: var(--p4m-color-brand-strong);
+  }
+
+  .dependency-arrowhead-active {
+    fill: var(--p4m-color-brand);
+  }
+}
+
+// No overflow here: the base svg:not(:root) { overflow: hidden } has always applied to this canvas.
+.gantt-dependency-layer-canvas {
+  width: 100%;
+  height: 100%;
+}
+
+.gantt-chart .dependency-context-menu {
+  position: absolute;
+  background: var(--p4m-color-surface);
+  border: 1px solid var(--p4m-slate-160);
+  box-shadow: 0 8px 16px rgba(15, 23, 42, 0.15);
+  border-radius: 6px;
+  padding: 4px 0;
+  min-width: 140px;
+  z-index: 10;
+  pointer-events: auto;
+
+  .context-menu-item {
+    width: 100%;
+    border: none;
+    background: transparent;
+    padding: 8px 12px;
+    text-align: left;
+    font-size: 13px;
+    color: var(--p4m-crimson-505);
+    display: flex;
+    gap: 6px;
+    align-items: center;
+
+    i {
+      font-size: 12px;
+    }
+
+    &:hover,
+    &:focus {
+      background: var(--p4m-red-20);
+      outline: none;
+    }
+  }
+}

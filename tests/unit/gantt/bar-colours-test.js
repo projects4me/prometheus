@@ -4,7 +4,7 @@
 
 import { module, test } from 'qunit';
 
-// The resolved values of the --p4m-gantt-bar-* tokens in styles/settings/tokens.scss (used by styles/modules/gantt.scss).
+// The resolved values of the --p4m-gantt-bar-* tokens in styles/settings/tokens.scss (used by styles/pages/gantt/gantt.scss).
 // Keep this map in step with the tokens.
 const BAR_COLOURS = {
     new: '#1b7bba', // --p4m-gantt-bar-new

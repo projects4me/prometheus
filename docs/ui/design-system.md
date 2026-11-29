@@ -595,7 +595,7 @@ Fixed surfaces: page background `#ecf0f5`, sidebar `#f9fafc`, boxes and header `
 amber `#f7bf65`; `done` is green `#5ac594`; `closed` is salmon `#e98a7e`. Use these classes, and don't
 introduce new status colours.
 
-**Gantt bar colours** (`$gantt-bar-colours` in `styles/modules/gantt.scss`): Gantt bars use their own, stronger
+**Gantt bar colours** (the `--p4m-gantt-bar-*` tokens, applied in `styles/pages/gantt/gantt.scss`): Gantt bars use their own, stronger
 colours, derived from the palette (`new` link, `in_progress` brand, `in_review`
 brand-strong, `feedback`/`done` darkened warning/success, `closed` danger,
 `deferred` and unknown statuses a darkened muted text; see the `--p4m-gantt-bar-*` tokens). They are Gantt-only: status labels elsewhere keep

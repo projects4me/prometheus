@@ -1,0 +1,52 @@
+// AppUi::GanttChart::GridResizer: the drag handle between the issue grid and the timeline, on the grid's right
+// edge, full height.
+@import 'variables';
+
+.gantt-grid-resizer {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--gantt-grid-width, #{$gantt-grid-width});
+  z-index: 20;
+  box-sizing: border-box;
+  width: 6px;
+  margin-left: -6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--p4m-grey-45);
+  border-left: 1px solid var(--p4m-grey-135);
+  border-right: 1px solid var(--p4m-grey-135);
+  color: var(--p4m-color-text-muted);
+  font-size: 10px;
+  cursor: col-resize;
+  touch-action: none;
+  user-select: none;
+
+  /* the grip: fa-ellipsis-v */
+  &::before {
+    content: '\f142';
+    font-family: FontAwesome;
+  }
+
+  &:hover,
+  &:focus,
+  &.is-dragging {
+    outline: 0;
+    border-color: var(--p4m-color-brand);
+    background: color-mix(in srgb, var(--p4m-color-brand) 12%, transparent);
+    color: var(--p4m-color-brand);
+  }
+}
+
+.gantt-grid-resizer-tip {
+  position: absolute;
+  top: 8px;
+  left: 12px;
+  padding: 2px 6px;
+  background: var(--p4m-color-text);
+  color: var(--p4m-grey-0);
+  font-size: 11px;
+  white-space: nowrap;
+  pointer-events: none;
+}
