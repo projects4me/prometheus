@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 // Checks the stylesheet layer rules (aprom-4999 phase 3b). No dependencies. Run it with `npm run lint:styles`.
-// Rules: docs/ci/lint.md, section "Stylesheet layers".
+// Rules: docs/ci/lint.md, sections "Stylesheet layers" and "Phase 4 guards" (aprom-5112).
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { join, relative, sep } from 'node:path';
+import { basename, dirname, join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { compareGuards, findGuardHits } from './style-guards.mjs';
 
 export const LAYERS = [
   'settings',
@@ -110,14 +111,29 @@ export function checkAppScss(text) {
   return problems;
 }
 
+/** The guard record that sits next to the legacy record. */
+export function guardsPathFor(recordPath) {
+  return join(dirname(recordPath), 'style-guards.json');
+}
+
+function readJson(path) {
+  return existsSync(path) ? JSON.parse(readFileSync(path, 'utf8')) : {};
+}
+
 /**
- * Checks the styles under `<root>/app/styles` against the legacy record at `recordPath`.
- * Returns { problems, record } where record is the legacy line counts the file should hold (shrinking is allowed).
+ * Checks the styles under `<root>/app/styles` against the legacy record at `recordPath` and the guard record at
+ * `guardsPath`. Returns { problems, record, guards, … } where record and guards are what the two files should hold
+ * (lower where a file shrank).
  */
-export function checkStyles(root, recordPath) {
+export function checkStyles(
+  root,
+  recordPath,
+  guardsPath = guardsPathFor(recordPath),
+) {
   const stylesDir = join(root, 'app', 'styles');
   const problems = [];
   const legacyNow = {};
+  const guardHits = {};
 
   for (const file of listFiles(stylesDir).sort()) {
     if (!STYLE_FILE.test(file)) continue;
@@ -143,6 +159,7 @@ export function checkStyles(root, recordPath) {
     if (layer === 'legacy') legacyNow[rel] = lineCount(text);
 
     const code = stripComments(text);
+    guardHits[rel] = findGuardHits(layer, code);
     const lineOf = (index) => code.slice(0, index).split(/\r?\n/).length;
     code.split(/\r?\n/).forEach((line, i) => {
       if (
@@ -169,9 +186,7 @@ export function checkStyles(root, recordPath) {
     }
   }
 
-  const recorded = existsSync(recordPath)
-    ? JSON.parse(readFileSync(recordPath, 'utf8'))
-    : {};
+  const recorded = readJson(recordPath);
   const record = {};
   for (const [rel, n] of Object.entries(legacyNow)) {
     if (!(rel in recorded)) {
@@ -186,21 +201,51 @@ export function checkStyles(root, recordPath) {
       );
     record[rel] = Math.min(n, recorded[rel]);
   }
-  return { problems, record, recorded, legacyNow };
+  const guardsRecorded = readJson(guardsPath);
+  const { problems: guardProblems, record: guards } = compareGuards(
+    guardHits,
+    guardsRecorded,
+  );
+  problems.push(...guardProblems);
+  return { problems, record, recorded, legacyNow, guards, guardsRecorded };
 }
 
-/** Runs the check. `update` lowers the record after shrinkage; otherwise a stale record is a problem (lint never writes). */
-export function runCheck(root, recordPath, update = false) {
-  const { problems, record, recorded } = checkStyles(root, recordPath);
-  const stale = JSON.stringify(record) !== JSON.stringify(recorded);
+/** A record file named by its folder and file, as in scripts/style-guards.json. */
+const recordName = (path) => `${basename(dirname(path))}/${basename(path)}`;
+
+/**
+ * Runs the check. `update` lowers the records after shrinkage (and records a new vendor/ file's !important);
+ * otherwise a stale record is a problem (lint never writes).
+ */
+export function runCheck(
+  root,
+  recordPath,
+  update = false,
+  guardsPath = guardsPathFor(recordPath),
+) {
+  const { problems, record, recorded, guards, guardsRecorded } = checkStyles(
+    root,
+    recordPath,
+    guardsPath,
+  );
+  const stale = [
+    [recordPath, record, recorded],
+    [guardsPath, guards, guardsRecorded],
+  ]
+    .map(([path, want, have]) => [path, recordName(path), want, have])
+    .filter(
+      ([, , want, have]) => JSON.stringify(want) !== JSON.stringify(have),
+    );
   let message = 'lint:styles: ok';
-  if (!problems.length && stale) {
+  if (!problems.length && stale.length) {
+    const names = stale.map(([, name]) => name).join(' and ');
     if (update) {
-      writeFileSync(recordPath, JSON.stringify(record, null, 2) + '\n');
-      message = 'lint:styles: scripts/legacy-styles.json lowered (commit it).';
+      for (const [path, , want] of stale)
+        writeFileSync(path, JSON.stringify(want, null, 2) + '\n');
+      message = `lint:styles: ${names} updated (commit it).`;
     } else {
       problems.push(
-        'scripts/legacy-styles.json is stale (legacy files shrank): run `npm run lint:styles -- --update` and commit it',
+        `${names}: the record is stale (counts went down, or a new vendor/ file has !important to record): run \`npm run lint:styles -- --update\` and commit it`,
       );
     }
   }
