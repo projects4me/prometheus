@@ -1,2 +1,5 @@
-// Layer: pages, group: idea (aprom-5082, phase 3b of aprom-4999).
-// Owner file for the idea group: add its page files under pages/idea/ and import them here.
+// Layer: pages, group: idea (aprom-5082, aprom-5098, phase 3b of aprom-4999).
+// Owner file for the idea group: one file per idea page, under the root class of its template.
+// The create page (idea-create) and the empty page (idea-empty) have no styles of their own.
+@import 'list.scss';
+@import 'page.scss';

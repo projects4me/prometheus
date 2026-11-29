@@ -1,0 +1,38 @@
+.idea-page .idea-conversation {
+  // the toastui viewer brings its own face and size; use the app font and body size
+  .toastui-editor-contents {
+    font-family: "Source Sans Pro", sans-serif;
+    font-size: 1.4rem;
+
+    p,
+    li,
+    ul,
+    ol,
+    blockquote,
+    code,
+    pre,
+    td,
+    th {
+      font-size: 1.4rem;
+    }
+
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6 {
+      font-family: inherit;
+      font-size: 1.4rem;
+      font-weight: 600;
+    }
+  }
+
+  .box-title .app-ui-inline-editable {
+    display: inline-block;
+  }
+
+  .box-header > .label {
+    margin-left: 0.5rem;
+  }
+}

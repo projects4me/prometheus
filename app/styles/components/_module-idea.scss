@@ -1,1 +1,8 @@
-// The Idea module group's component styles (aprom-5083). Empty until its move issue fills it.
+// The Idea module group's component styles (aprom-5083, filled by aprom-5098): one file per component,
+// scoped under the component's root class.
+@import 'idea/plan-box.scss';
+@import 'idea/conversation-box.scss';
+@import 'idea/message-item.scss';
+@import 'idea/message-screen.scss';
+@import 'idea/composer.scss';
+@import 'idea/created-issues-box.scss';
