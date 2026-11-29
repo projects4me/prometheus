@@ -9,7 +9,7 @@ export const when = function () {
                 await click(deleteBtn);
 
                 //modal
-                let confirmBtn = document.querySelector('[data-action="confirm"] a');
+                let confirmBtn = '[data-test-confirm-prompt] [data-btn="save"]';
                 await click(confirmBtn);
 
                 assert.ok(true, 'User clicks on delete button');

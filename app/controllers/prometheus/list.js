@@ -414,10 +414,9 @@ export default class PrometheusListController extends PrometheusController {
         let { relatedTo, messagePrefix, projectId } = this.savedSearchContext();
 
         if (!query) {
-            new Messenger().post({
-                message: this.intl.t(`${messagePrefix}.missing`),
-                type: 'error',
-                showCloseButton: true
+            this.toasts.show({
+                text: this.intl.t(`${messagePrefix}.missing`),
+                kind: 'error',
             });
             this.send('removeSaveSearchDialog');
 
@@ -434,10 +433,9 @@ export default class PrometheusListController extends PrometheusController {
             this.set('savedsearches', [...(this.savedsearches || []), data]);
             this.set('newSavedsearch', this.store.createRecord('savedsearch'));
 
-            new Messenger().post({
-                message: this.intl.t(`${messagePrefix}.added`, { name: data.get('name'), htmlSafe: true }),
-                type: 'success',
-                showCloseButton: true
+            this.toasts.show({
+                text: this.intl.t(`${messagePrefix}.added`, { name: data.get('name'), htmlSafe: true }),
+                kind: 'success',
             });
         } catch (error) {
             this.errorManager.handleError(error, { moduleName: 'savedsearch' });
@@ -473,10 +471,9 @@ export default class PrometheusListController extends PrometheusController {
             // Replace the array so ezSavedSearches recomputes with the new query.
             this.set('savedsearches', [...this.savedsearches]);
 
-            new Messenger().post({
-                message: this.intl.t(`${messagePrefix}.updated`, { name: record.get('name'), htmlSafe: true }),
-                type: 'success',
-                showCloseButton: true
+            this.toasts.show({
+                text: this.intl.t(`${messagePrefix}.updated`, { name: record.get('name'), htmlSafe: true }),
+                kind: 'success',
             });
         } catch (error) {
             record.rollbackAttributes();
@@ -684,7 +681,7 @@ export default class PrometheusListController extends PrometheusController {
     /**
      * This function checks if there are any selected items or if a search query is required
      * before displaying the export dialog. If no items are selected or a search query is required,
-     * it displays an error message using the Messenger class.
+     * it displays an error toast.
      * 
      * @method showExportDialog
      * @returns {void}
@@ -695,10 +692,9 @@ export default class PrometheusListController extends PrometheusController {
 
         if(this.checkboxCount === 0) {
             let message = this.intl.t('views.app.module.list.export.noItemsSelected', {moduleName: moduleName});
-            new Messenger().post({
-                message: message,
-                type: 'error',
-                showCloseButton: true
+            this.toasts.show({
+                text: message,
+                kind: 'error',
             });
             return;
         }
@@ -707,10 +703,9 @@ export default class PrometheusListController extends PrometheusController {
             let message = this.intl.t('views.app.module.list.export.searchQueryRequired', {
                 moduleName: moduleName
             });
-            new Messenger().post({
-                message: message,
-                type: 'error',
-                showCloseButton: true
+            this.toasts.show({
+                text: message,
+                kind: 'error',
             });
             return;
         }
@@ -751,14 +746,13 @@ export default class PrometheusListController extends PrometheusController {
         const options  = _self.prepareOptionsForExport();
         const URL = `${ENV.api.host}/api/v${ENV.api.version}/${moduleName}?${$.param(options)}`;
         const moduleTranslated = this.intl.t(`global.module.plural.${moduleName.toLowerCase()}`);
-        const messageDuration = 3; //seconds in which messenger notification will hide
+        const messageDuration = 3000; //ms in which the toast will hide
 
 
-        const messenger = new Messenger().post({
-            message: this.intl.t('views.app.module.list.export.exporting', {moduleName: moduleTranslated}),
-            type: 'success',
-            showCloseButton: false,
-            hideAfter: false
+        const toast = this.toasts.show({
+            text: this.intl.t('views.app.module.list.export.exporting', {moduleName: moduleTranslated}),
+            kind: 'success',
+            duration: 0
         });
 
         try {
@@ -780,26 +774,23 @@ export default class PrometheusListController extends PrometheusController {
                 document.body.removeChild(link);
                 this.removeExportDialog();
 
-                messenger.update({
-                    message: this.intl.t('views.app.module.list.export.exported', {moduleName: moduleTranslated}),
-                    type: 'success',
-                    showCloseButton: true,
-                    hideAfter: messageDuration*2
+                toast.update({
+                    text: this.intl.t('views.app.module.list.export.exported', {moduleName: moduleTranslated}),
+                    kind: 'success',
+                    duration: messageDuration * 2
                 });
             } else {
-                messenger.update({
-                    message: this.intl.t('views.app.module.list.export.error', {moduleName: moduleTranslated}),
-                    type: 'error',
-                    showCloseButton: true,
-                    hideAfter: messageDuration
+                toast.update({
+                    text: this.intl.t('views.app.module.list.export.error', {moduleName: moduleTranslated}),
+                    kind: 'error',
+                    duration: messageDuration
                 });
             }
-        } catch (error) {
-            messenger.update({
-                message: this.intl.t('views.app.module.list.export.error', {moduleName: moduleTranslated}),
-                type: 'error',
-                showCloseButton: true,
-                hideAfter: messageDuration
+        } catch {
+            toast.update({
+                text: this.intl.t('views.app.module.list.export.error', {moduleName: moduleTranslated}),
+                kind: 'error',
+                duration: messageDuration
             });
         }
     }
@@ -852,10 +843,9 @@ export default class PrometheusListController extends PrometheusController {
 
         if(this.checkboxCount === 0) {
             let message = this.intl.t('views.app.module.list.noModuleSelected', {moduleName: `${moduleName}s`});
-            new Messenger().post({
-                message: message,
-                type: 'error',
-                showCloseButton: true
+            this.toasts.show({
+                text: message,
+                kind: 'error',
             });
             return;
         }
@@ -908,19 +898,17 @@ export default class PrometheusListController extends PrometheusController {
         let selectedIds = this.getSelectedIds();
 
         if (selectedIds.length === 0) {
-            new Messenger().post({
-                message: this.intl.t('views.app.module.list.noModuleSelected', { moduleName: modulePlural }),
-                type: 'error',
-                showCloseButton: true
+            this.toasts.show({
+                text: this.intl.t('views.app.module.list.noModuleSelected', { moduleName: modulePlural }),
+                kind: 'error',
             });
             return;
         }
 
-        let messenger = new Messenger().post({
-            message: this.intl.t('views.app.module.list.activation.updating', { moduleName: modulePlural }),
-            type: 'info',
-            showCloseButton: false,
-            hideAfter: false
+        let toast = this.toasts.show({
+            text: this.intl.t('views.app.module.list.activation.updating', { moduleName: modulePlural }),
+            kind: 'info',
+            duration: 0
         });
 
         let updated = 0;
@@ -934,20 +922,19 @@ export default class PrometheusListController extends PrometheusController {
             try {
                 await target.save();
                 updated++;
-            } catch (error) {
+            } catch {
                 target.rollbackAttributes();
                 failed++;
             }
         }
 
-        messenger.update({
-            message: this.intl.t(`views.app.module.list.activation.${failed ? 'partial' : 'updated'}`, {
+        toast.update({
+            text: this.intl.t(`views.app.module.list.activation.${failed ? 'partial' : 'updated'}`, {
                 moduleName: modulePlural,
                 updated,
                 failed, htmlSafe: true }),
-            type: failed ? 'error' : 'success',
-            showCloseButton: true,
-            hideAfter: failed ? 6 : 3
+            kind: failed ? 'error' : 'success',
+            duration: failed ? 6000 : 3000
         });
         Logger.debug('-Prometheus.Controllers.List::setSelectedActive');
     }
@@ -975,37 +962,33 @@ export default class PrometheusListController extends PrometheusController {
             options.selectAll = true;
             options.query = this.query;
         } else {
-            new Messenger().post({
-                message: this.intl.t('views.app.module.list.export.selectOrSearch', { moduleName: modulePlural }),
-                type: 'error',
-                showCloseButton: true
+            this.toasts.show({
+                text: this.intl.t('views.app.module.list.export.selectOrSearch', { moduleName: modulePlural }),
+                kind: 'error',
             });
             return;
         }
 
-        let messenger = new Messenger().post({
-            message: this.intl.t('views.app.module.list.export.exporting', { moduleName: modulePlural, htmlSafe: true }),
-            type: 'info',
-            showCloseButton: false,
-            hideAfter: false
+        let toast = this.toasts.show({
+            text: this.intl.t('views.app.module.list.export.exporting', { moduleName: modulePlural, htmlSafe: true }),
+            kind: 'info',
+            duration: 0
         });
 
         try {
             let adapter = this.store.adapterFor(moduleName);
             let data = await adapter.ajax(`${adapter.host}/${adapter.namespace}/${moduleName}`, 'GET', { data: options });
             this.download(`${adapter.host}${data.download_url}`);
-            messenger.update({
-                message: this.intl.t('views.app.module.list.export.exported', { moduleName: modulePlural, htmlSafe: true }),
-                type: 'success',
-                showCloseButton: true,
-                hideAfter: 6
+            toast.update({
+                text: this.intl.t('views.app.module.list.export.exported', { moduleName: modulePlural, htmlSafe: true }),
+                kind: 'success',
+                duration: 6000
             });
-        } catch (error) {
-            messenger.update({
-                message: this.intl.t('views.app.module.list.export.error', { moduleName: modulePlural }),
-                type: 'error',
-                showCloseButton: true,
-                hideAfter: 3
+        } catch {
+            toast.update({
+                text: this.intl.t('views.app.module.list.export.error', { moduleName: modulePlural }),
+                kind: 'error',
+                duration: 3000
             });
         }
         Logger.debug('-Prometheus.Controllers.List::exportSelected');
@@ -1044,51 +1027,43 @@ export default class PrometheusListController extends PrometheusController {
         let moduleName = model.constructor.modelName;
         let moduleTranslated = _self.intl.t(`global.module.singular.${moduleName.toLowerCase()}`);
 
-        let messenger = new Messenger().post({
-            message: _self.intl.t("views.app.module.list.delete.message", {
-                moduleName: moduleTranslated,
-                name: model.get(fieldToDisplay), htmlSafe: true }),
-            type: 'warning',
-            showCloseButton: true,
-            actions: {
-                confirm: {
-                    label: _self.intl.t("views.app.module.list.delete.confirmDelete", {
-                        moduleName: moduleTranslated, htmlSafe: true }).string,
-                    action: async function () {
-                        messenger.update({
-                            message: _self.intl.t("views.app.module.list.delete.deleting", {
-                                moduleName: moduleTranslated
-                            }),
-                            type: 'info',
-                            actions: false,
-                            hideAfter: false
-                        });
-
-                        await model.destroyRecord();
-                        messenger.update({
-                            message: _self.intl.t("views.app.module.list.delete.deleted", {
-                                moduleName: moduleTranslated
-                            }),
-                            type: 'success',
-                            actions: false,
-                            hideAfter: 3
-                        });
-                    }
-                },
-                cancel: {
-                    label: _self.intl.t("views.app.module.list.delete.onsecondthought", { htmlSafe: true }).string,
-                    action: function () {
-                        return messenger.update({
-                            message: _self.intl.t("views.app.module.list.delete.deletecancel"),
-                            type: 'success',
-                            actions: false,
-                            hideAfter: 3
-                        });
-                    }
-                },
-            }
+        let confirmed = await _self.confirmPrompt.ask({
+            message: 'views.app.module.list.delete.message',
+            messageParams: { moduleName: moduleTranslated, name: model.get(fieldToDisplay), htmlSafe: true },
+            confirmLabel: 'views.app.module.list.delete.confirmDelete',
+            confirmParams: { moduleName: moduleTranslated, htmlSafe: true },
+            closeLabel: 'views.app.module.list.delete.onsecondthought'
         });
-        
+
+        if (!confirmed) {
+            _self.toasts.show({
+                text: _self.intl.t('views.app.module.list.delete.deletecancel'),
+                kind: 'success',
+                duration: 3000
+            });
+        } else {
+            let toast = _self.toasts.show({
+                text: _self.intl.t('views.app.module.list.delete.deleting', { moduleName: moduleTranslated }),
+                kind: 'info',
+                duration: 0
+            });
+
+            try {
+                await model.destroyRecord();
+                toast.update({
+                    text: _self.intl.t('views.app.module.list.delete.deleted', { moduleName: moduleTranslated }),
+                    kind: 'success',
+                    duration: 3000
+                });
+            } catch {
+                toast.update({
+                    text: _self.intl.t('views.app.module.list.delete.error', { moduleName: moduleTranslated }),
+                    kind: 'error',
+                    duration: 4000
+                });
+            }
+        }
+
         Logger.debug('-Prometheus.Controllers.List::delete');
     }
 
@@ -1100,7 +1075,7 @@ export default class PrometheusListController extends PrometheusController {
      * @action
      */
     @action
-    deleteSelected() {
+    async deleteSelected() {
         Logger.debug('Prometheus.Controllers.List::deleteSelected');
         let _self = this;
         let moduleName = this.model.modelName;
@@ -1108,80 +1083,62 @@ export default class PrometheusListController extends PrometheusController {
         let selectedIds = this.getSelectedIds();
 
         if (this.checkboxCount === 0) {
-            new Messenger().post({
-                message: this.intl.t('views.app.module.list.noModuleSelected', {moduleName: `${moduleName}s`}),
-                type: 'error',
-                showCloseButton: true
+            this.toasts.show({
+                text: this.intl.t('views.app.module.list.noModuleSelected', {moduleName: `${moduleName}s`}),
+                kind: 'error',
             });
             return;
         }
 
         let count = selectedIds.length;
-        let messenger = new Messenger().post({
-            message: _self.intl.t("views.app.module.list.delete.messageSelected", {
-                moduleName: modulePlural,
-                count, htmlSafe: true }),
-            type: 'warning',
-            showCloseButton: true,
-            actions: {
-                confirm: {
-                    label: _self.intl.t("views.app.module.list.delete.confirmDeleteSelected", {
-                        moduleName: modulePlural, htmlSafe: true }).string,
-                    action: async function () {
-                        messenger.update({
-                            message: _self.intl.t("views.app.module.list.delete.deleting", {
-                                moduleName: modulePlural
-                            }),
-                            type: 'info',
-                            actions: false,
-                            hideAfter: false
-                        });
-
-                        try {
-                            for (let id of selectedIds) {
-                                let record = _self.store.peekRecord(moduleName, id);
-                                if (record) {
-                                    await record.destroyRecord();
-                                }
-                            }
-
-                            _self.selectedIds = {};
-                            _self.selectedCount = 0;
-                            _self.isAllSelected = false;
-
-                            messenger.update({
-                                message: _self.intl.t("views.app.module.list.delete.deletedSelected", {
-                                    moduleName: modulePlural,
-                                    count, htmlSafe: true }),
-                                type: 'success',
-                                actions: false,
-                                hideAfter: 3
-                            });
-                        } catch (error) {
-                            messenger.update({
-                                message: _self.intl.t("views.app.module.list.delete.error", {
-                                    moduleName: modulePlural
-                                }),
-                                type: 'error',
-                                actions: false,
-                                hideAfter: 4
-                            });
-                        }
-                    }
-                },
-                cancel: {
-                    label: _self.intl.t("views.app.module.list.delete.onsecondthought", { htmlSafe: true }).string,
-                    action: function () {
-                        return messenger.update({
-                            message: _self.intl.t("views.app.module.list.delete.deletecancel"),
-                            type: 'success',
-                            actions: false,
-                            hideAfter: 3
-                        });
-                    }
-                },
-            }
+        let confirmed = await _self.confirmPrompt.ask({
+            message: 'views.app.module.list.delete.messageSelected',
+            messageParams: { moduleName: modulePlural, count, htmlSafe: true },
+            confirmLabel: 'views.app.module.list.delete.confirmDeleteSelected',
+            confirmParams: { moduleName: modulePlural, htmlSafe: true },
+            closeLabel: 'views.app.module.list.delete.onsecondthought'
         });
+
+        if (!confirmed) {
+            _self.toasts.show({
+                text: _self.intl.t('views.app.module.list.delete.deletecancel'),
+                kind: 'success',
+                duration: 3000
+            });
+        } else {
+            let toast = _self.toasts.show({
+                text: _self.intl.t('views.app.module.list.delete.deleting', { moduleName: modulePlural }),
+                kind: 'info',
+                duration: 0
+            });
+
+            try {
+                for (let id of selectedIds) {
+                    let record = _self.store.peekRecord(moduleName, id);
+                    if (record) {
+                        await record.destroyRecord();
+                    }
+                }
+
+                _self.selectedIds = {};
+                _self.selectedCount = 0;
+                _self.isAllSelected = false;
+
+                toast.update({
+                    text: _self.intl.t('views.app.module.list.delete.deletedSelected', {
+                        moduleName: modulePlural,
+                        count, htmlSafe: true }),
+                    kind: 'success',
+                    duration: 3000
+                });
+            } catch {
+                toast.update({
+                    text: _self.intl.t('views.app.module.list.delete.error', { moduleName: modulePlural }),
+                    kind: 'error',
+                    duration: 4000
+                });
+            }
+        }
 
         Logger.debug('-Prometheus.Controllers.List::deleteSelected');
     }

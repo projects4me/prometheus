@@ -79,6 +79,26 @@ export default class PrometheusController extends Controller {
      */
 	@service('errorManager') errorManager;
 
+	/**
+	 * The toasts service shows the feedback toasts
+	 *
+	 * @property toasts
+	 * @type Ember.Service
+	 * @for Prometheus.Controllers.Prometheus
+	 * @private
+	 */
+	@service toasts;
+
+	/**
+	 * The confirm-prompt service asks two-choice questions in a modal
+	 *
+	 * @property confirmPrompt
+	 * @type Ember.Service
+	 * @for Prometheus.Controllers.Prometheus
+	 * @private
+	 */
+	@service confirmPrompt;
+
     /**
      * The trackedProject service provides the selected project.
      *
@@ -160,11 +180,10 @@ export default class PrometheusController extends Controller {
 			);
 
 			if (message) {
-				new Messenger().post({
-					message: message,
-					type: 'success',
-					showCloseButton: true,
-					hideAfter: 3,
+				this.toasts.show({
+					text: message,
+					kind: 'success',
+					duration: 3000,
 				});
 			}
 
@@ -218,35 +237,53 @@ export default class PrometheusController extends Controller {
 	 * @private
 	 */
 	@action _buildMessages(validationError, module) {
-		let _self = this;
-		let intl = _self.intl;
-		let messages = [];
+		let messages = this._validationEntries(validationError, module).map(
+			({ label, message }, i, all) =>
+				`<b>${label}:</b> ${message}` + (i < all.length - 1 ? ' | ' : '')
+		);
+		return _.join(messages, '<br\\>');
+	}
+
+	/**
+	 * Builds the same validation messages as plain text (`Label: message | Label: message`), for
+	 * toasts, which show text and not markup.
+	 *
+	 * @method _buildPlainMessages
+	 * @param validationError
+	 * @param module
+	 * @return {String}
+	 * @for Prometheus.Controllers.Prometheus
+	 * @private
+	 */
+	_buildPlainMessages(validationError, module) {
+		return this._validationEntries(validationError, module)
+			.map(({ label, message }) => `${label}: ${message}`)
+			.join(' | ');
+	}
+
+	/**
+	 * Translates each validation error of a module into its field label and message.
+	 *
+	 * @method _validationEntries
+	 * @param validationError
+	 * @param module
+	 * @return {Array<{label: String, message: String}>}
+	 * @for Prometheus.Controllers.Prometheus
+	 * @private
+	 */
+	_validationEntries(validationError, module) {
+		let intl = this.intl;
 		let defaultErrorTypes = ['required', 'optionality'];
 
-		if (module != undefined) {
-			_.each(validationError.inner, function (error, i) {
-				let translatedLabel = intl.t(
-					'views.app.' + module + '.fields.' + error.path
-				);
-				let _translationOptions = {};
-				let translatedMessage = '',
-					message = '';
-				if (defaultErrorTypes.includes(error.type)) {
-					translatedMessage = intl.t(
-						`errors.${error.type}`,
-						_translationOptions
-					);
-				} else {
-					translatedMessage = error.errors[0];
-				}
-				message = `<b>${translatedLabel}:</b> ${translatedMessage}`;
-
-				//add "|" pipe symbol in the end of message
-				i < validationError.inner.length - 1 && (message += ' | ');
-				messages.push(message);
-			});
+		if (module == undefined) {
+			return [];
 		}
-		return _.join(messages, '<br\\>');
+		return validationError.inner.map((error) => ({
+			label: intl.t('views.app.' + module + '.fields.' + error.path),
+			message: defaultErrorTypes.includes(error.type)
+				? intl.t(`errors.${error.type}`, {})
+				: error.errors[0]
+		}));
 	}
 
 	/**

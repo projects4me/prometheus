@@ -40,9 +40,7 @@ export default function (assert) {
 			);
 		})
 		.then('User should see inactive account sign-in error', async function () {
-			let errorMessage = document.querySelector(
-				'.messenger-message.message-error .messenger-message-inner'
-			);
+			let errorMessage = document.querySelector('[data-test-toast="err"] [data-test-toast-text]');
 			assert.ok(errorMessage, 'Inactive account error toast should be displayed');
 			assert.ok(
 				errorMessage.textContent.includes('This account is inactive')
@@ -50,8 +48,5 @@ export default function (assert) {
 				'Error message should describe inactive account'
 			);
 
-			if (typeof Messenger !== 'undefined') {
-				Messenger().hideAll();
-			}
 		});
 }

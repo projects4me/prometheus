@@ -110,7 +110,7 @@ export default function (assert) {
 			assert.equal(find('[data-agent-field="delegation-scopes"]').textContent.trim(), text, 'The page shows the text');
 		})
 		.then('User sees the $type message "$message"', function (type, message) {
-			let messages = Array.from(document.querySelectorAll(`.messenger-message.message-${type} .messenger-message-inner`));
+			let messages = Array.from(document.querySelectorAll(`[data-test-toast="${type === 'error' ? 'err' : 'ok'}"] [data-test-toast-text]`));
 			assert.ok(messages.some((el) => el.textContent.trim() === message), `User sees the ${type} message ${message}`);
 		})
 		.then('User is on the page of agent "$name"', function (name) {

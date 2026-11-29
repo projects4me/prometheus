@@ -184,29 +184,18 @@ export default class PrometheusCreateController extends PrometheusController {
     @action cancel() {
         let _self = this;
         let model = _self.get("model");
-        let intl = _self.intl;
-
         if (_self.hasChanged(model)) {
-            let message = new Messenger().post({
-                message: intl.t("global.form.cancelcicked").toString(),
-                type: "warning",
-                showCloseButton: true,
-                actions: {
-                    confirm: {
-                        label: intl.t("global.form.confirmcancel").toString(),
-                        action: function () {
-                            message.cancel();
-                            _self.afterCancel(model);
-                        },
-                    },
-                    cancel: {
-                        label: intl.t("global.form.onsecondthought").toString(),
-                        action: function () {
-                            message.cancel();
-                        },
-                    },
-                },
-            });
+            _self.confirmPrompt
+                .ask({
+                    message: "global.form.cancelcicked",
+                    confirmLabel: "global.form.confirmcancel",
+                    closeLabel: "global.form.onsecondthought",
+                })
+                .then((discard) => {
+                    if (discard) {
+                        _self.afterCancel(model);
+                    }
+                });
         } else {
             _self.afterCancel(model);
         }
@@ -331,10 +320,9 @@ export default class PrometheusCreateController extends PrometheusController {
      */
     showSuccess(model) {
         let _self = this;
-        new Messenger().post({
-            message: _self.getSuccessMessage(model),
-            type: "success",
-            showCloseButton: true,
+        this.toasts.show({
+            text: _self.getSuccessMessage(model),
+            kind: "success",
         });
     }
 
@@ -365,10 +353,9 @@ export default class PrometheusCreateController extends PrometheusController {
         } catch (unhandled) {
             Logger.error('PrometheusCreateController::afterSave failed', unhandled);
         }
-        new Messenger().post({
-            message: this.getAfterSaveErrorMessage(model, error),
-            type: "error",
-            showCloseButton: true,
+        this.toasts.show({
+            text: this.getAfterSaveErrorMessage(model, error),
+            kind: "error",
         });
     }
 
@@ -409,13 +396,12 @@ export default class PrometheusCreateController extends PrometheusController {
         let _self = this;
         module = module || _self.get("module");
         Logger.debug(module);
-        let messages = _self._buildMessages(validationError, module);
+        let messages = _self._buildPlainMessages(validationError, module);
 
-        new Messenger().post({
-            message: messages,
-            type: "error",
-            showCloseButton: true,
-            hideAfter: 5
+        this.toasts.show({
+            text: messages,
+            kind: "error",
+            duration: 5000
         });
     }
 

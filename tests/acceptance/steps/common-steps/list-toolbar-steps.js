@@ -67,8 +67,8 @@ export default function listToolbarSteps(library, assert, module, { dataTest = f
 		})
 		.then('The list exported nothing and says "$message"', function (message) {
 			assert.equal(downloads.length, 0, 'nothing was downloaded');
-			// Messenger renders outside the test root, so search the whole document
-			let errors = Array.from(document.querySelectorAll('.messenger-message.message-error .messenger-message-inner'));
+			// Toasts render outside the test root, so search the whole document
+			let errors = Array.from(document.querySelectorAll('[data-test-toast="err"] [data-test-toast-text]'));
 			assert.ok(errors.some((el) => el.textContent.includes(message)), `the list says ${message}`);
 		});
 }

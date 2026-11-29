@@ -427,9 +427,6 @@
     },
     "no-prototype-builtins": {
       "count": 3
-    },
-    "no-unused-vars": {
-      "count": 4
     }
   },
   "app/controllers/signin.js": {

@@ -1,0 +1,13 @@
+{{#if this.confirmPrompt.current}}
+  <AppUi::Modal
+    @title={{this.confirmPrompt.current.title}}
+    @closeLabel={{this.confirmPrompt.current.closeLabel}}
+    @confirmLabel={{this.confirmPrompt.current.confirmLabel}}
+    @confirmParams={{this.confirmPrompt.current.confirmParams}}
+    @confirm={{this.confirmPrompt.confirm}}
+    @onClose={{this.confirmPrompt.decline}}
+    data-test-confirm-prompt
+  >
+    <p>{{t this.confirmPrompt.current.message this.confirmPrompt.current.messageParams}}</p>
+  </AppUi::Modal>
+{{/if}}
