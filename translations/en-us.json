@@ -668,7 +668,9 @@
     "toast": {
       "close": "Close message"
     },
-    "banner": {}
+    "banner": {
+      "close": "Close message"
+    }
   },
   "views": {
     "authStatus": {

@@ -1,7 +1,5 @@
-import Service from "@ember/service";
+import Service, { service } from "@ember/service";
 import { isTransitionAborted } from "prometheus/utils/live/reload";
-
-/* global Messenger */
 
 /**
  * Route-scoped persistent reload prompts for live events that cannot be safely
@@ -17,7 +15,16 @@ import { isTransitionAborted } from "prometheus/utils/live/reload";
  */
 export default class LiveReloadPromptService extends Service {
     /**
-     * Active Messenger instances keyed by owner (controller / service).
+     * The banners service that draws the prompts.
+     *
+     * @property banners
+     * @type BannersService
+     * @private
+     */
+    @service banners;
+
+    /**
+     * Active banners keyed by owner (controller / service).
      *
      * @property prompts
      * @type Map
@@ -27,14 +34,14 @@ export default class LiveReloadPromptService extends Service {
     prompts = new Map();
 
     /**
-     * Show a persistent "Reload" / "Dismiss" Messenger for this owner. No-ops
+     * Show a persistent "Reload" / "Dismiss" banner for this owner. No-ops
      * when a prompt is already open for the same owner.
      *
      * @method show
      * @param {Object} owner Controller or service that owns the prompt
      * @param {Function} refresh Async callback invoked when the user clicks Reload
-     * @param {String} [message] Messenger body text
-     * @returns {Object|undefined} The Messenger instance, or the existing one
+     * @param {String} [message] Banner text
+     * @returns {Object|undefined} The banner, or the existing one
      * @public
      */
     show(owner, refresh, message = "New data is available. Reload this view?") {
@@ -42,15 +49,14 @@ export default class LiveReloadPromptService extends Service {
             return this.prompts.get(owner);
         }
 
-        let messenger = new Messenger().post({
-            message,
-            type: "info",
-            showCloseButton: false,
-            hideAfter: false,
-            actions: {
-                reload: {
+        let banner = this.banners.show({
+            kind: "info",
+            text: message,
+            dismissible: false,
+            actions: [
+                {
                     label: "Reload",
-                    action: async () => {
+                    onAction: async () => {
                         try {
                             await refresh();
                             this.clear(owner);
@@ -62,25 +68,29 @@ export default class LiveReloadPromptService extends Service {
                                 this.clear(owner);
                                 return;
                             }
-                            messenger.update({
-                                message: "Reload failed. Please try again.",
-                                type: "error",
+                            if (this.prompts.get(owner) !== banner) {
+                                // Cleared while the refresh ran; do not bring the banner back.
+                                return;
+                            }
+                            banner.update({
+                                kind: "err",
+                                text: "Reload failed. Please try again.",
                             });
                             console.error("Live reload failed", error);
                         }
                     },
                 },
-                dismiss: {
+                {
                     label: "Dismiss",
-                    action: () => {
+                    onAction: () => {
                         this.clear(owner);
                     },
                 },
-            },
+            ],
         });
 
-        this.prompts.set(owner, messenger);
-        return messenger;
+        this.prompts.set(owner, banner);
+        return banner;
     }
 
     /**
@@ -92,12 +102,12 @@ export default class LiveReloadPromptService extends Service {
      * @public
      */
     clear(owner) {
-        let messenger = this.prompts.get(owner);
-        if (!messenger) {
+        let banner = this.prompts.get(owner);
+        if (!banner) {
             return;
         }
         this.prompts.delete(owner);
-        messenger.cancel();
+        banner.dismiss();
     }
 
     /**
@@ -109,7 +119,7 @@ export default class LiveReloadPromptService extends Service {
      */
     willDestroy() {
         super.willDestroy(...arguments);
-        this.prompts.forEach((messenger) => messenger.cancel());
+        this.prompts.forEach((banner) => banner.dismiss());
         this.prompts.clear();
     }
 }

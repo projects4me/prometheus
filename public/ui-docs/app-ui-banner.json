@@ -1,0 +1,21 @@
+{
+  "name": "AppUi::Banner",
+  "component": "app-ui/banner",
+  "doc": "app-ui-banner.md",
+  "description": "A floating message about an ongoing condition (timezone differs, new data available): an icon for its kind, one or two sentences shown as text, up to two actions and a close button. Posted through the banners service and drawn by AppUi::BannerHost, never rendered directly.",
+  "arguments": {
+    "kind": { "type": "string", "required": false, "default": "warn", "description": "warn, info or err; anything else is warn" },
+    "text": { "type": "string", "required": true, "description": "The message, one or two sentences; always shown as text, a SafeString included" },
+    "actions": { "type": "array", "required": false, "description": "Up to two buttons, each { label, onAction }; labels already translated. The handler decides whether the banner leaves" },
+    "dismissible": { "type": "boolean", "required": false, "default": true, "description": "Whether the banner has a close button" }
+  },
+  "events": {
+    "onClose": { "payload": [], "description": "The close button was clicked" }
+  },
+  "blocks": {},
+  "variants": [
+    { "name": "warn", "description": "An ongoing condition the user can fix, with up to two actions", "arguments": ["text", "actions"] },
+    { "name": "info", "description": "Information that waits for the user, like new data to reload", "arguments": ["kind", "text", "actions", "dismissible"] },
+    { "name": "err", "description": "A serious condition, announced at once", "arguments": ["kind", "text"] }
+  ]
+}

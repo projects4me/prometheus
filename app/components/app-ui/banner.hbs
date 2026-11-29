@@ -1,0 +1,27 @@
+<div
+  class="app-ui-banner app-ui-banner--{{this.kind}}"
+  role={{this.role}}
+  data-test-banner={{this.kind}}
+  ...attributes
+>
+  <AppUi::Icon @name={{this.icon}} class="app-ui-banner__icon" />
+  <p class="app-ui-banner__text" data-test-banner-text>{{this.text}}</p>
+  {{#if this.buttons.length}}
+    <div class="app-ui-banner__actions">
+      {{#each this.buttons as |item index|}}
+        <button type="button" class="app-ui-banner__action" data-test-banner-action={{index}} {{on "click" (fn this.runAction item)}}>{{item.label}}</button>
+      {{/each}}
+    </div>
+  {{/if}}
+  {{#if this.dismissible}}
+    <button
+      type="button"
+      class="app-ui-banner__close"
+      aria-label={{t "components.banner.close"}}
+      data-test-banner-close
+      {{on "click" this.close}}
+    >
+      <AppUi::Icon @name="times" />
+    </button>
+  {{/if}}
+</div>

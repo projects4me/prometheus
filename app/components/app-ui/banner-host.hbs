@@ -1,0 +1,13 @@
+{{#let this.banners.current as |banner|}}
+  {{#if banner}}
+    <div class="app-ui-banner-host" data-test-banner-host>
+      <AppUi::Banner
+        @kind={{banner.kind}}
+        @text={{banner.text}}
+        @actions={{banner.actions}}
+        @dismissible={{banner.dismissible}}
+        @onClose={{fn this.banners.close banner}}
+      />
+    </div>
+  {{/if}}
+{{/let}}

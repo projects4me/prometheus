@@ -68,6 +68,24 @@ export default class AppController extends PrometheusController {
      */
     @service notifications;
 
+    /**
+     * The banners service, which shows the timezone prompt.
+     *
+     * @property banners
+     * @type BannersService
+     * @for AppController
+     */
+    @service banners;
+
+    /**
+     * The toasts service, which confirms the timezone update.
+     *
+     * @property toasts
+     * @type ToastsService
+     * @for AppController
+     */
+    @service toasts;
+
 
     /**
      * This is the list of roles that has been extracted
@@ -169,9 +187,9 @@ export default class AppController extends PrometheusController {
     }
 
     /**
-     * This function displays a modal asking the user if they want to update their timezone.
+     * This function shows a banner asking the user if they want to update their timezone.
      * If confirmed, updates the user's timezone and saves it to the backend.
-     * Shows appropriate success/error messages to the user.
+     * Shows appropriate success/error toasts to the user.
      *
      * @method showTimezoneChangeNotification
      * @param {String} currentTimezone The detected timezone to update to
@@ -180,44 +198,46 @@ export default class AppController extends PrometheusController {
     showTimezoneChangeNotification(currentTimezone) {
         Logger.debug('Prometheus.Controllers.AppLoadingAssets::showTimezoneChangeNotification');
         let _self = this;
-        new Messenger().post({
-            message: _self.intl.t('views.app.timezone.change.prompt'),
-            type: "info",
-            showCloseButton: true,
-            hideAfter: false,
-            actions: {
-                confirm: {
-                    label: _self.intl.t('global.form.yes'),
-                    action: async function() {
+        let banner = this.banners.show({
+            key: 'timezone-change',
+            kind: 'info',
+            text: this.intl.t('views.app.timezone.change.prompt'),
+            actions: [
+                {
+                    label: this.intl.t('global.form.yes'),
+                    onAction: async function() {
+                        banner?.dismiss();
                         let user = _self.currentUser.user;
                         user.timezone = currentTimezone;
                         try {
-                            this.update({
-                                message: _self.intl.t('views.app.timezone.change.updating'),
-                                actions: null
-                            });
                             await user.save();
-                            this.update({
-                                message: _self.intl.t('views.app.timezone.change.success'),
-                                hideAfter: 5
+                            if (_self.isDestroying || _self.isDestroyed) {
+                                return;
+                            }
+                            _self.toasts.show({
+                                kind: 'ok',
+                                text: _self.intl.t('views.app.timezone.change.success')
                             });
                         } catch (error) {
                             Logger.error('Error updating user timezone:', error);
-                            this.update({
-                                message: _self.intl.t('views.app.timezone.change.error'),
-                                type: "error",
-                                hideAfter: 5
+                            user.rollbackAttributes();
+                            if (_self.isDestroying || _self.isDestroyed) {
+                                return;
+                            }
+                            _self.toasts.show({
+                                kind: 'err',
+                                text: _self.intl.t('views.app.timezone.change.error')
                             });
                         }
                     }
                 },
-                cancel: {
-                    label: _self.intl.t('global.form.no'),
-                    action: function() {
-                        this.hide();
+                {
+                    label: this.intl.t('global.form.no'),
+                    onAction: function() {
+                        _self.banners.close(banner);
                     }
                 }
-            }
+            ]
         });
         Logger.debug('-Prometheus.Controllers.AppLoadingAssets::showTimezoneChangeNotification');
     }

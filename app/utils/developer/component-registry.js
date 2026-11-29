@@ -137,6 +137,17 @@ export const ENTRIES = [
         variants: ['ok', 'err', 'info']
     },
     {
+        name: 'banner',
+        label: 'Banner',
+        group: 'Feedback',
+        status: 'experimental',
+        summary: 'AppUi::Banner, a floating message about an ongoing condition posted through the banners service: warn, info or err, up to two actions, one at a time.',
+        usedIn: [{ label: 'Timezone prompt and the live reload prompt' }],
+        demo: 'developer/demos/banner',
+        doc: 'app-ui-banner.md',
+        variants: ['warn', 'info', 'err']
+    },
+    {
         name: 'dropdown',
         label: 'Dropdown',
         group: 'Menus',
