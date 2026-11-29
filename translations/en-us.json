@@ -2827,7 +2827,9 @@
           "twentyComplete": "20% Complete",
           "four": "4",
           "searchWordMatchesOnly": "Matching by meaning is unavailable; showing word matches only.",
-          "searchFailed": "Search failed. Try again."
+          "searchFailed": "Search failed. Try again.",
+          "toggleTheme": "Toggle dark mode",
+          "darkMode": "Dark mode"
         }
       },
       "workflow": {

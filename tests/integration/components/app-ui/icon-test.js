@@ -26,10 +26,10 @@ const APP_ICON_NAMES = [
   'file-image-o', 'file-o', 'file-pdf-o', 'file-powerpoint-o', 'file-text-o', 'file-video-o', 'file-word-o',
   'files-o', 'filter', 'flag', 'flag-o', 'floppy-o', 'folder-open', 'font', 'gantt', 'github', 'gitlab',
   'graduation-cap', 'heart', 'heart-o', 'history', 'hourglass-half', 'inbox', 'info-circle', 'key', 'language',
-  'level-up', 'lightbulb-o', 'link', 'linkedin', 'lock', 'minus', 'minus-square-o', 'object-group', 'paper-plane',
+  'level-up', 'lightbulb-o', 'link', 'linkedin', 'lock', 'minus', 'minus-square-o', 'moon-o', 'object-group', 'paper-plane',
   'paperclip', 'pencil', 'picture-o', 'play', 'plug', 'plus', 'refresh', 'search', 'search-minus', 'search-plus',
   'sitemap', 'skype', 'slack', 'sliders', 'sort', 'sort-amount-asc', 'sort-amount-desc', 'sort-asc', 'sort-desc',
-  'spinner', 'square-o', 'tag', 'tags', 'tasks', 'th-large', 'thumbs-down', 'thumbs-o-down', 'thumbs-o-up',
+  'spinner', 'square-o', 'sun-o', 'tag', 'tags', 'tasks', 'th-large', 'thumbs-down', 'thumbs-o-down', 'thumbs-o-up',
   'thumbs-up', 'ticket', 'times', 'times-circle', 'toggle-off', 'toggle-on', 'trash', 'trash-o', 'undo', 'unlock',
   'user', 'users', 'warning', 'wrench',
 ];

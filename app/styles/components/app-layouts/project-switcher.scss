@@ -8,27 +8,24 @@
   The header project switcher: its trigger, options and footer (components/app-layouts/project-switcher.hbs).
 */
 
-/* Header project switcher: crimson trigger next to the sidebar toggle. The list renders at the document root,
+/* Header project switcher: bordered chip next to the menu button. The list renders at the document root,
    so the option and footer rules are not nested under .project-switcher. */
 .project-switcher {
   display: inline-block;
   vertical-align: top;
   padding: 0;
-  min-width: 18rem;
+  width: var(--p4m-space-250);
+  max-width: var(--p4m-space-250);
 
   .ember-power-select-trigger {
-    background-color: var(--p4m-color-brand);
-    border: 1px solid var(--p4m-color-brand);
-    border-radius: var(--p4m-radius-none);
-    color: var(--p4m-grey-0);
-    line-height: 2.4rem;
+    background-color: var(--p4m-color-surface);
+    border: var(--p4m-border-width-1) solid var(--p4m-color-border);
+    border-radius: var(--p4m-radius-control);
+    color: var(--p4m-color-text);
+    line-height: var(--p4m-space-30);
 
     .ember-power-select-placeholder {
-      color: var(--p4m-grey-0);
-    }
-
-    .ember-power-select-status-icon {
-      border-top-color: var(--p4m-grey-0);
+      color: var(--p4m-color-text-muted);
     }
   }
 

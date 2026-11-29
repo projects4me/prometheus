@@ -1,0 +1,252 @@
+/*!
+ * Projects4Me Copyright (c) 2017. Licensing : http://legal.projects4.me/LICENSE.txt. Do not remove this line
+ */
+
+/**
+  The header bar inside the shell frame (components/app-layouts/application-header.hbs): breadcrumb, search, the
+  New menu, theme toggle, bell and the account menu. The frame (.main-header, .navbar, logo) is in layout/.
+*/
+
+/* The bar is a flex row: switcher, breadcrumb, search (shrinks first), then the actions at the right. */
+.main-header .navbar {
+  display: flex;
+  align-items: center;
+  gap: var(--p4m-space-10);
+  padding-inline: var(--p4m-space-10);
+
+  .sidebar-toggle {
+    float: none;
+  }
+}
+
+.app-header-breadcrumb {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+
+  /* The breadcrumb component's own box would add page spacing; in the header it is one line. */
+  .breadcrumb {
+    display: block;
+    margin: var(--p4m-space-0);
+    padding: var(--p4m-space-0);
+    background: transparent;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+.app-header-search {
+  flex: 1 1 var(--p4m-space-250);
+  max-width: 44rem;
+  min-width: var(--p4m-space-100);
+  margin-inline: auto;
+
+  /* The chosen option fills the trigger: number and subject only. */
+  .ember-power-select-selected-item {
+    width: auto;
+    max-width: 100%;
+
+    .global-search-snippet {
+      display: none;
+    }
+  }
+}
+
+.app-header-actions {
+  flex: 0 0 auto;
+  margin-inline-start: auto;
+}
+
+.app-header-actions-list {
+  display: flex;
+  align-items: center;
+  gap: var(--p4m-space-12);
+  margin: var(--p4m-space-0);
+  padding: var(--p4m-space-0);
+  list-style: none;
+
+  > li {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+}
+
+/* New menu */
+.app-header-new {
+  position: relative;
+}
+
+.app-header-new-button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--p4m-space-5);
+  min-height: var(--p4m-space-34);
+  padding-inline: var(--p4m-space-10);
+  border: var(--p4m-border-width-0);
+  border-radius: var(--p4m-radius-control);
+  cursor: pointer;
+}
+
+.app-header-new-menu {
+  display: none;
+  position: absolute;
+  top: 100%;
+  right: 0;
+  z-index: var(--p4m-z-dropdown);
+  min-width: var(--p4m-space-175);
+  margin-top: var(--p4m-space-4);
+  padding: var(--p4m-space-4);
+  border: var(--p4m-border-width-1) solid var(--p4m-color-border);
+  border-radius: var(--p4m-radius-card);
+  background-color: var(--p4m-color-surface);
+  box-shadow: var(--p4m-shadow-2);
+  text-align: left;
+
+  &.show {
+    display: block;
+  }
+
+  a {
+    display: block;
+    padding: var(--p4m-space-6) var(--p4m-space-8);
+    border-radius: var(--p4m-radius-control);
+    color: var(--p4m-color-text);
+    font-size: var(--p4m-font-size-14);
+    text-decoration: none;
+
+    &:hover,
+    &:focus-visible {
+      background-color: var(--p4m-color-surface-hover);
+    }
+  }
+}
+
+.app-header-new-item-disabled {
+  color: var(--p4m-color-text-faint);
+  pointer-events: none;
+}
+
+/* Theme toggle and bell: icon-only ghost buttons. */
+.app-header-theme-button,
+.toggle-notifications-sidebar {
+  min-width: var(--p4m-space-34);
+  min-height: var(--p4m-space-34);
+}
+
+/* Account */
+.app-header-account-toggle {
+  display: flex;
+  align-items: center;
+  gap: var(--p4m-space-5);
+  padding: var(--p4m-space-0);
+}
+
+.app-header-account-menu {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  left: auto;
+  z-index: var(--p4m-z-dropdown);
+  width: var(--p4m-space-280);
+  max-width: calc(100vw - var(--p4m-space-20));
+  margin: var(--p4m-space-4) var(--p4m-space-0) var(--p4m-space-0);
+  padding: var(--p4m-space-0);
+  border: var(--p4m-border-width-1) solid var(--p4m-color-border);
+  border-radius: var(--p4m-radius-card);
+  background-color: var(--p4m-color-surface);
+  box-shadow: var(--p4m-shadow-2);
+  list-style: none;
+  overflow: hidden;
+}
+
+.app-header-account-head {
+  padding: var(--p4m-space-15) var(--p4m-space-10);
+  background-color: var(--p4m-color-surface-muted);
+  text-align: center;
+
+  p {
+    margin: var(--p4m-space-10) var(--p4m-space-0) var(--p4m-space-0);
+    color: var(--p4m-color-text);
+    font-size: var(--p4m-font-size-15);
+    overflow-wrap: anywhere;
+  }
+
+  small {
+    display: block;
+    color: var(--p4m-color-text-muted);
+    font-size: var(--p4m-font-size-12);
+  }
+}
+
+.app-header-account-status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--p4m-space-8);
+  padding: var(--p4m-space-8) var(--p4m-space-15);
+  border-bottom: var(--p4m-border-width-1) solid var(--p4m-color-border);
+}
+
+.app-header-account-status-hint {
+  color: var(--p4m-color-text-muted);
+  font-size: var(--p4m-font-size-12);
+}
+
+.app-header-account-theme {
+  display: none;
+  border-bottom: var(--p4m-border-width-1) solid var(--p4m-color-border);
+}
+
+.app-header-account-theme-button {
+  width: 100%;
+  min-height: var(--p4m-space-44);
+  padding: var(--p4m-space-0) var(--p4m-space-15);
+  border: var(--p4m-border-width-0);
+  background: transparent;
+  color: var(--p4m-color-text);
+  text-align: left;
+
+  &:hover,
+  &:focus-visible {
+    background-color: var(--p4m-color-surface-hover);
+  }
+}
+
+.app-header-account-foot {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--p4m-space-8);
+  padding: var(--p4m-space-10);
+  background-color: var(--p4m-color-surface-muted);
+}
+
+/* Phone: the theme toggle moves into the account menu, New shows only its plus, the breadcrumb hides and the
+   search takes its own full-width row. */
+@media (max-width: 767px) {
+  .main-header .navbar {
+    flex-wrap: wrap;
+  }
+
+  .app-header-breadcrumb,
+  .app-header-theme,
+  .app-header-new-label,
+  .app-header-new-caret {
+    display: none;
+  }
+
+  .app-header-account-theme {
+    display: block;
+  }
+
+  .app-header-search {
+    order: 3;
+    flex: 0 0 100%;
+    max-width: none;
+    margin: var(--p4m-space-0);
+    padding-bottom: var(--p4m-space-10);
+  }
+}

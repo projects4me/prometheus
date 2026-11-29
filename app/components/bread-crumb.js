@@ -6,6 +6,15 @@ import Component from '@glimmer/component';
 import { service } from '@ember/service';
 
 /**
+ * The crumbs the project switcher already names: the Projects list and the project itself.
+ *
+ * @property PROJECT_CRUMB_ROUTES
+ * @type Array
+ * @final
+ */
+const PROJECT_CRUMB_ROUTES = ['app.projects.index', 'app.project'];
+
+/**
  * Breadcrumb component that automatically builds breadcrumb trail
  * 
  * @class BreadCrumb
@@ -81,9 +90,23 @@ export default class BreadCrumbComponent extends Component {
                 }
             }
         }
-        
-        return trail;
-    }   
+
+        return this.args.omitProject && this.isProjectRoute(currentRoute)
+            ? trail.filter((item) => !PROJECT_CRUMB_ROUTES.includes(item.route))
+            : trail;
+    }
+
+    /**
+     * Whether the route belongs to one project (the switcher names it, so the header trail leaves it out).
+     *
+     * @method isProjectRoute
+     * @param {String} routeName
+     * @returns {Boolean}
+     * @private
+     */
+    isProjectRoute(routeName) {
+        return routeName === 'app.project' || routeName.startsWith('app.project.');
+    }
 
     /**
      * Get items with isLast flag computed

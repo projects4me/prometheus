@@ -37,6 +37,16 @@ export default class ApplicationHeaderComponent extends AppComponent {
      * @private
      */
     @service notifications;
+
+    /**
+     * The theme service (light or dark, kept in the browser)
+     *
+     * @property theme
+     * @type Ember.Service
+     * @for ApplicationHeader
+     * @private
+     */
+    @service theme;
     /**
      * This property is used to keep track the selected issue
      *
@@ -285,6 +295,30 @@ export default class ApplicationHeaderComponent extends AppComponent {
         }
 
         this.router.transitionTo('signin');
+    }
+
+    /**
+     * Whether the dark theme is in effect
+     *
+     * @property isDark
+     * @type Boolean
+     * @for ApplicationHeader
+     * @public
+     */
+    get isDark() {
+        return this.theme.theme === 'dark';
+    }
+
+    /**
+     * Switches between the light and the dark theme and keeps the choice
+     *
+     * @method toggleTheme
+     * @for ApplicationHeader
+     * @public
+     */
+    @action
+    toggleTheme() {
+        this.theme.choose(this.isDark ? 'light' : 'dark');
     }
 
     /**

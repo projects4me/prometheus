@@ -5,7 +5,8 @@
 /* Licensing : http://legal.projects4.me/LICENSE.txt, please don't remove :) */
 
 /**
-  This contains the CSS related to the header of the application shell: logo, create menu, navbar layout and avatars.
+  This contains the CSS related to the header of the application shell: logo and avatars. The bar itself is in
+  components/app-layouts/application-header.scss.
 */
 
 .logo img {
@@ -25,141 +26,8 @@
   }
 }
 
-.create-modules {
-  padding: 0;
-  .create-module-btn {
-    padding: 0.3rem 0.8rem;
-    border: none;
-    cursor: pointer;
-    position: relative;
-
-    > i.fa-caret-down {
-      margin-left: 0.5rem;
-      font-size: 1.2rem;
-    }
-  }
-
-  .create-module-dropdown-content {
-    display: none;
-    top: 100%;
-    right: 0;
-    position: absolute;
-    background-color: var(--p4m-grey-0);
-    box-shadow: 0px 8px 16px 0px rgba(0,0,0,0.2);
-    z-index: 1;
-    min-width: 14rem;
-
-    a {
-      color: var(--p4m-grey-1000);
-      padding: 0.4rem 0.6rem;
-      text-decoration: none;
-      display: block;
-      font-size: 1.4rem;
-      width: 100%;
-      text-align: left;
-
-      i {
-        margin-right: 0.5rem;
-      }
-
-      &:hover {
-        background-color: var(--p4m-color-brand);
-        color: var(--p4m-grey-0);
-      }
-    }
-
-    .pointer-none {
-      color: var(--p4m-color-text-muted);
-
-      &:hover {
-        background-color: transparent;
-        color: var(--p4m-color-text-muted);
-        cursor: default;
-      }
-    }
-  }
-}
-
-.create-module-dropdown-content.show { display: block; }
-
-$headerSectionGap: 1rem; // between sidebar toggle, project switcher, search and the right-hand menu
-$headerItemGap: 1.4rem; // between New, notifications and the user menu
-$headerIconGap: 0.5rem; // between an icon/avatar and its label
-
-/* Header layout: the navbar is a flex row so the global search sits in the centre without overlapping the
-   switcher or the right-hand menu. Below the Bootstrap sm breakpoint the search wraps onto its own full-width row. */
-.main-header .navbar {
-  display: flex;
-  align-items: center;
-  gap: $headerSectionGap;
-
-  .sidebar-toggle {
-    float: none;
-  }
-
-  .navbar-custom-menu {
-    float: none;
-    margin-left: auto;
-
-    .nav.navbar-nav {
-      display: flex;
-      align-items: center;
-      gap: $headerItemGap;
-      float: none;
-      margin: 0;
-
-      > li {
-        float: none;
-        display: flex;
-        align-items: center;
-
-        > a,
-        > button {
-          padding: 0;
-        }
-      }
-
-      /* No divider to the left of the bell and the profile picture. */
-      > li.notifications-menu,
-      > li.notifications-menu > *,
-      > li.user-menu > .dropdown-toggle {
-        border-left: 0;
-      }
-    }
-  }
-
-  .global-search {
-    flex: 0 1 42rem;
-    min-width: 0;
-    margin: 0 auto;
-    padding: 0;
-
-    .ember-power-select-selected-item {
-      width: auto;
-      max-width: 100%;
-
-      /* The chosen option fills the trigger: number and subject only. */
-      .global-search-snippet {
-        display: none;
-      }
-    }
-  }
-}
-
 @media (max-width: 767px) {
-  .main-header .navbar {
-    flex-wrap: wrap;
-
-    .global-search {
-      order: 3;
-      flex: 0 0 100%;
-      margin: 0;
-      padding: 0 0 1rem;
-    }
-
-  }
-
-  /* The header is 50px taller with the search row: the content and the opened sidebar start below it. */
+  /* The header is taller with the search row: the content and the opened sidebar start below it. */
   .fixed .content-wrapper,
   .fixed .main-sidebar {
     padding-top: 15rem;
@@ -183,23 +51,14 @@ $headerIconGap: 0.5rem; // between an icon/avatar and its label
   }
 }
 
-.navbar .header-user-avatar-wrap {
-  float: left;
-  margin-top: -2px;
-
+.app-header-account-toggle .header-user-avatar-wrap {
   .header-user-avatar {
     float: none;
     margin: 0;
   }
 }
 
-.navbar-nav > .user-menu > .dropdown-toggle {
-  display: flex;
-  align-items: center;
-  gap: $headerIconGap;
-}
-
-.user-header > .header-menu-avatar-wrap {
+.app-header-account-head > .header-menu-avatar-wrap {
   display: block;
   width: fit-content;
   margin: 0 auto;
@@ -209,19 +68,11 @@ $headerIconGap: 0.5rem; // between an icon/avatar and its label
   }
 }
 
-.user-menu > .dropdown-menu > li.user-status-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0.8rem 1.5rem;
-  border-bottom: 0.1rem solid var(--p4m-color-border);
-
-  .header-status-dot-inline {
-    display: inline-block;
-    width: 0.8rem;
-    height: 0.8rem;
-    margin-right: 0.6rem;
-    border-radius: var(--p4m-radius-round);
-    background-color: var(--p4m-color-success);
-  }
+.header-status-dot-inline {
+  display: inline-block;
+  width: 0.8rem;
+  height: 0.8rem;
+  margin-right: 0.6rem;
+  border-radius: var(--p4m-radius-round);
+  background-color: var(--p4m-color-success);
 }
