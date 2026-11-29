@@ -1,0 +1,24 @@
+/*
+ * The idea browser of the project ideas section (template app/project/idea.hbs, root class idea-wrapper)
+ */
+.idea-wrapper {
+  .idea-browser-divider {
+    left: 0;
+    top: 1rem;
+  }
+
+  .idea-browser {
+    .label {
+      margin-left: 0.5rem;
+    }
+
+    .idea-status-skeleton {
+      display: inline-block;
+      vertical-align: middle;
+      width: 6rem;
+      height: 1.6rem;
+      margin: 0 0 0 0.5rem;
+      border-radius: var(--p4m-radius-none);
+    }
+  }
+}

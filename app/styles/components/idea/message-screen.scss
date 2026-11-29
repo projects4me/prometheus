@@ -1,0 +1,40 @@
+// message screens in the conversation (the plan box scopes its own in plan-box.scss)
+.idea-page .idea-conversation {
+  .idea-message-screens {
+    margin: 0.5rem 0;
+    padding: 0;
+  }
+
+  .idea-message-screen {
+    display: block;
+    width: 100%;
+    text-align: center;
+  }
+
+  .idea-message-screen-image {
+    max-width: 100%;
+    border: 1px solid var(--p4m-color-border);
+  }
+
+  .idea-message-screen-title {
+    display: block;
+  }
+}
+
+.idea-screen-modal {
+  .modal-dialog {
+    width: 90%;
+    max-width: 90vw;
+  }
+
+  .modal-body {
+    max-height: 75vh;
+    overflow: auto;
+  }
+
+  .idea-screen-preview-image {
+    display: block;
+    max-width: 100%;
+    border: 1px solid var(--p4m-color-border);
+  }
+}
