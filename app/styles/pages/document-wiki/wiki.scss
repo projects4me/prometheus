@@ -1,0 +1,30 @@
+/*!
+ * Projects4Me Copyright (c) 2017. Licensing : http://legal.projects4.me/LICENSE.txt. Do not remove this line
+ */
+
+/**
+  The wiki route's own template (app/templates/app/project/wiki.hbs): the page list beside every wiki page.
+  The tree items' own styles are in components/tree-list.scss. Owner: aprom-5097.
+*/
+.wiki-project-wrapper {
+  .wiki-list {
+    ul {
+      list-style: none;
+      padding: 0rem 0rem 0rem 1rem;
+
+      li {
+        line-height: 3rem;
+
+        a {
+          border-bottom: 1px solid;
+        }
+      }
+    }
+  }
+}
+
+@media print {
+  .wiki-project-wrapper .wiki-list-wrapper {
+    display: none;
+  }
+}

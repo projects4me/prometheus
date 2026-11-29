@@ -1,0 +1,33 @@
+/*!
+ * Projects4Me Copyright (c) 2017. Licensing : http://legal.projects4.me/LICENSE.txt. Do not remove this line
+ */
+
+/**
+  TreeList (app/components/tree-list.hbs): the wiki page tree's items, a parent (chevron) or a leaf (dot).
+  Scoped under the items' own classes. Owner: aprom-5097.
+*/
+.wiki-list-parent {
+  padding-left: 1.3em;
+}
+
+.wiki-list-parent:before {
+  content: "\f107";
+  font-family: FontAwesome;
+  display: inline-block;
+  margin-left: -1.3em;
+  width: 1.3em;
+}
+
+.wiki-list-no-parent {
+  padding-left: 1.3em;
+}
+
+.wiki-list-no-parent:before {
+  content: "\f111";
+  font-family: FontAwesome;
+  font-size: 0.5rem;
+  display: inline-block;
+  margin-left: -3.5em;
+  width: 1.3em;
+  position: absolute;
+}
