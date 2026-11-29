@@ -12,7 +12,7 @@
     }
   }
 
-  // Under the wrap so it outranks the base row padding, which comes later in quick-list.scss.
+  // Under the wrap so it outranks the base row padding, which comes later in quick-list/index.scss.
   .quick-list-item-wrap > .quick-list-item--with-trailing {
     flex: 1 1 auto;
     min-width: 0;

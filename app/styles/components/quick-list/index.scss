@@ -6,12 +6,12 @@
  * QuickList (components/quick-list): a narrow list of records in a box-primary.
  * Square edges, colours from settings/tokens.scss, no shadows.
  */
-@import 'quick-list/pagination';
-@import 'quick-list/group';
-@import 'quick-list/toolbar';
-@import 'quick-list/selection';
-@import 'quick-list/embedded';
-@import 'quick-list/trailing';
+@import 'pagination';
+@import 'group';
+@import 'toolbar';
+@import 'selection';
+@import 'embedded';
+@import 'trailing';
 
 /* Shared with AppUi::EmptyState, so QuickList and DataTable show the same empty state. */
 .quick-list__state {
