@@ -118,3 +118,35 @@ The rule's tests are `lib/template-lint/*.test.mjs` on `node:test`; CI runs them
 Comments are ignored. Legacy files may shrink: the check then fails with "stale" until you run `npm run lint:styles -- --update`, which lowers the record in `scripts/legacy-styles.json` (never raises it); commit that file with the change. The check itself never writes. A new file in `legacy/` is never allowed; put it in a layer.
 
 The script's tests are `scripts/check-styles.test.mjs` on `node:test` (one fixture per rule); CI runs them as `npm run test:lint-styles`.
+
+## Phase 4 guards
+
+The same `npm run lint:styles` also runs the Phase 4 guards (`scripts/style-guards.mjs`, aprom-5112;
+`docs/ui/scss-architecture.md` §3, §6 and §8). Each guard counts its hits per file. `scripts/style-guards.json` records
+today's counts, one section per guard, and a file's count may only go down: a file that goes over its recorded count
+(or has any hit and no entry) fails, with the lines of every hit in that file.
+
+| Guard (record section) | Counts | Where |
+|---|---|---|
+| `!important` ratchet (`important`) | each `!important` | `legacy/` and `vendor/` (elsewhere the layer check above already fails every one). A new file in `vendor/` may have its own; `--update` records it. |
+| Bare generic classes (`genericClasses`) | `.active`, `.selected`, `.open`, `.side`, `.empty`, `.opt`, `.main`, `.search`, `.header` used as a class in a selector, alone or compound (`li.active`, `&.open`) | every layer but `vendor/` (library class names) |
+| Stacked variants (`stackedVariants`) | a compound selector where one class extends another with `-` (`.box.box-primary`, `.btn.btn-lg`); `.root.root--variant` and `.x.is-active` are fine | every layer but `vendor/` |
+| Raw `z-index` (`zIndex`) | a `z-index` value that is not a `var(--p4m-…)` token or `auto`/`inherit`/`initial`/`unset`/`revert`: numbers, Sass variables, `calc()`, a token with a fallback | every layer but `settings/` and `vendor/` |
+| Raw `border-radius` (`borderRadius`) | the same for `border-radius` and its longhands (`border-top-left-radius`, …); `0` and `50%` are also allowed | every layer but `settings/` and `vendor/` |
+
+Comments, strings and `#{}` interpolation are ignored. A nested `&.box-primary` under `.box` isn't seen as stacked
+(the check reads one selector at a time), and a raw value passed through a mixin (`@include radius(4px)`) isn't seen
+either; the review catches those. The record is a count per file, so swapping one hit for another in the same file
+passes; review catches that too.
+
+**Shrinking.** When you remove hits (the Phase 4 issues do, file by file), the check fails with "the record is stale"
+until you run `npm run lint:styles -- --update`, which lowers `scripts/style-guards.json` (and
+`scripts/legacy-styles.json`); commit them with the change. `--update` only writes when there is no other problem, and
+never raises a count, with one exception: a new file in `vendor/` gets its `!important` count recorded (the check
+fails as stale until you do), so review any new `vendor/` file's `!important` in the PR.
+
+Never edit the record by hand to let a new hit through: use a token, a `--variant` or an `is-*`
+state class instead.
+
+The tests are `scripts/style-guards.test.mjs` (fixtures per guard, plus a run over this checkout); CI runs them with
+the layer check's tests in `npm run test:lint-styles`.

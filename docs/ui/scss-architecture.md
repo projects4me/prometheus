@@ -114,9 +114,16 @@ The CI style check from Phase 3b (files outside layers, `!important` outside `ve
 - the template-lint rule `p4m/no-compat-classes` moves each legacy class from `warn` to `error` once its
   replacement component has landed (`lib/template-lint/compat-classes.mjs`);
 - the **`!important` ratchet**: the count in each file may only go down, and an issue removes the ones in the files
-  it rebuilds. Today there are 87 occurrences of the string in `app/styles/`: 67 in `legacy/`, 6 in `vendor/`, and the
-  other 14 are comments (the declarations outside those two layers were removed by aprom-5105 and the Phase 3b
-  issues before it); the check allows declarations only in `legacy/` and `vendor/`. The ratchet itself is aprom-5112.
+  it rebuilds. Today there are 87 occurrences of the string in `app/styles/`: 67 lines in `legacy/` and 6 in `vendor/`
+  (63 and 5 declarations, the rest comments), and 14 comments elsewhere (the declarations outside those two layers
+  were removed by aprom-5105 and the Phase 3b issues before it); the check allows declarations only in `legacy/` and
+  `vendor/`.
+
+These guards are in force (aprom-5112): `npm run lint:styles` runs them in CI through `scripts/style-guards.mjs`.
+Today's hits of each (bare generic classes, stacked variants, raw `z-index`, raw `border-radius`, `!important`) are
+recorded per file in `scripts/style-guards.json`, which may only shrink; a new hit fails the build. `0`, `50%` and the
+CSS-wide keywords are allowed for `border-radius`, `auto` and the keywords for `z-index`. How to lower the record and
+what each guard sees: [docs/ci/lint.md, "Phase 4 guards"](../ci/lint.md#phase-4-guards).
 
 ## 9. Who owns which file (parallel Phase 4 component issues)
 

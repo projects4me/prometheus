@@ -42,10 +42,10 @@ jobs:
     - name: Test our template-lint rules
       run: npm run test:lint-rules
 
-    - name: Lint style layers
+    - name: Lint style layers and Phase 4 guards
       run: npm run lint:styles
 
-    - name: Test the style layer check
+    - name: Test the style layer check and guards
       run: npm run test:lint-styles
 
     - name: Run Ember test

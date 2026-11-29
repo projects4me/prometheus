@@ -44,7 +44,7 @@ const APP = `@use 'sass:meta';
 
 const dirs = [];
 /** Builds a tree under a temp dir: the valid app.scss plus `files` (path under app/styles -> content). */
-function fixture(files = {}, record = {}, app = APP) {
+function fixture(files = {}, record = {}, app = APP, guards = {}) {
   const root = mkdtempSync(join(tmpdir(), 'check-styles-'));
   dirs.push(root);
   const all = {
@@ -59,10 +59,11 @@ function fixture(files = {}, record = {}, app = APP) {
   }
   const recordPath = join(root, 'legacy-styles.json');
   writeFileSync(recordPath, JSON.stringify(record));
+  writeFileSync(join(root, 'style-guards.json'), JSON.stringify(guards));
   return { root, recordPath };
 }
-const run = (files, record, app) => {
-  const f = fixture(files, record, app);
+const run = (files, record, app, guards) => {
+  const f = fixture(files, record, app, guards);
   return checkStyles(f.root, f.recordPath);
 };
 
@@ -99,6 +100,8 @@ describe('check-styles', () => {
           '// no !important here\n/* nor !important here */\n.a { color: red; }',
       },
       { 'legacy/a.scss': 1 },
+      APP,
+      { important: { 'legacy/a.scss': 1 } },
     );
     assert.deepEqual(problems, [
       'modules/a.scss:1: !important is only allowed in vendor/ and legacy/',
