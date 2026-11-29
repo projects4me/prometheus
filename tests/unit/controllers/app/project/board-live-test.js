@@ -1,5 +1,6 @@
 import { module, test } from "qunit";
 import { setupTest } from "ember-qunit";
+import Service from "@ember/service";
 import EmberObject from "@ember/object";
 import { A } from "@ember/array";
 import { installFakeHermes } from "../../../../helpers/hermes-fake";
@@ -9,20 +10,18 @@ module("Unit | Controller | app/project/board live events", function (hooks) {
   installFakeHermes(hooks);
 
   hooks.beforeEach(function () {
-    this.originalMessenger = window.Messenger;
     this.messages = [];
     let messages = this.messages;
-    window.Messenger = class {
-      post(options) {
-        let message = { options, update() {}, cancel() {} };
-        messages.push(message);
-        return message;
-      }
-    };
-  });
-
-  hooks.afterEach(function () {
-    window.Messenger = this.originalMessenger;
+    this.owner.register(
+      "service:toasts",
+      class extends Service {
+        show(options) {
+          let message = { options, update() {} };
+          messages.push(message);
+          return message;
+        }
+      },
+    );
   });
 
   function setupBoardLanes(controller) {

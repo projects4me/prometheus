@@ -33,6 +33,15 @@ import {
  * @author Hammad Hassan <gollomer@gmail.com>
  */
 export default class AppProjectConversationController extends ProjectRelated.extend(Evented) {
+    /**
+     * Toasts service, shows the messages to the user
+     *
+     * @property toasts
+     * @type Service
+     * @private
+     */
+    @service toasts;
+
 
     /**
      * This object holds all of the information that we need to create our schema and also need to 
@@ -432,23 +441,12 @@ export default class AppProjectConversationController extends ProjectRelated.ext
             relatedId: conversationId
         });
 
-        let messenger = new Messenger().post({
-            message: _self.intl.t("views.app.conversation.addingVote"),
-            type: 'info',
-            showCloseButton: true,
-            hideAfter: false
-        });
+        let messenger = _self.toasts.show({ kind: 'info', text: _self.intl.t("views.app.conversation.addingVote"), duration: 0 });
 
         try {   
             let data = await vote.save();
             if (data.get('id') !== undefined) {
-                messenger.update({
-                    message: _self.intl.t("views.app.conversation.addedVote"),
-                    tpye: 'success',
-                    showCloseButton: true,
-                    hideAfter: 3
-
-                });
+                messenger.update({ kind: 'success', text: _self.intl.t("views.app.conversation.addedVote") });
 
                 if(_self.selectedConversation?.id === conversationId) {
                     addRecord(_self.selectedConversation.votes, data);
@@ -457,12 +455,7 @@ export default class AppProjectConversationController extends ProjectRelated.ext
                 }
             }
         } catch(error) {
-            messenger.update({
-                message: _self.intl.t("views.app.conversation.addVoteError"),
-                type: 'error',
-                showCloseButton: true,
-                hideAfter: 3
-            });
+            messenger.update({ kind: 'error', text: _self.intl.t("views.app.conversation.addVoteError") });
             Logger.error('Error adding vote:', error);
         }
     }
@@ -477,20 +470,10 @@ export default class AppProjectConversationController extends ProjectRelated.ext
      */
     @action async removeVote(conversationId, voteRecord) {
         let _self = this;
-        let messenger = new Messenger().post({
-            message: _self.intl.t("views.app.conversation.removingVote"),
-            type: 'info',
-            showCloseButton: true,
-            hideAfter: false
-        });
+        let messenger = _self.toasts.show({ kind: 'info', text: _self.intl.t("views.app.conversation.removingVote"), duration: 0 });
         try {
             await voteRecord.destroyRecord();
-            messenger.update({
-                message: _self.intl.t("views.app.conversation.removedVote"),
-                type: 'success',
-                showCloseButton: true,
-                hideAfter: 3
-            });
+            messenger.update({ kind: 'success', text: _self.intl.t("views.app.conversation.removedVote") });
             let conversation = _self.selectedConversation?.id === conversationId
                 ? _self.selectedConversation
                 : _self.listedConversations.find((c) => c.id === conversationId);
@@ -498,12 +481,7 @@ export default class AppProjectConversationController extends ProjectRelated.ext
                 removeRecord(conversation.votes, voteRecord);
             }
         } catch (error) {
-            messenger.update({
-                message: _self.intl.t("views.app.conversation.removeVoteError"),
-                type: 'error',
-                showCloseButton: true,
-                hideAfter: 3
-            });
+            messenger.update({ kind: 'error', text: _self.intl.t("views.app.conversation.removeVoteError") });
             Logger.error('Error removing vote:', error);
         }
     }
@@ -561,11 +539,7 @@ export default class AppProjectConversationController extends ProjectRelated.ext
                         Logger.debug('A new conversation has been saved');
 
                         _self.afterConversationCreated(conversation);
-                        new Messenger().post({
-                            message: _self.intl.t("views.app.conversation.created", { name: conversation.get('subject') }),
-                            type: 'success',
-                            showCloseButton: true
-                        });
+                        _self.toasts.show({ kind: 'success', text: _self.intl.t("views.app.conversation.created", { name: conversation.get('subject') }) });
 
                         _self.send('removeModal');
                         _self.set('newConversationLinkedIssue', null);
@@ -578,11 +552,7 @@ export default class AppProjectConversationController extends ProjectRelated.ext
                 } else {
                     let messages = _self._buildMessages(validation.errors, 'conversation');
 
-                    new Messenger().post({
-                        message: messages,
-                        type: 'error',
-                        showCloseButton: true
-                    });
+                    _self.toasts.show({ kind: 'error', text: String(messages).replace(/<[^>]*>/g, '') });
                 }
             });
         return false;
@@ -1405,11 +1375,7 @@ export default class AppProjectConversationController extends ProjectRelated.ext
             }
             this.savedsearches = [...this.savedsearches, data];
             this.newSavedsearch = this.store.createRecord('savedsearch');
-            new Messenger().post({
-                message: this.intl.t('views.app.conversation.browser.savedSearchAdded', { name: data.get('name'), htmlSafe: true }),
-                type: 'success',
-                showCloseButton: true
-            });
+            this.toasts.show({ kind: 'success', text: this.intl.t('views.app.conversation.browser.savedSearchAdded', { name: data.get('name') }) });
         } catch (error) {
             this.errorManager.handleError(error, { moduleName: 'savedsearch' });
         }

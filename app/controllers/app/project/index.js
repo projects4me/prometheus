@@ -2,6 +2,7 @@
  * Projects4Me Copyright (c) 2017. Licensing : http://legal.projects4.me/LICENSE.txt. Do not remove this line
  */
 
+import { service } from "@ember/service";
 import PrometheusCreateController from "prometheus/controllers/prometheus/create";
 import format from "../../../utils/data/format";
 import _ from "lodash";
@@ -26,6 +27,15 @@ import ListLoader from 'prometheus/utils/state/list-loader';
  * @author Hammad Hassan <gollomer@gmail.com>
  */
 export default class AppProjectIndexController extends PrometheusCreateController {
+    /**
+     * Toasts service, shows the messages to the user
+     *
+     * @property toasts
+     * @type Service
+     * @private
+     */
+    @service toasts;
+
 
     /**
      * This object holds all of the information that we need to create our schema and also need to 
@@ -558,11 +568,7 @@ export default class AppProjectIndexController extends PrometheusCreateControlle
                     pushRecords(_self.model.memberships, [data]);
                     pushRecords(_self.model.members, [user]);
 
-                    new Messenger().post({
-                        message: _self.intl.t("views.app.project.detail.membership.added", { user: user.get('name'), htmlSafe: true }),
-                        type: 'success',
-                        showCloseButton: true
-                    });
+                    _self.toasts.show({ kind: 'success', text: _self.intl.t("views.app.project.detail.membership.added", { user: user.get('name') }) });
                 }));
             } catch (error) {
                 _self.errorManager.handleError(error);
@@ -570,11 +576,7 @@ export default class AppProjectIndexController extends PrometheusCreateControlle
 
             _self.selectedUsers = [];
         } else {
-            new Messenger().post({
-                message: _self.intl.t("views.app.project.detail.membership.missing"),
-                type: 'error',
-                showCloseButton: true
-            });
+            _self.toasts.show({ kind: 'error', text: _self.intl.t("views.app.project.detail.membership.missing") });
         }
 
         _self.send('removeAddMemberModal');
@@ -670,18 +672,10 @@ export default class AppProjectIndexController extends PrometheusCreateControlle
                     _self.loadMilestonesPage(1);
                 }
 
-                new Messenger().post({
-                    message: _self.intl.t("views.app.project.detail.milestone.added", { name: data.get('name'), htmlSafe: true }),
-                    type: 'success',
-                    showCloseButton: true
-                });
+                _self.toasts.show({ kind: 'success', text: _self.intl.t("views.app.project.detail.milestone.added", { name: data.get('name') }) });
             });
         } else {
-            new Messenger().post({
-                message: _self.intl.t("views.app.project.detail.milestone.missing"),
-                type: 'error',
-                showCloseButton: true
-            });
+            _self.toasts.show({ kind: 'error', text: _self.intl.t("views.app.project.detail.milestone.missing") });
         }
 
         _self.send('removeMilestoneDialog');
@@ -775,11 +769,7 @@ export default class AppProjectIndexController extends PrometheusCreateControlle
                         this.model.members = toArray(this.model.members).filter((member) => member.id !== this.selectedUser.id);
                         this.removeDeleteMemberModal();
             
-                        new Messenger().post({
-                            message: this.intl.t("views.app.project.detail.membership.deleted", { user: this.selectedUser.name, htmlSafe: true }),
-                            type: 'success',
-                            showCloseButton: true
-                        });
+                        this.toasts.show({ kind: 'success', text: this.intl.t("views.app.project.detail.membership.deleted", { user: this.selectedUser.name }) });
                         resolve();
                     } catch(error) {
                         _self.errorManager.handleError(error);

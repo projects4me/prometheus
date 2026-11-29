@@ -26,6 +26,15 @@ import { objectAt } from 'prometheus/utils/array/object-at';
  * @author Hammad Hassan <gollomer@gmail.com>
  */
 export default class AppProjectIssueIndexController extends PrometheusListController {
+    /**
+     * Toasts service, shows the messages to the user
+     *
+     * @property toasts
+     * @type Service
+     * @private
+     */
+    @service toasts;
+
 
     /**
      * The ezSearch schema of the issues, loaded by the route.
@@ -224,20 +233,12 @@ export default class AppProjectIssueIndexController extends PrometheusListContro
                 _self.savedsearches = [...(_self.savedsearches || []), data];
                 _self.set('newSavedsearch', {});
 
-                new Messenger().post({
-                    message: _self.intl.t("views.app.issue.list.savedsearch.added", { name: data.get('name'), htmlSafe: true }),
-                    type: 'success',
-                    showCloseButton: true
-                });
+                _self.toasts.show({ kind: 'success', text: _self.intl.t("views.app.issue.list.savedsearch.added", { name: data.get('name') }) });
 
             });
         } else {
 
-            new Messenger().post({
-                message: _self.intl.t("views.app.issue.list.savedsearch.missing"),
-                type: 'error',
-                showCloseButton: true
-            });
+            _self.toasts.show({ kind: 'error', text: _self.intl.t("views.app.issue.list.savedsearch.missing") });
 
         }
 
@@ -269,11 +270,7 @@ export default class AppProjectIssueIndexController extends PrometheusListContro
             let newSavedSearch = _self.get('store').createRecord('savedsearch');
             _self.set('newSavedsearch', newSavedSearch);
 
-            new Messenger().post({
-                message: _self.intl.t("views.app.issue.list.savedsearch.copied", { name: data.get('name'), htmlSafe: true }),
-                type: 'success',
-                showCloseButton: true
-            });
+            _self.toasts.show({ kind: 'success', text: _self.intl.t("views.app.issue.list.savedsearch.copied", { name: data.get('name') }) });
 
         });
 
@@ -291,39 +288,21 @@ export default class AppProjectIssueIndexController extends PrometheusListContro
         let _self = this;
         let toBeDeleted = _self.get('savedsearches').find((item) => item.id === search.get('id'));
 
-        let deleting = new Messenger().post({
-            message: _self.intl.t("views.app.issue.list.savedsearch.delete", { name: search.get('name'), htmlSafe: true }),
-            type: 'warning',
-            showCloseButton: true,
-            actions: {
-                confirm: {
-                    label: _self.intl.t("views.app.issue.list.savedsearch.confirmdelete", { htmlSafe: true }),
-                    action: function () {
-
-                        // destroy the saved search
-                        toBeDeleted.destroyRecord().then(function () {
+        let deleting = _self.toasts.show({
+            kind: 'info',
+            text: _self.intl.t("views.app.issue.list.savedsearch.delete", { name: search.get('name') }),
+            actionLabel: _self.intl.t("views.app.issue.list.savedsearch.confirmdelete"),
+            onAction: function () {
+                // destroy the record, then confirm in the same toast
+                toBeDeleted.destroyRecord().then(function () {
                             // remove from the view by updating the model
                             _self.savedsearches = (_self.savedsearches || []).filter((item) => item !== toBeDeleted);
 
-                            return deleting.update({
-                                message: _self.intl.t("views.app.issue.list.savedsearch.deleted", { name: search.get('name'), htmlSafe: true }),
-                                type: 'success',
-                                actions: false
-                            });
-                        });
-                    }
-                },
-                cancel: {
-                    label: _self.intl.t("views.app.issue.list.savedsearch.onsecondthought").toString(),
-                    action: function () {
-                        return deleting.update({
-                            message: _self.intl.t("views.app.issue.list.savedsearch.deletecancel"),
-                            type: 'success',
-                            actions: false
-                        });
-                    }
-                },
-
+                    deleting.update({
+                        kind: 'success',
+                        text: _self.intl.t("views.app.issue.list.savedsearch.deleted", { name: search.get('name') })
+                    });
+                });
             }
         });
 
@@ -465,12 +444,7 @@ export default class AppProjectIssueIndexController extends PrometheusListContro
     @action 
     async massUpdateIssue() {
         Logger.debug('AppProjectIssueIndexController::massUpdateIssue');
-        let messenger = new Messenger().post({
-            message: this.intl.t('views.app.module.list.massUpdate.updating', {moduleName: 'issues'}),
-            type: 'info',
-            showCloseButton: false,
-            hideAfter: false
-        });
+        let messenger = this.toasts.show({ kind: 'info', text: this.intl.t('views.app.module.list.massUpdate.updating', {moduleName: 'issues'}), duration: 0 });
 
         let selectedIds = this.getSelectedIds();
         try{
@@ -494,19 +468,10 @@ export default class AppProjectIssueIndexController extends PrometheusListContro
                 await issue.save();
             }
         } catch(error) {
-            messenger.update({
-                message: this.intl.t('views.app.module.list.massUpdate.error', {moduleName: 'issues'}),
-                type: 'error',
-                showCloseButton: false,
-                hideAfter: 4
-            });
+            messenger.update({ kind: 'error', text: this.intl.t('views.app.module.list.massUpdate.error', {moduleName: 'issues'}) });
+            return;
         }
-        messenger.update({
-            message: this.intl.t('views.app.module.list.massUpdate.updated', {moduleName: 'Issues', count: this.selectedIds.length}),
-            type: 'success',
-            showCloseButton: true,
-            hideAfter: 4
-        });
+        messenger.update({ kind: 'success', text: this.intl.t('views.app.module.list.massUpdate.updated', {moduleName: 'Issues', count: this.selectedIds.length}) });
         this.removeMassUpdateDialog();
         Logger.debug('-AppProjectIssueIndexController::massUpdateIssue');
     }

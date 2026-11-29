@@ -27,6 +27,15 @@ const SAVED_SEARCH_MESSAGES = 'views.app.issue.list.savedsearch';
  * @author Hammad Hassan <gollomer@gmail.com>
  */
 export default class AppProjectBoardController extends ProjectRelated {
+    /**
+     * Toasts service, shows the messages to the user
+     *
+     * @property toasts
+     * @type Service
+     * @private
+     */
+    @service toasts;
+
 
     /**
      * Hermes socket client used to register board live events.
@@ -663,10 +672,10 @@ export default class AppProjectBoardController extends ProjectRelated {
             if (targetMilestone && targetMilestone !== fromMilestone) {
                 this.moveIssueBetweenMilestones(issue, targetMilestone, fromMilestone);
             }
-            this.notify('error', this.intl.t('views.app.board.move.failed', { number: issue.issueNumber, htmlSafe: true }));
+            this.notify('error', this.intl.t('views.app.board.move.failed', { number: issue.issueNumber }));
             return false;
         }
-        this.notify('success', this.intl.t('views.app.issue.updated', { issueNumber: issue.issueNumber, name: issue.subject, htmlSafe: true }));
+        this.notify('success', this.intl.t('views.app.issue.updated', { issueNumber: issue.issueNumber, name: issue.subject }));
         return true;
     }
 
@@ -922,12 +931,7 @@ export default class AppProjectBoardController extends ProjectRelated {
         let actorName = payload.meta?.actorName || 'Someone';
         let status = issueStatusLabel(this.intl, issue.get('status'));
 
-        new Messenger().post({
-            message: `<strong>#${issueNumber}</strong> moved to <strong>${status}</strong> by ${actorName}`,
-            type: 'info',
-            showCloseButton: true,
-            hideAfter: 3
-        });
+        this.toasts.show({ kind: 'info', text: `#${issueNumber} moved to ${status} by ${actorName}` });
     }
 
     /**
@@ -1117,7 +1121,7 @@ export default class AppProjectBoardController extends ProjectRelated {
             }
             this.savedsearches = [...this.savedsearches, data];
             this.newSavedsearch = this.store.createRecord('savedsearch');
-            this.notify('success', this.intl.t(`${SAVED_SEARCH_MESSAGES}.added`, { name: data.get('name'), htmlSafe: true }));
+            this.notify('success', this.intl.t(`${SAVED_SEARCH_MESSAGES}.added`, { name: data.get('name') }));
         } catch (error) {
             this.errorManager.handleError(error, { moduleName: 'savedsearch' });
         }
@@ -1146,7 +1150,7 @@ export default class AppProjectBoardController extends ProjectRelated {
                 return;
             }
             this.savedsearches = [...this.savedsearches];
-            this.notify('success', this.intl.t(`${SAVED_SEARCH_MESSAGES}.updated`, { name: record.get('name'), htmlSafe: true }));
+            this.notify('success', this.intl.t(`${SAVED_SEARCH_MESSAGES}.updated`, { name: record.get('name') }));
         } catch (error) {
             record.rollbackAttributes();
             this.errorManager.handleError(error, { moduleName: 'savedsearch' });
@@ -1162,7 +1166,7 @@ export default class AppProjectBoardController extends ProjectRelated {
      * @private
      */
     notify(type, message) {
-        new Messenger().post({ message, type, showCloseButton: true });
+        this.toasts.show({ kind: type, text: message });
     }
 
     /**
@@ -1385,35 +1389,20 @@ export default class AppProjectBoardController extends ProjectRelated {
      */
     @action async markMilestoneAsComplete(milestone) {
         Logger.debug("AppProjectBoardController::markMilestoneAsComplete");
-        let messenger = new Messenger().post({
-            message: this.intl.t('views.app.board.milestone.markComplete.markingComplete', {
+        let messenger = this.toasts.show({ kind: 'success', text: this.intl.t('views.app.board.milestone.markComplete.markingComplete', {
                 milestoneName: milestone.name
-            }),
-            type: 'success',
-            showCloseButton: true,
-            hideAfter: 3
-        });
+            }), duration: 0 });
         try {
             milestone.set('status', 'completed');
             await milestone.save();
             this.set('milestones', this.milestones.filter((item) => item !== milestone));
-            messenger.update({
-                message: this.intl.t('views.app.board.milestone.markComplete.success', {
+            messenger.update({ kind: 'success', text: this.intl.t('views.app.board.milestone.markComplete.success', {
                     milestoneName: milestone.name
-                }),
-                type: 'success',
-                showCloseButton: true,
-                hideAfter: 3
-            });
+                }) });
             Logger.debug("-AppProjectBoardController::markMilestoneAsComplete");
         } catch (error) {
             Logger.error("AppProjectBoardController::markMilestoneAsComplete - Error:", error);
-            messenger.update({
-                message: this.intl.t('views.app.board.milestone.markComplete.error'),
-                type: 'error',
-                showCloseButton: true,
-                hideAfter: 5
-            });
+            messenger.update({ kind: 'error', text: this.intl.t('views.app.board.milestone.markComplete.error') });
             
             this.errorManager.handleError(error, {
                 moduleName: 'milestone'

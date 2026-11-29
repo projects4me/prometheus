@@ -25,6 +25,15 @@ import { addRecord, pushRecords, removeRecord } from 'prometheus/utils/array/rec
  * @author Hammad Hassan <gollomer@gmail.com>
  */
 export default class AppProjectWikiPageController extends PrometheusController {
+    /**
+     * Toasts service, shows the messages to the user
+     *
+     * @property toasts
+     * @type Service
+     * @private
+     */
+    @service toasts;
+
 
     /**
      * These are the tags that the user has selected.
@@ -102,11 +111,7 @@ export default class AppProjectWikiPageController extends PrometheusController {
             set(upload, 'fileThumbnail', data.data.attributes.fileThumbnail);
             pushRecords(this.get('model').get('files'), [upload]);
         } catch (e) {
-            new Messenger().post({
-                message: this.intl.t("global.oops"),
-                type: 'error',
-                showCloseButton: true
-            });
+            this.toasts.show({ kind: 'error', text: this.intl.t("global.oops") });
             upload.rollbackAttributes();
             file.queue?.remove(file);
         }
@@ -154,11 +159,7 @@ export default class AppProjectWikiPageController extends PrometheusController {
      * @public
      */
     @action delete() {
-        new Messenger().post({
-            message: 'No can\'t do',
-            type: 'error',
-            showCloseButton: true
-        });
+        this.toasts.show({ kind: 'error', text: 'No can\'t do' });
     }
 
     /**
@@ -181,11 +182,7 @@ export default class AppProjectWikiPageController extends PrometheusController {
 
         vote.save().then(function (data) {
             if (data.get('id') !== undefined) {
-                new Messenger().post({
-                    message: _self.intl.t("views.app.wiki.voted"),
-                    tpye: 'success',
-                    showCloseButton: true
-                });
+                _self.toasts.show({ kind: 'success', text: _self.intl.t("views.app.wiki.voted") });
                 addRecord(_self.get('model').get('vote'), data);
                 _self.set('iVoted', 1);
             }
@@ -218,11 +215,7 @@ export default class AppProjectWikiPageController extends PrometheusController {
                 message = _self.intl.t("views.app.wiki.page.locked");
             }
 
-            new Messenger().post({
-                message: _self.intl.t("views.app.wiki.page.lock", { action: message }),
-                tpye: 'success',
-                showCloseButton: true
-            });
+            _self.toasts.show({ kind: 'success', text: _self.intl.t("views.app.wiki.page.lock", { action: message }) });
 
         });
     }
@@ -246,39 +239,21 @@ export default class AppProjectWikiPageController extends PrometheusController {
         Logger.debug('App.Project.Wiki.PageController->deleteFile');
         let _self = this;
 
-        let deleting = new Messenger().post({
-            message: _self.intl.t("views.app.wiki.page.file.delete", { name: file.get('name'), htmlSafe: true }),
-            type: 'warning',
-            showCloseButton: true,
-            actions: {
-                confirm: {
-                    label: _self.intl.t("views.app.wiki.page.file.confirmdelete", { htmlSafe: true }),
-                    action: function () {
-
-                        // destroy the upload
-                        file.destroyRecord().then(function () {
+        let deleting = _self.toasts.show({
+            kind: 'info',
+            text: _self.intl.t("views.app.wiki.page.file.delete", { name: file.get('name') }),
+            actionLabel: _self.intl.t("views.app.wiki.page.file.confirmdelete"),
+            onAction: function () {
+                // destroy the record, then confirm in the same toast
+                file.destroyRecord().then(function () {
                             // remove from the view by updating the model
                             removeRecord(_self.get('model').get('files'), file);
 
-                            return deleting.update({
-                                message: _self.intl.t("views.app.wiki.page.file.deleted"),
-                                type: 'success',
-                                actions: false
-                            });
-                        });
-                    }
-                },
-                cancel: {
-                    label: _self.intl.t("views.app.wiki.page.file.onsecondthought"),
-                    action: function () {
-                        return deleting.update({
-                            message: _self.intl.t("views.app.wiki.page.file.deletecancel"),
-                            type: 'success',
-                            actions: false
-                        });
-                    }
-                },
-
+                    deleting.update({
+                        kind: 'success',
+                        text: _self.intl.t("views.app.wiki.page.file.deleted")
+                    });
+                });
             }
         });
 

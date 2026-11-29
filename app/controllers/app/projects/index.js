@@ -2,6 +2,7 @@
  * Projects4Me Copyright (c) 2017. Licensing : http://legal.projects4.me/LICENSE.txt. Do not remove this line
  */
 
+import { service } from "@ember/service";
 import PrometheusListController from "prometheus/controllers/prometheus/list";
 import { action } from '@ember/object';
 import { tracked } from '@glimmer/tracking';
@@ -18,6 +19,15 @@ import { workspaceIdOf, withWorkspace } from "prometheus/utils/project/workspace
  * @author Hammad Hassan <gollomer@gmail.com>
  */
 export default class AppProjectsIndexController extends PrometheusListController {
+    /**
+     * Toasts service, shows the messages to the user
+     *
+     * @property toasts
+     * @type Service
+     * @private
+     */
+    @service toasts;
+
 
     /**
      * The ezSearch schema of the projects, loaded by the route.
@@ -151,12 +161,7 @@ export default class AppProjectsIndexController extends PrometheusListController
     async massUpdateProject() {
         Logger.debug('AppProjectsIndexController::massUpdateProject');
         let selectedIds = this.getSelectedIds();
-        let messenger = new Messenger().post({
-            message: this.intl.t('views.app.module.list.massUpdate.updating', {moduleName: 'projects'}),
-            type: 'info',
-            showCloseButton: false,
-            hideAfter: false
-        });
+        let messenger = this.toasts.show({ kind: 'info', text: this.intl.t('views.app.module.list.massUpdate.updating', {moduleName: 'projects'}), duration: 0 });
 
         try {
             for (let id of selectedIds) {
@@ -166,19 +171,9 @@ export default class AppProjectsIndexController extends PrometheusListController
                 }
                 await project.save();
             }
-            messenger.update({
-                message: this.intl.t('views.app.module.list.massUpdate.updated', {moduleName: 'Projects', count: selectedIds.length}),
-                type: 'success',
-                showCloseButton: true,
-                hideAfter: 4
-            });
+            messenger.update({ kind: 'success', text: this.intl.t('views.app.module.list.massUpdate.updated', {moduleName: 'Projects', count: selectedIds.length}) });
         } catch (error) {
-            messenger.update({
-                message: this.intl.t('views.app.module.list.massUpdate.error', {moduleName: 'projects'}),
-                type: 'error',
-                showCloseButton: false,
-                hideAfter: 4
-            });
+            messenger.update({ kind: 'error', text: this.intl.t('views.app.module.list.massUpdate.error', {moduleName: 'projects'}) });
         }
         this.removeMassUpdateDialog();
         Logger.debug('-AppProjectsIndexController::massUpdateProject');
@@ -217,11 +212,7 @@ export default class AppProjectsIndexController extends PrometheusListController
             let newSavedSearch = _self.get('store').createRecord('savedsearch');
             _self.set('newSavedsearch', newSavedSearch);
 
-            new Messenger().post({
-                message: _self.intl.t("views.app.project.list.savedsearch.copied", { name: data.get('name'), htmlSafe: true }),
-                type: 'success',
-                showCloseButton: true
-            });
+            _self.toasts.show({ kind: 'success', text: _self.intl.t("views.app.project.list.savedsearch.copied", { name: data.get('name') }) });
 
         });
 
@@ -239,39 +230,21 @@ export default class AppProjectsIndexController extends PrometheusListController
         let _self = this;
         let toBeDeleted = _self.get('savedsearches').find((item) => item.id === search.get('id'));
 
-        let deleting = new Messenger().post({
-            message: _self.intl.t("views.app.project.list.savedsearch.delete", { name: search.get('name'), htmlSafe: true }),
-            type: 'warning',
-            showCloseButton: true,
-            actions: {
-                confirm: {
-                    label: _self.intl.t("views.app.project.list.savedsearch.confirmdelete", { htmlSafe: true }),
-                    action: function () {
-
-                        // destroy the saved search
-                        toBeDeleted.destroyRecord().then(function () {
+        let deleting = _self.toasts.show({
+            kind: 'info',
+            text: _self.intl.t("views.app.project.list.savedsearch.delete", { name: search.get('name') }),
+            actionLabel: _self.intl.t("views.app.project.list.savedsearch.confirmdelete"),
+            onAction: function () {
+                // destroy the record, then confirm in the same toast
+                toBeDeleted.destroyRecord().then(function () {
                             // remove from the view by updating the model
                             _self.savedsearches = _self.savedsearches.filter((item) => item !== toBeDeleted);
 
-                            return deleting.update({
-                                message: _self.intl.t("views.app.project.list.savedsearch.deleted", { name: search.get('name'), htmlSafe: true }),
-                                type: 'success',
-                                actions: false
-                            });
-                        });
-                    }
-                },
-                cancel: {
-                    label: _self.intl.t("views.app.project.list.savedsearch.onsecondthought").toString(),
-                    action: function () {
-                        return deleting.update({
-                            message: _self.intl.t("views.app.project.list.savedsearch.deletecancel", { htmlSafe: true }),
-                            type: 'success',
-                            actions: false
-                        });
-                    }
-                },
-
+                    deleting.update({
+                        kind: 'success',
+                        text: _self.intl.t("views.app.project.list.savedsearch.deleted", { name: search.get('name') })
+                    });
+                });
             }
         });
 

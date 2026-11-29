@@ -46,6 +46,15 @@ function readCollapsed() {
  */
 export default class AppProjectIdeaController extends Controller {
     /**
+     * Toasts service, shows the messages to the user
+     *
+     * @property toasts
+     * @type Service
+     * @private
+     */
+    @service toasts;
+
+    /**
      * @property hermes
      * @type Ember.Service
      * @public
@@ -824,7 +833,7 @@ export default class AppProjectIdeaController extends Controller {
             }
             this.savedsearches = [...this.savedsearches, data];
             this.newSavedsearch = this.store.createRecord('savedsearch');
-            this.notify('success', this.intl.t(`${SAVED_SEARCH_MESSAGES}.added`, { name: data.get('name'), htmlSafe: true }));
+            this.notify('success', this.intl.t(`${SAVED_SEARCH_MESSAGES}.added`, { name: data.get('name') }));
         } catch (error) {
             this.errorManager.handleError(error, { moduleName: 'savedsearch' });
         }
@@ -854,7 +863,7 @@ export default class AppProjectIdeaController extends Controller {
                 return;
             }
             this.savedsearches = [...this.savedsearches];
-            this.notify('success', this.intl.t(`${SAVED_SEARCH_MESSAGES}.updated`, { name: record.get('name'), htmlSafe: true }));
+            this.notify('success', this.intl.t(`${SAVED_SEARCH_MESSAGES}.updated`, { name: record.get('name') }));
         } catch (error) {
             record.rollbackAttributes();
             this.errorManager.handleError(error, { moduleName: 'savedsearch' });
@@ -870,7 +879,7 @@ export default class AppProjectIdeaController extends Controller {
      * @private
      */
     notify(type, message) {
-        new Messenger().post({ message, type, showCloseButton: true });
+        this.toasts.show({ kind: type, text: message });
     }
 
     /**

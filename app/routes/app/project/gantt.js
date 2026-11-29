@@ -37,6 +37,15 @@ const TIMELOG_LIMIT = 1000;
  */
 export default class GanttRoute extends App {
 	/**
+	 * Toasts service, shows the messages to the user
+	 *
+	 * @property toasts
+	 * @type Service
+	 * @private
+	 */
+	@service toasts;
+
+	/**
 	 * These are the query params that the route supports.
 	 *
 	 * @property queryParams
@@ -206,15 +215,15 @@ export default class GanttRoute extends App {
 	}
 
 	/**
-	 * Posts a translated Messenger message.
+	 * Shows a translated toast.
 	 *
 	 * @method notify
-	 * @param {String} type The Messenger type (error, warning)
+	 * @param {String} type The toast kind (error, info)
 	 * @param {String} key The translation key
 	 * @private
 	 */
 	notify(type, key) {
-		new Messenger().post({ message: this.intl.t(key), type, showCloseButton: true });
+		this.toasts.show({ kind: type, text: this.intl.t(key) });
 	}
 
 	/**
