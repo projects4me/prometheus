@@ -1,0 +1,45 @@
+/*!
+ * Projects4Me Copyright (c) 2017. Licensing : http://legal.projects4.me/LICENSE.txt. Do not remove this line
+ */
+
+// Layer: pages, group: calendar (aprom-5095, phase 3b of aprom-4999).
+// Calendar page only: event title size and the priority/type icons inside events.
+
+.calendar {
+  .fc-event-container,
+  .fc-list-table {
+    .fc-title {
+      font-size: 1.4rem;
+    }
+
+    .fa {
+      margin-right: 0.5rem;
+    }
+
+    .fa-ban {
+      color: var(--p4m-red-515);
+    }
+
+    .fa-angle-double-up {
+      color: var(--p4m-red-515);
+      font-weight: bold;
+    }
+
+    .fa-arrow-up {
+      color: var(--p4m-red-295);
+    }
+
+    .fa-dot-circle-o {
+      color: var(--p4m-color-brand);
+    }
+
+    .fa-arrow-down {
+      color: var(--p4m-green-435);
+    }
+
+    .fa-angle-double-down {
+      color: var(--p4m-green-675);
+      font-weight: bold;
+    }
+  }
+}

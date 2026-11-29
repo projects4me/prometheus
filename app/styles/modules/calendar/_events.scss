@@ -1,0 +1,68 @@
+/*!
+ * Projects4Me Copyright (c) 2017. Licensing : http://legal.projects4.me/LICENSE.txt. Do not remove this line
+ */
+
+// Layer: modules, group: calendar (aprom-5095, phase 3b of aprom-4999).
+// Shared calendar event colours: the FullCalendar event chip and its status variants.
+// The status rules nest deeper than the base rule, so they win without !important.
+
+.calendar {
+  .fc-event,
+  .fc-event-dot {
+    background-color: var(--p4m-color-brand);
+    border: 0.1rem solid var(--p4m-color-brand);
+  }
+
+  .fc-event:hover,
+  .fc-event-dot:hover {
+    background-color: var(--p4m-color-brand-strong);
+  }
+
+  .fc-event-container,
+  .fc-list-table {
+    a.done,a.complete,.done .fc-event-dot, .complete .fc-event-dot {
+      background-color: var(--p4m-green-435);
+      border-color: var(--p4m-green-435);
+      color: var(--p4m-color-surface);
+    }
+    a.done:hover,a.complete:hover,.done .fc-event-dot:hover,.complete .fc-event-dot:hover {
+      background-color: var(--p4m-green-675);
+    }
+
+    a.closed,.closed .fc-event-dot {
+      background-color: var(--p4m-red-295);
+      border-color: var(--p4m-red-295);
+      color: var(--p4m-color-surface);
+    }
+    a.closed:hover,.closed .fc-event-dot:hover {
+      background-color: var(--p4m-red-515);
+    }
+
+    a.deferred,a.pending,a.feedback,.deferred .fc-event-dot, .pending .fc-event-dot,.feedback .fc-event-dot {
+      background-color: var(--p4m-orange-320);
+      border-color: var(--p4m-orange-320);
+      color: var(--p4m-color-surface);
+    }
+    a.deferred:hover,a.pending:hover,a.feedback:hover,.deferred .fc-event-dot:hover,.pending .fc-event-dot:hover,.feedback .fc-event-dot:hover {
+      background-color: var(--p4m-orange-490);
+    }
+
+    a.new,.new .fc-event-dot {
+      background-color: var(--p4m-blue-335);
+      border-color: var(--p4m-blue-335);
+      color: var(--p4m-color-surface);
+    }
+    a.new:hover,.new .fc-event-dot:hover {
+      background-color: var(--p4m-blue-515);
+    }
+
+    a.in_progress,.in_progress .fc-event-dot {
+      background-color: var(--p4m-color-brand);
+      border-color: var(--p4m-color-brand);
+      color: var(--p4m-color-surface);
+    }
+    a.in_progress:hover,.in_progress .fc-event-dot:hover {
+      background-color: var(--p4m-color-brand-strong);
+    }
+  }
+}
