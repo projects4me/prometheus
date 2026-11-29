@@ -1,0 +1,24 @@
+// ConversationUi::CommentItem: the delete button in an issue comment and the delete confirmation's text.
+.conversations .box-comments .comment-text [data-btn="delete"] {
+  // The components layer comes after base/ and legacy/, so these win over the button and .btn rules.
+  outline: none;
+  border: none;
+
+  i {
+    font-size: var(--p4m-font-size-14);
+  }
+
+  &:hover,
+  &:focus {
+    i {
+      color: var(--p4m-color-danger);
+    }
+  }
+}
+
+.delete-comment-confirmation {
+  p {
+    color: var(--p4m-grey-0);
+    margin-left: var(--p4m-space-5);
+  }
+}

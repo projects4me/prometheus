@@ -35,3 +35,17 @@
     padding: 8px 10px;
   }
 }
+
+// The reply box in an issue's comment list (ConversationUi::CommentComposer) is 120px tall with no minimum. Toast UI
+// writes height (option height, 300px) on the editor element and min-height (option minHeight) on the wysiwyg body
+// as inline styles, and only !important beats an inline style: that makes these overrides of the library, which
+// vendor/ is the one layer allowed to hold (design-system section 11).
+.conversations .box-comments .message-box > .app-ui-editor {
+  .toast-ui-editor {
+    height: 120px !important;
+  }
+
+  div.tui-editor-contents {
+    min-height: 0px !important;
+  }
+}

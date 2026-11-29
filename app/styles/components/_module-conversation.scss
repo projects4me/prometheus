@@ -1,1 +1,6 @@
-// The Conversation and chat module group's component styles (aprom-5083). Empty until its move issue fills it.
+// The Conversation and chat module group's component styles (aprom-5083), one file per component (aprom-5096).
+@import 'conversation-ui/comment-item.scss';
+@import 'conversation-ui/comment-composer.scss';
+@import 'conversation-ui/comment-frame.scss';
+@import 'conversation-ui/pending-comment.scss';
+@import 'conversation/thread-box.scss';
