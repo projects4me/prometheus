@@ -20,6 +20,7 @@ export default class AppComponent extends Component {
      * @public
      */
     @service intl;
+    @service toasts;
 
     /**
      * The trackedProject service provides id of the selected project

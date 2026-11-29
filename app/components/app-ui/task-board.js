@@ -193,11 +193,10 @@ export default class TaskBoardComponent extends AppComponent {
 	 */
 	@action
 	async saveMilestone() {
-		let messenger = new Messenger().post({
-			message: this.intl.t('views.app.board.milestone.creating'),
-			type: 'info',
-			showCloseButton: false,
-			hideAfter: false
+		let toast = this.toasts.show({
+			text: this.intl.t('views.app.board.milestone.creating'),
+			kind: 'info',
+			duration: 0
 		});
 		try {
 			await this.args.save('milestoneCreate', 'milestone', this.newMilestone, false);
@@ -206,24 +205,22 @@ export default class TaskBoardComponent extends AppComponent {
 			insertAtIfMissing(this.args.milestones, this.newMilestone, 0);
 			this.changeMilestone(this.newMilestone);
 			
-			messenger.update({
-				message: this.intl.t('views.app.board.milestone.created', {
+			toast.update({
+				text: this.intl.t('views.app.board.milestone.created', {
 					name: this.newMilestone.name
 				}),
-				type: 'success',
-				showCloseButton: true,
-				hideAfter: 3
+				kind: 'success',
+				duration: 3000
 			});
 			this.removeAddMilestoneModal();
 			this.newMilestone = null;
 			this.newMilestoneAdded = true;
 		} catch (error) {
 			this.newMilestoneAdded = false;
-			messenger.update({
-				message: this.intl.t('views.app.board.milestone.error'),
-				type: 'error',
-				showCloseButton: true,
-				hideAfter: 3
+			toast.update({
+				text: this.intl.t('views.app.board.milestone.error'),
+				kind: 'error',
+				duration: 3000
 			});
 			Logger.error(
 				'TaskBoardComponent::saveMilestone - Error:',

@@ -42,7 +42,7 @@ export const then = function () {
     return [
         {
             "User should see estimate updated message": (assert) => async function () {
-                let messages = Array.from(document.querySelectorAll('.messenger-message')).map((el) => el.textContent);
+                let messages = Array.from(document.querySelectorAll('[data-test-toast-text]')).map((el) => el.textContent);
                 assert.ok(
                     messages.some((text) => text.includes('Time estimated has been updated')),
                     'Estimate updated message is displayed'

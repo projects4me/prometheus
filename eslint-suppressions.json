@@ -190,11 +190,6 @@
       "count": 3
     }
   },
-  "app/components/saved-search/compact-bar.js": {
-    "no-redeclare": {
-      "count": 1
-    }
-  },
   "app/components/user-profile/latest-issues.js": {
     "ember/no-empty-glimmer-component-classes": {
       "count": 1

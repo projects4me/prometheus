@@ -53,30 +53,27 @@ export default class IssueAssigneeSelectComponent extends AppComponent {
      */
     @action updateAssignee(newAssignee) {
         const issue = this.args.issue;
-        const messenger = new Messenger().post({
-            message: this.intl.t('views.app.issue.detail.assigneeUpdating', { name: newAssignee.name, htmlSafe: true }),
-            type: 'info',
-            showCloseButton: false,
-            hideAfter: false
+        const toast = this.toasts.show({
+            text: this.intl.t('views.app.issue.detail.assigneeUpdating', { name: newAssignee.name }),
+            kind: 'info',
+            duration: 0
         });
 
         issue.assignedTo = newAssignee;
         issue.assignee = newAssignee.id;
 
         issue.save().then(() => {
-            messenger.update({
-                message: this.intl.t('views.app.issue.detail.assigneeUpdated', { name: newAssignee.name, htmlSafe: true }),
-                type: 'success',
-                showCloseButton: true,
-                hideAfter: 3
+            toast.update({
+                text: this.intl.t('views.app.issue.detail.assigneeUpdated', { name: newAssignee.name }),
+                kind: 'success',
+                duration: 3000
             });
             this.notifyUpdated(issue);
         }).catch(() => {
-            messenger.update({
-                message: this.intl.t('views.app.issue.detail.assigneeUpdateFailed', { name: newAssignee.name, htmlSafe: true }),
-                type: 'error',
-                showCloseButton: true,
-                hideAfter: 3
+            toast.update({
+                text: this.intl.t('views.app.issue.detail.assigneeUpdateFailed', { name: newAssignee.name }),
+                kind: 'error',
+                duration: 3000
             });
             issue.rollbackAttributes();
             this.notifyUpdated(issue);

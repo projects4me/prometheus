@@ -1,7 +1,6 @@
 /*
  * Projects4Me Copyright (c) 2017. Licensing : http://legal.projects4.me/LICENSE.txt. Do not remove this line
  */
-/* global Messenger */
 
 import Component from '@glimmer/component';
 import { action } from '@ember/object';
@@ -28,6 +27,7 @@ import { tracked } from '@glimmer/tracking';
 export default class SavedSearchCompactBarComponent extends Component {
     @service savedSearch;
     @service intl;
+    @service toasts;
     @service errorManager;
 
     /**
@@ -182,11 +182,11 @@ export default class SavedSearchCompactBarComponent extends Component {
      *
      * @method notify
      * @param {String} type
-     * @param {String|Object} message
+     * @param {String} message
      * @private
      */
     notify(type, message) {
-        new Messenger().post({ message, type, showCloseButton: true });
+        this.toasts.show({ kind: type, text: message });
     }
 
     willDestroy() {

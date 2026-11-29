@@ -44,6 +44,7 @@ export default class AppUiTableComponent extends Component {
 	 * @public
 	 */
 	@service intl;
+	@service toasts;
 
 	/**
 	 * The current search query entered by the user
@@ -209,11 +210,10 @@ export default class AppUiTableComponent extends Component {
 			await this.args.onRefresh();
 			this._resetPagination?.();
 		} catch (error) {
-			new Messenger().post({
-				message: this.intl.t("views.app.components.table.refreshError"),
-				type: 'error',
-				showCloseButton: true,
-				hideAfter: 3
+			this.toasts.show({
+				text: this.intl.t("views.app.components.table.refreshError"),
+				kind: 'error',
+				duration: 3000
 			});
 		} finally {
 			this.isRefreshing = false;

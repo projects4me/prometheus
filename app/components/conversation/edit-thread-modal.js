@@ -111,20 +111,18 @@ export default class ConversationEditThreadModalComponent extends AppComponent {
         Logger.debug('ConversationEditThreadModalComponent::updateConversation');
 
         if (!this.editedSubject || !this.editedSubject.trim()) {
-            new Messenger().post({
-                message: this.intl.t("views.app.conversation.edit.subjectEmpty"),
-                type: 'error',
-                showCloseButton: true
+            this.toasts.show({
+                text: this.intl.t("views.app.conversation.edit.subjectEmpty"),
+                kind: 'error'
             });
             return;
         }
 
         let conversation = this.args.entity;
-        let messenger = new Messenger().post({
-            message: this.intl.t("views.app.conversation.edit.updating"),
-            type: 'info',
-            showCloseButton: false,
-            hideAfter: false
+        let toast = this.toasts.show({
+            text: this.intl.t("views.app.conversation.edit.updating"),
+            kind: 'info',
+            duration: 0
         });
 
         try {
@@ -134,21 +132,19 @@ export default class ConversationEditThreadModalComponent extends AppComponent {
                 linkedIssue: this.editedLinkedIssue
             });
 
-            messenger.update({
-                message: this.intl.t("views.app.conversation.edit.updated"),
-                type: 'success',
-                showCloseButton: true,
-                hideAfter: 3
+            toast.update({
+                text: this.intl.t("views.app.conversation.edit.updated"),
+                kind: 'success',
+                duration: 3000
             });
 
             return true;
         } catch (error) {
             Logger.error('ConversationEditThreadModalComponent::updateConversation - Error:', error);
-            messenger.update({
-                message: this.intl.t("views.app.conversation.edit.error"),
-                type: 'error',
-                showCloseButton: true,
-                hideAfter: 3
+            toast.update({
+                text: this.intl.t("views.app.conversation.edit.error"),
+                kind: 'error',
+                duration: 3000
             });
         }
     }

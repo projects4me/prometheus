@@ -8,11 +8,6 @@ module('Integration | Component | issue/assignee-select', function (hooks) {
 	setupRenderingTest(hooks);
 
 	hooks.beforeEach(function () {
-		this.originalMessenger = window.Messenger;
-		window.Messenger = function () {
-			return { post: () => ({ update() {} }) };
-		};
-
 		const user = (id, name, accountStatus = 'active') =>
 			EmberObject.create({ id, name, accountStatus });
 		this.alice = user('1', 'Alice');
@@ -31,10 +26,6 @@ module('Integration | Component | issue/assignee-select', function (hooks) {
 				this.set('assignedTo', this.oldAssignee);
 			},
 		});
-	});
-
-	hooks.afterEach(function () {
-		window.Messenger = this.originalMessenger;
 	});
 
 	test('it lists active members except the current assignee', async function (assert) {
