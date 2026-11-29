@@ -1,0 +1,28 @@
+/*
+ * Projects4Me Copyright (c) 2017. Licensing : http://legal.projects4.me/LICENSE.txt. Do not remove this line
+ */
+
+// AppUi::Icon (aprom-5115): the D3 line icons, 16px at the 14px base size, drawn in currentColor.
+// The element keeps the Font Awesome classes (fa, fa-<name>, fa-fw, fa-spin, fa-<size>) that callers style and
+// select on until step 8; the root class hides the Font Awesome glyph and draws the inline SVG instead. The sizes
+// scale with the font size, so fa-lg and fa-2x…5x still work. The `i` raises the specificity above Font Awesome's
+// `.fa` and `.fa-<name>:before`, so the glyph stays hidden whatever the import order.
+// TODO(step 8, Font Awesome removal): drop the `::before` rule and move the fa-fw, fa-spin and fa-<size> rules here.
+i.app-ui-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  vertical-align: -0.21em;
+
+  &::before {
+    content: none;
+  }
+}
+
+.app-ui-icon-svg {
+  display: block;
+  width: calc(16em / 14);
+  height: calc(16em / 14);
+  flex: none;
+  overflow: visible;
+}

@@ -140,6 +140,7 @@ edits it in place. The translation block is the namespace under `components` in 
 
 | Component | SCSS file(s), under `app/styles/components/` | Translation block (`components.*`) |
 |---|---|---|
+| Icon | `app-ui/icon.scss` (new, aprom-5115) | none |
 | Button, button group, segmented control | `app-ui/button.scss` (new) | `button` |
 | Box | `app-ui/box.scss` (new) | `box` |
 | Status label, tag, label, priority | `app-ui/status-label.scss`, `app-ui/tag.scss` (existing); `app-ui/priority-icon.scss` (new) | `statusLabel`, `tag`, `label`, `priorityIcon` |

@@ -1,6 +1,7 @@
 // Phase 4 owner file (aprom-5113): one placeholder partial per component that had no style file of its own.
 // Each component issue fills only its own file, so parallel issues never edit the same stylesheet.
 // Ownership table: docs/ui/scss-architecture.md section 9.
+@import 'app-ui/icon.scss';
 @import 'app-ui/button.scss';
 @import 'app-ui/box.scss';
 @import 'app-ui/priority-icon.scss';
