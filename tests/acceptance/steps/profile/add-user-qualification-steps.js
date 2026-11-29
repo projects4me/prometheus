@@ -108,10 +108,10 @@ export default function (assert) {
 				.exists(`User qualification type icon is ${type}`);
 		})
 		.then('User sees qualification required fields error toast', function () {
-			const errorMessage = document.querySelector('[data-test-toast="err"] [data-test-toast-text]');
-			assert.ok(errorMessage, 'An error toast should be displayed');
+			const errorMessages = Array.from(document.querySelectorAll('[data-test-toast="err"] [data-test-toast-text]'));
+			assert.ok(errorMessages.length, 'An error toast should be displayed');
 			assert.ok(
-				errorMessage.textContent.includes('Could not add qualification'),
+				errorMessages.some((el) => el.textContent.includes('Could not add qualification')),
 				'The error toast should describe required qualification fields'
 			);
 			assert.notOk(

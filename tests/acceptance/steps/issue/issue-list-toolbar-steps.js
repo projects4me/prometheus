@@ -32,8 +32,8 @@ export default function (assert) {
     return (
         steps(assert)
             .when('User confirms the delete action', async function () {
-                let confirmBtn = document.querySelector('[data-action="confirm"] a');
-                assert.ok(confirmBtn, 'Delete confirmation action exists');
+                let confirmBtn = '[data-test-confirm-prompt] [data-btn="save"]';
+                assert.dom(confirmBtn).exists('Delete confirmation action exists');
                 await click(confirmBtn);
                 assert.ok(true, 'User confirms the delete action');
             })

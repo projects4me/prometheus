@@ -161,17 +161,15 @@ export default class ResetPasswordController extends PrometheusCreateController 
 			}
 		}).then((response) => {
 			if (response.ok) {
-				new Messenger().post({
-					message: _self.intl.t(`views.signin.resetPassword.success`),
-					type: 'success',
-					showCloseButton: true
+				this.toasts.show({
+					text: _self.intl.t(`views.signin.resetPassword.success`),
+					kind: 'success',
 				});
 				this.router.transitionTo('signin');
 			} else {
-				new Messenger().post({
-					message: _self.intl.t(`views.signin.resetPassword.error`),
-					type: 'error',
-					showCloseButton: true
+				this.toasts.show({
+					text: _self.intl.t(`views.signin.resetPassword.error`),
+					kind: 'error',
 				});
 			}
 		});

@@ -252,8 +252,8 @@ export const then = function () {
         },
         {
             "A validation error is shown": (assert) => async function () {
-                await waitUntil(() => document.querySelector('ul.messenger .message-error'));
-                assert.ok(document.querySelector('ul.messenger .message-error'), 'A validation error is shown');
+                await waitForToast('[data-test-toast="err"]');
+                assert.ok(document.querySelector('[data-test-toast="err"]'), 'A validation error is shown');
             }
         }
     ];

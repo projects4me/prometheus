@@ -2,12 +2,6 @@ import { module, test } from 'qunit';
 import { setupTest } from 'ember-qunit';
 
 module('Unit | Controller | prometheus list', function (hooks) {
-    let originalMessenger = globalThis.Messenger;
-
-    hooks.afterEach(function () {
-        globalThis.Messenger = originalMessenger;
-    });
-
     setupTest(hooks);
 
     test('applyQuery keeps the query and goes back to the first page', function (assert) {
@@ -75,7 +69,7 @@ module('Unit | Controller | prometheus list', function (hooks) {
         controller.set('store', { createRecord: () => fresh });
         controller.set('intl', { t: (key) => key });
         controller.send = () => {};
-        globalThis.Messenger = function () { return { post: () => {} }; };
+        controller.set('toasts', { show: () => {} });
 
         await controller.saveEzSearch();
 
@@ -93,10 +87,10 @@ module('Unit | Controller | prometheus list', function (hooks) {
         controller.set('saveSearchQuery', '');
         controller.set('intl', { t: (key) => key });
         controller.send = () => {};
-        globalThis.Messenger = function () { return { post: (o) => posted.push(o) }; };
+        controller.set('toasts', { show: (o) => posted.push(o) });
 
         await controller.saveEzSearch();
 
-        assert.strictEqual(posted[0].message, 'views.app.project.list.savedsearch.missing');
+        assert.strictEqual(posted[0].text, 'views.app.project.list.savedsearch.missing');
     });
 });

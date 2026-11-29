@@ -30,7 +30,7 @@ export const when = function () {
         },
         {
             "User confirms cancelling the idea": (assert) => async function () {
-                await click(document.querySelector('[data-action="confirm"] a'));
+                await click('[data-test-confirm-prompt] [data-btn="save"]');
                 assert.ok(true, 'User confirms cancelling the idea');
             }
         },

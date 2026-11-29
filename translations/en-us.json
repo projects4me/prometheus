@@ -99,6 +99,7 @@
       "confirmcancel": "Yes",
       "deletecancel": "Deletion cancelled",
       "onsecondthought": "Take me back",
+      "confirmTitle": "Are you sure?",
       "navigationBlocked": "You have made changes, navigating away will discard them. Are you sure?",
       "leaveAnyway": "Leave Anyway",
       "stayOnPage": "Stay on Page",

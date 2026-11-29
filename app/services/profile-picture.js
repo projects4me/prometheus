@@ -17,6 +17,7 @@ import { fileToBase64 } from 'prometheus/utils/image-to-base64';
 export default class ProfilePictureService extends Service {
     @service intl;
     @service errorManager;
+    @service toasts;
 
     /**
      * Validates the chosen file and reads it as base64 for the cropper. An invalid file is reported to the user.
@@ -69,6 +70,6 @@ export default class ProfilePictureService extends Service {
     }
 
     notify(type, message) {
-        new Messenger().post({ message, type, showCloseButton: true, hideAfter: 3 });
+        this.toasts.show({ text: message, kind: type, duration: 3000 });
     }
 }

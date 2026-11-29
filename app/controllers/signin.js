@@ -237,10 +237,9 @@ export default class SignInController extends PrometheusCreateController {
             } catch (e) {
                 message = _self.intl.t('views.signin.error');
             }
-            new Messenger().post({
-                message,
-                type: "error",
-                showCloseButton: true,
+            this.toasts.show({
+                text: message,
+                kind: "error",
             });
         }
     }
@@ -320,22 +319,20 @@ export default class SignInController extends PrometheusCreateController {
                         )
                             .then((response) => {
                                 if (response.ok) {
-                                    new Messenger().post({
-                                        message: _self.intl.t(
+                                    this.toasts.show({
+                                        text: _self.intl.t(
                                             `views.signin.forgetPassword.success`
                                         ),
-                                        type: "success",
-                                        showCloseButton: true,
+                                        kind: "success",
                                     });
                                     this.toggleForgetPassword();
                                     resolve();
                                 } else {
-                                    new Messenger().post({
-                                        message: _self.intl.t(
+                                    this.toasts.show({
+                                        text: _self.intl.t(
                                             `views.signin.forgetPassword.error`
                                         ),
-                                        type: "error",
-                                        showCloseButton: true,
+                                        kind: "error",
                                     });
                                     console.error(
                                         "Failed to send password reset link"
@@ -343,12 +340,11 @@ export default class SignInController extends PrometheusCreateController {
                                 }
                             })
                             .catch((error) => {
-                                new Messenger().post({
-                                    message: _self.intl.t(
+                                this.toasts.show({
+                                    text: _self.intl.t(
                                         `views.signin.forgetPassword.error`
                                     ),
-                                    type: "error",
-                                    showCloseButton: true,
+                                    kind: "error",
                                 });
                                 console.error(
                                     "An error occurred while sending the password reset link:",

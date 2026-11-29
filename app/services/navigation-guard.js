@@ -22,7 +22,7 @@ import { tracked } from '@glimmer/tracking';
  *     AI streaming, etc.) use the register/clear API below.
  *
  * If either source is truthy, the service aborts the transition and shows a
- * Messenger prompt. Confirming retries the aborted transition; cancelling
+ * confirm modal. Confirming retries the aborted transition; cancelling
  * keeps the user on the current page.
  *
  * ## Usage in a component or service
@@ -46,14 +46,12 @@ import { tracked } from '@glimmer/tracking';
 export default class NavigationGuardService extends Service {
 
     /**
-     * The intl service used to translate prompt messages.
-     *
-     * @property intl
-     * @type Ember.Service
-     * @for NavigationGuardService
+     * Asks the Leave / Stay question
+     * @property confirmPrompt
+     * @type {Service}
      * @private
      */
-    @service intl;
+    @service confirmPrompt;
 
     /**
      * Live check function supplied by a component/service via register().
@@ -77,7 +75,7 @@ export default class NavigationGuardService extends Service {
     _isConfirmingLeave = false;
 
     /**
-     * True while the Messenger prompt is open. Prevents stacking multiple dialogs
+     * True while the confirm modal is open. Prevents stacking multiple dialogs
      * when routeWillChange fires once per nested route level being exited.
      *
      * @property _isPrompting
@@ -183,7 +181,7 @@ export default class NavigationGuardService extends Service {
     }
 
     /**
-     * Aborts the transition and shows a Messenger "Leave / Stay" prompt.
+     * Aborts the transition and shows a "Leave / Stay" confirm modal.
      * Called by the App route — not needed directly in components or controllers.
      *
      * @method confirmTransition
@@ -199,36 +197,25 @@ export default class NavigationGuardService extends Service {
         }
         this._isPrompting = true;
 
-        const message = new Messenger().post({
-            message: this.intl.t('global.form.navigationBlocked').toString(),
-            type: 'warning',
-            showCloseButton: false,
-            hideAfter: false,
-            actions: {
-                confirm: {
-                    label: this.intl.t('global.form.leaveAnyway').toString(),
-                    action: () => {
-                        const pendingTransition = this._pendingTransition;
+        this.confirmPrompt
+            .ask({
+                message: 'global.form.navigationBlocked',
+                confirmLabel: 'global.form.leaveAnyway',
+                closeLabel: 'global.form.stayOnPage',
+            })
+            .then((leave) => {
+                const pendingTransition = this._pendingTransition;
 
-                        message.cancel();
-                        this._isPrompting = false;
-                        this._pendingTransition = null;
-                        this.clear();
-                        this._isConfirmingLeave = true;
+                this._isPrompting = false;
+                this._pendingTransition = null;
+                if (!leave) {
+                    return;
+                }
+                this.clear();
+                this._isConfirmingLeave = true;
 
-                        pendingTransition?.retry();
-                    },
-                },
-                cancel: {
-                    label: this.intl.t('global.form.stayOnPage').toString(),
-                    action: () => {
-                        message.cancel();
-                        this._isPrompting = false;
-                        this._pendingTransition = null;
-                    },
-                },
-            },
-        });
+                pendingTransition?.retry();
+            });
     }
 
     /**

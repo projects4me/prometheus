@@ -29,7 +29,7 @@ export default function (assert) {
             assert.ok(true, `User entered "${value}" in the email field`);
         })
         .when('User clicks on the navigation guard confirm button', async function () {
-            await click(document.querySelector('[data-action="confirm"] a'));
+            await click('[data-test-confirm-prompt] [data-btn="save"]');
             assert.ok(true, 'User clicked the "Leave Anyway" button');
         })
         .when('User clicks on dashboard from the sidebar', async function () {
@@ -37,7 +37,7 @@ export default function (assert) {
             assert.ok(true, 'User clicked the "Dashboard" link');
         })
         .then('User clicks on stay on page button', async function () {
-            await click(document.querySelector('[data-action="cancel"] a'));
+            await click('[data-test-confirm-prompt] [data-btn="cancel"]');
             assert.ok(true, 'User clicked the "Stay on Page" button');
         })
 }

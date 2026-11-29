@@ -40,6 +40,14 @@ export default class SigninRoute extends Route {
      */
     @service intl;
 
+    /**
+     * Shows the session-expired toast
+     * @property toasts
+     * @type Ember.Service
+     * @private
+     */
+    @service toasts;
+
     beforeModel() {
         this.session.prohibitAuthentication(this.routeIfAlreadyAuthenticated);
         this.notifySessionExpired();
@@ -54,10 +62,9 @@ export default class SigninRoute extends Route {
         let _self = this;
         
         if (sessionExpired) {
-            new Messenger().post({
-                message: _self.intl.t("views.signin.sessionExpired"),
-                type: 'error',
-                showCloseButton: true
+            this.toasts.show({
+                text: _self.intl.t("views.signin.sessionExpired"),
+                kind: 'error',
             });
             localStorage.removeItem('sessionExpired');
         }
