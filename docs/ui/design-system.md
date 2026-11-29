@@ -685,8 +685,8 @@ translation, from the app or from Gaia, must extend the formatter first.
 | Loading | `<route>-loading.hbs` with `AppUi::Skeleton`; `AppUi::Loader` (crimson spinner) inline |
 | Toasts | Messenger "air" theme through the notifications service; don't add another toast library |
 | Inline edit | `AppUi::InlineEditable` |
-| Tables | `AppUi::Table` and `components/table.scss` |
-| Toolbars | `AppUi::Toolbar` and `components/toolbar.scss` |
+| Tables | `AppUi::Table` and `components/app-ui-table.scss` |
+| Toolbars | `AppUi::Toolbar` and `components/app-ui-toolbar.scss` |
 | Modals | `AppUi::Modal` (native `<dialog>`, square) |
 | Tooltips | `{{tooltip}}` modifier for a plain-text tooltip (see "Adding a tooltip" below); rich tooltips (Gantt bars) use `{{initialize-tooltip}}` with a tippy theme in `components/tooltip-themes.scss` |
 | Reply / comment box | `AppUi::Editor` without label (bare box, with mentions, issue links and Ctrl/⌘+Enter `@onSubmit`) (the target for `ConversationUi::CommentComposer`, not yet migrated); never a plain textarea |

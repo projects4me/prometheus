@@ -8,14 +8,14 @@
 // Sizes (.modal-lg, .modal-sm) and .modal-backdrop are not in use either; the backdrop is the dialog's
 // ::backdrop.
 //
-// Behaviour, split with components/modal.scss (one place for each rule):
-// - components/modal.scss owns the overlay: the dialog covers the viewport and is the scroll container, so a
+// Behaviour, split with components/app-ui-modal.scss (one place for each rule):
+// - components/app-ui-modal.scss owns the overlay: the dialog covers the viewport and is the scroll container, so a
 //   tall modal scrolls with its backdrop; it sits in the top layer, above every z-index. It also locks the
 //   page (body overflow hidden) and lays the modal out as a bottom sheet on phones.
 // - Bootstrap's padding-right on the body (keeping the scrollbar's space while a modal is open) is not
 //   re-created: nothing renders .modal, so it was not in effect on dev before this layer either.
 //
-// Selectors are no more specific than the vendor ones, so components/modal.scss and the module overrides
+// Selectors are no more specific than the vendor ones, so components/app-ui-modal.scss and the module overrides
 // (issue, gantt, idea, board) still win. This partial comes after _box.scss in app.scss, as AdminLTE's
 // modal rules came after its box rules: .modal-content box box-primary keeps AdminLTE's flat, borderless box.
 
