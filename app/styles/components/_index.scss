@@ -1,4 +1,19 @@
 // Layer: components (aprom-5078, phase 3b of aprom-4999).
 // One file per component (app/components), scoped under the component's class.
-// Layer order (app.scss): settings, vendor, base, layout, legacy, components, modules, pages, utilities.
-// Empty for now: app.scss still imports this layer's files directly; the layer scaffold issues move them here.
+// Layer order (app.scss): settings, base, vendor, legacy, layout, components, modules, pages, utilities.
+// The owner files group the component files by area. Files that share a selector keep the order set here.
+@import 'form-fields';
+
+// Module group files.
+@import 'module-project';
+@import 'module-agent-workflow';
+
+@import 'app-ui-b';
+@import 'app-ui-a';
+@import 'search-lists';
+@import 'app-layouts';
+
+// Component files no move issue names.
+@import 'tooltip-themes.scss';
+@import 'tooltip.scss';
+@import 'slim-scroll.scss';

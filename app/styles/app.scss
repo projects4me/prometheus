@@ -20,8 +20,8 @@
   earlier one whatever the selector's specificity; inside a layer, specificity and source order decide as before.
   !important reverses the order: an !important in an earlier layer wins over one in a later layer.
   Each layer's _index.scss is imported inside its @layer block (a nested @import: the Sass variables and mixins from
-  settings/ stay visible inside it, but variables a nested file defines stay local to its block). The index of base, vendor, legacy and layout
-  imports the owner files (aprom-5079); the layers below still list their files here.
+  settings/ stay visible inside it, but variables a nested file defines stay local to its block).
+  Each index imports its owner files.
 */
 @layer settings, base, vendor, legacy, layout, components, modules, pages, utilities;
 
@@ -50,40 +50,6 @@
 
 @layer components {
   @import 'components/index';
-
-  // The FormFields components' styles; the components below (ez-search, inline-editable) override them
-  @import 'modules/form-fields.scss';
-
-  @import 'components/milestone-overview.scss';
-  @import 'components/app-ui-avatar.scss';
-  @import 'components/app-shell-avatar.scss';
-  @import 'components/developer-entry.scss';
-  @import 'components/sidebar-overlay.scss';
-  @import 'components/infinite-scroll.scss';
-  @import 'components/loader.scss';
-  @import 'components/inline-editable.scss';
-  @import 'components/skeleton.scss';
-  @import 'components/notifications-sidebar.scss';
-  @import 'components/dropdown.scss';
-  @import 'components/app-ui-tag.scss';
-  @import 'components/widgets.scss';
-  @import 'components/ez-search.scss';
-  @import 'components/ez-search-bar.scss';
-  @import 'components/ez-search-chips.scss';
-  @import 'components/ez-search-compact.scss';
-  @import 'components/ez-search-panel.scss';
-  @import 'components/table.scss';
-  @import 'components/pagination.scss';
-  @import 'components/app-ui-pager.scss';
-  @import 'components/app-ui-list-toolbar.scss';
-  @import 'components/accordion.scss';
-  @import 'components/toolbar.scss';
-  @import 'components/quick-list.scss';
-  @import 'components/app-ui-data-table.scss';
-  @import 'components/tooltip-themes.scss';
-  @import 'components/tooltip.scss';
-  @import 'components/modal.scss';
-  @import 'components/slim-scroll.scss';
 }
 
 @layer modules {
