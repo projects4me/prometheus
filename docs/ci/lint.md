@@ -104,3 +104,17 @@ The rule's tests are `lib/template-lint/*.test.mjs` on `node:test`; CI runs them
 | `ember/no-classic-classes` | Native classes (`class X extends Component`), not `.extend()`. |
 | `ember/no-jquery` | Use DOM APIs (`querySelector`, `addEventListener`). |
 | `ember/no-get` | Read properties directly (`this.foo`), not `this.get('foo')`; `set` becomes plain assignment on `@tracked`. |
+
+## Stylesheet layers
+
+`npm run lint:styles` (`scripts/check-styles.mjs`, no dependencies) checks the layer rules of `app/styles/` (aprom-4999, Phase 3b). CI runs it after the template lint. It fails on:
+
+- a `.scss` or `.css` file outside the layer folders (only `app.scss` sits at the root);
+- `!important` outside `vendor/` and `legacy/` (legacy is exempt because Phase 4 deletes it);
+- a hex colour in a declaration outside `settings/` and `vendor/` (use a Sass variable or a `--p4m-` token);
+- a file in `legacy/` that is not in `scripts/legacy-styles.json`, or one that grew past its recorded line count;
+- an `app.scss` that holds more than the layer order, the layer index imports and the custom import.
+
+Comments are ignored. Legacy files may shrink: the check then fails with "stale" until you run `npm run lint:styles -- --update`, which lowers the record in `scripts/legacy-styles.json` (never raises it); commit that file with the change. The check itself never writes. A new file in `legacy/` is never allowed; put it in a layer.
+
+The script's tests are `scripts/check-styles.test.mjs` on `node:test` (one fixture per rule); CI runs them as `npm run test:lint-styles`.

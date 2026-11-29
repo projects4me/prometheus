@@ -42,6 +42,12 @@ jobs:
     - name: Test our template-lint rules
       run: npm run test:lint-rules
 
+    - name: Lint style layers
+      run: npm run lint:styles
+
+    - name: Test the style layer check
+      run: npm run test:lint-styles
+
     - name: Run Ember test
       run: |
         COVERAGE=true npx ember test
