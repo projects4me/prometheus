@@ -73,7 +73,6 @@
     "components/form-fields/form-field.scss": 1,
     "components/project/member-avatars.scss": 1,
     "layout/document/document.scss": 2,
-    "layout/header.scss": 1,
     "legacy/components/_nav.scss": 2,
     "modules/issue/board-panel-divider.scss": 1,
     "modules/project/shared.scss": 1
