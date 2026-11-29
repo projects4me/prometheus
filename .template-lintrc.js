@@ -15,7 +15,7 @@ module.exports = {
   rules: {
     // Octane: use tracked state and actions instead of two-way {{mut}}.
     'no-mut-helper': 'error',
-    // The foundation's compatibility classes are deprecated (docs/ui/design-system.md section 1a). A warning for now:
+    // The foundation's compatibility classes are deprecated (docs/ui/design-system.md section 17). A warning for now:
     // classes listed under `error` in lib/template-lint/compat-classes.mjs are reported as errors.
     'p4m/no-compat-classes': 'warn',
     // Rich text goes through <AppUi::Editor>; only the editor wraps <AppUi::ToastUi>.
