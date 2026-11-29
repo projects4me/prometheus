@@ -4,7 +4,7 @@
   scoped here instead of restyling the avatar. The header avatar sits in .header-user-avatar-wrap, which
   layout/header.scss floats and places.
 */
-.user-header > .header-menu-avatar {
+.app-header-account-head > .header-menu-avatar {
   display: block;
   margin: 0 auto;
 }

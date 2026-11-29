@@ -167,6 +167,8 @@ export const ICONS = {
   'eye-slash': { d: `${EYE}M4 4l16 16` },
   plug: { d: 'M9 3v5M15 3v5M6 8h12v3a6 6 0 0 1-12 0zM12 17v4' },
   bolt: { d: 'M13 2L4 14h7l-1 8 9-12h-7z' },
+  'moon-o': { d: 'M20 14.5A8.5 8.5 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z' },
+  'sun-o': { d: `${circle(12, 12, 4)}M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8` },
 
   // People and communication
   user: { d: `${circle(12, 8, 4)}M4 21a8 8 0 0 1 16 0` },

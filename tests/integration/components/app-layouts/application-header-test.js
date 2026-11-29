@@ -70,30 +70,56 @@ module('Integration | Component | application-header', function (hooks) {
         await render(hbs`
             <AppLayouts::ApplicationHeader />
         `);
-        assert.dom('li.user-menu > a .header-avatar-status .header-status-dot').exists('dot on the header avatar');
-        assert.dom('li.user-header .header-avatar-status .header-status-dot').exists('dot on the menu avatar');
-        assert.dom('li.user-status-row .user-status-label').hasText('Online');
-        assert.dom('li.user-status-row .user-status-hint').hasText('Visible to your team');
+        assert.dom('[data-test-account-toggle] .header-avatar-status .header-status-dot').exists('dot on the header avatar');
+        assert.dom('li.app-header-account-head .header-avatar-status .header-status-dot').exists('dot on the menu avatar');
+        assert.dom('li.app-header-account-status .app-header-account-status-label').hasText('Online');
+        assert.dom('li.app-header-account-status .app-header-account-status-hint').hasText('Visible to your team');
     });
 
     test('it renders component with logged in user name and created date of that user', async function (assert) {
         await render(hbs`
             <AppLayouts::ApplicationHeader />
         `);
-        assert.dom('li.user-header p > small').hasText('Member since Feb 2022', 'date created matched');
+        assert.dom('li.app-header-account-head p > small').hasText('Member since Feb 2022', 'date created matched');
     });
+    test('it toggles the theme from the header and from the account menu', async function (assert) {
+        let chosen = [];
+        this.owner.register('service:theme', class extends Service {
+            theme = 'light';
+            choose(theme) {
+                chosen.push(theme);
+                this.theme = theme;
+            }
+        });
+        await render(hbs`
+            <AppLayouts::ApplicationHeader />
+        `);
+        assert.dom('[data-test-theme-toggle]').hasAttribute('aria-label', 'Toggle dark mode');
+        await click('[data-test-theme-toggle]');
+        assert.deepEqual(chosen, ['dark'], 'the first click chooses dark');
+        await click('[data-test-account-theme]');
+        assert.deepEqual(chosen, ['dark', 'light'], 'the account menu entry switches back');
+    });
+
+    test('it renders the breadcrumb in the header', async function (assert) {
+        await render(hbs`
+            <AppLayouts::ApplicationHeader />
+        `);
+        assert.dom('[data-test-header-breadcrumb]').exists('the breadcrumb slot is in the header');
+    });
+
     test('it renders the global search in the navbar and a compact New icon', async function (assert) {
         await render(hbs`
             <AppLayouts::ApplicationHeader />
         `);
-        assert.dom('nav.navbar .global-search').exists('the search is in the navbar');
-        assert.dom('.create-module-btn .fa-plus').exists('the compact New icon is rendered');
+        assert.dom('nav.navbar .app-header-search').exists('the search is in the navbar');
+        assert.dom('.app-header-new-button .fa-plus').exists('the compact New icon is rendered');
     });
     test('it renders module icons before the quick create entries', async function (assert) {
         await render(hbs`
             <AppLayouts::ApplicationHeader />
         `);
-        const links = this.element.querySelectorAll('.create-module-dropdown-content a');
+        const links = this.element.querySelectorAll('.app-header-new-menu a');
         assert.strictEqual(links.length, 3, 'three entries');
         ['fa-tasks', 'fa-comments', 'fa-briefcase'].forEach((icon, idx) => {
             assert.ok(links[idx].firstElementChild.classList.contains(icon), `${icon} is the first child`);
@@ -132,7 +158,7 @@ module('Integration | Component | application-header search task', function (hoo
         const searches = serveSearch(this.server);
 
         await render(hbs`<AppLayouts::ApplicationHeader />`);
-        await openSelect('.global-search');
+        await openSelect('.app-header-search');
         const first = typeInSelectSearch('alp');
         const second = typeInSelectSearch('beta');
         await Promise.all([first, second]);
@@ -146,7 +172,7 @@ module('Integration | Component | application-header search task', function (hoo
         const searches = serveSearch(this.server);
 
         await render(hbs`<AppLayouts::ApplicationHeader />`);
-        await openSelect('.global-search');
+        await openSelect('.app-header-search');
         await typeInSelectSearch('a');
         await settled();
 
@@ -158,7 +184,7 @@ module('Integration | Component | application-header search task', function (hoo
         this.server.timing = 200;
 
         await render(hbs`<AppLayouts::ApplicationHeader />`);
-        await openSelect('.global-search');
+        await openSelect('.app-header-search');
         await typeInSelectSearch('beta');
         await settled();
 
@@ -169,7 +195,7 @@ module('Integration | Component | application-header search task', function (hoo
         serveSearch(this.server, { snippet: '&lt;b&gt;the <mark>beta</mark> page&lt;/b&gt;' });
 
         await render(hbs`<AppLayouts::ApplicationHeader />`);
-        await openSelect('.global-search');
+        await openSelect('.app-header-search');
         await typeInSelectSearch('beta');
         await settled();
 
@@ -187,7 +213,7 @@ module('Integration | Component | application-header search task', function (hoo
         serveSearch(this.server, { semantic: 'unavailable' });
 
         await render(hbs`<AppLayouts::ApplicationHeader />`);
-        await openSelect('.global-search');
+        await openSelect('.app-header-search');
         await typeInSelectSearch('beta');
         await settled();
 
@@ -199,7 +225,7 @@ module('Integration | Component | application-header search task', function (hoo
         this.server.get('/search', () => new Response(500, {}, { error: 'down' }));
 
         await render(hbs`<AppLayouts::ApplicationHeader />`);
-        await openSelect('.global-search');
+        await openSelect('.app-header-search');
         await typeInSelectSearch('beta');
         await settled();
 
@@ -211,7 +237,7 @@ module('Integration | Component | application-header search task', function (hoo
         this.server.timing = 200;
 
         await render(hbs`<AppLayouts::ApplicationHeader />`);
-        await openSelect('.global-search');
+        await openSelect('.app-header-search');
         await typeInSelectSearch('beta');
         await settled();
 

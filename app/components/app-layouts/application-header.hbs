@@ -12,7 +12,10 @@
     <span class="sr-only">{{t "views.app.togglenav"}}</span>
   </a>
   <AppLayouts::ProjectSwitcher @projects={{@projects}} />
-  <div class="global-search">
+  <div class="app-header-breadcrumb" data-test-header-breadcrumb>
+    <BreadCrumb @omitProject={{true}} />
+  </div>
+  <div class="app-header-search" data-test-header-search>
 
     <AppUi::Select
       @placeholder={{t "global.form.searchPlaceholder"}}
@@ -36,20 +39,34 @@
   </div>
 
   {{!-- Navbar Right Menu --}}
-  <div class="navbar-custom-menu">
-    <ul class="nav navbar-nav">
+  <div class="app-header-actions">
+    <ul class="app-header-actions-list">
 
       {{!-- Create Modules e.g. Project,Issue,Conversation --}}
       <li>
-        <div class="create-modules">
-          <button type="button" class="create-module-btn btn btn-primary" {{on "click" this.toggleCreateDropdown}}><AppUi::Icon @name="plus" class="visible-xs-inline" /><span class="create-module-label hidden-xs">{{t "global.form.new"}}</span><AppUi::Icon @name="caret-down" class="hidden-xs" />
-          <div class="create-module-dropdown-content {{if this.isCreateDropdownOpen 'show'}}">
-            <LinkTo {{on "click" this.closeCreateDropdown}} @route="app.project.issue.create" @model={{this.trackedProject.shortCode}} class="{{if (not this.trackedProject.shortCode) 'pointer-none'}}"><AppUi::Icon @name="tasks" @fixedWidth={{true}} /> {{t "global.module.singular.issue"}}</LinkTo>
-            <LinkTo {{on "click" this.closeCreateDropdown}} @route="app.project.conversation" @model={{this.trackedProject.shortCode}} class="{{if (not this.trackedProject.shortCode) 'pointer-none'}}"><AppUi::Icon @name="comments" @fixedWidth={{true}} /> {{t "global.module.singular.conversation"}}</LinkTo>
+        <div class="app-header-new">
+          <button type="button" class="app-header-new-button btn btn-primary" data-test-header-new {{on "click" this.toggleCreateDropdown}}><AppUi::Icon @name="plus" class="app-header-new-icon" /><span class="app-header-new-label">{{t "global.form.new"}}</span><AppUi::Icon @name="caret-down" class="app-header-new-caret" />
+          <div class="app-header-new-menu {{if this.isCreateDropdownOpen 'show'}}">
+            <LinkTo {{on "click" this.closeCreateDropdown}} @route="app.project.issue.create" @model={{this.trackedProject.shortCode}} class="{{unless this.trackedProject.shortCode 'app-header-new-item-disabled'}}"><AppUi::Icon @name="tasks" @fixedWidth={{true}} /> {{t "global.module.singular.issue"}}</LinkTo>
+            <LinkTo {{on "click" this.closeCreateDropdown}} @route="app.project.conversation" @model={{this.trackedProject.shortCode}} class="{{unless this.trackedProject.shortCode 'app-header-new-item-disabled'}}"><AppUi::Icon @name="comments" @fixedWidth={{true}} /> {{t "global.module.singular.conversation"}}</LinkTo>
             <LinkTo {{on "click" this.closeCreateDropdown}} @route="app.projects.create"><AppUi::Icon @name="briefcase" @fixedWidth={{true}} /> {{t "global.module.singular.project"}}</LinkTo>
-          </div>            
-          </button>          
+          </div>
+          </button>
         </div>
+      </li>
+
+      {{!-- Theme toggle (D8); on phones it is in the account menu --}}
+      <li class="app-header-theme">
+        <AppUi::Button
+          type="button"
+          class="app-header-theme-button"
+          @onClick={{this.toggleTheme}}
+          aria-label={{t "views.app.application.header.toggleTheme"}}
+          aria-pressed={{if this.isDark "true" "false"}}
+          data-test-theme-toggle
+        >
+          <AppUi::Icon @name={{if this.isDark "sun-o" "moon-o"}} />
+        </AppUi::Button>
       </li>
 
       {{!-- Notifications Menu --}}
@@ -62,15 +79,15 @@
 
 
       {{!-- User Account Menu --}}
-      <li class="dropdown user user-menu">
+      <li class="dropdown app-header-account" data-test-header-account>
         {{!-- Menu Toggle Button --}}
-        <a href="#" class="dropdown-toggle" {{dropdown-toggle}}>
+        <a href="#" class="dropdown-toggle app-header-account-toggle" data-test-account-toggle {{dropdown-toggle}}>
           {{!-- The user image in the navbar--}}
           <span class="header-avatar-status header-user-avatar-wrap"><AppUi::Avatar @user={{this.currentUser.user}} @size="s" class="header-user-avatar" /><i class="header-status-dot" aria-hidden="true"></i></span>
         </a>
-        <ul class="dropdown-menu">
+        <ul class="dropdown-menu app-header-account-menu">
           {{!-- The user image in the menu --}}
-          <li class="user-header">
+          <li class="app-header-account-head">
             <span class="header-avatar-status header-menu-avatar-wrap"><AppUi::Avatar @user={{this.currentUser.user}} @size="l" class="header-menu-avatar" /><i class="header-status-dot" aria-hidden="true"></i></span>
 
             <p>
@@ -78,16 +95,21 @@
               <small>{{t "views.app.member"}}{{format-date date=this.currentUser.user.dateCreated format='MMM YYYY'}}</small>
             </p>
           </li>
-          <li class="user-status-row">
-            <span class="user-status-label"><i class="header-status-dot header-status-dot-inline" aria-hidden="true"></i>{{t "views.app.online"}}</span>
-            <span class="user-status-hint text-muted">{{t "views.app.visibleToTeam"}}</span>
+          <li class="app-header-account-status">
+            <span class="app-header-account-status-label"><i class="header-status-dot header-status-dot-inline" aria-hidden="true"></i>{{t "views.app.online"}}</span>
+            <span class="app-header-account-status-hint">{{t "views.app.visibleToTeam"}}</span>
+          </li>
+          <li class="app-header-account-theme">
+            <button type="button" class="app-header-account-theme-button" aria-pressed={{if this.isDark "true" "false"}} data-test-account-theme {{on "click" this.toggleTheme}}>
+              <AppUi::Icon @name={{if this.isDark "sun-o" "moon-o"}} @fixedWidth={{true}} /> {{t "views.app.application.header.darkMode"}}
+            </button>
           </li>
           {{!-- Menu Footer--}}
-          <li class="user-footer">
-            <div class="pull-left">
+          <li class="app-header-account-foot">
+            <div>
               <LinkTo @route="app.user.page" @model={{this.currentUser.user.id}} class="btn btn-default btn-flat" {{on "click" this.viewProfile}}>{{t "views.app.profile"}}</LinkTo>
             </div>
-            <div class="pull-right">
+            <div>
               {{#if this.session.isAuthenticated}}
                 <div id="btn-signout">
                   <a class="btn btn-default btn-flat" href="javascript:void(0);" {{on "click" this.signOut}}>{{t "global.form.signout"}}</a>

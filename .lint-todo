@@ -389,3 +389,5 @@ remove|ember-template-lint|no-at-ember-render-modifiers|4|2|4|2|4c3d229865fd5235
 remove|ember-template-lint|no-unsupported-role-attributes|6|10|6|10|14037998d96d15fda934d704d471bd260b8fba70|1794614400000|||app/components/app-ui/task-board.hbs
 remove|ember-template-lint|no-at-ember-render-modifiers|1|20|1|20|148e686ac76ab13783012df62a5bfae91e309a09|1794614400000|||app/components/app-layouts/application-wrapper.hbs
 remove|ember-template-lint|no-negated-condition|14|6|14|6|6268e15c248d5bf5490fbfbc7306134825bf25a0|1794614400000|||app/templates/signin.hbs
+remove|ember-template-lint|no-negated-condition|34|102|34|102|b78accb102ebb4649bd1bdee72cd2c2d7e72cabf|1794614400000|||app/components/app-layouts/application-header.hbs
+remove|ember-template-lint|no-negated-condition|35|102|35|102|b78accb102ebb4649bd1bdee72cd2c2d7e72cabf|1794614400000|||app/components/app-layouts/application-header.hbs

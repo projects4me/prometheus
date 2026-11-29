@@ -33,14 +33,14 @@ export const when = function () {
     return [
         {
             "User clicks on global search": (assert) => async function () {
-                await openSelect('div.global-search');
+                await openSelect('div.app-header-search');
                 assert.ok(true, 'drop down opens up');
             }
         },
         {
             "User search for $issue": (assert, ctx) => async function (issue) {
                 ctx.set('fieldSearched', 'Issue.issueSubject');
-                await searchSelect('div.global-search', `${issue}`);
+                await searchSelect('div.app-header-search', `${issue}`);
                 assert.ok(true, `User searched for ${issue}`);
                 ctx.set('fieldSearched', null);
             }
@@ -51,7 +51,7 @@ export const when = function () {
                 // treats the text as a CSS selector and throws.
                 await waitUntil(() => findAll('.ember-power-select-option')
                     .some((option) => option.textContent.includes(issue)));
-                await chooseOption('div.global-search', `${issue}`);
+                await chooseOption('div.app-header-search', `${issue}`);
                 assert.ok(true, `${issue} selected`);
             }
         }
