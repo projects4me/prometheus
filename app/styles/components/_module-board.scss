@@ -1,1 +1,4 @@
-// The Task Board module group's component styles (aprom-5083). Empty until its move issue fills it.
+// The Task Board module group's component styles: AppUi::TaskBoard and its sub-components, one file each.
+@import 'app-ui/task-board/task-board.scss';
+@import 'app-ui/task-board/milestones.scss';
+@import 'app-ui/task-board/move-issue.scss';

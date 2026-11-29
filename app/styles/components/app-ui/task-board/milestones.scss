@@ -2,72 +2,10 @@
  * Projects4Me Copyright (c) 2017. Licensing : http://legal.projects4.me/LICENSE.txt. Do not remove this line
  */
 
-/* Licensing : http://legal.projects4.me/LICENSE.txt, please don't remove :) */
-
-/**
-  This contains the CSS related to the board page in the application.
-*/
+// AppUi::TaskBoard::Milestones (components/app-ui/task-board/milestones.hbs): the milestone header, the lane
+// headers and lanes, and the issue cards. Scoped under .board, the Task Board page's root class, as they always were.
 
 .board {
-
-  .board-container {
-    .nav-tabs-custom {
-      position: relative;
-
-      .milestone.box {
-        border-top: none;
-      }
-
-      // Tabs wrap onto further rows; the search is pinned to the top right of the first row
-      .milestone-tabs {
-        width: 70%;
-        display: inline-block;
-
-        .dotted-circle-add {
-          height: 2rem;
-          width: 2rem;
-
-          .ion-md-add {
-            font-size: 1.5rem;
-          }
-
-          &:hover {
-            border-color: var(--p4m-color-brand);
-            color: var(--p4m-color-brand);
-          }
-        }
-      }
-
-      .milestone-filters {
-        position: absolute;
-        top: 0;
-        right: 0;
-        width: 30%;
-        padding: 0.5rem 1rem;
-        // Above the lane headers (999) so the ezSearch menus are not hidden behind them
-        z-index: $ezSearchMenuZIndex;
-      }
-
-      // Below md the search goes under the tabs at full width
-      @media (max-width: 767px) {
-        // The milestone dropdown replaces the tabs on phones
-        .milestone-tabs {
-          display: none;
-        }
-
-        .milestone-filters {
-          position: static;
-          display: block;
-          width: 100%;
-        }
-      }
-    }
-  }
-
-  .box {
-    margin-bottom: 0rem;
-  }
-
   .milestone.box-body {
     display: flex;
     overflow-x: auto;
@@ -75,33 +13,6 @@
     padding: 0rem;
     // Keep the board's height when every lane is collapsed (collapsed lanes stretch to it)
     min-height: 45rem;
-  }
-
-  .milestone-select-row {
-    display: none;
-  }
-
-  @media (max-width: 767px) {
-    .milestone-select-row {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-      padding: 0.5rem;
-
-      .milestone-select {
-        flex: 1 1 auto;
-        min-width: 0;
-      }
-
-      .milestone-mark-complete-button {
-        flex: 0 0 auto;
-        padding: 0.8rem 1rem;
-      }
-    }
-
-    .milestone-tabs {
-      display: none;
-    }
   }
 
   .lane-status-bar {
@@ -172,7 +83,7 @@
     margin-right: 0.4rem;
 
     .box-header {
-      height: 4rem !important;
+      height: 4rem;
       position: relative;
 
       z-index: 999;
@@ -203,8 +114,8 @@
       border-color: var(--p4m-color-brand);
     }
 
-    .curr-lane {
-      border-color: var(--p4m-color-surface) !important;
+    .box-body.curr-lane {
+      border-color: var(--p4m-color-surface);
     }
 
     .lane-empty {
@@ -434,41 +345,6 @@
     }
   }
 
-  // Milestone tab drag and drop styles
-  .milestone-tabs {
-    .milestone-tab {
-      transition: all 0.3s ease;
-
-      .milestone-tab-count {
-        margin-left: 0.5rem;
-        border-radius: var(--p4m-radius-none);
-      }
-      
-      &.milestone-tab-droppable {
-        background-color: color-mix(in srgb, var(--p4m-color-brand) 10%, transparent);
-        border: 2px dashed var(--p4m-grey-1000);
-        border-radius: 4px;
-      }
-      
-      &.milestone-tab-hover {
-        background-color: color-mix(in srgb, var(--p4m-color-brand) 30%, transparent);
-        border: 2px solid var(--p4m-grey-1000);
-        border-radius: 4px;
-        transform: scale(1.05);
-      }
-      
-      // Active tab should not be droppable
-      &.active {
-        cursor: default;
-        
-        &.milestone-tab-droppable {
-          background-color: transparent;
-          border: none;
-        }
-      }
-    }
-  }
-
   .board-issue-item {
     position: relative;
     cursor: move;
@@ -498,11 +374,6 @@
 
     &:hover .issue-quick-view-icon {
       opacity: 1;
-    }
-
-    p > img {
-      width: 10rem !important;
-      height: 10rem !important;
     }
 
     .issue-card-meta {
@@ -789,147 +660,4 @@
     border-right: 0.06rem dashed var(--p4m-color-brand);
   }  
 
-  // Mark as complete button styles
-  .milestone-close-tab {
-    margin-left: 1rem;
-    
-    .milestone-mark-complete-button {
-      padding: 0.8rem 1.2rem;
-      background-color: var(--p4m-slate-25);
-      border: 0.1rem solid var(--p4m-slate-115);
-      border-radius: 0.4rem;
-      color: var(--p4m-slate-545);
-      transition: all 0.2s ease;
-      
-      &:hover {
-        background-color: var(--p4m-slate-75);
-        border-color: var(--p4m-color-brand);
-        color: var(--p4m-color-brand);
-      }
-      
-      i {
-        font-size: 1.2rem;
-        color: var(--p4m-color-success);
-      }
-    }
-  }
-
-  // Close milestone confirmation modal styles
-  .close-milestone-confirmation {
-    .alert {
-      margin-bottom: 1.5rem;
-      
-      i {
-        margin-right: 0.8rem;
-      }
-    }
-    
-    .milestone-info {
-      margin-top: 1.5rem;
-      padding-left: 1.5rem;
-      
-      ul {
-        margin: 1rem 0;
-        padding-left: 2rem;
-        
-        li {
-          margin-bottom: 0.5rem;
-        }
-      }
-    }
-
-  }
-}
-
-// Move issue modal (AppUi::TaskBoard::MoveIssue); the picker modal renders inside it
-.board-move-issue {
-  .board-move-subject {
-    margin-bottom: 1.5rem;
-    word-break: break-word;
-  }
-
-  .board-move-label {
-    margin: 1.5rem 0 0.5rem;
-    color: var(--p4m-color-text-muted);
-    font-weight: bold;
-    text-transform: uppercase;
-  }
-
-  .board-move-list {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .board-move-search {
-    margin-bottom: 1rem;
-  }
-
-  .board-move-row {
-    display: flex;
-    align-items: center;
-    gap: 1rem;
-    width: 100%;
-    min-height: 4.4rem;
-    padding: 0.8rem 1rem;
-    border: 1px solid var(--p4m-color-border);
-    border-left: 3px solid transparent;
-    border-radius: var(--p4m-radius-none);
-    background-color: var(--p4m-color-surface);
-    color: var(--p4m-color-text);
-    text-align: left;
-
-    &:hover,
-    &:focus {
-      background-color: var(--p4m-color-border);
-    }
-
-    &.is-current {
-      border-left-color: var(--p4m-color-brand);
-    }
-
-    &.is-selected {
-      color: var(--p4m-color-brand);
-    }
-
-    .board-move-name {
-      flex: 1;
-      min-width: 0;
-    }
-
-    .board-move-current {
-      color: var(--p4m-color-text-muted);
-      font-size: 0.85em;
-    }
-  }
-
-  li + li .board-move-row {
-    margin-top: -1px;
-  }
-
-  .board-move-dot {
-    display: inline-block;
-    width: 1rem;
-    height: 1rem;
-    border-radius: var(--p4m-radius-round);
-  }
-}
-
-// Quick view in AppUi::Modal on phones: the global bottom sheet does the layout; keep the issue
-// details inside it from overflowing sideways.
-.board-quick-view-modal {
-  .modal-body {
-    overflow-x: hidden;
-  }
-
-  .row {
-    margin-left: 0;
-    margin-right: 0;
-  }
-
-  [class*="col-md-"] {
-    float: none;
-    width: 100%;
-    grid-column: 1 / -1; // the .row is a CSS grid (legacy/grid): stack the columns across it
-  }
 }

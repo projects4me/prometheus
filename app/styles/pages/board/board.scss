@@ -1,0 +1,31 @@
+/*!
+ * Projects4Me Copyright (c) 2017. Licensing : http://legal.projects4.me/LICENSE.txt. Do not remove this line
+ */
+
+// The project Task Board page (templates/app/project/board.hbs), under its root class .board. The board's own
+// styles are in components/app-ui/task-board/.
+
+.board {
+  .box {
+    margin-bottom: 0rem;
+  }
+}
+
+// Quick view in AppUi::Modal on phones: the global bottom sheet does the layout; keep the issue
+// details inside it from overflowing sideways.
+.board-quick-view-modal {
+  .modal-body {
+    overflow-x: hidden;
+  }
+
+  .row {
+    margin-left: 0;
+    margin-right: 0;
+  }
+
+  [class*="col-md-"] {
+    float: none;
+    width: 100%;
+    grid-column: 1 / -1; // the .row is a CSS grid (legacy/grid): stack the columns across it
+  }
+}
