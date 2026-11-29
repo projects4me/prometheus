@@ -8,9 +8,9 @@ import { tracked } from '@glimmer/tracking';
 /**
  * State of the main navigation sidebar, replacing AdminLTE's push menu.
  *
- * On desktop (768px and wider) the sidebar is `collapsed` to its icon strip or expanded, and the choice is kept in
- * localStorage. On phones it slides in over the page: `open`. While collapsed on desktop, hovering the sidebar
- * expands it for as long as the pointer stays over it (`hoverExpanded`), as AdminLTE's sidebar-mini did.
+ * On desktop (768px and wider) the sidebar is `collapsed` to its 56px icon strip or expanded, and the choice is kept
+ * in localStorage. On phones it is a drawer over the page: `open`. The collapsed strip shows each label as a tooltip
+ * (migration.md section 4, decision 3), so hovering never expands it.
  *
  * The service holds the state only: the preference is kept by the `sidebar-preference` service, and the
  * `sidebar-body-classes` modifier shows the state through the body classes AdminLTE's CSS styles.
@@ -52,16 +52,6 @@ export default class SidebarService extends Service {
     @tracked open = false;
 
     /**
-     * Whether the collapsed desktop sidebar is expanded while the pointer is over it.
-     *
-     * @property hoverExpanded
-     * @type Boolean
-     * @for SidebarService
-     * @public
-     */
-    @tracked hoverExpanded = false;
-
-    /**
      * Keeps the desktop collapsed preference across sessions.
      *
      * @property sidebarPreference
@@ -83,7 +73,7 @@ export default class SidebarService extends Service {
     }
 
     /**
-     * Whether the sidebar shows only its icon strip right now: collapsed on desktop and not expanded by hover.
+     * Whether the sidebar shows only its icon strip right now: collapsed on desktop.
      *
      * @property isMini
      * @type Boolean
@@ -91,7 +81,7 @@ export default class SidebarService extends Service {
      * @public
      */
     get isMini() {
-        return !this.viewport.isPhone && this.collapsed && !this.isExpandedOnHover;
+        return !this.viewport.isPhone && this.collapsed;
     }
 
     /**
@@ -108,20 +98,7 @@ export default class SidebarService extends Service {
     }
 
     /**
-     * Whether the collapsed desktop sidebar shows expanded by hover: `hoverExpanded` counts only on desktop.
-     *
-     * @property isExpandedOnHover
-     * @type Boolean
-     * @for SidebarService
-     * @public
-     */
-    get isExpandedOnHover() {
-        return this.hoverExpanded && !this.viewport.isPhone;
-    }
-
-    /**
-     * The header toggle: flips the desktop collapsed preference, or opens or closes the sidebar on phones. A
-     * collapsed sidebar that is expanded by hover counts as collapsed, so the toggle keeps it expanded.
+     * The header toggle: flips the desktop collapsed preference, or opens or closes the drawer on phones.
      *
      * @method toggle
      * @public
@@ -132,7 +109,6 @@ export default class SidebarService extends Service {
         } else {
             this.open = false;
             this.collapsed = !this.collapsed;
-            this.hoverExpanded = false;
             this.sidebarPreference.write(this.collapsed);
         }
     };
@@ -146,30 +122,6 @@ export default class SidebarService extends Service {
     close = () => {
         if (this.open) {
             this.open = false;
-        }
-    };
-
-    /**
-     * The pointer entered the sidebar: a collapsed desktop sidebar expands while it stays.
-     *
-     * @method hoverStart
-     * @public
-     */
-    hoverStart = () => {
-        if (this.isMini) {
-            this.hoverExpanded = true;
-        }
-    };
-
-    /**
-     * The pointer left the sidebar: a sidebar expanded by hover collapses again, whatever the screen is now.
-     *
-     * @method hoverEnd
-     * @public
-     */
-    hoverEnd = () => {
-        if (this.hoverExpanded) {
-            this.hoverExpanded = false;
         }
     };
 }

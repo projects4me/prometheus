@@ -67,37 +67,13 @@ module('Unit | Service | sidebar', function (hooks) {
         assert.true(sidebar.collapsed);
     });
 
-    test('hovering the collapsed sidebar expands it until the pointer leaves', function (assert) {
+    test('the collapsed sidebar is the icon strip on desktop and never on a phone', function (assert) {
         this.stored = true;
         let sidebar = this.owner.lookup('service:sidebar');
-
-        sidebar.hoverStart();
-        assert.true(sidebar.isExpandedOnHover);
-        assert.false(sidebar.isMini);
-
-        sidebar.hoverEnd();
-        assert.false(sidebar.isExpandedOnHover);
         assert.true(sidebar.isMini);
-        assert.strictEqual(this.saved, undefined, 'hover never changes the preference');
-    });
 
-    test('hovering an expanded sidebar does nothing', function (assert) {
-        let sidebar = this.owner.lookup('service:sidebar');
-
-        sidebar.hoverStart();
-        assert.false(sidebar.isExpandedOnHover);
-    });
-
-    test('the toggle while hover expands the collapsed sidebar keeps it expanded', function (assert) {
-        this.stored = true;
-        let sidebar = this.owner.lookup('service:sidebar');
-        sidebar.hoverStart();
-
-        sidebar.toggle();
-        assert.false(sidebar.collapsed);
-        assert.false(sidebar.isExpandedOnHover);
+        this.phone(true);
         assert.false(sidebar.isMini);
-        assert.false(this.saved);
     });
 
     test('an open phone sidebar does not show open once the window is desktop wide', function (assert) {
@@ -113,19 +89,5 @@ module('Unit | Service | sidebar', function (hooks) {
 
         this.phone(true);
         assert.false(sidebar.isPhoneOpen, 'back on a phone the sidebar stays closed');
-    });
-
-    test('hover expansion does not show on a phone, and leaving the sidebar there still ends it', function (assert) {
-        this.stored = true;
-        let sidebar = this.owner.lookup('service:sidebar');
-        sidebar.hoverStart();
-
-        this.phone(true);
-        assert.false(sidebar.isExpandedOnHover);
-
-        sidebar.hoverEnd();
-        this.phone(false);
-        assert.false(sidebar.isExpandedOnHover);
-        assert.true(sidebar.isMini);
     });
 });

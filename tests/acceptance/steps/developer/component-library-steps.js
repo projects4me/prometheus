@@ -26,12 +26,12 @@ export const then = function () {
     return [
         {
             "The sidebar shows the Developer item": (assert) => async function () {
-                assert.dom('.sidebar-menu [data-navigation-module="Developer"]').exists();
+                assert.dom('.app-ui-nav-bar [data-navigation-module="Developer"]').exists();
             }
         },
         {
             "The sidebar does not show the Developer item": (assert) => async function () {
-                assert.dom('.sidebar-menu [data-navigation-module="Developer"]').doesNotExist();
+                assert.dom('.app-ui-nav-bar [data-navigation-module="Developer"]').doesNotExist();
             }
         },
         {

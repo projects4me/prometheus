@@ -12,27 +12,22 @@ module('Integration | Modifier | sidebar-body-classes', function (hooks) {
 
 	hooks.beforeEach(function () {
 		this.body = document.body.classList;
-		this.setProperties({ show: true, collapsed: false, hoverExpanded: false, open: false });
+		this.setProperties({ show: true, collapsed: false, open: false });
 	});
 
 	hooks.afterEach(function () {
-		this.body.remove('sidebar-collapse', 'sidebar-expanded-on-hover', 'sidebar-open');
+		this.body.remove('sidebar-collapse', 'sidebar-open');
 	});
 
-	const template = hbs`{{#if this.show}}<div {{sidebar-body-classes collapsed=this.collapsed hoverExpanded=this.hoverExpanded open=this.open}}></div>{{/if}}`;
+	const template = hbs`{{#if this.show}}<div {{sidebar-body-classes collapsed=this.collapsed open=this.open}}></div>{{/if}}`;
 
-	test('it follows the collapsed and hover state', async function (assert) {
+	test('it follows the collapsed state', async function (assert) {
 		await render(template);
 		assert.false(this.body.contains('sidebar-collapse'));
 
 		this.set('collapsed', true);
 		await settled();
 		assert.true(this.body.contains('sidebar-collapse'));
-
-		this.set('hoverExpanded', true);
-		await settled();
-		assert.false(this.body.contains('sidebar-collapse'), 'hover shows the collapsed sidebar expanded');
-		assert.true(this.body.contains('sidebar-expanded-on-hover'));
 	});
 
 	test('it follows the phone open state', async function (assert) {

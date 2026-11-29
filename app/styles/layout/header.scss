@@ -161,7 +161,7 @@ $headerIconGap: 0.5rem; // between an icon/avatar and its label
 
   /* The header is 50px taller with the search row: the content and the opened sidebar start below it. */
   .fixed .content-wrapper,
-  .fixed .main-sidebar {
+  .fixed .app-layouts-application-sidebar {
     padding-top: 15rem;
   }
 }

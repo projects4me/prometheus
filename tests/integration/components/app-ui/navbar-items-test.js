@@ -2,139 +2,88 @@ import { module, test } from 'qunit';
 import { setupRenderingTest } from 'ember-qunit';
 import { click, render } from '@ember/test-helpers';
 import { hbs } from 'ember-cli-htmlbars';
+import Service from '@ember/service';
 
 module('Integration | Component | app-ui/navbar-items', function (hooks) {
 	setupRenderingTest(hooks);
 
-	test('it renders', async function (assert) {
-		let metadata = {
-			module1: {
-				label: 'views.nav.menu.project.label',
-				icon: 'briefcase',
-				route: 'app.projectsList',
-				anchorRoute: 'project',
-				projectRelated: false,
-				actions: {
-					section1: {
-						list: {
-							label: 'views.nav.menu.project.list',
-							route: 'app.projects',
-							className: 'text-teal',
-							anchorRoute: 'project',
-							projectRelated: false
-						},
-						create: {
-							label: 'views.nav.menu.project.create',
-							route: 'app.projects.create',
-							className: 'text-red',
-							anchorRoute: 'project/create',
-							projectRelated: false
-						}
-					}
-				}
-			},
-			module2: {
-				label: 'views.nav.menu.dashboard.label',
-				icon: 'dashboard',
-				route: 'app',
-				anchorRoute: '',
-				routeParams: null,
-				projectRelated: false
-			}
-		};
-
-		let trackedProject = {
-			shortCode: 'test'
-		};
-
-		this.set('metadata', metadata);
-		this.set('trackedProject', trackedProject);
-		this.set('navigate', () => {});
-
-		await render(hbs`
-        <ul class="sidebar-menu">
-            <AppUi::NavbarItems
-                @meta={{this.metadata}}
-                @appPrefix="api"
-                @trackedProject={{this.trackedProject}} 
-                @navigate={{this.navigate}}   
-            />
-        </ul>
-        `);
-
-		assert.dom('[data-navigation-module="module1"]').exists();
-		assert
-			.dom('[data-navigation-module="module1"] ul.treeview-menu li')
-			.exists({
-				count: 2
-			});
-
-		assert.dom('[data-navigation-module="module2"]').exists();
-	});
-
-	test('it scopes sub-items by workspaceRelated and projectRelated', async function (assert) {
+	hooks.beforeEach(function () {
+		this.owner.register('service:router', class extends Service {
+			currentRouteName = 'app.project.issue.index';
+			on() {}
+			off() {}
+		});
 		this.set('metadata', {
-			Workspace: {
-				label: 'views.nav.menu.workspace.label',
-				icon: 'cubes',
-				route: 'app.workspace',
-				anchorRoute: 'workspace',
-				projectRelated: true,
-				workspaceRelated: true,
-				actions: {
-					section1: {
-						overview: { label: 'views.nav.menu.workspace.overview', route: 'app.workspace', anchorRoute: 'workspace', workspaceRelated: true },
-						agents: { label: 'views.nav.menu.workspace.agents', route: 'app.agent', anchorRoute: 'agent' },
-						issues: { label: 'views.nav.menu.issue.list', route: 'app.project.issue', anchorRoute: 'issue', projectRelated: true }
-					}
-				}
-			}
+			Dashboard: { label: 'views.nav.menu.dashboard.label', icon: 'dashboard', route: 'app', anchorRoute: '', projectRelated: false },
+			Issue: { label: 'views.nav.menu.issue.label', icon: 'tasks', route: 'app.project.issue', anchorRoute: 'issue', projectRelated: true },
+			Workspace: { label: 'views.nav.menu.workspace.label', icon: 'cubes', route: 'app.workspace', anchorRoute: 'workspace', projectRelated: true, workspaceRelated: true }
 		});
 		this.set('trackedProject', { shortCode: 'aprom', workspaceShortCode: 'agw' });
 		this.set('navigate', () => {});
+	});
 
-		await render(hbs`
-        <ul class="sidebar-menu">
-            <AppUi::NavbarItems @meta={{this.metadata}} @appPrefix="app" @trackedProject={{this.trackedProject}} @navigate={{this.navigate}} />
-        </ul>
-        `);
+	const template = hbs`
+		<ul>
+			<AppUi::NavbarItems @meta={{this.metadata}} @appPrefix="app" @trackedProject={{this.trackedProject}} @navigate={{this.navigate}} @collapsed={{this.collapsed}} />
+		</ul>`;
 
-		assert.dom('[data-navigation-action="overview"] a').hasAttribute('href', '/app/workspace/agw');
-		assert.dom('[data-navigation-action="agents"] a').hasAttribute('href', '/app/agent');
-		assert.dom('[data-navigation-action="issues"] a').hasAttribute('href', '/app/project/aprom/issue');
+	test('it renders one flat link per item, with the label and an icon', async function (assert) {
+		await render(template);
+
+		assert.dom('[data-navigation-module]').exists({ count: 3 });
+		assert.dom('[data-navigation-module="Issue"] a').hasText('Issues').hasAttribute('aria-label', 'Issues');
+		assert.dom('[data-navigation-module="Issue"] a .app-ui-icon').exists();
+		assert.dom('ul ul').doesNotExist('no submenus');
+	});
+
+	test('it scopes the href by workspaceRelated and projectRelated', async function (assert) {
+		await render(template);
+
+		assert.dom('[data-navigation-module="Dashboard"] a').hasAttribute('href', '/app/');
+		assert.dom('[data-navigation-module="Issue"] a').hasAttribute('href', '/app/project/aprom/issue');
+		assert.dom('[data-navigation-module="Workspace"] a').hasAttribute('href', '/app/workspace/agw');
+	});
+
+	test('the active route is marked with is-active and aria-current', async function (assert) {
+		await render(template);
+
+		assert.dom('[data-navigation-module="Issue"] a').hasClass('is-active').hasAttribute('aria-current', 'page');
+		assert.dom('[data-navigation-module="Dashboard"] a').doesNotHaveClass('is-active').doesNotHaveAttribute('aria-current');
 	});
 
 	test('it passes the clicked item to navigate', async function (assert) {
-		let overview = { label: 'views.nav.menu.workspace.overview', route: 'app.workspace', anchorRoute: 'workspace', workspaceRelated: true };
-		this.set('metadata', {
-			Workspace: { label: 'views.nav.menu.workspace.label', icon: 'cubes', route: 'app.workspace', anchorRoute: 'workspace', workspaceRelated: true, actions: { section1: { overview } } }
-		});
-		this.set('trackedProject', { shortCode: 'aprom', workspaceShortCode: 'agw' });
 		this.set('navigate', (item) => assert.step(item.route));
 
-		await render(hbs`
-        <ul class="sidebar-menu">
-            <AppUi::NavbarItems @meta={{this.metadata}} @appPrefix="app" @trackedProject={{this.trackedProject}} @navigate={{this.navigate}} />
-        </ul>
-        `);
-		await click('[data-navigation-action="overview"] a');
+		await render(template);
+		await click('[data-navigation-module="Issue"] a');
 
-		assert.verifySteps(['app.workspace']);
+		assert.verifySteps(['app.project.issue']);
 	});
 
 	test('it disables a workspace item until the workspace is known', async function (assert) {
-		this.set('metadata', {
-			Workspace: { label: 'views.nav.menu.workspace.label', icon: 'cubes', route: 'app.workspace', anchorRoute: 'workspace', projectRelated: true, workspaceRelated: true }
-		});
 		this.set('trackedProject', { shortCode: 'aprom', workspaceShortCode: undefined });
-		this.set('navigate', () => {});
 
-		await render(hbs`
-        <ul class="sidebar-menu">
-            <AppUi::NavbarItems @meta={{this.metadata}} @appPrefix="app" @trackedProject={{this.trackedProject}} @navigate={{this.navigate}} />
-        </ul>
-        `);
+		await render(template);
 
-		assert.dom('li.nav-disabled[data-navigation-module="Workspace"]').exists();
+		assert.dom('[data-navigation-module="Workspace"]').hasClass('is-disabled');
+		assert.dom('[data-navigation-module="Workspace"] a').hasAttribute('aria-disabled', 'true');
+		assert.dom('[data-navigation-module="Workspace"] a[href]').doesNotExist();
+	});
+
+	test('collapsed, each item shows its label as a tooltip', async function (assert) {
+		this.set('collapsed', true);
+
+		await render(template);
+
+		let link = this.element.querySelector('[data-navigation-module="Issue"] a');
+		assert.strictEqual(link._tippy?.props.content, 'Issues');
+	});
+
+	test('expanded, items have no tooltip', async function (assert) {
+		this.set('collapsed', false);
+
+		await render(template);
+
+		assert.notOk(this.element.querySelector('[data-navigation-module="Issue"] a')._tippy);
 	});
 });

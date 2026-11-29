@@ -8,7 +8,7 @@ import { modifier } from 'ember-modifier';
 
 /**
  * The page content next to the sidebar (AdminLTE's `.content-wrapper`). Its one job beyond wrapping the page: on
- * phones the open sidebar dims it with an overlay drawn on the wrapper itself (sidebar-overlay.scss), so a tap
+ * phones the open sidebar dims it with an overlay drawn on the wrapper itself (the sidebar scrim), so a tap
  * anywhere on the page closes the sidebar. The click is never stopped or prevented, and without an open phone
  * sidebar `close` does nothing, so the page stays clickable. It is a layout piece used once in `app.hbs`, like the
  * header and sidebar.

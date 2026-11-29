@@ -41,7 +41,7 @@ export default class NavBarComponent extends AppComponent {
     @service trackedProject;
 
     /**
-     * The acl service decides which admin entries the user may see.
+     * The acl service decides which entries the user may see.
      *
      * @property acl
      * @type Ember.Service
@@ -107,47 +107,17 @@ export default class NavBarComponent extends AppComponent {
     /**
      * This property contains the metadata for navigation. It first get the metadata, drops the entries the user
      * has no access to and then sorts it by order.
-     * 
+     *
      * @property navigationMeta
      * @for NavBar
      */
     get navigationMeta() {
         let navigationMeta = MD.create().getViewMeta('Navigation', 'items');
-        let sortedNavigationMeta = Object.entries(navigationMeta)
-        .filter(([, item]) => this.acl.checkAccess(item.aclContext))
-        .map(([key, item]) => [key, this._withAllowedActions(item)])
-        .filter(([, item]) => item.actions === undefined || Object.keys(item.actions).length > 0)
-        .sort((a, b) => a[1].order - b[1].order)
-        .reduce((acc, [key, value]) => {
-          acc[key] = value;
-          return acc;
-        }, {});
-
-        return sortedNavigationMeta;
-    }
-
-    /**
-     * Returns the item with only the sub-items (actions) the user has access to. Sections left empty are dropped.
-     *
-     * @method _withAllowedActions
-     * @param {Object} item
-     * @return {Object}
-     * @private
-     */
-    _withAllowedActions(item) {
-        if (!item.actions) {
-            return item;
-        }
-        let actions = {};
-        for (let [section, menu] of Object.entries(item.actions)) {
-            let allowed = Object.fromEntries(
-                Object.entries(menu).filter(([, action]) => this.acl.checkAccess(action.aclContext))
-            );
-            if (Object.keys(allowed).length > 0) {
-                actions[section] = allowed;
-            }
-        }
-        return { ...item, actions };
+        return Object.fromEntries(
+            Object.entries(navigationMeta)
+                .filter(([, item]) => this.acl.checkAccess(item.aclContext))
+                .sort((a, b) => a[1].order - b[1].order)
+        );
     }
 
     /**
@@ -183,16 +153,79 @@ export default class NavBarComponent extends AppComponent {
             Object.entries(this.navigationMeta).filter(([, item]) => Boolean(item.projectRelated) === projectRelated)
         );
     }
+
     /**
      * This property contains the metadata for admin navigation.
-     * 
+     *
      * @property adminNavigationMeta
      * @for NavBar
      */
     get adminNavigationMeta() {
-        let adminItems = MD.create().getViewMeta('Navigation', 'adminItems');
+        return this._allowed('adminItems');
+    }
+
+    /**
+     * The foot items, pinned to the bottom of the sidebar (the Component library).
+     *
+     * @property footNavigationMeta
+     * @for NavBar
+     */
+    get footNavigationMeta() {
+        return this._allowed('footItems');
+    }
+
+    /**
+     * Whether the user can reach any Administration item, so a group with none shows no empty heading.
+     *
+     * @property hasAdminItems
+     * @for NavBar
+     */
+    get hasAdminItems() {
+        return Object.keys(this.adminNavigationMeta).length > 0;
+    }
+
+    /**
+     * Whether the user can reach any foot item.
+     *
+     * @property hasFootItems
+     * @for NavBar
+     */
+    get hasFootItems() {
+        return Object.keys(this.footNavigationMeta).length > 0;
+    }
+
+    /**
+     * The name of the selected project, for the Project group heading.
+     *
+     * @property projectName
+     * @for NavBar
+     */
+    get projectName() {
+        return this.trackedProject.name;
+    }
+
+    /**
+     * Whether the sidebar shows only its icon strip, so the items show their labels as tooltips.
+     *
+     * @property collapsed
+     * @for NavBar
+     */
+    get collapsed() {
+        return this.sidebar.isMini;
+    }
+
+    /**
+     * The entries of one Navigation block the user has access to.
+     *
+     * @method _allowed
+     * @param {String} block `adminItems` or `footItems`
+     * @return {Object}
+     * @private
+     */
+    _allowed(block) {
+        let items = MD.create().getViewMeta('Navigation', block);
         return Object.fromEntries(
-            Object.entries(adminItems).filter(([, item]) => this.acl.checkAccess(item.aclContext))
+            Object.entries(items).filter(([, item]) => this.acl.checkAccess(item.aclContext))
         );
     }
 }

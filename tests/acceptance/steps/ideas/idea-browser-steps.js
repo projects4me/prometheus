@@ -108,7 +108,7 @@ export const when = function () {
         },
         {
             "User clicks the Ideas entry in the sidebar": (assert) => async function () {
-                await click('.sidebar-menu [data-navigation-module="Idea"] > a');
+                await click('.app-ui-nav-bar [data-navigation-module="Idea"] > a');
                 assert.ok(true, 'User clicks the Ideas entry in the sidebar');
             }
         },
@@ -236,7 +236,7 @@ export const then = function () {
         },
         {
             "The sidebar shows the Idea entry": (assert) => async function () {
-                assert.dom('.sidebar-menu [data-navigation-module="Idea"]').exists();
+                assert.dom('.app-ui-nav-bar [data-navigation-module="Idea"]').exists();
             }
         },
         {
@@ -247,12 +247,12 @@ export const then = function () {
         },
         {
             "The Ideas sidebar entry has no submenu": (assert) => async function () {
-                assert.dom('.sidebar-menu [data-navigation-module="Idea"] .treeview-menu').doesNotExist();
+                assert.dom('.app-ui-nav-bar [data-navigation-module="Idea"] ul').doesNotExist();
             }
         },
         {
             "The sidebar does not show the Idea entry": (assert) => async function () {
-                assert.dom('.sidebar-menu [data-navigation-module="Idea"]').doesNotExist();
+                assert.dom('.app-ui-nav-bar [data-navigation-module="Idea"]').doesNotExist();
             }
         },
         {

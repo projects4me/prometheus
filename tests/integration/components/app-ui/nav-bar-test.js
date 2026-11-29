@@ -4,16 +4,27 @@
 
 import { module, test } from 'qunit';
 import { setupRenderingTest } from 'ember-qunit';
-import { click, render } from '@ember/test-helpers';
+import { render } from '@ember/test-helpers';
 import { hbs } from 'ember-cli-htmlbars';
 import Service from '@ember/service';
 import CurrentUserStub from '../../stub-services/current-user-stub';
 
 class AclStub extends Service {
-    checkAccess() {
-        return true;
+    deny = [];
+    checkAccess(context) {
+        return !this.deny.includes(context);
     }
 }
+
+const withProject = (shortCode, workspaceShortCode, name) => class extends Service {
+    shortCode = shortCode;
+    workspaceShortCode = workspaceShortCode;
+    name = name;
+    getProjectId() { return shortCode ? '1' : undefined; }
+};
+
+const modules = (element, group) =>
+    [...element.querySelectorAll(`[data-navigation-group="${group}"] li[data-navigation-module]`)].map((li) => li.dataset.navigationModule);
 
 module('Integration | Component | nav-bar', function (hooks) {
     setupRenderingTest(hooks);
@@ -21,143 +32,88 @@ module('Integration | Component | nav-bar', function (hooks) {
     hooks.beforeEach(function () {
         this.owner.register('service:current-user', CurrentUserStub);
         this.owner.register('service:acl', AclStub);
+        this.owner.register('service:tracked-project', withProject('aprom', 'agw', 'A Prometheus'));
     });
 
-    test('it renders', async function (assert) {
-        await render(hbs`
-            <AppUi::NavBar />
-        `);
+    test('it renders the four groups in order, without a heading on the first', async function (assert) {
+        await render(hbs`<AppUi::NavBar />`);
 
-        assert.dom('div.user-panel').doesNotExist('the sidebar no longer repeats the user');
-        assert.dom('ul.sidebar-menu > li.header').hasText('Home');
+        assert.dom('nav.app-ui-nav-bar').hasAttribute('aria-label', 'Main navigation');
+        assert.deepEqual(modules(this.element, 'workspace'), ['Dashboard', 'Project', 'Workspaces']);
+        assert.deepEqual(modules(this.element, 'project'), ['Overview', 'Issue', 'Board', 'Gantt', 'Calendar', 'Docs', 'Conversation', 'Idea', 'Workspace']);
+        assert.deepEqual(modules(this.element, 'admin'), ['Settings', 'Agents', 'Workflows']);
+        assert.deepEqual(modules(this.element, 'foot'), ['Developer']);
+        assert.dom('[data-navigation-group="workspace"] .app-ui-nav-bar__heading').doesNotExist();
     });
 
-    test('it groups the items by projectRelated and shows the project short code', async function (assert) {
-        this.owner.register('service:tracked-project', class extends Service {
-            shortCode = 'aprom';
-            workspaceShortCode = 'agw';
-            getProjectId() { return '1'; }
-        });
+    test('the Project group is headed by the project name and its code', async function (assert) {
+        await render(hbs`<AppUi::NavBar />`);
+
+        assert.dom('[data-navigation-group="project"] .app-ui-nav-bar__heading-name').hasText('A Prometheus');
+        assert.dom('[data-navigation-group="project"] .app-ui-nav-bar__code').hasText('aprom');
+        assert.dom('[data-navigation-group="admin"] .app-ui-nav-bar__heading').hasText('Administration');
+        assert.dom('.app-ui-navbar-items__item.is-disabled').doesNotExist();
+    });
+
+    test('the project items are disabled without a project, and the heading says so', async function (assert) {
+        this.owner.register('service:tracked-project', withProject(undefined, undefined, undefined));
 
         await render(hbs`<AppUi::NavBar />`);
 
-        assert.dom('li.header[data-navigation-group="project"] .nav-project-code').hasText('aprom');
-        assert.dom('li.nav-disabled').doesNotExist();
-        assert.dom('li[data-navigation-module]').exists();
+        assert.dom('[data-navigation-group="project"] .app-ui-nav-bar__heading-name').hasText('Select a project');
+        assert.dom('[data-navigation-group="project"] .app-ui-nav-bar__code').doesNotExist();
+        assert.dom('[data-navigation-group="project"] .app-ui-navbar-items__item.is-disabled').exists({ count: 9 });
+        assert.dom('.is-disabled a').hasAttribute('aria-disabled', 'true');
+        assert.dom('.is-disabled').hasAttribute('title', 'Select a project');
+        assert.dom('.is-disabled a[href]').doesNotExist();
+        assert.dom('[data-navigation-group="workspace"] .is-disabled').doesNotExist();
     });
 
-    test('it disables the project items without a project', async function (assert) {
-        this.owner.register('service:tracked-project', class extends Service {
-            shortCode = undefined;
-            getProjectId() { return undefined; }
-        });
+    test('the new entries link to their routes', async function (assert) {
+        await render(hbs`<AppUi::NavBar />`);
+
+        let href = (item) => this.element.querySelector(`[data-navigation-module="${item}"] a`).getAttribute('href');
+        assert.ok(href('Overview').endsWith('/project/aprom/'), href('Overview'));
+        assert.ok(href('Calendar').endsWith('/project/aprom/calendar'), href('Calendar'));
+        assert.ok(href('Docs').endsWith('/project/aprom/wiki'), href('Docs'));
+        assert.ok(href('Workspaces').endsWith('/workspace'), href('Workspaces'));
+        assert.ok(href('Agents').endsWith('/agent'), href('Agents'));
+        assert.ok(href('Workflows').endsWith('/workflow'), href('Workflows'));
+        assert.dom('[data-navigation-module="Gantt"] a').hasText('Gantt');
+        assert.dom('[data-navigation-module="Developer"] a').hasText('Component library');
+    });
+
+    test('the Workspace item is the last Project item, one link to the workspace overview', async function (assert) {
+        await render(hbs`<AppUi::NavBar />`);
+
+        let project = modules(this.element, 'project');
+        assert.strictEqual(project[project.length - 1], 'Workspace');
+        assert.dom('[data-navigation-module="Workspace"] a').hasText('Workspace').hasAttribute('href', /\/workspace\/agw$/);
+    });
+
+    test('the Workspace item is disabled without a workspace', async function (assert) {
+        this.owner.register('service:tracked-project', withProject('aprom', undefined, 'A Prometheus'));
 
         await render(hbs`<AppUi::NavBar />`);
 
-        assert.dom('li.header[data-navigation-group="project"] .nav-project-code').hasText('Select a project');
-        assert.dom('li.nav-disabled').exists();
-        assert.dom('li.nav-disabled a').hasAttribute('aria-disabled', 'true');
-        assert.dom('li.nav-disabled').hasAttribute('title', 'Select a project');
-        assert.dom('li.nav-disabled a[href]').doesNotExist();
-    });
-
-    test('the Projects item opens All projects and Workspaces', async function (assert) {
-        await render(hbs`<AppUi::NavBar />`);
-
-        let actions = '[data-navigation-module="Project"] ul.treeview-menu li[data-navigation-action]';
-        assert.dom(actions).exists({ count: 2 });
-        assert.dom('[data-navigation-module="Project"] [data-navigation-action="all"] a').hasText('All projects');
-        assert.dom('[data-navigation-module="Project"] [data-navigation-action="all"] a').hasAttribute('href', /\/project$/);
-        assert.dom('[data-navigation-module="Project"] [data-navigation-action="workspaces"] a').hasText('Workspaces');
-        assert.dom('[data-navigation-module="Project"] [data-navigation-action="workspaces"] a').hasAttribute('href', /\/workspace$/);
-    });
-
-    test('the Workspace item is one link, last in the Project group, to the workspace Overview of the project', async function (assert) {
-        this.owner.register('service:tracked-project', class extends Service {
-            shortCode = 'aprom';
-            workspaceShortCode = 'agw';
-            getProjectId() { return '1'; }
-        });
-
-        await render(hbs`<AppUi::NavBar />`);
-
-        let modules = [...this.element.querySelectorAll('li[data-navigation-module]')].map((li) => li.dataset.navigationModule);
-        assert.ok(modules.indexOf('Workspace') > modules.indexOf('Idea'), 'Workspace follows the project items');
-        assert.ok(modules.indexOf('Workspace') < modules.indexOf('Settings'), 'Workspace comes before the Admin items');
-
-        assert.dom('[data-navigation-module="Workspace"] li[data-navigation-action]').doesNotExist();
-        assert.dom('[data-navigation-module="Workspace"] ul.treeview-menu').doesNotExist();
-        assert.dom('[data-navigation-module="Workspace"] > a').hasText('Workspace').hasAttribute('href', /\/workspace\/agw$/);
-    });
-
-    test('the Workspace item is disabled without a project', async function (assert) {
-        this.owner.register('service:tracked-project', class extends Service {
-            shortCode = undefined;
-            workspaceShortCode = undefined;
-            getProjectId() { return undefined; }
-        });
-
-        await render(hbs`<AppUi::NavBar />`);
-
-        assert.dom('li.nav-disabled[data-navigation-module="Workspace"]').exists();
+        assert.dom('[data-navigation-module="Workspace"]').hasClass('is-disabled');
         assert.dom('[data-navigation-module="Workspace"] a[href]').doesNotExist();
     });
 
-    test('the Admin group shows only Settings and Developer', async function (assert) {
+    test('an item without access is not shown', async function (assert) {
+        this.owner.lookup('service:acl').deny = ['agent.read', 'workflow.read', 'workspace.read', 'setting.read'];
+
         await render(hbs`<AppUi::NavBar />`);
 
-        assert.dom('li[data-navigation-module="Workflows"]').doesNotExist();
-        assert.dom('li[data-navigation-module="Agents"]').doesNotExist();
-        assert.dom('li[data-navigation-module="Settings"]').exists();
-        assert.dom('li[data-navigation-module="Developer"]').exists();
+        assert.deepEqual(modules(this.element, 'admin'), []);
+        assert.deepEqual(modules(this.element, 'foot'), []);
+        assert.deepEqual(modules(this.element, 'workspace'), ['Dashboard', 'Project']);
     });
 
-    module('treeview submenus', function (hooks) {
-        hooks.beforeEach(function () {
-            this.owner.register('service:tracked-project', class extends Service {
-                shortCode = 'aprom';
-                workspaceShortCode = 'agw';
-                getProjectId() { return '1'; }
-            });
-            this.mini = false;
-            let context = this;
-            this.owner.register('service:sidebar', class extends Service {
-                get isMini() { return context.mini; }
-                close = () => {};
-            });
-        });
+    test('there are no submenus', async function (assert) {
+        await render(hbs`<AppUi::NavBar />`);
 
-        const project = '[data-navigation-module="Project"]';
-        const issue = '[data-navigation-module="Issue"]';
-
-        test('a click opens a submenu and a second click closes it', async function (assert) {
-            await render(hbs`<AppUi::NavBar />`);
-            assert.dom(project).doesNotHaveClass('menu-open');
-
-            await click(`${project} > a`);
-            assert.dom(project).hasClass('menu-open');
-
-            await click(`${project} > a`);
-            assert.dom(project).doesNotHaveClass('menu-open');
-        });
-
-        test('one submenu is open at a time across the groups', async function (assert) {
-            await render(hbs`<AppUi::NavBar />`);
-
-            await click(`${project} > a`);
-            await click(`${issue} > a`);
-
-            assert.dom(issue).hasClass('menu-open');
-            assert.dom(project).doesNotHaveClass('menu-open');
-        });
-
-        test('nothing happens while the sidebar is collapsed to its icon strip', async function (assert) {
-            this.mini = true;
-            await render(hbs`<AppUi::NavBar />`);
-
-            await click(`${project} > a`);
-
-            assert.dom(project).doesNotHaveClass('menu-open');
-        });
+        assert.dom('li[data-navigation-action]').doesNotExist();
+        assert.dom('[data-navigation-module="Project"] ul').doesNotExist();
     });
 });

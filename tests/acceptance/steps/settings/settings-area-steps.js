@@ -40,18 +40,18 @@ export const then = function () {
         },
         {
             "The sidebar shows the Settings entry": (assert) => async function () {
-                assert.dom('.sidebar-menu [data-navigation-module="Settings"]').exists();
+                assert.dom('.app-ui-nav-bar [data-navigation-module="Settings"]').exists();
             }
         },
         {
             "The sidebar does not show the Settings entry": (assert) => async function () {
-                assert.dom('.sidebar-menu [data-navigation-module="Settings"]').doesNotExist();
+                assert.dom('.app-ui-nav-bar [data-navigation-module="Settings"]').doesNotExist();
             }
         },
         {
             "The sidebar does not show the Users and Roles entries": (assert) => async function () {
-                assert.dom('.sidebar-menu [data-navigation-module="User"]').doesNotExist();
-                assert.dom('.sidebar-menu [data-navigation-module="Role"]').doesNotExist();
+                assert.dom('.app-ui-nav-bar [data-navigation-module="User"]').doesNotExist();
+                assert.dom('.app-ui-nav-bar [data-navigation-module="Role"]').doesNotExist();
             }
         },
         {

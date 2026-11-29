@@ -1,5 +1,26 @@
-<aside class="main-sidebar" {{on "mouseenter" this.sidebar.hoverStart}} {{on "mouseleave" this.sidebar.hoverEnd}}>
-    <section class="sidebar">
-        <AppUi::NavBar />
-    </section>
+{{#if this.sidebar.isPhoneOpen}}
+  <button type="button" class="app-layouts-application-sidebar__scrim" tabindex="-1" aria-label={{t "views.nav.sidebar.close"}} data-test-sidebar-scrim {{on "click" this.sidebar.close}}></button>
+{{/if}}
+<aside
+  class="app-layouts-application-sidebar {{if this.sidebar.isMini 'is-collapsed'}} {{if this.sidebar.isPhoneOpen 'is-open'}}"
+  aria-label={{t "views.nav.sidebar.label"}}
+  role={{if this.sidebar.isPhoneOpen "dialog"}}
+  aria-modal={{if this.sidebar.isPhoneOpen "true"}}
+  data-test-sidebar
+  {{drawer-focus active=this.sidebar.isPhoneOpen onClose=this.sidebar.close}}
+>
+  <div class="app-layouts-application-sidebar__brand">
+    <img class="app-layouts-application-sidebar__logo" alt="" src="/img/app/logo-256.png">
+    <span class="app-layouts-application-sidebar__name">{{t "application"}}</span>
+    <button
+      type="button"
+      class="app-layouts-application-sidebar__close"
+      aria-label={{t "views.nav.sidebar.close"}}
+      data-test-sidebar-close
+      {{on "click" this.sidebar.close}}
+    >
+      <AppUi::Icon @name="times" />
+    </button>
+  </div>
+  <AppUi::NavBar />
 </aside>
