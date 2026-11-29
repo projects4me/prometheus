@@ -1,5 +1,5 @@
 import steps from '../steps';
-import { click } from '@ember/test-helpers';
+import { click, waitUntil } from '@ember/test-helpers';
 import Context from '../../../../mirage/yadda-context/context';
 
 export const when = function () {
@@ -10,7 +10,7 @@ export const when = function () {
                 assert.ok(deleteBtn, 'Delete button in the Role box header exists');
                 await click(deleteBtn);
 
-                let confirmBtn = document.querySelector('[data-action="confirm"] a');
+                let confirmBtn = await waitUntil(() => document.querySelector('[data-test-toast-action]'));
                 assert.ok(confirmBtn, 'Confirm delete action exists');
                 await click(confirmBtn);
                 assert.ok(true, 'User deletes role from detail page');
@@ -38,9 +38,7 @@ export default function (assert) {
             );
         })
         .then('Role delete lockout error is shown', async function () {
-            let messageEl = document.querySelector(
-                'ul.messenger div.message-error div.messenger-message-inner'
-            );
+            let messageEl = await waitUntil(() => document.querySelector('[data-test-toast="err"] [data-test-toast-text]'));
             assert.ok(messageEl, 'Error messenger exists');
             assert.ok(
                 messageEl.textContent.includes('cannot be deleted')

@@ -13,6 +13,8 @@ import {
 } from 'prometheus/utils/role/access';
 
 import { objectAt } from 'prometheus/utils/array/object-at';
+import { service } from '@ember/service';
+import { confirmToast } from 'prometheus/utils/ui/confirm-toast';
 /**
  * The role page controller.
  *
@@ -22,6 +24,15 @@ import { objectAt } from 'prometheus/utils/array/object-at';
  * @author Rana Nouman <ranamnouman@gmail.com>
  */
 export default class AppRolePageController extends PrometheusCreateController {
+    /**
+     * The toasts service, where the page's messages are posted.
+     *
+     * @property toasts
+     * @type {Prometheus.Services.ToastsService}
+     * @public
+     */
+    @service toasts;
+
     /**
      * The role browser listed beside this page, whose row of the open role follows the changes made here
      *
@@ -309,11 +320,7 @@ export default class AppRolePageController extends PrometheusCreateController {
             && !_self.model.isSaving) {
             _self.model.save().then(() => {
                 let successMessage = _self.intl.t('views.app.role.list.updated', { field: fieldToEdit, htmlSafe: true });
-                new Messenger().post({
-                    message: successMessage,
-                    type: 'success',
-                    showCloseButton: true
-                });
+                this.toasts.show({ kind: 'success', text: successMessage });
             });
         }
     }
@@ -489,22 +496,14 @@ export default class AppRolePageController extends PrometheusCreateController {
                     let permission = this.model.permissions.find((item) => item.resourceName === key)
                         || this.model.permissions.find((item) => item.resourceName === `${moduleName}.${key}`)
                         || this.model.permissions.find((item) => item.resourceName === moduleName);
-                    new Messenger().post({
-                        message: `${moduleName} (${key}) | ${permission.adapterError.detail.suggestion}`,
-                        type: 'error',
-                        showCloseButton: true
-                    });
+                    this.toasts.show({ kind: 'error', text: `${moduleName} (${key}) | ${permission.adapterError.detail.suggestion}` });
                     showSuccess = false;
                 }
             });
         });
 
         if (showSuccess) {
-            new Messenger().post({
-                message: this.intl.t('views.app.role.tabs.permission.updated'),
-                type: 'success',
-                showCloseButton: true
-            });
+            this.toasts.show({ kind: 'success', text: this.intl.t('views.app.role.tabs.permission.updated') });
         }
     }
 
@@ -630,37 +629,30 @@ export default class AppRolePageController extends PrometheusCreateController {
         Logger.debug('App.Role.Page->deleteUserrole');
         let _self = this;
 
-        let deleting = new Messenger().post({
-            message: _self.intl.t("views.app.role.tabs.user.confirmdelete", {
+        let deleting = confirmToast(_self.toasts, {
+            text: _self.intl.t("views.app.role.tabs.user.confirmdelete", {
                 user: userrole.user.get('name'), htmlSafe: true }),
-            type: 'warning',
-            showCloseButton: true,
-            actions: {
-                confirm: {
-                    label: _self.intl.t("global.form.confirmcancel", { htmlSafe: true }).toString(),
-                    action: function () {
-                        userrole.destroyRecord().then(function () {
-                            _self.set('userroles', _self.userroles.filter((item) => item !== userrole));
-                            _self.syncListMembers();
-                            return deleting.update({
-                                message: _self.intl.t("global.form.deleted", { htmlSafe: true }).toString(),
-                                type: 'success',
-                                actions: false
-                            });
-                        });
-                    }
-                },
-                cancel: {
-                    label: _self.intl.t("global.form.cancel", { htmlSafe: true }).toString(),
-                    action: function () {
-                        return deleting.update({
-                            message: _self.intl.t("global.form.deletecancel"),
-                            type: 'success',
-                            actions: false
-                        });
-                    }
-                },
-
+            actionLabel: _self.intl.t("global.form.confirmcancel", { htmlSafe: true }).toString(),
+            onConfirm: () => {
+                deleting.update({
+                    text: _self.intl.t('views.app.module.list.delete.deleting', { moduleName: _self.intl.t('global.module.singular.role') }),
+                    kind: 'info',
+                    duration: 0
+                });
+                userrole.destroyRecord().then(function () {
+                    _self.set('userroles', _self.userroles.filter((item) => item !== userrole));
+                    _self.syncListMembers();
+                    return deleting.update({
+                        text: _self.intl.t("global.form.deleted", { htmlSafe: true }).toString(),
+                        kind: 'success',
+                    });
+                }, function (error) {
+                    userrole.rollbackAttributes();
+                    return deleting.update({
+                        text: error?.detail?.error || error?.message || _self.intl.t('views.app.module.list.delete.error', { moduleName: _self.intl.t('global.module.singular.role') }),
+                        kind: 'error'
+                    });
+                });
             }
         });
 
@@ -733,11 +725,7 @@ export default class AppRolePageController extends PrometheusCreateController {
             await _self._addUserroles(selectedUsers);
             _self.selectedUsers = [];
         } else {
-            new Messenger().post({
-                message: _self.intl.t('views.app.role.tabs.user.userrole.missing'),
-                type: 'error',
-                showCloseButton: true
-            });
+            _self.toasts.show({ kind: 'error', text: _self.intl.t('views.app.role.tabs.user.userrole.missing') });
         }
 
         _self.removeModal();
@@ -769,13 +757,9 @@ export default class AppRolePageController extends PrometheusCreateController {
                         data.user = user;
                         _self.set('userroles', [..._self.userroles, data]);
 
-                        new Messenger().post({
-                            message: _self.intl.t('views.app.role.tabs.user.userrole.created', {
+                        _self.toasts.show({ kind: 'success', text: _self.intl.t('views.app.role.tabs.user.userrole.created', {
                                 user: user?.get('name')
-                            }),
-                            type: 'success',
-                            showCloseButton: true
-                        });
+                            }) });
                     } catch (error) {
                         userrole.unloadRecord();
                         throw error;
@@ -789,11 +773,7 @@ export default class AppRolePageController extends PrometheusCreateController {
 
                     if (error?.errors) {
                         error.errors.forEach((message) => {
-                            new Messenger().post({
-                                message: message,
-                                type: 'error',
-                                showCloseButton: true
-                            });
+                            this.toasts.show({ kind: 'error', text: message });
                         });
                     } else {
                         _self.errorManager.handleError(error);
@@ -820,7 +800,7 @@ export default class AppRolePageController extends PrometheusCreateController {
     }
 
     /**
-     * Delete a role after Messenger confirmation. The role browser reloads its page without the role and, when the
+     * Delete a role after a toast confirmation. The role browser reloads its page without the role and, when the
      * deleted role was open, the roles index opens the first listed role.
      *
      * @method deleteRole
@@ -832,70 +812,49 @@ export default class AppRolePageController extends PrometheusCreateController {
         let _self = this;
         let moduleTranslated = _self.intl.t('global.module.singular.role');
 
-        let deleting = new Messenger().post({
-            message: _self.intl.t('views.app.module.list.delete.message', {
+        let deleting = confirmToast(_self.toasts, {
+            text: _self.intl.t('views.app.module.list.delete.message', {
                 moduleName: moduleTranslated,
                 name: role.name, htmlSafe: true }),
-            type: 'warning',
-            showCloseButton: true,
-            actions: {
-                confirm: {
-                    label: _self.intl.t('views.app.module.list.delete.confirmDelete', {
+            actionLabel: _self.intl.t('views.app.module.list.delete.confirmDelete', {
                         moduleName: moduleTranslated, htmlSafe: true }).toString(),
-                    action: function () {
-                        deleting.update({
-                            message: _self.intl.t('views.app.module.list.delete.deleting', {
-                                moduleName: moduleTranslated
-                            }),
-                            type: 'info',
-                            actions: false,
-                            hideAfter: false
-                        });
+            onConfirm: () => {
+                deleting.update({
+                    text: _self.intl.t('views.app.module.list.delete.deleting', {
+                        moduleName: moduleTranslated
+                    }),
+                    kind: 'info',
+                    duration: 0
+                });
 
-                        let roleId = String(role.id);
-                        let wasOpen = String(_self.model?.id) === roleId;
-                        return role.destroyRecord().then(function () {
-                            deleting.update({
-                                message: _self.intl.t('views.app.module.list.delete.deleted', {
-                                    moduleName: moduleTranslated
-                                }),
-                                type: 'success',
-                                actions: false,
-                                hideAfter: 3
-                            });
-                            return _self.roleListController.roleDeleted(roleId);
-                        }).then(function () {
-                            if (wasOpen && !_self.isDestroying && !_self.isDestroyed) {
-                                _self.router.transitionTo('app.role');
-                            }
-                        }, function (error) {
-                            let detail = error?.detail || {};
-                            let errorMessage = detail.error || error?.message;
-                            let suggestion = detail.suggestion;
-                            let message = suggestion
-                                ? `${errorMessage} | ${suggestion}`
-                                : errorMessage;
+                let roleId = String(role.id);
+                let wasOpen = String(_self.model?.id) === roleId;
+                return role.destroyRecord().then(function () {
+                    deleting.update({
+                        text: _self.intl.t('views.app.module.list.delete.deleted', {
+                            moduleName: moduleTranslated
+                        }),
+                        kind: 'success',
+                        duration: 3000
+                    });
+                    return _self.roleListController.roleDeleted(roleId);
+                }).then(function () {
+                    if (wasOpen && !_self.isDestroying && !_self.isDestroyed) {
+                        _self.router.transitionTo('app.role');
+                    }
+                }, function (error) {
+                    let detail = error?.detail || {};
+                    let errorMessage = detail.error || error?.message;
+                    let suggestion = detail.suggestion;
+                    let message = suggestion
+                        ? `${errorMessage} | ${suggestion}`
+                        : errorMessage || _self.intl.t('views.app.module.list.delete.error', { moduleName: moduleTranslated });
 
-                            return deleting.update({
-                                message: message,
-                                type: 'error',
-                                actions: false,
-                                showCloseButton: true
-                            });
-                        });
-                    }
-                },
-                cancel: {
-                    label: _self.intl.t('views.app.module.list.delete.onsecondthought', { htmlSafe: true }).toString(),
-                    action: function () {
-                        return deleting.update({
-                            message: _self.intl.t('views.app.module.list.delete.deletecancel'),
-                            type: 'success',
-                            actions: false,
-                            hideAfter: 3
-                        });
-                    }
-                }
+                    return deleting.update({
+                        text: message,
+                        kind: 'error'
+                    });
+                });
             }
         });
 

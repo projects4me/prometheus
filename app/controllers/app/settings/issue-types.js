@@ -9,6 +9,7 @@ import { service } from '@ember/service';
 import { addIssueTypeLabels, issueTypeRecordLabel, ISSUE_TYPE_LABEL_PATH } from 'prometheus/utils/issue-status/label';
 import { labelCaption, TYPE_LABEL_CAPTION_KEY } from 'prometheus/utils/issue-status/caption';
 import IssueStatusForm from 'prometheus/utils/issue-status/form';
+import { confirmToast } from 'prometheus/utils/ui/confirm-toast';
 
 /**
  * The controller of the Issue Types page of the Settings area. Adds, edits and
@@ -20,6 +21,15 @@ import IssueStatusForm from 'prometheus/utils/issue-status/form';
  * @extends PrometheusCreateController
  */
 export default class AppSettingsIssueTypesController extends PrometheusCreateController {
+    /**
+     * The toasts service, where the page's messages are posted.
+     *
+     * @property toasts
+     * @type {Prometheus.Services.ToastsService}
+     * @public
+     */
+    @service toasts;
+
 
     /**
      * The default issue types listed on the page.
@@ -250,20 +260,12 @@ export default class AppSettingsIssueTypesController extends PrometheusCreateCon
                 this.editing = null;
                 this.form = null;
 
-                new Messenger().post({
-                    message: this.intl.t(
+                this.toasts.show({ kind: 'success', text: this.intl.t(
                         isNew ? 'views.app.settings.issueTypes.created' : 'views.app.settings.issueTypes.updated',
                         { name: issueTypeRecordLabel(this.intl, record), htmlSafe: true }
-                    ),
-                    type: 'success',
-                    showCloseButton: true
-                });
+                    ) });
             }).catch(() => {
-                new Messenger().post({
-                    message: this.intl.t('views.app.settings.issueTypes.saveFailed'),
-                    type: 'error',
-                    showCloseButton: true
-                });
+                this.toasts.show({ kind: 'error', text: this.intl.t('views.app.settings.issueTypes.saveFailed') });
             });
         });
 
@@ -271,7 +273,7 @@ export default class AppSettingsIssueTypesController extends PrometheusCreateCon
     }
 
     /**
-     * Deletes a default issue type after Messenger confirmation. Projects keep
+     * Deletes a default issue type after a toast confirmation. Projects keep
      * their own copies of the type.
      *
      * @method deleteIssueType
@@ -281,57 +283,37 @@ export default class AppSettingsIssueTypesController extends PrometheusCreateCon
     @action deleteIssueType(issueType) {
         let moduleName = this.intl.t('views.app.settings.issueTypes.singular');
 
-        let deleting = new Messenger().post({
-            message: this.intl.t('views.app.module.list.delete.message', {
+        let deleting = confirmToast(this.toasts, {
+            text: this.intl.t('views.app.module.list.delete.message', {
                 moduleName,
                 name: issueTypeRecordLabel(this.intl, issueType),
                 htmlSafe: true
             }),
-            type: 'warning',
-            showCloseButton: true,
-            actions: {
-                confirm: {
-                    label: this.intl.t('views.app.module.list.delete.confirmDelete', { moduleName, htmlSafe: true }).toString(),
-                    action: () => {
-                        deleting.update({
-                            message: this.intl.t('views.app.module.list.delete.deleting', { moduleName }),
-                            type: 'info',
-                            actions: false,
-                            hideAfter: false
-                        });
+            actionLabel: this.intl.t('views.app.module.list.delete.confirmDelete', { moduleName, htmlSafe: true }).toString(),
+            onConfirm: () => {
+                deleting.update({
+                    text: this.intl.t('views.app.module.list.delete.deleting', { moduleName }),
+                    kind: 'info',
+                    duration: 0
+                });
 
-                        return issueType.destroyRecord().then(() => {
-                            this.issueTypes = this.issueTypes.filter((type) => type !== issueType);
+                return issueType.destroyRecord().then(() => {
+                    this.issueTypes = this.issueTypes.filter((type) => type !== issueType);
 
-                            return deleting.update({
-                                message: this.intl.t('views.app.module.list.delete.deleted', { moduleName }),
-                                type: 'success',
-                                actions: false,
-                                hideAfter: 3
-                            });
-                        }).catch(() => {
-                            issueType.rollbackAttributes();
+                    return deleting.update({
+                        text: this.intl.t('views.app.module.list.delete.deleted', { moduleName }),
+                        kind: 'success',
+                        duration: 3000
+                    });
+                }).catch(() => {
+                    issueType.rollbackAttributes();
 
-                            return deleting.update({
-                                message: this.intl.t('views.app.module.list.delete.error', { moduleName }),
-                                type: 'error',
-                                actions: false,
-                                hideAfter: 5
-                            });
-                        });
-                    }
-                },
-                cancel: {
-                    label: this.intl.t('views.app.module.list.delete.onsecondthought').toString(),
-                    action: () => {
-                        return deleting.update({
-                            message: this.intl.t('views.app.module.list.delete.deletecancel'),
-                            type: 'success',
-                            actions: false,
-                            hideAfter: 3
-                        });
-                    }
-                }
+                    return deleting.update({
+                        text: this.intl.t('views.app.module.list.delete.error', { moduleName }),
+                        kind: 'error',
+                        duration: 5000
+                    });
+                });
             }
         });
     }

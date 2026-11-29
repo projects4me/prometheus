@@ -37,6 +37,15 @@ const PORT_PATTERN = /^([1-9]\d{0,3}|[1-5]\d{4}|6[0-4]\d{3}|65[0-4]\d{2}|655[0-2
  * @extends PrometheusCreateController
  */
 export default class AppSettingsEmailController extends PrometheusCreateController {
+    /**
+     * The toasts service, where the page's messages are posted.
+     *
+     * @property toasts
+     * @type {Prometheus.Services.ToastsService}
+     * @public
+     */
+    @service toasts;
+
 
     /**
      * The values being edited. The password is write-only, so it stays empty
@@ -300,18 +309,10 @@ export default class AppSettingsEmailController extends PrometheusCreateControll
 
             Promise.all(saves).then(() => {
                 this.loadSettings(Object.values(this.records).filter(Boolean));
-                new Messenger().post({
-                    message: this.intl.t('views.app.settings.email.saved'),
-                    type: 'success',
-                    showCloseButton: true
-                });
+                this.toasts.show({ kind: 'success', text: this.intl.t('views.app.settings.email.saved') });
             }).catch(() => {
                 Object.keys(changes).forEach((field) => this.records[field].rollbackAttributes());
-                new Messenger().post({
-                    message: this.intl.t('views.app.settings.email.saveFailed'),
-                    type: 'error',
-                    showCloseButton: true
-                });
+                this.toasts.show({ kind: 'error', text: this.intl.t('views.app.settings.email.saveFailed') });
             }).finally(() => {
                 this.saving = false;
             });

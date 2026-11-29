@@ -4,7 +4,7 @@
 
 import PrometheusListController from "prometheus/controllers/prometheus/list";
 import { action } from '@ember/object';
-import { htmlSafe } from '@ember/template';
+import { service } from '@ember/service';
 
 /**
  * The controller for user management page.
@@ -16,6 +16,15 @@ import { htmlSafe } from '@ember/template';
  * @author Rana Nouman <ranamnouman@gmail.com>
  */
 export default class AppUserManagementController extends PrometheusListController {
+    /**
+     * The toasts service, where the page's messages are posted.
+     *
+     * @property toasts
+     * @type {Prometheus.Services.ToastsService}
+     * @public
+     */
+    @service toasts;
+
 
     /**
      * This function is used to search the user by its name.
@@ -112,11 +121,7 @@ export default class AppUserManagementController extends PrometheusListControlle
         let message = this.extractStatusUpdateErrorMessage(error)
             || this.intl.t('views.app.user.management.list.statusUpdateFailed');
 
-        new Messenger().post({
-            message: htmlSafe(message),
-            type: 'error',
-            showCloseButton: true,
-        });
+        this.toasts.show({ kind: 'error', text: message });
     }
 
     /**
