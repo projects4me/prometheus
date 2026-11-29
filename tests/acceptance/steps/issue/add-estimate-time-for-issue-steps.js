@@ -47,9 +47,6 @@ export const then = function () {
                     messages.some((text) => text.includes('Time estimated has been updated')),
                     'Estimate updated message is displayed'
                 );
-                if (typeof Messenger !== 'undefined') {
-                    Messenger().hideAll();
-                }
             }
         },
         {

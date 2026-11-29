@@ -249,17 +249,6 @@ module('Integration | Component | app-ui/modal', function (hooks) {
         assert.strictEqual(topmostModal(), null);
     });
 
-    test('Messenger moves into the open dialog and back to body when it closes', async function (assert) {
-        await renderModal(this);
-
-        let list = window.Messenger().$el[0];
-        assert.strictEqual(list.parentNode, dialog(), 'messages show inside the dialog, above its backdrop');
-
-        await click(`${DIALOG} [data-btn="cancel"]`);
-        await waitClosed(this);
-        assert.strictEqual(list.parentNode, document.body, 'back in body');
-    });
-
     test('a toast posted while the modal is open shows inside the dialog, above it, and the layer goes back to body', async function (assert) {
         await render(hbs`
             <AppUi::ToastHost />
