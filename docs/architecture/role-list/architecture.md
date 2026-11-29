@@ -51,7 +51,7 @@ Changing page, sort or search reloads only the list, not the route.
 | `app/utils/role/access.js` | Coverage, tiers, members and initials helpers. |
 | `app/utils/role/browser-defaults.js`, `browser-requests.js` | Query-param defaults and list/userrole requests. |
 | `app/components/project/member-avatars.*` | Avatar stack in the row. |
-| `app/styles/modules/role.scss` | Row layout and tier colours for the initials box and labels. |
+| `app/styles/pages/user-role/roles.scss`, `app/styles/modules/user-role/role-tiers.scss` | Row layout, and the tier colours for the initials box and labels. |
 
 ## Access / colour tiers
 

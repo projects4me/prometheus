@@ -1,0 +1,31 @@
+// SocialLinks (app/components/user-profile/social-links.hbs). Owner: aprom-5100.
+
+.user-social-links {
+    .fa {
+        width: 2.5rem;
+    }
+
+    a {
+        color: var(--p4m-grey-1000);
+        text-decoration: none;
+    }
+
+    a:hover {
+        color: var(--p4m-color-brand);
+        cursor: pointer;
+    }
+
+    .fa-skype {
+        color: var(--p4m-blue-530);
+    }
+
+    .fa-linkedin {
+        color: var(--p4m-blue-590);
+    }
+
+    div[data-social-name="slack"] {
+        a {
+            font-weight: 600;
+        }
+    }
+}

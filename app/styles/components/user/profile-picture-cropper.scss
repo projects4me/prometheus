@@ -1,0 +1,20 @@
+// ProfilePictureCropper (app/components/user/profile-picture-cropper.hbs). Owner: aprom-5100.
+// .cropper-view-box and .cropper-face are the cropper library's classes, kept global.
+
+// ─── Profile picture cropper modal ──────────────────────────────────────────
+.app-modal {
+    .profile-picture-cropper-body {
+        height: 420px;
+        overflow: hidden;
+
+        .profile-picture-cropper-img {
+            display: block;
+            max-width: 100%;
+        }
+    }
+}
+
+.cropper-view-box,
+.cropper-face {
+    border-radius: var(--p4m-radius-round);
+}

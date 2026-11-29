@@ -1,0 +1,34 @@
+// User create and edit pages (templates/app/user/create.hbs). Owner: aprom-5100.
+
+.email-password-hint {
+    margin-top: -2.6rem;
+    margin-bottom: 1.2rem;
+    margin-left: 3rem;
+    font-size: 1rem;
+    font-style: italic;
+
+    i {
+        margin-right: 4px;
+    }
+}
+
+.user-create,
+.user-edit {
+    .form {
+        display: flex;
+        flex-direction: column;
+
+        .user-header {
+            gap: 2rem;
+            margin-bottom: 1rem;
+
+            .user-cv-basic-info {
+                flex: 1;
+            }
+        }
+    }
+
+    .profile-picture {
+        padding-left: 1rem;
+    }
+}

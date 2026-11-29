@@ -1,1 +1,15 @@
-// The User, profile and role module group's component styles (aprom-5083). Empty until its move issue fills it.
+// The User, profile and role module group's component styles (aprom-5083, filled by aprom-5100): one file per
+// component, scoped under the component's root class.
+@import 'user/profile-picture';
+@import 'user/profile-picture-cropper';
+@import 'user-profile/user-info';
+@import 'user-profile/social-links';
+@import 'user-profile/skills';
+@import 'user-profile/inline-form';
+@import 'user-profile/qualification';
+@import 'user-profile/latest-modules';
+@import 'user-profile/recent-activities';
+@import 'user-profile/close-members';
+@import 'user-profile/identities';
+@import 'role/permissions';
+

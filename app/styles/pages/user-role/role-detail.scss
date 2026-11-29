@@ -1,0 +1,164 @@
+// Role detail page (templates/app/role/page.hbs). Tier colours: modules/user-role/role-tiers.scss; the permissions tabs: components/role/permissions.scss. Owner: aprom-5100.
+
+.roles {
+  .role-record {
+    .role-record__identity {
+      align-items: center;
+      display: flex;
+      gap: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .role-record__initials {
+      align-items: center;
+      display: flex;
+      flex: 0 0 auto;
+      font-size: 2rem;
+      font-weight: 700;
+      height: 6rem;
+      justify-content: center;
+      text-transform: uppercase;
+      width: 6rem;
+    }
+
+    .role-record__heading {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+
+    .role-record__name {
+      font-size: 1.8rem;
+      font-weight: 700;
+      margin: 0;
+
+      .form-field {
+        margin: 0;
+      }
+    }
+
+    .role-record__caption {
+      margin-top: 0.4rem;
+    }
+
+    // Lined up under the name: initials square (6rem) + identity gap (1.5rem)
+    .role-record__description {
+      margin: 0 0 1rem 7.5rem;
+
+      .role-record__description-text {
+        margin: 0;
+        white-space: pre-wrap;
+      }
+
+      .form-field {
+        margin: 0;
+      }
+
+      textarea {
+        resize: none;
+      }
+    }
+
+    .role-record__facts h4 {
+      font-size: 1.2rem;
+      font-weight: 600;
+      margin: 0 0 0.4rem;
+    }
+  }
+
+  .role-details {
+    .role-members {
+      // Match project members avatar sizing (project sidebar col-md-4 users-list cells).
+      // Role detail is much wider, so AdminLTE's 25% li width grows avatars too large.
+      .users-list {
+        > li.member-item {
+          width: auto;
+          float: left;
+          padding: 1rem;
+        }
+
+        .no-content {
+          padding: 1.5rem;
+        }
+      }
+    }
+
+    .role-members-view-all {
+      &__search {
+        margin-bottom: 1.5rem;
+      }
+
+      &__list {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        max-height: 40vh;
+        overflow-y: auto;
+      }
+
+      &__item {
+        display: flex;
+        align-items: center;
+        gap: 1.2rem;
+        padding: 0.8rem 0.4rem;
+        border-bottom: 1px solid var(--p4m-grey-45);
+
+        &:last-child {
+          border-bottom: none;
+        }
+      }
+
+      &__avatar {
+        flex-shrink: 0;
+      }
+
+      &__info {
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+      }
+
+      &__name {
+        font-weight: 600;
+        color: var(--p4m-grey-800);
+      }
+
+      &__email {
+        font-size: 1.2rem;
+        color: var(--p4m-grey-535);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .no-content {
+        padding: 2rem 1rem;
+      }
+    }
+
+    .role-permissions-section {
+      margin-bottom: 0;
+
+      .box-body {
+        padding-top: 0.5rem;
+      }
+
+      .nav-tabs-custom {
+        margin-bottom: 0;
+        box-shadow: none;
+      }
+    }
+
+    .nav-tabs-custom {
+      .nav-tabs {
+        li:hover {
+          cursor: pointer;
+          border-top: 3px solid var(--p4m-color-brand);
+        }
+
+        li.active {
+          border-top: 3px solid var(--p4m-color-brand);
+        }
+      }
+    }
+  }
+}

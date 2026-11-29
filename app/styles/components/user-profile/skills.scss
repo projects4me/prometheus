@@ -1,0 +1,124 @@
+// Skills (app/components/user-profile/skills.hbs). Owner: aprom-5100.
+
+.user-skills-section,
+.user-qualification-section {
+    .box-header {
+        .dotted-circle-add {
+            height: 2rem;
+            width: 2rem;
+            border-width: 0.2rem;
+
+            ion.ion-md-add {
+                font-size: 1.4rem;
+            }
+        }
+    }
+}
+
+.user-skills-section {
+    .user-skills-tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        align-items: center;
+    }
+
+    .user-skill-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        max-width: 100%;
+        min-height: 2rem;
+        padding: 0.2rem 0.45rem 0.2rem 0.6rem;
+        border-radius: 2rem;
+        background: var(--p4m-grey-0);
+        border: 1px solid var(--p4m-slate-155);
+        border-left-width: 3px;
+        font-size: 1.25rem;
+        line-height: 1.2;
+    }
+
+    .user-skill-chip-name {
+        font-weight: 600;
+        color: var(--p4m-color-text);
+        white-space: nowrap;
+    }
+
+    .user-skill-chip-level {
+        min-width: 1.75rem;
+        padding: 0 0.35rem;
+        border-radius: 0.2rem;
+        font-size: 1rem;
+        font-weight: 700;
+        letter-spacing: 0.02em;
+        text-transform: uppercase;
+    }
+
+    .user-skill-chip-remove {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        width: 1.35rem;
+        height: 1.35rem;
+        margin-left: 0.1rem;
+        padding: 0;
+        border: none;
+        border-radius: var(--p4m-radius-round);
+        background: transparent;
+        color: var(--p4m-color-text-muted);
+        font-size: 0.85rem;
+        line-height: 1;
+        transition: color 0.15s ease, background-color 0.15s ease;
+
+        &:hover:not(:disabled) {
+            color: var(--p4m-grey-0);
+            background-color: var(--p4m-red-455);
+        }
+
+        &:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+    }
+
+    .user-skill-chip-beginner {
+        border-left-color: var(--p4m-blue-515);
+
+        .user-skill-chip-level {
+            background: var(--p4m-blue-515);
+            color: var(--p4m-grey-0);
+        }
+    }
+
+    .user-skill-chip-intermediate {
+        border-left-color: var(--p4m-green-675);
+
+        .user-skill-chip-level {
+            background: var(--p4m-green-675);
+            color: var(--p4m-grey-0);
+        }
+    }
+
+    .user-skill-chip-advanced {
+        border-left-color: var(--p4m-orange-490);
+
+        .user-skill-chip-level {
+            background: var(--p4m-orange-490);
+            color: var(--p4m-grey-0);
+        }
+    }
+
+    .user-skill-chip-expert {
+        border-left-color: var(--p4m-red-455);
+
+        .user-skill-chip-level {
+            background: var(--p4m-red-455);
+            color: var(--p4m-grey-0);
+        }
+    }
+
+    .user-skill-empty {
+        margin: 0;
+    }
+}

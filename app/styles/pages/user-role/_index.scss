@@ -1,2 +1,7 @@
 // Layer: pages, group: user-role (aprom-5082, phase 3b of aprom-4999).
-// Owner file for the user-role group: add its page files under pages/user-role/ and import them here.
+// Owner file for the user-role group: its page files are imported here.
+@import 'user-create';
+@import 'user-management';
+@import 'user-page';
+@import 'role-detail';
+@import 'roles';
