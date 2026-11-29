@@ -1,4 +1,21 @@
-// Layer: modules (aprom-5078, phase 3b of aprom-4999).
-// Styles scoped under a module's class (app/styles/modules/<module>.scss).
+// Layer: modules (aprom-5078, aprom-5081, phase 3b of aprom-4999).
+// Styles scoped under a module's class (app/styles/modules/<module>.scss), grouped by owner file modules/<group>/_index.scss.
 // Layer order (app.scss): settings, base, vendor, legacy, layout, components, modules, pages, utilities.
-// Empty for now: app.scss still imports this layer's files directly; the layer scaffold issues move them here.
+// Owner files are imported in an order that keeps the relative order of every pair of files sharing a class and a property.
+// Three files stay imported directly, in today's position, because they sit between groups: module.scss (before issue),
+// uploads.scss (between idea and board; no Phase 3b issue moves it) and issue/issue-status.scss (after gantt).
+// The issue and setting-misc group issues move module.scss and issue-status.scss into their owner files and reorder them.
+@import 'document-wiki/index';
+@import 'conversation/index';
+@import 'calendar/index';
+@import 'project/index';
+@import 'module.scss';
+@import 'issue/index';
+@import 'idea/index';
+@import 'uploads.scss';
+@import 'board/index';
+@import 'gantt/index';
+@import '../issue/issue-status.scss';
+@import 'user-role/index';
+@import 'setting-misc/index';
+@import 'agent-workflow/index';

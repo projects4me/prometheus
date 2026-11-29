@@ -54,30 +54,6 @@
 
 @layer modules {
   @import 'modules/index';
-
-  @import 'modules/signin.scss';
-  @import 'modules/search.scss';
-  @import 'modules/wiki.scss';
-  @import 'modules/conversation.scss';
-  @import 'modules/calendar.scss';
-  @import 'modules/chat.scss';
-  @import 'modules/project.scss';
-  @import 'modules/module.scss';
-  @import 'modules/issue.scss';
-  @import 'modules/idea.scss';
-  @import 'modules/uploads.scss';
-  @import 'modules/board.scss';
-  @import 'modules/gantt.scss';
-  @import 'modules/profile.scss';
-  @import 'modules/user-management.scss';
-  @import 'modules/exception.scss';
-  @import 'modules/user.scss';
-  @import 'modules/role.scss';
-  @import 'modules/agent.scss';
-  @import 'modules/setting.scss';
-  @import 'modules/workflow.scss';
-  @import 'modules/developer.scss';
-  @import 'issue/issue-status.scss';
 }
 
 @layer pages {
