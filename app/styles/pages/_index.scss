@@ -1,4 +1,16 @@
 // Layer: pages (aprom-5078, phase 3b of aprom-4999).
 // Page-specific styles grouped by module.
-// Layer order (app.scss): settings, vendor, base, layout, legacy, components, modules, pages, utilities.
-// Empty for now: app.scss still imports this layer's files directly; the layer scaffold issues move them here.
+// Layer order (app.scss): settings, base, vendor, legacy, layout, components, modules, pages, utilities.
+// Each module group owns pages/<group>/_index.scss (aprom-5082) and adds its page files under pages/<group>/.
+// The group indexes are empty placeholders: app.scss still imports this layer's files directly; the layer scaffold issues move them here.
+@import 'issue/index';
+@import 'board/index';
+@import 'gantt/index';
+@import 'calendar/index';
+@import 'conversation/index';
+@import 'document-wiki/index';
+@import 'idea/index';
+@import 'project/index';
+@import 'user-role/index';
+@import 'setting-misc/index';
+@import 'agent-workflow/index';
