@@ -1,0 +1,58 @@
+// Roles list page (templates/app/role.hbs): the role rows. Tier colours: modules/user-role/role-tiers.scss. Owner: aprom-5100.
+
+.roles {
+  .role-row {
+    .role-row__initials {
+      align-items: center;
+      display: flex;
+      font-weight: 700;
+      height: 3.6rem;
+      justify-content: center;
+      text-transform: uppercase;
+      width: 3.6rem;
+    }
+
+    .role-row__name {
+      flex: 1 1 auto;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .role-row__access {
+      flex: 0 0 auto;
+      font-size: 1.1rem;
+      font-weight: 600;
+      margin-left: 0.5rem;
+      white-space: nowrap;
+    }
+
+    .role-row__denied {
+      color: var(--p4m-color-danger);
+      margin-left: 0.5rem;
+    }
+
+    .role-row__description {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+
+      &--empty {
+        color: var(--p4m-color-text-muted);
+        font-style: italic;
+      }
+    }
+
+    .role-row__footer {
+      align-items: center;
+      display: flex;
+      justify-content: space-between;
+      margin-top: 0.4rem;
+    }
+
+    .role-row__modified {
+      white-space: nowrap;
+    }
+  }
+}

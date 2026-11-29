@@ -1,0 +1,55 @@
+// Role tier colours, shared by the roles list rows and the role detail record. Owner: aprom-5100.
+// The initials squares' muted default colour is here too, so the tier colours (same layer) override it.
+
+.roles {
+  // ── Role browser rows (QuickList) ─────────────────────────────────────
+  $role-tiers: (
+    high: var(--p4m-role-tier-high),
+    elevated: var(--p4m-role-tier-elevated),
+    medium: var(--p4m-role-tier-medium),
+    low: var(--p4m-role-tier-low),
+    none: var(--p4m-role-tier-none)
+  );
+
+  .role-row {
+    .role-row__initials {
+      background-color: color-mix(in srgb, var(--p4m-color-text-muted) 16%, transparent);
+      color: var(--p4m-color-text-muted);
+    }
+
+    @each $tier, $colour in $role-tiers {
+      &.role-row--#{$tier} {
+        .role-row__initials {
+          background-color: color-mix(in srgb, $colour 14%, transparent);
+          color: $colour;
+        }
+
+        .role-row__granted {
+          color: $colour;
+        }
+      }
+    }
+  }
+
+  .role-record {
+    .role-record__initials {
+      background-color: color-mix(in srgb, var(--p4m-color-text-muted) 16%, transparent);
+      color: var(--p4m-color-text-muted);
+
+      @each $tier, $colour in $role-tiers {
+        &.role-record__initials--#{$tier} {
+          background-color: color-mix(in srgb, $colour 14%, transparent);
+          color: $colour;
+        }
+      }
+    }
+
+    .role-record__granted {
+      @each $tier, $colour in $role-tiers {
+        &.role-record__granted--#{$tier} {
+          background-color: $colour;
+        }
+      }
+    }
+  }
+}

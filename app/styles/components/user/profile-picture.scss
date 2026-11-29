@@ -1,0 +1,13 @@
+// ProfilePicture (app/components/user/edit/profile-picture.hbs). Owner: aprom-5100.
+// .img-responsive is global (also used in templates/app/index.hbs); kept as it was.
+
+.user-profile-img {
+    width: 14rem;
+    height: 14rem;
+    border-radius: var(--p4m-radius-round);
+    border: 3px solid var(--p4m-slate-155);
+}
+
+.img-responsive {
+    display: inline;
+}

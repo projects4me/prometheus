@@ -278,7 +278,7 @@ clear (table below).
 | `--p4m-gantt-bar-done` | `#347f25` | `--p4m-green-680` | `darken($successColor, 22%)` |
 | `--p4m-gantt-bar-closed` | `#d33724` | `--p4m-color-danger` | `closed` |
 | `--p4m-gantt-bar-deferred` | `#707070` | `--p4m-grey-560` | `darken($mediumColor, 16%)` (also unknown statuses) |
-| `--p4m-role-tier-high` | `#b3244f` | `--p4m-color-brand` | `$role-tiers` `high` (`modules/role.scss`) |
+| `--p4m-role-tier-high` | `#b3244f` | `--p4m-color-brand` | `$role-tiers` `high` (`modules/user-role/role-tiers.scss`) |
 | `--p4m-role-tier-elevated` | `#be790a` | `--p4m-orange-610` | `darken($warningColor, 6%)` |
 | `--p4m-role-tier-medium` | `#1b7bba` | `--p4m-color-link` | `medium` |
 | `--p4m-role-tier-low` | `#7a7a7a` | `--p4m-grey-520` | `darken($mediumColor, 12%)` |
@@ -719,7 +719,7 @@ Square is the standard. These exceptions exist and **must not be used as precede
 - AdminLTE defaults that leak through: `.box` 3px, `.box-body` bottom 3px, `.label` ≈2.6px,
   `.breadcrumb` 2px, `.popover` 0.2rem.
 - Local SCSS: `modules/board.scss` (4px), `modules/gantt.scss` (4px, 6px), `modules/issue.scss` (3px, 4px,
-  6px), `modules/atwho.scss` (3px), `modules/role.scss` (1rem), `modules/profile.scss` (2rem),
+  6px), `modules/atwho.scss` (3px), role styles (1rem), profile styles (2rem),
   `components/form-fields/field-switch.scss` (2rem toggle).
 
 New code sets no `border-radius` except `50%` on avatars and dots. Making the exceptions above square is a

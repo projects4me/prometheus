@@ -1,0 +1,18 @@
+// .user-info: the profile page header, the close-members rows and the profile skeleton (global, no common ancestor).
+// Owner: aprom-5100.
+
+.user-info {
+    text-align: center;
+    height: 5.7rem;
+
+    .user-name {
+        margin-bottom: 0;
+    }
+
+    .user-designation {
+        font-style: italic;
+        margin-bottom: 0px;
+        margin-top: -1px;
+        color: var(--p4m-color-text-muted);
+    }
+}
