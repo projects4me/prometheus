@@ -5,7 +5,7 @@ crimson Projects4Me palette, content grouped in boxes, and square edges.** Every
 Nothing gets rebuilt from scratch, restyled to match current trends, or given a new visual language.
 
 **Same look, own foundation.** Prometheus no longer loads Bootstrap 3 or AdminLTE 2: its own CSS foundation
-(aprom-4999, `app/styles/foundation/`) is the only source of the look. The Bootstrap/AdminLTE class names in markup remain as the foundation's compatibility layer (deprecated for new code, section 1a), and markup and CSS may still be replaced by our own,
+(aprom-4999, `app/styles/`) is the only source of the look. The Bootstrap/AdminLTE class names in markup remain as the foundation's compatibility layer (deprecated for new code, section 1a), and markup and CSS may still be replaced by our own,
 **as long as the page still looks the same**. Any visible change needs its own issue. How "looks the same" is
 checked is in [section 1a](#1a-same-look-new-foundation-how-it-is-checked).
 
@@ -50,7 +50,7 @@ What the app uses from Bootstrap 3 and AdminLTE 2 today (classes by issue key, e
 
 #### The compatibility layer is deprecated
 
-The Bootstrap 3 / AdminLTE 2 class names that `app/styles/foundation/` re-creates (the grid and component classes
+The Bootstrap 3 / AdminLTE 2 class names that `app/styles/legacy/` holds (the grid and component classes
 below) are a **compatibility layer**: they exist so the templates didn't have to change when Bootstrap and AdminLTE
 were removed. The layer is **deprecated**. Phase 4 of aprom-4999 replaces these classes with components and the
 foundation's own classes; until then:
@@ -63,12 +63,12 @@ foundation's own classes; until then:
 - **Existing uses stay** until Phase 4 replaces them; they need no todos while the rule warns.
 
 The rule and its class list are described in [`docs/ci/lint.md`](../ci/lint.md#our-own-rules). The list lives in one
-place, `lib/template-lint/compat-classes.mjs`, by foundation file; a test keeps this table in step with it. Phase 4
+place, `lib/template-lint/compat-classes.mjs`, by legacy file; a test keeps this table in step with it. Phase 4
 moves a class from `warn` to `error` there once it has its replacement.
 
-| Foundation file (`app/styles/foundation/`) | Deprecated classes |
+| Legacy file (`app/styles/legacy/`) | Deprecated classes |
 |---|---|
-| `grid/_grid.scss` | `.clearfix`, `.col-lg-10`, `.col-md-1`, `.col-md-2`, `.col-md-3`, `.col-md-4`, `.col-md-5`, `.col-md-6`, `.col-md-7`, `.col-md-8`, `.col-md-9`, `.col-md-10`, `.col-md-12`, `.col-md-pull-4`, `.col-md-push-8`, `.col-sm-1`, `.col-sm-2`, `.col-sm-3`, `.col-sm-4`, `.col-sm-6`, `.col-sm-10`, `.col-sm-12`, `.col-sm-pull-1`, `.col-sm-push-8`, `.col-xs-1`, `.col-xs-2`, `.col-xs-3`, `.col-xs-6`, `.col-xs-9`, `.col-xs-10`, `.col-xs-12`, `.hidden-sm`, `.hidden-xs`, `.row`, `.visible-xs-inline` |
+| `_grid.scss` | `.clearfix`, `.col-lg-10`, `.col-md-1`, `.col-md-2`, `.col-md-3`, `.col-md-4`, `.col-md-5`, `.col-md-6`, `.col-md-7`, `.col-md-8`, `.col-md-9`, `.col-md-10`, `.col-md-12`, `.col-md-pull-4`, `.col-md-push-8`, `.col-sm-1`, `.col-sm-2`, `.col-sm-3`, `.col-sm-4`, `.col-sm-6`, `.col-sm-10`, `.col-sm-12`, `.col-sm-pull-1`, `.col-sm-push-8`, `.col-xs-1`, `.col-xs-2`, `.col-xs-3`, `.col-xs-6`, `.col-xs-9`, `.col-xs-10`, `.col-xs-12`, `.hidden-sm`, `.hidden-xs`, `.row`, `.visible-xs-inline` |
 | `components/_box.scss` | `.box`, `.box-body`, `.box-danger`, `.box-default`, `.box-footer`, `.box-header`, `.box-info`, `.box-primary`, `.box-solid`, `.box-success`, `.box-title`, `.box-tools`, `.box-warning`, `.btn-box-tool`, `.collapsed-box`, `.overlay`, `.with-border` |
 | `components/_buttons.scss` | `.btn`, `.btn-block`, `.btn-danger`, `.btn-default`, `.btn-flat`, `.btn-group`, `.btn-group-sm`, `.btn-group-xs`, `.btn-link`, `.btn-primary`, `.btn-sm`, `.btn-success`, `.btn-xs` |
 | `components/_forms.scss` | `.checkbox`, `.checkbox-inline`, `.checkbox-primary`, `.form-control`, `.form-control-feedback`, `.form-group`, `.form-inline`, `.has-feedback`, `.help-block`, `.icheck`, `.input-group`, `.input-group-addon`, `.input-group-btn`, `.input-sm` |
@@ -79,7 +79,7 @@ moves a class from `warn` to `error` there once it has its replacement.
 | `components/_modal.scss` | `.modal-body`, `.modal-content`, `.modal-dialog`, `.modal-footer`, `.modal-header`, `.modal-title` |
 | `components/_utilities.scss` | `.bg-aqua`, `.bg-blue`, `.bg-gray`, `.bg-green`, `.bg-orange`, `.bg-primary`, `.bg-purple`, `.bg-red`, `.bg-yellow`, `.caret`, `.close`, `.hidden`, `.img-responsive`, `.lead`, `.list-inline`, `.list-unstyled`, `.margin-bottom`, `.no-padding`, `.pull-left`, `.pull-right`, `.small`, `.text-aqua`, `.text-bold`, `.text-center`, `.text-danger`, `.text-green`, `.text-info`, `.text-muted`, `.text-red`, `.text-right`, `.text-success`, `.text-teal`, `.text-warning`, `.text-yellow`, `.uppercase` |
 | `components/_widgets.scss` | `.box-comment`, `.box-comments`, `.comment-text`, `.error-content`, `.error-page`, `.login-box`, `.login-box-body`, `.login-box-msg`, `.login-logo`, `.product-list-in-box`, `.products-list`, `.time-label`, `.timeline`, `.timeline-body`, `.timeline-header`, `.timeline-item`, `.user-block`, `.users-list`, `.users-list-date`, `.users-list-name` |
-| `vendor/_third-party.scss` | `.glyphicon`, `.glyphicon-envelope`, `.glyphicon-lock` |
+| `_third-party.scss` | `.glyphicon`, `.glyphicon-envelope`, `.glyphicon-lock` |
 
 Not in the list: the app shell (`shell/`) and base styles (`base/`, `.sr-only`), which are rendered once or aren't
 compatibility classes; the state classes `active`, `disabled`, `open` and `show`, which our own components toggle;
@@ -736,9 +736,9 @@ an `@layer`, and the layers are declared in cascade order (earlier loses to late
 | `settings/` | tokens, breakpoints, mixins | no CSS output |
 | `base/` | reset, typography, links, animations | element selectors only |
 | `vendor/` | third-party CSS and our overrides of it | the library's own classes |
-| `legacy/` | the grid compatibility layer and the utilities aprom-5073 marks deprecated; deleted in Phase 4 | as it is today |
+| `legacy/` | the grid and every compatibility class (box, btn, forms, tables, labels, nav/tabs, dropdown, modal, utilities, widgets), which Phase 4 replaces with components; deleted then | as it is today |
 | `layout/` | the app shell (section 2) | shell classes only |
-| `components/` | one file per component, mirroring `app/components/`, plus the core classes box, btn, forms, tables, labels, tabs, dropdown, modal | the component's root class only |
+| `components/` | one file per component, mirroring `app/components/` | the component's root class only |
 | `modules/` | declarations shared by two or more pages of one module | under the module class |
 | `pages/<module>/<page>.scss` | one page only | under the root class the page's template already has |
 | `utilities/` | single-purpose helpers; last, so they win without `!important` | one class, one job |
