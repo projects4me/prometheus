@@ -10,9 +10,9 @@ An ongoing condition: timezone mismatch, offline, read-only workspace. Floats un
 
 | Component | Where it is | Current docs |
 |---|---|---|
-| `AppUi::Banner` | **new** | — |
+| `AppUi::Banner` | `app/components/app-ui/banner.hbs` ✓ (drawn by `AppUi::BannerHost`, posted through `services/banners.js`) | [`public/ui-docs/app-ui-banner.md`](../../../public/ui-docs/app-ui-banner.md) |
 
-> Not in the app today. The timezone prompt is the first user; it must float over the header, not push the page down.
+> `AppUi::Banner` landed in aprom-5124: the banners service (`show()`) holds the list, `AppUi::BannerHost` in the application template draws the current one (the most serious, the newest of equals; the others wait). The timezone prompt (`controllers/app.js`) and the live reload prompt (`services/live-reload-prompt.js`) are its first users; the timezone update's result is a toast.
 
 ![Banner](img/banner.png)
 
@@ -22,12 +22,10 @@ The image shows, top to bottom: Kinds.
 
 | Option | Values | Default |
 |---|---|---|
-| `kind` **NEW** | warn \| info \| err | `warn` |
-| `text` **NEW** | one or two sentences | — |
-| `actions` **NEW** | up to two buttons | — |
-| `dismissible` **NEW** | boolean | `true` |
-
-Options marked **NEW** don't exist today; adding them is part of this component's Phase 4 issue.
+| `kind` | warn \| info \| err | `warn` |
+| `text` | one or two sentences | — |
+| `actions` | up to two buttons, `{ label, onAction }` | — |
+| `dismissible` | boolean | `true` |
 
 ## When it goes wrong
 

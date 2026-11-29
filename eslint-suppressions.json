@@ -579,11 +579,6 @@
       "count": 2
     }
   },
-  "app/services/live-reload-prompt.js": {
-    "no-redeclare": {
-      "count": 1
-    }
-  },
   "app/services/notifications.js": {
     "no-unused-vars": {
       "count": 1

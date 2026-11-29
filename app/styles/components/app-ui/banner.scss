@@ -1,2 +1,112 @@
-// AppUi::Banner: Phase 4 styles (placeholder, no rules yet).
-// Owner: the AppUi::Banner component issue. Rules go under the component root class (docs/ui/scss-architecture.md).
+// AppUi::Banner and its host (aprom-5124): one floating message about an ongoing condition. It floats under the
+// header over the content (never pushes the page) and sits at the bottom on phones. The kind sets the colour of the
+// icon and the left edge; the surface stays the page surface.
+.app-ui-banner-host {
+  position: fixed;
+  top: var(--p4m-space-60);
+  left: 50%;
+  z-index: var(--p4m-z-toast);
+  transform: translateX(-50%);
+  width: min(var(--p4m-space-600), calc(100vw - 2 * var(--p4m-space-20)));
+  pointer-events: none;
+
+  @include respond-below($p4m-bp-phone) {
+    top: auto;
+    right: var(--p4m-space-10);
+    bottom: var(--p4m-space-10);
+    left: var(--p4m-space-10);
+    transform: none;
+    width: auto;
+  }
+}
+
+.app-ui-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--p4m-space-8) var(--p4m-space-10);
+  box-sizing: border-box;
+  width: 100%;
+  padding: var(--p4m-space-12) var(--p4m-space-12) var(--p4m-space-12) var(--p4m-space-15);
+  border: 1px solid var(--p4m-color-border);
+  border-left: var(--p4m-space-4) solid var(--p4m-color-warning);
+  border-radius: var(--p4m-radius-card);
+  background: var(--p4m-color-surface);
+  color: var(--p4m-color-text);
+  box-shadow: var(--p4m-shadow-2);
+  font-size: var(--p4m-font-size-md);
+  pointer-events: auto;
+
+  &__icon {
+    margin-top: var(--p4m-space-2);
+    color: var(--p4m-color-warning);
+  }
+
+  &--info {
+    border-left-color: var(--p4m-color-info);
+  }
+
+  &--info &__icon {
+    color: var(--p4m-color-info);
+  }
+
+  &--err {
+    border-left-color: var(--p4m-color-danger);
+  }
+
+  &--err &__icon {
+    color: var(--p4m-color-danger);
+  }
+
+  &__text {
+    flex: 1 1 var(--p4m-space-200);
+    min-width: 0;
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--p4m-space-8);
+  }
+
+  &__action,
+  &__close {
+    flex: none;
+    border: 0;
+    padding: 0 var(--p4m-space-4);
+    background: none;
+    color: inherit;
+    font: inherit;
+    line-height: inherit;
+    cursor: pointer;
+  }
+
+  &__action {
+    font-weight: var(--p4m-font-weight-600);
+    text-decoration: underline;
+  }
+
+  &__close {
+    color: var(--p4m-color-text-muted);
+
+    &:hover {
+      color: inherit;
+    }
+  }
+
+  &__action:focus-visible,
+  &__close:focus-visible {
+    outline: 2px solid var(--p4m-color-info);
+    outline-offset: 2px;
+  }
+
+  @include respond-below($p4m-bp-phone) {
+    &__action,
+    &__close {
+      min-width: var(--p4m-tap-sm);
+      min-height: var(--p4m-tap-sm);
+    }
+  }
+}
