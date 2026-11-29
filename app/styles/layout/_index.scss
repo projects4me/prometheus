@@ -1,4 +1,8 @@
 // Layer: layout (aprom-5078, phase 3b of aprom-4999).
 // The app shell: wrapper, header, sidebar and navigation.
-// Layer order (app.scss): settings, vendor, base, layout, legacy, components, modules, pages, utilities.
-// Empty for now: app.scss still imports this layer's files directly; the layer scaffold issues move them here.
+// Layer order (app.scss): settings, base, vendor, legacy, layout, components, modules, pages, utilities.
+// The owner files, in today's order: _foundation-shell.scss (aprom-5084), _document.scss (aprom-5097),
+// _app-shell.scss (aprom-5090).
+@import 'foundation-shell';
+@import 'document';
+@import 'app-shell';

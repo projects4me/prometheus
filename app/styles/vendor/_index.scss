@@ -1,4 +1,5 @@
 // Layer: vendor (aprom-5078, phase 3b of aprom-4999).
 // Third-party library CSS (loaded with meta.load-css) and our overrides of it.
-// Layer order (app.scss): settings, vendor, base, layout, legacy, components, modules, pages, utilities.
-// Empty for now: app.scss still imports this layer's files directly; the layer scaffold issues move them here.
+// Layer order (app.scss): settings, base, vendor, legacy, layout, components, modules, pages, utilities.
+// The library files are in _libraries.scss (owned by aprom-5086).
+@import 'libraries';

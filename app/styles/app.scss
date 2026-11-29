@@ -20,8 +20,8 @@
   earlier one whatever the selector's specificity; inside a layer, specificity and source order decide as before.
   !important reverses the order: an !important in an earlier layer wins over one in a later layer.
   Each layer's _index.scss is imported inside its @layer block (a nested @import: the Sass variables and mixins from
-  settings/ stay visible inside it, but variables a nested file defines stay local to its block). Until the layer scaffold issues move them into owner files, the files below are
-  imported here, grouped by the layer they belong to.
+  settings/ stay visible inside it, but variables a nested file defines stay local to its block). The index of base, vendor, legacy and layout
+  imports the owner files (aprom-5079); the layers below still list their files here.
 */
 @layer settings, base, vendor, legacy, layout, components, modules, pages, utilities;
 
@@ -34,73 +34,18 @@
 
 @layer vendor {
   @import 'vendor/index';
-
-  // Icon fonts
-  @include meta.load-css('node_modules/ionicons/dist/scss/ionicons.scss');
-  @include meta.load-css('node_modules/font-awesome/scss/font-awesome.scss');
-
-  // ember-power-select and ember-basic-dropdown, with our theme
-  @include meta.load-css('components/power-select.scss');
-
-  // Messenger notifications, Twemoji and the Pace loader
-  @include meta.load-css('messenger/messenger.scss');
-  @include meta.load-css('messenger/messenger-spinner.scss');
-  @include meta.load-css('messenger/messenger-theme-air.scss');
-  @include meta.load-css('twemoji-awesome.scss');
-  @include meta.load-css('pace.scss');
-
-  // Toast UI editor and CodeMirror, with our editor overrides
-  @include meta.load-css('vendor/@toast-ui/toastui-editor.scss');
-  @include meta.load-css('vendor/@toast-ui/codemirror.scss');
-  @include meta.load-css('components/editor.scss');
-
-  // Tippy tooltips
-  @include meta.load-css('vendor/tippy.js/tippy.scss');
 }
 
 @layer base {
   @import 'base/index';
-
-  // Foundation element rules (docs/ui/foundation/README.md)
-  @import 'foundation/base/reset';
-  @import 'foundation/base/typography';
-
-  // Keyframes (new animations go in _animations.scss)
-  @import '_animations.scss';
 }
 
 @layer layout {
   @import 'layout/index';
-
-  // Foundation shell (docs/ui/foundation/README.md)
-  @import 'foundation/shell/layout';
-  @import 'foundation/shell/sidebar';
-
-  // Application-wide styles, header and navigation
-  @import 'modules/document.scss';
-  @import 'modules/header.scss';
-  @import 'modules/nav.scss';
 }
 
 @layer legacy {
   @import 'legacy/index';
-
-  // The deprecated Bootstrap 3 / AdminLTE 2 compatibility layer (docs/ui/design-system.md §1a): grid, component
-  // classes and utilities
-  @import 'foundation/grid/grid';
-  @import 'foundation/components/box';
-  @import 'foundation/components/buttons';
-  @import 'foundation/components/forms';
-  @import 'foundation/components/tables';
-  @import 'foundation/components/labels';
-  @import 'foundation/components/nav';
-  @import 'foundation/components/dropdown';
-  @import 'foundation/components/modal';
-  @import 'foundation/components/utilities';
-  @import 'foundation/components/widgets';
-
-  // Third-party widget looks on the compatibility classes (.checkbox-primary over the .checkbox base in _forms)
-  @import 'foundation/vendor/third-party';
 }
 
 @layer components {

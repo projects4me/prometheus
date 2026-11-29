@@ -1,4 +1,11 @@
 // Layer: base (aprom-5078, phase 3b of aprom-4999).
 // Element-level rules: reset, typography, keyframes. No classes.
-// Layer order (app.scss): settings, vendor, base, layout, legacy, components, modules, pages, utilities.
-// Empty for now: app.scss still imports this layer's files directly; the layer scaffold issues move them here.
+// Layer order (app.scss): settings, base, vendor, legacy, layout, components, modules, pages, utilities.
+// Owner: aprom-5084. Only the owner edits this file (aprom-5079 moved the imports here from app.scss).
+
+// Foundation element rules (docs/ui/foundation/README.md)
+@import '../foundation/base/reset';
+@import '../foundation/base/typography';
+
+// Keyframes (new animations go in _animations.scss)
+@import '../_animations.scss';
