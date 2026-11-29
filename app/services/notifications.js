@@ -56,6 +56,12 @@ export default class NotificationsService extends Service {
 	@service hermes;
 
 	/**
+	 * @property toasts
+	 * @type {Service}
+	 */
+	@service toasts;
+
+	/**
 	 * Array of user notifications
 	 * @type {Array}
 	 * @public
@@ -302,6 +308,23 @@ export default class NotificationsService extends Service {
 	}
 
 	/**
+	 * Turn the "working" toast into its result, or show the result on its own when there was no toast
+	 * (an empty translation shows nothing).
+	 *
+	 * @method _settleToast
+	 * @param {ToastMessage|null} toast
+	 * @param {Object} options See ToastsService.show
+	 * @private
+	 */
+	_settleToast(toast, options) {
+		if (toast) {
+			toast.update(options);
+		} else {
+			this.toasts.show(options);
+		}
+	}
+
+	/**
 	 * Marks all notifications as read by calling a REST endpoint
 	 * Updates the UI after successful response
 	 *
@@ -312,11 +335,10 @@ export default class NotificationsService extends Service {
 	 */
 	@action
 	async markAllAsRead() {
-		let messenger = new Messenger().post({
-			message: this.intl.t('views.app.notifications.markingAllAsRead', { htmlSafe: true }),
-			type: 'info',
-			showCloseButton: false,
-			hideAfter: false
+		let toast = this.toasts.show({
+			kind: 'info',
+			text: this.intl.t('views.app.notifications.markingAllAsRead'),
+			duration: 0
 		});
 		try {
 			// Get the adapter for systemnotification model to access the REST API
@@ -355,19 +377,10 @@ export default class NotificationsService extends Service {
 
 			this._broadcastChannel.postMessage({ type: 'MARK_ALL_AS_READ' });
 
-			messenger.update({
-				message: this.intl.t('views.app.notifications.markAllAsReadSuccess', { htmlSafe: true }),
-				type: 'success',
-				showCloseButton: true,
-				hideAfter: 3
-			});
+			this._settleToast(toast, { kind: 'ok', text: this.intl.t('views.app.notifications.markAllAsReadSuccess'), duration: 3000 });
 		} catch (error) {
-			messenger.update({
-				message: this.intl.t('views.app.notifications.markAllAsReadError', { htmlSafe: true }),
-				type: 'error',
-				showCloseButton: true,
-				hideAfter: 3
-			});
+			// An error toast stays until closed (floating-feedback rules), so it takes no duration.
+			this._settleToast(toast, { kind: 'err', text: this.intl.t('views.app.notifications.markAllAsReadError') });
 			console.error('Error marking all notifications as read:', error);
 		}
 	}

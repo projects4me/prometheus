@@ -71,7 +71,7 @@ The default block is the modal body.
 
 Everything outside an open modal dialog is inert: it shows under the dialog and cannot be clicked. Two things render into `body` and are handled differently:
 
-- **Messenger.** The modal moves Messenger's message list into the topmost open dialog when it opens and back to `body` when the last one closes, so an error posted while a confirm fails shows above the modal and its buttons work. Nothing is needed at the call site. The dialog's own subtree is the only part of the page a modal dialog leaves interactive, so this is used instead of showing the list as a `popover` outside the dialog.
+- **Toasts.** The modal moves the toast layer (`AppUi::ToastHost`) into the topmost open dialog when it opens and back to `body` when the last one closes, so an error toast posted while a confirm fails shows above the modal and its buttons work. Nothing is needed at the call site. The dialog's own subtree is the only part of the page a modal dialog leaves interactive, so this is used instead of showing the layer as a `popover` outside the dialog. Messenger's list, still used by a few direct callers until Messenger is removed, moves the same way.
 - **AppUi::Select / ember-basic-dropdown.** Their options list renders into the body wormhole by default, which is inert under the modal. `AppUi::Select` (and so `FormFields::FieldRelate`, `FieldRelateMulti` and `FieldMultiSelect`) detects the open dialog its trigger sits in and draws the list inside it, positioned against the fixed, scrolling dialog (`utils/ui/dialog-dropdown.js`); no argument is needed. `@renderInPlace={{true}}` still works and renders the list next to its field. See `select.md`.
 
 ## Do and Avoid

@@ -1,2 +1,103 @@
-// AppUi::Toast: Phase 4 styles (placeholder, no rules yet).
-// Owner: the AppUi::Toast component issue. Rules go under the component root class (docs/ui/scss-architecture.md).
+/*
+ * Projects4Me Copyright (c) 2017. Licensing : http://legal.projects4.me/LICENSE.txt. Do not remove this line
+ */
+
+// AppUi::Toast and its host (aprom-5119): floating messages, bottom-right (bottom-centre on phones), stacked upward,
+// newest at the bottom. The toast is the inverse of the page (text colour as the surface, surface colour as the text),
+// so the kind colours come from the status tint tokens, which are light on the dark toast and dark on the light one.
+// The host is moved into an open dialog by AppUi::Modal; it is fixed to the viewport there too.
+.app-ui-toast-host {
+  position: fixed;
+  right: var(--p4m-space-20);
+  bottom: var(--p4m-space-20);
+  z-index: var(--p4m-z-toast);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--p4m-space-8);
+  width: min(var(--p4m-space-360), calc(100vw - 2 * var(--p4m-space-20)));
+  pointer-events: none;
+
+  &:empty {
+    display: none;
+  }
+
+  @include respond-below($p4m-bp-phone) {
+    right: var(--p4m-space-10);
+    left: var(--p4m-space-10);
+    bottom: var(--p4m-space-10);
+    align-items: stretch;
+    width: auto;
+  }
+}
+
+.app-ui-toast {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--p4m-space-10);
+  box-sizing: border-box;
+  width: 100%;
+  padding: var(--p4m-space-12) var(--p4m-space-12) var(--p4m-space-12) var(--p4m-space-15);
+  border-radius: var(--p4m-radius-card);
+  background: var(--p4m-color-text);
+  color: var(--p4m-color-surface);
+  box-shadow: var(--p4m-shadow-2);
+  font-size: var(--p4m-font-size-md);
+  pointer-events: auto;
+
+  &__icon {
+    margin-top: var(--p4m-space-2);
+  }
+
+  &--ok &__icon {
+    color: var(--p4m-color-success-bg);
+  }
+
+  &--err &__icon {
+    color: var(--p4m-color-danger-bg);
+  }
+
+  &--info &__icon {
+    color: var(--p4m-color-info-bg);
+  }
+
+  &__text {
+    flex: 1 1 auto;
+    min-width: 0;
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+
+  &__action,
+  &__close {
+    flex: none;
+    border: 0;
+    padding: 0 var(--p4m-space-4);
+    background: none;
+    color: inherit;
+    font: inherit;
+    line-height: inherit;
+    cursor: pointer;
+  }
+
+  &__action {
+    font-weight: var(--p4m-font-weight-600);
+    text-decoration: underline;
+  }
+
+  &__close {
+    color: color-mix(in srgb, var(--p4m-color-surface) 70%, transparent);
+
+    &:hover {
+      color: inherit;
+    }
+  }
+
+  @include respond-below($p4m-bp-phone) {
+    &__action,
+    &__close {
+      min-width: var(--p4m-tap-sm);
+      min-height: var(--p4m-tap-sm);
+    }
+  }
+}

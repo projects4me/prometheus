@@ -5,16 +5,19 @@
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { action } from '@ember/object';
+import { service } from '@ember/service';
 
 /**
  * Component Library demo of AppUi::Modal: title, container class, confirm behaviour, a select
- * rendered in place, a Messenger error over the modal and a nested modal.
+ * rendered in place, an error toast over the modal and a nested modal.
  *
  * @class DeveloperDemosModal
  * @namespace Prometheus.Components
  * @extends Component
  */
 export default class DeveloperDemosModalComponent extends Component {
+	@service toasts;
+
 	titles = ['views.app.idea.screen.preview', 'global.form.save'];
 	containerClasses = ['', 'idea-screen-modal'];
 	confirmButtons = ['shown', 'removed'];
@@ -72,7 +75,7 @@ export default class DeveloperDemosModalComponent extends Component {
 	}
 
 	/**
-	 * Confirm as the chosen behaviour; a rejected save posts a Messenger error, which shows
+	 * Confirm as the chosen behaviour; a rejected save posts an error toast, which shows
 	 * above the open modal.
 	 */
 	@action
@@ -90,7 +93,7 @@ export default class DeveloperDemosModalComponent extends Component {
 			setTimeout(() => {
 				if (behaviour === 'reject') {
 					log.log('confirm', { behaviour, result: 'rejected' });
-					window.Messenger?.().post({ message: 'The save failed; the modal stays open.', type: 'error', showCloseButton: true });
+					this.toasts.show({ kind: 'err', text: 'The save failed; the modal stays open.' });
 					reject(new Error('rejected'));
 				} else {
 					log.log('confirm', { behaviour, result: true });

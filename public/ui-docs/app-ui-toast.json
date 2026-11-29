@@ -1,0 +1,22 @@
+{
+  "name": "AppUi::Toast",
+  "component": "app-ui/toast",
+  "doc": "app-ui-toast.md",
+  "description": "A brief floating message about something that just happened: an icon for its kind, one sentence shown as text, at most one action and a close button. Posted through the toasts service (or postToast) and drawn by AppUi::ToastHost, never rendered directly.",
+  "arguments": {
+    "kind": { "type": "string", "required": false, "default": "ok", "description": "ok, err or info; success, error and danger are accepted, anything else is info" },
+    "text": { "type": "string", "required": true, "description": "The message, one sentence; always shown as text, a SafeString included" },
+    "duration": { "type": "number", "required": false, "default": 5000, "description": "Milliseconds before it leaves, paused on hover and focus; 0 keeps it. Errors and toasts with an action stay until closed" },
+    "actionLabel": { "type": "string", "required": false, "description": "The text of its one button (Undo, Retry), already translated; shown only with onAction" }
+  },
+  "events": {
+    "onAction": { "payload": [], "description": "The action button was clicked; onClose follows" },
+    "onClose": { "payload": [], "description": "The close button was clicked or the timer ran out" }
+  },
+  "blocks": {},
+  "variants": [
+    { "name": "ok", "description": "A confirmation that leaves after 5 seconds", "arguments": ["text"] },
+    { "name": "err", "description": "A failure that stays until closed, with Retry when it can be retried", "arguments": ["kind", "text", "actionLabel"] },
+    { "name": "info", "description": "Information, with Undo when the action can be undone", "arguments": ["kind", "text", "actionLabel"] }
+  ]
+}

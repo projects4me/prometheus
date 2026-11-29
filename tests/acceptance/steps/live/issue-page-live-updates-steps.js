@@ -13,14 +13,8 @@ import { toArray } from 'prometheus/utils/array/to-array';
  */
 export default function (assert) {
 	let toasts = [];
-	let originalMessenger;
-
-	// Restore the real Messenger after every test, also when a step failed before the last one
+	// Each test boots a fresh app, so the spy on its toasts service goes with it
 	QUnit.testDone(() => {
-		if (originalMessenger) {
-			window.Messenger = originalMessenger;
-			originalMessenger = null;
-		}
 		toasts.length = 0;
 	});
 
@@ -32,11 +26,16 @@ export default function (assert) {
 		.given('The issue $number has the conversation room $room', async function (number, room) {
 			let issue = server.schema.issues.findBy({ issueNumber: parseInt(number, 10) });
 			issue.update({ conversationRoomId: room });
-			originalMessenger = window.Messenger;
 			toasts.length = 0;
-			window.Messenger = function () {
-				return { post: (options) => toasts.push(options) };
-			};
+			let service = this.owner.lookup('service:toasts');
+			let show = service.show;
+			Object.defineProperty(service, 'show', {
+				configurable: true,
+				value: (options) => {
+					toasts.push(options);
+					return show(options);
+				}
+			});
 			assert.ok(true, `Issue ${number} has the room ${room}`);
 		})
 		.when('The comment $id exists in the room $room', async function (id, room) {
@@ -47,7 +46,7 @@ export default function (assert) {
 			assert.equal(pageController(this).issue.status, name, 'Status follows the event');
 		})
 		.then('A toast says the status was changed', async function () {
-			assert.ok(toasts.some((toast) => toast.type === 'info'), 'An info toast was shown');
+			assert.ok(toasts.some((toast) => toast.kind === 'info'), 'An info toast was shown');
 		})
 		.then('The open issue is assigned to user $id', async function (id) {
 			assert.equal(String(pageController(this).issue.get('assignedTo.id')), id, 'Assignee follows the event');

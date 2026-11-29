@@ -10,9 +10,9 @@ Brief confirmation of something that just happened. Floats bottom-right (bottom 
 
 | Component | Where it is | Current docs |
 |---|---|---|
-| `AppUi::Toast` | **new** | — |
+| `AppUi::Toast` | `app/components/app-ui/toast.hbs` ✓ (drawn by `AppUi::ToastHost`, posted through `services/toasts.js`) | [`public/ui-docs/app-ui-toast.md`](../../../public/ui-docs/app-ui-toast.md) |
 
-> Today toasts come from Messenger ("air" theme) through the notifications service. `AppUi::ToastUi` is the **rich-text editor wrapper**, not a toast: name the new component `AppUi::Toast` and keep the two apart. Replacing Messenger is part of this component's issue.
+> `AppUi::Toast` landed in aprom-5119: the toasts service (`show()`, or `postToast` for a translated message) holds the list, `AppUi::ToastHost` in the application template draws it, and `AppUi::Modal` moves the host into the open dialog so toasts show above it. The notifications service and `postToast` post to it; the direct `new Messenger().post` callers move in their own issues, and Messenger is removed after them. `AppUi::ToastUi` is the **rich-text editor wrapper**, not a toast: keep the two apart.
 
 ![Toast](img/toast.png)
 
@@ -24,8 +24,8 @@ The image shows, top to bottom: Kinds.
 |---|---|---|
 | `kind` **NEW** | ok \| err \| info | `ok` |
 | `text` **NEW** | one sentence | — |
-| `action` **NEW** | label + action (Undo, Retry) | — |
-| `duration` **NEW** | ms; sticky while it has an action | `5000` |
+| `action` **NEW** | label + action (Undo, Retry): `@actionLabel` + `@onAction` | — |
+| `duration` **NEW** | ms, paused on hover and focus; `0`, an error or an action keeps it until closed | `5000` |
 
 Options marked **NEW** don't exist today; adding them is part of this component's Phase 4 issue.
 

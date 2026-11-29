@@ -28,11 +28,11 @@ Feature: Profile | add user qualification
     And User qualification year is "2023"
     And User qualification type icon is "certification"
 
-  Scenario: User sees messenger error when saving qualification without required fields
+  Scenario: User sees an error toast when saving qualification without required fields
 
     When User clicks add qualification button
     And User saves qualification form without filling fields
-    Then User sees qualification required fields messenger error
+    Then User sees qualification required fields error toast
     And User qualification list is empty
 
   Scenario: User can cancel adding a qualification

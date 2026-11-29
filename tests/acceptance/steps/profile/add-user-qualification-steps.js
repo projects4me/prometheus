@@ -107,14 +107,12 @@ export default function (assert) {
 				.dom(`${QUALIFICATION_SECTION} .qualification-type-icon-${type}`)
 				.exists(`User qualification type icon is ${type}`);
 		})
-		.then('User sees qualification required fields messenger error', function () {
-			const errorMessage = document.querySelector(
-				'.messenger-message.message-error .messenger-message-inner'
-			);
-			assert.ok(errorMessage, 'Messenger error message should be displayed');
+		.then('User sees qualification required fields error toast', function () {
+			const errorMessage = document.querySelector('[data-test-toast="err"] [data-test-toast-text]');
+			assert.ok(errorMessage, 'An error toast should be displayed');
 			assert.ok(
 				errorMessage.textContent.includes('Could not add qualification'),
-				'Messenger error should describe required qualification fields'
+				'The error toast should describe required qualification fields'
 			);
 			assert.notOk(
 				document.querySelector('[data-field="user-qualification.type"] span.error'),
