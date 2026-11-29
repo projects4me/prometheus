@@ -1,0 +1,40 @@
+# Date, checkbox, switch, upload, search
+
+> **Proposed (Phase 4), not yet in force.** Generated from the modern-UI canvas library card; see the [component index](README.md) and the [design system](../design-system.md).
+
+**Group:** Inputs · **Today:** In the Component Library today (stable or experimental entry) · **Phase 4 change:** Restyle
+
+The smaller form controls.
+
+## Components
+
+| Component | Where it is | Current docs |
+|---|---|---|
+| `FieldDate` | `app/components/form-fields/field-date.hbs` ✓ | — |
+| `FieldDayMonth` | `app/components/form-fields/field-day-month.hbs` ✓ | — |
+| `FieldCheckbox` | `app/components/form-fields/field-checkbox.hbs` ✓ | — |
+| `FieldSwitch` | `app/components/form-fields/field-switch.hbs` ✓ | — |
+| `FieldUpload` | `app/components/form-fields/field-upload.hbs` ✓ | — |
+| `FieldSearch` | `app/components/form-fields/field-search.hbs` ✓ | — |
+
+![Date, checkbox, switch, upload, search](img/date-checkbox-switch-upload-search.png)
+
+The image shows, top to bottom: Date (native picker); Day and month (no year); Checkbox; Switch; Upload; Search.
+
+## Options
+
+| Option | Values | Default |
+|---|---|---|
+| `FieldDate @value / @update` | YYYY-MM-DD | — |
+| `FieldDate @minDate / @maxDate` | ISO date | — |
+| `FieldDayMonth @value` | DD-MM | — |
+| `FieldCheckbox @checked @label @disabled @size` | sm | — |
+| `FieldSwitch @checkedValue @size` | sm \| md \| lg | `md` |
+| `FieldUpload @uploadFile` | ready \| drag \| uploading | `ready` |
+| `FieldSearch @onInput` | debounced 200ms | — |
+
+## When it goes wrong
+
+| Case | Rule |
+|---|---|
+| Long checkbox label | The label wraps; the box stays on the first line. |
