@@ -2,7 +2,7 @@
   Layout of AppUi::Avatar in the app shell. The AdminLTE rules for the old raw images (.navbar .user-image,
   .user-header > img, .contacts-list-img) no longer match the avatar, so the float and margin they gave are
   scoped here instead of restyling the avatar. The header avatar sits in .header-user-avatar-wrap, which
-  modules/header.scss floats and places.
+  layout/header.scss floats and places.
 */
 .user-header > .header-menu-avatar {
   display: block;

@@ -90,9 +90,9 @@ generic words AdminLTE styles only inside its widgets (`description`, `headline`
 
 | Part | What it is | Source |
 |---|---|---|
-| Header | White navbar, a flex row. Left to right: logo "Projects4Me" (as wide as the sidebar); hamburger; **crimson project switcher** (`AppLayouts::ProjectSwitcher`: `AppUi::Select`, square, white text, project name in bold + short code, "All projects" link under the options); **global search** (`AppUi::Select`) centred, up to 42rem; then, on the right, the crimson **New ▾** dropdown (Issue / Thread / Project; Issue and Thread are greyed out until a project is selected), the bell (opens the notifications sidebar) and the user avatar (`AppUi::Avatar` `s`) + name with a green status dot; the user dropdown shows the avatar (`l`), an "Online" row, Profile and Sign out | `components/app-layouts/application-header`, `project-switcher`, `styles/modules/header.scss` |
+| Header | White navbar, a flex row. Left to right: logo "Projects4Me" (as wide as the sidebar); hamburger; **crimson project switcher** (`AppLayouts::ProjectSwitcher`: `AppUi::Select`, square, white text, project name in bold + short code, "All projects" link under the options); **global search** (`AppUi::Select`) centred, up to 42rem; then, on the right, the crimson **New ▾** dropdown (Issue / Thread / Project; Issue and Thread are greyed out until a project is selected), the bell (opens the notifications sidebar) and the user avatar (`AppUi::Avatar` `s`) + name with a green status dot; the user dropdown shows the avatar (`l`), an "Online" row, Profile and Sign out | `components/app-layouts/application-header`, `project-switcher`, `styles/layout/header.scss`, `styles/components/app-layouts/project-switcher.scss` |
 | Sidebar | Light grey (`#f9fafc`), fixed, **200px** wide (`$sidebarWidth` in `settings/variables.scss`, collapsed `$sidebarCollapsedWidth` 50px; logo, navbar, content and footer offsets follow it). No project selector: that lives in the header. Three groups (`AppUi::NavBar`, items from the `Navigation` metadata in `utils/metadata/metadata.js`): **Workspace** (Dashboard, Projects), **Project** (Issues, Task Board, Gantt Cal, Threads, Ideas; the group header shows the selected project's short code, and the items are dimmed and disabled until a project is selected) and **Admin** (Workflows, Agents, Settings, Developer; each shown only when the user's ACL allows it). Font Awesome icon + label per item; the active item has a crimson left bar; tree items use `fa-circle-o` bullets. When the sidebar is collapsed to icons, a divider separates the groups | `components/app-layouts/application-sidebar`, `components/app-ui/nav-bar`, `navbar-items` |
-| Mobile (< 768px) | The header wraps: the project switcher fills the space between the hamburger and the right-hand menu (name truncated with an ellipsis), **New** becomes a `+` icon, the user name is hidden and the global search drops to its own full-width row. The sidebar slides in over a dimmed page and closes after each navigation (`close-sidebar-on-navigate`) | `modules/header.scss`, `components/sidebar-overlay.scss` |
+| Mobile (< 768px) | The header wraps: the project switcher fills the space between the hamburger and the right-hand menu (name truncated with an ellipsis), **New** becomes a `+` icon, the user name is hidden and the global search drops to its own full-width row. The sidebar slides in over a dimmed page and closes after each navigation (`close-sidebar-on-navigate`) | `layout/header.scss`, `components/app-layouts/project-switcher.scss`, `components/app-layouts/sidebar-overlay.scss` |
 | Content header | `<section class="content-header">`: page title as `<h1>` (24px/500), or the project name as a crimson `<small>` link inside a project; breadcrumb on the right (12px, Font Awesome icon + link per level, `>` separators) | `templates/app/project.hbs`, `<BreadCrumb/>` |
 | Content | `<section class="content">` on `#ecf0f5`, then Bootstrap `.row` / `.col-md-*` | |
 | Footer | "Copyright © 2026 **Projects4Me Inc.**" left, "Report Issue" link right | `components/app-layouts/application-footer` |
@@ -270,7 +270,7 @@ clear (table below).
 | `--p4m-accordion-body-border` | `#f2f2f2` | `--p4m-grey-50` | `lighten($borderColor, 5%)` (`components/accordion.scss`) |
 | `--p4m-conversation-comment-even` | `#ffffff` | `--p4m-grey-0` | `lighten($borderColor, 15%)` (`modules/conversation.scss`) |
 | `--p4m-conversation-comment-odd` | `#f9f9f9` | `--p4m-grey-25` | `lighten($borderColor, 8%)` (`modules/conversation.scss`) |
-| `--p4m-search-snippet-text` | `#666666` | `--p4m-grey-600` | `lighten($darkColor, 20%)` (`modules/header.scss`) |
+| `--p4m-search-snippet-text` | `#666666` | `--p4m-grey-600` | `lighten($darkColor, 20%)` (`components/app-layouts/global-search.scss`) |
 | `--p4m-gantt-bar-new` | `#1b7bba` | `--p4m-color-link` | `$gantt-bar-colours` `new` (`modules/gantt.scss`) |
 | `--p4m-gantt-bar-in-progress` | `#b3244f` | `--p4m-color-brand` | `in_progress` |
 | `--p4m-gantt-bar-in-review` | `#640c44` | `--p4m-color-brand-strong` | `in_review` |
@@ -326,7 +326,7 @@ active bar (`border-left-color`, with `--p4m-duration-300`). `--p4m-duration-150
 input and checkbox border-colour transition.
 
 **Shell widths** are Sass variables in `app/styles/settings/variables.scss`, because the foundation shell and
-`modules/nav.scss` both need them: `$sidebarWidth` (`200px`) and `$sidebarCollapsedWidth` (`50px`).
+`layout/nav.scss` both need them: `$sidebarWidth` (`200px`) and `$sidebarCollapsedWidth` (`50px`).
 
 **Radius.** New code uses only two, in line with the square-edges rule: `--p4m-radius-none` (`0`) and
 `--p4m-radius-round` (`50%`, avatars and dots). The legacy radii the vendor CSS applies today have raw tokens so the

@@ -23,7 +23,7 @@
 }
 
 .sidebar-menu .treeview.active:not(.menu-open) > a .fa-angle-left {
-  transform: rotate(0deg) !important;
+  transform: rotate(0deg);
 }
 
 /* Sidebar groups: project code on the group header, disabled project items, collapsed divider */

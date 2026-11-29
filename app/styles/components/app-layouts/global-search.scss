@@ -1,0 +1,43 @@
+/*!
+ * Projects4Me Copyright (c) 2017. Licensing : http://legal.projects4.me/LICENSE.txt. Do not remove this line
+ */
+
+/* Licensing : http://legal.projects4.me/LICENSE.txt, please don't remove :) */
+
+/**
+  The options and note of the global search in the header (components/app-layouts/global-search-note.hbs).
+*/
+
+/* Global search options and note: the list renders at the document root, outside .global-search, so its
+   rules are scoped under the dropdown's own class. */
+.global-search-dropdown {
+  .global-search-snippet {
+    display: block;
+    color: var(--p4m-search-snippet-text);
+    font-size: 1.2rem;
+    white-space: normal;
+
+    mark {
+      padding: 0;
+      background-color: var(--p4m-color-brand-subtle);
+      color: inherit;
+      font-weight: 600;
+    }
+  }
+
+  /* The highlighted option is blue with white text: the snippet follows it, and the match keeps a light band. */
+  .ember-power-select-option[aria-current="true"] .global-search-snippet,
+  .ember-power-select-option:hover .global-search-snippet {
+    color: inherit;
+
+    mark {
+      background-color: color-mix(in srgb, var(--p4m-grey-0) 30%, transparent);
+    }
+  }
+
+  .global-search-note {
+    padding: 0.8rem 1.2rem;
+    border-top: 1px solid var(--p4m-color-text-muted);
+    color: var(--p4m-color-text-muted);
+  }
+}
