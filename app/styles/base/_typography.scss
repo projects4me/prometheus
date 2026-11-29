@@ -12,9 +12,9 @@ body {
   font-family: var(--p4m-font-family);
   font-size: var(--p4m-font-size-14);
   font-weight: var(--p4m-font-weight-400);
-  line-height: var(--p4m-line-height-base);
-  color: var(--p4m-grey-800);
-  background-color: var(--p4m-grey-0);
+  line-height: var(--p4m-line-height-body);
+  color: var(--p4m-color-text);
+  background-color: var(--p4m-color-surface-page);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow-x: hidden;
@@ -22,7 +22,7 @@ body {
 }
 
 a {
-  color: var(--p4m-blue-515);
+  color: var(--p4m-color-link);
   background-color: transparent;
   text-decoration: none;
 }
@@ -30,9 +30,19 @@ a {
 a:hover,
 a:active,
 a:focus {
-  outline: none;
   text-decoration: none;
-  color: var(--p4m-blue-365);
+  color: var(--p4m-color-brand-hover);
+}
+
+// One visible focus ring for every interactive element (design-system sec. 11). Keyboard focus only.
+:focus-visible {
+  outline: var(--p4m-border-width-2) solid var(--p4m-color-brand);
+  outline-offset: var(--p4m-border-width-2);
+}
+
+// Pointer focus on a mouse click shows no ring.
+:focus:not(:focus-visible) {
+  outline: none;
 }
 
 h1,
@@ -47,8 +57,8 @@ h6,
 .h4,
 .h5,
 .h6 {
-  font-family: var(--p4m-font-family-source-sans);
-  font-weight: var(--p4m-font-weight-500);
+  font-family: var(--p4m-font-family);
+  font-weight: var(--p4m-font-weight-section);
   line-height: var(--p4m-line-height-1-1);
   color: inherit;
 }
@@ -340,6 +350,14 @@ pre code {
 .comment-text,
 .idea-message-body,
 .issue-subject,
+.issue-description,
+.idea-plan-description,
+.project-description,
+.workspace-description,
+.workflow-description,
+.thread-meta,
+.box-comment,
+.conversation-item,
 .toastui-editor-contents {
   overflow-wrap: anywhere;
 }
@@ -349,4 +367,24 @@ pre code {
 .box-title,
 .table td {
   overflow-wrap: break-word;
+}
+
+// Reduced motion (design-system sec. 4.9): no movement, only opacity. Durations drop to the minimum and
+// the keyframed spin and slide effects stop; fades stay.
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  // Busy indicators keep running: a frozen spinner would hide that a request is in flight.
+  .fa-spin,
+  .fa-pulse {
+    animation-duration: 2s !important;
+    animation-iteration-count: infinite !important;
+  }
 }
