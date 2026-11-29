@@ -1,6 +1,6 @@
 # Icon
 
-> **Proposed (Phase 4), not yet in force.** Generated from the modern-UI canvas library card; see the [component index](README.md) and the [design system](../design-system.md).
+> **Phase 4 spec, in force.** Generated from the modern-UI canvas library card; see the [component index](README.md) and the [design system](../design-system.md).
 
 **Group:** Foundations · **Today:** In the Component Library today (experimental) · **Phase 4 change:** Restyle
 
@@ -10,7 +10,7 @@ The only way to draw an icon. Decorative icons are hidden from screen readers; a
 
 | Component | Where it is | Current docs |
 |---|---|---|
-| `AppUi::Icon` | `app/components/app-ui/icon.hbs` ✓ | [`public/ui-docs/app-ui-icon.md`](../../../../public/ui-docs/app-ui-icon.md) |
+| `AppUi::Icon` | `app/components/app-ui/icon.hbs` ✓ | [`public/ui-docs/app-ui-icon.md`](../../../public/ui-docs/app-ui-icon.md) |
 
 > Phase 4 decides Font Awesome 4 or an own SVG set (see the design system, Decisions). `AppUi::Icon` is already the only place that writes icon markup, so the swap happens in one component.
 

@@ -1,6 +1,6 @@
 # Data table
 
-> **Proposed (Phase 4), not yet in force.** Generated from the modern-UI canvas library card; see the [component index](README.md) and the [design system](../design-system.md).
+> **Phase 4 spec, in force.** Generated from the modern-UI canvas library card; see the [component index](README.md) and the [design system](../design-system.md).
 
 **Group:** Lists · **Today:** In the Component Library today (experimental) · **Phase 4 change:** Restyle + new options
 
@@ -10,7 +10,7 @@ Sortable, selectable, groupable list table. Below 860px each row becomes a card:
 
 | Component | Where it is | Current docs |
 |---|---|---|
-| `AppUi::DataTable` | `app/components/app-ui/data-table.hbs` ✓ | [`public/ui-docs/data-table.md`](../../../../public/ui-docs/data-table.md) |
+| `AppUi::DataTable` | `app/components/app-ui/data-table.hbs` ✓ | [`public/ui-docs/data-table.md`](../../../public/ui-docs/data-table.md) |
 
 ![Data table](img/data-table.png)
 

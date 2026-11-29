@@ -1,6 +1,6 @@
 # Anchored popovers
 
-> **Proposed (Phase 4), not yet in force.** Used by the board's quick assign ([Task board card](../components/task-board-card.md)),
+> **Phase 4 spec, in force.** Used by the board's quick assign ([Task board card](../components/task-board-card.md)),
 > the gantt link picker, row menus inside scrolling tables, and any picker inside a scroll container.
 
 ## The problem

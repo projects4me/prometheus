@@ -1,6 +1,6 @@
 # Workspace
 
-> **Proposed (Phase 4), not yet in force.** Canvas artboard `Workspace`. Design rules: [design system](../../design-system.md).
+> **Phase 4 spec, in force.** Canvas artboard `Workspace`. Design rules: [design system](../../design-system.md).
 
 | | |
 |---|---|

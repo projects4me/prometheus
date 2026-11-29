@@ -1,7 +1,9 @@
 # Migration: today → Phase 4
 
-> **Proposed (Phase 4), not yet in force.** Input for planning Phase 4 (the Nestor idea). Describes `dev` as of
-> aprom-5106 (29 Nov 2026), before Phase 3b finished: refresh the file paths before the switch-over.
+> **The Phase 4 working list, not a rule.** Input for planning and building Phase 4 (the Nestor idea). It was
+> written against `dev` on 29 Nov 2026 (aprom-5106) and its file paths were refreshed in the switch-over
+> (aprom-5109). The rules are in [design-system.md](design-system.md) and [scss-architecture.md](scss-architecture.md);
+> this file is deleted in step 8.
 
 How to read this file: §1 is the build order. §2 lists every component and what Phase 4 does to it. §3 is the
 list that matters most for planning: **gaps** (features today's app has that the canvas doesn't draw; they stay,
@@ -16,7 +18,7 @@ and create shared index entries up front.
 
 | Step | Issues | Depends on |
 |---|---|---|
-| 0 | **Switch-over**: move these docs into place (see [README](README.md)) | Phase 3b merged; D1–D9 answered |
+| 0 | **Switch-over** (done, aprom-5109): these docs moved into place | Phase 3b merged; D1–D9 answered |
 | 1 | **Tokens v2**: semantic tokens, dark block, `color-scheme`, breakpoint variables, theme preference (D8, D9) | 0 |
 | 2 | **Base**: type, focus ring, `overflow-wrap` for user content, reduced motion. **Icons**: the D3 set behind `AppUi::Icon` | 1 |
 | 3 | **Shell**: header, project switcher, breadcrumb in the header, sidebar (+ new Navigation entries), drawer, page container, `PageHead`, route-derived page class | 2 |
@@ -135,21 +137,19 @@ that need Gaia (or Hermes) changes.
 | [Workflow editor](screens/ws/workflow.md) | Name and Scope fields; the real node catalog (about 23 kinds in 4 groups, drawn as 6); ports, branches and zoom (drawn as a straight chain) | Wait step; Skill field; separate Publish (today a status value); recent runs on load |
 | [Workflow run](screens/ws/workflow-run.md) | — | **New route** `app.workflow.run` (runs show today as `RunsBox`/`RunStepsBox` in the editor); log text; Cancel/Re-run (no Gaia action; contract); live updates |
 
-## 4. Decisions for the reviewer
+## 4. Decisions for the reviewer (answered)
 
-Beyond D1–D9 in the [design system](design-system.md#1-decisions-to-confirm-before-the-switch-over):
+D1–D9 are answered in the [design system §1](design-system.md#1-decisions-answered-by-the-reviewer-29-nov-2026).
+The rest, answered 29 Nov 2026 (also in [design system §1a](design-system.md#1a-further-decisions-answered)):
 
-1. **Roles permission model.** Keep today's values (Allow/None for actions; All/Members/None for scoped resources;
-   a Fields tab), restyled, or adopt the canvas's four levels on every action. The second is an ACL contract change
-   in Gaia with its own issues. Recommended: restyle now, four-level model as a separate idea.
-2. **Roles browser.** The canvas replaces the role QuickList with a select. Recommended: keep the list (it has
-   search, saved searches and coverage) in the split view's list pane.
-3. **Collapsed sidebar:** hover expands (today) or tooltips (canvas).
-4. **Docs lock rule:** today the creator locks a page; the canvas says "only managers can edit".
-5. **Agent sponsor:** required (canvas) or optional (today).
-6. **Settings:** the in-page tab card duplicates the settings sub-navigation; keep one.
-7. **User profile editing:** inline (today) or an Edit button with a new edit route.
-8. **Screens reference shots:** keep today's `docs/ui/screens/` beside the new specs (as `current/`) or drop them.
+1. **Roles permission model:** restyle now (today's values, a Fields tab); the four-level model is a separate idea.
+2. **Roles browser:** keep the list in the split view's list pane.
+3. **Collapsed sidebar:** tooltips (canvas).
+4. **Docs lock rule:** the creator locks a page (today).
+5. **Agent sponsor:** optional (today).
+6. **Settings:** keep the sub-navigation and drop the in-page tab card.
+7. **User profile editing:** inline (today).
+8. **Screens reference shots:** keep today's as `docs/ui/screens/current/` until step 8, then drop them.
 
 ## 5. Components without a doc yet
 

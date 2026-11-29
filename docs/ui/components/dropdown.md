@@ -1,6 +1,6 @@
 # Dropdown
 
-> **Proposed (Phase 4), not yet in force.** Generated from the modern-UI canvas library card; see the [component index](README.md) and the [design system](../design-system.md).
+> **Phase 4 spec, in force.** Generated from the modern-UI canvas library card; see the [component index](README.md) and the [design system](../design-system.md).
 
 **Group:** Actions · **Today:** In the Component Library today (stable or experimental entry) · **Phase 4 change:** Restyle
 
@@ -10,7 +10,7 @@ A button that opens a menu of actions. Measures on open and flips up or to the e
 
 | Component | Where it is | Current docs |
 |---|---|---|
-| `AppUi::Dropdown` | `app/components/app-ui/dropdown.hbs` ✓ | [`public/ui-docs/dropdown.md`](../../../../public/ui-docs/dropdown.md) |
+| `AppUi::Dropdown` | `app/components/app-ui/dropdown.hbs` ✓ | [`public/ui-docs/dropdown.md`](../../../public/ui-docs/dropdown.md) |
 
 ![Dropdown](img/dropdown.png)
 

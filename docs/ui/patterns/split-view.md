@@ -1,6 +1,6 @@
 # Split view
 
-> **Proposed (Phase 4), not yet in force.** Component: [Split view](../components/split-view.md) (`AppUi::SplitView`, **new**).
+> **Phase 4 spec, in force.** Component: [Split view](../components/split-view.md) (`AppUi::SplitView`, **new**).
 
 Screens with several side-by-side panes where the user's focus moves between them over time: on Ideas the chat
 matters first and the plan later; on Docs the page tree, the editor and the comments compete for width. The split

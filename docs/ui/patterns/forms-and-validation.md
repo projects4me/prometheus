@@ -1,6 +1,6 @@
 # Forms and validation
 
-> **Proposed (Phase 4), not yet in force.** Components: [Text field](../components/text-field.md),
+> **Phase 4 spec, in force.** Components: [Text field](../components/text-field.md),
 > [Masked input](../components/masked-input.md), [Text area](../components/text-area.md),
 > [Select and relate fields](../components/select-and-relate-fields.md),
 > [Date, checkbox, switch, upload, search](../components/date-checkbox-switch-upload-search.md),

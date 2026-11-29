@@ -1,6 +1,6 @@
 # Masked input
 
-> **Proposed (Phase 4), not yet in force.** Generated from the modern-UI canvas library card; see the [component index](README.md) and the [design system](../design-system.md).
+> **Phase 4 spec, in force.** Generated from the modern-UI canvas library card; see the [component index](README.md) and the [design system](../design-system.md).
 
 **Group:** Inputs · **Today:** In the Component Library today (stable or experimental entry) · **Phase 4 change:** Restyle
 
@@ -10,7 +10,7 @@ Fixed-format values (time, codes, keys). The pattern shows faintly behind what y
 
 | Component | Where it is | Current docs |
 |---|---|---|
-| `FormFields::FieldText @mask` | `app/components/form-fields/field-text.hbs` ✓ | [`public/ui-docs/form-fields.md`](../../../../public/ui-docs/form-fields.md) |
+| `FormFields::FieldText @mask` | `app/components/form-fields/field-text.hbs` ✓ | [`public/ui-docs/form-fields.md`](../../../public/ui-docs/form-fields.md) |
 
 > Today `FormFields::FieldText` filters characters with the `apply-mask` modifier (`alpha`, `alphanumeric`, `email` character classes). Format masks with fixed parts (duration `03h 00m`, dates) are **new**: extend the same modifier rather than adding a second one.
 

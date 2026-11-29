@@ -1,6 +1,6 @@
 # Workflow run
 
-> **Proposed (Phase 4), not yet in force.** Canvas artboard `WorkflowRun`. Design rules: [design system](../../design-system.md).
+> **Phase 4 spec, in force.** Canvas artboard `WorkflowRun`. Design rules: [design system](../../design-system.md).
 
 | | |
 |---|---|

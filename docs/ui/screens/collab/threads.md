@@ -1,6 +1,6 @@
 # Threads
 
-> **Proposed (Phase 4), not yet in force.** Canvas artboard `Threads`. Design rules: [design system](../../design-system.md).
+> **Phase 4 spec, in force.** Canvas artboard `Threads`. Design rules: [design system](../../design-system.md).
 
 | | |
 |---|---|

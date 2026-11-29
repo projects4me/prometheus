@@ -1,6 +1,6 @@
 # Access denied
 
-> **Proposed (Phase 4), not yet in force.** Canvas artboard `AccessDenied`. Design rules: [design system](../../design-system.md).
+> **Phase 4 spec, in force.** Canvas artboard `AccessDenied`. Design rules: [design system](../../design-system.md).
 
 | | |
 |---|---|

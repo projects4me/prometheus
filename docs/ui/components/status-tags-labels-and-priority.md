@@ -1,6 +1,6 @@
 # Status, tags, labels and priority
 
-> **Proposed (Phase 4), not yet in force.** Generated from the modern-UI canvas library card; see the [component index](README.md) and the [design system](../design-system.md).
+> **Phase 4 spec, in force.** Generated from the modern-UI canvas library card; see the [component index](README.md) and the [design system](../design-system.md).
 
 **Group:** Display · **Today:** In the Component Library today (stable or experimental entry) · **Phase 4 change:** Restyle
 
@@ -10,8 +10,8 @@ Small markers. A status always reads as a word; priority always has a label or t
 
 | Component | Where it is | Current docs |
 |---|---|---|
-| `AppUi::StatusLabel` | `app/components/app-ui/status-label.hbs` ✓ | [`public/ui-docs/app-ui-status-label.md`](../../../../public/ui-docs/app-ui-status-label.md) |
-| `AppUi::Tag` | `app/components/app-ui/tag.hbs` ✓ | [`public/ui-docs/app-ui-tag.md`](../../../../public/ui-docs/app-ui-tag.md) |
+| `AppUi::StatusLabel` | `app/components/app-ui/status-label.hbs` ✓ | [`public/ui-docs/app-ui-status-label.md`](../../../public/ui-docs/app-ui-status-label.md) |
+| `AppUi::Tag` | `app/components/app-ui/tag.hbs` ✓ | [`public/ui-docs/app-ui-tag.md`](../../../public/ui-docs/app-ui-tag.md) |
 | `.label` | CSS classes / tokens (see [SCSS architecture](../scss-architecture.md)) | — |
 | `.badge` | CSS classes / tokens (see [SCSS architecture](../scss-architecture.md)) | — |
 | `AppUi::PriorityIcon` | `app/components/app-ui/priority-icon.hbs` ✓ | — |

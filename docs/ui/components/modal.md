@@ -1,6 +1,6 @@
 # Modal
 
-> **Proposed (Phase 4), not yet in force.** Generated from the modern-UI canvas library card; see the [component index](README.md) and the [design system](../design-system.md).
+> **Phase 4 spec, in force.** Generated from the modern-UI canvas library card; see the [component index](README.md) and the [design system](../design-system.md).
 
 **Group:** Overlays · **Today:** In the Component Library today (stable or experimental entry) · **Phase 4 change:** Restyle + new options
 
@@ -10,7 +10,7 @@ A focused task on top of the page. The whole backdrop scrolls, so a long form sc
 
 | Component | Where it is | Current docs |
 |---|---|---|
-| `AppUi::Modal` | `app/components/app-ui/modal.hbs` ✓ | [`public/ui-docs/modal.md`](../../../../public/ui-docs/modal.md) |
+| `AppUi::Modal` | `app/components/app-ui/modal.hbs` ✓ | [`public/ui-docs/modal.md`](../../../public/ui-docs/modal.md) |
 
 ![Modal](img/modal.png)
 

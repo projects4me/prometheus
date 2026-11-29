@@ -1,6 +1,6 @@
 # Tables at narrow widths
 
-> **Proposed (Phase 4), not yet in force.** Components: [Data table](../components/data-table.md),
+> **Phase 4 spec, in force.** Components: [Data table](../components/data-table.md),
 > [List toolbar and pager](../components/list-toolbar-and-pager.md), [Quick list](../components/quick-list.md).
 
 | Desktop | Phone |

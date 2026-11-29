@@ -1,6 +1,6 @@
 # Dashboard
 
-> **Proposed (Phase 4), not yet in force.** Canvas artboard `Dashboard`. Design rules: [design system](../../design-system.md).
+> **Phase 4 spec, in force.** Canvas artboard `Dashboard`. Design rules: [design system](../../design-system.md).
 
 | | |
 |---|---|

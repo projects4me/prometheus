@@ -1,8 +1,7 @@
 # Prometheus UI and design system (v2)
 
-> **Proposed (Phase 4), not yet in force.** Until the pre-Phase 4 switch-over issue moves this file to
-> `docs/ui/design-system.md`, the current [design system](../design-system.md) governs every change. Don't build
-> anything from this file before then.
+> **In force (Phase 4).** This file replaced the Bootstrap/AdminLTE-era design system in the switch-over
+> (aprom-5109). The earlier version is in git history. `migration.md` is the Phase 4 working list, not a rule.
 
 Phase 4 of aprom-4999 gives Prometheus a new look on the CSS foundation that Phases 1–3b built: our own tokens,
 base styles, shell and components, in cascade layers, with no Bootstrap or AdminLTE. The look is defined by the
@@ -17,22 +16,37 @@ modern-UI concept canvas, which is exported here as files:
 | Where styles go | [`scss-architecture.md`](scss-architecture.md) |
 | Today → Phase 4, per component and screen, in build order | [`migration.md`](migration.md) |
 
-## 1. Decisions to confirm before the switch-over
+## 1. Decisions (answered by the reviewer, 29 Nov 2026)
 
-The canvas makes these choices. Each one reverses a rule of the current design system, so each needs the
-reviewer's explicit yes. The tokens are set up so that the losing option costs one token change, not a rewrite.
+The canvas choices below each reverse a rule of the earlier design system; the reviewer confirmed all nine as
+proposed. The tokens are set up so that a later change costs one token change, not a rewrite.
 
-| # | Decision | Canvas (proposed) | Alternative | Cost of switching later |
-|---|---|---|---|---|
-| D1 | Corners | Rounded: cards 8px, controls 6px, pills round (`--p4m-radius-card`, `-control`, `-pill`) | Square (all three 0; the canvas has a Square corners switch) | Three token values |
-| D2 | Font | Inter, 14px base | Source Sans 3 (today's family, renamed by Google), 15px base | One token plus the font import |
-| D3 | Icons | Own SVG line icons, 16px, 1.8px stroke | Font Awesome 4.7 (today) | Inside `AppUi::Icon` only |
-| D4 | Shadows | Three levels, overlays only (§4.6); flat cards | None | Token values |
-| D5 | Box accent | 2px top line in the variant colour, inside a 1px bordered card | Today's 4px gradient bar ending in plum | `AppUi::Box` styles |
-| D6 | Form fields | Bordered inputs, labels in text colour | Today's underline inputs with crimson labels | Form-field styles |
-| D7 | Status colours | Seven tinted pairs (text on a light tint, §4.2) | Today's solid labels | Status tokens |
-| D8 | Dark mode | Yes: a second set of token values, toggle in the header (account menu on phones) | Not now | Ship later; tokens are ready |
-| D9 | Theme storage | Browser first (`localStorage`) | Gaia user setting (a contract change with its own Gaia issue) | Additive |
+| # | Decision | Answer | Notes |
+|---|---|---|---|
+| D1 | Corners | **Rounded**: cards 8px, controls 6px, pills round (`--p4m-radius-card`, `-control`, `-pill`) | Square was the alternative (three token values) |
+| D2 | Font | **Inter, 14px base**, self-hosted woff2 files | Not a Google Fonts link or an npm package |
+| D3 | Icons | **Own SVG line icons**, 16px, 1.8px stroke, behind `AppUi::Icon` | Font Awesome is removed in step 8 of the migration |
+| D4 | Shadows | **Three levels, overlays only** (§4.6); flat cards | |
+| D5 | Box accent | **2px top line** in the variant colour, inside a 1px bordered card | Replaces the 4px gradient bar |
+| D6 | Form fields | **Bordered inputs**, labels in text colour | Replaces underline inputs with crimson labels |
+| D7 | Status colours | **Seven tinted pairs** (text on a light tint, §4.2) | Replaces solid labels |
+| D8 | Dark mode | **Yes**: a second set of token values, toggle in the header (account menu on phones) | |
+| D9 | Theme storage | **Browser** (`localStorage`) | A Gaia user setting can be a separate idea later |
+
+### 1a. Further decisions (answered)
+
+These were the open questions in `migration.md` §4.
+
+| # | Decision | Answer |
+|---|---|---|
+| 1 | Roles permission model | **Restyle now** (Allow/None for actions; All/Members/None for scoped resources; a Fields tab). The canvas's four-level model is a separate idea (an ACL contract change in Gaia) |
+| 2 | Roles browser | **Keep the list** (search, saved searches, coverage) in the split view's list pane |
+| 3 | Collapsed sidebar | **Tooltips** (as the canvas), not hover-expand |
+| 4 | Docs lock rule | **The creator locks** a page (today's rule) |
+| 5 | Agent sponsor | **Optional** (today's behaviour) |
+| 6 | Settings navigation | **Keep the sub-navigation** and drop the in-page tab card |
+| 7 | User profile editing | **Inline** (today's behaviour) |
+| 8 | Reference shots | **Keep today's** `docs/ui/screens/current/` until step 8 of the migration, then drop them |
 
 Everything else in this file (principles, layout, behaviour) is either agreed already or follows from the
 principles.
@@ -316,7 +330,7 @@ Each component page has a "When it goes wrong" table with its own cases.
 ## 12. Icons, tooltips, dropdowns, avatars, dates (carried over)
 
 - **Icons** are `<AppUi::Icon @name="plus" />` only; never hand-written icon markup or icon class strings in JS.
-  D3 decides the set behind it.
+  The set behind it is the own SVG set (D3).
 - **Tooltips** are the `{{tooltip}}` modifier (plain text, translated); rich ones `{{initialize-tooltip}}`. No
   `data-toggle`.
 - **Dropdowns** are `AppUi::Dropdown` or `{{dropdown-toggle}}`; no Bootstrap/AdminLTE JS or jQuery plugins.
@@ -352,7 +366,7 @@ canvas library cards are the target for those entries: the same options, states 
 
 ## 15. Prototypes
 
-Prototypes of features still being designed live in [`../prototypes/<feature>/`](../prototypes/), as today. A
+Prototypes of features still being designed live in [`prototypes/<feature>/`](prototypes/), as today. A
 prototype decides layout, content and flow; this file and the components decide how it is built.
 
 ## 16. Checklist for every Phase 4 UI change
@@ -369,3 +383,48 @@ prototype decides layout, content and flow; this file and the components decide 
 - [ ] Strings in `translations/en-us.json`; `data-test-*` selectors; acceptance tests pass
 - [ ] Before/after screenshots (desktop and phone, light and dark) in the PR
 - [ ] Every feature of today's screen still there; anything new has its own issue
+- [ ] Spec images matched at 1440 / 820 / 390px, light and dark, and attached to the PR as before/after screenshots
+- [ ] Acceptance tests pass and select on `data-test-*` only
+- [ ] Every string is in `translations/en-us.json`
+- [ ] Every listed gap in `migration.md` §3 for the screen is kept
+- [ ] The component page, the ui-docs entry and the Component Library entry are updated (R6)
+- [ ] No new `!important`, bare generic class or stacked variant (`.box.box-primary`) in touched files, and the `!important` count of each touched file is lower
+- [ ] A legacy class is moved to `error` in `lib/template-lint/compat-classes.mjs` and deleted from `legacy/` only when no template uses it any more; the PR lists the ones still in use, and they go with the screen that drops the last use, or in step 8
+
+## 17. Compatibility layer (deprecated)
+
+The Bootstrap 3 / AdminLTE 2 class names that `app/styles/legacy/` holds (the grid and component classes
+below) are a **compatibility layer**: they exist so the templates didn't have to change when Bootstrap and AdminLTE
+were removed. The layer is **deprecated**. Phase 4 of aprom-4999 replaces these classes with components and the
+foundation's own classes; until then:
+
+- **New code doesn't add uses.** Reuse a component instead: `AppUi::Box` for boxes (see [components/box.md](components/box.md)), `AppUi::Button`,
+  `AppUi::Tabs`, `AppUi::Table` / `AppUi::DataTable`, `AppUi::Modal`, `AppUi::Dropdown`, `FormFields::*` for forms
+  (section 9).
+- **Where no component does the job yet** (the page grid, a utility class), a new page may still use the class. The
+  template-lint rule `p4m/no-compat-classes` reports it as a warning; leave it as a warning, don't disable it.
+- **Existing uses stay** until Phase 4 replaces them; they need no todos while the rule warns.
+
+The rule and its class list are described in [`docs/ci/lint.md`](../ci/lint.md#our-own-rules). The list lives in one
+place, `lib/template-lint/compat-classes.mjs`, by legacy file; a test keeps this table in step with it. Phase 4
+moves a class from `warn` to `error` there once it has its replacement.
+
+| Legacy file (`app/styles/legacy/`) | Deprecated classes |
+|---|---|
+| `_grid.scss` | `.clearfix`, `.col-lg-10`, `.col-md-1`, `.col-md-2`, `.col-md-3`, `.col-md-4`, `.col-md-5`, `.col-md-6`, `.col-md-7`, `.col-md-8`, `.col-md-9`, `.col-md-10`, `.col-md-12`, `.col-md-pull-4`, `.col-md-push-8`, `.col-sm-1`, `.col-sm-2`, `.col-sm-3`, `.col-sm-4`, `.col-sm-6`, `.col-sm-10`, `.col-sm-12`, `.col-sm-pull-1`, `.col-sm-push-8`, `.col-xs-1`, `.col-xs-2`, `.col-xs-3`, `.col-xs-6`, `.col-xs-9`, `.col-xs-10`, `.col-xs-12`, `.hidden-sm`, `.hidden-xs`, `.row`, `.visible-xs-inline` |
+| `components/_box.scss` | `.box`, `.box-body`, `.box-danger`, `.box-default`, `.box-footer`, `.box-header`, `.box-info`, `.box-primary`, `.box-solid`, `.box-success`, `.box-title`, `.box-tools`, `.box-warning`, `.btn-box-tool`, `.collapsed-box`, `.overlay`, `.with-border` |
+| `components/_buttons.scss` | `.btn`, `.btn-block`, `.btn-danger`, `.btn-default`, `.btn-flat`, `.btn-group`, `.btn-group-sm`, `.btn-group-xs`, `.btn-link`, `.btn-primary`, `.btn-sm`, `.btn-success`, `.btn-xs` |
+| `components/_forms.scss` | `.checkbox`, `.checkbox-inline`, `.checkbox-primary`, `.form-control`, `.form-control-feedback`, `.form-group`, `.form-inline`, `.has-feedback`, `.help-block`, `.icheck`, `.input-group`, `.input-group-addon`, `.input-group-btn`, `.input-sm` |
+| `components/_tables.scss` | `.table`, `.table-bordered`, `.table-condensed`, `.table-hover`, `.table-responsive`, `.table-striped` |
+| `components/_labels.scss` | `.alert`, `.alert-danger`, `.alert-warning`, `.badge`, `.callout`, `.callout-danger`, `.callout-info`, `.callout-success`, `.callout-warning`, `.info-box`, `.info-box-content`, `.info-box-icon`, `.info-box-number`, `.info-box-text`, `.label`, `.label-danger`, `.label-default`, `.label-info`, `.label-primary`, `.label-success`, `.label-warning`, `.progress`, `.progress-bar`, `.progress-description` |
+| `components/_nav.scss` | `.breadcrumb`, `.nav`, `.nav-divider`, `.nav-pills`, `.nav-stacked`, `.nav-tabs`, `.nav-tabs-custom`, `.pagination`, `.tab-content`, `.tab-pane` |
+| `components/_dropdown.scss` | `.divider`, `.dropdown`, `.dropdown-header`, `.dropdown-menu`, `.dropdown-menu-right`, `.dropdown-toggle` |
+| `components/_modal.scss` | `.modal-body`, `.modal-content`, `.modal-dialog`, `.modal-footer`, `.modal-header`, `.modal-title` |
+| `components/_utilities.scss` | `.bg-aqua`, `.bg-blue`, `.bg-gray`, `.bg-green`, `.bg-orange`, `.bg-primary`, `.bg-purple`, `.bg-red`, `.bg-yellow`, `.caret`, `.close`, `.hidden`, `.img-responsive`, `.lead`, `.list-inline`, `.list-unstyled`, `.margin-bottom`, `.no-padding`, `.pull-left`, `.pull-right`, `.small`, `.text-aqua`, `.text-bold`, `.text-center`, `.text-danger`, `.text-green`, `.text-info`, `.text-muted`, `.text-red`, `.text-right`, `.text-success`, `.text-teal`, `.text-warning`, `.text-yellow`, `.uppercase` |
+| `components/_widgets.scss` | `.box-comment`, `.box-comments`, `.comment-text`, `.error-content`, `.error-page`, `.login-box`, `.login-box-body`, `.login-box-msg`, `.login-logo`, `.product-list-in-box`, `.products-list`, `.time-label`, `.timeline`, `.timeline-body`, `.timeline-header`, `.timeline-item`, `.user-block`, `.users-list`, `.users-list-date`, `.users-list-name` |
+| `_third-party.scss` | `.glyphicon`, `.glyphicon-envelope`, `.glyphicon-lock` |
+
+Not in the list: the app shell (`shell/`) and base styles (`base/`, `.sr-only`), which are rendered once or aren't
+compatibility classes; the state classes `active`, `disabled`, `open` and `show`, which our own components toggle;
+generic words AdminLTE styles only inside its widgets (`description`, `headline`, `image`, `item`, `name`, `time`,
+`username`), which module styles use too; and Font Awesome (`fa`) and ionicons (`ion`).

@@ -1,6 +1,6 @@
 # Overlays and modals
 
-> **Proposed (Phase 4), not yet in force.** Components: [Modal](../components/modal.md), [Confirm dialog](../components/confirm-dialog.md),
+> **Phase 4 spec, in force.** Components: [Modal](../components/modal.md), [Confirm dialog](../components/confirm-dialog.md),
 > [Large modal and bottom sheet](../components/large-modal-and-bottom-sheet.md), [Dropdown](../components/dropdown.md),
 > [Tooltip](../components/tooltip.md).
 

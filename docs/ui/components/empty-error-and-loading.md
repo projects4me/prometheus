@@ -1,6 +1,6 @@
 # Empty, error and loading
 
-> **Proposed (Phase 4), not yet in force.** Generated from the modern-UI canvas library card; see the [component index](README.md) and the [design system](../design-system.md).
+> **Phase 4 spec, in force.** Generated from the modern-UI canvas library card; see the [component index](README.md) and the [design system](../design-system.md).
 
 **Group:** Feedback · **Today:** In the Component Library today (stable or experimental entry) · **Phase 4 change:** Restyle
 
@@ -10,8 +10,8 @@ What a region shows when it has nothing, failed, or is still loading. Skeletons 
 
 | Component | Where it is | Current docs |
 |---|---|---|
-| `AppUi::EmptyState` | `app/components/app-ui/empty-state.hbs` ✓ | [`public/ui-docs/app-ui-empty-state.md`](../../../../public/ui-docs/app-ui-empty-state.md) |
-| `QuickList @error` | `app/components/quick-list/index.hbs` ✓ | [`public/ui-docs/quick-list.md`](../../../../public/ui-docs/quick-list.md) |
+| `AppUi::EmptyState` | `app/components/app-ui/empty-state.hbs` ✓ | [`public/ui-docs/app-ui-empty-state.md`](../../../public/ui-docs/app-ui-empty-state.md) |
+| `QuickList @error` | `app/components/quick-list/index.hbs` ✓ | [`public/ui-docs/quick-list.md`](../../../public/ui-docs/quick-list.md) |
 | `AppUi::Loader` | `app/components/app-ui/loader.hbs` ✓ | — |
 | `AppUi::Skeleton::*` | `app/components/app-ui/skeleton/` ✓ | — |
 

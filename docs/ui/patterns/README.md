@@ -1,6 +1,6 @@
 # Patterns
 
-> **Proposed (Phase 4), not yet in force.**
+> **Phase 4 spec, in force.**
 
 Behaviour shared by several screens. A screen spec says which patterns it uses; the pattern says how they behave.
 Components describe the parts; patterns describe how the parts work together.

@@ -1,6 +1,6 @@
 # Quick list
 
-> **Proposed (Phase 4), not yet in force.** Generated from the modern-UI canvas library card; see the [component index](README.md) and the [design system](../design-system.md).
+> **Phase 4 spec, in force.** Generated from the modern-UI canvas library card; see the [component index](README.md) and the [design system](../design-system.md).
 
 **Group:** Lists · **Today:** In the Component Library today (stable or experimental entry) · **Phase 4 change:** Restyle
 
@@ -10,7 +10,7 @@ A narrow list of records in a box, for side lists and list-and-detail screens. L
 
 | Component | Where it is | Current docs |
 |---|---|---|
-| `QuickList` | `app/components/quick-list/index.hbs` ✓ | [`public/ui-docs/quick-list.md`](../../../../public/ui-docs/quick-list.md) |
+| `QuickList` | `app/components/quick-list/index.hbs` ✓ | [`public/ui-docs/quick-list.md`](../../../public/ui-docs/quick-list.md) |
 | `QuickList::Item` | `app/components/quick-list/item.hbs` ✓ | — |
 
 ![Quick list](img/quick-list.png)

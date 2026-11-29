@@ -1,6 +1,6 @@
 # Avatar and user chip
 
-> **Proposed (Phase 4), not yet in force.** Generated from the modern-UI canvas library card; see the [component index](README.md) and the [design system](../design-system.md).
+> **Phase 4 spec, in force.** Generated from the modern-UI canvas library card; see the [component index](README.md) and the [design system](../design-system.md).
 
 **Group:** Display · **Today:** In the Component Library today (stable or experimental entry) · **Phase 4 change:** Restyle
 
@@ -10,8 +10,8 @@ A person or an agent. Agents carry a robot marker so they are never mistaken for
 
 | Component | Where it is | Current docs |
 |---|---|---|
-| `AppUi::Avatar` | `app/components/app-ui/avatar.hbs` ✓ | [`public/ui-docs/app-ui-avatar.md`](../../../../public/ui-docs/app-ui-avatar.md) |
-| `AppUi::UserChip` | `app/components/app-ui/user-chip.hbs` ✓ | [`public/ui-docs/app-ui-user-chip.md`](../../../../public/ui-docs/app-ui-user-chip.md) |
+| `AppUi::Avatar` | `app/components/app-ui/avatar.hbs` ✓ | [`public/ui-docs/app-ui-avatar.md`](../../../public/ui-docs/app-ui-avatar.md) |
+| `AppUi::UserChip` | `app/components/app-ui/user-chip.hbs` ✓ | [`public/ui-docs/app-ui-user-chip.md`](../../../public/ui-docs/app-ui-user-chip.md) |
 
 ![Avatar and user chip](img/avatar-and-user-chip.png)
 

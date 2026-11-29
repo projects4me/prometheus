@@ -1,6 +1,6 @@
 # Issue quick view
 
-> **Proposed (Phase 4), not yet in force.** Component: [Issue quick view](../components/issue-quick-view.md)
+> **Phase 4 spec, in force.** Component: [Issue quick view](../components/issue-quick-view.md)
 > (`Issue::QuickView`, **new**, generalises `AppUi::GanttChart::IssueDetailsPanel`).
 
 Opens an issue beside the task board, the gantt or the issue list, so the user can read and change it without

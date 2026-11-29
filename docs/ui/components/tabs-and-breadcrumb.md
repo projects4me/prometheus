@@ -1,6 +1,6 @@
 # Tabs and breadcrumb
 
-> **Proposed (Phase 4), not yet in force.** Generated from the modern-UI canvas library card; see the [component index](README.md) and the [design system](../design-system.md).
+> **Phase 4 spec, in force.** Generated from the modern-UI canvas library card; see the [component index](README.md) and the [design system](../design-system.md).
 
 **Group:** Navigation · **Today:** In the Component Library today (stable or experimental entry) · **Phase 4 change:** Restyle
 
@@ -10,7 +10,7 @@ Tabs switch panes inside a box; the breadcrumb shows the path below the project.
 
 | Component | Where it is | Current docs |
 |---|---|---|
-| `AppUi::Tabs` | `app/components/app-ui/tabs.hbs` ✓ | [`public/ui-docs/tabs.md`](../../../../public/ui-docs/tabs.md) |
+| `AppUi::Tabs` | `app/components/app-ui/tabs.hbs` ✓ | [`public/ui-docs/tabs.md`](../../../public/ui-docs/tabs.md) |
 | `.breadcrumb` | CSS classes / tokens (see [SCSS architecture](../scss-architecture.md)) | — |
 
 ![Tabs and breadcrumb](img/tabs-and-breadcrumb.png)

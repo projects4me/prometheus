@@ -1,6 +1,6 @@
 # Floating feedback
 
-> **Proposed (Phase 4), not yet in force.** Components: [Toast](../components/toast.md) (**new**),
+> **Phase 4 spec, in force.** Components: [Toast](../components/toast.md) (**new**),
 > [Banner](../components/banner.md) (**new**), [Callout and alert](../components/callout-and-alert.md),
 > [Empty, error and loading](../components/empty-error-and-loading.md).
 

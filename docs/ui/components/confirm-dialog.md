@@ -1,6 +1,6 @@
 # Confirm dialog
 
-> **Proposed (Phase 4), not yet in force.** Generated from the modern-UI canvas library card; see the [component index](README.md) and the [design system](../design-system.md).
+> **Phase 4 spec, in force.** Generated from the modern-UI canvas library card; see the [component index](README.md) and the [design system](../design-system.md).
 
 **Group:** Overlays · **Today:** New component · **Phase 4 change:** New component
 
@@ -10,7 +10,7 @@ Confirms a destructive action. The worst cases (delete a workspace or project) a
 
 | Component | Where it is | Current docs |
 |---|---|---|
-| `AppUi::Modal @tone=danger` | `app/components/app-ui/modal.hbs` ✓ | [`public/ui-docs/modal.md`](../../../../public/ui-docs/modal.md) |
+| `AppUi::Modal @tone=danger` | `app/components/app-ui/modal.hbs` ✓ | [`public/ui-docs/modal.md`](../../../public/ui-docs/modal.md) |
 
 > A variant of `AppUi::Modal` (`@tone="danger"`), not a separate component.
 

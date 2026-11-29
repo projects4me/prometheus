@@ -1,6 +1,6 @@
 # Text field
 
-> **Proposed (Phase 4), not yet in force.** Generated from the modern-UI canvas library card; see the [component index](README.md) and the [design system](../design-system.md).
+> **Phase 4 spec, in force.** Generated from the modern-UI canvas library card; see the [component index](README.md) and the [design system](../design-system.md).
 
 **Group:** Inputs · **Today:** In the Component Library today (stable or experimental entry) · **Phase 4 change:** Restyle
 
@@ -10,7 +10,7 @@ Single-line input with its label above. The error shows after you first leave th
 
 | Component | Where it is | Current docs |
 |---|---|---|
-| `FormFields::FieldText` | `app/components/form-fields/field-text.hbs` ✓ | [`public/ui-docs/form-fields.md`](../../../../public/ui-docs/form-fields.md) |
+| `FormFields::FieldText` | `app/components/form-fields/field-text.hbs` ✓ | [`public/ui-docs/form-fields.md`](../../../public/ui-docs/form-fields.md) |
 
 ![Text field](img/text-field.png)
 

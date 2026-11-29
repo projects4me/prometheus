@@ -1,7 +1,6 @@
 # SCSS architecture (Phase 4)
 
-> **Proposed (Phase 4), not yet in force.** Replaces §11 "Where styles go" of the current design system at the
-> switch-over. Until then, §11 of [`../design-system.md`](../design-system.md) applies.
+> **In force (Phase 4).** Replaces §11 "Where styles go" of the earlier design system (aprom-5109).
 
 Phase 3b (aprom-5078 and its children) already put every stylesheet into cascade layers. Phase 4 keeps that
 structure, fills the `components/` layer with the new components, moves the theme into `settings/`, and deletes
@@ -43,7 +42,23 @@ A later layer wins whatever the selector's specificity. Inside a layer, specific
 
 Never add a file outside the layers, never add to `legacy/`, never add `!important` outside `vendor/`.
 
+`!important` reverses the layer order (an `!important` in an earlier layer beats one in a later layer), so never use it to fix
+ordering: fix the layer, or raise the specificity inside the right layer. Third-party overrides are the one case,
+and they live only in `vendor/`.
+
 ## 3. Naming
+
+| Part | Form | Example |
+|---|---|---|
+| Root | The component's path in kebab case | `AppUi::SplitView` → `.app-ui-split-view` |
+| Part | `root__part` | `.app-ui-split-view__pane` |
+| Variant | `root--variant` on the root | `.app-ui-box--primary` |
+| State | `is-*` from the shared list: `is-open`, `is-active`, `is-selected`, `is-disabled`, `is-loading`, `is-pinned` | `.app-ui-tabs__tab.is-active` |
+
+Two bans: **bare generic classes** (`.active`, `.selected`, `.open`, `.side`, `.empty`, `.opt`, `.main`, `.search`,
+`.header`) and **stacked variants** (`.box.box-primary`: a variant is `--name` on the root, never two classes that
+must meet). **Convert when rebuilt, never in bulk:** an existing class is renamed only in an issue that rebuilds
+the component or screen that uses it.
 
 - **Component root class** = the component's path in kebab case: `AppUi::SplitView` → `.app-ui-split-view`,
   `Issue::QuickView` → `.issue-quick-view`. Inner elements use the root as prefix (`.app-ui-split-view__pane`)
@@ -52,7 +67,7 @@ Never add a file outside the layers, never add to `legacy/`, never add `!importa
   component and broke a layout. A modifier is `--name` on the root (`.app-ui-box--primary`) or a state class from
   the shared list (`is-open`, `is-active`, `is-selected`, `is-disabled`, `is-loading`, `is-pinned`).
 - **Page root class**: every route's top-level element carries its page class (`page-issue-detail`), set in one
-  place from the route name, not by hand in each template. Today only some templates have a root class (current
+  place from the route name, not by hand in each template. Today only some templates have a root class (earlier
   design system §11); the route-derived class comes with the Phase 4 shell issue. Page files scope under it.
 - **Module class**: the module's root (`.module-issue`), as today.
 - **State from data attributes** is fine for styling (`[data-issue="4752"]` is not; `[aria-selected="true"]`,
@@ -97,4 +112,8 @@ The CI style check from Phase 3b (files outside layers, `!important` outside `ve
 - raw `z-index` numbers and raw `border-radius` values in our files;
 - bare generic class selectors from the list in §3;
 - the template-lint rule `p4m/no-compat-classes` moves each legacy class from `warn` to `error` once its
-  replacement component has landed (`lib/template-lint/compat-classes.mjs`).
+  replacement component has landed (`lib/template-lint/compat-classes.mjs`);
+- the **`!important` ratchet**: the count in each file may only go down, and an issue removes the ones in the files
+  it rebuilds. Today there are 87 occurrences of the string in `app/styles/`: 67 in `legacy/`, 6 in `vendor/`, and the
+  other 14 are comments (the declarations outside those two layers were removed by aprom-5105 and the Phase 3b
+  issues before it); the check allows declarations only in `legacy/` and `vendor/`. The ratchet itself is aprom-5112.

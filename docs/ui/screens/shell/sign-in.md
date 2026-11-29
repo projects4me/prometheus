@@ -1,6 +1,6 @@
 # Sign in
 
-> **Proposed (Phase 4), not yet in force.** Canvas artboard `Signin`. Design rules: [design system](../../design-system.md).
+> **Phase 4 spec, in force.** Canvas artboard `Signin`. Design rules: [design system](../../design-system.md).
 
 | | |
 |---|---|

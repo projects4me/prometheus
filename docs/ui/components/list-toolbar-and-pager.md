@@ -1,6 +1,6 @@
 # List toolbar and pager
 
-> **Proposed (Phase 4), not yet in force.** Generated from the modern-UI canvas library card; see the [component index](README.md) and the [design system](../design-system.md).
+> **Phase 4 spec, in force.** Generated from the modern-UI canvas library card; see the [component index](README.md) and the [design system](../design-system.md).
 
 **Group:** Lists · **Today:** In the Component Library today (experimental) · **Phase 4 change:** Restyle
 
@@ -10,8 +10,8 @@ Search and actions above a list; the selection count and bulk actions replace th
 
 | Component | Where it is | Current docs |
 |---|---|---|
-| `AppUi::ListToolbar` | `app/components/app-ui/list-toolbar.hbs` ✓ | [`public/ui-docs/list-toolbar.md`](../../../../public/ui-docs/list-toolbar.md) |
-| `AppUi::Pager` | `app/components/app-ui/pager.hbs` ✓ | [`public/ui-docs/pager.md`](../../../../public/ui-docs/pager.md) |
+| `AppUi::ListToolbar` | `app/components/app-ui/list-toolbar.hbs` ✓ | [`public/ui-docs/list-toolbar.md`](../../../public/ui-docs/list-toolbar.md) |
+| `AppUi::Pager` | `app/components/app-ui/pager.hbs` ✓ | [`public/ui-docs/pager.md`](../../../public/ui-docs/pager.md) |
 
 ![List toolbar and pager](img/list-toolbar-and-pager.png)
 

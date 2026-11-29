@@ -1,6 +1,6 @@
 # Box
 
-> **Proposed (Phase 4), not yet in force.** Generated from the modern-UI canvas library card; see the [component index](README.md) and the [design system](../design-system.md).
+> **Phase 4 spec, in force.** Generated from the modern-UI canvas library card; see the [component index](README.md) and the [design system](../design-system.md).
 
 **Group:** Display · **Today:** In the Component Library today (stable or experimental entry) · **Phase 4 change:** Restyle
 
@@ -10,7 +10,7 @@ The container for every section of a page. The variant names the kind of section
 
 | Component | Where it is | Current docs |
 |---|---|---|
-| `AppUi::Box` | `app/components/app-ui/box.hbs` ✓ | [`public/ui-docs/app-ui-box.md`](../../../../public/ui-docs/app-ui-box.md) |
+| `AppUi::Box` | `app/components/app-ui/box.hbs` ✓ | [`public/ui-docs/app-ui-box.md`](../../../public/ui-docs/app-ui-box.md) |
 
 ![Box](img/box.png)
 

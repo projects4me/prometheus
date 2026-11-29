@@ -1,6 +1,6 @@
 # Components
 
-> **Proposed (Phase 4), not yet in force.** One page per card of the canvas Component Library. Each names the real Prometheus component(s), checked against `app/components/` on `dev` (✓), and marks what is new.
+> **Phase 4 spec, in force.** One page per card of the canvas Component Library. Each names the real Prometheus component(s), checked against `app/components/` on `dev` (✓), and marks what is new.
 
 Build screens only from these. If a screen needs something none of them does, ask before building (design system §2, "Reuse first").
 
