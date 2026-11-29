@@ -4,8 +4,8 @@
 // Owner: aprom-5084. Only the owner edits this file (aprom-5079 moved the imports here from app.scss).
 
 // Foundation element rules (docs/ui/foundation/README.md)
-@import '../foundation/base/reset';
-@import '../foundation/base/typography';
+@import 'reset';
+@import 'typography';
 
-// Keyframes (new animations go in _animations.scss)
-@import '../_animations.scss';
+// Keyframes (new animations go in base/_animations.scss)
+@import 'animations';
