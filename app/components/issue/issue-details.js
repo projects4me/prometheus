@@ -303,10 +303,9 @@ export default class IssueIssueDetailsComponent extends AppComponent {
      * @private
      */
     showUploadError(message) {
-        new Messenger().post({
-            message,
-            type: 'error',
-            showCloseButton: true
+        this.toasts.show({
+            text: String(message),
+            kind: 'error'
         });
     }
 
@@ -434,45 +433,29 @@ export default class IssueIssueDetailsComponent extends AppComponent {
         Logger.debug('IssueIssueDetailsComponent->deleteFile');
         let _self = this;
 
-        let deleting = new Messenger().post({
-            message: _self.intl.t("views.app.issue.detail.file.delete", { name: file.get('name'), htmlSafe: true }),
-            type: 'warning',
-            showCloseButton: true,
-            actions: {
-                confirm: {
-                    label: _self.intl.t("views.app.issue.detail.file.confirmdelete", { htmlSafe: true }).toString(),
-                    action: function () {
-                        // First remove from the relationship
-                        removeRecord(_self.issue.get('files'), file);
-                        
-                        // Then destroy the record
-                        file.destroyRecord().then(function () {
-                            return deleting.update({
-                                message: _self.intl.t("views.app.issue.detail.file.deleted"),
-                                type: 'success',
-                                actions: false
-                            });
-                        }).catch(() => {
-                            // If destroy fails, add the file back to the relationship
-                            pushRecords(_self.issue.get('files'), [file]);
-                            deleting.update({
-                                message: _self.intl.t("views.app.issue.detail.file.deletefailed"),
-                                type: 'error',
-                                actions: false
-                            });
-                        });
-                    }
-                },
-                cancel: {
-                    label: _self.intl.t("views.app.issue.detail.file.onsecondthought").toString(),
-                    action: function () {
-                        return deleting.update({
-                            message: _self.intl.t("views.app.issue.detail.file.deletecancel"),
-                            type: 'success',
-                            actions: false
-                        });
-                    }
-                }
+        let deleting = this.toasts.show({
+            text: _self.intl.t("views.app.issue.detail.file.delete", { name: file.get('name') }),
+            kind: 'info',
+            actionLabel: _self.intl.t("views.app.issue.detail.file.confirmdelete").toString(),
+            onAction: function () {
+                // First remove from the relationship
+                removeRecord(_self.issue.get('files'), file);
+
+                // Then destroy the record
+                file.destroyRecord().then(function () {
+                    deleting.update({
+                        text: _self.intl.t("views.app.issue.detail.file.deleted"),
+                        kind: 'success',
+                        duration: 3000
+                    });
+                }).catch(() => {
+                    // If destroy fails, add the file back to the relationship
+                    pushRecords(_self.issue.get('files'), [file]);
+                    deleting.update({
+                        text: _self.intl.t("views.app.issue.detail.file.deletefailed"),
+                        kind: 'error'
+                    });
+                });
             }
         });
     }
@@ -566,18 +549,16 @@ export default class IssueIssueDetailsComponent extends AppComponent {
                 let timelog = _self.store.createRecord('timelog');
                 _self.newTimeLog = timelog;
                 pushRecords(_self.issue.get('spent'), [newLog]);
-                new Messenger().post({
-                    message: _self.intl.t("views.app.issue.detail.timelog.added"),
-                    type: 'success',
-                    showCloseButton: true
+                _self.toasts.show({
+                    text: _self.intl.t("views.app.issue.detail.timelog.added"),
+                    kind: 'success'
                 });
 
             });
         } else {
-            new Messenger().post({
-                message: _self.intl.t("views.app.issue.detail.timelog.missing"),
-                type: 'error',
-                showCloseButton: true
+            this.toasts.show({
+                text: _self.intl.t("views.app.issue.detail.timelog.missing"),
+                kind: 'error'
             });
         }
 
@@ -610,19 +591,17 @@ export default class IssueIssueDetailsComponent extends AppComponent {
                 _self.newTimeLog = timelog;
                 pushRecords(_self.issue.estimated, [newLog]);
 
-                new Messenger().post({
-                    message: _self.intl.t("views.app.issue.detail.timelog.estimated"),
-                    type: 'success',
-                    showCloseButton: true
+                _self.toasts.show({
+                    text: _self.intl.t("views.app.issue.detail.timelog.estimated"),
+                    kind: 'success'
                 });
 
             });
 
         } else {
-            new Messenger().post({
-                message: _self.intl.t("views.app.issue.detail.timelog.estmissing"),
-                type: 'error',
-                showCloseButton: true
+            this.toasts.show({
+                text: _self.intl.t("views.app.issue.detail.timelog.estmissing"),
+                kind: 'error'
             });
         }
 
@@ -642,32 +621,25 @@ export default class IssueIssueDetailsComponent extends AppComponent {
         let _self = this;
         let intl = _self.intl;
 
-        let message = new Messenger().post({
-            message: intl.t("global.form.deletecicked").toString(),
-            type: 'warning',
-            showCloseButton: true,
-            actions: {
-                confirm: {
-                    label: intl.t("global.form.confirmcancel").toString(),
-                    action: function () {
-                        log.deleteRecord();
-                        log.save().then(function () {
-                            message.cancel();
-                            new Messenger().post({
-                                message: intl.t("global.form.deleted"),
-                                type: 'success',
-                                showCloseButton: true
-                            });
-                        });
-                    }
-                },
-                cancel: {
-                    label: intl.t("global.form.onsecondthought").toString(),
-                    action: function () {
-                        message.cancel();
-                    }
-                },
-
+        this.toasts.show({
+            text: intl.t("global.form.deletecicked").toString(),
+            kind: 'info',
+            actionLabel: intl.t("global.form.confirmcancel").toString(),
+            onAction: () => {
+                log.deleteRecord();
+                log.save().then(() => {
+                    this.toasts.show({
+                        text: intl.t("global.form.deleted"),
+                        kind: 'success',
+                        duration: 3000
+                    });
+                }).catch(() => {
+                    log.rollbackAttributes();
+                    this.toasts.show({
+                        text: intl.t("global.oops"),
+                        kind: 'error'
+                    });
+                });
             }
         });
         Logger.debug('-Prometheus.Controllers.App.Project.Issue.Create::deleteLog');
@@ -699,10 +671,9 @@ export default class IssueIssueDetailsComponent extends AppComponent {
 
         // Validate the time log and spentOn; keep the modal open on failure
         if (!isValid) {
-            new Messenger().post({
-                message: _self.intl.t("views.app.issue.detail." + context + ".missing"),
-                type: 'error',
-                showCloseButton: true
+            this.toasts.show({
+                text: _self.intl.t("views.app.issue.detail." + context + ".missing"),
+                kind: 'error'
             });
             return;
         }
@@ -711,10 +682,9 @@ export default class IssueIssueDetailsComponent extends AppComponent {
         return log.save().then(function () {
             _self.isSavingLog = false;
             if (_self.isDestroyed || _self.isDestroying) return;
-            new Messenger().post({
-                message: _self.intl.t("views.app.issue.detail." + context + ".edited"),
-                type: 'success',
-                showCloseButton: true
+            _self.toasts.show({
+                text: _self.intl.t("views.app.issue.detail." + context + ".edited"),
+                kind: 'success'
             });
             _self.editingLog = null;
             _self.removeEditLogModal();
@@ -725,10 +695,9 @@ export default class IssueIssueDetailsComponent extends AppComponent {
             // closing the modal rolls them back
             _self.isSavingLog = false;
             if (_self.isDestroyed || _self.isDestroying) return;
-            new Messenger().post({
-                message: _self.intl.t("views.app.issue.detail." + context + ".missing"),
-                type: 'error',
-                showCloseButton: true
+            _self.toasts.show({
+                text: _self.intl.t("views.app.issue.detail." + context + ".missing"),
+                kind: 'error'
             });
             return false;
         });
@@ -943,28 +912,25 @@ export default class IssueIssueDetailsComponent extends AppComponent {
         Logger.debug('IssueIssueDetailsComponent::updateStatus');
         let _self = this;
         let translatedStatus = issueStatusLabel(_self.intl, newStatus);
-        let messenger = new Messenger().post({
-            message: _self.intl.t("views.app.issue.detail.statusUpdating", { status: translatedStatus }),
-            type: 'info',
-            showCloseButton: false,
-            hideAfter: false
+        let toast = this.toasts.show({
+            text: _self.intl.t("views.app.issue.detail.statusUpdating", { status: translatedStatus }),
+            kind: 'info',
+            duration: 0
         });
         issue.set('status', newStatus);
         let statusId = toArray(this.args.issueStatuses).find((item) => item.name === newStatus).id;
         issue.set('statusId', statusId);
         issue.save().then(() => {
-            messenger.update({
-                message: _self.intl.t("views.app.issue.detail.statusUpdated", { status: translatedStatus }),
-                type: 'success',
-                showCloseButton: true,
-                hideAfter: 3
+            toast.update({
+                text: _self.intl.t("views.app.issue.detail.statusUpdated", { status: translatedStatus }),
+                kind: 'success',
+                duration: 3000
             });
         }).catch(() => {
-            messenger.update({
-                message: _self.intl.t("views.app.issue.detail.statusUpdateFailed", { status: translatedStatus }),
-                type: 'error',
-                showCloseButton: true,
-                hideAfter: 3
+            toast.update({
+                text: _self.intl.t("views.app.issue.detail.statusUpdateFailed", { status: translatedStatus }),
+                kind: 'error',
+                duration: 3000
             });
             issue.rollbackAttributes();
         });
@@ -996,10 +962,9 @@ export default class IssueIssueDetailsComponent extends AppComponent {
         let _self = this;
         
         if(this.isCoreMember) {
-            new Messenger().post({
-                message: this.intl.t('views.app.issue.watcher.cannotAddCoreMember'),
-                type: 'error',
-                showCloseButton: true
+            this.toasts.show({
+                text: this.intl.t('views.app.issue.watcher.cannotAddCoreMember'),
+                kind: 'error'
             });
             return;
         }        
@@ -1018,17 +983,15 @@ export default class IssueIssueDetailsComponent extends AppComponent {
         }
         watcher.save().then(() => {
             let messageKey = watcher.isWatching ? 'views.app.issue.watcher.enabled' : 'views.app.issue.watcher.disabled';
-            new Messenger().post({
-                message: _self.intl.t(messageKey),
-                type: 'success',
-                showCloseButton: true
+            this.toasts.show({
+                text: _self.intl.t(messageKey),
+                kind: 'success'
             });
         }).catch(() => {
             watcher.isWatching = !watcher.isWatching;
-            new Messenger().post({
-                message: _self.intl.t('global.oops'),
-                type: 'error',
-                showCloseButton: true
+            this.toasts.show({
+                text: _self.intl.t('global.oops'),
+                kind: 'error'
             });
         });
         
@@ -1072,10 +1035,9 @@ export default class IssueIssueDetailsComponent extends AppComponent {
             if(existingWatcher) {
                 existingWatcher.isWatching = true;
                 await existingWatcher.save();
-                new Messenger().post({
-                    message: this.intl.t('views.app.issue.watcher.added', { name: member.name, htmlSafe: true }),
-                    type: 'success',
-                    showCloseButton: true
+                this.toasts.show({
+                    text: this.intl.t('views.app.issue.watcher.added', { name: member.name }),
+                    kind: 'success'
                 });
                 return;
             }
@@ -1087,10 +1049,9 @@ export default class IssueIssueDetailsComponent extends AppComponent {
             });
             await watcher.save();
             pushRecords(this.issue.watchers, [watcher]);
-            new Messenger().post({
-                message: this.intl.t('views.app.issue.watcher.added', { name: member.name, htmlSafe: true }),
-                type: 'success',
-                showCloseButton: true
+            this.toasts.show({
+                text: this.intl.t('views.app.issue.watcher.added', { name: member.name }),
+                kind: 'success'
             });
         } catch (e) {
             Logger.error('IssueIssueDetailsComponent::addWatcher - Error:', e);

@@ -326,14 +326,13 @@ export default class IssueIssuePlanningComponent extends AppComponent {
 		this.planStarted = true;
 		let currentIssue = this.args.issue;
 		let project = this.args.project;
-		let messenger = new Messenger().post({
-			message: _self.intl.t('views.app.issue.planWithAi.creatingPlan'),
-			type: 'info',
-			showCloseButton: false,
-			hideAfter: false
+		let toast = this.toasts.show({
+			text: _self.intl.t('views.app.issue.planWithAi.creatingPlan'),
+			kind: 'info',
+			duration: 0
 		});
-		let issueStatus = this.getIssueStatus(messenger);
-		let issueType = this.getIssueType(messenger);
+		let issueStatus = this.getIssueStatus(toast);
+		let issueType = this.getIssueType(toast);
 		try {
 			for (let rootNode of this.taskTree) {
 				await this.createIssueRecursive(
@@ -341,14 +340,14 @@ export default class IssueIssuePlanningComponent extends AppComponent {
 					currentIssue,
 					project,
 					data,
-					messenger,
+					toast,
 					issueStatus,
 					issueType
 				);
 			}
-			await this.showSuccessMessage(messenger, currentIssue);
+			await this.showSuccessMessage(toast, currentIssue);
 		} catch (e) {
-			this.updateMessengerForPlan(messenger, this.intl, 'error');
+			this.updateToastForPlan(toast, this.intl, 'error');
 			console.error(e);
 			return false;
 		}
@@ -362,7 +361,7 @@ export default class IssueIssuePlanningComponent extends AppComponent {
 	 * @param {Object} currentIssue The parent issue
 	 * @param {Object} project The project object
 	 * @param {Object} data The planning data
-	 * @param {Object} messenger The messenger instance
+	 * @param {Object} toast The toast instance
 	 * @param {Object} issueStatus The issue status to use
 	 * @param {Object} issueType The issue type to use
 	 * @public
@@ -374,7 +373,7 @@ export default class IssueIssuePlanningComponent extends AppComponent {
 		currentIssue,
 		project,
 		data,
-		messenger,
+		toast,
 		issueStatus,
 		issueType
 	) {
@@ -412,20 +411,19 @@ export default class IssueIssuePlanningComponent extends AppComponent {
 			issue = await issue.save();
 			timelog.issueId = issue.id;
 			timelog = await timelog.save();
-			this.updateMessengerForIssue(messenger, this.intl, issue);
+			this.updateToastForIssue(toast, this.intl, issue);
 			this.addedTasks[task.id] = issue;
 			this.addedIssuesCount++;
 			this.setCreationState(task.id, 'success');
 		} catch (e) {
 			this.setCreationState(task.id, 'error');
 			console.error(e);
-			messenger.update({
-				message: this.intl.t(
+			toast.update({
+				text: this.intl.t(
 					'views.app.issue.planWithAi.planCreationFailed'
 				),
-				type: 'error',
-				showCloseButton: true,
-				hideAfter: 3
+				kind: 'error',
+				duration: 3000
 			});
 			return null;
 		}
@@ -436,7 +434,7 @@ export default class IssueIssuePlanningComponent extends AppComponent {
 				currentIssue,
 				project,
 				data,
-				messenger,
+				toast,
 				issueStatus,
 				issueType
 			);
@@ -457,17 +455,16 @@ export default class IssueIssuePlanningComponent extends AppComponent {
 	async retryTaskRecursive(node) {
 		let currentIssue = this.args.issue;
 		let project = this.args.project;
-		let messenger = new Messenger().post({
-			message: this.intl.t('views.app.issue.planWithAi.retryingTask', {
+		let toast = this.toasts.show({
+			text: this.intl.t('views.app.issue.planWithAi.retryingTask', {
 				taskId: node.task.id,
 				taskSubject: node.task.subject
 			}),
-			type: 'info',
-			showCloseButton: false,
-			hideAfter: false
+			kind: 'info',
+			duration: 0
 		});
-		let issueStatus = this.getIssueStatus(messenger);
-		let issueType = this.getIssueType(messenger);
+		let issueStatus = this.getIssueStatus(toast);
+		let issueType = this.getIssueType(toast);
 
 		let data = {
 			selectedTasks: this.selectedTasks,
@@ -481,20 +478,19 @@ export default class IssueIssuePlanningComponent extends AppComponent {
 				currentIssue,
 				project,
 				data,
-				messenger,
+				toast,
 				issueStatus,
 				issueType
 			);
-			await this.showSuccessMessage(messenger, currentIssue);
+			await this.showSuccessMessage(toast, currentIssue);
 		} catch (e) {
 			console.error(e);
-			messenger.update({
-				message: this.intl.t(
+			toast.update({
+				text: this.intl.t(
 					'views.app.issue.planWithAi.planCreationFailed'
 				),
-				type: 'error',
-				showCloseButton: true,
-				hideAfter: 3
+				kind: 'error',
+				duration: 3000
 			});
 		}
 	}
@@ -503,16 +499,16 @@ export default class IssueIssuePlanningComponent extends AppComponent {
 	 * Shows success message when all issues are created successfully
 	 *
 	 * @method showSuccessMessage
-	 * @param {Object} messenger The messenger instance
+	 * @param {Object} toast The toast instance
 	 * @param {Object} currentIssue The current issue being planned
 	 * @public
 	 * @async
 	 * @returns {Promise<void>}
 	 */
 	@action
-	async showSuccessMessage(messenger, currentIssue) {
+	async showSuccessMessage(toast, currentIssue) {
 		if (this.addedIssuesCount === this.selectedTasks.length) {
-			this.updateMessengerForPlan(messenger, this.intl, 'success');
+			this.updateToastForPlan(toast, this.intl, 'success');
 			currentIssue.isPlanned = 1;
 			await currentIssue.save();
 			await this.router.refresh();
@@ -526,12 +522,12 @@ export default class IssueIssuePlanningComponent extends AppComponent {
 	 * Gets the 'new' issue status for created sub-tasks
 	 *
 	 * @method getIssueStatus
-	 * @param {Object} messenger The messenger instance for error handling
+	 * @param {Object} toast The toast instance for error handling
 	 * @return {Object|null} The issue status object or null if not found
 	 * @public
 	 */
 	@action
-	getIssueStatus(messenger) {
+	getIssueStatus(toast) {
 		try {
 			let issueStatus = toArray(this.args.issueStatuses).find(
 				(status) => status.name === 'new'
@@ -543,7 +539,7 @@ export default class IssueIssuePlanningComponent extends AppComponent {
 			}
 		} catch (e) {
 			console.error(e);
-			this.updateMessengerForPlan(messenger, this.intl, 'error');
+			this.updateToastForPlan(toast, this.intl, 'error');
 		}
 	}
 
@@ -551,12 +547,12 @@ export default class IssueIssuePlanningComponent extends AppComponent {
 	 * Gets the sub-task issue type for created sub-tasks
 	 *
 	 * @method getIssueType
-	 * @param {Object} messenger The messenger instance for error handling
+	 * @param {Object} toast The toast instance for error handling
 	 * @return {Object|null} The issue type object or null if not found
 	 * @public
 	 */
 	@action
-	getIssueType(messenger) {
+	getIssueType(toast) {
 		try {
 			let issueType = toArray(this.args.issueTypes).find(
 				(type) =>
@@ -570,7 +566,7 @@ export default class IssueIssuePlanningComponent extends AppComponent {
 			}
 		} catch (e) {
 			console.error(e);
-			this.updateMessengerForPlan(messenger, this.intl, 'error');
+			this.updateToastForPlan(toast, this.intl, 'error');
 		}
 	}
 
@@ -664,52 +660,49 @@ export default class IssueIssuePlanningComponent extends AppComponent {
 	}
 
 	/**
-	 * Updates the messenger with information about a created issue
+	 * Updates the toast with information about a created issue
 	 *
-	 * @method updateMessengerForIssue
-	 * @param {Object} messenger The messenger instance
+	 * @method updateToastForIssue
+	 * @param {Object} toast The toast instance
 	 * @param {Object} intl The internationalization service
 	 * @param {Object} issue The created issue
 	 * @private
 	 */
-	updateMessengerForIssue(messenger, intl, issue) {
-		messenger.update({
-			message: intl.t('views.app.issue.planWithAi.issueCreated', {
+	updateToastForIssue(toast, intl, issue) {
+		toast.update({
+			text: intl.t('views.app.issue.planWithAi.issueCreated', {
 					issueNumber: issue.issueNumber,
-					subject: issue.subject, htmlSafe: true }),
-			type: 'success',
-			showCloseButton: true,
-			hideAfter: 3
+					subject: issue.subject }),
+			kind: 'success',
+			duration: 3000
 		});
 	}
 
 	/**
-	 * Updates the messenger with plan creation result
+	 * Updates the toast with plan creation result
 	 *
-	 * @method updateMessengerForPlan
-	 * @param {Object} messenger The messenger instance
+	 * @method updateToastForPlan
+	 * @param {Object} toast The toast instance
 	 * @param {Object} intl The internationalization service
 	 * @param {String} type The type of message ('success' or 'error')
 	 * @private
 	 */
-	updateMessengerForPlan(messenger, intl, type) {
+	updateToastForPlan(toast, intl, type) {
 		const messages = {
 			success: {
-				message: intl.t('views.app.issue.planWithAi.planCreated'),
-				type: 'success',
-				showCloseButton: true,
-				hideAfter: 3
+				text: intl.t('views.app.issue.planWithAi.planCreated'),
+				kind: 'success',
+				duration: 3000
 			},
 			error: {
-				message: intl.t(
+				text: intl.t(
 					'views.app.issue.planWithAi.planCreationFailed'
 				),
-				type: 'error',
-				showCloseButton: true,
-				hideAfter: 3
+				kind: 'error',
+				duration: 3000
 			}
 		};
-		messenger.update(messages[type]);
+		toast.update(messages[type]);
 	}
 
 	/**
@@ -757,22 +750,20 @@ export default class IssueIssuePlanningComponent extends AppComponent {
 		const text = JSON.stringify(data, null, 2);
 		try {
 			await navigator.clipboard.writeText(text);
-			new Messenger().post({
-				message: this.intl.t(
+			this.toasts.show({
+				text: this.intl.t(
 					'views.app.issue.planWithAi.taskCopiedToClipboard'
 				),
-				type: 'success',
-				showCloseButton: true,
-				hideAfter: 3
+				kind: 'success',
+				duration: 3000
 			});
 		} catch (e) {
-			new Messenger().post({
-				message: this.intl.t(
+			this.toasts.show({
+				text: this.intl.t(
 					'views.app.issue.planWithAi.taskCopyFailed'
 				),
-				type: 'error',
-				showCloseButton: true,
-				hideAfter: 3
+				kind: 'error',
+				duration: 3000
 			});
 		}
 	}

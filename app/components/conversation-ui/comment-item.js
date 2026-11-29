@@ -115,31 +115,28 @@ export default class ConversationUiCommentItemComponent extends AppComponent {
         
         // Validate content
         if (!this.editedCommentContent || !this.editedCommentContent.trim()) {
-            new Messenger().post({
-                message: this.intl.t("views.app.conversation.comment.edit.empty"),
-                type: 'error',
-                showCloseButton: true
+            this.toasts.show({
+                text: this.intl.t("views.app.conversation.comment.edit.empty"),
+                kind: 'error'
             });
             return;
         }
 
         let comment = this.comment;
-        let messenger = new Messenger().post({
-            message: this.intl.t("views.app.conversation.comment.edit.updating"),
-            type: 'info',
-            showCloseButton: false,
-            hideAfter: false
+        let toast = this.toasts.show({
+            text: this.intl.t("views.app.conversation.comment.edit.updating"),
+            kind: 'info',
+            duration: 0
         });
 
         try {
             comment.set('comment', this.editedCommentContent);
             await comment.save();
             
-            messenger.update({
-                message: this.intl.t("views.app.conversation.comment.edit.updated"),
-                type: 'success',
-                showCloseButton: true,
-                hideAfter: 3
+            toast.update({
+                text: this.intl.t("views.app.conversation.comment.edit.updated"),
+                kind: 'success',
+                duration: 3000
             });
             
             this.removeEditCommentModal();
@@ -147,11 +144,10 @@ export default class ConversationUiCommentItemComponent extends AppComponent {
         } catch (error) {
             Logger.error('ConversationUiCommentItemComponent::updateComment - Error:', error);
             comment.rollbackAttributes();
-            messenger.update({
-                message: this.intl.t("views.app.conversation.comment.edit.error"),
-                type: 'error',
-                showCloseButton: true,
-                hideAfter: 3
+            toast.update({
+                text: this.intl.t("views.app.conversation.comment.edit.error"),
+                kind: 'error',
+                duration: 3000
             });
         }
         
@@ -190,25 +186,22 @@ export default class ConversationUiCommentItemComponent extends AppComponent {
     @action async deleteComment() {
         Logger.debug('ConversationUiCommentItemComponent::deleteComment');
         let comment = this.comment;
-        let messenger = new Messenger().post({
-            message: this.intl.t("views.app.conversation.comment.delete.deleting"),
-            type: 'success',
-            showCloseButton: true
+        let toast = this.toasts.show({
+            text: this.intl.t("views.app.conversation.comment.delete.deleting"),
+            kind: 'success'
         });
         this.removeDeleteCommentModal();
         try {
         await comment.destroyRecord();
-        messenger.update({
-            message: this.intl.t("views.app.conversation.comment.delete.deleted"),
-            type: 'success',
-            showCloseButton: true
+        toast.update({
+            text: this.intl.t("views.app.conversation.comment.delete.deleted"),
+            kind: 'success'
         });
     } catch (error) {
             Logger.error('ConversationUiCommentItemComponent::deleteComment - Error:', error);
-            messenger.update({
-                message: this.intl.t("views.app.conversation.comment.delete.error"),
-                type: 'error',
-                showCloseButton: true
+            toast.update({
+                text: this.intl.t("views.app.conversation.comment.delete.error"),
+                kind: 'error'
             });
         }
     }

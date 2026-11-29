@@ -95,7 +95,7 @@ export default function (assert) {
 				assert.ok(true, 'Issue is marked as not watched');
 			})
 			.then('User should see success message "$message"', async function (message) {
-				let inner = document.querySelector('.messenger-message-inner');
+				let inner = document.querySelector('[data-test-toast-text]');
 				assert.equal(inner.textContent, message);
 				assert.ok(true, `Success message "${message}" should be displayed`);
 			})
@@ -121,7 +121,7 @@ export default function (assert) {
 				assert.dom('[data-member-id="1"]').doesNotExist('Current user should not be in available list');
 			})
 			.then('Success message should be displayed', async function () {
-				let inner = document.querySelector('.messenger-message-inner');
+				let inner = document.querySelector('[data-test-toast-text]');
 				assert.ok(inner, 'Success message should be displayed');
 			})
 			.then('User_2 should not appear in available members list', async function () {

@@ -394,11 +394,10 @@ export default class TaskBoardMilestonesComponent extends AppComponent {
 	 * @public
 	 */
 	@action async saveIssue() {
-		let messenger = new Messenger().post({
-			message: this.intl.t('views.app.board.issue.creating'),
-			type: 'info',
-			showCloseButton: false,
-			hideAfter: false
+		let toast = this.toasts.show({
+			text: this.intl.t('views.app.board.issue.creating'),
+			kind: 'info',
+			duration: 0
 		});
 		try {
 			await this.args.save('issueCreate', 'issue', this.newIssue, false);
@@ -406,23 +405,21 @@ export default class TaskBoardMilestonesComponent extends AppComponent {
 			//set issue type
 			this.newIssue.issuetype = this.store.peekRecord('issuetype', this.newIssue.typeId);
 
-			messenger.update({
-				message: this.intl.t('views.app.board.issue.created', {
+			toast.update({
+				text: this.intl.t('views.app.board.issue.created', {
 					subject: this.newIssue.subject
 				}),
-				type: 'success',
-				showCloseButton: true,
-				hideAfter: 3
+				kind: 'success',
+				duration: 3000
 			});
 			pushRecords(this.milestone.issues, [this.newIssue]);
 			this.removeAddIssueModal();
 			this.newIssue = null;
 		} catch (error) {
-			messenger.update({
-				message: this.intl.t('views.app.board.issue.error'),
-				type: 'error',
-				showCloseButton: true,
-				hideAfter: 3
+			toast.update({
+				text: this.intl.t('views.app.board.issue.error'),
+				kind: 'error',
+				duration: 3000
 			});
 			Logger.error(
 				'TaskBoardMilestonesComponent::saveIssue - Error:',
