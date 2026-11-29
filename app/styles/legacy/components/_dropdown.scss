@@ -5,7 +5,7 @@
 // rules come first and AdminLTE's overrides after them, folded into one value, as in the vendor sheets. The behaviour
 // (the .open class) comes from the dropdown-toggle modifier.
 //
-// Selectors are no more specific than the vendor ones, so components/dropdown.scss, the ezSearch menu and toastui's
+// Selectors are no more specific than the vendor ones, so components/app-ui/dropdown.scss, the ezSearch menu and toastui's
 // dropdown-menu class still win. Not here: the header navbar and user/notification menus and their phone rules (shell
 // issue), .nav .open > a and .nav-tabs .dropdown-menu (fc-nav) and .box-tools menus (fc-box).
 

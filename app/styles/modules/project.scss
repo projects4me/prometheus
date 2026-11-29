@@ -279,7 +279,7 @@
 }
 
 .list-view {
-  // AppUi::DataTable sizes its own select column (components/app-ui-data-table.scss)
+  // AppUi::DataTable sizes its own select column (components/app-ui/data-table.scss)
   .select-box:not(:where(.app-ui-data-table *)) {
     width: 4rem;
   }

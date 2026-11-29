@@ -38,7 +38,7 @@
 .list-view {
   .actions {
     // Not in AppUi::DataTable, which keeps its action cells table cells and styles their icons
-    // (components/app-ui-data-table.scss). :where() keeps the specificity.
+    // (components/app-ui/data-table.scss). :where() keeps the specificity.
     &:not(:where(.app-ui-data-table *)) {
       @include flexbox;
     }

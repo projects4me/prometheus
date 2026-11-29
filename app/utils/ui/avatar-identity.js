@@ -8,7 +8,7 @@
  *
  * IMPORTANT: the order of COLORS and PATTERNS must never change. The identity is an index into them, so
  * reordering (or inserting into) a list changes the avatar of every user. Append only, and mirror any change in
- * app/styles/components/app-ui-avatar.scss.
+ * app/styles/components/app-ui/avatar.scss.
  */
 
 // Dark palette colours that keep white text readable. Mirrors app/styles/settings/tokens.scss:

@@ -36,6 +36,6 @@ The menu looks like a Bootstrap `dropdown-menu`: white, a 1px `#ddd` border, squ
 
 ### Avoid
 
-- Do not restyle `.app-dropdown-content` in a page or feature: the Saved Searches menu, the board filters and every other user share it (see aprom-4309 and aprom-4346). Change the shared look in `dropdown.scss` only.
+- Do not restyle `.app-dropdown-content` in a page or feature: the Saved Searches menu, the board filters and every other user share it (see aprom-4309 and aprom-4346). Change the shared look in `components/app-ui/dropdown.scss` only.
 - Do not wrap items in extra elements, they lose the row styles.
 - Do not add a fill to the selected item or a crimson hover: the menu colours are standard.
