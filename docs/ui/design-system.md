@@ -266,8 +266,8 @@ clear (table below).
 
 | Token | Value | Palette token | Replaces |
 |---|---|---|---|
-| `--p4m-accordion-header-hover` | `#f4c8d6` | `--p4m-crimson-130` | `lighten($primaryColor, 45%)` (`components/accordion.scss`) |
-| `--p4m-accordion-body-border` | `#f2f2f2` | `--p4m-grey-50` | `lighten($borderColor, 5%)` (`components/accordion.scss`) |
+| `--p4m-accordion-header-hover` | `#f4c8d6` | `--p4m-crimson-130` | `lighten($primaryColor, 45%)` (`components/app-ui/accordion.scss`) |
+| `--p4m-accordion-body-border` | `#f2f2f2` | `--p4m-grey-50` | `lighten($borderColor, 5%)` (`components/app-ui/accordion.scss`) |
 | `--p4m-conversation-comment-even` | `#ffffff` | `--p4m-grey-0` | `lighten($borderColor, 15%)` (`modules/conversation.scss`) |
 | `--p4m-conversation-comment-odd` | `#f9f9f9` | `--p4m-grey-25` | `lighten($borderColor, 8%)` (`modules/conversation.scss`) |
 | `--p4m-search-snippet-text` | `#666666` | `--p4m-grey-600` | `lighten($darkColor, 20%)` (`modules/header.scss`) |
@@ -369,7 +369,7 @@ Raw font sizes: `--p4m-font-size-` `0`, `9`, `10`, `11`, `12`, `13`, `14`, `15`,
 |---|---|---|
 | `--p4m-shadow-none` | `none` | |
 | `--p4m-shadow-box` | `0 1px 1px rgba(0, 0, 0, 0.1)` | AdminLTE `.box`, `.info-box`, `.nav-tabs-custom`, timeline items, product list |
-| `--p4m-shadow-overlay` | `0 8px 16px 0 rgba(0, 0, 0, 0.2)` | dropdown menus (`components/dropdown.scss`); modals use their own, stronger shadow today and move onto this token only if the baseline shows no difference |
+| `--p4m-shadow-overlay` | `0 8px 16px 0 rgba(0, 0, 0, 0.2)` | dropdown menus (`components/app-ui/dropdown.scss`); modals use their own, stronger shadow today and move onto this token only if the baseline shows no difference |
 | `--p4m-shadow-header` | `0 1px 1px rgba(0, 0, 0, 0.05)` | `.skin-black-light .main-header` |
 | `--p4m-shadow-modal` | `0 2px 3px rgba(0, 0, 0, 0.125)` | AdminLTE `.modal-content` (wins over Bootstrap's two below) |
 | `--p4m-shadow-modal-bootstrap` | `0 3px 9px rgba(0, 0, 0, 0.5)` | Bootstrap `.modal-content` |

@@ -32,7 +32,7 @@
 }
 
 // Size and colours of the standalone agent avatar. Inside AppUi::Avatar the component sets them
-// (components/app-ui-avatar.scss); :where() keeps the specificity at .agent-avatar.
+// (components/app-ui/avatar.scss); :where() keeps the specificity at .agent-avatar.
 .agent-avatar:not(:where(.app-ui-avatar > *)) {
   width: 36px;
   height: 36px;
