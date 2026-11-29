@@ -1,0 +1,41 @@
+// Projects list page (templates/app/projects/index.hbs, root class .projects): the nav pills and their filter.
+
+.projects {
+  .nav-pills {
+    > li > a {
+      margin-right: 2rem;
+    }
+
+    a:hover {
+      color: var(--p4m-color-brand);
+    }
+
+    .btn-group > .btn-box-tool:hover > .fa {
+      color: var(--p4m-color-brand);
+    }
+
+    .dropdown-menu > li > a:hover {
+      background-color: var(--p4m-color-surface);
+    }
+
+    .dropdown-menu li + li {
+      border-top: 0.1rem solid var(--p4m-color-border);
+    }
+
+    .search-name {
+      margin-right: 1rem;
+    }
+
+    .btn-group {
+      position: absolute;
+      right: 1rem;
+      top: 0.3rem;
+    }
+
+    .fa-filter {
+      position: absolute;
+      right: 0.5rem;
+      top: 1rem;
+    }
+  }
+}
