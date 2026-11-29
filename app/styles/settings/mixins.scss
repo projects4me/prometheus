@@ -25,7 +25,7 @@
 }
 
 // A menu item button: transparent at rest, the primary highlight on hover and keyboard focus
-// (as the shared dropdown in components/dropdown.scss).
+// (as the shared dropdown in components/app-ui/dropdown.scss).
 @mixin menu-item-button {
     display: block;
     width: 100%;

@@ -14,7 +14,7 @@ import { groupInPlace } from 'prometheus/utils/data-table/group-in-place';
  * @property MAX_DEPTH
  * @type Number
  */
-const MAX_DEPTH = 8; // keep in step with the @for loop in app/styles/components/app-ui-data-table.scss
+const MAX_DEPTH = 8; // keep in step with the @for loop in app/styles/components/app-ui/data-table.scss
 
 /**
  * A slim list table: one header per column descriptor, one row per record, an optional check button per row and
