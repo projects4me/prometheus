@@ -1,0 +1,42 @@
+// Project::MemberAvatars (components/project/member-avatars.hbs): the overlapping avatar stack and its +N overflow circle.
+
+.member-avatars {
+  display: flex;
+  align-items: center;
+
+  .member-avatar {
+    margin-left: -0.25rem;
+    transition: transform 0.15s ease;
+
+    &:first-child {
+      margin-left: 0;
+    }
+
+    &:hover {
+      transform: translateY(-2px);
+      z-index: 1;
+      position: relative;
+    }
+  }
+
+  .member-avatars-overflow {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 40px;
+    height: 40px;
+    border-radius: var(--p4m-radius-round);
+    background-color: var(--p4m-slate-95);
+    border: 2px solid var(--p4m-grey-0);
+    font-size: 1.2rem;
+    font-weight: bold;
+    cursor: default;
+
+    // the same diameters as the AppUi::Avatar sizes
+    &.member-avatars-overflow-xs { width: 20px; height: 20px; font-size: 0.9rem; }
+    &.member-avatars-overflow-s { width: 30px; height: 30px; font-size: 1.1rem; }
+    &.member-avatars-overflow-ml { width: 64px; height: 64px; }
+    &.member-avatars-overflow-l { width: 96px; height: 96px; }
+  }
+}

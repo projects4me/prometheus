@@ -1,0 +1,54 @@
+// Project overview page (templates/app/project/index.hbs, root class .project): status and priority icon colours, status backgrounds and the empty-state text.
+
+.project {
+  .fa-ban {
+    color: var(--p4m-color-danger);
+  }
+  .fa-angle-double-up {
+    color: var(--p4m-color-danger);
+    font-weight: bold;
+  }
+  .fa-arrow-up {
+    color: var(--p4m-color-status-closed);
+  }
+  .fa-dot-circle-o {
+    color: var(--p4m-color-brand);
+  }
+  .fa-arrow-down {
+    color: var(--p4m-color-status-done);
+  }
+  .fa-angle-double-down {
+    color: var(--p4m-green-675);
+    font-weight: bold;
+  }
+
+  .done,
+  .complete {
+    background-color: var(--p4m-color-status-done);
+  }
+
+  .closed {
+    background-color: var(--p4m-color-status-closed);
+  }
+
+  .deferred,
+  .pending,
+  .feedback {
+    background-color: var(--p4m-color-status-feedback);
+  }
+
+  .new {
+    background-color: var(--p4m-color-status-new);
+  }
+
+  .in_progress {
+    background-color: var(--p4m-color-brand);
+  }
+
+  .no-entry {
+    text-align: center;
+    margin: 2rem 0rem;
+    color: var(--p4m-color-text-disabled);
+    font-style: italic;
+  }
+}
