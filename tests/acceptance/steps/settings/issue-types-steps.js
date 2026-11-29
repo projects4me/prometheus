@@ -22,9 +22,9 @@ function labelInput(locale) {
 }
 
 /**
- * Messenger renders outside the testing root, so waitFor cannot see it.
+ * The toast renders outside the testing root, so waitFor cannot see it.
  */
-function waitForMessenger(selector) {
+function waitForToast(selector) {
     return waitUntil(() => document.querySelector(selector));
 }
 
@@ -150,7 +150,7 @@ export const when = function () {
         {
             "User deletes the issue type $name": (assert) => async function (name) {
                 await click(findRow(name).querySelector('[data-btn="delete-issue-type"]'));
-                await click(await waitForMessenger('[data-action="confirm"] a'));
+                await click(await waitForToast('[data-test-toast-action]'));
                 await waitUntil(() => !findRow(name));
                 await settled();
                 assert.ok(true, `User deletes the issue type ${name}`);
@@ -252,7 +252,7 @@ export const then = function () {
         },
         {
             "A validation error is shown": (assert) => async function () {
-                await waitForMessenger('ul.messenger .message-error');
+                await waitUntil(() => document.querySelector('ul.messenger .message-error'));
                 assert.ok(document.querySelector('ul.messenger .message-error'), 'A validation error is shown');
             }
         }

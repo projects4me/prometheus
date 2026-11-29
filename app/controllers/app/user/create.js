@@ -8,6 +8,7 @@ import { tracked } from '@glimmer/tracking';
 import { fileToBase64 } from 'prometheus/utils/image-to-base64';
 import ENV from 'prometheus/config/environment';
 import { parse as parseTld } from 'tldts';
+import { service } from '@ember/service';
 
 /**
  * The controller for user create page.
@@ -19,6 +20,15 @@ import { parse as parseTld } from 'tldts';
  * @author Rana Nouman <ranamnouman@gmail.com>
  */
 export default class AppUserCreateController extends PrometheusCreateController {
+	/**
+	 * The toasts service, where the page's messages are posted.
+	 *
+	 * @property toasts
+	 * @type {Prometheus.Services.ToastsService}
+	 * @public
+	 */
+	@service toasts;
+
 	/**
 	 * This object holds all of the information that we need to create our schema and also need to
 	 * render the template (in future).
@@ -357,27 +367,25 @@ export default class AppUserCreateController extends PrometheusCreateController 
 		const { maxFileSize, allowedTypes } = ENV.app.upload.profilePicture;
 
 		if (!allowedTypes.includes(file.file.type)) {
-			new Messenger().post({
-				message: this.intl.t(
+			this.toasts.show({
+				kind: 'error',
+				text: this.intl.t(
 					'views.app.user.profilePicture.imageTypeError',
 					{ types: allowedTypes.map((t) => t.split('/')[1]).join(', ') }
 				).toString(),
-				type: 'error',
-				showCloseButton: true,
-				hideAfter: 3
+				duration: 3000
 			});
 			return;
 		}
 
 		if (file.file.size > maxFileSize) {
-			new Messenger().post({
-				message: this.intl.t(
+			this.toasts.show({
+				kind: 'error',
+				text: this.intl.t(
 					'views.app.user.profilePicture.imageSizeError',
 					{ limit: `${maxFileSize / (1024 * 1024)}MB` }
 				).toString(),
-				type: 'error',
-				showCloseButton: true,
-				hideAfter: 3
+				duration: 3000
 			});
 			return;
 		}

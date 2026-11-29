@@ -1,5 +1,5 @@
 import steps from '../steps';
-import { click } from '@ember/test-helpers';
+import { click, waitUntil } from '@ember/test-helpers';
 import { chooseOption, openSelect, optionsSelector } from 'prometheus/tests/helpers/select';
 
 export default function (assert) {
@@ -20,8 +20,8 @@ export default function (assert) {
         .then('View All members control should be visible', async function () {
             assert.dom('[data-btn="view-all-members"]').exists({ count: 1 });
         })
-        .then('Userrole is created for user', function () {
-            let message = document.querySelector('ul.messenger div.message-success div.messenger-message-inner').textContent;
+        .then('Userrole is created for user', async function () {
+            let message = (await waitUntil(() => document.querySelector('[data-test-toast="ok"] [data-test-toast-text]'))).textContent;
             assert.ok(message.includes('Role assigned'), 'Userrole success message shown');
         })
         .then('$userName is assigned to role', async function (userName) {

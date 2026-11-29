@@ -11,6 +11,7 @@ import { addIssueStatusLabels, issueStatusRecordLabel, ISSUE_STATUS_LABEL_PATH }
 import { labelCaption } from 'prometheus/utils/issue-status/caption';
 import IssueStatusForm from 'prometheus/utils/issue-status/form';
 import { labelStyle, TEXT_COLORS } from 'prometheus/utils/color';
+import { confirmToast } from 'prometheus/utils/ui/confirm-toast';
 
 /**
  * The controller of the Issue Statuses page of the Settings area. Adds, edits,
@@ -22,6 +23,15 @@ import { labelStyle, TEXT_COLORS } from 'prometheus/utils/color';
  * @extends PrometheusCreateController
  */
 export default class AppSettingsIssueStatusesController extends PrometheusCreateController {
+    /**
+     * The toasts service, where the page's messages are posted.
+     *
+     * @property toasts
+     * @type {Prometheus.Services.ToastsService}
+     * @public
+     */
+    @service toasts;
+
 
     /**
      * The translations service, the supported locales
@@ -351,20 +361,12 @@ export default class AppSettingsIssueStatusesController extends PrometheusCreate
                 this.editing = null;
                 this.form = null;
 
-                new Messenger().post({
-                    message: this.intl.t(
+                this.toasts.show({ kind: 'success', text: this.intl.t(
                         isNew ? 'views.app.settings.issueStatuses.created' : 'views.app.settings.issueStatuses.updated',
                         { name: issueStatusRecordLabel(this.intl, record), htmlSafe: true }
-                    ),
-                    type: 'success',
-                    showCloseButton: true
-                });
+                    ) });
             }).catch(() => {
-                new Messenger().post({
-                    message: this.intl.t('views.app.settings.issueStatuses.saveFailed'),
-                    type: 'error',
-                    showCloseButton: true
-                });
+                this.toasts.show({ kind: 'error', text: this.intl.t('views.app.settings.issueStatuses.saveFailed') });
             });
         });
 
@@ -408,17 +410,13 @@ export default class AppSettingsIssueStatusesController extends PrometheusCreate
             }).then((statuses) => {
                 this.issueStatuses = statuses.slice();
             }).finally(() => {
-                new Messenger().post({
-                    message: this.intl.t('views.app.settings.issueStatuses.reorderFailed'),
-                    type: 'error',
-                    showCloseButton: true
-                });
+                this.toasts.show({ kind: 'error', text: this.intl.t('views.app.settings.issueStatuses.reorderFailed') });
             });
         });
     }
 
     /**
-     * Deletes an issue status after Messenger confirmation. The page does not
+     * Deletes an issue status after a toast confirmation. The page does not
      * offer this for a status that issues use, Gaia refuses it as well.
      *
      * @method deleteIssueStatus
@@ -428,57 +426,37 @@ export default class AppSettingsIssueStatusesController extends PrometheusCreate
     @action deleteIssueStatus(issueStatus) {
         let moduleName = this.intl.t('views.app.settings.issueStatuses.singular');
 
-        let deleting = new Messenger().post({
-            message: this.intl.t('views.app.module.list.delete.message', {
+        let deleting = confirmToast(this.toasts, {
+            text: this.intl.t('views.app.module.list.delete.message', {
                 moduleName,
                 name: issueStatus.name,
                 htmlSafe: true
             }),
-            type: 'warning',
-            showCloseButton: true,
-            actions: {
-                confirm: {
-                    label: this.intl.t('views.app.module.list.delete.confirmDelete', { moduleName, htmlSafe: true }).toString(),
-                    action: () => {
-                        deleting.update({
-                            message: this.intl.t('views.app.module.list.delete.deleting', { moduleName }),
-                            type: 'info',
-                            actions: false,
-                            hideAfter: false
-                        });
+            actionLabel: this.intl.t('views.app.module.list.delete.confirmDelete', { moduleName, htmlSafe: true }).toString(),
+            onConfirm: () => {
+                deleting.update({
+                    text: this.intl.t('views.app.module.list.delete.deleting', { moduleName }),
+                    kind: 'info',
+                    duration: 0
+                });
 
-                        return issueStatus.destroyRecord().then(() => {
-                            this.issueStatuses = this.issueStatuses.filter((status) => status !== issueStatus);
+                return issueStatus.destroyRecord().then(() => {
+                    this.issueStatuses = this.issueStatuses.filter((status) => status !== issueStatus);
 
-                            return deleting.update({
-                                message: this.intl.t('views.app.module.list.delete.deleted', { moduleName }),
-                                type: 'success',
-                                actions: false,
-                                hideAfter: 3
-                            });
-                        }).catch(() => {
-                            issueStatus.rollbackAttributes();
+                    return deleting.update({
+                        text: this.intl.t('views.app.module.list.delete.deleted', { moduleName }),
+                        kind: 'success',
+                        duration: 3000
+                    });
+                }).catch(() => {
+                    issueStatus.rollbackAttributes();
 
-                            return deleting.update({
-                                message: this.intl.t('views.app.module.list.delete.error', { moduleName }),
-                                type: 'error',
-                                actions: false,
-                                hideAfter: 5
-                            });
-                        });
-                    }
-                },
-                cancel: {
-                    label: this.intl.t('views.app.module.list.delete.onsecondthought').toString(),
-                    action: () => {
-                        return deleting.update({
-                            message: this.intl.t('views.app.module.list.delete.deletecancel'),
-                            type: 'success',
-                            actions: false,
-                            hideAfter: 3
-                        });
-                    }
-                }
+                    return deleting.update({
+                        text: this.intl.t('views.app.module.list.delete.error', { moduleName }),
+                        kind: 'error',
+                        duration: 5000
+                    });
+                });
             }
         });
     }

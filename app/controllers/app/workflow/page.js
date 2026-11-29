@@ -2,7 +2,6 @@
  * Projects4Me Copyright (c) 2017. Licensing : http://legal.projects4.me/LICENSE.txt. Do not remove this line
  */
 
-/* global Messenger */
 import Controller, { inject as controller } from '@ember/controller';
 import { action } from '@ember/object';
 import { service } from '@ember/service';
@@ -30,18 +29,6 @@ const STATUSES = ['Draft', 'Active', 'Disabled'];
 const ADD_GAP = 40;
 
 /**
- * Escapes a server message before the toast renders it as HTML
- *
- * @method escapeHtml
- * @param {String} text
- * @return {String}
- * @private
- */
-function escapeHtml(text) {
-    return String(text).replace(/[&<>"']/g, char => `&#${char.charCodeAt(0)};`);
-}
-
-/**
  * The workflow editor: the header fields, the graph edits the canvas and palette ask for, the selected node
  * and saving. The model is { workflow, graph, projects }.
  *
@@ -50,6 +37,15 @@ function escapeHtml(text) {
  * @extends Ember.Controller
  */
 export default class AppWorkflowPageController extends Controller {
+    /**
+     * The toasts service, where the page's messages are posted.
+     *
+     * @property toasts
+     * @type {Prometheus.Services.ToastsService}
+     * @public
+     */
+    @service toasts;
+
     /**
      * @property intl
      * @type Ember.Service
@@ -527,7 +523,7 @@ export default class AppWorkflowPageController extends Controller {
      */
     _errorMessage(error, fallback) {
         let messages = (Array.isArray(error?.errors) ? error.errors : []).map(entry => entry?.detail).filter(Boolean);
-        return messages.length ? messages.map(escapeHtml).join('<br>') : fallback;
+        return messages.length ? messages.join('; ') : fallback;
     }
 
     /**
@@ -537,6 +533,6 @@ export default class AppWorkflowPageController extends Controller {
      * @private
      */
     _post(message, type) {
-        new Messenger().post({ message, type, showCloseButton: true });
+        this.toasts.show({ kind: type, text: message });
     }
 }

@@ -395,9 +395,6 @@
     }
   },
   "app/controllers/app/workflow/page.js": {
-    "no-redeclare": {
-      "count": 1
-    },
     "no-unused-vars": {
       "count": 2
     }

@@ -1,5 +1,5 @@
 import steps from '../steps';
-import { click, settled } from '@ember/test-helpers';
+import { click, settled, waitUntil } from '@ember/test-helpers';
 import { chooseOption } from 'prometheus/tests/helpers/select';
 
 const ACTION_LABELS = { '1': 'Allow', '0': 'None' };
@@ -88,10 +88,8 @@ export default function (assert) {
                 `Field ${field} access mode is ${mode}`
             );
         })
-        .then('Permission update success message is shown', function () {
-            let messageEl = document.querySelector(
-                'ul.messenger div.message-success div.messenger-message-inner'
-            );
+        .then('Permission update success message is shown', async function () {
+            let messageEl = await waitUntil(() => document.querySelector('[data-test-toast="ok"] [data-test-toast-text]'));
             assert.ok(messageEl, 'Permission success messenger exists');
             assert.ok(
                 messageEl.textContent.includes('Permissions Updated'),

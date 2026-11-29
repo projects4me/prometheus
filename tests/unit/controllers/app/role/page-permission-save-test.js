@@ -1,22 +1,19 @@
 import { module, test } from 'qunit';
+import Service from '@ember/service';
 import { setupTest } from 'ember-qunit';
 
 module('Unit | Controller | app/role/page permission save', function (hooks) {
     setupTest(hooks);
 
     let toasts;
-    let originalMessenger;
 
     hooks.beforeEach(function () {
         toasts = [];
-        originalMessenger = window.Messenger;
-        window.Messenger = function () {
-            return { post: (options) => toasts.push(options) };
-        };
-    });
-
-    hooks.afterEach(function () {
-        window.Messenger = originalMessenger;
+        this.owner.register('service:toasts', class extends Service {
+            show(options) {
+                toasts.push(options);
+            }
+        });
     });
 
     function permission(name, { fails = false } = {}) {
@@ -55,7 +52,7 @@ module('Unit | Controller | app/role/page permission save', function (hooks) {
 
         assert.deepEqual(permissions.map((p) => p.saved), [true, true, true], 'every permission was saved');
         assert.strictEqual(toasts.length, 1, 'one message');
-        assert.strictEqual(toasts[0].type, 'success', 'the save is reported as a success');
+        assert.strictEqual(toasts[0].kind, 'success', 'the save is reported as a success');
     });
 
     test('it keeps saving the other permissions when one permission request fails', async function (assert) {

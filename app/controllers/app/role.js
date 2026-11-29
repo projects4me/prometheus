@@ -35,6 +35,15 @@ const PAGE_ROUTE = 'app.role.page';
  */
 export default class AppRoleController extends PrometheusCreateController {
     /**
+     * The toasts service, where the page's messages are posted.
+     *
+     * @property toasts
+     * @type {Prometheus.Services.ToastsService}
+     * @public
+     */
+    @service toasts;
+
+    /**
      * The saved searches service.
      *
      * @property savedSearch
@@ -902,6 +911,6 @@ export default class AppRoleController extends PrometheusCreateController {
      * @private
      */
     notify(type, message) {
-        new Messenger().post({ message, type, showCloseButton: true });
+        this.toasts.show({ kind: type, text: message });
     }
 }
