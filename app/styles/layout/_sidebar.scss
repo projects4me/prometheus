@@ -7,10 +7,10 @@
 // State comes from the sidebar service through the body classes the sidebar-body-classes modifier sets:
 // sidebar-collapse (desktop icon strip), sidebar-expanded-on-hover (icon strip expanded under the pointer: the
 // plain expanded rules apply) and sidebar-open (phone drawer). The drawer slides in over the page, which
-// components/sidebar-overlay.scss dims; the treeview open/close slide stays in modules/nav.scss.
+// components/app-layouts/sidebar-overlay.scss dims; the treeview open/close slide stays in layout/nav.scss.
 //
-// Widths follow $sidebarWidth and $sidebarCollapsedWidth (settings/variables.scss): modules/nav.scss sets the same widths
-// and offsets. Selectors are no more specific than the vendor ones, so modules/nav.scss and modules/header.scss
+// Widths follow $sidebarWidth and $sidebarCollapsedWidth (settings/variables.scss): layout/nav.scss sets the same widths
+// and offsets. Selectors are no more specific than the vendor ones, so layout/nav.scss and layout/header.scss
 // still win. The content, footer, logo and navbar offsets for each state are in shell/layout.
 //
 // Not ported, because nothing in app/ renders them: AdminLTE's .left-side, .sidebar-form, .user-panel and the
@@ -119,7 +119,7 @@ body.hold-transition .main-sidebar {
   margin-top: var(--p4m-space-neg-7);
 }
 
-// The treeview chevron; modules/nav.scss turns it for menu-open.
+// The treeview chevron; layout/nav.scss turns it for menu-open.
 .sidebar-menu li > a > .fa-angle-left,
 .sidebar-menu li > a > .pull-right-container > .fa-angle-left {
   width: auto;
@@ -162,7 +162,7 @@ body.hold-transition .main-sidebar {
 }
 
 /* ── Treeview submenus ───────────────────────────────────────────────────── */
-// Open and close through menu-open in modules/nav.scss; AdminLTE shows an active item's submenu.
+// Open and close through menu-open in layout/nav.scss; AdminLTE shows an active item's submenu.
 .sidebar-menu .treeview-menu {
   display: none;
   list-style: none;
