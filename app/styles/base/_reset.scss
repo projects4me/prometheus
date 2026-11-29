@@ -195,16 +195,9 @@ th {
   top: var(--p4m-space-0);
 }
 
+// The print colour reset (black text, no backgrounds or shadows) and the printed image width are in
+// utilities/_print.scss (aprom-5103): they must win over every layer, which only the last layer does without !important.
 @media print {
-  *,
-  *:before,
-  *:after {
-    color: var(--p4m-grey-1000) !important;
-    text-shadow: var(--p4m-shadow-none) !important;
-    background: transparent !important;
-    box-shadow: var(--p4m-shadow-none) !important;
-  }
-
   a,
   a:visited {
     text-decoration: underline;
@@ -236,10 +229,6 @@ th {
   tr,
   img {
     page-break-inside: avoid;
-  }
-
-  img {
-    max-width: var(--p4m-font-size-100pct) !important;
   }
 
   p,

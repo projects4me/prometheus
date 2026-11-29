@@ -14,8 +14,8 @@
 // still win. The content, footer, logo and navbar offsets for each state are in shell/layout.
 //
 // Not ported, because nothing in app/ renders them: AdminLTE's .left-side, .sidebar-form, .user-panel and the
-// sidebar-toggle .icon-bar rules. The !important declarations in the icon strip mirror AdminLTE's and can go when
-// the vendor CSS is removed.
+// sidebar-toggle .icon-bar rules. The icon strip has no !important (aprom-5103): its state rules win by specificity
+// inside the layout layer, and no later layer styles the sidebar.
 
 $p4m-sidebar-slide: var(--p4m-duration-300) var(--p4m-ease-in-out);
 
@@ -263,7 +263,7 @@ body.hold-transition .main-sidebar {
 
   .sidebar-mini.sidebar-collapse .main-sidebar {
     transform: translate(0, 0);
-    width: $sidebarCollapsedWidth !important;
+    width: $sidebarCollapsedWidth;
     z-index: var(--p4m-z-drawer-collapsed);
   }
 
@@ -292,7 +292,7 @@ body.hold-transition .main-sidebar {
   // Hover flyout: the label and the submenu show beside the icon strip.
   .sidebar-mini.sidebar-collapse .sidebar-menu > li:hover > a > span:not(.pull-right),
   .sidebar-mini.sidebar-collapse .sidebar-menu > li:hover > .treeview-menu {
-    display: block !important;
+    display: block;
     position: absolute;
     width: var(--p4m-space-180);
     left: $sidebarCollapsedWidth;
@@ -305,11 +305,12 @@ body.hold-transition .main-sidebar {
     background-color: inherit;
   }
 
-  .sidebar-mini.sidebar-collapse .sidebar-menu > li:hover > a > .pull-right-container {
+  // span. gives the flyout label rule's specificity (0,5,3), so this width and left win by coming after it.
+  .sidebar-mini.sidebar-collapse .sidebar-menu > li:hover > a > span.pull-right-container {
     float: right;
-    width: auto !important;
-    left: var(--p4m-space-200) !important;
-    top: var(--p4m-space-10) !important;
+    width: auto;
+    left: var(--p4m-space-200);
+    top: var(--p4m-space-10);
   }
 
   .sidebar-mini.sidebar-collapse .sidebar-menu > li:hover > a > .pull-right-container > .label:not(:first-of-type) {
@@ -326,7 +327,7 @@ body.hold-transition .main-sidebar {
   .sidebar-mini.sidebar-collapse .sidebar-menu > li > .treeview-menu,
   .sidebar-mini.sidebar-collapse .sidebar-menu > li > a > .pull-right,
   .sidebar-mini.sidebar-collapse .sidebar-menu li.header {
-    display: none !important;
+    display: none;
     transform: translateZ(0);
   }
 
@@ -345,11 +346,5 @@ body.hold-transition .main-sidebar {
 
   .sidebar-open .main-sidebar {
     transform: translate(0, 0);
-  }
-}
-
-@media print {
-  .main-sidebar {
-    display: none !important;
   }
 }
