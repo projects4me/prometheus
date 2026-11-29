@@ -383,9 +383,6 @@ prototype decides layout, content and flow; this file and the components decide 
 - [ ] Strings in `translations/en-us.json`; `data-test-*` selectors; acceptance tests pass
 - [ ] Before/after screenshots (desktop and phone, light and dark) in the PR
 - [ ] Every feature of today's screen still there; anything new has its own issue
-- [ ] Spec images matched at 1440 / 820 / 390px, light and dark, and attached to the PR as before/after screenshots
-- [ ] Acceptance tests pass and select on `data-test-*` only
-- [ ] Every string is in `translations/en-us.json`
 - [ ] Every listed gap in `migration.md` §3 for the screen is kept
 - [ ] The component page, the ui-docs entry and the Component Library entry are updated (R6)
 - [ ] No new `!important`, bare generic class or stacked variant (`.box.box-primary`) in touched files, and the `!important` count of each touched file is lower
@@ -425,6 +422,6 @@ moves a class from `warn` to `error` there once it has its replacement.
 | `_third-party.scss` | `.glyphicon`, `.glyphicon-envelope`, `.glyphicon-lock` |
 
 Not in the list: the app shell (`shell/`) and base styles (`base/`, `.sr-only`), which are rendered once or aren't
-compatibility classes; the state classes `active`, `disabled`, `open` and `show`, which our own components toggle;
+compatibility classes; the state classes `active`, `disabled`, `open` and `show`, which our own components toggle. Existing toggles stay until their component is rebuilt; new code uses the is-* state classes (scss-architecture §3);
 generic words AdminLTE styles only inside its widgets (`description`, `headline`, `image`, `item`, `name`, `time`,
 `username`), which module styles use too; and Font Awesome (`fa`) and ionicons (`ion`).
