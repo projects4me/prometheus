@@ -8,7 +8,7 @@
  * `showModal()` puts the dialog in the top layer and makes everything outside it inert, so a list
  * drawn at the end of the page shows under the dialog and cannot be clicked, whatever its z-index.
  * The list is rendered into the dialog itself instead. The dialog is a fixed, scrolling layer over
- * the whole viewport (`styles/components/modal.scss`), so a list placed in it with absolute
+ * the whole viewport (`styles/components/app-ui-modal.scss`), so a list placed in it with absolute
  * coordinates scrolls with the dialog's content and is not clipped by the visible box.
  *
  * @class DialogDropdown
