@@ -369,22 +369,15 @@ pre code {
   overflow-wrap: break-word;
 }
 
-// Reduced motion (design-system sec. 4.9): no movement, only opacity. Durations drop to the minimum and
-// the keyframed spin and slide effects stop; fades stay.
+// Reduced motion (design-system sec. 4.9): no movement, only opacity. Every duration comes from a token,
+// so the tokens drop to the minimum and transitions stop; fades stay. No !important: it is not allowed
+// outside vendor/ and legacy/. Busy indicators (.fa-spin, .fa-pulse) are left running: a frozen spinner
+// would hide that a request is in flight.
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    scroll-behavior: auto !important;
-    transition-duration: 0.01ms !important;
-  }
-
-  // Busy indicators keep running: a frozen spinner would hide that a request is in flight.
-  .fa-spin,
-  .fa-pulse {
-    animation-duration: 2s !important;
-    animation-iteration-count: infinite !important;
+  :root {
+    --p4m-duration-120: 0.01ms;
+    --p4m-duration-150: 0.01ms;
+    --p4m-duration-200: 0.01ms;
+    --p4m-duration-300: 0.01ms;
   }
 }
