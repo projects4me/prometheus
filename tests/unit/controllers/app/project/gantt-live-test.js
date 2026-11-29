@@ -1,5 +1,6 @@
 import { module, test } from "qunit";
 import { setupTest } from "ember-qunit";
+import Service from "@ember/service";
 import EmberObject from "@ember/object";
 import { A } from "@ember/array";
 import { installFakeHermes } from "../../../../helpers/hermes-fake";
@@ -9,16 +10,14 @@ module("Unit | Controller | app/project/gantt live events", function (hooks) {
   installFakeHermes(hooks);
 
   hooks.beforeEach(function () {
-    this.originalMessenger = window.Messenger;
-    window.Messenger = class {
-      post() {
-        return { update() {}, cancel() {} };
-      }
-    };
-  });
-
-  hooks.afterEach(function () {
-    window.Messenger = this.originalMessenger;
+    this.owner.register(
+      "service:toasts",
+      class extends Service {
+        show() {
+          return { update() {} };
+        }
+      },
+    );
   });
 
   function setupGantt(controller) {

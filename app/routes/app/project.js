@@ -17,6 +17,15 @@ import { objectAt } from 'prometheus/utils/array/object-at';
  * @author Hammad Hassan <gollomer@gmail.com>
  */
 export default class ProjectRoute extends App {
+    /**
+     * Toasts service, shows the messages to the user
+     *
+     * @property toasts
+     * @type Service
+     * @private
+     */
+    @service toasts;
+
 
     /**
      * The trackedProject service provides id of the selected project.
@@ -49,11 +58,7 @@ export default class ProjectRoute extends App {
 
             // if projectShortCode is still undefined, then show error message and abort transition
             if(projectShortCode == undefined) {
-                new Messenger().post({
-                    message: _self.intl.t('views.nav.error.selectProjectFirst'),
-                    type: "error",
-                    showCloseButton: true
-                });
+                _self.toasts.show({ kind: "error", text: _self.intl.t('views.nav.error.selectProjectFirst') });
                 transition.abort();
                 return;
             }

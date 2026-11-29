@@ -77,13 +77,13 @@ export const then = function () {
         },
         {
             'The gantt shows the warning "$message" once': (assert) => async function (message) {
-                let shown = [...document.querySelectorAll('.messenger-message.message-warning .messenger-message-inner')].filter((el) => el.textContent.trim() === message);
+                let shown = [...document.querySelectorAll('.app-ui-toast--info [data-test-toast-text]')].filter((el) => el.textContent.trim() === message);
                 assert.strictEqual(shown.length, 1, `the warning "${message}" is shown once`);
             }
         },
         {
             'The gantt shows the $type message "$message"': (assert) => async function (type, message) {
-                let shown = [...document.querySelectorAll(`.messenger-message.message-${type} .messenger-message-inner`)];
+                let shown = [...document.querySelectorAll(`.app-ui-toast--${{ error: 'err', warning: 'info', success: 'ok' }[type] || type} [data-test-toast-text]`)];
                 assert.ok(shown.some((el) => el.textContent.trim() === message), `the ${type} message "${message}" is shown`);
             }
         },

@@ -24,15 +24,13 @@ module('Unit | Controller | app/project/gantt link picker', function (hooks) {
 		this.a = { id: '1', issueNumber: 1, parentId: null };
 		this.b = { id: '2', issueNumber: 2, parentId: null };
 		this.posted = [];
-		this.originalMessenger = window.Messenger;
 		let posted = this.posted;
-		window.Messenger = function () {
-			this.post = (options) => posted.push(options);
-		};
-	});
-
-	hooks.afterEach(function () {
-		window.Messenger = this.originalMessenger;
+		this.owner.register('service:toasts', class extends Service {
+			show(options) {
+				posted.push(options);
+				return { update() {} };
+			}
+		});
 	});
 
 	test('a drop opens the picker and changes nothing', function (assert) {
@@ -59,8 +57,8 @@ module('Unit | Controller | app/project/gantt link picker', function (hooks) {
 		await this.controller.saveLink('blocks');
 
 		assert.strictEqual(this.posted.length, 1);
-		assert.strictEqual(this.posted[0].message, 'This would create a cycle');
-		assert.strictEqual(this.posted[0].type, 'error');
+		assert.strictEqual(this.posted[0].text, 'This would create a cycle');
+		assert.strictEqual(this.posted[0].kind, 'error');
 		assert.deepEqual(this.added, []);
 	});
 

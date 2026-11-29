@@ -26,6 +26,15 @@ import UrlState from 'prometheus/utils/state/url-state';
  * @author Rana Nouman <ranamnouman@gmail.com>
  */
 export default class AppProjectGanttController extends PrometheusController {
+	/**
+	 * Toasts service, shows the messages to the user
+	 *
+	 * @property toasts
+	 * @type Service
+	 * @private
+	 */
+	@service toasts;
+
 
 	/**
 	 * Hermes socket client used to register gantt live events.
@@ -779,13 +788,8 @@ export default class AppProjectGanttController extends PrometheusController {
 	async updateIssueDates(issue, newStartDate, newEndDate) {
 		Logger.debug('AppProjectGanttController::updateIssueDates');
 
-		let messenger = new Messenger().post({
-			message: this.intl.t('views.app.gantt.issue.updating', {
-				issueNumber: issue.issueNumber, htmlSafe: true }),
-			type: 'info',
-			showCloseButton: false,
-			hideAfter: false
-		});
+		let messenger = this.toasts.show({ kind: 'info', text: this.intl.t('views.app.gantt.issue.updating', {
+				issueNumber: issue.issueNumber }), duration: 0 });
 
 		try {
 			// Update the issue dates
@@ -795,15 +799,10 @@ export default class AppProjectGanttController extends PrometheusController {
 			// Save the issue
 			await issue.save();
 
-			messenger.update({
-				message: this.intl.t('views.app.gantt.issue.updated', {
+			messenger.update({ kind: 'success', text: this.intl.t('views.app.gantt.issue.updated', {
 					issueNumber: issue.issueNumber,
 					startDate: dates.format(newStartDate, 'MMM DD, YYYY'),
-					endDate: dates.format(newEndDate, 'MMM DD, YYYY'), htmlSafe: true }),
-				type: 'success',
-				showCloseButton: true,
-				hideAfter: 3
-			});
+					endDate: dates.format(newEndDate, 'MMM DD, YYYY') }) });
 
 			Logger.debug('-AppProjectGanttController::updateIssueDates');
 		} catch (error) {
@@ -814,12 +813,7 @@ export default class AppProjectGanttController extends PrometheusController {
 			// Rollback the changes
 			issue.rollbackAttributes();
 
-			messenger.update({
-				message: this.intl.t('views.app.gantt.issue.updateError', { htmlSafe: true }),
-				type: 'error',
-				showCloseButton: true,
-				hideAfter: 5
-			});
+			messenger.update({ kind: 'error', text: this.intl.t('views.app.gantt.issue.updateError') });
 			throw error;
 		}
 	}
@@ -863,7 +857,7 @@ export default class AppProjectGanttController extends PrometheusController {
 
 	/**
 	 * Saves the pending link with the chosen relation through issueRelations.link() and draws it at once. Gaia's
-	 * refusal (422) is shown in a danger Messenger.
+	 * refusal (422) is shown in an error toast.
 	 *
 	 * @method saveLink
 	 * @param {String} relation blocks, splitsInto or relates
@@ -887,20 +881,15 @@ export default class AppProjectGanttController extends PrometheusController {
 				return;
 			}
 			Logger.error('AppProjectGanttController::saveLink - Error:', error);
-			new Messenger().post({
-				message: error?.errors?.[0]?.detail
+			this.toasts.show({ kind: 'error', text: error?.errors?.[0]?.detail
 					|| error?.errors?.[0]?.title
-					|| this.intl.t('views.app.gantt.linkPicker.failed'),
-				type: 'error',
-				showCloseButton: true,
-				hideAfter: 5
-			});
+					|| this.intl.t('views.app.gantt.linkPicker.failed') });
 		}
 	}
 
 	/**
 	 * Deletes a typed link through issueRelations.unlink() and removes its line at once. Gaia's refusal is shown in
-	 * a danger Messenger.
+	 * an error toast.
 	 *
 	 * @method deleteLink
 	 * @param {Issuelink} link
@@ -922,14 +911,9 @@ export default class AppProjectGanttController extends PrometheusController {
 				return;
 			}
 			Logger.error('AppProjectGanttController::deleteLink - Error:', error);
-			new Messenger().post({
-				message: error?.errors?.[0]?.detail
+			this.toasts.show({ kind: 'error', text: error?.errors?.[0]?.detail
 					|| error?.errors?.[0]?.title
-					|| this.intl.t('views.app.gantt.dependency.deleteError', { htmlSafe: true }),
-				type: 'error',
-				showCloseButton: true,
-				hideAfter: 5
-			});
+					|| this.intl.t('views.app.gantt.dependency.deleteError') });
 		}
 	}
 

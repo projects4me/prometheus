@@ -796,7 +796,7 @@
           },
           "massUpdate": {
             "updating": "Updating {moduleName} ..",
-            "updated": "<strong>{count} {moduleName}</strong> updated successfully",
+            "updated": "{count} {moduleName} updated successfully",
             "error": "An error occurred while updating the {moduleName}. Please try again."
           },
           "delete": {
@@ -874,9 +874,9 @@
             "selectuser": "Select a new member",
             "reAssignIssues": "Reassign Issues To",
             "user": "Member",
-            "added": "<strong>{user}</strong> has been added to the project",
+            "added": "{user} has been added to the project",
             "missing": "User selection is required",
-            "deleted": "Member <strong>{user}</strong> has been removed from the project",
+            "deleted": "Member {user} has been removed from the project",
             "deleteWarning": "You are about to remove the member <strong>{user}</strong> from the project, once removed the member will lose access to the project and all the issues assigned to the member will be unassigned. Are you sure?",
             "reAssignIssuesPlaceholder": "Select a member to whom the open issues will be reassigned"
           },
@@ -905,7 +905,7 @@
             "type": "Type",
             "inputstatus": "Please specify the status of the milestone",
             "status": "Status",
-            "added": "Milestone with name <strong>{name}</strong> has been added",
+            "added": "Milestone with name {name} has been added",
             "missing": "Name, Start Date, End Date, Type and Status are all required"
           }
         },
@@ -960,14 +960,14 @@
             "shared": "Shared Searches",
             "apply": "Apply the search",
             "import": "Import this search",
-            "copied": "The search <strong>{name}</strong> has been copied",
-            "added": "The search <strong>{name}</strong> has been saved",
+            "copied": "The search {name} has been copied",
+            "added": "The search {name} has been saved",
             "updated": "The search <strong>{name}</strong> has been updated",
-            "delete": "You are about to delete the saved search <strong>{name}</strong>, once deleted it <strong>cannot be recovered</strong>.",
+            "delete": "You are about to delete the saved search {name}, once deleted it cannot be recovered.",
             "confirmdelete": "<strong>Yes, delete the search!</strong>",
             "deletecancel": "Phew!! close one.",
             "onsecondthought": "Hmm, I will just keep it.",
-            "deleted": "The search <strong>{name}</strong> has been deleted",
+            "deleted": "The search {name} has been deleted",
             "query": "Search Query: "
           },
           "name": "Name",
@@ -1331,7 +1331,7 @@
           "files": "Files",
           "selectfile": "select a file to upload",
           "file": {
-            "delete": "You are about to delete the file <strong>{name}</strong>, once deleted it <strong>cannot be recovered</strong>.",
+            "delete": "You are about to delete the file {name}, once deleted it cannot be recovered.",
             "confirmdelete": "<strong>Yes, delete the file!</strong>",
             "deletecancel": "Deletion cancelled",
             "onsecondthought": "Hmm, I will just keep it.",
@@ -1343,9 +1343,9 @@
           "select": "Select tags",
           "add": "Add a tag",
           "create": "Create a tag",
-          "created": "Tag by the name <strong>{name}</strong> saved",
-          "removed": "Tag by the name <strong>{name}</strong> was removed",
-          "associated": "Tag by the name <strong>{name}</strong> was associated"
+          "created": "Tag by the name {name} saved",
+          "removed": "Tag by the name {name} was removed",
+          "associated": "Tag by the name {name} was associated"
         },
         "edit": {
           "name": "Name"
@@ -1389,14 +1389,14 @@
             "shared": "Shared Searches",
             "apply": "Apply the search",
             "import": "Import this search",
-            "copied": "The search <strong>{name}</strong> has been copied",
-            "added": "The search <strong>{name}</strong> has been saved",
+            "copied": "The search {name} has been copied",
+            "added": "The search {name} has been saved",
             "updated": "The search <strong>{name}</strong> has been updated",
-            "delete": "You are about to delete the saved search <strong>{name}</strong>, once deleted it <strong>cannot be recovered</strong>.",
+            "delete": "You are about to delete the saved search {name}, once deleted it cannot be recovered.",
             "confirmdelete": "<strong>Yes, delete the search!</strong>",
             "deletecancel": "Phew!! close one.",
             "onsecondthought": "Hmm, I will just keep it.",
-            "deleted": "The search <strong>{name}</strong> has been deleted",
+            "deleted": "The search {name} has been deleted",
             "query": "Search Query: "
           },
           "sr": "#",
@@ -1488,7 +1488,7 @@
           "selectfile": "select a file to upload",
           "issueactivities": "Issue Activities",
           "file": {
-            "delete": "You are about to delete the file <strong>{name}</strong>, once deleted it <strong>cannot be recovered</strong>.",
+            "delete": "You are about to delete the file {name}, once deleted it cannot be recovered.",
             "confirmdelete": "<strong>Yes, delete the file!</strong>",
             "deletecancel": "Deletion cancelled",
             "onsecondthought": "Hmm, I will just keep it.",
@@ -2059,8 +2059,8 @@
             "totalIssues": "Total Issues: <strong>{count}</strong>",
             "progress": "Progress: <strong>{progress}%</strong>",
             "completedIssues": "Completed Issues: <strong>{count}</strong>",
-            "markingComplete": "Marking milestone <strong>{milestoneName}</strong> as complete ..",
-            "success": "Milestone <strong>{milestoneName}</strong> has been marked as complete",
+            "markingComplete": "Marking milestone {milestoneName} as complete ..",
+            "success": "Milestone {milestoneName} has been marked as complete",
             "error": "Failed to mark milestone as complete. Please try again."
           }
         }
@@ -2723,8 +2723,8 @@
           "startEnd": "Start - End"
         },
         "issue": {
-          "updating": "Updating issue <strong>{issueNumber}</strong>...",
-          "updated": "Issue <strong>{issueNumber}</strong> updated. New dates: <strong>{startDate}</strong> - <strong>{endDate}</strong>",
+          "updating": "Updating issue {issueNumber}...",
+          "updated": "Issue {issueNumber} updated. New dates: {startDate} - {endDate}",
           "updateError": "Failed to update issue dates"
         },
         "editSheet": {
@@ -2846,14 +2846,14 @@
             "shared": "Shared Searches",
             "apply": "Apply the search",
             "import": "Import this search",
-            "copied": "The search <strong>{name}</strong> has been copied",
-            "added": "The search <strong>{name}</strong> has been saved",
+            "copied": "The search {name} has been copied",
+            "added": "The search {name} has been saved",
             "updated": "The search <strong>{name}</strong> has been updated",
-            "delete": "You are about to delete the saved search <strong>{name}</strong>, once deleted it <strong>cannot be recovered</strong>.",
+            "delete": "You are about to delete the saved search {name}, once deleted it cannot be recovered.",
             "confirmdelete": "<strong>Yes, delete the search!</strong>",
             "deletecancel": "Phew!! close one.",
             "onsecondthought": "Hmm, I will just keep it.",
-            "deleted": "The search <strong>{name}</strong> has been deleted",
+            "deleted": "The search {name} has been deleted",
             "query": "Search Query: "
           },
           "search": "Search workflows ..",
@@ -3284,14 +3284,14 @@
             "shared": "Shared Searches",
             "apply": "Apply the search",
             "import": "Import this search",
-            "copied": "The search <strong>{name}</strong> has been copied",
-            "added": "The search <strong>{name}</strong> has been saved",
+            "copied": "The search {name} has been copied",
+            "added": "The search {name} has been saved",
             "updated": "The search <strong>{name}</strong> has been updated",
-            "delete": "You are about to delete the saved search <strong>{name}</strong>, once deleted it <strong>cannot be recovered</strong>.",
+            "delete": "You are about to delete the saved search {name}, once deleted it cannot be recovered.",
             "confirmdelete": "<strong>Yes, delete the search!</strong>",
             "deletecancel": "Phew!! close one.",
             "onsecondthought": "Hmm, I will just keep it.",
-            "deleted": "The search <strong>{name}</strong> has been deleted",
+            "deleted": "The search {name} has been deleted",
             "query": "Search Query: "
           },
           "search": "Search agents ..",

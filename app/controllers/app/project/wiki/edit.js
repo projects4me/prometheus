@@ -2,6 +2,7 @@
  * Projects4Me Copyright (c) 2017. Licensing : http://legal.projects4.me/LICENSE.txt. Do not remove this line
  */
 
+import { service } from "@ember/service";
 import AppProjectWikiCreateController from "prometheus/controllers/app/project/wiki/create";
 import _ from "lodash";
 import $ from 'jquery';
@@ -20,6 +21,15 @@ import { pushRecords } from 'prometheus/utils/array/record-list';
  * @extends Prometheus
  */
 export default class AppProjectWikiEditController extends AppProjectWikiCreateController {
+    /**
+     * Toasts service, shows the messages to the user
+     *
+     * @property toasts
+     * @type Service
+     * @private
+     */
+    @service toasts;
+
 
     /**
      * This object holds all of the information that we need to create our schema and also need to 
@@ -132,11 +142,7 @@ export default class AppProjectWikiEditController extends AppProjectWikiCreateCo
                 relatedTo: "wiki"
             }).save().then(function (tagRel) {
                 pushRecords(_self.get('model.tagged'), [tagRel]);
-                new Messenger().post({
-                    message: _self.intl.t("views.app.wiki.tag.associated", { name: selectedTag[0].label, htmlSafe: true }),
-                    type: 'success',
-                    showCloseButton: true
-                });
+                _self.toasts.show({ kind: 'success', text: _self.intl.t("views.app.wiki.tag.associated", { name: selectedTag[0].label }) });
             });
             this.set('selectedTags', e);
         }
@@ -172,11 +178,7 @@ export default class AppProjectWikiEditController extends AppProjectWikiCreateCo
 
                     tagged.save().then(function (tagRel) {
                         // After it has been saved then show the message to the user
-                        new Messenger().post({
-                            message: _self.intl.t("views.app.wiki.tag.created", { name: tag.get('tag'), htmlSafe: true }),
-                            type: 'success',
-                            showCloseButton: true
-                        });
+                        _self.toasts.show({ kind: 'success', text: _self.intl.t("views.app.wiki.tag.created", { name: tag.get('tag') }) });
 
                         selectedTags = _.concat(selectedTags, { label: tag.get('tag'), value: tag.get('id') });
                         pushRecords(_self.get('model.tagged'), [tagRel]);
@@ -192,11 +194,7 @@ export default class AppProjectWikiEditController extends AppProjectWikiCreateCo
             } else {
                 let messages = _self._buildMessages(validation.errors, 'tag');
 
-                new Messenger().post({
-                    message: messages,
-                    type: 'error',
-                    showCloseButton: true
-                });
+                _self.toasts.show({ kind: 'error', text: String(messages).replace(/<[^>]*>/g, '') });
             }
         });
     }
@@ -219,11 +217,7 @@ export default class AppProjectWikiEditController extends AppProjectWikiCreateCo
         tagged.save().then(function () {
 
             // Display the message
-            new Messenger().post({
-                message: _self.intl.t("views.app.wiki.tag.removed", { name: tag.label, htmlSafe: true }),
-                type: 'success',
-                showCloseButton: true
-            });
+            _self.toasts.show({ kind: 'success', text: _self.intl.t("views.app.wiki.tag.removed", { name: tag.label }) });
 
             //  Update the selected tags
             _self.set('selectedTags', list);
