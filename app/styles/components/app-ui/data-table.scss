@@ -90,8 +90,8 @@
 
   // Row actions: the same icon-only btn-box-tool look as the Issue and Project lists
   // (AdminLTE grey, 12px, 5px padding, primary colour on hover), right-aligned with one gap.
-  // They stay table cells (the legacy .list-view .actions flex rule in modules/module.scss skips this table),
-  // or their borders are drawn mid-cell instead of on the row line.
+  // They stay table cells (the legacy .list-view .actions flex rule in modules/setting-misc/list-view.scss skips this
+  // table), or their borders are drawn mid-cell instead of on the row line.
   .actions {
     white-space: nowrap;
     text-align: right;

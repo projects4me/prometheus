@@ -1,0 +1,40 @@
+/*
+  Settings area navigation (app/templates/app/settings.hbs and settings-loading.hbs), under its root class
+  .settings-nav (aprom-5101, from modules/setting.scss).
+*/
+.settings-nav {
+  .box-body {
+    padding: 0 0 10px;
+  }
+
+  .settings-nav__group {
+    padding: 12px 15px 4px;
+    color: var(--p4m-color-text-muted);
+    font-size: 12px;
+    text-transform: uppercase;
+  }
+
+  .nav-stacked > li > a {
+    border-radius: var(--p4m-radius-none);
+    border-left: var(--p4m-border-width-3) solid transparent;
+    color: var(--p4m-color-text);
+    padding: 8px 15px;
+
+    > .fa {
+      width: 20px;
+      color: var(--p4m-color-text-muted);
+    }
+  }
+
+  .nav-stacked > li.active > a,
+  .nav-stacked > li.active > a:hover {
+    background: var(--p4m-color-surface-muted);
+    border-left-color: var(--p4m-color-brand);
+    color: var(--p4m-color-brand);
+    font-weight: var(--p4m-font-weight-600);
+
+    > .fa {
+      color: var(--p4m-color-brand);
+    }
+  }
+}

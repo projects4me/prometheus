@@ -1,1 +1,3 @@
-// The Setting and miscellaneous module group's component styles (aprom-5083). Empty until its move issue fills it.
+// The Setting and miscellaneous module group's component styles (aprom-5083, filled by aprom-5101): one file per
+// component, scoped under the component's root class. Errors::403, 404 and 500 have no styles of their own.
+@import 'exceptions/nothing-found.scss';
