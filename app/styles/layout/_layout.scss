@@ -8,12 +8,12 @@
 //   at the bottom of short pages on phones too. The page (body) is the one scroll region.
 // - The header (.fixed .main-header) and the sidebars are position: fixed, so they are out of the flow; the
 //   content and footer are the flex items. Their left offset stays a margin of $sidebarWidth (or
-//   $sidebarCollapsedWidth) because modules/nav.scss sets the same margins and must keep winning.
+//   $sidebarCollapsedWidth) because layout/nav.scss sets the same margins and must keep winning.
 // - Flex items honour z-index even when static, so the content and footer get z-index: auto. AdminLTE's 800-840
 //   values only ever applied with position set; as stacking contexts they would trap modals and menus below the
 //   header.
 //
-// Selectors are no more specific than the vendor ones, so modules/header.scss and modules/nav.scss still win.
+// Selectors are no more specific than the vendor ones, so layout/header.scss and layout/nav.scss still win.
 
 $p4m-shell-slide: var(--p4m-duration-300) var(--p4m-ease-in-out);
 

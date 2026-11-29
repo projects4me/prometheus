@@ -5,7 +5,7 @@ crimson Projects4Me palette, content grouped in boxes, and square edges.** Every
 Nothing gets rebuilt from scratch, restyled to match current trends, or given a new visual language.
 
 **Same look, own foundation.** Prometheus no longer loads Bootstrap 3 or AdminLTE 2: its own CSS foundation
-(aprom-4999, `app/styles/foundation/`) is the only source of the look. The Bootstrap/AdminLTE class names in markup remain as the foundation's compatibility layer (deprecated for new code, section 1a), and markup and CSS may still be replaced by our own,
+(aprom-4999, `app/styles/`) is the only source of the look. The Bootstrap/AdminLTE class names in markup remain as the foundation's compatibility layer (deprecated for new code, section 1a), and markup and CSS may still be replaced by our own,
 **as long as the page still looks the same**. Any visible change needs its own issue. How "looks the same" is
 checked is in [section 1a](#1a-same-look-new-foundation-how-it-is-checked).
 
@@ -50,7 +50,7 @@ What the app uses from Bootstrap 3 and AdminLTE 2 today (classes by issue key, e
 
 #### The compatibility layer is deprecated
 
-The Bootstrap 3 / AdminLTE 2 class names that `app/styles/foundation/` re-creates (the grid and component classes
+The Bootstrap 3 / AdminLTE 2 class names that `app/styles/legacy/` holds (the grid and component classes
 below) are a **compatibility layer**: they exist so the templates didn't have to change when Bootstrap and AdminLTE
 were removed. The layer is **deprecated**. Phase 4 of aprom-4999 replaces these classes with components and the
 foundation's own classes; until then:
@@ -63,12 +63,12 @@ foundation's own classes; until then:
 - **Existing uses stay** until Phase 4 replaces them; they need no todos while the rule warns.
 
 The rule and its class list are described in [`docs/ci/lint.md`](../ci/lint.md#our-own-rules). The list lives in one
-place, `lib/template-lint/compat-classes.mjs`, by foundation file; a test keeps this table in step with it. Phase 4
+place, `lib/template-lint/compat-classes.mjs`, by legacy file; a test keeps this table in step with it. Phase 4
 moves a class from `warn` to `error` there once it has its replacement.
 
-| Foundation file (`app/styles/foundation/`) | Deprecated classes |
+| Legacy file (`app/styles/legacy/`) | Deprecated classes |
 |---|---|
-| `grid/_grid.scss` | `.clearfix`, `.col-lg-10`, `.col-md-1`, `.col-md-2`, `.col-md-3`, `.col-md-4`, `.col-md-5`, `.col-md-6`, `.col-md-7`, `.col-md-8`, `.col-md-9`, `.col-md-10`, `.col-md-12`, `.col-md-pull-4`, `.col-md-push-8`, `.col-sm-1`, `.col-sm-2`, `.col-sm-3`, `.col-sm-4`, `.col-sm-6`, `.col-sm-10`, `.col-sm-12`, `.col-sm-pull-1`, `.col-sm-push-8`, `.col-xs-1`, `.col-xs-2`, `.col-xs-3`, `.col-xs-6`, `.col-xs-9`, `.col-xs-10`, `.col-xs-12`, `.hidden-sm`, `.hidden-xs`, `.row`, `.visible-xs-inline` |
+| `_grid.scss` | `.clearfix`, `.col-lg-10`, `.col-md-1`, `.col-md-2`, `.col-md-3`, `.col-md-4`, `.col-md-5`, `.col-md-6`, `.col-md-7`, `.col-md-8`, `.col-md-9`, `.col-md-10`, `.col-md-12`, `.col-md-pull-4`, `.col-md-push-8`, `.col-sm-1`, `.col-sm-2`, `.col-sm-3`, `.col-sm-4`, `.col-sm-6`, `.col-sm-10`, `.col-sm-12`, `.col-sm-pull-1`, `.col-sm-push-8`, `.col-xs-1`, `.col-xs-2`, `.col-xs-3`, `.col-xs-6`, `.col-xs-9`, `.col-xs-10`, `.col-xs-12`, `.hidden-sm`, `.hidden-xs`, `.row`, `.visible-xs-inline` |
 | `components/_box.scss` | `.box`, `.box-body`, `.box-danger`, `.box-default`, `.box-footer`, `.box-header`, `.box-info`, `.box-primary`, `.box-solid`, `.box-success`, `.box-title`, `.box-tools`, `.box-warning`, `.btn-box-tool`, `.collapsed-box`, `.overlay`, `.with-border` |
 | `components/_buttons.scss` | `.btn`, `.btn-block`, `.btn-danger`, `.btn-default`, `.btn-flat`, `.btn-group`, `.btn-group-sm`, `.btn-group-xs`, `.btn-link`, `.btn-primary`, `.btn-sm`, `.btn-success`, `.btn-xs` |
 | `components/_forms.scss` | `.checkbox`, `.checkbox-inline`, `.checkbox-primary`, `.form-control`, `.form-control-feedback`, `.form-group`, `.form-inline`, `.has-feedback`, `.help-block`, `.icheck`, `.input-group`, `.input-group-addon`, `.input-group-btn`, `.input-sm` |
@@ -79,7 +79,7 @@ moves a class from `warn` to `error` there once it has its replacement.
 | `components/_modal.scss` | `.modal-body`, `.modal-content`, `.modal-dialog`, `.modal-footer`, `.modal-header`, `.modal-title` |
 | `components/_utilities.scss` | `.bg-aqua`, `.bg-blue`, `.bg-gray`, `.bg-green`, `.bg-orange`, `.bg-primary`, `.bg-purple`, `.bg-red`, `.bg-yellow`, `.caret`, `.close`, `.hidden`, `.img-responsive`, `.lead`, `.list-inline`, `.list-unstyled`, `.margin-bottom`, `.no-padding`, `.pull-left`, `.pull-right`, `.small`, `.text-aqua`, `.text-bold`, `.text-center`, `.text-danger`, `.text-green`, `.text-info`, `.text-muted`, `.text-red`, `.text-right`, `.text-success`, `.text-teal`, `.text-warning`, `.text-yellow`, `.uppercase` |
 | `components/_widgets.scss` | `.box-comment`, `.box-comments`, `.comment-text`, `.error-content`, `.error-page`, `.login-box`, `.login-box-body`, `.login-box-msg`, `.login-logo`, `.product-list-in-box`, `.products-list`, `.time-label`, `.timeline`, `.timeline-body`, `.timeline-header`, `.timeline-item`, `.user-block`, `.users-list`, `.users-list-date`, `.users-list-name` |
-| `vendor/_third-party.scss` | `.glyphicon`, `.glyphicon-envelope`, `.glyphicon-lock` |
+| `_third-party.scss` | `.glyphicon`, `.glyphicon-envelope`, `.glyphicon-lock` |
 
 Not in the list: the app shell (`shell/`) and base styles (`base/`, `.sr-only`), which are rendered once or aren't
 compatibility classes; the state classes `active`, `disabled`, `open` and `show`, which our own components toggle;
@@ -90,9 +90,9 @@ generic words AdminLTE styles only inside its widgets (`description`, `headline`
 
 | Part | What it is | Source |
 |---|---|---|
-| Header | White navbar, a flex row. Left to right: logo "Projects4Me" (as wide as the sidebar); hamburger; **crimson project switcher** (`AppLayouts::ProjectSwitcher`: `AppUi::Select`, square, white text, project name in bold + short code, "All projects" link under the options); **global search** (`AppUi::Select`) centred, up to 42rem; then, on the right, the crimson **New ▾** dropdown (Issue / Thread / Project; Issue and Thread are greyed out until a project is selected), the bell (opens the notifications sidebar) and the user avatar (`AppUi::Avatar` `s`) + name with a green status dot; the user dropdown shows the avatar (`l`), an "Online" row, Profile and Sign out | `components/app-layouts/application-header`, `project-switcher`, `styles/modules/header.scss` |
+| Header | White navbar, a flex row. Left to right: logo "Projects4Me" (as wide as the sidebar); hamburger; **crimson project switcher** (`AppLayouts::ProjectSwitcher`: `AppUi::Select`, square, white text, project name in bold + short code, "All projects" link under the options); **global search** (`AppUi::Select`) centred, up to 42rem; then, on the right, the crimson **New ▾** dropdown (Issue / Thread / Project; Issue and Thread are greyed out until a project is selected), the bell (opens the notifications sidebar) and the user avatar (`AppUi::Avatar` `s`) + name with a green status dot; the user dropdown shows the avatar (`l`), an "Online" row, Profile and Sign out | `components/app-layouts/application-header`, `project-switcher`, `styles/layout/header.scss`, `styles/components/app-layouts/project-switcher.scss` |
 | Sidebar | Light grey (`#f9fafc`), fixed, **200px** wide (`$sidebarWidth` in `settings/variables.scss`, collapsed `$sidebarCollapsedWidth` 50px; logo, navbar, content and footer offsets follow it). No project selector: that lives in the header. Three groups (`AppUi::NavBar`, items from the `Navigation` metadata in `utils/metadata/metadata.js`): **Workspace** (Dashboard, Projects), **Project** (Issues, Task Board, Gantt Cal, Threads, Ideas; the group header shows the selected project's short code, and the items are dimmed and disabled until a project is selected) and **Admin** (Workflows, Agents, Settings, Developer; each shown only when the user's ACL allows it). Font Awesome icon + label per item; the active item has a crimson left bar; tree items use `fa-circle-o` bullets. When the sidebar is collapsed to icons, a divider separates the groups | `components/app-layouts/application-sidebar`, `components/app-ui/nav-bar`, `navbar-items` |
-| Mobile (< 768px) | The header wraps: the project switcher fills the space between the hamburger and the right-hand menu (name truncated with an ellipsis), **New** becomes a `+` icon, the user name is hidden and the global search drops to its own full-width row. The sidebar slides in over a dimmed page and closes after each navigation (`close-sidebar-on-navigate`) | `modules/header.scss`, `components/sidebar-overlay.scss` |
+| Mobile (< 768px) | The header wraps: the project switcher fills the space between the hamburger and the right-hand menu (name truncated with an ellipsis), **New** becomes a `+` icon, the user name is hidden and the global search drops to its own full-width row. The sidebar slides in over a dimmed page and closes after each navigation (`close-sidebar-on-navigate`) | `layout/header.scss`, `components/app-layouts/project-switcher.scss`, `components/app-layouts/sidebar-overlay.scss` |
 | Content header | `<section class="content-header">`: page title as `<h1>` (24px/500), or the project name as a crimson `<small>` link inside a project; breadcrumb on the right (12px, Font Awesome icon + link per level, `>` separators) | `templates/app/project.hbs`, `<BreadCrumb/>` |
 | Content | `<section class="content">` on `#ecf0f5`, then Bootstrap `.row` / `.col-md-*` | |
 | Footer | "Copyright © 2026 **Projects4Me Inc.**" left, "Report Issue" link right | `components/app-layouts/application-footer` |
@@ -270,7 +270,7 @@ clear (table below).
 | `--p4m-accordion-body-border` | `#f2f2f2` | `--p4m-grey-50` | `lighten($borderColor, 5%)` (`components/app-ui/accordion.scss`) |
 | `--p4m-conversation-comment-even` | `#ffffff` | `--p4m-grey-0` | `lighten($borderColor, 15%)` (`modules/conversation.scss`) |
 | `--p4m-conversation-comment-odd` | `#f9f9f9` | `--p4m-grey-25` | `lighten($borderColor, 8%)` (`modules/conversation.scss`) |
-| `--p4m-search-snippet-text` | `#666666` | `--p4m-grey-600` | `lighten($darkColor, 20%)` (`modules/header.scss`) |
+| `--p4m-search-snippet-text` | `#666666` | `--p4m-grey-600` | `lighten($darkColor, 20%)` (`components/app-layouts/global-search.scss`) |
 | `--p4m-gantt-bar-new` | `#1b7bba` | `--p4m-color-link` | `$gantt-bar-colours` `new` (`modules/gantt.scss`) |
 | `--p4m-gantt-bar-in-progress` | `#b3244f` | `--p4m-color-brand` | `in_progress` |
 | `--p4m-gantt-bar-in-review` | `#640c44` | `--p4m-color-brand-strong` | `in_review` |
@@ -326,7 +326,7 @@ active bar (`border-left-color`, with `--p4m-duration-300`). `--p4m-duration-150
 input and checkbox border-colour transition.
 
 **Shell widths** are Sass variables in `app/styles/settings/variables.scss`, because the foundation shell and
-`modules/nav.scss` both need them: `$sidebarWidth` (`200px`) and `$sidebarCollapsedWidth` (`50px`).
+`layout/nav.scss` both need them: `$sidebarWidth` (`200px`) and `$sidebarCollapsedWidth` (`50px`).
 
 **Radius.** New code uses only two, in line with the square-edges rule: `--p4m-radius-none` (`0`) and
 `--p4m-radius-round` (`50%`, avatars and dots). The legacy radii the vendor CSS applies today have raw tokens so the
@@ -685,8 +685,8 @@ translation, from the app or from Gaia, must extend the formatter first.
 | Loading | `<route>-loading.hbs` with `AppUi::Skeleton`; `AppUi::Loader` (crimson spinner) inline |
 | Toasts | Messenger "air" theme through the notifications service; don't add another toast library |
 | Inline edit | `AppUi::InlineEditable` |
-| Tables | `AppUi::Table` and `components/table.scss` |
-| Toolbars | `AppUi::Toolbar` and `components/toolbar.scss` |
+| Tables | `AppUi::Table` and `components/app-ui-table.scss` |
+| Toolbars | `AppUi::Toolbar` and `components/app-ui-toolbar.scss` |
 | Modals | `AppUi::Modal` (native `<dialog>`, square) |
 | Tooltips | `{{tooltip}}` modifier for a plain-text tooltip (see "Adding a tooltip" below); rich tooltips (Gantt bars) use `{{initialize-tooltip}}` with a tippy theme in `components/tooltip-themes.scss` |
 | Reply / comment box | `AppUi::Editor` without label (bare box, with mentions, issue links and Ctrl/⌘+Enter `@onSubmit`) (the target for `ConversationUi::CommentComposer`, not yet migrated); never a plain textarea |
@@ -736,9 +736,9 @@ an `@layer`, and the layers are declared in cascade order (earlier loses to late
 | `settings/` | tokens, breakpoints, mixins | no CSS output |
 | `base/` | reset, typography, links, animations | element selectors only |
 | `vendor/` | third-party CSS and our overrides of it | the library's own classes |
-| `legacy/` | the grid compatibility layer and the utilities aprom-5073 marks deprecated; deleted in Phase 4 | as it is today |
+| `legacy/` | the grid and every compatibility class (box, btn, forms, tables, labels, nav/tabs, dropdown, modal, utilities, widgets), which Phase 4 replaces with components; deleted then | as it is today |
 | `layout/` | the app shell (section 2) | shell classes only |
-| `components/` | one file per component, mirroring `app/components/`, plus the core classes box, btn, forms, tables, labels, tabs, dropdown, modal | the component's root class only |
+| `components/` | one file per component, mirroring `app/components/` | the component's root class only |
 | `modules/` | declarations shared by two or more pages of one module | under the module class |
 | `pages/<module>/<page>.scss` | one page only | under the root class the page's template already has |
 | `utilities/` | single-purpose helpers; last, so they win without `!important` | one class, one job |

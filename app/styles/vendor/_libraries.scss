@@ -7,19 +7,19 @@
 @include meta.load-css('node_modules/font-awesome/scss/font-awesome.scss');
 
 // ember-power-select and ember-basic-dropdown, with our theme
-@include meta.load-css('../components/power-select.scss');
+@include meta.load-css('power-select.scss');
 
 // Messenger notifications, Twemoji and the Pace loader
-@include meta.load-css('../messenger/messenger.scss');
-@include meta.load-css('../messenger/messenger-spinner.scss');
-@include meta.load-css('../messenger/messenger-theme-air.scss');
-@include meta.load-css('../twemoji-awesome.scss');
-@include meta.load-css('../pace.scss');
+@include meta.load-css('messenger/messenger.scss');
+@include meta.load-css('messenger/messenger-spinner.scss');
+@include meta.load-css('messenger/messenger-theme-air.scss');
+@include meta.load-css('twemoji-awesome.scss');
+@include meta.load-css('pace.scss');
 
 // Toast UI editor and CodeMirror, with our editor overrides
 @include meta.load-css('vendor/@toast-ui/toastui-editor.scss');
 @include meta.load-css('vendor/@toast-ui/codemirror.scss');
-@include meta.load-css('../components/editor.scss');
+@include meta.load-css('editor.scss');
 
 // Tippy tooltips
 @include meta.load-css('vendor/tippy.js/tippy.scss');

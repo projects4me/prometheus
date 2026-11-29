@@ -1,0 +1,117 @@
+/*!
+ * Projects4Me Copyright (c) 2017. Licensing : http://legal.projects4.me/LICENSE.txt. Do not remove this line
+ */
+
+/* Licensing : http://legal.projects4.me/LICENSE.txt, please don't remove :) */
+
+/**
+  The header project switcher: its trigger, options and footer (components/app-layouts/project-switcher.hbs).
+*/
+
+/* Header project switcher: crimson trigger next to the sidebar toggle. The list renders at the document root,
+   so the option and footer rules are not nested under .project-switcher. */
+.project-switcher {
+  display: inline-block;
+  vertical-align: top;
+  padding: 0;
+  min-width: 18rem;
+
+  .ember-power-select-trigger {
+    background-color: var(--p4m-color-brand);
+    border: 1px solid var(--p4m-color-brand);
+    border-radius: var(--p4m-radius-none);
+    color: var(--p4m-grey-0);
+    line-height: 2.4rem;
+
+    .ember-power-select-placeholder {
+      color: var(--p4m-grey-0);
+    }
+
+    .ember-power-select-status-icon {
+      border-top-color: var(--p4m-grey-0);
+    }
+  }
+
+  .project-switcher-name {
+    font-weight: 600;
+    margin-right: 0.6rem;
+  }
+
+  .project-switcher-code {
+    font-size: 1.2rem;
+    opacity: 0.85;
+  }
+
+  /* Mobile: use the free space between the sidebar toggle and the right-hand menu, show the full name and code,
+     and truncate with an ellipsis when it still does not fit. The list is as wide as the trigger. */
+  @media (max-width: 767px) {
+    flex: 1 1 0;
+    min-width: 0;
+    overflow: hidden;
+    padding-left: 0;
+    padding-right: 0;
+
+    .ember-power-select-trigger {
+      display: flex;
+      align-items: center;
+      min-width: 0;
+    }
+
+    .ember-power-select-selected-item {
+      display: flex;
+      flex: 1 1 auto;
+      align-items: baseline;
+      min-width: 0;
+      margin-left: 0;
+    }
+
+    .project-switcher-name {
+      flex: 0 1 auto;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .project-switcher-code {
+      flex: 0 0 auto;
+      white-space: nowrap;
+    }
+  }
+}
+
+@media (max-width: 767px) {
+  .ember-power-select-option .project-switcher-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+.ember-power-select-option .project-switcher-code {
+  float: right;
+  color: var(--p4m-color-text-muted);
+}
+
+/* The highlighted option turns its text white; keep the code readable on the highlight background. */
+.ember-power-select-option[aria-current="true"] .project-switcher-code,
+.ember-power-select-option:hover .project-switcher-code {
+  color: inherit;
+}
+
+.ember-power-select-option[aria-selected="true"]::before {
+  content: "\f00c";
+  font-family: FontAwesome;
+  margin-right: 0.6rem;
+}
+
+.project-switcher-all {
+  display: block;
+  padding: 0.8rem 1.2rem;
+  border-top: 1px solid var(--p4m-color-text-muted);
+  color: var(--p4m-color-link);
+
+  i {
+    margin-right: 0.5rem;
+  }
+}
