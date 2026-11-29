@@ -1,0 +1,36 @@
+// Conversation::ThreadBox: one thread (discussion or vote) on the threads page. Its root keeps .conversation-item
+// (the conversation-grid skeleton reuses that class for its search bar card); the box itself is a standard
+// box-primary and keeps the compatibility look.
+.conversation-item {
+  width: 100%;
+  margin-bottom: var(--p4m-space-15);
+  display: block;
+}
+
+.thread-box {
+  .upvotes {
+    font-size: var(--p4m-font-size-12);
+    margin-left: var(--p4m-space-10);
+
+    .fa {
+      color: var(--p4m-color-brand);
+      font-size: var(--p4m-font-size-15);
+    }
+  }
+
+  .thread-title {
+    font-size: var(--p4m-font-size-20);
+  }
+
+  .thread-meta {
+    margin-top: var(--p4m-space-8);
+  }
+
+  // The headings of Conversation::ThreadComments and Conversation::VoterList inside the thread.
+  .thread-comments-heading {
+    font-size: var(--p4m-font-size-12);
+    margin-top: var(--p4m-space-0);
+    text-transform: uppercase;
+    color: var(--p4m-color-text-muted);
+  }
+}

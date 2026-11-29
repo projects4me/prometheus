@@ -1,0 +1,9 @@
+// The small plus on the issue list's "start a conversation" button (templates/app/project/issue/index.hbs). It is
+// an issue page style, left here for the issue module's owner to take into pages/issue/. The selector outranks
+// .list-view .table-responsive .list-item-actions i (modules/module.scss, imported later), so it needs no important flag.
+.list-view .list-item-actions .btn-comment-add .fa-comments-plus {
+  position: absolute;
+  top: var(--p4m-space-6);
+  left: var(--p4m-space-7);
+  font-size: var(--p4m-font-size-10);
+}

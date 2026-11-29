@@ -1,0 +1,49 @@
+// ConversationUi::CommentFrame: the .box-comment of one comment. Issue comments and the project dashboard's weekly
+// conversations widget sit in a .conversations .box-comments list, which stripes the comments and keeps a divider
+// under each one (also the last, which the compatibility .box-comments rule leaves without one).
+.conversations .box-comments {
+  .comment-text {
+    overflow-wrap: break-word;
+  }
+
+  > .box-comment {
+    &:nth-child(even) {
+      background-color: var(--p4m-conversation-comment-even);
+    }
+
+    &:nth-child(odd) {
+      background-color: var(--p4m-conversation-comment-odd);
+    }
+
+    &:nth-last-child(2) {
+      margin-bottom: var(--p4m-space-10);
+    }
+  }
+
+  // The components layer comes after legacy/, so this wins over .box-comments .box-comment:last-of-type.
+  .box-comment {
+    border-bottom: var(--p4m-border-width-1) solid var(--p4m-grey-65);
+  }
+
+  // A frame inside ConversationUi::CommentItem or ConversationUi::PendingComment.
+  > .comment-item-wrapper {
+    &:nth-child(even) > .box-comment {
+      background-color: var(--p4m-conversation-comment-even);
+    }
+
+    &:nth-child(odd) > .box-comment {
+      background-color: var(--p4m-conversation-comment-odd);
+    }
+
+    &:nth-last-child(2) > .box-comment {
+      margin-bottom: var(--p4m-space-10);
+    }
+  }
+}
+
+// The compatibility .box-comments rule floats img and offsets the text by 40px; keep that with the AppUi avatar.
+.box-comment > .app-ui-avatar {
+  float: left;
+  width: var(--p4m-space-30);
+  height: var(--p4m-space-30);
+}

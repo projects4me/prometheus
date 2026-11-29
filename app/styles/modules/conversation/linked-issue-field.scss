@@ -1,0 +1,7 @@
+// The linked issue field of the new thread dialog (threads page) and of Conversation::EditThreadModal: its label
+// keeps the brand colour. The modules layer comes after components/, so this wins over the FormFields label rules.
+[data-field="conversation.linkedIssue"] {
+  .floating-label {
+    color: var(--p4m-color-brand);
+  }
+}

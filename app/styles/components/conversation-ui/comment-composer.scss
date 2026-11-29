@@ -1,0 +1,29 @@
+// ConversationUi::CommentComposer: the reply box. In an issue's comment list the editor and the Post button sit on
+// one row; the editor's 120px height and zero min-height are in vendor/editor.scss, because Toast UI sets both
+// inline and only an important declaration (allowed in vendor/ only) overrides them.
+.conversations .box-comments .message-box {
+  display: inline-flex;
+  width: 100%;
+
+  > .app-ui-editor {
+    flex: 1;
+    margin-bottom: var(--p4m-space-0);
+
+    // The components layer comes after vendor/, so this wins over Toast UI's own padding.
+    div.tui-editor-contents {
+      padding: var(--p4m-space-3) var(--p4m-space-4);
+    }
+  }
+
+  .btn {
+    height: var(--p4m-space-40);
+    margin-left: var(--p4m-space-10);
+  }
+}
+
+// AdminLTE floated img.img-sm and offset the text by 40px; keep that with the AppUi avatar.
+.box-footer > form > .app-ui-avatar {
+  float: left;
+  width: var(--p4m-space-30);
+  height: var(--p4m-space-30);
+}
