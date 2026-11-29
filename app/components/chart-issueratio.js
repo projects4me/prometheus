@@ -9,7 +9,7 @@ import { service } from '@ember/service';
 import { issueStatusLabel } from 'prometheus/utils/issue-status/label';
 
 /**
- * Maps issue status keys to their app-wide hex colors, mirroring issue-status.scss.
+ * Maps issue status keys to their app-wide hex colors, mirroring app/styles/components/app-ui/status-label.scss.
  * Used to keep chart colors consistent with the rest of the application.
  *
  * @property STATUS_COLORS

@@ -1,0 +1,15 @@
+/*
+  Issue::BlockedByTag (app/components/issue/blocked-by-tag.hbs): an AppUi::Tag with the class .blocked-by-label
+  (aprom-5092).
+  .app-ui-tag.blocked-by-label (0,2,0) wins over AppUi::Tag's own margin and weight (.app-ui-tag, 0,1,0,
+  components/app-ui/tag.scss, later in this layer).
+*/
+.app-ui-tag.blocked-by-label {
+  margin-left: 8px;
+  font-weight: var(--p4m-font-weight-400);
+
+  a {
+    color: inherit;
+    text-decoration: underline;
+  }
+}

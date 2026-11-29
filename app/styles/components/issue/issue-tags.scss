@@ -1,0 +1,9 @@
+/*
+  Issue::IssueTags (app/components/issue/issue-tags.hbs), under its root class .issue-tags (aprom-5092).
+  The tag chip links keep the chip colour.
+*/
+.issue-tags {
+  .app-ui-tag a {
+    color: inherit;
+  }
+}

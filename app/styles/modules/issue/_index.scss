@@ -1,3 +1,7 @@
 // Layer: modules, group: issue (aprom-5081, phase 3b of aprom-4999).
-// Owner file for the issue group: its module files are imported here.
-@import '../issue.scss';
+// Owner file for the issue group: rules shared by two or more issue pages (aprom-5092). Page rules are in
+// pages/issue/, component rules in components/issue/ and components/app-ui/status-label.scss.
+@import 'issue.scss';
+@import 'issue-overview.scss';
+@import 'issue-details-container.scss';
+@import 'board-panel-divider.scss';

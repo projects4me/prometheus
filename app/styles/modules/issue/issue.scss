@@ -1,0 +1,67 @@
+/*!
+ * Projects4Me Copyright (c) 2017. Licensing : http://legal.projects4.me/LICENSE.txt. Do not remove this line
+ */
+
+/*
+  Issue module (aprom-5092): rules on the .issue class, which both the issue list rows (tr.issue on
+  app/project/issue/index) and Issue::IssueDetails (on the issue page, the list and board quick views) carry:
+  the priority icon colours and the status colours inside an issue.
+  .issues-today is not in any template today; it is kept as it was.
+*/
+.issue,
+.issues-today {
+  .fa {
+    font-style: normal;
+  }
+  .fa-ban {
+    color: var(--p4m-color-danger);
+  }
+  .fa-angle-double-up {
+    color: var(--p4m-color-danger);
+    font-weight: var(--p4m-font-weight-bold);
+  }
+  .fa-arrow-up {
+    color: var(--p4m-color-status-closed);
+  }
+  .fa-dot-circle-o {
+    color: var(--p4m-color-brand);
+  }
+  .fa-arrow-down {
+    color: var(--p4m-color-status-done);
+  }
+  .fa-angle-double-down {
+    color: var(--p4m-green-675);
+    font-weight: var(--p4m-font-weight-bold);
+  }
+
+  // No important flag: the global status colours (components/app-ui/status-label.scss) are in an earlier layer,
+  // and the inline status-style colour is an important declaration itself.
+  .done,
+  .complete {
+    background-color: var(--p4m-color-status-done);
+  }
+
+  .closed {
+    background-color: var(--p4m-color-status-closed);
+  }
+
+  .deferred,
+  .pending,
+  .feedback {
+    background-color: var(--p4m-color-status-feedback);
+  }
+
+  .new {
+    background-color: var(--p4m-color-status-new);
+  }
+
+  .in_progress {
+    background-color: var(--p4m-color-brand);
+  }
+}
+
+// The issue subject in the issue details title and in the AI planning modal's task headers; the modal is
+// rendered outside the .issue root, so no shared ancestor class fits.
+.issue-subject {
+  margin-right: var(--p4m-space-10);
+}

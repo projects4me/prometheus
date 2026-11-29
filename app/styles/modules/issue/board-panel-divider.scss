@@ -1,0 +1,38 @@
+/*
+  The handle between a list and its quick-view panel (aprom-5092): .board-panel-divider on the issue list, the
+  task board, the idea page and the Gantt issue details panel. Used across modules, so it stays global here.
+*/
+.board-panel-divider {
+  position: absolute;
+  left: var(--p4m-space-neg-1);
+  top: 8rem;
+  transform: translateX(-50%);
+  z-index: 10;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+
+  .divider-handle {
+    width: var(--p4m-space-16);
+    height: 3.2rem;
+    background-color: var(--p4m-color-brand);
+    border: 0.1rem solid var(--p4m-color-brand);
+    border-radius: 0.4rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+
+    i {
+      font-size: var(--p4m-font-size-10);
+      color: var(--p4m-color-surface);
+      transition: color 0.2s ease;
+    }
+  }
+
+  &:hover .divider-handle {
+    background-color: var(--p4m-color-brand-pressed);
+    border-color: var(--p4m-color-brand-pressed);
+  }
+}

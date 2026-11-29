@@ -2,9 +2,10 @@
 // Styles scoped under a module's class (app/styles/modules/<module>.scss), grouped by owner file modules/<group>/_index.scss.
 // Layer order (app.scss): settings, base, vendor, legacy, layout, components, modules, pages, utilities.
 // Owner files are imported in an order that keeps the relative order of every pair of files sharing a class and a property.
-// Three files stay imported directly, in today's position, because they sit between groups: module.scss (before issue),
-// uploads.scss (between idea and board; no Phase 3b issue moves it) and issue/issue-status.scss (after gantt).
-// The issue and setting-misc group issues move module.scss and issue-status.scss into their owner files and reorder them.
+// Two files stay imported directly, in today's position, because they sit between groups: module.scss (before issue)
+// and uploads.scss (between idea and board; no Phase 3b issue moves it).
+// The setting-misc group issue moves module.scss into its owner file. The issue status colours moved to
+// components/app-ui/status-label.scss (aprom-5092).
 @import 'document-wiki/index';
 @import 'conversation/index';
 @import 'calendar/index';
@@ -15,7 +16,6 @@
 @import 'uploads.scss';
 @import 'board/index';
 @import 'gantt/index';
-@import '../issue/issue-status.scss';
 @import 'user-role/index';
 @import 'setting-misc/index';
 @import 'agent-workflow/index';
