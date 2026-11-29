@@ -1,0 +1,28 @@
+//++++++SEARCH FIELD+++++++++++++++
+#search-field {
+  position: relative;
+
+  .search-container {
+    .input-group {
+      max-width: 40rem;
+
+      .form-control {
+        height: 3rem;
+        border-radius: var(--p4m-radius-none);
+      }
+
+      .input-group-addon {
+        padding: 0 0.75rem;
+      }
+    }
+  }
+}
+
+@media only screen and (max-width: 600px) {
+  #search-field {
+    input[type="text"] {
+      width: 30rem;
+      max-width: 30rem;
+    }
+  }
+}

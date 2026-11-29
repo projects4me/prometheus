@@ -8,11 +8,11 @@
 //
 // Rules follow the vendor source order (Bootstrap, then AdminLTE, then awesome-bootstrap-checkbox), so where the
 // vendors overlap the same declaration still wins. Selectors are no more specific than the vendor ones, so
-// modules/form-fields.scss (imported later) still wins.
+// components/form-fields/* (imported later) still wins.
 //
 // Rounded corners: AdminLTE zeroes the radius of .form-control and of .input-group .input-group-addon, which every
 // .input-sm and addon in app/ also is, so Bootstrap's 3px / 4px radii there are not carried over. The checkbox box
-// keeps its legacy 3px radius (FieldCheckbox squares it in modules/form-fields.scss).
+// keeps its legacy 3px radius (FieldCheckbox squares it in components/form-fields/field-checkbox.scss).
 //
 // Not ported: IE-only rules (\9 hacks, ::-ms-expand, :-ms-input-placeholder), vendor prefixes, AdminLTE's
 // #navbar-search-input rules (nothing in app/ renders it) and its placeholder rule (one selector list mixing

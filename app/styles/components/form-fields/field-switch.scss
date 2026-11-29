@@ -1,0 +1,77 @@
+//++++++SWITCH CONTROL+++++++
+$toggle-control-speed: 0.15s;
+$toggle-control-ease: ease-in;
+
+.switch-control {
+  --toggle-width: 30px;
+  --toggle-height: 15px;
+  --toggle-gutter: 1px;
+  --toggle-radius: calc(var(--toggle-height) / 2);
+  --toggle-control-size: calc(var(--toggle-height) - (2 * var(--toggle-gutter)));
+  --toggle-translate-x: calc(var(--toggle-width) - var(--toggle-control-size) - (2 * var(--toggle-gutter)));
+
+  display: block;
+  position: relative;
+  width: var(--toggle-width);
+  height: var(--toggle-height);
+  padding-left: var(--toggle-width);
+  padding-bottom: 0;
+  cursor: pointer;
+  top: 0;
+  user-select: none;
+
+  input {
+    position: absolute;
+    opacity: 0;
+    cursor: pointer;
+    height: 0;
+    width: 0;
+  }
+
+  input:checked ~ .control {
+    background-color: var(--p4m-color-link);
+
+    &:after {
+      transform: translateX(var(--toggle-translate-x));
+    }
+  }
+
+  .control {
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: var(--toggle-height);
+    width: var(--toggle-width);
+    border-radius: var(--toggle-radius);
+    background-color: var(--p4m-color-text-muted);
+    transition: background-color $toggle-control-speed $toggle-control-ease;
+
+    &:after {
+      content: "";
+      position: absolute;
+      left: var(--toggle-gutter);
+      top: var(--toggle-gutter);
+      width: var(--toggle-control-size);
+      height: var(--toggle-control-size);
+      border-radius: var(--toggle-radius);
+      background: var(--p4m-color-surface);
+      transform: translateX(0);
+      transition: transform $toggle-control-speed $toggle-control-ease;
+    }
+  }
+}
+
+.switch-control--sm {
+  --toggle-width: 24px;
+  --toggle-height: 12px;
+}
+
+.switch-control--md {
+  --toggle-width: 30px;
+  --toggle-height: 15px;
+}
+
+.switch-control--lg {
+  --toggle-width: 36px;
+  --toggle-height: 18px;
+}
