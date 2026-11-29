@@ -544,29 +544,6 @@ body.hold-transition .main-header .logo {
   }
 }
 
-@media print {
-  .main-header,
-  .content-header {
-    display: none !important;
-  }
-
-  .navbar {
-    display: none;
-  }
-
-  // a viewport-tall wrapper would add a blank area after short printed pages
-  .wrapper {
-    min-height: 0 !important;
-  }
-
-  .content-wrapper,
-  .main-footer {
-    margin-left: 0 !important;
-    min-height: 0 !important;
-    transform: translate(0, 0) !important;
-  }
-
-  .fixed .content-wrapper {
-    padding-top: 0 !important;
-  }
-}
+// The print overrides of the shell (header, navbar, sidebar, wrapper and content offsets) are in
+// utilities/_print.scss (aprom-5103): they must win over every state rule here and in layout/nav.scss and
+// layout/header.scss, which the last layer does.

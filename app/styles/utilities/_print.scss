@@ -1,0 +1,48 @@
+// Owner: aprom-5103. Only the owner edits this file.
+// Layer: utilities. Print overrides: the colour reset from base/_reset.scss and the foundation shell's offsets
+// (docs/ui/foundation/README.md).
+//
+// The last layer wins over every other layer whatever the selector's specificity, so these need no !important to beat
+// the shell's state rules (collapsed, phone drawer, fixed header) in layout/. They lose only to inline styles and to
+// an !important in an earlier layer. For the shell rules no earlier-layer !important or inline style sets these
+// properties (the open notifications sidebar's margin-right is not reset in print, as before). The colour reset loses
+// to the !important colours in legacy/ (.label-*, .text-*, .bg-*, table cells) and in components/, and to inline
+// colours, so those still print in colour until Phase 4 of aprom-4999 removes legacy/ (agreed on aprom-5103).
+
+@media print {
+  *,
+  *:before,
+  *:after {
+    color: var(--p4m-grey-1000);
+    text-shadow: var(--p4m-shadow-none);
+    background: transparent;
+    box-shadow: var(--p4m-shadow-none);
+  }
+
+  img {
+    max-width: var(--p4m-font-size-100pct);
+  }
+
+  .main-header,
+  .content-header,
+  .navbar,
+  .main-sidebar {
+    display: none;
+  }
+
+  // a viewport-tall wrapper would add a blank area after short printed pages
+  .wrapper {
+    min-height: 0;
+  }
+
+  .content-wrapper,
+  .main-footer {
+    margin-left: 0;
+    min-height: 0;
+    transform: translate(0, 0);
+  }
+
+  .fixed .content-wrapper {
+    padding-top: 0;
+  }
+}
