@@ -3464,6 +3464,11 @@
       "selectProjectTitle": "Select a project",
       "selectproject": "Select a project..",
       "noprojectsfound": "No project found",
+      "sidebar": {
+        "label": "Main navigation",
+        "close": "Close navigation",
+        "admin": "Administration"
+      },
       "projectSwitcher": {
         "placeholder": "Select a project",
         "allProjects": "All projects"
@@ -3548,7 +3553,7 @@
           "label": "Task Board"
         },
         "developer": {
-          "label": "Developer"
+          "label": "Component library"
         },
         "workflow": {
           "label": "Workflows",
@@ -3574,7 +3579,7 @@
           "label": "Calendar"
         },
         "gantt": {
-          "label": "Gantt Cal",
+          "label": "Gantt",
           "loadError": "The milestones could not be loaded.",
           "lanesFailed": "Some milestones could not be loaded.",
           "issue": {
@@ -3589,6 +3594,12 @@
             "deleteError": "Failed to delete dependency. Please try again.",
             "deleteAction": "Delete"
           }
+        },
+        "overview": {
+          "label": "Overview"
+        },
+        "docs": {
+          "label": "Docs"
         },
         "wiki": {
           "label": "Wiki",

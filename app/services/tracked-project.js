@@ -169,6 +169,17 @@ export default class TrackedProjectService extends Service {
 	}
 
 	/**
+	 * This property is used to get the name of the selected project.
+	 *
+	 * @property name
+	 * @type String
+	 * @public
+	 */
+	get name() {
+		return this.getProject()?.name;
+	}
+
+	/**
 	 * This property is used to get the short code of the selected project's workspace.
 	 *
 	 * @property workspaceShortCode

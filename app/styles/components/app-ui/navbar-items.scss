@@ -1,0 +1,68 @@
+// AppUi::NavbarItems (aprom-5117): one sidebar item, an icon and a label. The active item gets the accent-soft
+// background; a disabled item is dimmed. In the collapsed strip the label is hidden (it stays for screen readers
+// through aria-label) and the item is an icon button with a tooltip.
+
+.app-ui-navbar-items__item {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.app-ui-navbar-items__link {
+  display: flex;
+  align-items: center;
+  gap: var(--p4m-space-10);
+  box-sizing: border-box;
+  min-height: var(--p4m-tap);
+  padding: var(--p4m-space-4) var(--p4m-space-10);
+  border-radius: var(--p4m-radius-control);
+  color: var(--p4m-color-text-muted);
+  font-weight: var(--p4m-font-weight-500);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background var(--p4m-duration-fast), color var(--p4m-duration-fast);
+
+  &:hover {
+    background: var(--p4m-color-surface-hover);
+    color: var(--p4m-color-text);
+    text-decoration: none;
+  }
+
+  &.is-active {
+    background: var(--p4m-color-brand-subtle);
+    color: var(--p4m-color-brand-text);
+    font-weight: var(--p4m-font-weight-600);
+  }
+}
+
+.app-ui-navbar-items__item.is-disabled .app-ui-navbar-items__link {
+  opacity: 0.45;
+  cursor: not-allowed;
+
+  &:hover {
+    background: transparent;
+    color: var(--p4m-color-text-muted);
+  }
+}
+
+.app-ui-navbar-items__label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.app-layouts-application-sidebar.is-collapsed {
+  .app-ui-navbar-items__link {
+    justify-content: center;
+    padding-left: 0;
+    padding-right: 0;
+  }
+
+  .app-ui-navbar-items__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}

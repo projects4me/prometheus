@@ -29,7 +29,7 @@
 @media (max-width: 767px) {
   /* The header is taller with the search row: the content and the opened sidebar start below it. */
   .fixed .content-wrapper,
-  .fixed .main-sidebar {
+  .fixed .app-layouts-application-sidebar {
     padding-top: 15rem;
   }
 }

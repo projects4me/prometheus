@@ -1,0 +1,71 @@
+// AppUi::NavBar (aprom-5117): the sidebar's groups. Items are in components/app-ui/navbar-items.scss.
+// Workspace group without a heading, the Project group headed by the project name and code, Administration, and the
+// foot pinned to the bottom. The collapsed 56px strip hides the headings and separates the groups by a divider.
+
+.app-ui-nav-bar {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  padding: var(--p4m-space-8) var(--p4m-space-8) var(--p4m-space-12);
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.app-ui-nav-bar__group + .app-ui-nav-bar__group {
+  margin-top: var(--p4m-space-8);
+}
+
+.app-ui-nav-bar__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.app-ui-nav-bar__heading {
+  display: flex;
+  align-items: center;
+  gap: var(--p4m-space-8);
+  margin: 0;
+  padding: var(--p4m-space-8) var(--p4m-space-10) var(--p4m-space-4);
+  font-size: var(--p4m-font-size-12);
+  font-weight: var(--p4m-font-weight-600);
+  color: var(--p4m-color-text-muted);
+}
+
+.app-ui-nav-bar__heading-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.app-ui-nav-bar__code {
+  flex: none;
+  padding: var(--p4m-space-2) var(--p4m-space-6);
+  border-radius: var(--p4m-radius-4);
+  background: var(--p4m-color-brand-subtle);
+  color: var(--p4m-color-brand-text);
+  font-size: var(--p4m-font-size-11);
+  font-weight: var(--p4m-font-weight-650);
+  text-transform: uppercase;
+}
+
+.app-ui-nav-bar__foot {
+  margin-top: auto;
+  padding-top: var(--p4m-space-8);
+  border-top: var(--p4m-border-width-1) solid var(--p4m-color-border);
+}
+
+.app-layouts-application-sidebar.is-collapsed {
+  .app-ui-nav-bar__heading {
+    display: none;
+  }
+
+  .app-ui-nav-bar__group + .app-ui-nav-bar__group:not(.app-ui-nav-bar__foot) {
+    margin-top: var(--p4m-space-8);
+    padding-top: var(--p4m-space-8);
+    border-top: var(--p4m-border-width-1) solid var(--p4m-color-border);
+  }
+}

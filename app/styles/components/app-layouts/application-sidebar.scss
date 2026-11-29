@@ -1,0 +1,119 @@
+// AppLayouts::ApplicationSidebar (aprom-5117): the sidebar column. 240px wide, a 56px icon strip while collapsed on
+// desktop, and a 280px drawer over a scrim on phones (the drawer breakpoint is still 768px, as services/viewport.js;
+// design-system 4.8 moves it to 860px with the header issue). The content, footer, logo and navbar offsets for each
+// state stay in layout/_layout.scss and layout/nav.scss, keyed by the sidebar-collapse and sidebar-open body classes
+// the sidebar-body-classes modifier sets.
+//
+// The menu inside is AppUi::NavBar (components/app-ui/nav-bar.scss).
+
+$app-layouts-application-sidebar-drawer-width: 280px;
+
+.app-layouts-application-sidebar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  width: $sidebarWidth;
+  min-height: 100%;
+  padding-top: var(--p4m-space-50);
+  background: var(--p4m-color-surface-sidebar);
+  border-right: var(--p4m-border-width-1) solid var(--p4m-color-border);
+  z-index: var(--p4m-z-drawer);
+  transition: left var(--p4m-duration) var(--p4m-ease-in-out), width var(--p4m-duration) var(--p4m-ease-in-out);
+
+  .fixed & {
+    position: fixed;
+    bottom: 0;
+  }
+
+  &.is-collapsed {
+    width: $sidebarCollapsedWidth;
+    z-index: var(--p4m-z-drawer-collapsed);
+  }
+}
+
+body.hold-transition .app-layouts-application-sidebar {
+  transition: none;
+}
+
+// The brand row (logo and close button) shows only in the phone drawer: on desktop the header still carries the logo.
+.app-layouts-application-sidebar__brand {
+  display: none;
+  align-items: center;
+  gap: var(--p4m-space-10);
+  padding: var(--p4m-space-10) var(--p4m-space-16);
+}
+
+.app-layouts-application-sidebar__logo {
+  width: var(--p4m-space-30);
+  height: var(--p4m-space-30);
+  border-radius: var(--p4m-radius-control);
+}
+
+.app-layouts-application-sidebar__name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: var(--p4m-font-weight-650);
+  color: var(--p4m-color-text);
+}
+
+.app-layouts-application-sidebar__close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--p4m-tap);
+  height: var(--p4m-tap);
+  border: 0;
+  border-radius: var(--p4m-radius-control);
+  background: transparent;
+  color: var(--p4m-color-text-muted);
+  cursor: pointer;
+
+  &:hover {
+    background: var(--p4m-color-surface-hover);
+    color: var(--p4m-color-text);
+  }
+}
+
+// The dim layer under the open drawer; a click on it closes the drawer.
+.app-layouts-application-sidebar__scrim {
+  position: fixed;
+  inset: 0;
+  border: 0;
+  padding: 0;
+  cursor: default;
+  z-index: var(--p4m-z-drawer-scrim);
+  background: color-mix(in srgb, var(--p4m-color-text) 50%, transparent);
+}
+
+@media (max-width: $p4m-screen-xs-max) {
+  .app-layouts-application-sidebar {
+    width: $app-layouts-application-sidebar-drawer-width;
+    padding-top: var(--p4m-space-100);
+    left: -$app-layouts-application-sidebar-drawer-width;
+    // A closed drawer is off screen and out of the Tab order and the accessibility tree once the slide ends.
+    visibility: hidden;
+    transition: left var(--p4m-duration) var(--p4m-ease-in-out), width var(--p4m-duration) var(--p4m-ease-in-out), visibility 0s linear var(--p4m-duration);
+
+    &.is-open {
+      left: 0;
+      visibility: visible;
+      transition: left var(--p4m-duration) var(--p4m-ease-in-out), width var(--p4m-duration) var(--p4m-ease-in-out), visibility 0s;
+    }
+  }
+
+  .app-layouts-application-sidebar__brand {
+    display: flex;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-layouts-application-sidebar {
+    transition: none;
+  }
+}

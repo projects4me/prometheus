@@ -88,87 +88,81 @@ export default class MetadataMetadata extends EmberObject {
                     route: 'app.projects',
                     anchorRoute: 'project',
                     projectRelated: false,
-                    actions: {
-                        section1: {
-                            all: {
-                                label: 'views.nav.menu.project.all',
-                                route: 'app.projects',
-                                className: 'text-teal',
-                                anchorRoute: 'project',
-                                projectRelated: false,
-                            },
-                            workspaces: {
-                                label: 'views.nav.menu.project.workspaces',
-                                route: 'app.workspaces',
-                                className: 'text-aqua',
-                                anchorRoute: 'workspace',
-                                projectRelated: false,
-                                aclContext: 'workspace.read',
-                            }
-                        }
-                    },
-                    order: 6
+                    order: 2
                 },
-                Issue:{
+                Workspaces: {
+                    label: 'views.nav.menu.project.workspaces',
+                    icon: 'cubes',
+                    route: 'app.workspaces',
+                    anchorRoute: 'workspace',
+                    projectRelated: false,
+                    aclContext: 'workspace.read',
+                    order: 3
+                },
+                Overview: {
+                    label: 'views.nav.menu.overview.label',
+                    icon: 'bullseye',
+                    route: 'app.project.index',
+                    anchorRoute: '',
+                    projectRelated: true,
+                    order: 4
+                },
+                Issue: {
                     label: 'views.nav.menu.issue.label',
                     icon: 'tasks',
                     route: 'app.project.issue',
                     anchorRoute: 'issue',
                     projectRelated: true,
-                    actions:{
-                        section1:{
-                            list:{
-                                label: 'views.nav.menu.issue.list',
-                                route: 'app.project.issue',
-                                className: 'text-teal',
-                                anchorRoute: 'issue',
-                                projectRelated: true,
-        
-                            },
-                            create:{
-                                label: 'views.nav.menu.issue.create',
-                                route: 'app.project.issue.create',
-                                className: 'text-red',
-                                anchorRoute: 'issue/create',
-                                projectRelated: true,
-        
-                            }
-                        }
-                    },
-                    order: 2                    
+                    order: 5
                 },
-                Idea:{
+                Board: {
+                    label: 'views.nav.menu.board.label',
+                    icon: 'columns',
+                    route: 'app.project.board',
+                    anchorRoute: 'board',
+                    projectRelated: true,
+                    order: 6
+                },
+                Gantt: {
+                    label: 'views.nav.menu.gantt.label',
+                    icon: 'calendar',
+                    route: 'app.project.gantt',
+                    anchorRoute: 'gantt',
+                    projectRelated: true,
+                    order: 7
+                },
+                Calendar: {
+                    label: 'views.nav.menu.calendar.label',
+                    icon: 'calendar-o',
+                    route: 'app.project.calendar',
+                    anchorRoute: 'calendar',
+                    projectRelated: true,
+                    order: 8
+                },
+                Docs: {
+                    label: 'views.nav.menu.docs.label',
+                    icon: 'book',
+                    route: 'app.project.wiki',
+                    anchorRoute: 'wiki',
+                    projectRelated: true,
+                    order: 9
+                },
+                Conversation: {
+                    label: 'views.nav.menu.conversation.label',
+                    icon: 'comments',
+                    route: 'app.project.conversation',
+                    anchorRoute: 'conversations',
+                    projectRelated: true,
+                    order: 10
+                },
+                Idea: {
                     label: 'views.nav.menu.idea.label',
                     icon: 'lightbulb-o',
                     route: 'app.project.idea',
                     anchorRoute: 'idea',
                     projectRelated: true,
                     aclContext: 'idea.read',
-                    order: 7
-                },
-                Conversation:{
-                    label: 'views.nav.menu.conversation.label',
-                    icon: 'comments',
-                    route: 'app.project.conversation',
-                    anchorRoute: 'conversations',
-                    projectRelated: true,
-                    order: 5
-                },  
-                Board:{
-                    label: 'views.nav.menu.board.label',
-                    icon: 'columns',
-                    route: 'app.project.board',
-                    anchorRoute: 'board',
-                    projectRelated: true,
-                    order: 3
-                },
-                Gantt:{
-                    label: 'views.nav.menu.gantt.label',
-                    icon: 'calendar',
-                    route: 'app.project.gantt',
-                    anchorRoute: 'gantt',
-                    projectRelated: true,
-                    order: 4
+                    order: 11
                 },
                 Workspace: {
                     label: 'views.nav.menu.workspace.label',
@@ -177,7 +171,7 @@ export default class MetadataMetadata extends EmberObject {
                     anchorRoute: 'workspace',
                     projectRelated: true,
                     workspaceRelated: true,
-                    order: 8
+                    order: 12
                 }
             },
             adminItems: {
@@ -189,11 +183,29 @@ export default class MetadataMetadata extends EmberObject {
                     aclContext: 'setting.read',
                     projectRelated: false,
                 },
+                Agents: {
+                    label: 'views.nav.menu.agent.label',
+                    icon: 'bolt',
+                    route: 'app.agent',
+                    anchorRoute: 'agent',
+                    aclContext: 'agent.read',
+                    projectRelated: false,
+                },
+                Workflows: {
+                    label: 'views.nav.menu.workflow.label',
+                    icon: 'plug',
+                    route: 'app.workflow',
+                    anchorRoute: 'workflow',
+                    aclContext: 'workflow.read',
+                    projectRelated: false,
+                }
+            },
+            footItems: {
                 Developer: {
                     label: 'views.nav.menu.developer.label',
                     icon: 'code',
-                    route: 'app.developer',
-                    anchorRoute: 'developer',
+                    route: 'app.developer.components',
+                    anchorRoute: 'developer/components',
                     aclContext: 'setting.read',
                     projectRelated: false,
                 }

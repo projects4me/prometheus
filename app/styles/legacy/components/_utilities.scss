@@ -21,13 +21,6 @@
   left: auto;
 }
 
-@media (min-width: $p4m-screen-sm) {
-  .sidebar-mini.sidebar-collapse .sidebar-menu > li > a > .pull-right {
-    display: none !important;
-    -webkit-transform: translateZ(0);
-  }
-}
-
 .nav-tabs-custom > .nav-tabs.pull-right {
   float: none !important;
 }

@@ -10,62 +10,8 @@
 
 
 
-.sidebar-menu>li.active>a{
-  border-left-color: var(--p4m-color-brand);
-}
-
-.sidebar-menu .treeview > a .fa-angle-left {
-  transition: transform 0.3s ease;
-}
-
-.sidebar-menu .treeview.menu-open > a .fa-angle-left {
-  transform: rotate(-90deg);
-}
-
-.sidebar-menu .treeview.active:not(.menu-open) > a .fa-angle-left {
-  transform: rotate(0deg);
-}
-
-/* Sidebar groups: project code on the group header, disabled project items, collapsed divider */
-.sidebar-menu > li.header {
-  .nav-project-code {
-    float: right;
-    color: crimson;
-    text-transform: uppercase;
-    font-weight: 600;
-
-    &.nav-project-none {
-      color: var(--p4m-slate-385);
-      text-transform: none;
-      font-weight: normal;
-    }
-  }
-}
-
-.sidebar-menu > li.nav-disabled > a {
-  opacity: 0.45;
-  cursor: not-allowed;
-  pointer-events: auto;
-}
-
-.sidebar-menu > li.nav-divider {
-  display: none;
-  height: 1px;
-  margin: 6px 10px;
-  background: color-mix(in srgb, var(--p4m-grey-0) 15%, transparent);
-}
-
-.sidebar-mini.sidebar-collapse .sidebar-menu > li.nav-divider {
-  display: block;
-}
-
-/* Sidebar width: project selection no longer lives in the navigation, so it is narrower than AdminLTE's 230px.
-   Logo, sidebar, navbar and content offsets all follow $sidebarWidth (settings/variables.scss). */
-
-.main-sidebar,
-.left-side {
-  width: $sidebarWidth;
-}
+/* Sidebar width (240px, 56px collapsed): the sidebar is AppLayouts::ApplicationSidebar.
+   Logo, navbar and content offsets follow $sidebarWidth (settings/variables.scss). */
 
 @media (min-width: 768px) {
   .main-header .logo {
@@ -80,62 +26,5 @@
   .right-side,
   .main-footer {
     margin-left: $sidebarWidth;
-  }
-
-  .sidebar-collapse .main-sidebar,
-  .sidebar-collapse .left-side {
-    transform: translate(-$sidebarWidth, 0);
-  }
-}
-
-@media (max-width: 767px) {
-  .main-sidebar,
-  .left-side {
-    transform: translate(-$sidebarWidth, 0);
-  }
-
-  .sidebar-open .content-wrapper,
-  .sidebar-open .right-side,
-  .sidebar-open .main-footer {
-    transform: translate($sidebarWidth, 0);
-  }
-
-  .sidebar-open .main-sidebar,
-  .sidebar-open .left-side {
-    transform: translate(0, 0);
-  }
-}
-
-/*
- * Treeview submenus open and close through the menu-open class (AppUi::NavbarItems), not AdminLTE's
- * slideUp/slideDown. AdminLTE shows an active item's submenu even when closed; menu-open decides here.
- * The height slides over AdminLTE's 500ms where the browser can transition to height: auto
- * (interpolate-size); elsewhere it opens and closes at once. The collapsed icon strip keeps
- * AdminLTE's hover flyout, so these rules stay out of it.
- */
-@mixin treeview-slide {
-  .sidebar-menu .treeview > .treeview-menu {
-    display: block;
-    height: 0;
-    overflow: hidden;
-    visibility: hidden;
-    interpolate-size: allow-keywords;
-    transition: height 0.5s ease, visibility 0s linear 0.5s;
-  }
-
-  .sidebar-menu .treeview.menu-open > .treeview-menu {
-    height: auto;
-    visibility: visible;
-    transition: height 0.5s ease, visibility 0s linear 0s;
-  }
-}
-
-body:not(.sidebar-collapse) {
-  @include treeview-slide;
-}
-
-@media (max-width: 767px) {
-  body.sidebar-collapse {
-    @include treeview-slide;
   }
 }
