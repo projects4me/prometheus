@@ -720,7 +720,7 @@ Square is the standard. These exceptions exist and **must not be used as precede
   `.breadcrumb` 2px, `.popover` 0.2rem.
 - Local SCSS: `modules/board.scss` (4px), `modules/gantt.scss` (4px, 6px), `modules/issue.scss` (3px, 4px,
   6px), `modules/atwho.scss` (3px), `modules/role.scss` (1rem), `modules/profile.scss` (2rem),
-  `modules/form-fields.scss` (2rem toggle).
+  `components/form-fields/field-switch.scss` (2rem toggle).
 
 New code sets no `border-radius` except `50%` on avatars and dots. Making the exceptions above square is a
 separate task with its own issue. The vendor radii have raw tokens (`--p4m-radius-1` ... `-10`, section 4a) only so

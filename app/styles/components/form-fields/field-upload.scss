@@ -1,0 +1,25 @@
+.dropzone-field {
+  p {
+    border: 0.3rem dashed var(--p4m-color-border);
+    text-align: center;
+    margin: 0rem;
+    padding: 2rem;
+  }
+
+  .dropzone-uploading {
+    color: var(--p4m-color-brand);
+  }
+
+  .dropzone-active {
+    border-color: var(--p4m-color-brand);
+  }
+
+  .dropzone-ready {
+    label {
+      cursor: pointer;
+    }
+    input {
+      display: none;
+    }
+  }
+}

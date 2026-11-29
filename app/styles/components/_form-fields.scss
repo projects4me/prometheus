@@ -1,3 +1,12 @@
 // The FormFields components' styles; the components after it (ez-search, inline-editable)
 // override them.
-@import '../modules/form-fields.scss';
+@import 'form-fields/form-field.scss';
+@import 'form-fields/field-checkbox.scss';
+@import 'form-fields/select-input.scss';
+@import 'form-fields/field-date.scss';
+@import 'form-fields/field-upload.scss';
+@import 'form-fields/interval-selector.scss';
+@import 'form-fields/field-search.scss';
+@import 'form-fields/field-switch.scss';
+@import 'form-fields/field-text.scss';
+@import 'form-fields/field-day-month.scss';

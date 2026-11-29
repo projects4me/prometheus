@@ -1,0 +1,45 @@
+// FieldDate and the calendar picker.
+.calendar-table {
+  box-shadow: 1rem 1rem 1rem var(--p4m-color-border);
+}
+
+.calendar-table:after {
+  content: "";
+  width: 100%;
+  position: absolute;
+  left: 0;
+  top: 0rem;
+  height: 0.4rem;
+  background: var(--p4m-color-brand);
+  background: linear-gradient(to right, var(--p4m-color-brand) 0, var(--p4m-color-brand-strong) 100%);
+}
+
+.calendar-table .active {
+  border: 0.1rem solid var(--p4m-color-brand);
+  border-radius: 0.3rem;
+  outline: none;
+  box-shadow: 0 0 1rem var(--p4m-color-brand);
+}
+
+.calendar-table .table-condensed .available:hover {
+  font-weight: bold;
+}
+
+.field-date input:read-only {
+  background-color: transparent;
+}
+
+/* Native date input: keep the field box, tint the browser calendar icon */
+.field-date input[type="date"] {
+  min-height: 3.6rem;
+  border-radius: var(--p4m-radius-none);
+
+  &::-webkit-calendar-picker-indicator {
+    cursor: pointer;
+    opacity: 0.6;
+
+    &:hover {
+      opacity: 1;
+    }
+  }
+}

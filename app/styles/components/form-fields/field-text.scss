@@ -1,0 +1,30 @@
+// Inline edit of FieldText and FieldTextArea.
+/* Inline Edit Input & Textarea Field ======================================= */
+.form-field.edit-field {
+  input,
+  textarea {
+    border: none;
+
+    &:hover {
+      border-bottom: 0.1rem solid var(--p4m-color-text-muted);
+    }
+
+    &:focus ~ span.edit {
+      visibility: hidden;
+    }
+
+    &:focus ~ span:not(.edit) {
+      visibility: visible;
+    }
+  }
+
+  span:not(.edit, .error) {
+    visibility: hidden;
+    pointer-events: auto;
+  }
+
+  span.save {
+    margin-right: 2rem;
+    color: green;
+  }
+}

@@ -1,0 +1,14 @@
+/* Day and month selects (birthday) */
+.field-day-month .field-day-month-selects {
+  display: flex;
+
+  select {
+    flex: 1;
+    border-radius: var(--p4m-radius-none);
+    margin-right: 1rem;
+
+    &:last-child {
+      margin-right: 0;
+    }
+  }
+}
