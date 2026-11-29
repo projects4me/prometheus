@@ -43,7 +43,7 @@
   <body class="hold-transition skin-black-light sidebar-mini fixed">
     <!-- Boot skeleton shown until the application route is ready; routes/application.js removes it.
          Keep in sync with app/components/app-ui/skeleton/page-loading-body.hbs (same markup, copied). -->
-    <div class="wrapper" data-boot-loader>
+    <div class="app-layouts-application-wrapper" data-boot-loader>
       <header class="main-header">
         <span class="logo"><span class="skeleton-line"></span></span>
         <nav class="navbar navbar-static-top">
@@ -69,7 +69,8 @@
           </ul>
         </section>
       </aside>
-      <div class="content-wrapper">
+      <div class="app-layouts-application-content">
+        <div class="app-layouts-application-content__page">
         <section class="content-header page-skeleton-header">
           <span class="skeleton-line skeleton-line--title"></span>
           <div class="page-skeleton-breadcrumb">
@@ -147,6 +148,7 @@
           </div>
         </div>
         </section>
+        </div>
       </div>
     </div>
 

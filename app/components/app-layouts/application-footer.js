@@ -5,7 +5,8 @@
 import Component from '@glimmer/component';
 
 /**
- * This component is used to render the application footer
+ * The application footer under the page container: the copyright on the left and the Report an issue link on the
+ * right (docs/ui/design-system.md §5).
  *
  * @class AppLayoutsApplicationFooterComponent
  * @namespace Prometheus.Components

@@ -1,0 +1,34 @@
+<Developer::EntryHeader @entry={{@entry}} />
+<Developer::Entry @onReset={{this.reset}}>
+  <:demo>
+    <div data-test-demo-page-head>
+      {{#if this.withActions}}
+        <AppUi::PageHead
+          @title={{this.title}}
+          @meta={{if this.withMeta "PRO · 42 open issues · updated today"}}
+          @backRoute={{if this.withBack "app.developer.components"}}
+        >
+          <:actions>
+            <AppUi::Button type="button" class="btn btn-default">Export</AppUi::Button>
+            <AppUi::Button type="button" class="btn btn-primary"><AppUi::Icon @name="plus" /> New issue</AppUi::Button>
+          </:actions>
+        </AppUi::PageHead>
+      {{else}}
+        <AppUi::PageHead
+          @title={{this.title}}
+          @meta={{if this.withMeta "PRO · 42 open issues · updated today"}}
+          @backRoute={{if this.withBack "app.developer.components"}}
+        />
+      {{/if}}
+    </div>
+  </:demo>
+  <:controls>
+    <FormFields::FieldCheckbox @label="Long title" @checked={{this.longTitle}} @select={{fn this.toggle "longTitle"}} data-control-long-title />
+    <FormFields::FieldCheckbox @label="Meta line" @checked={{this.withMeta}} @select={{fn this.toggle "withMeta"}} data-control-meta />
+    <FormFields::FieldCheckbox @label="Actions" @checked={{this.withActions}} @select={{fn this.toggle "withActions"}} data-control-actions />
+    <FormFields::FieldCheckbox @label="Back button (phones)" @checked={{this.withBack}} @select={{fn this.toggle "withBack"}} data-control-back />
+  </:controls>
+  <:docs>
+    <Developer::Docs @doc="app-ui-page-head.md" />
+  </:docs>
+</Developer::Entry>

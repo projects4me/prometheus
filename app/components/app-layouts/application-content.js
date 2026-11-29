@@ -5,13 +5,17 @@
 import Component from '@glimmer/component';
 import { service } from '@ember/service';
 import { modifier } from 'ember-modifier';
+import { pageClass, pageWidth } from 'prometheus/utils/page-frame';
 
 /**
- * The page content next to the sidebar (AdminLTE's `.content-wrapper`). Its one job beyond wrapping the page: on
- * phones the open sidebar dims it with an overlay drawn on the wrapper itself (the sidebar scrim), so a tap
- * anywhere on the page closes the sidebar. The click is never stopped or prevented, and without an open phone
- * sidebar `close` does nothing, so the page stays clickable. It is a layout piece used once in `app.hbs`, like the
- * header and sidebar.
+ * The page container next to the sidebar: the `main` landmark with the page root inside it. The page root carries
+ * the route-derived page class (`page-project-issue-index`, from the router's current route name, updated on every
+ * transition) so page styles can scope under it without template changes, and the page width (`default` 1360px,
+ * `wide`, `narrow`; `utils/page-frame.js`). Widths and padding per breakpoint are in `layout/page-container.scss`.
+ *
+ * A tap anywhere on the page closes the phone sidebar: the click is never stopped or prevented, and without an open
+ * phone sidebar `close` does nothing, so the page stays clickable. It is a layout piece used once in `app.hbs`, like
+ * the header and sidebar.
  *
  * @class ApplicationContent
  * @namespace Prometheus.Components
@@ -28,6 +32,42 @@ export default class ApplicationContentComponent extends Component {
      * @private
      */
     @service sidebar;
+
+    /**
+     * The router whose current route name gives the page class and width.
+     *
+     * @property router
+     * @type Ember.Service
+     * @for ApplicationContent
+     * @private
+     */
+    @service router;
+
+    /**
+     * The route-derived page class of the current page, e.g. `page-project-issue-index`.
+     *
+     * @property pageClass
+     * @type String
+     * @for ApplicationContent
+     * @public
+     */
+    get pageClass() {
+        return pageClass(this.router.currentRouteName);
+    }
+
+    /**
+     * The width modifier class of the page root for the current route; none for the default width.
+     *
+     * @property widthClass
+     * @type String
+     * @for ApplicationContent
+     * @public
+     */
+    get widthClass() {
+        let width = pageWidth(this.router.currentRouteName);
+
+        return width === 'default' ? '' : `app-layouts-application-content__page--${width}`;
+    }
 
     /**
      * Closes the phone sidebar on a tap on the page. A listener rather than `{{on "click"}}` in the template: the

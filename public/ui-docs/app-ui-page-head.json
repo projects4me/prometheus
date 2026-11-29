@@ -1,0 +1,20 @@
+{
+  "name": "AppUi::PageHead",
+  "component": "app-ui/page-head",
+  "doc": "app-ui-page-head.md",
+  "description": "The title row of a page: the title, an optional meta line, the page's actions on the right and a back button on phones.",
+  "arguments": {
+    "title": { "type": "string", "required": false, "description": "The page title, already translated; the title block replaces it" },
+    "meta": { "type": "string", "required": false, "description": "A one-line meta text under the title; the meta block replaces it" },
+    "backRoute": { "type": "string", "required": false, "description": "The route the phone back button opens; no back button without it" },
+    "backModels": { "type": "array", "required": false, "default": [], "description": "The models of the back route" },
+    "backLabel": { "type": "string", "required": false, "description": "The accessible name of the back button, already translated; Back by default" }
+  },
+  "events": {},
+  "blocks": {
+    "title": { "description": "Rich title content (a record number and its name, a status tag) in place of @title", "yields": [] },
+    "meta": { "description": "The meta line under the title (counts, dates, a status) in place of @meta", "yields": [] },
+    "actions": { "description": "The page's buttons and menus, on the right; they wrap below the title when they don't fit", "yields": [] }
+  },
+  "data": {}
+}

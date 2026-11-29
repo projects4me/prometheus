@@ -2,7 +2,8 @@
 // The app shell: wrapper, header, sidebar and navigation.
 // Layer order (app.scss): settings, base, vendor, legacy, layout, components, modules, pages, utilities.
 // The owner files, in today's order: _foundation-shell.scss (aprom-5084), _document.scss (aprom-5097),
-// _app-shell.scss (aprom-5090).
+// _app-shell.scss (aprom-5090), page-container.scss (aprom-5118).
 @import 'foundation-shell';
 @import 'document';
 @import 'app-shell';
+@import 'page-container';

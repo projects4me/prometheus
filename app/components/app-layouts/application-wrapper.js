@@ -6,8 +6,10 @@ import Component from '@glimmer/component';
 import { service } from '@ember/service';
 
 /**
- * The layout root of the signed-in app (AdminLTE's `.wrapper`). It shows the sidebar state to AdminLTE's layout CSS
- * through the `sidebar-body-classes` modifier.
+ * The layout root of the signed-in app: a column at least one viewport tall that holds the header, sidebar, page
+ * container and footer. Its `--sidebar-mini` modifier gives the page container and footer their collapsed-sidebar
+ * offset; the header's AdminLTE CSS still reads the sidebar state from the body classes the `sidebar-body-classes`
+ * modifier sets.
  *
  * @class ApplicationWrapper
  * @namespace Prometheus.Components

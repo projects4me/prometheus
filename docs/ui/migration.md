@@ -156,8 +156,7 @@ The rest, answered 29 Nov 2026 (also in [design system §1a](design-system.md#1a
 Screens use these, but the canvas library has no card for them. Write their component page when their issue lands
 (rule R6), or before, if the issue needs a decision:
 
-- `PageHead` (title, meta, actions; back button on phones). Used by almost every screen; specified in the design
-  system §5. Highest priority.
+- ~~`PageHead`~~: done, [components/page-head.md](components/page-head.md) (aprom-5118).
 - Settings sub-navigation (markup in `settings.hbs` today).
 - `AppUi::GanttChart::DependencyLayer`, `AppUi::GanttChart::LinkTypePicker`, `Issue::LinkIssueModal`,
   `Issue::BlockedByLabel` / `Issue::BlockedByTag`, `AppUi::TaskBoard::MoveIssue`, `IntervalSelector`

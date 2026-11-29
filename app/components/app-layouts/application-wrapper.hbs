@@ -1,3 +1,3 @@
-<div class="wrapper" {{sidebar-body-classes collapsed=this.sidebar.collapsed open=this.sidebar.isPhoneOpen}}>
+<div class="app-layouts-application-wrapper {{if this.sidebar.isMini 'app-layouts-application-wrapper--sidebar-mini'}}" data-test-application-wrapper {{sidebar-body-classes collapsed=this.sidebar.collapsed open=this.sidebar.isPhoneOpen}}>
   {{yield}}
 </div>

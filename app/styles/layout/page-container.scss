@@ -1,0 +1,173 @@
+// Owner: aprom-5118. Layer: layout. The page container of the Phase 4 shell (docs/ui/design-system.md §4.8, §5, §7):
+// AppLayouts::ApplicationWrapper, AppLayouts::ApplicationContent (the main landmark and the page root inside it),
+// AppLayouts::ApplicationFooter and AppUi::PageHead, which docs/ui/scss-architecture.md §1 puts in the layout layer.
+//
+// Layout model
+// - The wrapper is a flex column at least one viewport (dvh) tall: the content grows to fill it, so the footer sits
+//   at the bottom of short pages. The page (body) is the one scroll region.
+// - The header and the sidebar are position: fixed, out of the flow; the content and footer are the flex items,
+//   offset by the sidebar width ($sidebarWidth, $sidebarCollapsedWidth while the wrapper is --sidebar-mini) and, for
+//   the content, the header height. The drawer breakpoint is still $p4m-screen-xs-max, as services/viewport.js and
+//   the sidebar: below it the sidebar floats over the page and nothing is offset.
+// - The page root is centred and capped at --p4m-page-width (--wide: no cap; --narrow: --p4m-page-width-narrow),
+//   with the page gutter around it (16px on phones).
+
+$p4m-page-slide: var(--p4m-duration) var(--p4m-ease-in-out);
+
+/* ── Wrapper ─────────────────────────────────────────────────────────────── */
+.app-layouts-application-wrapper {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+  // A wide child that doesn't scroll in its own region must not widen the page (the old .wrapper clipped too);
+  // clip, unlike hidden, keeps position: sticky working inside.
+  overflow-x: clip;
+  background-color: var(--p4m-color-surface-page);
+}
+
+/* ── Content and footer offsets ──────────────────────────────────────────── */
+.app-layouts-application-content,
+.app-layouts-application-footer {
+  margin-left: $sidebarWidth;
+  transition: margin $p4m-page-slide;
+
+  .app-layouts-application-wrapper--sidebar-mini & {
+    margin-left: $sidebarCollapsedWidth;
+  }
+
+  body.hold-transition & {
+    transition: none;
+  }
+
+  @media (max-width: $p4m-screen-xs-max) {
+    margin-left: 0;
+
+    .app-layouts-application-wrapper--sidebar-mini & {
+      margin-left: 0;
+    }
+  }
+}
+
+/* ── Content: the main landmark ──────────────────────────────────────────── */
+.app-layouts-application-content {
+  display: block;
+  flex: 1 0 auto;
+  min-width: 0;
+  padding-top: var(--p4m-space-50);
+}
+
+/* ── Page root ───────────────────────────────────────────────────────────── */
+.app-layouts-application-content__page {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: calc(var(--p4m-page-width) + 2 * var(--p4m-page-gutter));
+  margin: 0 auto;
+  padding: var(--p4m-page-gutter);
+
+  @include respond-below($p4m-bp-phone) {
+    padding: var(--p4m-page-gutter-phone);
+  }
+}
+
+.app-layouts-application-content__page--wide {
+  max-width: none;
+}
+
+.app-layouts-application-content__page--narrow {
+  max-width: calc(var(--p4m-page-width-narrow) + 2 * var(--p4m-page-gutter));
+}
+
+/* ── Footer ──────────────────────────────────────────────────────────────── */
+.app-layouts-application-footer {
+  display: flex;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--p4m-space-8) var(--p4m-space-16);
+  padding: var(--p4m-space-12) var(--p4m-page-gutter);
+  background: var(--p4m-color-surface);
+  color: var(--p4m-color-text-muted);
+  border-top: var(--p4m-border-width-1) solid var(--p4m-color-border);
+  font-size: var(--p4m-font-size-small);
+
+  @include respond-below($p4m-bp-phone) {
+    padding: var(--p4m-space-12) var(--p4m-page-gutter-phone);
+  }
+}
+
+.app-layouts-application-footer__copyright {
+  margin: 0;
+}
+
+.app-layouts-application-footer__report {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--p4m-space-6);
+}
+
+/* ── Page head (AppUi::PageHead) ─────────────────────────────────────────── */
+.app-ui-page-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--p4m-space-12) var(--p4m-space-16);
+  margin-bottom: var(--p4m-space-20);
+}
+
+.app-ui-page-head__back {
+  display: none;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: var(--p4m-tap);
+  height: var(--p4m-tap);
+  border-radius: var(--p4m-radius-control);
+  color: var(--p4m-color-text-muted);
+
+  &:hover,
+  &:focus-visible {
+    background: var(--p4m-color-surface-hover);
+    color: var(--p4m-color-text);
+  }
+
+  @include respond-below($p4m-bp-phone) {
+    display: inline-flex;
+  }
+}
+
+.app-ui-page-head__text {
+  flex: 1 1 var(--p4m-space-280);
+  min-width: 0;
+}
+
+.app-ui-page-head__title {
+  margin: 0;
+  color: var(--p4m-color-text);
+  font-size: var(--p4m-font-size-page-title);
+  font-weight: var(--p4m-font-weight-page-title);
+  line-height: var(--p4m-line-height-1-4);
+  overflow-wrap: anywhere;
+
+  @include respond-below($p4m-bp-phone) {
+    font-size: var(--p4m-font-size-title);
+  }
+}
+
+.app-ui-page-head__meta {
+  margin-top: var(--p4m-space-4);
+  color: var(--p4m-color-text-muted);
+  font-size: var(--p4m-font-size-small);
+  overflow-wrap: anywhere;
+}
+
+.app-ui-page-head__actions {
+  display: flex;
+  flex: 0 1 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--p4m-space-8);
+  margin-left: auto;
+}

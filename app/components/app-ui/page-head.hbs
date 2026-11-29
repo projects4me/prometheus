@@ -1,0 +1,26 @@
+<header class="app-ui-page-head" data-test-page-head ...attributes>
+  {{#if this.showBack}}
+    <LinkTo
+      @route={{@backRoute}}
+      @models={{this.backModels}}
+      class="app-ui-page-head__back"
+      aria-label={{this.backLabel}}
+      data-test-page-head-back
+    >
+      <AppUi::Icon @name="arrow-left" />
+    </LinkTo>
+  {{/if}}
+  <div class="app-ui-page-head__text">
+    <h1 class="app-ui-page-head__title" data-test-page-head-title>
+      {{#if (has-block "title")}}{{yield to="title"}}{{else}}{{@title}}{{/if}}
+    </h1>
+    {{#if (has-block "meta")}}
+      <div class="app-ui-page-head__meta" data-test-page-head-meta>{{yield to="meta"}}</div>
+    {{else if @meta}}
+      <div class="app-ui-page-head__meta" data-test-page-head-meta>{{@meta}}</div>
+    {{/if}}
+  </div>
+  {{#if (has-block "actions")}}
+    <div class="app-ui-page-head__actions" data-test-page-head-actions>{{yield to="actions"}}</div>
+  {{/if}}
+</header>

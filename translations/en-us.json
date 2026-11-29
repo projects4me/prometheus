@@ -760,6 +760,7 @@
       "toggleSidebarTooltip": "Toggle Sidebar",
       "support": "Support",
       "reportissue": "Report Issue",
+      "pageHeadBack": "Back",
       "createModule": "Create Module",
       "selectProject": "Please select a project first",
       "createNewProjectDescription": "No projects are found, please create one by clicking on the button below",
