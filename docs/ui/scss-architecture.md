@@ -165,7 +165,7 @@ edits it in place. The translation block is the namespace under `components` in 
 | Callout, alert | `app-ui/callout.scss` (new) | `callout` |
 | Split view | `app-ui/split-view.scss` (new) | `splitView` |
 | Issue quick view | `issue/quick-view.scss` (new) | `quickView` |
-| Toast | `app-ui/toast.scss` (new) | `toast` |
+| Toast | `app-ui/toast.scss` (new, aprom-5119; the toast and `AppUi::ToastHost`) | `toast` |
 | Banner | `app-ui/banner.scss` (new) | `banner` |
 
 ### 9.2 `lib/template-lint/compat-classes.mjs` blocks

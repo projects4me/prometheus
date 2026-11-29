@@ -1,0 +1,22 @@
+<div
+  class="app-ui-toast app-ui-toast--{{this.kind}}"
+  role={{this.role}}
+  data-test-toast={{this.kind}}
+  {{this.autoDismiss this.dismissAfter this.text}}
+  ...attributes
+>
+  <AppUi::Icon @name={{this.icon}} class="app-ui-toast__icon" />
+  <p class="app-ui-toast__text" data-test-toast-text>{{this.text}}</p>
+  {{#if this.hasAction}}
+    <button type="button" class="app-ui-toast__action" data-test-toast-action {{on "click" this.runAction}}>{{@actionLabel}}</button>
+  {{/if}}
+  <button
+    type="button"
+    class="app-ui-toast__close"
+    aria-label={{t "components.toast.close"}}
+    data-test-toast-close
+    {{on "click" this.close}}
+  >
+    <AppUi::Icon @name="times" />
+  </button>
+</div>

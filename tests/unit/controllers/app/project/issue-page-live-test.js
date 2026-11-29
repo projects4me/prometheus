@@ -1,6 +1,7 @@
 import { module, test } from "qunit";
 import { setupTest } from "ember-qunit";
 import EmberObject from "@ember/object";
+import Service from "@ember/service";
 import { A } from "@ember/array";
 import { installFakeHermes, emitDomainEvent } from "../../../../helpers/hermes-fake";
 
@@ -9,18 +10,18 @@ module("Unit | Controller | app/project/issue/page live events", function (hooks
   installFakeHermes(hooks);
 
   let toasts;
-  let originalMessenger;
 
   hooks.beforeEach(function () {
     toasts = [];
-    originalMessenger = window.Messenger;
-    window.Messenger = function () {
-      return { post: (options) => toasts.push(options) };
-    };
-  });
-
-  hooks.afterEach(function () {
-    window.Messenger = originalMessenger;
+    this.owner.register(
+      "service:toasts",
+      class extends Service {
+        show(options) {
+          toasts.push(options);
+          return null;
+        }
+      }
+    );
   });
 
   const tick = () => new Promise((resolve) => setTimeout(resolve, 0));
@@ -151,7 +152,7 @@ module("Unit | Controller | app/project/issue/page live events", function (hooks
     emitDomainEvent(this.owner, status("i1", { status: "done" }, "u2"));
     await tick();
     assert.equal(toasts.length, 1);
-    assert.equal(toasts[0].type, "info");
+    assert.equal(toasts[0].kind, "info");
   });
 
   test("a failed findRecord leaves the page unchanged", async function (assert) {

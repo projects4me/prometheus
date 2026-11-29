@@ -10,7 +10,7 @@
  * @type {Array<string>}
  * @public
  */
-export const GROUPS = ['Lists', 'Search', 'Forms', 'Overlays', 'Menus', 'Navigation', 'Display'];
+export const GROUPS = ['Lists', 'Search', 'Forms', 'Overlays', 'Feedback', 'Menus', 'Navigation', 'Display'];
 
 /**
  * The registered library entries, in display order. Each entry is
@@ -124,6 +124,17 @@ export const ENTRIES = [
         ],
         demo: 'developer/demos/modal',
         doc: 'modal.md'
+    },
+    {
+        name: 'toast',
+        label: 'Toast',
+        group: 'Feedback',
+        status: 'experimental',
+        summary: 'AppUi::Toast, a brief floating message posted through the toasts service: ok, err or info, one action, auto-dismiss, shown above an open modal.',
+        usedIn: [{ label: 'postToast callers and Mark all as read' }],
+        demo: 'developer/demos/toast',
+        doc: 'app-ui-toast.md',
+        variants: ['ok', 'err', 'info']
     },
     {
         name: 'dropdown',

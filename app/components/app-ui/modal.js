@@ -10,6 +10,20 @@ import { isDestroying, isDestroyed } from '@ember/destroyable';
 import { modifier } from 'ember-modifier';
 import { cancelOpen, openInOrder, pushModal, removeModal, topmostModal } from 'prometheus/utils/ui/modal-stack';
 import { placeMessenger } from 'prometheus/utils/ui/messenger-host';
+import { placeToastLayer } from 'prometheus/utils/ui/toast-layer';
+
+/**
+ * Keep the toasts above the topmost open dialog (in the top layer with it), or back in `body` when none is open.
+ * Messenger's list follows too, for the callers that still post to it directly, until Messenger is removed.
+ *
+ * @method placeFloatingFeedback
+ * @private
+ */
+function placeFloatingFeedback() {
+    let host = topmostModal();
+    placeToastLayer(host);
+    placeMessenger(host);
+}
 
 /**
  * A modal dialog on the native `<dialog>` element, opened with `showModal()` as soon as it is
@@ -92,7 +106,7 @@ export default class AppUiModalComponent extends Component {
                 dialog.showModal();
             }
             pushModal(dialog);
-            placeMessenger(topmostModal());
+            placeFloatingFeedback();
         });
 
         return () => {
@@ -105,7 +119,7 @@ export default class AppUiModalComponent extends Component {
                 dialog.close();
             }
             removeModal(dialog);
-            placeMessenger(topmostModal());
+            placeFloatingFeedback();
             this.dialog = null;
         };
     });
@@ -148,7 +162,7 @@ export default class AppUiModalComponent extends Component {
         if (this.dialog) {
             removeModal(this.dialog);
         }
-        placeMessenger(topmostModal());
+        placeFloatingFeedback();
         if (this._isGone()) {
             return;
         }

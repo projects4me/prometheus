@@ -665,7 +665,9 @@
     "callout": {},
     "splitView": {},
     "quickView": {},
-    "toast": {},
+    "toast": {
+      "close": "Close message"
+    },
     "banner": {}
   },
   "views": {

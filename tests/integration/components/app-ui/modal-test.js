@@ -259,4 +259,28 @@ module('Integration | Component | app-ui/modal', function (hooks) {
         await waitClosed(this);
         assert.strictEqual(list.parentNode, document.body, 'back in body');
     });
+
+    test('a toast posted while the modal is open shows inside the dialog, above it, and the layer goes back to body', async function (assert) {
+        await render(hbs`
+            <AppUi::ToastHost />
+            {{#if this.show}}
+              <AppUi::Modal @title="global.form.close" @closeLabel="global.form.close" @onClose={{this.onClose}}>
+                <p data-test-body>Body</p>
+              </AppUi::Modal>
+            {{/if}}`);
+        await waitUntil(() => topmostModal() === dialog(), { timeout: 2000 });
+        let layer = document.querySelector('[data-test-toast-host]');
+        assert.strictEqual(layer.parentNode, dialog(), 'the toast layer sits in the open dialog, in the top layer');
+
+        this.owner.lookup('service:toasts').show({ kind: 'err', text: 'The save failed.' });
+        await settled();
+        assert.dom(`${DIALOG} [data-test-toast="err"] [data-test-toast-text]`).hasText('The save failed.');
+
+        await click(`${DIALOG} [data-test-toast-close]`);
+        assert.dom('[data-test-toast]').doesNotExist('its close button works inside the dialog');
+
+        await click(`${DIALOG} [data-btn="cancel"]`);
+        await waitClosed(this);
+        assert.strictEqual(layer.parentNode, document.body, 'back in body');
+    });
 });

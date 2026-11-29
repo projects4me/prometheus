@@ -1,0 +1,12 @@
+{{#in-element this.layer insertBefore=null}}
+  {{#each this.toasts.items key="id" as |toast|}}
+    <AppUi::Toast
+      @kind={{toast.kind}}
+      @text={{toast.text}}
+      @duration={{toast.duration}}
+      @actionLabel={{toast.actionLabel}}
+      @onAction={{toast.onAction}}
+      @onClose={{fn this.toasts.dismiss toast}}
+    />
+  {{/each}}
+{{/in-element}}
