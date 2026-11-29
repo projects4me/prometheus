@@ -117,3 +117,65 @@ The CI style check from Phase 3b (files outside layers, `!important` outside `ve
   it rebuilds. Today there are 87 occurrences of the string in `app/styles/`: 67 in `legacy/`, 6 in `vendor/`, and the
   other 14 are comments (the declarations outside those two layers were removed by aprom-5105 and the Phase 3b
   issues before it); the check allows declarations only in `legacy/` and `vendor/`. The ratchet itself is aprom-5112.
+
+## 9. Who owns which file (parallel Phase 4 component issues)
+
+Component issues of migration step 5 and 6 run in parallel, so each edits only the files it owns here (aprom-5113).
+The only shared files are `components/_index.scss`, `components/_phase4.scss` and `translations/en-us.json`; an issue
+touches them only to fill its own placeholder or its own translation block, never another row's. If an issue needs a
+file owned by another row, it asks that issue's owner.
+
+### 9.1 Style files, translation block, owner file
+
+Placeholders are in [`app/styles/components/_phase4.scss`](../../app/styles/components/_phase4.scss) (imported by the
+components `_index.scss`). A file listed as existing is already imported by an older owner file; the component issue
+edits it in place. The translation block is the namespace under `components` in `translations/en-us.json`.
+
+| Component | SCSS file(s), under `app/styles/components/` | Translation block (`components.*`) |
+|---|---|---|
+| Button, button group, segmented control | `app-ui/button.scss` (new) | `button` |
+| Box | `app-ui/box.scss` (new) | `box` |
+| Status label, tag, label, priority | `app-ui/status-label.scss`, `app-ui/tag.scss` (existing); `app-ui/priority-icon.scss` (new) | `statusLabel`, `tag`, `label`, `priorityIcon` |
+| Avatar, user chip | `app-ui/avatar.scss` (existing); `app-ui/user-chip.scss` (new) | `avatar`, `userChip` |
+| Tabs, breadcrumb | `app-ui/tabs.scss`, `app-ui/bread-crumb.scss` (new) | `tabs`, `breadCrumb` |
+| Dropdown | `app-ui/dropdown.scss` (existing) | `dropdown` |
+| Modal, confirm, sheet | `app-ui-modal.scss` (existing) | `modal` |
+| Tooltip | `tooltip.scss`, `tooltip-themes.scss` (existing) | `tooltip` |
+| Text, textarea, masked fields | `form-fields/field-text.scss` (existing); `form-fields/field-text-area.scss` (new) | `fieldText`, `fieldTextArea` |
+| Select, relate fields | `form-fields/select-input.scss` (existing) | `select` |
+| Date, checkbox, switch, upload, search | `form-fields/field-date.scss`, `field-day-month.scss`, `field-checkbox.scss`, `field-switch.scss`, `field-upload.scss`, `field-search.scss` (existing) | `fieldDate`, `fieldCheckbox`, `fieldSwitch`, `fieldUpload`, `fieldSearch` |
+| Editor | `app-ui/editor.scss` (new) | `editor` |
+| Inline editable | `app-ui/inline-editable.scss` (existing) | `inlineEditable` |
+| EzSearch | `ez-search/`, `ez-search-compact/` (existing) | `ezSearch`, `ezSearchCompact` (existing) |
+| Data table, list toolbar, pager | `app-ui/data-table.scss`, `app-ui/list-toolbar.scss`, `app-ui/pager.scss`, `app-ui-table.scss`, `app-ui-toolbar.scss`, `pagination.scss` (existing) | `dataTable`, `listToolbar`, `pager` (existing) |
+| Quick list | `quick-list/` (existing) | `quickList` (existing) |
+| Empty, error, loading | `app-ui/empty-state.scss` (new); `app-ui/loader.scss`, `app-ui-skeleton.scss` (existing) | `emptyState`, `errorState`, `loader`, `skeleton` |
+| Stat tile, progress, chart | `app-ui/stat-tile.scss` (new) | `statTile` |
+| Key-value list, timeline, accordion, milestone | `app-ui/key-value-list.scss`, `app-ui/timeline.scss` (new); `app-ui/accordion.scss`, `app-ui/milestone-overview.scss` (existing) | `keyValueList`, `timeline`, `accordion`, `milestoneOverview` |
+| Comment | `conversation-ui/` (existing) | `comment` |
+| Tags editor | `tags/edit-modal.scss`, `tags/rename-panel.scss` (new) | `tagsEditor` (next to the existing `tags`) |
+| Callout, alert | `app-ui/callout.scss` (new) | `callout` |
+| Split view | `app-ui/split-view.scss` (new) | `splitView` |
+| Issue quick view | `issue/quick-view.scss` (new) | `quickView` |
+| Toast | `app-ui/toast.scss` (new) | `toast` |
+| Banner | `app-ui/banner.scss` (new) | `banner` |
+
+### 9.2 `lib/template-lint/compat-classes.mjs` blocks
+
+Every block has one owner, who is the only issue that edits it. Where a block mixes classes of several components, the
+owner moves the entries when their component has landed, and the other component issue leaves the file alone.
+
+| Block (legacy file) | Owner | Mixed classes |
+|---|---|---|
+| `components/_buttons.scss` | Button | `btn-group*` go with the same issue |
+| `components/_box.scss` | Box | |
+| `components/_labels.scss` | Status, tag, label, priority | `alert*`, `callout*` follow the Callout issue; `info-box*`, `progress*` follow the Stat tile issue |
+| `components/_forms.scss` | Text, textarea, masked fields | `checkbox*`, `icheck` follow the Date, checkbox, switch issue |
+| `components/_tables.scss` | Data table | |
+| `components/_nav.scss` | Tabs, breadcrumb | `pagination` follows the Pager issue |
+| `components/_dropdown.scss` | Dropdown | |
+| `components/_modal.scss` | Modal | |
+| `components/_widgets.scss` | Comment | `timeline*` follows the Key-value, timeline issue; `login-box*`, `error-*` follow the screens in step 7 |
+| `components/_utilities.scss` | Retire `legacy/` (step 8) | Utilities are replaced screen by screen |
+| `_grid.scss` | Retire `legacy/` (step 8) | |
+| `_third-party.scss` | Retire `legacy/` (step 8) | |
