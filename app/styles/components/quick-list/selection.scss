@@ -1,0 +1,18 @@
+.quick-list-selection {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  background: var(--p4m-slate-20);
+
+  .quick-list-selection-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex: 1;
+  }
+
+  .btn {
+    border-radius: var(--p4m-radius-none);
+  }
+}

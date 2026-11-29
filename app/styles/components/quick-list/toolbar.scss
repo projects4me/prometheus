@@ -1,0 +1,66 @@
+// QuickList toolbar. Controls wrap inside the box at any width; long labels truncate.
+.quick-list-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-width: 0;
+  max-width: 100%;
+  padding: 0.4rem 10px;
+
+  .quick-list-toolbar-start {
+    min-width: 0;
+  }
+
+  .quick-list-toolbar-menus {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    min-width: 0;
+    max-width: 100%;
+    margin-left: auto;
+  }
+
+  .app-dropdown {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .app-dropdown .app-dropdown-btn {
+    height: auto;
+    max-width: 100%;
+    border-radius: var(--p4m-radius-none);
+
+    > span {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  }
+
+  .quick-list-toolbar-option {
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+    padding: 0.3rem 1rem;
+    border: 0;
+    border-radius: var(--p4m-radius-none);
+    background: none;
+    text-align: left;
+  }
+
+  .quick-list-toolbar-option.is-current {
+    font-weight: 600;
+
+    // The current option is crimson text, also on hover and focus (the dropdown's standard menu has no fill).
+    &,
+    &:hover,
+    &:focus {
+      color: var(--p4m-color-brand);
+    }
+  }
+}

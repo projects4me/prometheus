@@ -50,7 +50,7 @@ module('Integration | Component | ez-search', function (hooks) {
         const style = getComputedStyle(field);
         ['Top', 'Right', 'Bottom', 'Left'].forEach((side) => assert.strictEqual(style[`margin${side}`], '0px', `margin ${side}`));
 
-        // The layout depends on the real window width (ez-search.scss wraps at max-width: 767px), which a test cannot set.
+        // The layout depends on the real window width (ez-search/index.scss wraps at max-width: 767px), which a test cannot set.
         const bar = document.querySelector('[data-ez-search-bar]').getBoundingClientRect();
         const button = document.querySelector('[data-ez-search-apply]').getBoundingClientRect();
         if (window.innerWidth > 767) {

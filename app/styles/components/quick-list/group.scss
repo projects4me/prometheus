@@ -1,0 +1,29 @@
+.quick-list-group {
+    .quick-list-group-heading {
+        display: block;
+        width: 100%;
+        text-align: left;
+        border: 0;
+        border-radius: var(--p4m-radius-none);
+        background: var(--p4m-color-surface-muted);
+        border-bottom: 1px solid var(--p4m-grey-135);
+        padding: 6px 10px;
+        cursor: pointer;
+        user-select: none;
+
+        .fa {
+            width: 12px;
+            margin-right: 6px;
+        }
+
+        .quick-list-group-label {
+            font-size: 12px;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        .badge {
+            margin-left: 6px;
+        }
+    }
+}

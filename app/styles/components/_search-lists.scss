@@ -1,7 +1,8 @@
-// The ezSearch and QuickList styles.
-@import 'ez-search.scss';
-@import 'ez-search-bar.scss';
-@import 'ez-search-chips.scss';
-@import 'ez-search-compact.scss';
-@import 'ez-search-panel.scss';
-@import 'quick-list.scss';
+// The ezSearch and QuickList styles. Each component's files are in the folder named after it (like app/components).
+@import 'ez-search/value-editor';
+@import 'ez-search/index';
+@import 'ez-search/search-bar';
+@import 'ez-search/applied-filters';
+@import 'ez-search-compact/index';
+@import 'ez-search/panel';
+@import 'quick-list/index';

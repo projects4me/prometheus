@@ -1,0 +1,12 @@
+.quick-list-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 6px 10px;
+
+  .btn-group .btn,
+  .btn {
+    border-radius: 0;
+  }
+}
