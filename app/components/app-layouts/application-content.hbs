@@ -1,3 +1,8 @@
-<div class="content-wrapper" data-test-application-content {{this.closeSidebarOnTap}}>
-  {{yield}}
-</div>
+<main class="app-layouts-application-content" data-test-application-content {{this.closeSidebarOnTap}}>
+  <div
+    class="app-layouts-application-content__page {{this.widthClass}} {{this.pageClass}}"
+    data-test-page-root
+  >
+    {{yield}}
+  </div>
+</main>

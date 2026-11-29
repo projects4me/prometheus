@@ -157,6 +157,16 @@ export const ENTRIES = [
         doc: 'tabs.md'
     },
     {
+        name: 'page-head',
+        label: 'PageHead',
+        group: 'Navigation',
+        status: 'stable',
+        summary: 'AppUi::PageHead, the title row of a page: the title, a meta line, the actions and a back button on phones.',
+        usedIn: [],
+        demo: 'developer/demos/page-head',
+        doc: 'app-ui-page-head.md'
+    },
+    {
         name: 'box',
         label: 'Box',
         group: 'Display',

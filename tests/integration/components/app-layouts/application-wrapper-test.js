@@ -15,6 +15,15 @@ module('Integration | Component | application-wrapper', function (hooks) {
             <AppLayouts::ApplicationWrapper />
         `);
         
-        assert.dom('div.wrapper').exists('component rendered');
+        assert.dom('[data-test-application-wrapper]').hasClass('app-layouts-application-wrapper');
+    });
+
+    test('it adds the sidebar-mini modifier while the sidebar is mini', async function (assert) {
+        const sidebar = this.owner.lookup('service:sidebar');
+        Object.defineProperty(sidebar, 'isMini', { configurable: true, get: () => true });
+
+        await render(hbs`<AppLayouts::ApplicationWrapper />`);
+
+        assert.dom('[data-test-application-wrapper]').hasClass('app-layouts-application-wrapper--sidebar-mini');
     });
 });

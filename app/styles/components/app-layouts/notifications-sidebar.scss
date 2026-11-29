@@ -234,22 +234,22 @@ body.notifications-sidebar-open .notifications-sidebar {
 }
 
 /* Adjust content wrapper when sidebar is open */
-body.notifications-sidebar-open .content-wrapper,
-body.notifications-sidebar-open .main-footer {
+body.notifications-sidebar-open .app-layouts-application-content,
+body.notifications-sidebar-open .app-layouts-application-footer {
   margin-right: 30rem;
 }
 
 /* Default content wrapper has no right margin */
-.content-wrapper,
-.main-footer {
+.app-layouts-application-content,
+.app-layouts-application-footer {
   margin-right: 0;
   transition: margin 0.3s ease-in-out;
 }
 
 /* Responsive adjustments */
 @media (max-width: 767px) {
-  body.notifications-sidebar-open .content-wrapper,
-  body.notifications-sidebar-open .main-footer {
+  body.notifications-sidebar-open .app-layouts-application-content,
+  body.notifications-sidebar-open .app-layouts-application-footer {
       margin-right: 0;
   }
 }

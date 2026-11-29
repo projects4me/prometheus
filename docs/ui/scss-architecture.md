@@ -22,7 +22,7 @@ A later layer wins whatever the selector's specificity. Inside a layer, specific
 | `base/` | Reset, typography, links, focus ring, animations | Element selectors only | Font family and sizes from the type tokens; `overflow-wrap: anywhere` for user content containers; `:focus-visible` ring |
 | `vendor/` | Third-party CSS and our overrides (power-select, tippy, Toast UI editor, Messenger, pace, twemoji) | The library's own classes | Restyle the overrides with tokens; Messenger goes when `AppUi::Toast` lands |
 | `legacy/` | The Bootstrap/AdminLTE compatibility classes and grid | As today | **Shrinks to nothing.** Every Phase 4 component issue removes the legacy classes it replaces; the last issue deletes the folder and its layer |
-| `layout/` | The app shell: header, sidebar, content frame, footer, page container (`page`, `page wide`, `page narrow`), page head | Shell classes only | Rebuilt to the v2 shell |
+| `layout/` | The app shell: header, sidebar, content frame, footer, page container (`app-layouts-application-content__page` and its `--wide` / `--narrow` modifiers, `layout/page-container.scss`), page head | Shell classes only | Rebuilt to the v2 shell |
 | `components/` | One file per component, mirroring `app/components/` | The component's root class only | One file per component in [`components/`](components/README.md) |
 | `modules/` | Declarations shared by two or more pages of one module | Under the module class | Shrinks as pages move onto components |
 | `pages/<module>/` | Styles one page needs | Under the page's root class | Shrinks the same way |

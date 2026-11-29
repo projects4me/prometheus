@@ -11,7 +11,8 @@
 
 
 /* Sidebar width (240px, 56px collapsed): the sidebar is AppLayouts::ApplicationSidebar.
-   Logo, navbar and content offsets follow $sidebarWidth (settings/variables.scss). */
+   Logo and navbar offsets follow $sidebarWidth; the page container's are in layout/page-container.scss.
+   Both follow $sidebarWidth (settings/variables.scss). */
 
 @media (min-width: 768px) {
   .main-header .logo {
@@ -19,12 +20,6 @@
   }
 
   .main-header .navbar {
-    margin-left: $sidebarWidth;
-  }
-
-  .content-wrapper,
-  .right-side,
-  .main-footer {
     margin-left: $sidebarWidth;
   }
 }

@@ -1,41 +1,14 @@
 // Foundation: shell layout (aprom-5058, phase 3 of aprom-4999).
 //
-// The shell-layout rows of docs/ui/foundation/inventory.md: wrapper, main-header with logo and navbar, the
-// header menus, content-wrapper, content-header, content and main-footer, at today's values.
+// The shell-layout rows of docs/ui/foundation/inventory.md that are still AdminLTE's: main-header with logo and
+// navbar, the header menus, and the content-header and content page sections, at today's values. The wrapper, page
+// container and footer are in layout/page-container.scss (aprom-5118); the page root gives the gutter, so the page
+// sections have no padding of their own.
 //
-// Layout model
-// - .wrapper is a flex column at least one viewport (dvh) tall: the content grows to fill it, so the footer sits
-//   at the bottom of short pages on phones too. The page (body) is the one scroll region.
-// - The header (.fixed .main-header) and the sidebars are position: fixed, so they are out of the flow; the
-//   content and footer are the flex items. Their left offset stays a margin of $sidebarWidth (or
-//   $sidebarCollapsedWidth) because layout/nav.scss sets the same margins and must keep winning.
-// - Flex items honour z-index even when static, so the content and footer get z-index: auto. AdminLTE's 800-840
-//   values only ever applied with position set; as stacking contexts they would trap modals and menus below the
-//   header.
-//
-// Selectors are no more specific than the vendor ones, so layout/header.scss and layout/nav.scss still win.
+// The header (.fixed .main-header) is position: fixed, out of the flow. Selectors are no more specific than the
+// vendor ones, so layout/header.scss and layout/nav.scss still win.
 
 $p4m-shell-slide: var(--p4m-duration-300) var(--p4m-ease-in-out);
-
-/* ── Wrapper ─────────────────────────────────────────────────────────────── */
-.wrapper {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  min-height: 100vh;
-  min-height: 100dvh;
-  overflow: hidden;
-}
-
-// AdminLTE's clearfix pseudo-elements would be flex items here
-.wrapper:before,
-.wrapper:after {
-  display: none;
-}
-
-.skin-black-light .wrapper {
-  background-color: var(--p4m-slate-20);
-}
 
 /* ── Header ──────────────────────────────────────────────────────────────── */
 .main-header {
@@ -274,31 +247,10 @@ $p4m-shell-slide: var(--p4m-duration-300) var(--p4m-ease-in-out);
   border-radius: var(--p4m-radius-round);
 }
 
-/* ── Content ─────────────────────────────────────────────────────────────── */
-.content-wrapper,
-.main-footer {
-  margin-left: $sidebarWidth;
-  z-index: auto;
-  transition: transform $p4m-shell-slide, margin $p4m-shell-slide;
-}
-
-.content-wrapper {
-  flex: 1 0 auto;
-  background-color: var(--p4m-slate-55);
-}
-
-.fixed .content-wrapper {
-  padding-top: var(--p4m-space-50);
-}
-
-.skin-black-light .content-wrapper,
-.skin-black-light .main-footer {
-  border-left: var(--p4m-border-width-1) solid var(--p4m-slate-155);
-}
-
+/* ── Content (the AdminLTE page sections, until each screen moves onto AppUi::PageHead) ── */
 .content-header {
   position: relative;
-  padding: var(--p4m-space-15) var(--p4m-space-15) var(--p4m-space-0) var(--p4m-space-15);
+  padding: var(--p4m-space-0) var(--p4m-space-0) var(--p4m-space-15);
 }
 
 .skin-black-light .content-header {
@@ -320,8 +272,8 @@ $p4m-shell-slide: var(--p4m-duration-300) var(--p4m-ease-in-out);
 
 .content-header > .breadcrumb {
   position: absolute;
-  top: var(--p4m-space-15);
-  right: var(--p4m-space-10);
+  top: 0;
+  right: 0;
   float: right;
   margin-top: var(--p4m-space-0);
   margin-bottom: var(--p4m-space-0);
@@ -347,23 +299,10 @@ $p4m-shell-slide: var(--p4m-duration-300) var(--p4m-ease-in-out);
 
 .content {
   min-height: var(--p4m-space-250);
-  margin-right: auto;
-  margin-left: auto;
-  padding: var(--p4m-space-15);
-}
-
-/* ── Footer ──────────────────────────────────────────────────────────────── */
-.main-footer {
-  flex: 0 0 auto;
-  padding: var(--p4m-space-15);
-  background: var(--p4m-grey-0);
-  color: var(--p4m-grey-735);
-  border-top: var(--p4m-border-width-1) solid var(--p4m-slate-155);
+  padding: var(--p4m-space-0);
 }
 
 /* ── Page load: no slide until the app has rendered ──────────────────────── */
-body.hold-transition .content-wrapper,
-body.hold-transition .main-footer,
 body.hold-transition .main-header .navbar,
 body.hold-transition .main-header .logo {
   transition: none;
@@ -387,17 +326,6 @@ body.hold-transition .main-header .logo {
 
   .navbar-static-top {
     border-radius: var(--p4m-radius-none);
-  }
-
-  .sidebar-collapse .content-wrapper,
-  .sidebar-collapse .main-footer {
-    margin-left: 0;
-  }
-
-  .sidebar-mini.sidebar-collapse .content-wrapper,
-  .sidebar-mini.sidebar-collapse .main-footer {
-    margin-left: $sidebarCollapsedWidth;
-    z-index: auto;
   }
 
   .sidebar-mini.sidebar-collapse .main-header .logo {
@@ -526,15 +454,6 @@ body.hold-transition .main-header .logo {
     margin-right: var(--p4m-space-0);
     margin-top: var(--p4m-space-neg-8);
     line-height: var(--p4m-line-height-10px);
-  }
-
-  .content-wrapper,
-  .main-footer {
-    margin-left: 0;
-  }
-
-  .fixed .content-wrapper {
-    padding-top: var(--p4m-space-100);
   }
 }
 

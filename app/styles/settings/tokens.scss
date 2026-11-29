@@ -638,6 +638,12 @@
   --p4m-tap: 3.4rem;
   --p4m-tap-sm: 2.8rem;
 
+  /* ── Page container (design-system §4.8, §7): page widths and the gutter around the page ── */
+  --p4m-page-width: 136rem;
+  --p4m-page-width-narrow: 104rem;
+  --p4m-page-gutter: 2.4rem;
+  --p4m-page-gutter-phone: var(--p4m-space-16);
+
   /* ── z-index, lowest first (today's values; design-system §4a) ─────────── */
   // inside one component (Bootstrap button and input groups, pagination, the header user card)
   --p4m-z-local-1: 1;

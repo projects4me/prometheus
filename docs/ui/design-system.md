@@ -208,7 +208,7 @@ The existing tokens, in this order: `--p4m-z-sticky` (sticky headers, form actio
 | `$p4m-bp-phone` | 600px | One column; tables become cards |
 | `$p4m-bp-tablet` | 860px | Sidebar becomes a drawer; side boxes move below; tap targets 44px |
 | `$p4m-bp-laptop` | 1180px | Two-column splits collapse to one |
-| Page width | 1360px max (`page`), none (`page wide`: board, gantt, calendar), 1040px (`page narrow`: forms, settings) | |
+| Page width | 1360px max (`--p4m-page-width`), none (`--wide`: board, gantt, calendar), 1040px (`--narrow`, `--p4m-page-width-narrow`: forms, settings) | The page root's `app-layouts-application-content__page` modifiers, chosen from the route name ([Page head](components/page-head.md#page-container)) |
 | Sidebar | 240px, collapsed 56px | |
 
 Breakpoints are Sass variables in `settings/` and used through the `respond-below($bp)` mixin. Components that

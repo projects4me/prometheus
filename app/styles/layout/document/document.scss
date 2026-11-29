@@ -10,10 +10,6 @@
   Most rules here belong to another owner (base element rules, the shell, other components or utilities) and
   stay here until a follow-up moves them; see the aprom-5097 PR.
 */
-.wrapper {
-  overflow: unset;
-}
-
 .box.box-primary {
   border-top-color: var(--p4m-color-brand);
 }
