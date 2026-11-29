@@ -1,0 +1,53 @@
+/*!
+ * Projects4Me Copyright (c) 2017. Licensing : http://legal.projects4.me/LICENSE.txt. Do not remove this line
+ */
+
+/**
+  The wiki page view (app/templates/app/project/wiki/page.hbs), scoped under the wiki route's root class.
+  .lock, .path-seperator and .modified-by were app-wide in modules/document.scss (layout layer);
+  only this page uses them. Owner: aprom-5097.
+*/
+.wiki-project-wrapper {
+  .lock {
+    cursor: pointer;
+  }
+
+  .lock:hover {
+    color: var(--p4m-color-brand-strong);
+  }
+
+  .path-seperator:after {
+    content: "/";
+  }
+
+  .modified-by {
+    color: var(--p4m-color-text-muted);
+    font-style: italic;
+  }
+
+  .wiki-page-contents {
+    min-height: 35rem;
+    height: 100%;
+  }
+
+  .wiki-default-page {
+    white-space: pre-line;
+    padding: 0rem 0rem;
+  }
+
+  .wiki-upvotes {
+    font-size: 1.2rem;
+    margin-left: 1rem;
+    cursor: pointer;
+
+    .fa {
+      color: var(--p4m-color-brand);
+      font-size: 1.5rem;
+    }
+    .fa:hover {
+      font-size: 1.7rem;
+      text-shadow: 2px 2px 4px color-mix(in srgb, var(--p4m-color-brand) 50%, transparent);
+      font-weight: bold;
+    }
+  }
+}

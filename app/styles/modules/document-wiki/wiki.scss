@@ -1,0 +1,25 @@
+/*!
+ * Projects4Me Copyright (c) 2017. Licensing : http://legal.projects4.me/LICENSE.txt. Do not remove this line
+ */
+
+/**
+  Styles shared by two or more wiki pages (app/templates/app/project/wiki/*), scoped under the wiki route's root
+  class. Owner: aprom-5097.
+*/
+.wiki-project-wrapper {
+  // wiki/index, wiki/page and wiki/edit.
+  .wiki-page-empty {
+    padding: 2rem;
+  }
+
+  // wiki/page and wiki/edit (was .colon:after in modules/document.scss, layout layer).
+  .colon:after {
+    content: ":";
+    padding: 0.2rem;
+  }
+
+  // wiki/page, wiki/edit, wiki/create and the wiki-article skeleton.
+  .wiki-detail .note-editor {
+    overflow-wrap: break-word;
+  }
+}

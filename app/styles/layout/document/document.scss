@@ -5,35 +5,24 @@
 /* Licensing : http://legal.projects4.me/LICENSE.txt, please don't remove :) */
 
 /**
-  This contains the CSS related to the entire document
+  Application-wide overrides from the AdminLTE days (was modules/document.scss), in the layout layer: they win
+  over legacy and vendor and lose to components, modules and pages. Owner: aprom-5097.
+  Most rules here belong to another owner (base element rules, the shell, other components or utilities) and
+  stay here until a follow-up moves them; see the aprom-5097 PR.
 */
 .wrapper {
   overflow: unset;
 }
 
-.box.box-primary{
-  border-top-color: var(--p4m-color-brand) !important;
+.box.box-primary {
+  border-top-color: var(--p4m-color-brand);
 }
 
-.bg-primary{
-  background-color: var(--p4m-color-brand) !important;
+.bg-primary {
+  background-color: var(--p4m-color-brand);
 }
 
-//colors
-$color_maroon_flush_approx: var(--p4m-color-brand);
-$color_pompadour_approx: var(--p4m-color-brand-strong);
-$color_tree_poppy_approx: var(--p4m-orange-490);
-$color_mai_tai_approx: var(--p4m-orange-635);
-$color_valencia_approx: var(--p4m-red-455);
-$color_burnt_umber_approx: var(--p4m-red-650);
-$color_green_haze_approx: var(--p4m-green-675);
-$color_fun_green_approx: var(--p4m-green-805);
-$color_robins_egg_blue_approx: var(--p4m-teal-530);
-$color_allports_approx: var(--p4m-teal-705);
-$color_mischka_approx: var(--p4m-slate-155);
-$color_jumbo_approx: var(--p4m-slate-485);
-
-@mixin gradient-border-top($startColor,$endColor) {
+@mixin gradient-border-top($startColor, $endColor) {
   content: '';
   width: 100%;
   position: absolute;
@@ -41,53 +30,29 @@ $color_jumbo_approx: var(--p4m-slate-485);
   top: -0.3rem;
   height: 0.4rem;
   background: $startColor;
-  background: linear-gradient(to right, $startColor 0, $color_pompadour_approx 100%);
+  background: linear-gradient(to right, $startColor 0, var(--p4m-color-brand-strong) 100%);
   filter: progid:dximagetransform.microsoft.gradient(startcolorstr=$startColor, endcolorstr=$endColor, gradienttype=1 );
 }
-
-@mixin gradient-border($startColor,$endColor) {
-  border-color: $startColor;
-  border-color: linear-gradient(to right, $startColor 0, $color_pompadour_approx 100%);
-  filter: progid:dximagetransform.microsoft.gradient(startcolorstr=$startColor, endcolorstr=$endColor, gradienttype=1 );
-}
-
 
 .box {
-	&.box-primary:after {
-    @include gradient-border-top($color_maroon_flush_approx,$color_pompadour_approx);
-	}
-	&.box-warning:after {
-    @include gradient-border-top($color_tree_poppy_approx,$color_mai_tai_approx);
-	}
-	&.box-danger:after {
-    @include gradient-border-top($color_valencia_approx, $color_burnt_umber_approx);
-	}
-	&.box-success:after {
-    @include gradient-border-top($color_green_haze_approx, $color_fun_green_approx);
-	}
-	&.box-info:after {
-    @include gradient-border-top($color_robins_egg_blue_approx, $color_allports_approx);
-	}
-	&.box-default:after {
-    @include gradient-border-top($color_mischka_approx, $color_jumbo_approx);
-	}
-}
-
-.popover {
-  border-radius: 0.2rem;
-  &.popover:after {
-    @include gradient-border-top($color_maroon_flush_approx,$color_pompadour_approx);
+  &.box-primary:after {
+    @include gradient-border-top(var(--p4m-color-brand), var(--p4m-color-brand-strong));
   }
-
-  .popover-title{
-    background-color: var(--p4m-color-surface);
-    font-weight: 600;
+  &.box-warning:after {
+    @include gradient-border-top(var(--p4m-orange-490), var(--p4m-orange-635));
   }
-
-  .popover-title,.popover-content{
-    color:var(--p4m-grey-735);
+  &.box-danger:after {
+    @include gradient-border-top(var(--p4m-red-455), var(--p4m-red-650));
   }
-
+  &.box-success:after {
+    @include gradient-border-top(var(--p4m-green-675), var(--p4m-green-805));
+  }
+  &.box-info:after {
+    @include gradient-border-top(var(--p4m-teal-530), var(--p4m-teal-705));
+  }
+  &.box-default:after {
+    @include gradient-border-top(var(--p4m-slate-155), var(--p4m-slate-485));
+  }
 }
 
 .btn-primary, .btn-primary[disabled]{
@@ -100,16 +65,7 @@ $color_jumbo_approx: var(--p4m-slate-485);
 }
 
 .btn-no-outline {
-  outline: none !important;
-}
-
-.path-seperator:after{
-  content:"/";
-}
-
-.colon:after {
-    content: ":";
-    padding: 0.2rem;
+  outline: none;
 }
 
 .no-entry{
@@ -117,8 +73,8 @@ $color_jumbo_approx: var(--p4m-slate-485);
   font-style: italic;
 }
 
-.label-primary, .modal-primary .modal-body{
-  background-color: var(--p4m-color-brand) !important;
+.label-primary {
+  background-color: var(--p4m-color-brand);
   font-size: 1.2rem;
 }
 
@@ -132,59 +88,42 @@ $color_jumbo_approx: var(--p4m-slate-485);
   cursor: not-allowed;
 }
 
-.lock{
-  cursor: pointer;
-}
-
-.lock:hover{
-  color: var(--p4m-color-brand-strong);
-}
-
-.modified-by{
-  color: var(--p4m-color-text-muted);
-  font-style: italic;
-}
-
-.no-project-selected{
-  margin: 4rem 0rem;
-}
-
 .messenger{
     .alert-success, .alert-danger, .alert-error, .alert-warning, .alert-info{
-      background-color: var(--p4m-color-surface) !important;
-      color: var(--p4m-color-text) !important;
+      background-color: var(--p4m-color-surface);
+      color: var(--p4m-color-text);
     }
 
     .messenger-message.alert-error{
-      border:0.1rem solid var(--p4m-color-error) !important;
+      border:0.1rem solid var(--p4m-color-error);
     }
 
     .messenger-message.alert-success{
-      border:0.1rem solid var(--p4m-color-success) !important;
+      border:0.1rem solid var(--p4m-color-success);
     }
 
     .messenger-message.alert-info{
-      border:0.1rem solid var(--p4m-color-info) !important;
+      border:0.1rem solid var(--p4m-color-info);
     }
 
     .messenger-message.alert-warning{
-      border:0.1rem solid var(--p4m-color-warning) !important;
+      border:0.1rem solid var(--p4m-color-warning);
       .messenger-message-inner:before{
-        background-color: var(--p4m-color-warning) !important;
+        background-color: var(--p4m-color-warning);
       }
     }
 
     .messenger-message.alert-danger{
-      border:0.1rem solid var(--p4m-color-danger) !important;
+      border:0.1rem solid var(--p4m-color-danger);
       .messenger-message-inner:before{
-      background-color: var(--p4m-color-danger) !important;
+      background-color: var(--p4m-color-danger);
       }
     }
 
     .messenger-message.alert-missing{
-      border:0.1rem solid var(--p4m-grey-1000) !important;
+      border:0.1rem solid var(--p4m-grey-1000);
       .messenger-message-inner:before{
-        background-color: var(--p4m-grey-1000) !important;
+        background-color: var(--p4m-grey-1000);
       }
     }
 }
@@ -193,30 +132,30 @@ span[id="@"]{
   border-radius: 0.3rem;
 
   a{
-    background: var(--p4m-color-brand) !important;
+    background: var(--p4m-color-brand);
     color: var(--p4m-color-surface);
     padding: 0rem 0.3rem;
     text-decoration: none;
   }
   a:hover{
-    background: var(--p4m-color-brand-strong) !important;
+    background: var(--p4m-color-brand-strong);
     color: var(--p4m-color-surface);
   }
 }
 
 span[id="#"]{
   border-radius: 0.3rem;
-  
+
   a {
     text-decoration: none;
   }
   a.done,a.complete{
-    background-color: var(--p4m-color-status-done) !important;
+    background-color: var(--p4m-color-status-done);
     padding: 0rem 0.3rem;
     color: var(--p4m-color-surface);
   }
   a.done:hover,a.complete:hover{
-    background-color: var(--p4m-green-675) !important;
+    background-color: var(--p4m-green-675);
   }
 
   a.closed{
@@ -225,7 +164,7 @@ span[id="#"]{
     color: var(--p4m-color-surface);
   }
   a.closed:hover{
-    background-color: var(--p4m-color-danger) !important;
+    background-color: var(--p4m-color-danger);
   }
 
   a.deferred,a.pending,a.feedback{
@@ -234,7 +173,7 @@ span[id="#"]{
     color: var(--p4m-color-surface);
   }
   a.deferred:hover,a.pending:hover,a.feedback:hover{
-    background-color: var(--p4m-orange-490) !important;
+    background-color: var(--p4m-orange-490);
   }
 
   a.new{
@@ -243,7 +182,7 @@ span[id="#"]{
     color: var(--p4m-color-surface);
   }
   a.new:hover{
-    background-color: var(--p4m-blue-515) !important;
+    background-color: var(--p4m-blue-515);
   }
 
   a.in_progress{
@@ -255,7 +194,7 @@ span[id="#"]{
     color: var(--p4m-color-surface);
   }
   a.in_progress:hover{
-    background-color: var(--p4m-color-brand-strong) !important;
+    background-color: var(--p4m-color-brand-strong);
   }
 
 }
@@ -273,13 +212,6 @@ span[id="#"]{
   overflow-y: auto;
   overflow-x: hidden;
   width: 100%;
-}
-
-@media print{
-  .chat-boxes,
-  .chat-box{
-    display: none;
-  }
 }
 
 .badge{
@@ -301,25 +233,21 @@ span[id="#"]{
       margin-left: 0.6rem;
     }
   }
-  
+
   .btn-box-tool:hover,
   .btn-box-tool:focus {
     color: var(--p4m-color-brand);
   }
   .btn-box-tool {
-    outline: none !important;
+    outline: none;
   }
 }
 
+// .search .app-dropdown-btn (height and width) moved to modules/document-wiki/app-wide-overrides.scss (aprom-5097).
 .search {
   display: inline-flex;
   align-items: baseline;
   width: 100%;
-
-  .app-dropdown-btn {
-    height: auto !important;
-    width: auto !important;
-  }
 
   .has-feedback {
     width: 100%;
@@ -365,15 +293,6 @@ span[id="#"]{
 
 }
 
-.note-editing-area{
-  table{
-    border-collapse: collapse;
-  }
-  table, th, td{
-    border: 1px solid var(--p4m-color-border) !important;
-  }
-}
-
 .dotted-circle-add {
   background: transparent;
   border: 0.3rem dashed var(--p4m-slate-355);
@@ -409,10 +328,6 @@ span[id="#"]{
 
 .pointer-none {
   pointer-events: none;
-}
-
-.label-primary {
-  background-color: var(--p4m-color-brand);
 }
 
 .navbar .navbar-custom-menu .navbar-nav > li > button,
@@ -471,7 +386,7 @@ span[id="#"]{
 }
 
 .icon-success {
-  color: green;
+  color: var(--p4m-green-750);
 }
 .icon-error {
   color: var(--p4m-red-500);
@@ -497,11 +412,6 @@ span[id="#"]{
   justify-content: space-between;
 }
 
-.flex-jc-end {
-  justify-content: end;
-}
-
-
 // #navtabs customization
 .nav-tabs-custom {
   .nav-tabs {
@@ -511,11 +421,6 @@ span[id="#"]{
   }
 }
 
-// Filters
-.filter-blur {
-  filter: blur(2px);
-}
-
 /* Phones: the page content-header (title and breadcrumb) is hidden. */
 @media (max-width: 767px) {
   .content-header {
@@ -523,7 +428,8 @@ span[id="#"]{
   }
 }
 
-/* Breadcrumb */
+/* Breadcrumb. Beats layout/_foundation-shell.scss's .content-header > .breadcrumb > li > a (same specificity) by
+   coming after it in the layout layer. */
 .content-header {
   h1 small {
     font-weight: 500;
@@ -531,7 +437,7 @@ span[id="#"]{
   .breadcrumb {
     li {
       a {
-        color: var(--p4m-blue-515) !important;
+        color: var(--p4m-blue-515);
       }
     }
   }

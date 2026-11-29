@@ -1,2 +1,6 @@
 // Layer: pages, group: document-wiki (aprom-5082, phase 3b of aprom-4999).
 // Owner file for the document-wiki group: add its page files under pages/document-wiki/ and import them here.
+@import 'wiki';
+@import 'home';
+@import 'page';
+@import 'edit';
