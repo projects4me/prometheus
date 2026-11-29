@@ -1,0 +1,22 @@
+/*
+  Brand colours for Bootstrap's .btn-success (aprom-5101, from modules/module.scss). Used on several pages
+  (app/settings/services, Idea::PlanBox, Issue::IssueDetails), so it stays a shared module rule: in the modules
+  layer it keeps winning over legacy/components/_buttons.scss as it did.
+*/
+.btn-success,
+.btn-success[disabled] {
+  background: var(--p4m-color-brand);
+  border-color: var(--p4m-color-brand);
+}
+
+.btn-success:hover,
+.btn-success:active,
+.btn-success:visited,
+.btn-success:focus,
+.btn-success[disabled]:hover,
+.btn-success[disabled]:active,
+.btn-success[disabled]:visited,
+.btn-success[disabled]:focus {
+  background: var(--p4m-color-brand-strong);
+  border-color: var(--p4m-color-brand-strong);
+}

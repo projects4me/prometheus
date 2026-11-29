@@ -1,0 +1,47 @@
+/*
+  Issue statuses settings page (app/templates/app/settings/issue-statuses.hbs), under its root class
+  .settings-issue-statuses (aprom-5101, from modules/setting.scss).
+*/
+.settings-issue-statuses {
+  .drag-handle {
+    display: inline-block;
+    width: 30px;
+    cursor: move;
+  }
+
+  .issue-status-color-fields {
+    display: flex;
+    align-items: flex-start;
+
+    .form-field {
+      flex: 1 1 0;
+      min-width: 0;
+    }
+
+    .form-field + .form-field {
+      margin-left: 20px;
+    }
+  }
+
+  .issue-status-color {
+    input[type="color"] {
+      padding: 0 2px;
+      cursor: pointer;
+
+      &::-webkit-color-swatch {
+        border: 0;
+        border-radius: var(--p4m-radius-none);
+      }
+
+      &::-moz-color-swatch {
+        border: 0;
+        border-radius: var(--p4m-radius-none);
+      }
+    }
+  }
+
+  // Sits above the picker, lined up with the form fields, which have a 3rem margin.
+  .issue-status-color-preview {
+    margin: 0 var(--p4m-space-30) var(--p4m-space-10);
+  }
+}

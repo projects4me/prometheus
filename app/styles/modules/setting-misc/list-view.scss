@@ -1,40 +1,8 @@
-/*!
- * Projects4Me Copyright (c) 2017. Licensing : http://legal.projects4.me/LICENSE.txt. Do not remove this line
- */
-
-/* Licensing : http://legal.projects4.me/LICENSE.txt, please don't remove :) */
-
-/**
-  This contains the CSS related to the list views in the application.
+/*
+  List view tables (aprom-5101, from modules/module.scss): row action buttons and the row actions dropdown.
+  .list-view is on AppUi::Box, AppUi::DataTable, AppUi::Table, the list skeletons and the user management page,
+  with no common ancestor class, so it is kept as it is.
 */
-
-.btn-success,
-.btn-success[disabled] {
-  background: var(--p4m-color-brand);
-  border-color: var(--p4m-color-brand);
-}
-.btn-success:hover,
-.btn-success:active,
-.btn-success:visited,
-.btn-success:focus,
-.btn-success[disabled]:hover,
-.btn-success[disabled]:active,
-.btn-success[disabled]:visited,
-.btn-success[disabled]:focus {
-  background: var(--p4m-color-brand-strong);
-  border-color: var(--p4m-color-brand-strong);
-}
-
-
-.search {
-  .form-control[disabled],
-  .form-control[readonly],
-  fieldset[disabled] .form-control {
-    background-color: var(--p4m-color-surface);
-    cursor: text;
-  }
-}
-
 .list-view {
   .actions {
     // Not in AppUi::DataTable, which keeps its action cells table cells and styles their icons
@@ -44,7 +12,7 @@
     }
 
     button {
-      margin-right: 1rem;
+      margin-right: var(--p4m-space-10);
       @include button-no-style;
     }
 
@@ -53,7 +21,7 @@
     }
 
     button:hover {
-      box-shadow: 0 0 10px 0 rgba(0, 0, 0, 0.1);
+      box-shadow: 0 0 10px 0 color-mix(in srgb, var(--p4m-grey-1000) 10%, transparent);
     }
   }
 
@@ -67,12 +35,13 @@
         left: -11rem;
       }
     }
+
     .list-item-actions {
       .dropdown-menu {
         padding: 0;
 
         li {
-          padding: 0.3rem 0.3rem;
+          padding: var(--p4m-space-3) var(--p4m-space-3);
         }
 
         li:hover {
@@ -87,21 +56,23 @@
         }
 
         li button {
-          padding: 0.3rem 2rem;
-          font-size: 1.3rem;
+          padding: var(--p4m-space-3) var(--p4m-space-20);
+          font-size: var(--p4m-font-size-13);
 
           i {
-            margin-right: 0.5rem;
+            margin-right: var(--p4m-space-5);
           }
         }
       }
+
       i {
-        font-size: 1.5rem;
+        font-size: var(--p4m-font-size-15);
       }
 
       .btn-group {
         button > a {
           color: var(--p4m-slate-355);
+
           &:hover {
             color: var(--p4m-color-brand);
           }

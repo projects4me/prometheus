@@ -1,2 +1,6 @@
 // Layer: pages, group: setting-misc (aprom-5082, phase 3b of aprom-4999).
-// Owner file for the setting-misc group: add its page files under pages/setting-misc/ and import them here.
+// Owner file for the setting-misc group: its page files under pages/setting-misc/ (aprom-5101). The error pages
+// (Errors::403, 404, 500) have no styles of their own here: they use AdminLTE's .error-page from legacy/.
+@import 'sign-in.scss';
+@import 'settings.scss';
+@import 'issue-statuses.scss';

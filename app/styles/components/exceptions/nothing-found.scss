@@ -1,0 +1,21 @@
+/*
+  Exceptions::NothingFound (app/components/exceptions/nothing-found), the empty-state message, under its root
+  class .no-content (aprom-5101, from modules/exception.scss).
+*/
+.no-content {
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 8rem;
+  width: 100%;
+
+  i {
+    color: var(--p4m-color-brand);
+    margin-right: var(--p4m-space-5);
+  }
+
+  .description {
+    font-weight: var(--p4m-font-weight-300);
+  }
+}

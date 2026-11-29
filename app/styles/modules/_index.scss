@@ -2,15 +2,15 @@
 // Styles scoped under a module's class (app/styles/modules/<module>.scss), grouped by owner file modules/<group>/_index.scss.
 // Layer order (app.scss): settings, base, vendor, legacy, layout, components, modules, pages, utilities.
 // Owner files are imported in an order that keeps the relative order of every pair of files sharing a class and a property.
-// Two files stay imported directly, in today's position, because they sit between groups: module.scss (before issue)
-// and uploads.scss (between idea and board; no Phase 3b issue moves it).
-// The setting-misc group issue moves module.scss into its owner file. The issue status colours moved to
+// One file stays imported directly, in today's position, because it sits between groups: uploads.scss (between
+// idea and board; no Phase 3b issue moves it). modules/module.scss was split into setting-misc/ (aprom-5101); its
+// .list-view .actions rules share properties with user-role's .user-management .users .actions, which wins on
+// specificity either way, so the later position keeps the result. The issue status colours moved to
 // components/app-ui/status-label.scss (aprom-5092).
 @import 'document-wiki/index';
 @import 'conversation/index';
 @import 'calendar/index';
 @import 'project/index';
-@import 'module.scss';
 @import 'issue/index';
 @import 'idea/index';
 @import 'uploads.scss';

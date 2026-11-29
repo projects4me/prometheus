@@ -1,0 +1,95 @@
+/*
+  Sign-in and reset password pages (app/templates/signin.hbs, app/templates/reset-password.hbs), under the root
+  classes both templates share: .app-updates (the brand panel) and .login-container (the form) (aprom-5101, from
+  modules/signin.scss).
+*/
+.app-updates {
+  min-height: 100vh;
+  background-color: var(--p4m-color-brand);
+
+  .content {
+    @include flexbox($justifyContent: center, $alignItems: center, $direction: column);
+    min-height: 100vh;
+    margin-top: var(--p4m-space-neg-10);
+  }
+
+  h2 {
+    color: var(--p4m-grey-0);
+    margin-bottom: var(--p4m-space-40);
+  }
+}
+
+.login-container {
+  @include flexbox($justifyContent: center, $alignItems: center);
+  min-height: 100vh;
+
+  .login-box {
+    margin: 0;
+    width: 100%;
+    padding: 0 var(--p4m-space-15);
+
+    @media (min-width: 768px) {
+      width: 50%;
+      padding: 0;
+    }
+
+    [data-toggle-forget-password] {
+      cursor: pointer;
+    }
+
+    .login-logo {
+      margin-bottom: 0;
+
+      img {
+        width: 12.8rem;
+        height: 12.8rem;
+      }
+    }
+
+    [data-signin="lang-forget"] {
+      @include flexbox($alignItems: center);
+    }
+
+    [data-signin-submit]:disabled,
+    [data-signin-submit].disabled {
+      cursor: not-allowed;
+      opacity: 0.65;
+    }
+
+    .login-box-body {
+      [data-field="select-language"] {
+        margin: var(--p4m-space-10) 0;
+      }
+
+      .title {
+        text-align: center;
+      }
+
+      [data-field^="user."] {
+        margin: 0 0 var(--p4m-space-30) 0;
+
+        input {
+          border: var(--p4m-border-width-1) solid var(--p4m-grey-200);
+        }
+
+        span.bar {
+          display: none;
+        }
+      }
+
+      [data-field="user.password"] {
+        margin-bottom: var(--p4m-space-10);
+      }
+
+      .text-center {
+        button {
+          width: 100%;
+        }
+
+        [data-back-to-signin] {
+          margin-top: var(--p4m-space-10);
+        }
+      }
+    }
+  }
+}
