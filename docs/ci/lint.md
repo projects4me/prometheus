@@ -72,7 +72,7 @@ Commit or set aside your work first: `reset --hard` discards uncommitted changes
 
 | Rule | Severity | What it reports |
 |---|---|---|
-| `p4m/no-compat-classes` | warning | A deprecated compatibility-layer class (`docs/ui/design-system.md` section 1a) in a `class` or `@class` attribute or a `class=` hash pair: as plain text, in `"a {{b}}"`, and in string literals passed to `concat`, `if`, `unless`, `or` and `and`. A class name glued to a dynamic part (`col-md-{{size}}`) and literals of other helpers (`{{t "..."}}`, `(eq x "...")`) aren't checked. |
+| `p4m/no-compat-classes` | warning | A deprecated compatibility-layer class (`docs/ui/design-system.md` section 17) in a `class` or `@class` attribute or a `class=` hash pair: as plain text, in `"a {{b}}"`, and in string literals passed to `concat`, `if`, `unless`, `or` and `and`. A class name glued to a dynamic part (`col-md-{{size}}`) and literals of other helpers (`{{t "..."}}`, `(eq x "...")`) aren't checked. |
 
 **`p4m/no-compat-classes`**
 
@@ -84,7 +84,7 @@ Commit or set aside your work first: `reset --hard` discards uncommitted changes
   `.template-lintrc.js`): those are the components that replace the classes, and they wrap them until Phase 4.
 - Phase 4 turns a class into an error by moving it from `warn` to `error` once its replacement exists. Its remaining
   uses then fail the lint, so that issue replaces them (or records them as todos if it says so). Update the class
-  table in `docs/ui/design-system.md` section 1a with any change to the list; a test checks that the two match.
+  table in `docs/ui/design-system.md` section 17 with any change to the list; a test checks that the two match.
 
 The rule's tests are `lib/template-lint/*.test.mjs` on `node:test`; CI runs them after the template lint.
 
