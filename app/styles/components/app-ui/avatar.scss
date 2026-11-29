@@ -124,7 +124,7 @@ $avatarColors: var(--p4m-color-brand), var(--p4m-color-brand-strong), var(--p4m-
     &.app-ui-avatar-pattern--half-left { left: 0; top: 0; bottom: 0; width: 50%; }
     &.app-ui-avatar-pattern--corner-top-right { top: -25%; right: -25%; width: 60%; height: 60%; border-radius: var(--p4m-radius-round); }
     &.app-ui-avatar-pattern--corner-bottom-left { bottom: -25%; left: -25%; width: 60%; height: 60%; border-radius: var(--p4m-radius-round); }
-    &.app-ui-avatar-pattern--ring { top: 8%; left: 8%; right: 8%; bottom: 8%; border-radius: var(--p4m-radius-round); background: transparent !important; border: 3px solid; }
+    &.app-ui-avatar-pattern--ring { top: 8%; left: 8%; right: 8%; bottom: 8%; border-radius: var(--p4m-radius-round); background: transparent; border: 3px solid; }
   }
 
   @each $color in $avatarColors {

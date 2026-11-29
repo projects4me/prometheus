@@ -126,8 +126,9 @@
           box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
       }
 
+      // Same specificity as .notification and later in the file, so it wins without !important.
       .unread-notification {
-          background-color: var(--p4m-color-surface) !important;
+          background-color: var(--p4m-color-surface);
           border-left: 0.3rem solid var(--p4m-color-brand);
           position: relative;
 
