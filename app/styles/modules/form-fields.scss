@@ -270,9 +270,8 @@
   left: 0;
   top: 0rem;
   height: 0.4rem;
-  background: $color_maroon_flush_approx;
-  background: linear-gradient(to right, $color_maroon_flush_approx 0, $color_pompadour_approx 100%);
-  filter: progid:dximagetransform.microsoft.gradient(startcolorstr=$color_maroon_flush_approx, endcolorstr=$color_pompadour_approx, gradienttype=1 );
+  background: var(--p4m-color-brand);
+  background: linear-gradient(to right, var(--p4m-color-brand) 0, var(--p4m-color-brand-strong) 100%);
 }
 
 .select-input {
@@ -299,10 +298,6 @@
     color: var(--p4m-green-675);
     font-weight: bold;
   }
-}
-
-.btn {
-  border-radius: var(--p4m-radius-none);
 }
 
 /* ANIMATIONS ================ */

@@ -196,6 +196,11 @@
   box-shadow: none;
   border-radius: var(--p4m-radius-none);
   border-bottom: 1px solid var(--p4m-grey-45);
+
+  // The last row has no border, as .product-list-in-box gives it (legacy layer, which this layer overrides)
+  &:last-of-type {
+    border-bottom-width: 0;
+  }
 }
 
 .filePreviewModal {

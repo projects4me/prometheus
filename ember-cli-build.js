@@ -35,7 +35,9 @@ module.exports = function (defaults) {
             }
         },
         sassOptions: {
-            implementation: sass
+            implementation: sass,
+            // app.scss imports custom/styles/custom.scss (installation overrides) after the layers
+            includePaths: ['custom/styles']
         },
         sourcemaps: {
             enabled: true,

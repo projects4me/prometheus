@@ -73,9 +73,11 @@ a.label:focus {
   background-color: var(--p4m-grey-630);
 }
 
+// The background is not !important: modules/document.scss sets the brand colour with !important, and an
+// !important in this earlier layer would win over it (aprom-5078).
 .label-primary {
   color: var(--p4m-grey-0) !important;
-  background-color: var(--p4m-blue-515) !important;
+  background-color: var(--p4m-blue-515);
 }
 
 .label-success {

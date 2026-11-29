@@ -9,7 +9,7 @@
 // plain expanded rules apply) and sidebar-open (phone drawer). The drawer slides in over the page, which
 // components/sidebar-overlay.scss dims; the treeview open/close slide stays in modules/nav.scss.
 //
-// Widths follow $sidebarWidth and $sidebarCollapsedWidth (variables.scss): modules/nav.scss sets the same widths
+// Widths follow $sidebarWidth and $sidebarCollapsedWidth (settings/variables.scss): modules/nav.scss sets the same widths
 // and offsets. Selectors are no more specific than the vendor ones, so modules/nav.scss and modules/header.scss
 // still win. The content, footer, logo and navbar offsets for each state are in shell/layout.
 //

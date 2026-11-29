@@ -11,117 +11,176 @@
   in order you cater any style chnages that you may want
 */
 
-// Variables should be imported at very first
-
-@import "variables.scss";
-
-// Design tokens (--p4m- CSS custom properties), see docs/ui/design-system.md §4a
-@import "tokens.scss";
-
-/**
-  Import global mixin file.
-*/
-@import 'mixins.scss';
+// Third-party libraries are loaded with meta.load-css: a loaded module can't see our Sass globals, which they
+// don't need.
+@use 'sass:meta';
 
 /*
-  Including the dependencies, this is where you would include any third party
-  Sass file. The reason is simple, basically we would want to retain the
-  capability of being able to override the rule in our application related
-  Sass files.
+  Cascade layers (aprom-5078, phase 3b of aprom-4999). Every style is in one layer, and a later layer wins over an
+  earlier one whatever the selector's specificity; inside a layer, specificity and source order decide as before.
+  !important reverses the order: an !important in an earlier layer wins over one in a later layer.
+  Each layer's _index.scss is imported inside its @layer block (a nested @import: the Sass variables and mixins from
+  settings/ stay visible inside it, but variables a nested file defines stay local to its block). Until the layer scaffold issues move them into owner files, the files below are
+  imported here, grouped by the layer they belong to.
 */
-@import 'node_modules/ionicons/dist/scss/ionicons.scss';
-@import 'node_modules/font-awesome/scss/font-awesome.scss';
-@import 'components/power-select.scss';
+@layer settings, base, vendor, legacy, layout, components, modules, pages, utilities;
 
-// Foundation stylesheet (docs/ui/foundation/README.md)
-@import 'foundation/index';
-@import 'messenger/messenger.scss';
-@import 'messenger/messenger-spinner.scss';
-@import 'messenger/messenger-theme-air.scss';
-@import 'twemoji-awesome.scss';
-@import 'vendor/@toast-ui/toastui-editor.scss';
-@import 'vendor/@toast-ui/codemirror.scss';
-@import 'vendor/tippy.js/tippy.scss';
+// The Source Sans Pro font, as AdminLTE loaded it: a plain CSS import, so it stays first and outside the layers.
+@import url(https://fonts.googleapis.com/css?family=Source+Sans+Pro:300,400,600,700,300italic,400italic,600italic);
+
+// Sass variables and mixins, and the --p4m- design tokens in @layer settings (docs/ui/design-system.md §4a). Not
+// inside a block: Sass variables from a nested import are local to the block.
+@import 'settings/index';
+
+@layer vendor {
+  @import 'vendor/index';
+
+  // Icon fonts
+  @include meta.load-css('node_modules/ionicons/dist/scss/ionicons.scss');
+  @include meta.load-css('node_modules/font-awesome/scss/font-awesome.scss');
+
+  // ember-power-select and ember-basic-dropdown, with our theme
+  @include meta.load-css('components/power-select.scss');
+
+  // Messenger notifications, Twemoji and the Pace loader
+  @include meta.load-css('messenger/messenger.scss');
+  @include meta.load-css('messenger/messenger-spinner.scss');
+  @include meta.load-css('messenger/messenger-theme-air.scss');
+  @include meta.load-css('twemoji-awesome.scss');
+  @include meta.load-css('pace.scss');
+
+  // Toast UI editor and CodeMirror, with our editor overrides
+  @include meta.load-css('vendor/@toast-ui/toastui-editor.scss');
+  @include meta.load-css('vendor/@toast-ui/codemirror.scss');
+  @include meta.load-css('components/editor.scss');
+
+  // Tippy tooltips
+  @include meta.load-css('vendor/tippy.js/tippy.scss');
+}
+
+@layer base {
+  @import 'base/index';
+
+  // Foundation element rules (docs/ui/foundation/README.md)
+  @import 'foundation/base/reset';
+  @import 'foundation/base/typography';
+
+  // Keyframes (new animations go in _animations.scss)
+  @import '_animations.scss';
+}
+
+@layer layout {
+  @import 'layout/index';
+
+  // Foundation shell (docs/ui/foundation/README.md)
+  @import 'foundation/shell/layout';
+  @import 'foundation/shell/sidebar';
+
+  // Application-wide styles, header and navigation
+  @import 'modules/document.scss';
+  @import 'modules/header.scss';
+  @import 'modules/nav.scss';
+}
+
+@layer legacy {
+  @import 'legacy/index';
+
+  // The deprecated Bootstrap 3 / AdminLTE 2 compatibility layer (docs/ui/design-system.md §1a): grid, component
+  // classes and utilities
+  @import 'foundation/grid/grid';
+  @import 'foundation/components/box';
+  @import 'foundation/components/buttons';
+  @import 'foundation/components/forms';
+  @import 'foundation/components/tables';
+  @import 'foundation/components/labels';
+  @import 'foundation/components/nav';
+  @import 'foundation/components/dropdown';
+  @import 'foundation/components/modal';
+  @import 'foundation/components/utilities';
+  @import 'foundation/components/widgets';
+
+  // Third-party widget looks on the compatibility classes (.checkbox-primary over the .checkbox base in _forms)
+  @import 'foundation/vendor/third-party';
+}
+
+@layer components {
+  @import 'components/index';
+
+  // The FormFields components' styles; the components below (ez-search, inline-editable) override them
+  @import 'modules/form-fields.scss';
+
+  @import 'components/milestone-overview.scss';
+  @import 'components/app-ui-avatar.scss';
+  @import 'components/app-shell-avatar.scss';
+  @import 'components/developer-entry.scss';
+  @import 'components/sidebar-overlay.scss';
+  @import 'components/infinite-scroll.scss';
+  @import 'components/loader.scss';
+  @import 'components/inline-editable.scss';
+  @import 'components/skeleton.scss';
+  @import 'components/notifications-sidebar.scss';
+  @import 'components/dropdown.scss';
+  @import 'components/app-ui-tag.scss';
+  @import 'components/widgets.scss';
+  @import 'components/ez-search.scss';
+  @import 'components/ez-search-bar.scss';
+  @import 'components/ez-search-chips.scss';
+  @import 'components/ez-search-compact.scss';
+  @import 'components/ez-search-panel.scss';
+  @import 'components/table.scss';
+  @import 'components/pagination.scss';
+  @import 'components/app-ui-pager.scss';
+  @import 'components/app-ui-list-toolbar.scss';
+  @import 'components/accordion.scss';
+  @import 'components/toolbar.scss';
+  @import 'components/quick-list.scss';
+  @import 'components/app-ui-data-table.scss';
+  @import 'components/tooltip-themes.scss';
+  @import 'components/tooltip.scss';
+  @import 'components/modal.scss';
+  @import 'components/slim-scroll.scss';
+}
+
+@layer modules {
+  @import 'modules/index';
+
+  @import 'modules/signin.scss';
+  @import 'modules/search.scss';
+  @import 'modules/wiki.scss';
+  @import 'modules/conversation.scss';
+  @import 'modules/calendar.scss';
+  @import 'modules/chat.scss';
+  @import 'modules/project.scss';
+  @import 'modules/module.scss';
+  @import 'modules/issue.scss';
+  @import 'modules/idea.scss';
+  @import 'modules/uploads.scss';
+  @import 'modules/board.scss';
+  @import 'modules/gantt.scss';
+  @import 'modules/profile.scss';
+  @import 'modules/user-management.scss';
+  @import 'modules/exception.scss';
+  @import 'modules/user.scss';
+  @import 'modules/role.scss';
+  @import 'modules/agent.scss';
+  @import 'modules/setting.scss';
+  @import 'modules/workflow.scss';
+  @import 'modules/developer.scss';
+  @import 'issue/issue-status.scss';
+}
+
+@layer pages {
+  @import 'pages/index';
+}
+
+@layer utilities {
+  @import 'utilities/index';
+}
 
 /*
-  Include the application wide styles
+  Installation-specific overrides: unlayered, so they win over every layer. The file is empty.
 */
-@import 'modules/document.scss';
-@import 'pace.scss';
-
-/*
-  Import _animations sass file. (If new animations need to be imported, add inside _animations.scss)
-*/
-@import '_animations.scss';
-
-/*
-  Include all the module related SCSS files
-*/
-
-@import "modules/signin.scss";
-@import "modules/header.scss";
-@import "modules/nav.scss";
-@import "modules/search.scss";
-@import "modules/wiki.scss";
-@import "modules/conversation.scss";
-@import "modules/calendar.scss";
-@import "modules/chat.scss";
-@import "modules/project.scss";
-@import "modules/module.scss";
-@import "modules/issue.scss";
-@import "modules/idea.scss";
-@import "modules/form-fields.scss";
-@import "modules/uploads.scss";
-@import "modules/board.scss";
-@import "components/milestone-overview.scss";
-@import "modules/gantt.scss";
-@import "modules/profile.scss";
-@import "modules/user-management.scss";
-@import "modules/exception.scss";
-@import "modules/user.scss";
-@import "modules/role.scss";
-@import "modules/agent.scss";
-@import "components/app-ui-avatar.scss";
-@import "components/app-shell-avatar.scss";
-@import "modules/setting.scss";
-@import "modules/workflow.scss";
-@import "modules/developer.scss";
-@import "issue/issue-status.scss";
-
-/*
-* Components styles
-*/
-@import 'components/developer-entry.scss';
-@import 'components/sidebar-overlay.scss';
-@import 'components/infinite-scroll.scss';
-@import 'components/loader.scss';
-@import 'components/inline-editable.scss';
-@import 'components/skeleton.scss';
-@import 'components/notifications-sidebar.scss';
-@import 'components/dropdown.scss';
-@import 'components/app-ui-tag.scss';
-@import 'components/editor.scss';
-@import 'components/widgets.scss';
-@import 'components/ez-search.scss';
-@import 'components/ez-search-bar.scss';
-@import 'components/ez-search-chips.scss';
-@import 'components/ez-search-compact.scss';
-@import 'components/ez-search-panel.scss';
-@import 'components/table.scss';
-@import 'components/pagination.scss';
-@import 'components/app-ui-pager.scss';
-@import 'components/app-ui-list-toolbar.scss';
-@import 'components/accordion.scss';
-@import 'components/toolbar.scss';
-@import 'components/quick-list.scss';
-@import 'components/app-ui-data-table.scss';
-@import 'components/tooltip-themes.scss';
-@import 'components/tooltip.scss';
-@import 'components/modal.scss';
-@import 'components/slim-scroll.scss';
-/*
-@import '../../custom/styles/custom.scss';
-*/
+@import 'custom.scss'; // custom/styles/custom.scss, on the Sass include path (ember-cli-build.js)
 
 /**
  @todo allow plugins to add their own scss changes

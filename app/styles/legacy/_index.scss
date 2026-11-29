@@ -1,0 +1,4 @@
+// Layer: legacy (aprom-5078, phase 3b of aprom-4999).
+// The deprecated Bootstrap 3 / AdminLTE 2 compatibility classes (grid, components, utilities); Phase 4 of aprom-4999 removes them.
+// Layer order (app.scss): settings, vendor, base, layout, legacy, components, modules, pages, utilities.
+// Empty for now: app.scss still imports this layer's files directly; the layer scaffold issues move them here.

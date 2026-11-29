@@ -1,0 +1,12 @@
+// Layer: settings (aprom-5078, phase 3b of aprom-4999).
+// Sass variables and mixins (no CSS output) and the --p4m- design tokens (one :root block, docs/ui/design-system.md §4a).
+// Imported at the top level of app.scss, not inside a block: Sass variables from a nested import stay local to that
+// block, and every later layer needs them. Only the tokens produce CSS, so only they go in @layer settings.
+@import 'variables';
+@import 'mixins';
+// Font Awesome's icon variables ($fa-var-*; the library itself is in the vendor layer, where we can't see them)
+@import 'node_modules/font-awesome/scss/variables';
+
+@layer settings {
+  @import 'tokens';
+}

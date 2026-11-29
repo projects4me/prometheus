@@ -1,9 +1,7 @@
 // Foundation: base typography.
 // Replaces Bootstrap's type scale, code and link rules and AdminLTE's body, heading and link rules
 // (docs/ui/foundation/inventory.md, "Element-level rules"). Where AdminLTE overrides Bootstrap, only the final
-// value is kept. The font import is the one AdminLTE loads today, as a plain CSS import (Sass puts it first).
-
-@import url(https://fonts.googleapis.com/css?family=Source+Sans+Pro:300,400,600,700,300italic,400italic,600italic);
+// value is kept. The Source Sans Pro font import AdminLTE loaded is at the top of app.scss, before the layers.
 
 html,
 body {

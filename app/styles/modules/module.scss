@@ -37,14 +37,18 @@
 
 .list-view {
   .actions {
-    @include flexbox;
+    // Not in AppUi::DataTable, which keeps its action cells table cells and styles their icons
+    // (components/app-ui-data-table.scss). :where() keeps the specificity.
+    &:not(:where(.app-ui-data-table *)) {
+      @include flexbox;
+    }
 
     button {
       margin-right: 1rem;
       @include button-no-style;
     }
 
-    i {
+    i:not(:where(.app-ui-data-table *)) {
       @include custom-i(var(--p4m-grey-1000), 2rem);
     }
 

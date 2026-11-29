@@ -21,13 +21,6 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 36px;
-  height: 36px;
-  border: 1px solid var(--p4m-grey-135);
-  border-radius: var(--p4m-radius-round);
-  background: var(--p4m-color-surface-muted);
-  color: var(--p4m-color-brand-strong);
-  font-size: 18px;
   vertical-align: middle;
   overflow: hidden;
 
@@ -36,6 +29,18 @@
     height: 100%;
     object-fit: cover;
   }
+}
+
+// Size and colours of the standalone agent avatar. Inside AppUi::Avatar the component sets them
+// (components/app-ui-avatar.scss); :where() keeps the specificity at .agent-avatar.
+.agent-avatar:not(:where(.app-ui-avatar > *)) {
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--p4m-grey-135);
+  border-radius: var(--p4m-radius-round);
+  background: var(--p4m-color-surface-muted);
+  color: var(--p4m-color-brand-strong);
+  font-size: 18px;
 
   &.agent-avatar-lg {
     width: 96px;

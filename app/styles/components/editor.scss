@@ -2,7 +2,7 @@
   AppUi::Editor: the standard rich-text box. A square 1px bordered editor (design-system §5); the label sits above
   it and a validation message below.
 */
-@import '../variables.scss';
+@import '../settings/variables';
 
 .app-ui-editor {
   margin-bottom: 10px;
