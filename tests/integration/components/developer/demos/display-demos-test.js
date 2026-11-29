@@ -2,6 +2,7 @@ import { module, test } from 'qunit';
 import { setupRenderingTest } from 'ember-qunit';
 import { render, click, fillIn } from '@ember/test-helpers';
 import { hbs } from 'ember-cli-htmlbars';
+import { ICONS } from 'prometheus/utils/icon-set';
 
 module('Integration | Component | developer/demos/display', function (hooks) {
 	setupRenderingTest(hooks);
@@ -33,7 +34,8 @@ module('Integration | Component | developer/demos/display', function (hooks) {
 
 	test('icon shows a set of icons with each argument and the controls change them', async function (assert) {
 		await render(hbs`<Developer::Demos::Icon @entry={{this.entry}} />`);
-		assert.dom('[data-test-demo-icon]').exists({ count: 12 });
+		assert.dom('[data-test-demo-icon]').exists({ count: Object.keys(ICONS).length });
+		assert.dom('[data-test-demo-icon][data-icon-unknown]').doesNotExist();
 		assert.dom('[data-demo-icon-row="users"] [data-test-demo-icon]').hasClass('fa-users');
 		assert.dom('[data-test-demo-icon-size="5x"]').hasClass('fa-5x');
 		assert.dom('[data-test-demo-icon-spin]').hasClass('fa-spin');

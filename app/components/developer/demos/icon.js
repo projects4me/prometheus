@@ -6,9 +6,10 @@ import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { action } from '@ember/object';
 import { SIZES } from 'prometheus/components/app-ui/icon';
+import { ICONS } from 'prometheus/utils/icon-set';
 
 /**
- * The AppUi::Icon demo of the Component Library: a set of icons with controls for the size, fixed width and spin,
+ * The AppUi::Icon demo of the Component Library: the whole icon set with controls for the size, fixed width and spin,
  * plus every size, a spinning, a labelled and a prefixed icon with passed classes.
  *
  * @class DeveloperDemosIconComponent
@@ -16,20 +17,13 @@ import { SIZES } from 'prometheus/components/app-ui/icon';
  * @extends Glimmer.Component
  */
 export default class DeveloperDemosIconComponent extends Component {
-  names = [
-    'users',
-    'user',
-    'cog',
-    'bell',
-    'search',
-    'plus',
-    'pencil',
-    'trash',
-    'check',
-    'times',
-    'calendar',
-    'paperclip',
-  ];
+  /**
+   * Every icon of the set, by name.
+   *
+   * @property names
+   * @type {Array<string>}
+   */
+  names = Object.keys(ICONS);
 
   sizes = SIZES;
 

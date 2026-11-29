@@ -182,7 +182,7 @@ export const ENTRIES = [
         label: 'Icon',
         group: 'Display',
         status: 'experimental',
-        summary: 'AppUi::Icon, one icon: today the Font Awesome 4 markup, hidden from screen readers unless labelled.',
+        summary: 'AppUi::Icon, one icon from the Projects4Me line icon set (16px, currentColor), hidden from screen readers unless labelled.',
         usedIn: [],
         demo: 'developer/demos/icon',
         doc: 'app-ui-icon.md',

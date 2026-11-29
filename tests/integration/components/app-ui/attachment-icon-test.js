@@ -10,25 +10,25 @@ import { hbs } from 'ember-cli-htmlbars';
 module('Integration | Component | attachment-icon', function (hooks) {
     setupRenderingTest(hooks);
     let scenarios = [
-        ['text/presentation', 'fa fa-file-powerpoint-o'],
-        ['text/powerpoint', 'fa fa-file-powerpoint-o'],
-        ['text/document', 'fa fa-file-word-o'],
-        ['text/word', 'fa fa-file-word-o'],
-        ['text/excel', 'fa fa-file-excel-o'],
-        ['text/spreadsheet', 'fa fa-file-excel-o'],
-        ['text/pdf', 'fa fa-file-pdf-o'],
-        ['archive/zip', 'fa fa-file-archive-o'],
-        ['archive/tar', 'fa fa-file-archive-o'],
-        ['archive/rar', 'fa fa-file-archive-o'],
-        ['archive/compress', 'fa fa-file-archive-o'],
-        ['audio/mp3', 'fa fa-file-audio-o'],
-        ['application/php', 'fa fa-file-code-o'],
-        ['image/jpeg', 'fa fa-file-image-o'],
-        ['text/html', 'fa fa-file-text-o'],
-        ['video/mpeg', 'fa fa-file-video-o'],
-        ['font/ttf', 'fa fa-font'],
-        ['something/else', 'fa fa-file-o'],
-        ['code/file', 'fa fa-file-o']
+        ['text/presentation', 'app-ui-icon fa fa-file-powerpoint-o'],
+        ['text/powerpoint', 'app-ui-icon fa fa-file-powerpoint-o'],
+        ['text/document', 'app-ui-icon fa fa-file-word-o'],
+        ['text/word', 'app-ui-icon fa fa-file-word-o'],
+        ['text/excel', 'app-ui-icon fa fa-file-excel-o'],
+        ['text/spreadsheet', 'app-ui-icon fa fa-file-excel-o'],
+        ['text/pdf', 'app-ui-icon fa fa-file-pdf-o'],
+        ['archive/zip', 'app-ui-icon fa fa-file-archive-o'],
+        ['archive/tar', 'app-ui-icon fa fa-file-archive-o'],
+        ['archive/rar', 'app-ui-icon fa fa-file-archive-o'],
+        ['archive/compress', 'app-ui-icon fa fa-file-archive-o'],
+        ['audio/mp3', 'app-ui-icon fa fa-file-audio-o'],
+        ['application/php', 'app-ui-icon fa fa-file-code-o'],
+        ['image/jpeg', 'app-ui-icon fa fa-file-image-o'],
+        ['text/html', 'app-ui-icon fa fa-file-text-o'],
+        ['video/mpeg', 'app-ui-icon fa fa-file-video-o'],
+        ['font/ttf', 'app-ui-icon fa fa-font'],
+        ['something/else', 'app-ui-icon fa fa-file-o'],
+        ['code/file', 'app-ui-icon fa fa-file-o']
     ];
 
     test('it renders', async function (assert) {
