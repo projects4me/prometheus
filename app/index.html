@@ -11,6 +11,27 @@
     <link rel="icon" type="image/png" href="{{rootURL}}img/app/logo-256.png">
     <meta name="description" content="">
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+    <meta name="color-scheme" content="light dark">
+    <!-- Theme before first paint (D8, D9): the stored choice, else the system preference. services/theme.js takes
+         over once the app boots; keep the key and the rule in step with it. -->
+    <script>
+      (function () {
+        var theme = null;
+        try {
+          theme = window.localStorage.getItem('p4m-theme');
+        } catch (e) {
+          theme = null;
+        }
+        try {
+          if (theme !== 'light' && theme !== 'dark') {
+            theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+          }
+          document.documentElement.setAttribute('data-theme', theme);
+        } catch (e) {
+          // Leave data-theme unset: the prefers-color-scheme fallback in tokens.scss applies until the app boots.
+        }
+      })();
+    </script>
 
     {{content-for "head"}}
 

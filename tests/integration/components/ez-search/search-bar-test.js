@@ -79,7 +79,7 @@ module('Integration | Component | ez-search/search-bar', function (hooks) {
         const activeStyle = getComputedStyle(active);
         assert.strictEqual(activeStyle.backgroundColor, 'rgb(179, 36, 79)', 'active row uses the crimson token');
         assert.strictEqual(activeStyle.color, 'rgb(255, 255, 255)', 'active row text is white');
-        assert.strictEqual(getComputedStyle(normal).color, 'rgb(51, 51, 51)', 'normal rows use the dark text colour');
+        assert.strictEqual(getComputedStyle(normal).color, 'rgb(24, 24, 27)', 'normal rows use the text token (#18181b)');
         assert.strictEqual(getComputedStyle(find('[data-ez-menu]')).opacity, '1', 'the menu is not faded');
     });
 

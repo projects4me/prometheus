@@ -25,8 +25,7 @@
 */
 @layer settings, base, vendor, legacy, layout, components, modules, pages, utilities;
 
-// The Source Sans Pro font, as AdminLTE loaded it: a plain CSS import, so it stays first and outside the layers.
-@import url(https://fonts.googleapis.com/css?family=Source+Sans+Pro:300,400,600,700,300italic,400italic,600italic);
+// The Inter font (D2) is self-hosted: base/_fonts.scss.
 
 // Sass variables and mixins, and the --p4m- design tokens in @layer settings (docs/ui/design-system.md §4a). Not
 // inside a block: Sass variables from a nested import are local to the block.

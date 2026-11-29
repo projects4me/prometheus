@@ -14,9 +14,65 @@
 
   Alpha needs no token: use color-mix(in srgb, var(--p4m-...) a%, transparent).
   Migration issues only reference these tokens; they never edit this file.
+
+  Phase 4 (aprom-5111, docs/ui/design-system.md §4): the semantic tokens of §4.1-4.9 with their light values in
+  :root, and a dark set (the p4m-dark-tokens mixin below) on :root[data-theme="dark"], or under
+  prefers-color-scheme: dark while no theme is set on the root. services/theme.js (and the boot script in
+  app/index.html, before first paint) set data-theme. Only tokens that name a palette colour directly have a dark
+  value; aliases (var() of another semantic token) follow it. Components never have dark styles of their own.
+  A Phase 4 palette name that was taken takes its unrounded per-mille n, or the nearest free n when that is
+  taken too.
 */
 
+/*
+  The dark values of every semantic token that names a palette colour (design-system §4.1-4.2, Dark column).
+*/
+@mixin p4m-dark-tokens {
+  color-scheme: dark;
+  // surfaces, text, accent
+  --p4m-color-surface-page: var(--p4m-slate-935);
+  --p4m-color-surface: var(--p4m-slate-902);
+  --p4m-color-surface-muted: var(--p4m-slate-885);
+  --p4m-color-surface-hover: var(--p4m-slate-845);
+  --p4m-color-border: var(--p4m-slate-820);
+  --p4m-color-border-strong: var(--p4m-slate-755);
+  --p4m-color-text: var(--p4m-slate-65);
+  --p4m-color-text-muted: var(--p4m-slate-330);
+  --p4m-color-text-faint: var(--p4m-slate-395);
+  --p4m-color-brand: var(--p4m-crimson-520);
+  --p4m-color-brand-hover: var(--p4m-crimson-460);
+  --p4m-color-brand-subtle: var(--p4m-crimson-845);
+  --p4m-color-brand-text: var(--p4m-crimson-260);
+  --p4m-color-brand-strong: var(--p4m-purple-205);
+  --p4m-color-link: var(--p4m-blue-333);
+  // status and feedback pairs
+  --p4m-color-status-new: var(--p4m-blue-265);
+  --p4m-color-status-new-bg: var(--p4m-blue-825);
+  --p4m-color-status-pending: var(--p4m-orange-405);
+  --p4m-color-status-pending-bg: var(--p4m-orange-870);
+  --p4m-color-status-in-progress: var(--p4m-crimson-260);
+  --p4m-color-status-in-progress-bg: var(--p4m-crimson-845);
+  --p4m-color-status-feedback: var(--p4m-purple-205);
+  --p4m-color-status-feedback-bg: var(--p4m-purple-825);
+  --p4m-color-status-in-review: var(--p4m-teal-415);
+  --p4m-color-status-in-review-bg: var(--p4m-teal-875);
+  --p4m-color-status-done: var(--p4m-green-410);
+  --p4m-color-status-done-bg: var(--p4m-green-870);
+  --p4m-color-status-deferred: var(--p4m-slate-330);
+  --p4m-color-status-deferred-bg: var(--p4m-slate-840);
+  --p4m-color-danger: var(--p4m-red-240);
+  --p4m-color-danger-bg: var(--p4m-red-845);
+  --p4m-color-warning: var(--p4m-orange-405);
+  --p4m-color-warning-bg: var(--p4m-orange-870);
+  --p4m-color-success: var(--p4m-green-410);
+  --p4m-color-success-bg: var(--p4m-green-870);
+  --p4m-color-info: var(--p4m-blue-333);
+  --p4m-color-info-bg: var(--p4m-blue-845);
+}
+
 :root {
+  color-scheme: light;
+
   /* ── Palette ──────────────────────────────────────────────────────────── */
   // grey
   --p4m-grey-0: #ffffff;
@@ -215,59 +271,142 @@
   --p4m-crimson-660: #8f1f3f;
   --p4m-crimson-680: #891b3c;
 
-  /* ── Semantic colours ─────────────────────────────────────────────────── */
-  --p4m-color-brand: var(--p4m-crimson-580);
-  --p4m-color-brand-strong: var(--p4m-plum-780);
-  // #b3244f45: alpha 0x45 / 0xff = 27.0588%
-  --p4m-color-brand-subtle: color-mix(in srgb, var(--p4m-crimson-580) 27.0588%, transparent);
-  --p4m-color-brand-pressed: var(--p4m-crimson-680);
-  --p4m-color-link: var(--p4m-blue-580);
-  --p4m-color-text: var(--p4m-grey-800);
-  --p4m-color-text-muted: var(--p4m-grey-400);
-  --p4m-color-text-disabled: var(--p4m-grey-200);
-  --p4m-color-border: var(--p4m-grey-100);
-  --p4m-color-surface: var(--p4m-grey-0);
-  --p4m-color-surface-page: var(--p4m-slate-55);
-  --p4m-color-surface-sidebar: var(--p4m-slate-20);
-  --p4m-color-surface-muted: var(--p4m-grey-45);
-  --p4m-color-success: var(--p4m-green-460);
-  --p4m-color-info: var(--p4m-teal-425);
-  --p4m-color-warning: var(--p4m-orange-550);
-  --p4m-color-danger: var(--p4m-red-515);
-  --p4m-color-error: var(--p4m-red-430);
+  /* ── Palette, Phase 4 (design-system §4.1-4.2, light and dark values) ─── */
+  // slate (cool neutrals)
+  --p4m-slate-18: #fafafb;
+  --p4m-slate-34: #f6f6f7;
+  --p4m-slate-53: #f0f0f3;
+  --p4m-slate-57: #efeff2;
+  --p4m-slate-65: #ececf0;
+  --p4m-slate-98: #e4e4e8;
+  --p4m-slate-175: #cfcfd6;
+  --p4m-slate-330: #a6a6b0;
+  --p4m-slate-395: #9494a0;
+  --p4m-slate-560: #6b6b75;
+  --p4m-slate-645: #55555f;
+  --p4m-slate-755: #3a3a43;
+  --p4m-slate-820: #2a2a31;
+  --p4m-slate-840: #26262c;
+  --p4m-slate-845: #24242a;
+  --p4m-slate-885: #1b1b20;
+  --p4m-slate-900: #18181b;
+  --p4m-slate-902: #17171b;
+  --p4m-slate-935: #0f0f12;
+  // crimson
+  --p4m-crimson-50: #fbeaf0;
+  --p4m-crimson-260: #f08aa8;
+  --p4m-crimson-460: #d0446e;
+  --p4m-crimson-520: #c2335d;
+  --p4m-crimson-635: #9c1f45;
+  --p4m-crimson-845: #3a1624;
+  // purple (the plum role)
+  --p4m-purple-40: #f1ecfd;
+  --p4m-purple-205: #bba0f6;
+  --p4m-purple-495: #6d28d9;
+  --p4m-purple-825: #271d3d;
+  // blue
+  --p4m-blue-46: #eaf1fd;
+  --p4m-blue-55: #e8f2fa;
+  --p4m-blue-265: #86acf2;
+  --p4m-blue-333: #6cb4e8;
+  --p4m-blue-533: #2563c9;
+  --p4m-blue-620: #1b6fa8;
+  --p4m-blue-825: #1a2740;
+  --p4m-blue-845: #14283a;
+  // orange
+  --p4m-orange-59: #fdf3e3;
+  --p4m-orange-405: #e2aa4e;
+  --p4m-orange-730: #8a5600;
+  --p4m-orange-870: #33260f;
+  // teal
+  --p4m-teal-80: #e2f3f4;
+  --p4m-teal-415: #5cc6cf;
+  --p4m-teal-735: #0e6f78;
+  --p4m-teal-875: #11302f;
+  // green
+  --p4m-green-75: #e5f3eb;
+  --p4m-green-410: #62cc90;
+  --p4m-green-735: #1a6e44;
+  --p4m-green-870: #12301f;
+  // red
+  --p4m-red-46: #fdecea;
+  --p4m-red-240: #f59a8f;
+  --p4m-red-600: #b42318;
+  --p4m-red-845: #3a1714;
 
-  // Issue status labels (styles/issue/issue-status.scss)
-  --p4m-color-status-new: var(--p4m-blue-335);
-  --p4m-color-status-in-review: var(--p4m-blue-335);
-  --p4m-color-status-in-progress: var(--p4m-color-brand);
-  --p4m-color-status-feedback: var(--p4m-orange-320);
-  --p4m-color-status-pending: var(--p4m-orange-320);
-  --p4m-color-status-deferred: var(--p4m-orange-320);
-  --p4m-color-status-done: var(--p4m-green-435);
-  --p4m-color-status-closed: var(--p4m-red-295);
+  /* ── Semantic colours (design-system §4.1; dark values in p4m-dark-tokens) ── */
+  --p4m-color-surface-page: var(--p4m-slate-34);
+  --p4m-color-surface: var(--p4m-grey-0);
+  --p4m-color-surface-muted: var(--p4m-slate-18);
+  --p4m-color-surface-hover: var(--p4m-slate-53);
+  --p4m-color-border: var(--p4m-slate-98);
+  --p4m-color-border-strong: var(--p4m-slate-175);
+  --p4m-color-text: var(--p4m-slate-900);
+  --p4m-color-text-muted: var(--p4m-slate-645);
+  --p4m-color-text-faint: var(--p4m-slate-560);
+  --p4m-color-brand: var(--p4m-crimson-580);
+  --p4m-color-brand-hover: var(--p4m-crimson-635);
+  --p4m-color-brand-subtle: var(--p4m-crimson-50);
+  --p4m-color-brand-text: var(--p4m-crimson-635);
+  --p4m-color-brand-strong: var(--p4m-purple-495);
+  --p4m-color-link: var(--p4m-blue-620);
+  // v1 names, kept as aliases of the Phase 4 role that replaces them
+  --p4m-color-brand-pressed: var(--p4m-color-brand-hover);
+  --p4m-color-text-disabled: var(--p4m-color-border-strong);
+  --p4m-color-surface-sidebar: var(--p4m-color-surface-muted);
+
+  /* ── Status and feedback pairs (design-system §4.2): text colour on its -bg tint ── */
+  --p4m-color-status-new: var(--p4m-blue-533);
+  --p4m-color-status-new-bg: var(--p4m-blue-46);
+  --p4m-color-status-pending: var(--p4m-orange-730);
+  --p4m-color-status-pending-bg: var(--p4m-orange-59);
+  --p4m-color-status-in-progress: var(--p4m-crimson-580);
+  --p4m-color-status-in-progress-bg: var(--p4m-crimson-50);
+  --p4m-color-status-feedback: var(--p4m-purple-495);
+  --p4m-color-status-feedback-bg: var(--p4m-purple-40);
+  --p4m-color-status-in-review: var(--p4m-teal-735);
+  --p4m-color-status-in-review-bg: var(--p4m-teal-80);
+  --p4m-color-status-done: var(--p4m-green-735);
+  --p4m-color-status-done-bg: var(--p4m-green-75);
+  --p4m-color-status-deferred: var(--p4m-slate-645);
+  --p4m-color-status-deferred-bg: var(--p4m-slate-57);
+  // Closed (and unknown statuses) are drawn as Deferred
+  --p4m-color-status-closed: var(--p4m-color-status-deferred);
+  --p4m-color-status-closed-bg: var(--p4m-color-status-deferred-bg);
+  --p4m-color-danger: var(--p4m-red-600);
+  --p4m-color-danger-bg: var(--p4m-red-46);
+  --p4m-color-warning: var(--p4m-orange-730);
+  --p4m-color-warning-bg: var(--p4m-orange-59);
+  --p4m-color-success: var(--p4m-green-735);
+  --p4m-color-success-bg: var(--p4m-green-75);
+  --p4m-color-info: var(--p4m-blue-620);
+  --p4m-color-info-bg: var(--p4m-blue-55);
+  --p4m-color-error: var(--p4m-color-danger);
 
   /* ── Role tokens for derived colours (lighten/darken of a variable) ───── */
+  // Pointed at the semantic role that now covers them, so they follow the dark set.
   // components/app-ui/accordion.scss
-  --p4m-accordion-header-hover: var(--p4m-crimson-130);
-  --p4m-accordion-body-border: var(--p4m-grey-50);
+  --p4m-accordion-header-hover: var(--p4m-color-brand-subtle);
+  --p4m-accordion-body-border: var(--p4m-color-border);
   // modules/conversation.scss, alternating comments
-  --p4m-conversation-comment-even: var(--p4m-grey-0);
-  --p4m-conversation-comment-odd: var(--p4m-grey-25);
+  --p4m-conversation-comment-even: var(--p4m-color-surface);
+  --p4m-conversation-comment-odd: var(--p4m-color-surface-muted);
   // layout/header.scss, global search snippet
-  --p4m-search-snippet-text: var(--p4m-grey-600);
-  // modules/gantt.scss, $gantt-bar-colours
-  --p4m-gantt-bar-new: var(--p4m-color-link);
-  --p4m-gantt-bar-in-progress: var(--p4m-color-brand);
-  --p4m-gantt-bar-in-review: var(--p4m-color-brand-strong);
+  --p4m-search-snippet-text: var(--p4m-color-text-muted);
+  // pages/gantt/gantt.scss: the bars keep their own, stronger colours in both themes, with white labels at 4.5:1
+  // (design-system §4.2, tests/unit/gantt/bar-colours-test.js); they don't follow the semantic tokens.
+  --p4m-gantt-bar-new: var(--p4m-blue-580);
+  --p4m-gantt-bar-in-progress: var(--p4m-crimson-580);
+  --p4m-gantt-bar-in-review: var(--p4m-plum-780);
   --p4m-gantt-bar-feedback: var(--p4m-orange-690);
   --p4m-gantt-bar-done: var(--p4m-green-680);
-  --p4m-gantt-bar-closed: var(--p4m-color-danger);
+  --p4m-gantt-bar-closed: var(--p4m-red-515);
   --p4m-gantt-bar-deferred: var(--p4m-grey-560);
   // modules/role.scss, $role-tiers
   --p4m-role-tier-high: var(--p4m-color-brand);
-  --p4m-role-tier-elevated: var(--p4m-orange-610);
+  --p4m-role-tier-elevated: var(--p4m-color-warning);
   --p4m-role-tier-medium: var(--p4m-color-link);
-  --p4m-role-tier-low: var(--p4m-grey-520);
+  --p4m-role-tier-low: var(--p4m-color-text-faint);
   --p4m-role-tier-none: var(--p4m-color-text-muted);
 
   /* ── Raw scales (aprom-4999 phase 3, see docs/ui/design-system.md §4a) ─────
@@ -348,11 +487,12 @@
   --p4m-space-xl: var(--p4m-space-30);
 
   /* ── Typography ───────────────────────────────────────────────────────── */
-  --p4m-font-family: "Source Sans Pro", "Helvetica Neue", Helvetica, Arial, sans-serif;
-  --p4m-font-family-source-sans: "Source Sans Pro", sans-serif;
-  --p4m-font-family-helvetica: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  // D2: Inter, self-hosted (base/_fonts.scss). The v1 Source Sans and Helvetica names are aliases of it.
+  --p4m-font-family: Inter, system-ui, sans-serif;
+  --p4m-font-family-source-sans: var(--p4m-font-family);
+  --p4m-font-family-helvetica: var(--p4m-font-family);
   --p4m-font-family-sans-serif: sans-serif;
-  --p4m-font-family-mono: Menlo, Monaco, Consolas, "Courier New", monospace;
+  --p4m-font-family-mono: ui-monospace, Consolas, monospace;
   --p4m-font-family-mono-reset: monospace, monospace;
   --p4m-font-family-fontawesome: "FontAwesome";
   --p4m-font-family-glyphicons: "Glyphicons Halflings";
@@ -371,8 +511,10 @@
   --p4m-font-size-18: 1.8rem;
   --p4m-font-size-20: 2rem;
   --p4m-font-size-21: 2.1rem;
+  --p4m-font-size-22: 2.2rem;
   --p4m-font-size-24: 2.4rem;
   --p4m-font-size-25: 2.5rem;
+  --p4m-font-size-28: 2.8rem;
   --p4m-font-size-30: 3rem;
   --p4m-font-size-35: 3.5rem;
   --p4m-font-size-36: 3.6rem;
@@ -391,21 +533,35 @@
   --p4m-font-size-md: var(--p4m-font-size-14);
   --p4m-font-size-lg: var(--p4m-font-size-18);
   --p4m-font-size-xl: var(--p4m-font-size-24);
+  // Phase 4 type roles (design-system §4.3), each with its weight below
+  --p4m-font-size-page-title: var(--p4m-font-size-28);
+  --p4m-font-size-title: var(--p4m-font-size-22);
+  --p4m-font-size-section: var(--p4m-font-size-16);
+  --p4m-font-size-body: var(--p4m-font-size-14);
+  --p4m-font-size-small: var(--p4m-font-size-13);
+  --p4m-font-size-caption: var(--p4m-font-size-12);
   // font weights (the keywords bold and normal are 700 and 400)
   --p4m-font-weight-300: 300;
   --p4m-font-weight-400: 400;
   --p4m-font-weight-500: 500;
   --p4m-font-weight-600: 600;
+  --p4m-font-weight-650: 650;
   --p4m-font-weight-700: 700;
   --p4m-font-weight-regular: var(--p4m-font-weight-400);
   --p4m-font-weight-medium: var(--p4m-font-weight-500);
   --p4m-font-weight-bold: var(--p4m-font-weight-700);
+  --p4m-font-weight-page-title: var(--p4m-font-weight-650);
+  --p4m-font-weight-title: var(--p4m-font-weight-650);
+  --p4m-font-weight-section: var(--p4m-font-weight-600);
+  --p4m-font-weight-body: var(--p4m-font-weight-400);
+  --p4m-font-weight-caption: var(--p4m-font-weight-500);
   // line heights: unitless ratios, then fixed heights (<px>px)
   --p4m-line-height-0: 0;
   --p4m-line-height-0-9: 0.9;
   --p4m-line-height-1: 1;
   --p4m-line-height-1-1: 1.1;
   --p4m-line-height-1-4: 1.4;
+  --p4m-line-height-1-45: 1.45;
   --p4m-line-height-1-428571429: 1.428571429;
   --p4m-line-height-1-5: 1.5;
   --p4m-line-height-10px: 1rem;
@@ -416,6 +572,7 @@
   --p4m-line-height-50px: 5rem;
   --p4m-line-height-90px: 9rem;
   --p4m-line-height-base: var(--p4m-line-height-1-428571429);
+  --p4m-line-height-body: var(--p4m-line-height-1-45);
 
   /* ── Border width (px: hairlines must not scale with the root size) ──── */
   --p4m-border-width-0: 0;
@@ -434,11 +591,20 @@
   --p4m-radius-3: 3px;
   --p4m-radius-4: 4px;
   --p4m-radius-6: 6px;
+  --p4m-radius-8: 8px;
   --p4m-radius-10: 10px;
   --p4m-radius-0-25em: 0.25em;
+  // Phase 4 roles (D1, design-system §4.5): rounded. Square is radius-none for all three.
+  --p4m-radius-card: var(--p4m-radius-8);
+  --p4m-radius-control: var(--p4m-radius-6);
+  --p4m-radius-pill: 999px;
 
   /* ── Shadow ───────────────────────────────────────────────────────────── */
   --p4m-shadow-none: none;
+  // Phase 4 levels (D4, design-system §4.6): overlays only, cards are flat
+  --p4m-shadow-1: 0 1px 2px rgba(0, 0, 0, 0.06);
+  --p4m-shadow-2: 0 12px 32px rgba(0, 0, 0, 0.14);
+  --p4m-shadow-3: 0 24px 60px rgba(0, 0, 0, 0.3);
   --p4m-shadow-box: 0 1px 1px rgba(0, 0, 0, 0.1);
   --p4m-shadow-overlay: 0 8px 16px 0 rgba(0, 0, 0, 0.2);
   // vendor shadows
@@ -462,6 +628,15 @@
   --p4m-ease-in-out: ease-in-out;
   // the sidebar menu's active bar (border-left-color)
   --p4m-ease: ease;
+  // Phase 4 (design-system §4.9): hover and focus, then menus, drawers and panels
+  --p4m-duration-120: 0.12s;
+  --p4m-duration-200: 0.2s;
+  --p4m-duration-fast: var(--p4m-duration-120);
+  --p4m-duration: var(--p4m-duration-200);
+
+  /* ── Sizes (design-system §4.8): control heights; 44px taps at the tablet breakpoint, below ── */
+  --p4m-tap: 3.4rem;
+  --p4m-tap-sm: 2.8rem;
 
   /* ── z-index, lowest first (today's values; design-system §4a) ─────────── */
   // inside one component (Bootstrap button and input groups, pagination, the header user card)
@@ -484,6 +659,25 @@
   --p4m-z-modal: 1050;
   --p4m-z-dropdown-raised: 1100;
   --p4m-z-dropdown-top: 2000;
-  --p4m-z-tooltip: 9999;
+  // Phase 4 order (design-system §4.7): toasts and banners, then tooltips on top
   --p4m-z-toast: 10000;
+  --p4m-z-tooltip: 10010;
+}
+
+@include respond-below($p4m-bp-tablet) {
+  :root {
+    --p4m-tap: 4.4rem;
+    --p4m-tap-sm: 3.6rem;
+  }
+}
+
+/* ── Dark theme (D8): the user's choice, or the system's while none is set ── */
+:root[data-theme="dark"] {
+  @include p4m-dark-tokens;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    @include p4m-dark-tokens;
+  }
 }

@@ -1,7 +1,7 @@
 .idea-page .idea-conversation {
   // the toastui viewer brings its own face and size; use the app font and body size
   .toastui-editor-contents {
-    font-family: "Source Sans Pro", sans-serif;
+    font-family: var(--p4m-font-family);
     font-size: 1.4rem;
 
     p,
