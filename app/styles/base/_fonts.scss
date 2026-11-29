@@ -1,0 +1,19 @@
+// Foundation: the app font (D2, docs/ui/design-system.md §1 and §4.3).
+// Inter 4.1, self-hosted as variable woff2 files (one file per style covers every weight, including 650).
+// The files and their SIL Open Font License are in public/fonts/inter/; the URL is relative to assets/.
+
+@font-face {
+  font-family: Inter;
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('../fonts/inter/InterVariable.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: Inter;
+  font-style: italic;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('../fonts/inter/InterVariable-Italic.woff2') format('woff2');
+}

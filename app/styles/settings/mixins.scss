@@ -14,6 +14,14 @@
     justify-items: $justifyItems;
 }
 
+// Styles for viewports at or below a Phase 4 breakpoint ($p4m-bp-phone, $p4m-bp-tablet, $p4m-bp-laptop;
+// docs/ui/design-system.md §4.8), e.g. @include respond-below($p4m-bp-tablet) { ... }.
+@mixin respond-below($bp) {
+    @media (max-width: $bp) {
+        @content;
+    }
+}
+
 // Include only from the modules layer or later (pages, utilities): earlier layers lose to the vendor/legacy .btn
 // border rules, and this mixin carries no !important.
 @mixin button-no-style {

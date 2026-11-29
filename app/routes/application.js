@@ -76,6 +76,16 @@ export default class ApplicationRoute extends Route {
     @service translations;
 
     /**
+     * The theme service (services/theme.js) that applies the light or dark theme and follows the system preference
+     *
+     * @property theme
+     * @type Ember.Service
+     * @for Application
+     * @public
+     */
+    @service theme;
+
+    /**
      * This function get triggered before a model fetch is called, this is
      * called every time. It loads the translations, then routes the user to the
      * signin route if a user is not authenticated
@@ -85,6 +95,8 @@ export default class ApplicationRoute extends Route {
      */
     async beforeModel() {
         super.beforeModel(...arguments);
+        // the boot script in index.html already set the theme before first paint; from here the service keeps it
+        this.theme.setup();
         try {
             await this.restoreAndRedirect();
         } finally {

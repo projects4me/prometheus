@@ -44,7 +44,7 @@ export default class CanvasProgressCircleComponent extends Component {
         context.strokeStyle = '#508874';
         context.stroke();
 
-        context.font = "2.5rem Source Sans Pro, sans-serif";
+        context.font = "2.5rem Inter, system-ui, sans-serif";
         let text = `${this.args.completionPercentage}%`;
         context.textAlign = "center";
         context.textBaseline = "middle";
