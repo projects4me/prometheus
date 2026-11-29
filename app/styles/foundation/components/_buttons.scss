@@ -404,3 +404,9 @@ fieldset[disabled] .btn-link:focus {
 .modal-footer .btn-block + .btn-block {
   margin-left: var(--p4m-space-0);
 }
+
+// Square edges for every button (moved from modules/form-fields.scss, aprom-5078). Last in the file, so it wins over
+// the .btn and size rules above, while the more specific group rules (.btn-group-sm > .btn) keep their radius.
+.btn {
+  border-radius: var(--p4m-radius-none);
+}

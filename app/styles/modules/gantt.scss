@@ -853,10 +853,10 @@ $gantt-phone-grid-width: 124px;
   z-index: 1;
 }
 
+// No overflow here: the base svg:not(:root) { overflow: hidden } has always applied to this canvas.
 .gantt-dependency-layer-canvas {
   width: 100%;
   height: 100%;
-  overflow: visible;
 }
 
 .dependency-canvas-background {
@@ -1060,7 +1060,8 @@ $gantt-phone-grid-width: 124px;
     }
 
     .gantt-options-menu {
-      padding: 6px 12px;
+      // The .app-dropdown-content > :not(hr) padding (components layer), which won here before the layers
+      padding: 0.4rem 0.6rem;
       white-space: nowrap;
 
       .form-checkbox {

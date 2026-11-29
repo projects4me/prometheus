@@ -2,7 +2,7 @@
   AppUi::Tag: the Task Board tag look. 1px border and text in the variant colour on a 16% tint of it,
   11px semibold, square edges. Tags next to each other have a 4px gap and wrap.
 */
-@import '../variables.scss';
+@import '../settings/variables';
 
 .app-ui-tag {
   display: inline-flex;

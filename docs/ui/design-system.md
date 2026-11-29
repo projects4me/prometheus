@@ -25,7 +25,7 @@ documentation tabs, in [`screens/library/`](screens/library/). They were last ta
    `app/components/widgets/` first, then the foundation's classes. Its Bootstrap 3 / AdminLTE-named compatibility
    classes are deprecated: use one only where no component does the job yet (section 1a). Only add a class when nothing existing does the job, and then scope it under
    the module's class in `app/styles/modules/<module>.scss`.
-4. **Colours come from `var(--p4m-...)` in `app/styles/tokens.scss`.** Use the semantic token when its role
+4. **Colours come from `var(--p4m-...)` in `app/styles/settings/tokens.scss`.** Use the semantic token when its role
    matches and the palette token otherwise; a new colour gets a palette token by the naming formula. No hex
    values or Sass colour functions in our files, alpha via `color-mix`. No new shades, gradients or shadows.
 5. **Match the page pattern** in section 3 for the screen type: list, detail, create/edit or overview.
@@ -91,7 +91,7 @@ generic words AdminLTE styles only inside its widgets (`description`, `headline`
 | Part | What it is | Source |
 |---|---|---|
 | Header | White navbar, a flex row. Left to right: logo "Projects4Me" (as wide as the sidebar); hamburger; **crimson project switcher** (`AppLayouts::ProjectSwitcher`: `AppUi::Select`, square, white text, project name in bold + short code, "All projects" link under the options); **global search** (`AppUi::Select`) centred, up to 42rem; then, on the right, the crimson **New ▾** dropdown (Issue / Thread / Project; Issue and Thread are greyed out until a project is selected), the bell (opens the notifications sidebar) and the user avatar (`AppUi::Avatar` `s`) + name with a green status dot; the user dropdown shows the avatar (`l`), an "Online" row, Profile and Sign out | `components/app-layouts/application-header`, `project-switcher`, `styles/modules/header.scss` |
-| Sidebar | Light grey (`#f9fafc`), fixed, **200px** wide (`$sidebarWidth` in `variables.scss`, collapsed `$sidebarCollapsedWidth` 50px; logo, navbar, content and footer offsets follow it). No project selector: that lives in the header. Three groups (`AppUi::NavBar`, items from the `Navigation` metadata in `utils/metadata/metadata.js`): **Workspace** (Dashboard, Projects), **Project** (Issues, Task Board, Gantt Cal, Threads, Ideas; the group header shows the selected project's short code, and the items are dimmed and disabled until a project is selected) and **Admin** (Workflows, Agents, Settings, Developer; each shown only when the user's ACL allows it). Font Awesome icon + label per item; the active item has a crimson left bar; tree items use `fa-circle-o` bullets. When the sidebar is collapsed to icons, a divider separates the groups | `components/app-layouts/application-sidebar`, `components/app-ui/nav-bar`, `navbar-items` |
+| Sidebar | Light grey (`#f9fafc`), fixed, **200px** wide (`$sidebarWidth` in `settings/variables.scss`, collapsed `$sidebarCollapsedWidth` 50px; logo, navbar, content and footer offsets follow it). No project selector: that lives in the header. Three groups (`AppUi::NavBar`, items from the `Navigation` metadata in `utils/metadata/metadata.js`): **Workspace** (Dashboard, Projects), **Project** (Issues, Task Board, Gantt Cal, Threads, Ideas; the group header shows the selected project's short code, and the items are dimmed and disabled until a project is selected) and **Admin** (Workflows, Agents, Settings, Developer; each shown only when the user's ACL allows it). Font Awesome icon + label per item; the active item has a crimson left bar; tree items use `fa-circle-o` bullets. When the sidebar is collapsed to icons, a divider separates the groups | `components/app-layouts/application-sidebar`, `components/app-ui/nav-bar`, `navbar-items` |
 | Mobile (< 768px) | The header wraps: the project switcher fills the space between the hamburger and the right-hand menu (name truncated with an ellipsis), **New** becomes a `+` icon, the user name is hidden and the global search drops to its own full-width row. The sidebar slides in over a dimmed page and closes after each navigation (`close-sidebar-on-navigate`) | `modules/header.scss`, `components/sidebar-overlay.scss` |
 | Content header | `<section class="content-header">`: page title as `<h1>` (24px/500), or the project name as a crimson `<small>` link inside a project; breadcrumb on the right (12px, Font Awesome icon + link per level, `>` separators) | `templates/app/project.hbs`, `<BreadCrumb/>` |
 | Content | `<section class="content">` on `#ecf0f5`, then Bootstrap `.row` / `.col-md-*` | |
@@ -217,9 +217,9 @@ states use `AppUi::EmptyState` (`@icon`, `@message`, `<:action>`).
 CSS custom properties prefixed `--p4m-` (for example `--p4m-color-brand`), sizes in `rem` (the root is 10px, so
 `1.4rem` is 14px). Each token below lists today's value and the SCSS variable or AdminLTE value it replaces.
 
-**Where they live.** `app/styles/tokens.scss` defines every token in one `:root` block, imported in
-`app/styles/app.scss` right after `variables.scss`. Migration issues only reference the tokens and never edit that
-file. The Sass colour variables are gone; `app/styles/variables.scss` keeps only the non-colour ones.
+**Where they live.** `app/styles/settings/tokens.scss` defines every token in one `:root` block, in the `settings`
+cascade layer (section 11). Migration issues only reference the tokens and never edit that file. The Sass colour
+variables are gone; `app/styles/settings/variables.scss` keeps only the non-colour ones.
 
 **Two layers.** The *palette* has one token per distinct colour our own SCSS uses, at its exact value (see
 "Palette scales" below). The *semantic* tokens in the tables here are `var()` references to palette tokens. A style
@@ -325,7 +325,7 @@ footer, navbar and logo follow the sidebar as it collapses or opens. `--p4m-ease
 active bar (`border-left-color`, with `--p4m-duration-300`). `--p4m-duration-150` (`0.15s`, aprom-5063): Bootstrap's
 input and checkbox border-colour transition.
 
-**Shell widths** are Sass variables in `app/styles/variables.scss`, because the foundation shell and
+**Shell widths** are Sass variables in `app/styles/settings/variables.scss`, because the foundation shell and
 `modules/nav.scss` both need them: `$sidebarWidth` (`200px`) and `$sidebarCollapsedWidth` (`50px`).
 
 **Radius.** New code uses only two, in line with the square-edges rule: `--p4m-radius-none` (`0`) and
@@ -417,7 +417,7 @@ Today's values don't fit those six without changing the stacking order, so the n
 - Tooltips (9999) sit *below* toasts (10000) today; keep that order.
 
 **Breakpoints.** Media queries can't read custom properties, so breakpoints are Sass variables in
-`app/styles/variables.scss` at Bootstrap 3's values:
+`app/styles/settings/variables.scss` at Bootstrap 3's values:
 
 | Variable | Value | Use |
 |---|---|---|
@@ -577,7 +577,7 @@ colours of `rgba()` literals are included; the alpha comes from `color-mix`.
 | `--p4m-crimson-660` | `#8f1f3f` | board |
 | `--p4m-crimson-680` | `#891b3c` | issue (darken $primaryColor 10%) |
 
-## 5. Colour tokens (`app/styles/tokens.scss`)
+## 5. Colour tokens (`app/styles/settings/tokens.scss`)
 
 | Token | Value | Use |
 |---|---|---|
@@ -734,14 +734,21 @@ an `@layer`, and the layers are declared in cascade order (earlier loses to late
 | Layer (folder) | Holds | Scoping rule |
 |---|---|---|
 | `settings/` | tokens, breakpoints, mixins | no CSS output |
-| `vendor/` | third-party CSS and our overrides of it | the library's own classes |
 | `base/` | reset, typography, links, animations | element selectors only |
-| `layout/` | the app shell (section 2) | shell classes only |
+| `vendor/` | third-party CSS and our overrides of it | the library's own classes |
 | `legacy/` | the grid compatibility layer and the utilities aprom-5073 marks deprecated; deleted in Phase 4 | as it is today |
+| `layout/` | the app shell (section 2) | shell classes only |
 | `components/` | one file per component, mirroring `app/components/`, plus the core classes box, btn, forms, tables, labels, tabs, dropdown, modal | the component's root class only |
 | `modules/` | declarations shared by two or more pages of one module | under the module class |
 | `pages/<module>/<page>.scss` | one page only | under the root class the page's template already has |
 | `utilities/` | single-purpose helpers; last, so they win without `!important` | one class, one job |
+
+`base` comes before `vendor` because third-party CSS assumes a reset underneath it (with vendor first, the
+element rules beat the Toast UI and CodeMirror classes). `legacy` comes before `layout` so the shell's
+refinements of compatibility classes in the header and sidebar keep winning (aprom-5078). A later layer wins
+whatever the specificity: put an override in the right layer, or keep the earlier-layer rule from matching
+(`:not(:where(...))` adds no specificity). Sass variables a file defines are local to its layer block; shared
+ones go in `settings/variables.scss`.
 
 ### Which layer a new rule goes in
 

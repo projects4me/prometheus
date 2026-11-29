@@ -137,7 +137,11 @@
 .issue-overview {
   list-style: none;
   margin: 0;
-  padding: 0;
+
+  // Only the dashboard list: the issue list's td.issue-overview cells keep the table cell padding.
+  &:is(ul) {
+    padding: 0;
+  }
 
   .issue-block-container {
     padding: 0 0 1rem 0;
@@ -275,7 +279,8 @@
 }
 
 .list-view {
-  .select-box {
+  // AppUi::DataTable sizes its own select column (components/app-ui-data-table.scss)
+  .select-box:not(:where(.app-ui-data-table *)) {
     width: 4rem;
   }
 }
