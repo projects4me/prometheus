@@ -14,9 +14,11 @@
     justify-items: $justifyItems;
 }
 
+// Include only from the modules layer or later (pages, utilities): earlier layers lose to the vendor/legacy .btn
+// border rules, and this mixin carries no !important.
 @mixin button-no-style {
-    outline: none !important;
-    border: none !important;
+    outline: none;
+    border: none;
 }
 
 @mixin custom-i($color, $fontSize) {
