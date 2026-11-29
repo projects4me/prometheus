@@ -87,7 +87,7 @@ body.hold-transition .app-layouts-application-sidebar {
   border: 0;
   padding: 0;
   cursor: default;
-  z-index: calc(var(--p4m-z-drawer) - 1);
+  z-index: var(--p4m-z-drawer-scrim);
   background: color-mix(in srgb, var(--p4m-color-text) 50%, transparent);
 }
 

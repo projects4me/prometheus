@@ -5,7 +5,7 @@
     "legacy/components/_labels.scss": 21,
     "legacy/components/_nav.scss": 1,
     "legacy/components/_tables.scss": 4,
-    "legacy/components/_utilities.scss": 28,
+    "legacy/components/_utilities.scss": 27,
     "legacy/components/_widgets.scss": 2,
     "vendor/editor.scss": 2,
     "vendor/power-select.scss": 3
@@ -25,10 +25,8 @@
     "components/workflow/canvas-node.scss": 2,
     "components/workflow/flow-canvas.scss": 1,
     "layout/_layout.scss": 7,
-    "layout/_sidebar.scss": 13,
     "layout/document/document.scss": 2,
     "layout/header.scss": 1,
-    "layout/nav.scss": 3,
     "legacy/components/_box.scss": 1,
     "legacy/components/_buttons.scss": 13,
     "legacy/components/_dropdown.scss": 9,
@@ -53,7 +51,6 @@
   },
   "zIndex": {
     "components/app-layouts/notifications-sidebar.scss": 2,
-    "components/app-layouts/sidebar-overlay.scss": 1,
     "components/app-ui-toolbar.scss": 1,
     "components/app-ui/dropdown.scss": 1,
     "components/app-ui/gantt-chart/dependency-layer.scss": 2,
