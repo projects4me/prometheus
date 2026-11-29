@@ -1,0 +1,17 @@
+// Owner: aprom-5085. Only the owner edits this file (aprom-5079 created it).
+// Layer: legacy. The deprecated Bootstrap 3 / AdminLTE 2 compatibility layer (docs/ui/design-system.md §1a): grid,
+// component classes and utilities, in the order app.scss had them.
+@import '../foundation/grid/grid';
+@import '../foundation/components/box';
+@import '../foundation/components/buttons';
+@import '../foundation/components/forms';
+@import '../foundation/components/tables';
+@import '../foundation/components/labels';
+@import '../foundation/components/nav';
+@import '../foundation/components/dropdown';
+@import '../foundation/components/modal';
+@import '../foundation/components/utilities';
+@import '../foundation/components/widgets';
+
+// Third-party widget looks on the compatibility classes (.checkbox-primary over the .checkbox base in _forms)
+@import '../foundation/vendor/third-party';
