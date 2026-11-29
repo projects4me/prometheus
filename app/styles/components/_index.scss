@@ -7,6 +7,15 @@
 // Module group files.
 @import 'module-project';
 @import 'module-agent-workflow';
+@import 'module-issues';
+@import 'module-board';
+@import 'module-gantt';
+@import 'module-calendar';
+@import 'module-conversation';
+@import 'module-document-wiki';
+@import 'module-idea';
+@import 'module-user-role';
+@import 'module-setting-misc';
 
 @import 'app-ui-b';
 @import 'app-ui-a';
