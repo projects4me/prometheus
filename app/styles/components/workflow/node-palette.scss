@@ -1,0 +1,29 @@
+// Node palette (app/components/workflow/node-palette.hbs), under the workflow editor page. Owner: aprom-5102.
+
+.workflow-editor {
+  .workflow-palette-group {
+    border-bottom: 1px solid var(--p4m-color-border);
+
+    &:last-child {
+      border-bottom: 0;
+    }
+  }
+
+  .workflow-palette-heading {
+    margin: 0;
+    padding: 10px 10px 4px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--p4m-color-text);
+  }
+
+  .workflow-palette-item {
+    cursor: grab;
+    padding: 4px 10px 4px 28px;
+
+    &.disabled {
+      cursor: not-allowed;
+      color: var(--p4m-color-text-muted);
+    }
+  }
+}

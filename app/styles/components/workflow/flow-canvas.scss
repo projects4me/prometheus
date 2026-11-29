@@ -1,0 +1,81 @@
+// Flow canvas and its edges (app/components/workflow/flow-canvas.hbs); the taken edge follows the selected one, as before. Owner: aprom-5102.
+
+.workflow-editor {
+  .workflow-canvas {
+    position: relative;
+    height: 560px;
+    overflow: hidden;
+    background-color: var(--p4m-color-surface);
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+
+    &.connecting {
+      cursor: crosshair;
+    }
+  }
+
+  .workflow-canvas-empty {
+    position: absolute;
+    top: 45%;
+    width: 100%;
+    text-align: center;
+  }
+
+  .workflow-canvas-layer {
+    position: absolute;
+    top: 0;
+    left: 0;
+    transform-origin: 0 0;
+  }
+
+  .workflow-edges {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 1px;
+    height: 1px;
+    overflow: visible;
+    pointer-events: none;
+  }
+
+  .workflow-edge {
+    pointer-events: stroke;
+    cursor: pointer;
+  }
+
+  .workflow-edge-hit {
+    fill: none;
+    stroke: transparent;
+    stroke-width: 12px;
+  }
+
+  .workflow-edge-line {
+    fill: none;
+    stroke: var(--p4m-color-text-muted);
+    stroke-width: 2px;
+  }
+
+  .workflow-edge.selected .workflow-edge-line {
+    stroke: var(--p4m-color-brand);
+  }
+
+  .workflow-edge.invalid .workflow-edge-line,
+  .workflow-edge-pending {
+    stroke-dasharray: 6 4;
+  }
+
+  .workflow-edge.invalid .workflow-edge-line {
+    stroke: var(--p4m-color-danger);
+  }
+
+  .workflow-edge-pending {
+    stroke: var(--p4m-color-brand);
+    pointer-events: none;
+  }
+
+  .workflow-edge.taken .workflow-edge-line {
+    stroke: var(--p4m-color-brand);
+    stroke-width: 3px;
+  }
+}

@@ -1,0 +1,21 @@
+// The agents list page (templates/app/agent/index.hbs). Owner: aprom-5102.
+
+.agents-list {
+  .agent-cell {
+    display: flex;
+    align-items: flex-start;
+
+    .app-ui-avatar {
+      flex: 0 0 auto;
+      margin-right: 10px;
+    }
+
+    .agent-purpose {
+      display: block;
+    }
+  }
+
+  .agent-projects .label {
+    margin-right: 4px;
+  }
+}

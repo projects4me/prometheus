@@ -1,0 +1,17 @@
+// QuickList demo (app/components/developer/demos/quick-list.hbs). Owner: aprom-5102.
+
+.developer {
+  // QuickList demo: the initials square in the leading column of each row.
+  .quick-list-demo-initials {
+    background-color: var(--p4m-color-brand);
+    border-radius: var(--p4m-radius-none);
+    color: var(--p4m-grey-0);
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 600;
+    height: 32px;
+    line-height: 32px;
+    text-align: center;
+    width: 32px;
+  }
+}

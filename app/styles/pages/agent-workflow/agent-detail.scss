@@ -1,0 +1,25 @@
+// The agent detail page (templates/app/agent/page.hbs). Owner: aprom-5102.
+
+.agent-detail {
+  .agent-header {
+    display: flex;
+
+    .agent-identity {
+      flex: 0 0 160px;
+      text-align: center;
+    }
+
+    .agent-facts {
+      flex: 1 1 auto;
+    }
+  }
+
+  .agent-role-prompt {
+    max-height: 160px;
+    overflow: hidden;
+
+    &.expanded {
+      max-height: none;
+    }
+  }
+}

@@ -1,0 +1,13 @@
+// Run steps box (app/components/workflow/run-steps-box.hbs), under the workflow editor page. Owner: aprom-5102.
+
+.workflow-editor {
+  [data-step-outputs] .label {
+    display: inline-block;
+    margin: 0 4px 4px 0;
+  }
+
+  .workflow-run-step pre {
+    max-height: 160px;
+    overflow: auto;
+  }
+}
