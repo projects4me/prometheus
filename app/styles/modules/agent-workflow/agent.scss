@@ -1,0 +1,13 @@
+// Agent contexts in other modules' components: shared agent declarations. They win over the component base rules
+// because the modules layer is ordered after the components layer. Owner: aprom-5102.
+
+.relate-user.relate-agent {
+  .agent-sponsor {
+    font-size: 11px;
+    line-height: 2rem;
+  }
+}
+
+.time-log .agent-avatar {
+  vertical-align: middle;
+}

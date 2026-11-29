@@ -1,0 +1,98 @@
+// Canvas node and ports (app/components/workflow/canvas-node.hbs); the run states follow the selection, as before. Owner: aprom-5102.
+
+.workflow-editor {
+  .workflow-node {
+    position: absolute;
+    background-color: var(--p4m-color-surface);
+    border: 1px solid var(--p4m-color-text-disabled);
+    border-top: 3px solid var(--p4m-color-text-muted); // NODE_BORDER_TOP in utils/workflow/node-geometry.js
+    cursor: default;
+
+    &.workflow-node-trigger {
+      border-top-color: var(--p4m-color-warning);
+    }
+
+    &.workflow-node-condition {
+      border-top-color: var(--p4m-color-link);
+    }
+
+    &.workflow-node-actor {
+      border-top-color: var(--p4m-color-brand);
+    }
+
+    &.workflow-node-action {
+      border-top-color: var(--p4m-color-success);
+    }
+
+    &.selected {
+      border-color: var(--p4m-color-brand);
+    }
+
+    &.has-errors {
+      border-color: var(--p4m-color-danger);
+    }
+  }
+
+  .workflow-node-header {
+    position: relative;
+    padding: 0 10px 0 14px;
+    line-height: 39px;
+    border-bottom: 1px solid var(--p4m-color-border);
+    cursor: move;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .workflow-node-name {
+    font-weight: 600;
+    color: var(--p4m-color-text);
+  }
+
+  .workflow-node-ports {
+    margin: 4px 0 0; // PORTS_MARGIN in utils/workflow/node-geometry.js
+  }
+
+  .workflow-node-port {
+    position: relative;
+    padding: 0 14px 0 10px;
+    text-align: right;
+    font-size: 12px;
+    color: var(--p4m-color-text-muted);
+  }
+
+  .workflow-port {
+    position: absolute;
+    width: 12px;
+    height: 12px;
+    border: 2px solid var(--p4m-color-text-muted);
+    background-color: var(--p4m-color-surface);
+    cursor: crosshair;
+
+    &:hover,
+    &.active {
+      border-color: var(--p4m-color-brand);
+      background-color: var(--p4m-color-brand);
+    }
+  }
+
+  .workflow-port-input {
+    left: -7px;
+    top: 50%;
+    margin-top: -6px;
+  }
+
+  .workflow-port-output {
+    right: -7px;
+    top: 50%;
+    margin-top: -6px;
+  }
+
+  .workflow-node.ran {
+    border-color: var(--p4m-color-brand);
+  }
+
+  .workflow-node.ran.failed {
+    border-color: var(--p4m-color-danger);
+  }
+}

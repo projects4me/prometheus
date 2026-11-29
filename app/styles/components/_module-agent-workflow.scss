@@ -1,2 +1,18 @@
-// The Agent and Workflow modules' component styles.
-@import 'developer-entry.scss';
+// The Agent, Workflow and Developer module group's component styles (aprom-5083, filled by aprom-5102): one file
+// per component, scoped under the component's root class or its page's.
+@import 'agent/badge';
+@import 'agent/avatar';
+@import 'agent/credentials';
+@import 'agent/user-tag';
+@import 'workflow/condition-list';
+@import 'workflow/case-list';
+@import 'workflow/step-form';
+@import 'workflow/node-palette';
+@import 'workflow/flow-canvas';
+@import 'workflow/canvas-node';
+@import 'workflow/run-steps-box';
+@import 'developer/component-nav';
+@import 'developer/event-log';
+@import 'developer/entry';
+@import 'developer/demos/quick-list';
+@import 'developer/demos/dropdown';

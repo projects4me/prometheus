@@ -1,0 +1,10 @@
+// Condition list (app/components/workflow/condition-list.hbs), under the workflow editor page. Owner: aprom-5102.
+
+.workflow-editor {
+  .workflow-condition {
+    position: relative;
+    margin-bottom: 10px;
+    padding: 4px 8px;
+    border-left: 3px solid var(--p4m-color-border);
+  }
+}

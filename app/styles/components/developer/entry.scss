@@ -1,0 +1,11 @@
+// Entry body of the Component Library (app/components/developer/entry.hbs and its demos). Owner: aprom-5102.
+
+.developer {
+  .btn-group .btn {
+    text-transform: capitalize;
+  }
+
+  table code {
+    word-break: break-all;
+  }
+}

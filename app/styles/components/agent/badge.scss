@@ -1,0 +1,12 @@
+// Agent badge (app/components/agent/badge.hbs). Owner: aprom-5102.
+
+.agent-badge {
+  display: inline-block;
+  padding: 1px 6px;
+  background: var(--p4m-color-brand-strong);
+  color: var(--p4m-color-surface);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}

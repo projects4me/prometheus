@@ -1,0 +1,41 @@
+// Dropdown demo (app/components/developer/demos/dropdown.hbs). Owner: aprom-5102.
+
+.developer {
+  // Dropdown demo: the edge box sets where the menu has room, the scoped class mirrors ezSearch's override.
+  .dropdown-demo-box {
+    display: flex;
+    min-height: 120px;
+    padding: 10px;
+    border: 1px dashed var(--p4m-grey-200);
+
+    &.is-left {
+      justify-content: flex-start;
+    }
+    &.is-right {
+      justify-content: flex-end;
+    }
+    &.is-bottom {
+      align-items: flex-end;
+      min-height: 100px;
+      margin-top: 260px;
+    }
+
+    &.is-scroll .app-dropdown-content {
+      max-height: 150px;
+      overflow-y: auto;
+    }
+
+    &.is-scoped .app-dropdown-content {
+      left: 0;
+      right: auto;
+    }
+
+    .app-dropdown-content {
+      > .dropdown-long {
+        white-space: normal;
+        overflow-wrap: anywhere;
+        max-width: 220px;
+      }
+    }
+  }
+}

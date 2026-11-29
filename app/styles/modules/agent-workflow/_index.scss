@@ -1,5 +1,3 @@
 // Layer: modules, group: agent-workflow (aprom-5081, phase 3b of aprom-4999).
 // Owner file for the agent-workflow group: its module files are imported here.
-@import '../agent.scss';
-@import '../workflow.scss';
-@import '../developer.scss';
+@import 'agent';
