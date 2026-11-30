@@ -318,7 +318,6 @@ add|ember-template-lint|require-input-label|146|60|146|60|4c77df1c59e357552d2470
 add|ember-template-lint|no-curly-component-invocation|62|130|62|130|e9f7f30895bcb42a4578dea4e5fcbd330da20d92|1794614400000|||app/templates/app/project/conversation.hbs
 add|ember-template-lint|no-curly-component-invocation|71|104|71|104|b8d5b3a5e2fcda2dec68a9a7a8fa94a00472a10e|1794614400000|||app/templates/app/project/idea.hbs
 add|ember-template-lint|no-at-ember-render-modifiers|385|43|385|43|f36f24a63b1d2cc76272f478d062358cc1edaf73|1794614400000|||app/templates/app/project/index.hbs
-add|ember-template-lint|no-whitespace-for-layout|77|24|77|24|5dd267c896476cc02e964f8feb4a55d24ee30c29|1794614400000|||app/templates/app/project/index.hbs
 add|ember-template-lint|no-empty-headings|2|2|2|2|cc239c596a1065fda3404189c7b76232c5b5e88a|1794614400000|||app/templates/app/projects/edit-loading.hbs
 add|ember-template-lint|no-empty-headings|2|2|2|2|cc239c596a1065fda3404189c7b76232c5b5e88a|1794614400000|||app/templates/app/projects/index-loading.hbs
 add|ember-template-lint|no-empty-headings|2|2|2|2|cc239c596a1065fda3404189c7b76232c5b5e88a|1794614400000|||app/templates/app/projects/create-loading.hbs
