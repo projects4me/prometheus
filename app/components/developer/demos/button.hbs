@@ -1,0 +1,47 @@
+<Developer::EntryHeader @entry={{@entry}} />
+<Developer::Entry @onReset={{this.reset}}>
+  <:demo as |log|>
+    <h4>Variants</h4>
+    <div data-demo-button-variants>
+      {{#each this.variants as |variant|}}
+        <AppUi::Button @variant={{variant}} @onClick={{fn this.logged log variant}} data-demo-button={{variant}}>{{variant}}</AppUi::Button>
+      {{/each}}
+    </div>
+    <h4>Sizes</h4>
+    <div data-demo-button-sizes>
+      {{#each this.sizes as |size|}}
+        <AppUi::Button @variant="default" @size={{size}} @onClick={{fn this.logged log size}} data-demo-button-size={{size}}>{{size}}</AppUi::Button>
+      {{/each}}
+    </div>
+    <h4>With icons</h4>
+    <div>
+      <AppUi::Button @variant="primary" @icon="plus" @onClick={{fn this.logged log "add"}}>Add</AppUi::Button>
+      <AppUi::Button @variant="default" @iconOnly={{true}} @icon="trash-o" @onClick={{fn this.logged log "delete"}} aria-label="Delete issue" title="Delete issue" />
+    </div>
+    <h4>Busy while the action runs</h4>
+    <AppUi::Button @variant="primary" @onClick={{this.slow}} data-demo-button-busy>Save</AppUi::Button>
+    <h4>Full width</h4>
+    <AppUi::Button @variant="primary" @fullWidth={{true}} @onClick={{fn this.logged log "block"}}>Save</AppUi::Button>
+    <h4>Playground</h4>
+    <AppUi::Button @variant={{this.variant}} @size={{this.size}} @onClick={{fn this.logged log "playground"}} data-demo-button-playground>Button</AppUi::Button>
+    <h4>Segmented control</h4>
+    <div class="app-ui-button-group app-ui-button-group--segmented" role="group" aria-label="View" data-demo-segmented>
+      {{#each this.views as |item|}}
+        <button type="button" class="app-ui-button app-ui-button--default app-ui-button--sm {{if (eq this.view item) "is-selected"}}" aria-pressed={{if (eq this.view item) "true" "false"}} data-demo-segment={{item}} {{on "click" (fn this.setView item)}}>{{item}}</button>
+      {{/each}}
+    </div>
+  </:demo>
+  <:controls>
+    <div class="form-group">
+      <label>variant</label>
+      <Developer::StateSwitch @states={{this.variants}} @value={{this.variant}} @onChange={{fn this.setField "variant"}} />
+    </div>
+    <div class="form-group">
+      <label>size</label>
+      <Developer::StateSwitch @states={{this.sizes}} @value={{this.size}} @onChange={{fn this.setField "size"}} />
+    </div>
+  </:controls>
+  <:docs>
+    <Developer::Docs @doc="app-ui-button.md" />
+  </:docs>
+</Developer::Entry>
