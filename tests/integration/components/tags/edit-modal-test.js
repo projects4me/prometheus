@@ -67,6 +67,8 @@ module('Integration | Component | tags/edit-modal', function (hooks) {
 	test('the cursor is in the input when it opens and the current tags are chips', async function (assert) {
 		await open();
 		assert.dom('[data-test-tag-chip]').hasText('backend');
+		// The dropdown opens and takes the focus after the chips render; wait for it instead of racing it.
+		await waitUntil(() => document.activeElement?.matches('input'), { timeout: 2000 }).catch(() => {});
 		let active = document.activeElement;
 		assert.ok(active?.matches('input'), 'an input has the focus');
 		assert.ok(active.closest('dialog'), 'inside the modal');

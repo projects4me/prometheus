@@ -23,7 +23,7 @@ module('Integration | Modifier | autofocus', function (hooks) {
             />
         `);
         await settled();
-        let input = document.querySelector('input.form-control');
+        let input = document.querySelector('input.field-text__input');
         assert.strictEqual(document.activeElement, input, 'Field is focused');
         
     });

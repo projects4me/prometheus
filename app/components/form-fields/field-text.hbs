@@ -1,42 +1,52 @@
 <AccessControl @aclContext={{@aclContext}}>
-  <div data-field={{@data-field}} class={{concat "form-field ember-view " @readonly (if @allowInlineEdit 'edit-field')}}>
-    
-    <Input placeholder={{@placeholder}} @type={{@type}} class="form-control input-sm data-input" @value={{@value}}
-      maxlength={{@length}} aria-invalid="true" aria-describedBy={{@data-field}} {{apply-mask @mask}} {{on "focusin" this.focusIn}}
-      readonly={{@readonly}} {{on "focusout" this.enableValidation}} {{on "input" this.onInput}} {{on "focusout" this.onBlur}}
-      {{on "blur" this.validate}} ...attributes/>
-    <span class="highlight"></span>
-    <span class="bar"></span>
+  {{#let (unique-id) as |inputId|}}
+    <div data-field={{@data-field}} class={{concat "form-field field-text ember-view " (if @readonly "readonly ") (if @allowInlineEdit " edit-field") (if this.isInvalid " is-invalid")}}>
 
-    <FormFields::Label
-      @label={{@label}}
-      @showFieldInfo={{@showFieldInfo}}
-      @info={{@info}}
-      @data-field={{@data-field}}
-      @required={{@required}}
-    />
-      
-    {{#if (and (not @readonly) (@lengthRequired)) }}
-      <span class="count pull-right">{{this.charLength}}/{{@length}}</span>
-    {{/if}}
+      <div class="field-text__label-row">
+        <label class="field-text__label" for={{inputId}}>
+          {{@label}}
+          {{#if @required}}<span class="field-text__required" aria-hidden="true">*</span>{{/if}}
+        </label>
+        {{#if @info}}
+          <button type="button" class="field-text__info" aria-label={{@info}} {{tooltip @info}}>
+            <AppUi::Icon @name="info-circle" />
+          </button>
+        {{/if}}
+        {{#if (and (not @readonly) @lengthRequired)}}
+          <span class="field-text__count {{if this.isOverLength "is-over"}}">{{this.charLength}}/{{@length}}</span>
+        {{/if}}
+      </div>
 
-    {{#if (and @message this.shouldValidate)}}
-      <span class="error text-red" id={{@data-field}}>
-        {{@message}}
-      </span>
-    {{/if}}
+      {{#if this.maskGhost}}
+        <span class="field-text__ghost" aria-hidden="true" data-field-text="ghost"><span class="field-text__ghost-typed">{{this.maskGhost.typed}}</span>{{this.maskGhost.rest}}</span>
+      {{/if}}
+      {{! template-lint-disable no-builtin-form-components }}
+      {{! Callers bind @value two-way through Input; a native input needs every caller to change (own issue). }}
+      <Input id={{inputId}} placeholder={{@placeholder}} @type={{@type}} class="field-text__input data-input" @value={{@value}}
+        maxlength={{@length}} aria-required={{if @required "true"}} aria-invalid={{if this.isInvalid "true" "false"}}
+        aria-describedby={{this.messageId}} {{apply-mask @mask onReject=this.onMaskReject}} {{on "focusin" this.focusIn}}
+        readonly={{@readonly}} {{on "focusout" this.enableValidation}} {{on "input" this.onInput}} {{on "focusout" this.onBlur}}
+        {{on "blur" this.validate}} ...attributes/>
 
-    {{#if @allowInlineEdit}}
-      <span class="form-control-feedback edit">
-        <AppUi::Icon @name="pencil" />
+      <span class="field-text__message" id={{this.messageId}} aria-live="polite" role={{if this.messageText "alert"}} data-field-text="message">
+        {{#if this.messageText}}
+          <AppUi::Icon @name="warning" />
+          <span>{{this.messageText}}</span>
+        {{/if}}
       </span>
-      <span class="form-control-feedback save">
-        <i class="fa fa-check" data-btn="save" {{on "mousedown" @save}}></i>
-      </span>
-      
-      <span class="form-control-feedback revert">
-        <i class="fa fa-close" data-btn="close" {{on "mousedown" @reset}}></i>
-      </span>
-    {{/if}}
-  </div>
+
+      {{#if @allowInlineEdit}}
+        <span class="form-control-feedback edit">
+          <AppUi::Icon @name="pencil" />
+        </span>
+        <span class="form-control-feedback save">
+          <i class="fa fa-check" data-btn="save" {{on "mousedown" @save}}></i>
+        </span>
+
+        <span class="form-control-feedback revert">
+          <i class="fa fa-close" data-btn="close" {{on "mousedown" @reset}}></i>
+        </span>
+      {{/if}}
+    </div>
+  {{/let}}
 </AccessControl>

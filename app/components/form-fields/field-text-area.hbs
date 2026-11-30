@@ -1,45 +1,55 @@
 <AccessControl @aclContext={{@aclContext}}>
-  <div data-field={{@data-field}} class="form-field ember-view {{if @allowInlineEdit 'edit-field'}}">
+  {{#let (unique-id) as |inputId|}}
+    <div data-field={{@data-field}} class={{concat "form-field field-text-area ember-view" (if @allowInlineEdit " edit-field") (if this.isInvalid " is-invalid")}}>
 
-    <Textarea
-      class="form-control data-input"
-      @value={{@value}} 
-      placeholder={{@placeholder}}
-      @label={{@label}}
-      {{on "input" this.onInput}}
-      {{on "blur" this.validate}}
-      {{on "blur" this.onBlur}}
-      {{on "focusout" this.enableValidation}}
-      ...attributes
-    />
-    <span class="highlight"></span>
-    <span class="bar"></span>
+      <div class="field-text-area__label-row">
+        <label class="field-text-area__label" for={{inputId}}>
+          {{@label}}
+          {{#if @required}}<span class="field-text-area__required" aria-hidden="true">*</span>{{/if}}
+        </label>
+        {{#if @info}}
+          <button type="button" class="field-text-area__info" aria-label={{@info}} {{tooltip @info}}>
+            <AppUi::Icon @name="info-circle" />
+          </button>
+        {{/if}}
+      </div>
 
-    <FormFields::Label
-      @label={{@label}}
-      @showFieldInfo={{@showFieldInfo}}
-      @info={{@info}}
-      @data-field={{@data-field}}
-      @required={{@required}}
-    />
+      {{! template-lint-disable no-builtin-form-components }}
+      {{! Callers bind @value two-way through Textarea; a native textarea needs every caller to change (own issue). }}
+      <Textarea
+        id={{inputId}}
+        class={{concat "field-text-area__input data-input" (unless this.isGrowOff " is-grow")}}
+        @value={{@value}}
+        placeholder={{@placeholder}}
+        aria-required={{if @required "true"}}
+        aria-invalid={{if this.isInvalid "true" "false"}}
+        aria-describedby={{this.messageId}}
+        {{on "input" this.onInput}}
+        {{on "blur" this.validate}}
+        {{on "blur" this.onBlur}}
+        {{on "focusout" this.enableValidation}}
+        ...attributes
+      />
 
-    {{#if (and @message this.shouldValidate)}}
-      <span class="error text-red" id={{@data-field}}>
-        {{@message}}
+      <span class="field-text-area__message" id={{this.messageId}} aria-live="polite" role={{if this.messageText "alert"}} data-field-text="message">
+        {{#if this.messageText}}
+          <AppUi::Icon @name="warning" />
+          <span>{{this.messageText}}</span>
+        {{/if}}
       </span>
-    {{/if}}   
 
-    {{#if @allowInlineEdit}}
-      <span class="form-control-feedback edit">
-        <AppUi::Icon @name="pencil" />
-      </span>
-      <span class="form-control-feedback save">
-        <i class="fa fa-check" data-btn="save" {{on "mousedown" @save}}></i>
-      </span>
-      
-      <span class="form-control-feedback revert">
-        <i class="fa fa-close" data-btn="close" {{on "mousedown" @reset}}></i>
-      </span>
-    {{/if}}    
-  </div>
+      {{#if @allowInlineEdit}}
+        <span class="form-control-feedback edit">
+          <AppUi::Icon @name="pencil" />
+        </span>
+        <span class="form-control-feedback save">
+          <i class="fa fa-check" data-btn="save" {{on "mousedown" @save}}></i>
+        </span>
+
+        <span class="form-control-feedback revert">
+          <i class="fa fa-close" data-btn="close" {{on "mousedown" @reset}}></i>
+        </span>
+      {{/if}}
+    </div>
+  {{/let}}
 </AccessControl>

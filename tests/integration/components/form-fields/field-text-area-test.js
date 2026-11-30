@@ -24,7 +24,19 @@ module('Integration | Component | form-fields/field-text-area', function (hooks)
 
         assert.dom('div[data-field="issue.subject"]').exists();
         assert.dom('label').hasText('Subject');
-        assert.equal(this.element.querySelector('.form-control.data-input').placeholder, 'Enter the subject ..');
+        assert.equal(this.element.querySelector('textarea.field-text-area__input').placeholder, 'Enter the subject ..');
 
+    });
+
+    test('it grows by default, can opt out, and has a reserved message line', async function (assert) {
+        this.owner.register('service:acl', AclStub);
+
+        await render(hbs`<FormFields::FieldTextArea @label="Notes" @info="Anything" @data-field="a.b" />`);
+        assert.dom('textarea').hasClass('is-grow');
+        assert.dom('[data-field-text="message"]').exists();
+        assert.dom('.field-text-area__info').exists();
+
+        await render(hbs`<FormFields::FieldTextArea @label="Notes" @grow={{false}} />`);
+        assert.dom('textarea').doesNotHaveClass('is-grow');
     });
 });

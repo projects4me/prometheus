@@ -52,7 +52,7 @@ export default function (assert) {
             assert.dom('.user-name .app-ui-inline-editable__display-value').hasText(name, `User name should be ${name}`);
         })
         .then('User should see name validation error', function () {
-            let errorEl = document.querySelector('[data-field="user-page.name"] span.error');
+            let errorEl = document.querySelector('[data-field="user-page.name"] [role="alert"]');
             assert.ok(errorEl, 'Validation error is shown for name field');
         })
         .then('User name should not be "$name"', function (name) {

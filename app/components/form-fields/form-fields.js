@@ -334,6 +334,28 @@ export default class FormFieldsComponent extends Component {
      *
      * @method enableValidation
      */
+    /**
+     * True once the field was left and the parent passed a message: the field shows its invalid state.
+     *
+     * @property isInvalid
+     * @type Boolean
+     * @for FormField
+     */
+    get isInvalid() {
+        return Boolean(this.args.message) && this.shouldValidate;
+    }
+
+    /**
+     * The id of the reserved message line, so the input can point at it with aria-describedby.
+     *
+     * @property messageId
+     * @type String
+     * @for FormField
+     */
+    get messageId() {
+        return this.args['data-field'] ? `${this.args['data-field']}-message` : undefined;
+    }
+
     @action enableValidation() {
         this.shouldValidate = true;
     }

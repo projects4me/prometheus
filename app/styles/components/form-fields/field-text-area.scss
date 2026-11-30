@@ -1,2 +1,16 @@
-// FormFields::FieldTextArea: Phase 4 styles (placeholder, no rules yet).
-// Owner: the FormFields::FieldTextArea component issue. Rules go under the component root class (docs/ui/scss-architecture.md).
+// FormFields::FieldTextArea: grows with its content up to 320px, then scrolls; long words wrap anywhere.
+// The frame (label row, border, message line) is shared with FieldText in field-text.scss.
+.field-text-area .field-text-area__input {
+  min-height: var(--p4m-space-60);
+  max-height: var(--p4m-space-360);
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+  resize: vertical;
+
+  &.is-grow {
+    @supports (field-sizing: content) {
+      field-sizing: content;
+      resize: none;
+    }
+  }
+}
