@@ -4,7 +4,7 @@
 
 **Group:** Lists · **Today:** In the Component Library today (experimental) · **Phase 4 change:** Restyle + new options
 
-Sortable, selectable, groupable list table. Below 860px each row becomes a card: main column on top, optional columns hidden, the last column on the right.
+Sortable, selectable, groupable list table. It reacts to its container's width ([Tables at narrow widths](../patterns/tables-on-phones.md)): at 980px or narrower `lo` columns hide; at 600px or narrower each row becomes a card: main column on top, the other columns as label/value pairs or a meta line, the actions on the right, and a sort bar replaces the header row.
 
 ## Components
 
@@ -20,17 +20,17 @@ The image shows, top to bottom: Sortable and selectable; Grouped by status.
 
 | Option | Values | Default |
 |---|---|---|
-| `@columns` | [{key, label, sortable, sortKey, cell, class, subKey}] | — |
+| `@columns` | [{key, label, sortable, sortKey, cell, class, subKey, role}] | — |
 | `@rows` | records with id | — |
 | `@sort / @order / @onSort` | key / asc \| desc | — |
 | `@selectable + @selection` | Selection model | `false` |
 | `@groupKey / @groupLabel` | collapsible groups with counts | — |
 | `@depthKey / @isExpandable / @onToggle` | tree rows | — |
 | `@hideHeader` | boolean | `false` |
-| `column class` **NEW** | main \| opt (hidden on phones) \| end | — |
-| `@isLoading` **NEW** | skeleton rows | `false` |
+| `column role` | main \| opt (meta line on phones) \| lo (hidden at ≤980px) \| end; else default | first column is main |
+| `@isLoading` | skeleton rows | `false` |
 
-Options marked **NEW** don't exist today; adding them is part of this component's Phase 4 issue.
+The column role and `@isLoading` were added in aprom-5142.
 
 ## Blocks
 
@@ -38,7 +38,7 @@ Options marked **NEW** don't exist today; adding them is part of this component'
 
 ## States
 
-Each has a picture on the card: Loading (NEW), Empty, Error.
+Each has a picture on the card: Loading, Empty, Error.
 
 ## When it goes wrong
 
@@ -49,5 +49,5 @@ Each has a picture on the card: Loading (NEW), Empty, Error.
 
 ## Rules
 
-- Exactly one column is main. Columns marked opt disappear on phones.
+- Exactly one column is main. Columns marked opt join the meta line on phone cards; lo columns hide at a container width of 980px or less.
 - Never load hasMany relations through rels; page or “load more” instead.

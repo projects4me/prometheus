@@ -43,12 +43,12 @@ export default class AppAgentIndexController extends PrometheusListController {
      */
     get columns() {
         return [
-            { key: 'agent', label: this.intl.t('views.app.agent.list.agent'), sortable: true, sortKey: 'Agent.name', class: 'agent-cell' },
+            { key: 'agent', label: this.intl.t('views.app.agent.list.agent'), sortable: true, sortKey: 'Agent.name', class: 'agent-cell', role: 'main' },
             { key: 'sponsor', label: this.intl.t('views.app.agent.list.sponsor'), sortable: true, sortKey: 'sponsor.name' },
             { key: 'models', label: this.intl.t('views.app.agent.list.models'), sortable: true, sortKey: 'Agent.modelConfig' },
             { key: 'projects', label: this.intl.t('views.app.agent.list.projects'), class: 'agent-projects' },
             { key: 'grants', label: this.intl.t('views.app.agent.list.grants') },
-            { key: 'last-active', label: this.intl.t('views.app.agent.list.lastActive'), sortable: true, sortKey: 'user.lastActivityAt' }
+            { key: 'last-active', label: this.intl.t('views.app.agent.list.lastActive'), sortable: true, sortKey: 'user.lastActivityAt', role: 'lo' }
         ];
     }
 

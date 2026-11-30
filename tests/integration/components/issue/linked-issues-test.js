@@ -107,7 +107,7 @@ module('Integration | Component | issue/linked-issues', function (hooks) {
 		assert.dom('[data-test-data-table-row="blockedBy:1>4>5"] [data-test-linked-issue-sub]').doesNotExist('no sub line');
 		assert.dom('[data-test-data-table-row="blockedBy:1>4>5"] [data-test-linked-issue-guide]').exists({ count: 1 }, 'level 2 has a guide line');
 		assert.dom('[data-test-data-table-row="blockedBy:1>4>5"] [data-test-data-table-more]').doesNotExist('deeper rows have no menu');
-		assert.dom('[data-test-data-table-row="blockedBy:1>4>5"] td').hasClass('data-table-depth-2');
+		assert.dom('[data-test-data-table-row="blockedBy:1>4>5"] td').hasClass('app-ui-data-table__cell--depth-2');
 
 		await click('[data-test-data-table-row="blockedBy:1>4"] [data-test-data-table-toggle]');
 		assert.dom('[data-test-linked-issue="5"]').doesNotExist('collapsing removes the rows under it');

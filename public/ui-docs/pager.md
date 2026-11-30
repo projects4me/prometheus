@@ -8,6 +8,10 @@ Gaia sends no totals, so the pager works from the offset, the page size, the row
 
 Used in the list toolbar of the Agents and Workflows lists and in the QuickList footer.
 
+## Look
+
+Phase 4 (aprom-5142): the root `app-ui-pager` is an inline flex row: the range (`__range`, small muted tabular numbers, never wraps) and the two buttons (`__buttons`), each an AppUi::Button (default, xs, icon-only, angle-left / angle-right) with the app tooltip and an aria-label.
+
 ## Arguments
 
 | Argument | Type | Default | Meaning |

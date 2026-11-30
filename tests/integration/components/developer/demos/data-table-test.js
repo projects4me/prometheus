@@ -26,10 +26,10 @@ module('Integration | Component | developer/demos/data-table', function (hooks) 
 		await render(hbs`<Developer::Demos::DataTable @entry={{this.entry}} />`);
 		await click('[data-test-demo-tree]');
 		assert.dom('[data-test-data-table-row]').exists({ count: 3 });
-		assert.dom('[data-test-data-table-row="me"]').hasClass('data-table-row--current');
+		assert.dom('[data-test-data-table-row="me"]').hasClass('app-ui-data-table__row--current');
 		await click('[data-test-data-table-row="t1"] [data-test-data-table-toggle]');
 		assert.dom('[data-test-data-table-row="t1a"]').exists();
-		assert.dom('[data-test-data-table-row="t1a"] [data-test-data-table-cell="name"]').hasClass('data-table-depth-2');
+		assert.dom('[data-test-data-table-row="t1a"] [data-test-data-table-cell="name"]').hasClass('app-ui-data-table__cell--depth-2');
 		assert.dom('[data-test-data-table-row="t1"] [data-test-data-table-toggle]').hasAttribute('aria-expanded', 'true');
 	});
 });

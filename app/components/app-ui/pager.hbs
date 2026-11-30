@@ -1,23 +1,27 @@
 <div class="app-ui-pager" data-test-pager ...attributes>
   <span class="app-ui-pager__range" data-test-pager-range>{{t "components.pager.range" from=this.from to=this.to total=this.totalText}}</span>
-  <div class="btn-group">
-    <button
-      type="button"
-      class="btn btn-default btn-xs"
+  <div class="app-ui-pager__buttons">
+    <AppUi::Button
+      @variant="default"
+      @size="xs"
+      @iconOnly={{true}}
+      @icon="angle-left"
+      @onClick={{this.previous}}
       data-test-pager-previous
       {{tooltip (t "components.pager.previous")}}
       aria-label={{t "components.pager.previous"}}
       disabled={{this.isPreviousDisabled}}
-      {{on "click" this.previous}}
-    ><AppUi::Icon @name="angle-left" /></button>
-    <button
-      type="button"
-      class="btn btn-default btn-xs"
+    />
+    <AppUi::Button
+      @variant="default"
+      @size="xs"
+      @iconOnly={{true}}
+      @icon="angle-right"
+      @onClick={{this.next}}
       data-test-pager-next
       {{tooltip (t "components.pager.next")}}
       aria-label={{t "components.pager.next"}}
       disabled={{this.isNextDisabled}}
-      {{on "click" this.next}}
-    ><AppUi::Icon @name="angle-right" /></button>
+    />
   </div>
 </div>

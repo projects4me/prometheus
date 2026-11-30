@@ -18,6 +18,7 @@ const ROWS = Array.from({ length: PAGE_SIZE * PAGES }, (_, i) => ({
 	model: ['sonnet', 'opus', 'haiku'][i % 3],
 	status: STATUSES[i % 3],
 	note: `Fixture row ${i + 1}`,
+	updated: `2026-11-${String(i + 1).padStart(2, '0')}`,
 }));
 
 // The tree fixture: top rows grouped by relation, the current issue between the groups, and the children each
@@ -38,7 +39,8 @@ const LOAD_DELAY = 400;
 /**
  * The AppUi::DataTable demo of the Component Library. It sorts, groups and pages an in-memory fixture (three
  * pages) and keeps a shared Selection across the pages. Sort, selection, row actions and the more menu go to the
- * entry's event log. The tree switch shows tree rows: carets load the next level after a short delay (the
+ * entry's event log. The columns show the roles (main, opt, default, lo), so the narrow layouts can be tried by
+ * resizing the window; the loading switch shows the skeleton rows. The tree switch shows tree rows: carets load the next level after a short delay (the
  * demo plays the owner), with the current row pinned between the relation groups.
  *
  * @class DeveloperDemosDataTableComponent
@@ -54,15 +56,17 @@ export default class DeveloperDemosDataTableComponent extends Component {
 	@tracked showActions = true;
 	@tracked empty = false;
 	@tracked tree = false;
+	@tracked loading = false;
 	@tracked expandedIds = [];
 	@tracked loadingIds = [];
 
 	selection = new Selection();
 
 	columns = [
-		{ key: 'name', label: 'Name', sortable: true, subKey: 'note' },
-		{ key: 'model', label: 'Model', sortable: true },
+		{ key: 'name', label: 'Name', sortable: true, subKey: 'note', role: 'main' },
+		{ key: 'model', label: 'Model', sortable: true, role: 'opt' },
 		{ key: 'status', label: 'Status' },
+		{ key: 'updated', label: 'Updated', sortable: true, role: 'lo' },
 	];
 
 	treeColumns = [{ key: 'name', label: 'Linked issue' }];
@@ -193,6 +197,7 @@ export default class DeveloperDemosDataTableComponent extends Component {
 		this.showActions = true;
 		this.empty = false;
 		this.tree = false;
+		this.loading = false;
 		this.expandedIds = [];
 		this.loadingIds = [];
 		this.selection.clear();

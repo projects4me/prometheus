@@ -17,10 +17,31 @@ import { groupInPlace } from 'prometheus/utils/data-table/group-in-place';
 const MAX_DEPTH = 8; // keep in step with the @for loop in app/styles/components/app-ui/data-table.scss
 
 /**
+ * The column roles (docs/ui/patterns/tables-on-phones.md). A column without one of these is a default column.
+ *
+ * @property ROLES
+ * @type Array
+ */
+const ROLES = ['main', 'opt', 'lo', 'end'];
+
+/**
+ * How many skeleton rows `@isLoading` shows.
+ *
+ * @property SKELETON_ROWS
+ * @type Number
+ */
+const SKELETON_ROWS = 5;
+
+/**
  * A slim list table: one header per column descriptor, one row per record, an optional check button per row and
  * a row actions cell. It only displays what it is given; sorting and selection are reported out.
  *
- * A column is `{ key, label, sortable, sortKey, cell, class }`. A cell renders the `cell` component when the
+ * A column is `{ key, label, sortable, sortKey, cell, class, subKey, role }`. `role` is `main` (the record's name,
+ * one per table; wraps, sticky when the table scrolls sideways, the card title on phones), `opt` (hidden on phones
+ * except in the card's meta line), `lo` (hidden when the table's container is 980px or narrower) or `end` (right
+ * aligned); any other value is a default column (short facts that never wrap). Without a `main` column the first
+ * column is main. Below 600px of container width the rows become cards and a sort control replaces the header row.
+ * `@isLoading` shows skeleton rows in the shape of the columns. A cell renders the `cell` component when the
  * column names one, else the `<:cell>` block when the caller gives it, else the record's `key` value.
  *
  * Like QuickList it can show a select-all box (`@selectedIds` and `@onSelectAll`; the owner keeps the ids, so the
@@ -39,7 +60,7 @@ const MAX_DEPTH = 8; // keep in step with the @for loop in app/styles/components
  * indents the first column by it; `@isExpandable(record)` shows a caret button in the first cell, open when the
  * id is in `@expandedIds` and a spinner when it is in `@loadingIds`; `@onToggle(record)` reports a caret click.
  * The owner loads and inserts the child rows; the table holds no data and does no loading. `@currentId` pins one
- * row (class `data-table-row--current`, no caret, no row actions). In tree mode groups sit where their first row
+ * row (class `app-ui-data-table__row--current`, no caret, no row actions). In tree mode groups sit where their first row
  * appears and a row whose `@groupKey` is null renders ungrouped at its position.
  *
  * `@hideHeader` leaves out the header row; `@hasMoreActions(record)` hides the more-actions menu of rows it
@@ -181,7 +202,7 @@ export default class AppUiDataTableComponent extends Component {
 			!!this.args.isExpandable(record);
 		return {
 			depth,
-			indentClass: `data-table-depth-${Math.min(depth, MAX_DEPTH)}`,
+			indentClass: `app-ui-data-table__cell--depth-${Math.min(depth, MAX_DEPTH)}`,
 			expandable,
 			expanded: expandable && this.expandedIdSet.has(id),
 			loading: expandable && this.loadingIdSet.has(id),
@@ -212,15 +233,72 @@ export default class AppUiDataTableComponent extends Component {
 	 * @type Array
 	 */
 	get columns() {
-		return (this.args.columns || []).map((column, index) => {
+		let columns = this.args.columns || [];
+		let hasMain = columns.some((column) => column.role === 'main');
+		return columns.map((column, index) => {
 			let sortKey = column.sortKey || column.key;
 			let icon = 'sort';
 			let active = !!column.sortable && sortKey === this.args.sort;
+			let ariaSort = 'none';
 			if (active) {
 				icon = this.args.order === 'desc' ? 'sort-desc' : 'sort-asc';
+				ariaSort = this.args.order === 'desc' ? 'descending' : 'ascending';
 			}
-			return { ...column, sortKey, sortIcon: icon, active, isFirst: index === 0 };
+			let role = ROLES.includes(column.role) ? column.role : 'default';
+			if (!hasMain && index === 0) {
+				role = 'main';
+			}
+			return {
+				...column,
+				sortKey,
+				sortIcon: icon,
+				active,
+				ariaSort: column.sortable ? ariaSort : undefined,
+				role,
+				roleClass: `app-ui-data-table__cell--${role}`,
+				isFirst: index === 0,
+			};
 		});
+	}
+
+	/**
+	 * The sortable columns, for the sort control that replaces the header row on phones.
+	 *
+	 * @property sortableColumns
+	 * @type Array
+	 */
+	get sortableColumns() {
+		return this.columns.filter((column) => column.sortable);
+	}
+
+	/**
+	 * Whether the phone sort control is shown: the header is shown, a column is sortable and `@onSort` is given.
+	 *
+	 * @property showSortControl
+	 * @type Boolean
+	 */
+	get showSortControl() {
+		return !this.args.hideHeader && typeof this.args.onSort === 'function' && this.sortableColumns.length > 0;
+	}
+
+	/**
+	 * The column the list is sorted by, if it is one of the sortable columns.
+	 *
+	 * @property sortedColumn
+	 * @type Object|undefined
+	 */
+	get sortedColumn() {
+		return this.sortableColumns.find((column) => column.active);
+	}
+
+	/**
+	 * Placeholder rows while `@isLoading`; empty otherwise.
+	 *
+	 * @property skeletonRows
+	 * @type Array
+	 */
+	get skeletonRows() {
+		return this.args.isLoading ? Array.from({ length: SKELETON_ROWS }, (_, index) => index) : [];
 	}
 
 	/**
@@ -243,6 +321,18 @@ export default class AppUiDataTableComponent extends Component {
 	@action
 	sort(column) {
 		this.args.onSort?.(column.sortKey);
+	}
+
+	/**
+	 * Flips the order of the applied sort (the phone sort control); the owner toggles it when the same key is sent.
+	 *
+	 * @method toggleOrder
+	 */
+	@action
+	toggleOrder() {
+		if (this.sortedColumn) {
+			this.args.onSort?.(this.sortedColumn.sortKey);
+		}
 	}
 
 	@action
@@ -277,7 +367,7 @@ export default class AppUiDataTableComponent extends Component {
 	 *
 	 * @method select
 	 * @param {Object} record the record of the row
-	 * 	 */
+	 */
 	@action
 	select(record) {
 		let checked = !this.isSelected(record);
