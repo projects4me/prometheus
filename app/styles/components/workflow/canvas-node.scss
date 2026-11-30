@@ -1,41 +1,45 @@
-// Canvas node and ports (app/components/workflow/canvas-node.hbs); the run states follow the selection, as before. Owner: aprom-5102.
+// Canvas node and ports (app/components/workflow/canvas-node.hbs); the run states follow the selection, as before.
+// The pixel sizes of the border, the header and the ports are the geometry the edges are drawn from
+// (utils/workflow/node-geometry.js): change them together. Owner: aprom-5102, Phase 4 in aprom-5171.
 
-.workflow-editor {
-  .workflow-node {
-    position: absolute;
-    background-color: var(--p4m-color-surface);
-    border: 1px solid var(--p4m-color-text-disabled);
-    border-top: 3px solid var(--p4m-color-text-muted); // NODE_BORDER_TOP in utils/workflow/node-geometry.js
-    cursor: default;
+.workflow-node {
+  position: absolute;
+  background-color: var(--p4m-color-surface);
+  border: 1px solid var(--p4m-color-border-strong);
+  border-top: 3px solid var(--p4m-color-text-muted); // NODE_BORDER_TOP in utils/workflow/node-geometry.js
+  border-radius: var(--p4m-radius-control);
+  cursor: default;
 
-    &.workflow-node-trigger {
-      border-top-color: var(--p4m-color-warning);
-    }
-
-    &.workflow-node-condition {
-      border-top-color: var(--p4m-color-link);
-    }
-
-    &.workflow-node-actor {
-      border-top-color: var(--p4m-color-brand);
-    }
-
-    &.workflow-node-action {
-      border-top-color: var(--p4m-color-success);
-    }
-
-    &.selected {
-      border-color: var(--p4m-color-brand);
-    }
-
-    &.has-errors {
-      border-color: var(--p4m-color-danger);
-    }
+  &--trigger {
+    border-top-color: var(--p4m-color-warning);
   }
 
-  .workflow-node-header {
+  &--condition {
+    border-top-color: var(--p4m-color-link);
+  }
+
+  &--actor {
+    border-top-color: var(--p4m-color-brand);
+  }
+
+  &--action {
+    border-top-color: var(--p4m-color-success);
+  }
+
+  // the accent border: the selected step, and a step a test run went through
+  &--selected,
+  &--ran {
+    border-color: var(--p4m-color-brand);
+  }
+
+  &--error,
+  &--failed {
+    border-color: var(--p4m-color-danger);
+  }
+
+  &__header {
     position: relative;
-    padding: 0 10px 0 14px;
+    padding: 0 var(--p4m-space-10) 0 var(--p4m-space-15);
     line-height: 39px;
     border-bottom: 1px solid var(--p4m-color-border);
     cursor: move;
@@ -44,55 +48,55 @@
     text-overflow: ellipsis;
   }
 
-  .workflow-node-name {
-    font-weight: 600;
+  &__name {
+    font-weight: var(--p4m-font-weight-section);
     color: var(--p4m-color-text);
   }
 
-  .workflow-node-ports {
-    margin: 4px 0 0; // PORTS_MARGIN in utils/workflow/node-geometry.js
+  &__error {
+    float: right;
+    line-height: inherit;
+    color: var(--p4m-color-danger);
   }
 
-  .workflow-node-port {
+  &__ports {
+    margin: 4px 0 0; // PORTS_MARGIN in utils/workflow/node-geometry.js
+    padding: 0;
+    list-style: none;
+  }
+
+  &__port {
     position: relative;
-    padding: 0 14px 0 10px;
+    padding: 0 var(--p4m-space-15) 0 var(--p4m-space-10);
     text-align: right;
-    font-size: 12px;
+    font-size: var(--p4m-font-size-xs);
     color: var(--p4m-color-text-muted);
   }
+}
 
-  .workflow-port {
-    position: absolute;
-    width: 12px;
-    height: 12px;
-    border: 2px solid var(--p4m-color-text-muted);
-    background-color: var(--p4m-color-surface);
-    cursor: crosshair;
+.workflow-port {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--p4m-color-text-muted);
+  background-color: var(--p4m-color-surface);
+  cursor: crosshair;
 
-    &:hover,
-    &.active {
-      border-color: var(--p4m-color-brand);
-      background-color: var(--p4m-color-brand);
-    }
+  &:hover,
+  &--active {
+    border-color: var(--p4m-color-brand);
+    background-color: var(--p4m-color-brand);
   }
 
-  .workflow-port-input {
+  &--input {
     left: -7px;
     top: 50%;
     margin-top: -6px;
   }
 
-  .workflow-port-output {
+  &--output {
     right: -7px;
     top: 50%;
     margin-top: -6px;
-  }
-
-  .workflow-node.ran {
-    border-color: var(--p4m-color-brand);
-  }
-
-  .workflow-node.ran.failed {
-    border-color: var(--p4m-color-danger);
   }
 }

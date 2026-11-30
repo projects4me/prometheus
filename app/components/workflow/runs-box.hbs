@@ -1,37 +1,23 @@
-<div class="box box-info workflow-runs-section" data-workflow-runs-box>
-  <div class="box-header with-border">
-    <h3 class="box-title">{{t "views.app.workflow.runs.title"}}</h3>
-    <div class="box-tools pull-right">
-      <button type="button" class="btn btn-box-tool" title={{t "views.app.workflow.runs.close"}} data-close-runs {{on "click" @onClose}}>
-        <AppUi::Icon @name="times" />
-      </button>
-    </div>
-  </div>
-  <div class="box-body no-padding">
+<AppUi::Box @variant="info" @noPadding={{true}} class="workflow-runs" data-workflow-runs-box>
+  <:header>{{t "views.app.workflow.runs.title"}}</:header>
+  <:tools>
+    <AppUi::Button @variant="ghost" @size="sm" @iconOnly={{true}} @icon="times" title={{t "views.app.workflow.runs.close"}} aria-label={{t "views.app.workflow.runs.close"}} data-close-runs @onClick={{@onClose}} />
+  </:tools>
+  <:body>
     {{#if @runs.length}}
-      <table class="table table-hover">
-        <thead>
-          <tr>
-            <th>{{t "views.app.workflow.runs.started"}}</th>
-            <th>{{t "views.app.workflow.runs.entity"}}</th>
-            <th>{{t "views.app.workflow.runs.status"}}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {{#each @runs as |run|}}
-            <tr class={{if (eq run @selected) "active"}} data-run={{run.id}} {{on "click" (fn @onSelect run)}}>
-              <td><button type="button" class="btn btn-link btn-xs" aria-pressed={{if (eq run @selected) "true" "false"}}>{{run.startedAt}}</button></td>
-              <td>{{run.entityType}} {{run.entityId}}</td>
-              <td>{{run.status}}</td>
-            </tr>
-          {{/each}}
-        </tbody>
-      </table>
+      <ul class="workflow-runs__list">
+        {{#each @runs as |run|}}
+          <li class="workflow-runs__row {{if (eq run @selected) "workflow-runs__row--selected"}}">
+            <button type="button" class="workflow-runs__open" data-run={{run.id}} aria-pressed={{if (eq run @selected) "true" "false"}} {{on "click" (fn @onSelect run)}}>
+              <span class="workflow-runs__started">{{run.startedAt}}</span>
+              <span class="workflow-runs__entity">{{run.entityType}} {{run.entityId}}</span>
+              <span class="workflow-runs__status">{{run.status}}</span>
+            </button>
+          </li>
+        {{/each}}
+      </ul>
     {{else}}
-      <p class="text-center text-muted" data-no-runs>
-        <AppUi::Icon @name="info-circle" />
-        {{t "views.app.workflow.runs.empty"}}
-      </p>
+      <AppUi::EmptyState @icon="info-circle" @message={{t "views.app.workflow.runs.empty"}} data-no-runs />
     {{/if}}
-  </div>
-</div>
+  </:body>
+</AppUi::Box>

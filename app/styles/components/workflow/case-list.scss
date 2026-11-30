@@ -1,7 +1,5 @@
-// Case list (app/components/workflow/case-list.hbs), under the workflow editor page. Owner: aprom-5102.
+// Case list (app/components/workflow/case-list.hbs). Owner: aprom-5102, Phase 4 in aprom-5171.
 
-.workflow-editor {
-  .workflow-case-list .workflow-case {
-    margin-bottom: 10px;
-  }
+.workflow-case-list .workflow-case {
+  margin-bottom: var(--p4m-space-10);
 }

@@ -1,0 +1,55 @@
+// The workflow editor page (templates/app/workflow/page.hbs): the details box, the three-column layout and the
+// runs row under it. The parts have their own files in components/workflow/. Owner: aprom-5171.
+
+.workflow-editor {
+  &__version {
+    font-size: var(--p4m-font-size-small);
+    font-weight: var(--p4m-font-weight-regular);
+    color: var(--p4m-color-text-muted);
+  }
+
+  // palette | canvas | step form; below 1180px the palette takes its own row on top, below 860px it is one column
+  &__layout {
+    display: grid;
+    grid-template-columns: 220px minmax(0, 1fr) 320px;
+    gap: var(--p4m-space-16);
+    align-items: start;
+    margin-top: var(--p4m-space-16);
+
+    @media (max-width: 1180px) {
+      grid-template-columns: minmax(0, 1fr) 320px;
+
+      > .workflow-palette {
+        grid-column: 1 / -1;
+      }
+    }
+
+    @media (max-width: 860px) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  &__runs {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    gap: var(--p4m-space-16);
+    align-items: start;
+    margin-top: var(--p4m-space-16);
+
+    @media (max-width: 860px) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+}
+
+.workflow-details {
+  &__fields {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 3fr) minmax(0, 5fr);
+    gap: var(--p4m-space-16);
+
+    @media (max-width: 860px) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+}

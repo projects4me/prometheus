@@ -1,18 +1,7 @@
 <div class="workflow-condition-list" data-condition-list>
   {{#each this.rows key="index" as |row|}}
     <div class="workflow-condition" data-condition={{row.index}}>
-      <div class="box-tools pull-right">
-        <button
-          type="button"
-          class="btn btn-box-tool"
-          disabled={{@locked}}
-          title={{t "views.app.workflow.config.removeCondition"}}
-          data-remove-condition
-          {{on "click" (fn this.remove row.index)}}
-        >
-          <AppUi::Icon @name="times" />
-        </button>
-      </div>
+      <AppUi::Button @variant="ghost" @size="sm" @iconOnly={{true}} @icon="times" class="workflow-condition__remove" disabled={{@locked}} title={{t "views.app.workflow.config.removeCondition"}} aria-label={{t "views.app.workflow.config.removeCondition"}} data-remove-condition @onClick={{fn this.remove row.index}} />
       <FormFields::FieldRelate
         @label={{t "views.app.workflow.config.conditionField"}}
         @options={{this.fieldOptions}}
@@ -49,7 +38,7 @@
       {{/if}}
     </div>
   {{/each}}
-  <button type="button" class="btn btn-default btn-xs" disabled={{@locked}} data-add-condition {{on "click" this.add}}>
-    <AppUi::Icon @name="plus" /> {{t "views.app.workflow.config.addCondition"}}
-  </button>
+  <AppUi::Button @variant="default" @size="sm" @icon="plus" disabled={{@locked}} data-add-condition @onClick={{this.add}}>
+    {{t "views.app.workflow.config.addCondition"}}
+  </AppUi::Button>
 </div>

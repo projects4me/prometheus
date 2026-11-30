@@ -171,7 +171,7 @@ export const then = function () {
         },
         {
             "The $kind step shows the message $message": (assert) => async function (kind, message) {
-                assert.dom(`${NODE(kind)}.has-errors`).exists();
+                assert.dom(`${NODE(kind)}.workflow-node--error`).exists();
                 assert.dom('[data-node-errors]').hasText(message);
             }
         },

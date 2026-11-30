@@ -1,21 +1,21 @@
 {{! Moving a node and drawing a connection start on the press. }}
 {{! template-lint-disable no-pointer-down-event-binding }}
 <div
-  class="workflow-node workflow-node-{{@node.category}} {{if @selected 'selected'}} {{if this.step (concat 'ran ' this.step.status)}} {{if @node.errors.length 'has-errors'}}"
+  class="workflow-node workflow-node--{{@node.category}} {{if @selected 'workflow-node--selected'}} {{if this.step (concat 'workflow-node--ran workflow-node--' this.step.status)}} {{if @node.errors.length 'workflow-node--error'}}"
   style={{this.style}}
   data-workflow-node={{@node.key}}
   data-node-kind={{@node.kind}}
   data-step-status={{this.step.status}}
 >
   <div
-    class="workflow-node-header"
+    class="workflow-node__header"
     style={{this.headerStyle}}
     data-node-header
     {{on "pointerdown" (fn @onHeaderDown @node)}}
   >
     {{#if @node.hasInput}}
       <span
-        class="workflow-port workflow-port-input"
+        class="workflow-port workflow-port--input"
         role="button"
         title={{t "views.app.workflow.canvas.input"}}
         data-input-port={{@node.key}}
@@ -23,17 +23,17 @@
       ></span>
     {{/if}}
     <AppUi::Icon @name={{this.icon}} />
-    <span class="workflow-node-name">{{if @node.name @node.name (t (kind-label @node.kind))}}</span>
+    <span class="workflow-node__name">{{if @node.name @node.name (t (kind-label @node.kind))}}</span>
     {{#if @node.errors.length}}
-      <AppUi::Icon @name="exclamation-circle" class="text-red pull-right" title={{join " " @node.errors}} data-node-error />
+      <AppUi::Icon @name="exclamation-circle" class="workflow-node__error" title={{join " " @node.errors}} data-node-error />
     {{/if}}
   </div>
-  <ul class="list-unstyled workflow-node-ports">
+  <ul class="workflow-node__ports">
     {{#each @node.ports as |port|}}
-      <li class="workflow-node-port" style={{this.portStyle}}>
-        <span class="workflow-port-label">{{port}}</span>
+      <li class="workflow-node__port" style={{this.portStyle}}>
+        <span class="workflow-node__port-label">{{port}}</span>
         <span
-          class="workflow-port workflow-port-output {{if (eq @pendingPort port) 'active'}}"
+          class="workflow-port workflow-port--output {{if (eq @pendingPort port) 'workflow-port--active'}}"
           role="button"
           title={{t "views.app.workflow.canvas.output"}}
           data-output-port={{port}}
@@ -41,7 +41,7 @@
         ></span>
       </li>
     {{else}}
-      <li class="workflow-node-port text-muted" style={{this.portStyle}}>{{t "views.app.workflow.canvas.noPorts"}}</li>
+      <li class="workflow-node__port workflow-node__port--none" style={{this.portStyle}}>{{t "views.app.workflow.canvas.noPorts"}}</li>
     {{/each}}
   </ul>
 </div>

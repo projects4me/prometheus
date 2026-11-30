@@ -109,9 +109,9 @@ add|ember-template-lint|no-curly-component-invocation|25|15|25|15|5780c8d4d9253a
 add|ember-template-lint|no-curly-component-invocation|27|12|27|12|cd126b92c08ea5865b77e61baa8605e56791c4fc|1794614400000|||app/components/widgets/weekly-activities.hbs
 add|ember-template-lint|no-curly-component-invocation|24|11|24|11|5780c8d4d9253acbf670df16315f88e74ca629e9|1794614400000|||app/components/widgets/weekly-issue-timelogs.hbs
 add|ember-template-lint|no-curly-component-invocation|26|8|26|8|cd126b92c08ea5865b77e61baa8605e56791c4fc|1794614400000|||app/components/widgets/weekly-issue-timelogs.hbs
-add|ember-template-lint|require-presentational-children|51|14|51|14|a3c0f616ab629dd415665d80bc84fd03edd48241|1794614400000|||app/components/workflow/flow-canvas.hbs
-add|ember-template-lint|require-presentational-children|52|14|52|14|f42cdb2daf6ac720e9b582d99017e9564aff939b|1794614400000|||app/components/workflow/flow-canvas.hbs
-add|ember-template-lint|no-invalid-interactive|22|77|22|77|ea89ce5e30fb20d89bf0a393e4db1537da8bca49|1794614400000|||app/components/workflow/runs-box.hbs
+remove|ember-template-lint|require-presentational-children|51|14|51|14|a3c0f616ab629dd415665d80bc84fd03edd48241|1794614400000|||app/components/workflow/flow-canvas.hbs
+remove|ember-template-lint|require-presentational-children|52|14|52|14|f42cdb2daf6ac720e9b582d99017e9564aff939b|1794614400000|||app/components/workflow/flow-canvas.hbs
+remove|ember-template-lint|no-invalid-interactive|22|77|22|77|ea89ce5e30fb20d89bf0a393e4db1537da8bca49|1794614400000|||app/components/workflow/runs-box.hbs
 add|ember-template-lint|no-empty-headings|2|2|2|2|69a3602c1e1e951e42a2ff99fd84b14f6ff52be1|1794614400000|||app/templates/app/settings-loading.hbs
 add|ember-template-lint|no-curly-component-invocation|14|25|14|25|df96a559278c68873d64aab34f1a31d36c2a20ba|1794614400000|||tests/integration/helpers/format-date-test.js
 add|ember-template-lint|no-curly-component-invocation|21|25|21|25|d302c2055458b50903234351639c7f5484ed2d33|1794614400000|||tests/integration/helpers/format-date-test.js

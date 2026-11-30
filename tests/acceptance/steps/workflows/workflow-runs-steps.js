@@ -66,7 +66,7 @@ export const then = function () {
         },
         {
             "The canvas marks the step $kind as ran": (assert) => async function (kind) {
-                assert.dom(`${NODE(kind)}.ran`).exists();
+                assert.dom(`${NODE(kind)}.workflow-node--ran`).exists();
             }
         },
         {

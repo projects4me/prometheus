@@ -164,7 +164,7 @@ Screens use these, but the canvas library has no card for them. Write their comp
 - ~~`AppUi::TaskBoard::MoveIssue`~~ (done, [components/task-board-move-issue.md](components/task-board-move-issue.md), aprom-5152)
   (specified inside the gantt, board and issue screen specs).
 - ~~`AppUi::Language`~~: done, [components/language.md](components/language.md) (aprom-5166).
-- Workflow canvas: `Workflow::FlowCanvas`, `CanvasNode`, `NodePalette`.
+- ~~Workflow canvas: `Workflow::FlowCanvas`, `CanvasNode`, `NodePalette`~~: done, [components/workflow-canvas.md](components/workflow-canvas.md) (aprom-5171).
 - A log / preformatted JSON viewer (workflow run).
 - A calendar month grid and agenda list (none exists).
 - `AppUi::Language`, and the feature components of ideas and threads (`Idea::*`, `Conversation::*`,

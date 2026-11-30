@@ -1,7 +1,7 @@
-// Node palette (app/components/workflow/node-palette.hbs), under the workflow editor page. Owner: aprom-5102.
+// Node palette (app/components/workflow/node-palette.hbs). Owner: aprom-5102, Phase 4 in aprom-5171.
 
-.workflow-editor {
-  .workflow-palette-group {
+.workflow-palette {
+  &__group {
     border-bottom: 1px solid var(--p4m-color-border);
 
     &:last-child {
@@ -9,21 +9,41 @@
     }
   }
 
-  .workflow-palette-heading {
+  &__heading {
     margin: 0;
-    padding: 10px 10px 4px;
-    font-size: 14px;
-    font-weight: 600;
+    padding: var(--p4m-space-10) var(--p4m-space-10) var(--p4m-space-4);
+    font-size: var(--p4m-font-size-body);
+    font-weight: var(--p4m-font-weight-section);
     color: var(--p4m-color-text);
   }
 
-  .workflow-palette-item {
-    cursor: grab;
-    padding: 4px 10px 4px 28px;
+  &__list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
 
-    &.disabled {
+  &__item {
+    display: block;
+    width: 100%;
+    padding: var(--p4m-space-4) var(--p4m-space-10) var(--p4m-space-4) var(--p4m-space-30);
+    border: 0;
+    background: transparent;
+    color: var(--p4m-color-text);
+    font: inherit;
+    text-align: left;
+    overflow-wrap: anywhere;
+    cursor: grab;
+
+    &:hover {
+      background-color: var(--p4m-color-surface-hover);
+    }
+
+    &--disabled,
+    &--disabled:hover {
       cursor: not-allowed;
       color: var(--p4m-color-text-muted);
+      background: transparent;
     }
   }
 }

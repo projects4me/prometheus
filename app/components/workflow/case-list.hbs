@@ -1,22 +1,11 @@
 <div class="workflow-case-list" data-case-list>
   {{#each this.rows key="index" as |row|}}
-    <div class="box box-default workflow-case" data-case={{row.index}}>
-      <div class="box-header with-border">
-        <h3 class="box-title">{{t "views.app.workflow.config.caseTitle" number=(inc row.index)}}</h3>
-        <div class="box-tools pull-right">
-          <button
-            type="button"
-            class="btn btn-box-tool"
-            disabled={{@locked}}
-            title={{t "views.app.workflow.config.removeCase"}}
-            data-remove-case
-            {{on "click" (fn this.remove row.index)}}
-          >
-            <AppUi::Icon @name="times" />
-          </button>
-        </div>
-      </div>
-      <div class="box-body">
+    <AppUi::Box @variant="default" class="workflow-case" data-case={{row.index}}>
+      <:header>{{t "views.app.workflow.config.caseTitle" number=(inc row.index)}}</:header>
+      <:tools>
+        <AppUi::Button @variant="ghost" @size="sm" @iconOnly={{true}} @icon="times" disabled={{@locked}} title={{t "views.app.workflow.config.removeCase"}} aria-label={{t "views.app.workflow.config.removeCase"}} data-remove-case @onClick={{fn this.remove row.index}} />
+      </:tools>
+      <:body>
         <FormFields::FieldText
           @label={{t "views.app.workflow.config.caseKey"}}
           @value={{row.entry.key}}
@@ -33,10 +22,10 @@
           @locked={{@locked}}
           @onChange={{fn this.changeConditions row.index}}
         />
-      </div>
-    </div>
+      </:body>
+    </AppUi::Box>
   {{/each}}
-  <button type="button" class="btn btn-default btn-xs" disabled={{@locked}} data-add-case {{on "click" this.add}}>
-    <AppUi::Icon @name="plus" /> {{t "views.app.workflow.config.addCase"}}
-  </button>
+  <AppUi::Button @variant="default" @size="sm" @icon="plus" disabled={{@locked}} data-add-case @onClick={{this.add}}>
+    {{t "views.app.workflow.config.addCase"}}
+  </AppUi::Button>
 </div>
