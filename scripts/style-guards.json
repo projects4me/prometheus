@@ -11,7 +11,6 @@
     "vendor/power-select.scss": 3
   },
   "genericClasses": {
-    "components/app-ui/accordion.scss": 3,
     "components/app-ui/data-table.scss": 1,
     "components/app-ui/dropdown.scss": 2,
     "components/app-ui/gantt-chart/dependency-layer.scss": 2,
@@ -77,7 +76,6 @@
     "components/app-layouts/notifications-sidebar.scss": 1,
     "components/app-ui-skeleton.scss": 3,
     "components/app-ui-toolbar.scss": 1,
-    "components/app-ui/accordion.scss": 1,
     "components/app-ui/gantt-chart/dependency-layer.scss": 1,
     "components/app-ui/gantt-chart/gantt-bar.scss": 1,
     "components/app-ui/gantt-chart/gantt-chart.scss": 1,
