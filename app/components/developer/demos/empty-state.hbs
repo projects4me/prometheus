@@ -6,7 +6,7 @@
         <AppUi::EmptyState @icon={{if this.customIcon "search"}} @message="No records found.">
           <:action>
             {{#if this.withAction}}
-              <button type="button" class="btn btn-link quick-list__state-action">Clear the search</button>
+              <AppUi::Button @variant="link">Clear the search</AppUi::Button>
             {{/if}}
           </:action>
         </AppUi::EmptyState>

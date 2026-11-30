@@ -184,7 +184,7 @@ export const when = function () {
         },
         {
             "User retries the idea list": (assert) => async function () {
-                await click(`${BROWSER} [data-test-quick-list-retry]`);
+                await click(`${BROWSER} [data-test-error-state-retry]`);
                 assert.ok(true, 'User retries the idea list');
             }
         },

@@ -1,0 +1,11 @@
+<div class="app-ui-error-state" role="alert" data-test-error-state ...attributes>
+  <AppUi::Icon @name="exclamation-triangle" class="app-ui-error-state__icon" data-test-error-state-icon />
+  <span class="app-ui-error-state__message" data-test-error-state-message>{{if @message @message (t "components.errorState.message")}}</span>
+  {{#if @onRetry}}
+    <span class="app-ui-error-state__action">
+      <AppUi::Button @variant="link" @onClick={{@onRetry}} data-test-error-state-retry>
+        {{t "components.errorState.retry"}}
+      </AppUi::Button>
+    </span>
+  {{/if}}
+</div>

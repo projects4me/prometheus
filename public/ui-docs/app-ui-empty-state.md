@@ -11,7 +11,7 @@
 
 ## Blocks
 
-- action: a link or button, such as `btn btn-link quick-list__state-action`, shown after the message.
+- action: a link or button, such as `<AppUi::Button @variant="link" />`, shown after the message.
 
 ## Events
 
