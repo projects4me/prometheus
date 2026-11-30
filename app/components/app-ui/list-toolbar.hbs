@@ -12,20 +12,20 @@
 <div class="list-controls {{if (eq @position "bottom") "list-controls-bottom"}}" data-test-list-toolbar data-test-list-toolbar-position={{if (eq @position "bottom") "bottom" "top"}} ...attributes>
   {{#if this.selection}}
     {{#if (gt this.count 0)}}
-      <div class="quick-list-selection" data-test-list-toolbar-selection-bar>
+      <div class="list-toolbar__selection" data-test-list-toolbar-selection-bar>
         <QuickList::SelectAll @state={{this.state}} @onToggle={{this.toggleAll}} />
-        <strong class="quick-list-selection-count" data-test-list-toolbar-count>
+        <strong class="list-toolbar__selection-count" data-test-list-toolbar-count>
           {{t "components.quickList.selection.count" count=this.count}}
         </strong>
         <span class="text-muted" data-test-list-toolbar-breakdown>
           {{t "components.listToolbar.breakdown" onPage=this.onPage otherPages=this.onOtherPages}}
         </span>
-        <div class="quick-list-selection-actions" data-test-list-toolbar-bulk>
+        <div class="list-toolbar__selection-actions" data-test-list-toolbar-bulk>
           {{yield this.ids this.clear to="bulkActions"}}
         </div>
         <button
           type="button"
-          class="btn btn-default btn-xs quick-list-selection-clear"
+          class="btn btn-default btn-xs list-toolbar__selection-clear"
           data-test-list-toolbar-clear
           title={{t "components.quickList.selection.clear"}}
           aria-label={{t "components.quickList.selection.clear"}}
@@ -33,7 +33,7 @@
         ><AppUi::Icon @name="times" /></button>
       </div>
     {{else}}
-      <div class="quick-list-selection" data-test-list-toolbar-idle>
+      <div class="list-toolbar__selection" data-test-list-toolbar-idle>
         <QuickList::SelectAll @state={{this.state}} @onToggle={{this.toggleAll}} />
         <span class="text-muted" data-test-list-toolbar-hint>{{t "components.listToolbar.hint"}}</span>
       </div>

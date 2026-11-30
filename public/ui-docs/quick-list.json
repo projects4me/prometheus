@@ -52,7 +52,7 @@
     }
   },
   "blocks": {
-    "actions": { "description": "Header tools, in the box tools of the header; the create button goes here", "yields": [] },
+    "actions": { "description": "Header tools, in the header tools; the create button goes here", "yields": [] },
     "search": { "description": "A slot under the header for EzSearchCompact; rendered as is", "yields": [] },
     "item": {
       "description": "One row per record",

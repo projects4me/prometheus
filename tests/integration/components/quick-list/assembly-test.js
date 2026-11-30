@@ -63,14 +63,14 @@ module('Integration | Component | quick-list assembly', function (hooks) {
         this.set('sortOptions', undefined);
         await render(LIST);
         assert.dom('[data-test-pager]').doesNotExist();
-        assert.dom('.quick-list-toolbar').doesNotExist();
+        assert.dom('.quick-list__toolbar').doesNotExist();
     });
 
     test('group and sort callbacks fire from the toolbar', async function (assert) {
         await render(LIST);
-        await click('.quick-list-toolbar-group button');
+        await click('.quick-list__toolbar-group button');
         await click('[data-test-group-option="status"]');
-        await click('.quick-list-toolbar-sort button');
+        await click('.quick-list__toolbar-sort button');
         await click('[data-test-sort-option="name"]');
         assert.deepEqual(this.calls, [['group', 'status'], ['sort', 'name', 'desc']]);
     });
@@ -105,7 +105,7 @@ module('Integration | Component | quick-list assembly', function (hooks) {
         assert.dom('[data-test-quick-list-check] .fa-check-square').exists();
         assert.dom('.quick-list__row--selected').exists({ count: 1 });
         assert.dom('[data-quick-list-selection]').exists('bar replaces the toolbar');
-        assert.dom('.quick-list-toolbar').doesNotExist();
+        assert.dom('.quick-list__toolbar').doesNotExist();
         assert.dom('[data-quick-list-selection] [data-quick-list-select-all]').hasAttribute('data-state', 'some');
         assert.dom('[data-test-bulk]').hasText('1');
 
@@ -116,7 +116,7 @@ module('Integration | Component | quick-list assembly', function (hooks) {
         await click('[data-test-bulk-clear]');
         assert.deepEqual(this.calls.pop(), ['select', []]);
         assert.dom('[data-quick-list-selection]').doesNotExist();
-        assert.dom('.quick-list-toolbar').exists();
+        assert.dom('.quick-list__toolbar').exists();
     });
 
     test('selection is cleared when the items change', async function (assert) {

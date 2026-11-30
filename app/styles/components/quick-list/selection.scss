@@ -1,18 +1,22 @@
-.quick-list-selection {
+// QuickList selection bar: replaces the toolbar while rows are selected.
+.quick-list__selection {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 6px 10px;
-  background: var(--p4m-slate-20);
+  gap: var(--p4m-space-8);
+  padding: var(--p4m-space-6) var(--p4m-space-10);
+  border-bottom: 1px solid var(--p4m-color-border);
+  background: var(--p4m-color-brand-subtle);
+}
 
-  .quick-list-selection-actions {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    flex: 1;
-  }
+.quick-list__selection-actions {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--p4m-space-6);
+  min-width: 0;
+}
 
-  .btn {
-    border-radius: var(--p4m-radius-none);
-  }
+.quick-list__selection-count {
+  overflow-wrap: anywhere;
 }

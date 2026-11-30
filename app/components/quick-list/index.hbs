@@ -1,4 +1,4 @@
-<div class="quick-list {{if @embedded 'quick-list--embedded' 'box box-primary'}}" data-test-quick-list {{on-update @items this.itemsChanged}} {{on-update @activeId this.activeChanged}} ...attributes>
+<div class="quick-list {{if @embedded 'quick-list--embedded'}}" data-test-quick-list {{on-update @items this.itemsChanged}} {{on-update @activeId this.activeChanged}} ...attributes>
   {{#unless @embedded}}
     <QuickList::Header @title={{@title}} @count={{this.items.length}} @total={{@total}} @hasNext={{@hasNext}} @showCount={{this.showCount}}>
       {{yield to="actions"}}
@@ -24,7 +24,7 @@
       </:start>
     </QuickList::Toolbar>
   {{/if}}
-  <div class="box-body no-padding quick-list__body">
+  <div class="quick-list__body">
     {{#if @isLoading}}
       {{#each this.skeletonRows}}
         <div class="quick-list__skeleton" data-test-quick-list-skeleton>
@@ -91,7 +91,7 @@
     {{/if}}
   </div>
   {{#if this.showPager}}
-    <AppUi::Pager class="quick-list-pagination" @offset={{this.offset}} @limit={{this.limit}} @total={{@total}} @hasMore={{@hasNext}} @count={{this.items.length}} @disabled={{@isLoading}} @onPageChange={{this.changeOffset}} />
+    <AppUi::Pager class="quick-list__pagination" @offset={{this.offset}} @limit={{this.limit}} @total={{@total}} @hasMore={{@hasNext}} @count={{this.items.length}} @disabled={{@isLoading}} @onPageChange={{this.changeOffset}} />
   {{/if}}
   {{yield to="footer"}}
 </div>

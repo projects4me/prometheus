@@ -1,24 +1,24 @@
 // QuickList toolbar. Controls wrap inside the box at any width; long labels truncate.
-.quick-list-toolbar {
+.quick-list__toolbar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 0.5rem;
+  gap: var(--p4m-space-8);
   min-width: 0;
   max-width: 100%;
-  padding: 0.4rem 10px;
+  padding: var(--p4m-space-5) var(--p4m-space-10);
 
-  .quick-list-toolbar-start {
+  .quick-list__toolbar-start {
     min-width: 0;
   }
 
-  .quick-list-toolbar-menus {
+  .quick-list__toolbar-menus {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: flex-end;
-    gap: 0.5rem;
+    gap: var(--p4m-space-8);
     min-width: 0;
     max-width: 100%;
     margin-left: auto;
@@ -32,7 +32,7 @@
   .app-ui-dropdown .app-ui-dropdown__trigger {
     height: auto;
     max-width: 100%;
-    border-radius: var(--p4m-radius-none);
+    border-radius: var(--p4m-radius-control);
 
     > span {
       min-width: 0;
@@ -42,21 +42,21 @@
     }
   }
 
-  .quick-list-toolbar-option {
+  .quick-list__toolbar-option {
     display: flex;
     justify-content: space-between;
     width: 100%;
-    padding: 0.3rem 1rem;
+    padding: var(--p4m-space-4) var(--p4m-space-15);
     border: 0;
-    border-radius: var(--p4m-radius-none);
+    border-radius: var(--p4m-radius-control);
     background: none;
     text-align: left;
   }
 
-  .quick-list-toolbar-option.is-current {
-    font-weight: 600;
+  .quick-list__toolbar-option.is-current {
+    font-weight: var(--p4m-font-weight-600);
 
-    // The current option is crimson text, also on hover and focus (the dropdown's standard menu has no fill).
+    // The current option is brand text, also on hover and focus (the dropdown's standard menu has no fill).
     &,
     &:hover,
     &:focus {

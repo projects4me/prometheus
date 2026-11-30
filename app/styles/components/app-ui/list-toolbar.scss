@@ -15,10 +15,21 @@
   min-width: 220px;
 }
 
-.list-controls .quick-list-selection {
-  display: inline-flex;
+.list-toolbar__selection {
+  display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--p4m-space-8);
+  padding: var(--p4m-space-6) var(--p4m-space-10);
+  background: var(--p4m-color-brand-subtle);
+}
+
+.list-toolbar__selection-actions {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--p4m-space-6);
 }
 
 .list-controls.list-controls-bottom {

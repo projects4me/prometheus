@@ -58,12 +58,12 @@ module('Integration | Component | app-ui/gantt-chart/issue-list', function (hook
     test('activeId marks the item and expands a collapsed group', async function (assert) {
         this.set('activeId', '1');
         await renderList();
-        assert.dom('[data-issue-id="1"]').hasClass('quick-list-item--active');
+        assert.dom('[data-issue-id="1"]').hasClass('is-active');
         await click('[data-test-quick-list-group="m2"] [data-test-quick-list-group-toggle]');
         assert.dom('[data-issue-id="3"]').doesNotExist();
         this.set('activeId', '3');
         await settled();
-        assert.dom('[data-issue-id="3"]').hasClass('quick-list-item--active');
-        assert.dom('[data-issue-id="1"]').doesNotHaveClass('quick-list-item--active');
+        assert.dom('[data-issue-id="3"]').hasClass('is-active');
+        assert.dom('[data-issue-id="1"]').doesNotHaveClass('is-active');
     });
 });

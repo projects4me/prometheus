@@ -10,7 +10,7 @@ import CollapseState from 'prometheus/utils/quick-list/collapse-state';
 import { groupItems } from 'prometheus/utils/quick-list/group-items';
 
 /**
- * A narrow list of records inside a `box box-primary`: a header with the title and count, an optional
+ * A narrow list of records inside a bordered box: a header with the title and count, an optional
  * search slot, one row per record and the loading, empty and error states.
  *
  * QuickList only displays what it is given. It never loads data: the caller owns the queries, the
@@ -30,11 +30,11 @@ import { groupItems } from 'prometheus/utils/quick-list/group-items';
  * - `@onClearSearch` {Function}: called by the "Clear the search" button of the default empty state;
  *   the button is hidden without it.
  * - `@title` {String}: the box title, already translated. When embedded, the noun after the count (`11 Issues`).
- * - `@embedded` {Boolean}: renders the list flat inside a larger panel: no `box box-primary` frame and no
+ * - `@embedded` {Boolean}: renders the list flat inside a larger panel: no box frame and no
  *   header (so no `<:actions>`); the count moves to the start of the toolbar, which is then always shown.
  *
  * Named blocks:
- * - `<:actions>`: header tools, rendered in the header's `box-tools`.
+ * - `<:actions>`: header tools, rendered in the header's `quick-list__tools`.
  * - `<:search>`: a slot under the header for `<EzSearchCompact>`; rendered as is, without a wrapper.
  * - `<:item as |record Item|>`: one row per record. `Item` is `QuickList::Item` with `@isActive`
  *   already set from `@activeId`; pass it `@route`/`@model` and fill its `<:primary>` and `<:secondary>`

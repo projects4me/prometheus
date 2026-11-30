@@ -42,3 +42,7 @@ Each has a picture on the card: Loading, Empty, Error.
 | Case | Rule |
 |---|---|
 | Long primary text | Primary and secondary text clamp to two lines each; the full text is on the record. |
+
+## Classes
+
+Restyled in aprom-5144. Root `.quick-list` (a bordered card; `--embedded` drops the frame). Parts: `quick-list__header`, `__title`, `__tools`, `__count`, `__toolbar` (`-start`, `-menus`, `-option`, `-group`, `-sort`), `__selection` (`-count`, `-actions`, `-clear`), `__select-all`, `__body`, `__items`, `__row`, `__group-section`, `__group-heading`, `__group-label`, `__group-count`, `__skeleton`, `__state`, `__pagination`. `QuickList::Item` is `.quick-list-item` (`__primary`, `__secondary`, `__leading`, `__body`, `__trailing`, `__wrap`; `--with-leading`, `--with-trailing`; state `is-active`). No `box`, `box-primary` or `badge` classes.
