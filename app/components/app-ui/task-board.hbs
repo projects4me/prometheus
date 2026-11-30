@@ -1,113 +1,105 @@
-<div class="board-container" {{initialize-sortable group=@group scroll=@scroll scrollSensitivity=@scrollSensitivity scrollSpeed=@scrollSpeed sort=@sort forceFallback=@forceFallback disableSortable=@disableSortable animationSpeed=@animationSpeed dragClass=@dragClass chosenClass=@chosenClass updateIssue=@updateIssue paramsQuery=@paramsQuery creatingIssue=this.creatingIssue newMilestoneAdded=this.newMilestoneAdded milestones=@milestones activeMilestoneId=this.activeMilestoneKey}}>
-  <div class="nav-tabs-custom">
-    {{!-- Phones: the tabs are replaced by one milestone dropdown with the Complete button beside it --}}
-    <div class="milestone-select-row" data-milestone-select-row>
-      <AppUi::Select
-        class="milestone-select"
-        @options={{@milestones}}
-        @selected={{this.selectedMilestone}}
-        @onChange={{this.selectMilestoneFromDropdown}}
-        @searchEnabled={{false}}
-        as |milestone|
-      >
-        {{t (concat "views.app.milestone.lists.type." milestone.milestoneType)}} {{milestone.name}} ({{milestone.issues.length}})
-      </AppUi::Select>
-      <AppUi::DottedAddButton
-        @onClick={{this.showCreateMilestoneDialog}}
-        @title={{t "views.app.board.milestone.create"}}
-        @data-add="milestone-create-mobile"
-        @aclContext="project.create"
-      />
-      {{#if (not-eq this.selectedMilestone.milestoneType "backlog")}}
-        <AppUi::Button
-          class="milestone-mark-complete-button milestone-mark-complete-mobile"
-          @onClick={{this.toggleMarkMilestoneAsComplete}}
-          title={{t "views.app.board.milestone.markComplete.confirm"}}
-        >
-          <AppUi::Icon @name="check" />
-          {{t "views.app.board.milestone.markComplete.short"}}
-        </AppUi::Button>
-      {{/if}}
-    </div>
-    <ul class="nav nav-tabs milestone-tabs" role="tablist">
-      {{#each @milestones as |milestone|}}
-        <li role="presentation" class="milestone-tab {{if (eq milestone this.activeMilestone) "active" ""}} not-draggable" data-milestone-tab data-milestone-id={{if milestone.id milestone.id "backlog"}}>
-          <a href="#tab_{{if milestone.id milestone.id "backlog"}}" role="tab" aria-selected={{if (eq milestone this.activeMilestone) "true" "false"}} aria-expanded={{if (eq milestone this.activeMilestone) "true" "false"}} {{on "click" (fn this.selectMilestone milestone)}}>
-            <span data-milestone-tab-name>{{t (concat "views.app.milestone.lists.type." milestone.milestoneType)}} {{milestone.name}}</span>
-            <span class="label label-default milestone-tab-count" data-milestone-issue-count title={{t "views.app.board.milestone.issueCount" count=milestone.issues.length}}>{{milestone.issues.length}}</span>
-          </a>
-          <div class="drop-zone-area">
-          </div>
-        </li>
-      {{/each}}
-      {{!-- Create Milestone Button --}}
-      <li class="milestone-tab not-draggable">
-        <AppUi::DottedAddButton 
-          @onClick={{this.showCreateMilestoneDialog}}
-          @title={{t "views.app.board.milestone.create"}}
-          @data-add="milestone-create"
-          @aclContext="project.create"
-        />
-      </li>
-
-      {{!-- Mark as complete button, only when active milestone is not backlog --}}
-      {{#if (not-eq this.activeMilestone.milestoneType "backlog")}}
-        <li class="milestone-close-tab">
+<div class="task-board" {{initialize-sortable group=@group scroll=@scroll scrollSensitivity=@scrollSensitivity scrollSpeed=@scrollSpeed sort=@sort forceFallback=@forceFallback disableSortable=@disableSortable animationSpeed=@animationSpeed dragClass=@dragClass chosenClass=@chosenClass updateIssue=@updateIssue paramsQuery=@paramsQuery creatingIssue=this.creatingIssue newMilestoneAdded=this.newMilestoneAdded milestones=@milestones activeMilestoneId=this.activeMilestoneKey}}>
+  <AppUi::Box @noPadding={{true}} class="task-board__bar" data-test-task-board-bar>
+    <:top>
+      <AppUi::Tabs @active={{this.activeMilestoneKey}} @onChange={{this.selectMilestoneByKey}} class="task-board__tabs">
+        <:tabs as |tabs|>
+          {{#each @milestones as |milestone|}}
+            <tabs.tab
+              @name={{if milestone.id (concat milestone.id) "backlog"}}
+              @count={{milestone.issues.length}}
+              class="task-board__tab"
+              title={{call (fn this.milestoneLabel milestone)}}
+              data-milestone-tab
+              data-milestone-id={{if milestone.id milestone.id "backlog"}}
+            >
+              <span class="task-board__tab-name" data-milestone-tab-name>{{call (fn this.milestoneLabel milestone)}}</span>
+              <span class="task-board__drop-zone"></span>
+            </tabs.tab>
+          {{/each}}
           <AppUi::Button
-            class="milestone-mark-complete-button"
-            @onClick={{this.toggleMarkMilestoneAsComplete}}
-            title={{t "views.app.board.milestone.markComplete.confirm"}}
+            class="task-board__new-milestone task-board__tab--fixed"
+            @variant="ghost"
+            @aclContext="project.create"
+            @onClick={{this.showCreateMilestoneDialog}}
+            title={{t "views.app.board.milestone.create"}}
+            data-add="milestone-create"
           >
-            <AppUi::Icon @name="check" />
-            {{t "views.app.board.milestone.markComplete.confirm"}}
+            <AppUi::Icon @name="plus" />
+            {{t "views.app.board.milestone.create"}}
           </AppUi::Button>
-        </li>
-      {{/if}}
-    </ul>
-    {{#if @querySchema}}
-      <span class="milestone-filters" data-milestones-taskboard-search>
-        <EzSearchCompact
-          @linear={{true}}
-          @schema={{@querySchema}}
-          @query={{@paramsQuery}}
-          @savedSearches={{@savedSearches}}
-          @activeSavedSearchId={{@selectedSearchId}}
-          @onSavedSearchChange={{@selectSavedSearch}}
-          @onApply={{@applyQuery}}
-          @onSave={{@showSaveSearchDialog}}
-          @onUpdateSavedSearch={{@updateSavedSearch}}
-          @aclContext="issue.read"
-        />
-      </span>
-    {{/if}}
-    <div class="tab-content">
-      {{#each @milestones as |milestone|}}
-        <div class="tab-pane {{if (eq milestone this.activeMilestone) "active" ""}}" id="tab_{{if milestone.id milestone.id "backlog"}}">
-          <AppUi::TaskBoard::Milestones
-            @milestone={{milestone}}
-            @group={{@group}}
-            @statuses={{@statuses}}
-            @statusClass={{@statusClass}}
-            @blockers={{@blockers}}
-            @openIssue={{@openIssue}}
-            @selectIssue={{this.selectIssue}}
-            @validateField={{@validateField}}
-            @selectStatic={{@selectStatic}}
-            @selectRelated={{@selectRelated}}
-            @save={{this.saveIssue}}
-            @message={{@message}}
-            @issueTypes={{@issueTypes}}
-            @membersList={{@membersList}}
-            @members={{@members}}
-            @moveIssue={{@moveIssue}}
-            @milestones={{@milestones}}
-            @search={{@search}}
-            @getMilestoneProgress={{@getMilestoneProgress}}
-            @getCompletedIssuesCount={{@getCompletedIssuesCount}}            
+        </:tabs>
+        <:tools>
+          {{#if this.activeMilestone}}
+            <div class="task-board__progress" data-milestone-progress>
+              <AppUi::StatTile::Progress
+                @value={{this.milestoneProgress}}
+                @label={{t "views.app.project.detail.milestone.progress" closed=this.completedIssuesCount total=this.activeMilestone.issues.length}}
+              />
+              <span class="task-board__progress-value">{{this.milestoneProgress}}%</span>
+            </div>
+            {{#if (not-eq this.activeMilestone.milestoneType "backlog")}}
+              <AppUi::Button
+                class="task-board__complete"
+                @onClick={{this.toggleMarkMilestoneAsComplete}}
+                title={{t "views.app.board.milestone.markComplete.confirm"}}
+              >
+                <AppUi::Icon @name="check" />
+                {{t "views.app.board.milestone.markComplete.confirm"}}
+              </AppUi::Button>
+            {{/if}}
+          {{/if}}
+        </:tools>
+        <:panes></:panes>
+      </AppUi::Tabs>
+    </:top>
+    <:bottom>
+      {{#if @querySchema}}
+        <div class="task-board__search" data-milestones-taskboard-search>
+          <EzSearchCompact
+            @linear={{true}}
+            @schema={{@querySchema}}
+            @query={{@paramsQuery}}
+            @savedSearches={{@savedSearches}}
+            @activeSavedSearchId={{@selectedSearchId}}
+            @onSavedSearchChange={{@selectSavedSearch}}
+            @onApply={{@applyQuery}}
+            @onSave={{@showSaveSearchDialog}}
+            @onUpdateSavedSearch={{@updateSavedSearch}}
+            @aclContext="issue.read"
           />
         </div>
-      {{/each}}
-    </div>
+      {{/if}}
+    </:bottom>
+  </AppUi::Box>
+  <div class="task-board__panes">
+    {{#each @milestones as |milestone|}}
+      <div class="task-board__pane {{if (eq milestone this.activeMilestone) "task-board__pane--open"}}" id="tab_{{if milestone.id milestone.id "backlog"}}">
+        <AppUi::TaskBoard::Milestones
+          @milestone={{milestone}}
+          @group={{@group}}
+          @statuses={{@statuses}}
+          @statusClass={{@statusClass}}
+          @blockers={{@blockers}}
+          @openIssue={{@openIssue}}
+          @onLanesChange={{@onLanesChange}}
+          @selectIssue={{this.selectIssue}}
+          @selectedIssueId={{@selectedIssueId}}
+          @validateField={{@validateField}}
+          @selectStatic={{@selectStatic}}
+          @selectRelated={{@selectRelated}}
+          @save={{this.saveIssue}}
+          @message={{@message}}
+          @issueTypes={{@issueTypes}}
+          @membersList={{@membersList}}
+          @members={{@members}}
+          @moveIssue={{@moveIssue}}
+          @milestones={{@milestones}}
+          @search={{@search}}
+          @getMilestoneProgress={{@getMilestoneProgress}}
+          @getCompletedIssuesCount={{@getCompletedIssuesCount}}
+        />
+      </div>
+    {{/each}}
   </div>
 </div>
 
@@ -207,7 +199,7 @@
   </AppUi::Modal>
 {{/if}}
 
-{{!-- Close Milestone Confirmation Modal --}}
+{{!-- Complete milestone: the default (not danger) confirmation --}}
 {{#if this.showMarkMilestoneAsCompleteModal}}
   <AppUi::Modal
     @title="views.app.board.milestone.markComplete.title"
@@ -215,21 +207,10 @@
     @confirmLabel="views.app.board.milestone.markComplete.confirm"
     @onClose={{this.cancelMarkMilestoneAsComplete}}
     @confirm={{this.markMilestoneAsComplete}}
+    @size="sm"
   >
-    <div class="close-milestone-confirmation">
-      <div class="alert alert-warning flex-row flex-ai-c">
-        <AppUi::Icon @name="exclamation-triangle" />
-        <p>{{safe-html (t "views.app.board.milestone.markComplete.message" milestoneName=this.activeMilestone.name)}}</p>
-      </div>
-      
-      <div class="milestone-info">
-        <strong>{{t "views.app.board.milestone.markComplete.details"}}</strong>
-        <ul>
-          <li>{{safe-html (t "views.app.board.milestone.markComplete.totalIssues" count=this.activeMilestone.issues.length)}}</li>
-          <li>{{safe-html (t "views.app.board.milestone.markComplete.completedIssues" count=this.completedIssuesCount)}}</li>
-          <li>{{safe-html (t "views.app.board.milestone.markComplete.progress" progress=this.milestoneProgress)}}</li>
-        </ul>
-      </div>
-    </div>
+    <p class="task-board__complete-message" data-test-complete-milestone>
+      {{t "views.app.board.milestone.markComplete.openIssues" count=this.openIssuesCount}}
+    </p>
   </AppUi::Modal>
 {{/if}}

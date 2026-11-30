@@ -18,7 +18,7 @@ export const PEEK_DELAY = 300;
  * @type {String}
  * @final
  */
-export const PEEK_CLASS = 'lane-peek';
+export const PEEK_CLASS = 'task-board__lane--peek';
 
 /**
  * Opens a collapsed task board lane while a card is dragged over it, so the card drops into the lane's own card
@@ -121,7 +121,7 @@ export default class LanePeek {
      */
     _collapsedLaneAt(x, y) {
         let el = this.document.elementFromPoint(x, y);
-        return el ? el.closest('.lane.lane-collapsed') : null;
+        return el ? el.closest('.task-board__lane--collapsed') : null;
     }
 
     /**

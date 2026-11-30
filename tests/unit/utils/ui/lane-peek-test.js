@@ -27,8 +27,8 @@ function wait(ms = DELAY * 3) {
  */
 function collapsedLane(rect) {
     let lane = document.createElement('div');
-    lane.className = 'lane lane-collapsed';
-    lane.innerHTML = '<div class="lane-title">Open</div><div class="lane box-body"></div>';
+    lane.className = 'task-board__lane task-board__lane--collapsed';
+    lane.innerHTML = '<div class="task-board__head-title">Open</div><div class="task-board__cards"></div>';
     lane.getBoundingClientRect = () => rect;
     document.body.appendChild(lane);
     return lane;
@@ -75,14 +75,14 @@ module('Unit | Utility | ui/lane-peek', function (hooks) {
     });
 
     test('a collapsed lane held under the pointer opens after the delay', async function (assert) {
-        let doc = fakeDocument((x) => (x <= 45 ? lane.querySelector('.lane-title') : other));
+        let doc = fakeDocument((x) => (x <= 45 ? lane.querySelector('.task-board__head-title') : other));
         let peek = new LanePeek({ document: doc, delay: DELAY });
         peek.start();
         doc.move(10, 10);
         assert.false(lane.classList.contains(PEEK_CLASS), 'not open straight away');
         await wait();
         assert.true(lane.classList.contains(PEEK_CLASS), 'open after the delay');
-        assert.true(lane.classList.contains('lane-collapsed'), 'the collapsed state is untouched');
+        assert.true(lane.classList.contains('task-board__lane--collapsed'), 'the collapsed state is untouched');
         peek.stop();
     });
 
@@ -135,7 +135,7 @@ module('Unit | Utility | ui/lane-peek', function (hooks) {
     });
 
     test('open lanes and points outside any lane are ignored', async function (assert) {
-        lane.classList.remove('lane-collapsed');
+        lane.classList.remove('task-board__lane--collapsed');
         let doc = fakeDocument((x) => (x <= 45 ? lane : null));
         let peek = new LanePeek({ document: doc, delay: DELAY });
         peek.start();

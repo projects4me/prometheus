@@ -10,7 +10,7 @@ import { hbs } from 'ember-cli-htmlbars';
 module('Integration | Component | app-ui/task-board layout', function (hooks) {
     setupRenderingTest(hooks);
 
-    test('milestone tabs wrap and the search stays at the top right of the first row', async function (assert) {
+    test('the milestone bar holds the tabs, the progress and the search', async function (assert) {
         this.set('milestones', Array.from({ length: 8 }, (_, i) => ({
             id: i + 1,
             name: `Milestone number ${i + 1}`,
@@ -28,29 +28,12 @@ module('Integration | Component | app-ui/task-board layout', function (hooks) {
             </div>
         `);
 
-        let container = this.element.querySelector('.nav-tabs-custom');
-        let tabs = [...this.element.querySelectorAll('[data-milestone-tab]')];
-        let search = this.element.querySelector('[data-milestones-taskboard-search]');
-        assert.strictEqual(tabs.length, 8, 'all tabs are rendered');
-        assert.ok(search, 'the search is rendered');
-
-        let tops = new Set(tabs.map((tab) => Math.round(tab.getBoundingClientRect().top)));
-        assert.ok(tops.size > 1, 'tabs wrap onto a second row');
-
-        let first = tabs[0].getBoundingClientRect();
-        let box = search.getBoundingClientRect();
-        let bounds = container.getBoundingClientRect();
-        assert.ok(Math.abs(box.top - first.top) <= 12, 'search sits on the first tab row');
-        assert.ok(Math.abs(bounds.right - box.right) <= 1, 'search is at the right edge');
-        assert.ok(Math.abs(box.width / bounds.width - 0.3) < 0.02, 'search is 30% wide');
-
-        let tabList = this.element.querySelector('.milestone-tabs');
-        assert.notStrictEqual(window.getComputedStyle(tabList).overflowX, 'auto', 'tab strip does not scroll sideways');
-        tabs.forEach((tab) => {
-            let rect = tab.getBoundingClientRect();
-            assert.ok(rect.right <= tabList.getBoundingClientRect().right + 1, 'tab is not clipped');
-        });
+        assert.dom('[data-test-task-board-bar] [data-milestone-tab]').exists({ count: 8 }, 'all tabs are in the bar');
+        assert.dom('[data-test-task-board-bar] [data-milestones-taskboard-search]').exists('the search is in the bar');
+        assert.dom('[data-test-task-board-bar] [data-milestone-progress]').exists('the open milestone shows its progress');
+        assert.dom('[data-test-task-board-bar] [data-add="milestone-create"]').exists('New milestone ends the tabs');
     });
+
     test('every milestone tab shows its issue count, 0 when empty', async function (assert) {
         this.set('milestones', [
             { id: null, name: 'Backlog', milestoneType: 'backlog', issues: [{ id: 1 }, { id: 2 }] },
@@ -62,8 +45,7 @@ module('Integration | Component | app-ui/task-board layout', function (hooks) {
 
         await render(hbs`<AppUi::TaskBoard @milestones={{this.milestones}} @statuses={{this.statuses}} @statusClass={{this.statusClass}} @selectIssue={{this.noop}} @getMilestoneProgress={{this.noop}} @getCompletedIssuesCount={{this.noop}} />`);
 
-        let counts = [...this.element.querySelectorAll('[data-milestone-tab] [data-milestone-issue-count]')];
+        let counts = [...this.element.querySelectorAll('[data-milestone-tab] [data-tab-count]')];
         assert.deepEqual(counts.map((el) => el.textContent.trim()), ['2', '0'], 'counts are shown');
-        assert.ok(counts[0].getAttribute('title').includes('2'), 'tooltip carries the count');
     });
 });

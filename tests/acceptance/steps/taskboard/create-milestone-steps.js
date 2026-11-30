@@ -12,13 +12,13 @@ export default function (assert) {
 			assert.ok(true, 'User clicks on save milestone button');
 		})
 		.then('There is a new milestone created with $milestoneName', async function (milestoneName) {
-			const firstTab = document.querySelector('.milestone-tab:first-child');
+			const firstTab = document.querySelector('[data-milestone-tab]');
 			assert.ok(firstTab, 'First milestone tab should exist');
 			const tabName = firstTab.querySelector('[data-milestone-tab-name]').innerText;
 			assert.equal(tabName.replace(/"/g, '').trim(), milestoneName, `Milestone "${milestoneName}" should be created`);
 		})
 		.then('That milestone tab is active', async function () {
-			const firstTab = document.querySelector('.milestone-tab:first-child');
-			assert.ok(firstTab.classList.contains('active'), 'First milestone tab should be active');
+			const firstTab = document.querySelector('[data-milestone-tab]');
+			assert.ok(firstTab.classList.contains('app-ui-tabs__tab--active'), 'First milestone tab should be active');
 		});
 }

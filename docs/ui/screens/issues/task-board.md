@@ -119,20 +119,19 @@ and complete the milestone.
 - **Card filtered out after an edit:** it leaves the board after the save; the quick view stays open.
 
 ## Change from today
-- The side panel / phone modal (`Issue::IssueDetails` with the collapse-board divider) becomes the floating
-  `Issue::QuickView`; the board no longer shrinks when an issue opens.
-- Card content changes: priority shows icon only (today: icon + word badge); type badge, parent reference,
-  estimated/spent line, time-left chip, info tag and file count are not on the canvas card.
-- `Issue::AssigneeSelect @compact` (plain list) becomes the assignee picker with search, Assign to me and Unassigned.
-- Phones: today's milestone dropdown (`milestone-select-row`) becomes scrolling tabs.
-- **Gap:** the Move button on the card (`issue-card-move`) is not on the canvas card. Keep it (in row 1 next to the
-  priority, or as the card's `…`).
-- **Gap:** the parent reference, estimated/spent, time-left chip, type badge and file count on the card are dropped
-  by the canvas. Keep time left (it carries the warning/overdue state) and the parent reference; the rest move to the
-  quick view.
-- **Gap:** New milestone (`DottedAddButton`, ACL `project.create`) is not on the canvas board. Keep it at the end of
-  the milestone tabs.
-- **Gap:** the issue type's colour on the card (`laneitem-color`) is not on the canvas. Decide in the board issue.
+Built in aprom-5152.
+- The side panel / phone modal (`Issue::IssueDetails` with the collapse-board divider) is now the floating `Issue::QuickView`; the board no longer shrinks when an issue opens and the divider is gone.
+- The page head holds the title and New issue; the milestone bar is a `Box` with `AppUi::Tabs` (counts, New milestone at the end, the open milestone's progress and Complete milestone as tools) and the search. Phones: today's milestone dropdown is gone, the tabs scroll.
+- Complete milestone confirms in the default tone: "<n> open issues will move to the next milestone." (the next milestone's name is not shown: the board does not know which one the server picks).
+- Card: priority shows icon only; the subject is a button (Ctrl/Cmd-click opens the issue page); a blocked card has a red edge; the card open in the quick view stays outlined.
+- Classes follow the naming convention (`.task-board__*`, `.task-card__*`); the drag hooks the modifiers use are the same names.
+- **Kept gap:** the Move button on the card (`issue-card-move`).
+- **Kept gap:** the parent reference, estimated/spent, time-left chip, type badge, info tag and file count on the card. The milestone's spent/estimated totals stay in a line under the milestone bar.
+- **Kept gap:** New milestone, at the end of the tabs.
+- **Kept gap:** the issue type's colour on the card (`laneitem-color`).
+- Lane heads stay a sticky strip above the lanes (today's `sticky-lane-headers`), 28rem wide; the 48px vertical strip for a collapsed lane is built, but the collapsed head keeps today's behaviour for dropping (lane peek).
+- Scroll snapping to lane starts is on phones only: on desktop a proximity snap fought programmatic and keyboard scrolling.
+- `Issue::AssigneeSelect @compact` stays: the assignee picker with search, Assign to me and Unassigned is a new issue.
 
 ## New (needs its own issue)
 - Assignee picker with search, Assign to me and Unassigned: not in the app today.

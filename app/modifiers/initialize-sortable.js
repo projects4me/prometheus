@@ -230,7 +230,7 @@ export default class InitializeSortable extends Modifier {
      */
     _applyDisabled() {
         let disabled = this.disableSortable;
-        let targets = document.querySelectorAll('.lane.box-body, [data-milestone-tab]');
+        let targets = document.querySelectorAll('.task-board__cards, [data-milestone-tab]');
         targets.forEach((el) => {
             let instance = Sortable.get(el);
             if (instance) {
@@ -394,7 +394,7 @@ export default class InitializeSortable extends Modifier {
      */
     _attachSortableToLanes() {
         let _self = this;
-        let elementsList = _self.element.querySelectorAll('.lane.box-body');
+        let elementsList = _self.element.querySelectorAll('.task-board__cards');
         elementsList.forEach((el) => {
             if (!Sortable.get(el)) {
                 new Sortable(el, _self.getSortableOptions());
@@ -413,7 +413,7 @@ export default class InitializeSortable extends Modifier {
      */
     _getOrderedMilestoneElements() {
         // Get active milestone tab's lane box body element first
-        let activeTab = document.querySelector('[data-milestone-tab].active');
+        let activeTab = document.querySelector('[data-milestone-tab].app-ui-tabs__tab--active');
         let activeMilestoneEl = null;
         if (activeTab) {
             let milestoneId = activeTab.getAttribute('data-milestone-id') || 'backlog';
@@ -421,7 +421,7 @@ export default class InitializeSortable extends Modifier {
         }
         
         // Get all milestone lane box body elements
-        let allMilestoneEls = document.querySelectorAll('div.milestone.box-body');
+        let allMilestoneEls = document.querySelectorAll('.task-board__lanes');
         
         // Create ordered array with active milestone first, then inactive ones
         let milestoneEls = [];
@@ -499,7 +499,7 @@ export default class InitializeSortable extends Modifier {
         if (evt.to !== evt.from) {
             if (evt.to.parentElement.hasAttribute('data-milestone-tab')) {
                 evt.to = evt.to.parentElement;
-                if (!evt.to.classList.contains('active')) {
+                if (!evt.to.classList.contains('app-ui-tabs__tab--active')) {
                     let prevMilestoneId = evt.from.getAttribute('data-field-milestone-id');
                     let newMilestoneId = evt.to.getAttribute('data-milestone-id');
                     if (prevMilestoneId !== newMilestoneId) {
@@ -526,21 +526,21 @@ export default class InitializeSortable extends Modifier {
      */
     selectDropzones(evt) {
         let _self = this;
-        evt.from.classList.add('curr-lane');
-        let droppableSections = document.querySelectorAll(`div.lane.box-body`);
+        evt.from.classList.add('task-board__cards--origin');
+        let droppableSections = document.querySelectorAll(`div.task-board__cards`);
         droppableSections.forEach((node) => {
-            (node.getAttribute('data-field-lane-group') === _self.groupName) && node.classList.add('box-body-border');
+            (node.getAttribute('data-field-lane-group') === _self.groupName) && node.classList.add('task-board__cards--target');
         });
         
         let milestoneTabs = document.querySelectorAll('[data-milestone-tab]');
         milestoneTabs.forEach((tab) => {
-            if (!tab.classList.contains('active')) {
-                tab.classList.add('milestone-tab-droppable');
+            if (!tab.classList.contains('app-ui-tabs__tab--active')) {
+                tab.classList.add('task-board__tab--droppable');
             }
         });
 
-        document.querySelectorAll('.lane.lane-collapsed').forEach((lane) => {
-            lane.classList.add('lane-droppable');
+        document.querySelectorAll('.task-board__lane--collapsed').forEach((lane) => {
+            lane.classList.add('task-board__lane--droppable');
         });
     }
 
@@ -553,21 +553,21 @@ export default class InitializeSortable extends Modifier {
      * @param {Object} evt 
      */
     unSelectDropzones(evt) {
-        evt.from.classList.remove('curr-lane');
-        let droppableSections = document.querySelectorAll(`div.lane.box-body`);
+        evt.from.classList.remove('task-board__cards--origin');
+        let droppableSections = document.querySelectorAll(`div.task-board__cards`);
         droppableSections.forEach((node) => {
-            node.classList.remove('box-body-border');
-            node.classList.remove('box-body-color');
+            node.classList.remove('task-board__cards--target');
+            node.classList.remove('task-board__cards--over');
         });
         
         let milestoneTabs = document.querySelectorAll('[data-milestone-tab]');
         milestoneTabs.forEach((tab) => {
-            tab.classList.remove('milestone-tab-droppable');
-            tab.classList.remove('milestone-tab-hover');
+            tab.classList.remove('task-board__tab--droppable');
+            tab.classList.remove('task-board__tab--hover');
         });
 
-        document.querySelectorAll('.lane.lane-collapsed').forEach((lane) => {
-            lane.classList.remove('lane-droppable');
+        document.querySelectorAll('.task-board__lane--collapsed').forEach((lane) => {
+            lane.classList.remove('task-board__lane--droppable');
         });
     }
 
@@ -586,7 +586,7 @@ export default class InitializeSortable extends Modifier {
         let laneStatus = evt.from.getAttribute('data-field-status');
         let newMilestoneLane = null;
         if (targetMilestone) {
-            let lanes = targetMilestone.querySelectorAll('.lane.box-body');
+            let lanes = targetMilestone.querySelectorAll('.task-board__cards');
             lanes.forEach((lane) => {
                 if (lane.getAttribute('data-field-status') === laneStatus && !newMilestoneLane) {
                     newMilestoneLane = lane;
@@ -603,7 +603,7 @@ export default class InitializeSortable extends Modifier {
      * @private
      */
     _cleanupMilestoneTabSortables() {
-        let milestoneTabs = document.querySelectorAll('[data-milestone-tab] .drop-zone-area');
+        let milestoneTabs = document.querySelectorAll('[data-milestone-tab] .task-board__drop-zone');
         
         milestoneTabs.forEach((dropZoneArea) => {
             if (dropZoneArea.sortable) {
@@ -627,7 +627,7 @@ export default class InitializeSortable extends Modifier {
         if (activeId !== undefined && activeId !== null) {
             return tab.getAttribute('data-milestone-id') === String(activeId);
         }
-        return tab.classList.contains('active');
+        return tab.classList.contains('app-ui-tabs__tab--active');
     }
 
     /**
@@ -642,7 +642,7 @@ export default class InitializeSortable extends Modifier {
         let milestoneTabs = _self.element.querySelectorAll('[data-milestone-tab]');
 
         milestoneTabs.forEach((tab) => {
-            let dropZoneArea = tab.querySelector('.drop-zone-area');
+            let dropZoneArea = tab.querySelector('.task-board__drop-zone');
             if (!dropZoneArea) {
                 return;
             }
@@ -667,7 +667,7 @@ export default class InitializeSortable extends Modifier {
                     animation: _self.animationSpeed,
                     dragClass: _self.dragClass,
                     chosenClass: _self.chosenClass,
-                    filter: '.not-draggable'
+                    filter: '.task-board__tab--fixed'
                 });
             }
         });
@@ -706,8 +706,8 @@ export default class InitializeSortable extends Modifier {
                 _self._onEnd(evt);
             },
             onMove: (evt) => {
-                evt.to.classList.add('box-body-color');
-                (_self.oldLane) && _self.oldLane.classList.remove('box-body-color');
+                evt.to.classList.add('task-board__cards--over');
+                (_self.oldLane) && _self.oldLane.classList.remove('task-board__cards--over');
                 _self.oldLane = evt.to;
                 _self.draggedItem = (evt.to != evt.from) ? evt.dragged : null;
             },
@@ -730,7 +730,7 @@ export default class InitializeSortable extends Modifier {
         if (!_self.element) {
             return;
         }
-        let elementsList = _self.element.querySelectorAll('.lane.box-body');
+        let elementsList = _self.element.querySelectorAll('.task-board__cards');
         elementsList.forEach((el) => {
             if (Sortable.get(el)) {
                 Sortable.get(el).destroy();

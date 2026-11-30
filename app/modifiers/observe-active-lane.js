@@ -11,7 +11,7 @@ import { registerDestructor } from '@ember/destroyable';
  * the lane that is mostly in view. The observer is disconnected on destroy.
  *
  * @example
- *      <div class="milestone box-body" {{observe-active-lane this.setActiveLane}}>
+ *      <div class="task-board__lanes" {{observe-active-lane this.setActiveLane}}>
  *
  * @class ObserveActiveLaneModifier
  * @namespace Prometheus.Modifiers

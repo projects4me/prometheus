@@ -159,7 +159,7 @@ Screens use these, but the canvas library has no card for them. Write their comp
 - ~~`PageHead`~~: done, [components/page-head.md](components/page-head.md) (aprom-5118).
 - Settings sub-navigation (markup in `settings.hbs` today).
 - `AppUi::GanttChart::DependencyLayer`, `AppUi::GanttChart::LinkTypePicker`, `Issue::LinkIssueModal`,
-  `Issue::BlockedByLabel` / `Issue::BlockedByTag`, `AppUi::TaskBoard::MoveIssue`, `IntervalSelector`
+  `Issue::BlockedByLabel` / `Issue::BlockedByTag`, ~~`AppUi::TaskBoard::MoveIssue`~~ (done, [components/task-board-move-issue.md](components/task-board-move-issue.md), aprom-5152), `IntervalSelector`
   (specified inside the gantt, board and issue screen specs).
 - Workflow canvas: `Workflow::FlowCanvas`, `CanvasNode`, `NodePalette`.
 - A log / preformatted JSON viewer (workflow run).

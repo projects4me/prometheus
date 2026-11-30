@@ -296,10 +296,7 @@ export default class BoardRoute extends App {
             controller.searchId = null;
             controller.milestone = null;
             controller.issue = null;
-            controller.projectData = null;
-            controller.isLoadingIssueDetails = false;
             controller.selectedIssue = null;
-            controller.selectedIssueDetails = null;
             this.searchData = null;
         }
     }

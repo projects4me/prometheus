@@ -2093,6 +2093,8 @@
         "expandLane": "Expand lane",
         "laneStatusBar": "Jump to lane",
         "laneEmpty": "No issues in {status}",
+        "noIssues": "No issues",
+        "nothingToPlan": "No issues to plan yet",
         "laneAdd": "Add to",
         "backlog": "Backlog",
         "move": {
@@ -2136,9 +2138,10 @@
           "created": "Milestone <strong>{name}</strong> created successfully",
           "error": "Failed to create milestone",
           "markComplete": {
-            "title": "Mark milestone as complete",
-            "confirm": "Mark as complete",
+            "title": "Complete milestone?",
+            "confirm": "Complete milestone",
             "short": "Complete",
+            "openIssues": "{count, plural, one {# open issue will} other {# open issues will}} move to the next milestone.",
             "message": "Are you sure you want to mark the milestone <strong>{milestoneName}</strong> as complete?",
             "details": "Milestone Details:",
             "totalIssues": "Total Issues: <strong>{count}</strong>",

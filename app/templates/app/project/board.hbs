@@ -1,125 +1,81 @@
-<div class="board row">
+<div class="board">
+  <AppUi::PageHead @title={{t "views.app.board.taskBoard"}} data-test-board-head>
+    <:actions>
+      <AccessControl @aclContext="issue.create">
+        <LinkTo @route="app.project.issue.create" @model={{this.trackedProject.shortCode}} class="app-ui-button app-ui-button--primary" data-test-board-new-issue>
+          <AppUi::Icon @name="plus" />
+          {{t "views.app.board.issue.create"}}
+        </LinkTo>
+      </AccessControl>
+    </:actions>
+  </AppUi::PageHead>
 
-  {{#if this.showBoard}}
-    <div class={{this.boardColumnClass}}>
-      <AppUi::TaskBoard
-        @milestones={{this.milestoneList}}
-        @activeMilestoneId={{this.milestone}}
-        @onMilestoneChange={{this.changeMilestone}}
-        @statuses={{this.statuses}}
-        @statusClass={{this.statusClass}}
-        @blockers={{this.blockers}}
-        @backlog={{this.backlog}}
-        @group="milestones"
-        @scroll={{true}}
-        @scrollSensitivity={{200}}
-        @scrollSpeed={{10}}
-        @sort={{true}}
-        @forceFallback={{true}}
-        @disableSortable={{false}}
-        @dragClass="curr-item"
-        @chosenClass="curr-item"
-        @updateIssue={{this.updateIssue}}
-        @moveIssue={{this.moveIssue}}
-        @openIssue={{this.openIssue}}
-        @selectIssue={{this.selectIssue}}
-        @querySchema={{this.querySchema}}
-        @savedSearches={{this.ezSavedSearches}}
-        @applyQuery={{this.applyQuery}}
-        @selectSavedSearch={{this.selectSavedSearch}}
-        @showSaveSearchDialog={{this.showEzSaveSearchDialog}}
-        @updateSavedSearch={{this.updateEzSavedSearch}}
-        @paramsQuery={{this.query}}
-        @selectedSearchId={{this.searchId}}
-        @validateField={{this.validateField}}
-        @selectStatic={{this.selectStatic}}
-        @selectRelated={{this.selectRelated}}
-        @issueTypes={{this.projectController.issuetypes}}
-        @save={{this.save}}
-        @message={{this.message}}
-        @membersList={{this.projectController.membersList}}
-        @members={{this.projectController.model.members}}
-        @search={{this.search}}
-        @markMilestoneAsComplete={{this.markMilestoneAsComplete}}
-        @getMilestoneProgress={{this.getMilestoneProgress}}
-        @getCompletedIssuesCount={{this.getCompletedIssuesCount}}
-      />
-    </div>
+  {{#if this.hasNothingToPlan}}
+    <AppUi::EmptyState @icon="tasks" @message={{t "views.app.board.nothingToPlan"}} data-test-board-empty>
+      <:action>
+        <LinkTo @route="app.project.issue.create" @model={{this.trackedProject.shortCode}} class="app-ui-button app-ui-button--primary">
+          {{t "views.app.board.issue.create"}}
+        </LinkTo>
+      </:action>
+    </AppUi::EmptyState>
   {{/if}}
 
-  {{!-- Issue detail panel: a modal below 768px, a side panel otherwise --}}
+  <AppUi::TaskBoard
+    @milestones={{this.milestoneList}}
+    @activeMilestoneId={{this.milestone}}
+    @onMilestoneChange={{this.changeMilestone}}
+    @onLanesChange={{this.lanesChanged}}
+    @statuses={{this.statuses}}
+    @statusClass={{this.statusClass}}
+    @blockers={{this.blockers}}
+    @backlog={{this.backlog}}
+    @group="milestones"
+    @scroll={{true}}
+    @scrollSensitivity={{200}}
+    @scrollSpeed={{10}}
+    @sort={{true}}
+    @forceFallback={{true}}
+    @disableSortable={{false}}
+    @dragClass="task-card--dragging"
+    @chosenClass="task-card--dragging"
+    @updateIssue={{this.updateIssue}}
+    @moveIssue={{this.moveIssue}}
+    @openIssue={{this.openIssue}}
+    @selectIssue={{this.selectIssue}}
+    @selectedIssueId={{this.selectedIssue.id}}
+    @querySchema={{this.querySchema}}
+    @savedSearches={{this.ezSavedSearches}}
+    @applyQuery={{this.applyQuery}}
+    @selectSavedSearch={{this.selectSavedSearch}}
+    @showSaveSearchDialog={{this.showEzSaveSearchDialog}}
+    @updateSavedSearch={{this.updateEzSavedSearch}}
+    @paramsQuery={{this.query}}
+    @selectedSearchId={{this.searchId}}
+    @validateField={{this.validateField}}
+    @selectStatic={{this.selectStatic}}
+    @selectRelated={{this.selectRelated}}
+    @issueTypes={{this.projectController.issuetypes}}
+    @save={{this.save}}
+    @message={{this.message}}
+    @membersList={{this.projectController.membersList}}
+    @members={{this.projectController.model.members}}
+    @search={{this.search}}
+    @markMilestoneAsComplete={{this.markMilestoneAsComplete}}
+    @getMilestoneProgress={{this.getMilestoneProgress}}
+    @getCompletedIssuesCount={{this.getCompletedIssuesCount}}
+  />
+
+  {{! Issue quick view: floats over the right of the board; a peek bar and sheet on phones }}
   {{#if this.selectedIssue}}
-    {{#if this.quickViewAsModal}}
-      <AppUi::Modal
-        @title="views.app.board.quickView"
-        @removeConfirmBtn={{true}}
-        @closeLabel="global.form.close"
-        @onClose={{this.closeIssueDetails}}
-        @containerClass="board-quick-view-modal"
-      >
-        {{#if this.isLoadingIssueDetails}}
-          <div class="flex-row flex-jc-c flex-ai-c">
-            <div class="dot-pulse"></div>
-          </div>
-        {{else if this.selectedIssueDetails}}
-          <Issue::IssueDetails
-            @issue={{this.selectedIssueDetails}}
-            @activities={{null}}
-            @selectStatic={{this.selectStatic}}
-            @s_id={{null}}
-            @projectController={{this.projectController}}
-            @scrollAndHighlight={{this.scrollAndHighlight}}
-            @quickView={{true}}
-            @hideCloseButton={{true}}
-            @closeIssueDetails={{this.closeIssueDetails}}
-            @postUpdateAssignee={{this.postUpdateAssignee}}
-            @issueStatuses={{this.statuses}}
-            @issueTypes={{this.issueTypes}}
-          />
-        {{/if}}
-      </AppUi::Modal>
-    {{else}}
-      <div class="{{this.issueColumnClass}} issue-details-container">
-        <button
-          class="board-panel-divider"
-          type="button"
-          title={{if this.isBoardCollapsed (t "views.app.board.expandBoard") (t "views.app.board.collapseBoard")}}
-          {{on "click" this.toggleBoardCollapse}}
-        >
-          <span class="divider-handle">
-            <AppUi::Icon @name={{if this.isBoardCollapsed "angle-right" "angle-left"}} />
-          </span>
-        </button>
-        {{#if this.isLoadingIssueDetails}}
-          <div class="box box-primary">
-            <div class="box-header with-border">
-              <h3 class="box-title">{{t "views.app.board.issue.loading"}}</h3>
-            </div>
-            <div class="box-body flex-row flex-jc-c flex-ai-c">
-              <div class="dot-pulse"></div>
-            </div>
-          </div>
-        {{else if this.selectedIssueDetails}}
-          <div class="box">
-            <div class="box-body {{if this.isBoardCollapsed "box-body--board-collapsed"}}">
-              <Issue::IssueDetails
-                @issue={{this.selectedIssueDetails}}
-                @activities={{null}}
-                @selectStatic={{this.selectStatic}}
-                @issueTypes={{this.issueTypes}}
-                @s_id={{null}}
-                @projectController={{this.projectController}}
-                @scrollAndHighlight={{this.scrollAndHighlight}}
-                @quickView={{not this.isBoardCollapsed}}
-                @closeIssueDetails={{this.closeIssueDetails}}
-                @postUpdateAssignee={{this.postUpdateAssignee}}
-                @issueStatuses={{this.statuses}}
-              />
-            </div>
-          </div>
-        {{/if}}
-      </div>
-    {{/if}}
+    <Issue::QuickView
+      @issue={{this.selectedIssue}}
+      @order={{this.quickViewOrder}}
+      @members={{this.projectController.model.members}}
+      @milestones={{this.milestoneList}}
+      @onNavigate={{this.navigateQuickView}}
+      @onClose={{this.closeIssueDetails}}
+      data-test-board-quick-view
+    />
   {{/if}}
 
   {{#if this.saveSearchDialog}}

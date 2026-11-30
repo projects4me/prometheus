@@ -4,7 +4,7 @@ import Context from '../../../../mirage/yadda-context/context';
 
 // The board only renders the issues of its milestones, so the card is picked by its position.
 function card() {
-	return '.board-issue-item';
+	return '.task-card';
 }
 
 export default function (assert) {
@@ -32,6 +32,6 @@ export default function (assert) {
 		})
 		.then('The first card shows User_2 as assignee', function () {
 			assert.dom(card() + ' [data-issue-assignee-toggle] [data-test-avatar]').hasAttribute('title', 'User_2');
-			assert.dom('.issue-details-container').doesNotExist('quick view stayed closed');
+			assert.dom('[data-test-issue-quick-view]').doesNotExist('quick view stayed closed');
 		});
 }
