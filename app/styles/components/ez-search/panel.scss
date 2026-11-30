@@ -2,67 +2,169 @@
  * Projects4Me Copyright (c) 2017. Licensing : http://legal.projects4.me/LICENSE.txt. Do not remove this line
  */
 
-@import '../../settings/variables';
+// The visual builder: nested groups with a coloured left edge (AND: accent, OR: plum) and conditions of field,
+// operator and value in a row (stacked on phones).
+.ez-search-group {
+  margin-bottom: var(--p4m-space-8);
+  padding: var(--p4m-space-8) var(--p4m-space-12);
+  background-color: var(--p4m-color-surface);
+  border: 1px solid var(--p4m-color-border);
+  border-left-width: var(--p4m-space-4);
+  border-radius: var(--p4m-radius-control);
+}
 
-// The ezSearch visual builder: nested groups with a coloured left edge and rows of field, operator and value.
-.ez-search-panel {
-  .ez-search-group {
-    border: 1px solid var(--p4m-color-border);
-    border-left-width: 4px;
-    border-radius: var(--p4m-radius-none);
-    padding: 8px 10px;
-    margin-bottom: 8px;
-    background: var(--p4m-color-surface);
-  }
+.ez-search-group--and {
+  border-left-color: var(--p4m-color-brand);
+}
 
-  .ez-search-group-and {
-    border-left-color: var(--p4m-color-brand);
-  }
+.ez-search-group--or {
+  border-left-color: var(--p4m-color-brand-strong);
+}
 
-  .ez-search-group-or {
-    border-left-color: var(--p4m-color-brand-strong);
-  }
-
-  .ez-search-group-header {
-    margin-bottom: 8px;
-
-    .btn {
-      border-radius: var(--p4m-radius-none);
-    }
-  }
-
-  .ez-search-group-footer {
-    border-top: 1px solid var(--p4m-color-border);
-    margin-top: 8px;
-    padding-top: 8px;
-
-    .btn {
-      border-radius: var(--p4m-radius-none);
-    }
-  }
-
-  .ez-search-group .ez-search-group {
-    margin-left: 20px;
-    margin-bottom: 0;
-    margin-top: 8px;
-  }
-
-  .ez-search-condition {
-    margin-bottom: 6px;
-  }
-
-  .ez-search-condition-note {
-    font-size: 12px;
-  }
+.ez-search-group .ez-search-group {
+  margin: var(--p4m-space-8) 0 0 var(--p4m-space-16);
 
   @media (max-width: 767px) {
-    .ez-search-group .ez-search-group {
-      margin-left: 8px;
-    }
-
-    .ez-search-condition-operator,
-    .ez-search-condition-value {
-      margin-top: 6px;
-    }
+    margin-left: var(--p4m-space-8);
   }
+}
+
+.ez-search-group__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--p4m-space-8);
+  margin-bottom: var(--p4m-space-8);
+}
+
+// AND / OR: a two-part segmented control, the active part tinted.
+.ez-search-group__conjunctions {
+  display: inline-flex;
+}
+
+.ez-search-group__conjunction {
+  min-height: var(--p4m-tap-sm);
+  padding: 0 var(--p4m-space-12);
+  background-color: var(--p4m-color-surface);
+  border: 1px solid var(--p4m-color-border-strong);
+  color: var(--p4m-color-text);
+  font-size: var(--p4m-font-size-small);
+  cursor: pointer;
+
+  &:first-child {
+    border-radius: var(--p4m-radius-control) 0 0 var(--p4m-radius-control);
+  }
+
+  &:last-child {
+    margin-left: -1px;
+    border-radius: 0 var(--p4m-radius-control) var(--p4m-radius-control) 0;
+  }
+
+  &:hover {
+    background-color: var(--p4m-color-surface-hover);
+  }
+
+  &.is-active {
+    background-color: var(--p4m-color-brand-subtle);
+    border-color: var(--p4m-color-brand);
+    color: var(--p4m-color-brand-text);
+    font-weight: 600;
+  }
+
+  &:focus-visible {
+    position: relative;
+    outline: 2px solid var(--p4m-color-brand);
+    outline-offset: var(--p4m-space-2);
+  }
+}
+
+.ez-search-group__remove,
+.ez-search-condition__remove-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--p4m-tap-sm);
+  min-height: var(--p4m-tap-sm);
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: var(--p4m-radius-control);
+  color: var(--p4m-color-text-muted);
+  cursor: pointer;
+
+  &:hover {
+    background-color: var(--p4m-color-surface-hover);
+    color: var(--p4m-color-danger);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--p4m-color-brand);
+  }
+}
+
+.ez-search-group__footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--p4m-space-8);
+  margin-top: var(--p4m-space-8);
+  padding-top: var(--p4m-space-8);
+  border-top: 1px solid var(--p4m-color-border);
+}
+
+.ez-search-condition {
+  margin-bottom: var(--p4m-space-6);
+}
+
+// Field, operator, value and the remove button on one row. On phones the field and the remove button share the first
+// row and the operator and value stack below.
+.ez-search-condition__row {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr) minmax(0, 5fr) auto;
+  align-items: start;
+  gap: var(--p4m-space-8);
+
+  @media (max-width: 767px) {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+}
+
+.ez-search-condition__field {
+  grid-column: 1;
+}
+
+.ez-search-condition__operator {
+  grid-column: 2;
+}
+
+.ez-search-condition__value {
+  grid-column: 3;
+}
+
+.ez-search-condition__remove {
+  grid-column: 4;
+  grid-row: 1;
+  justify-self: end;
+}
+
+@media (max-width: 767px) {
+  .ez-search-condition__operator,
+  .ez-search-condition__value {
+    grid-column: 1 / -1;
+  }
+
+  .ez-search-condition__remove {
+    grid-column: 2;
+  }
+}
+
+.ez-search-condition__note {
+  color: var(--p4m-color-text-muted);
+  font-size: var(--p4m-font-size-caption);
+}
+
+.ez-search-condition__error {
+  display: block;
+  color: var(--p4m-color-danger);
+  font-size: var(--p4m-font-size-caption);
+  overflow-wrap: anywhere;
 }

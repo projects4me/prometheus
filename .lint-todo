@@ -402,3 +402,5 @@ remove|ember-template-lint|require-input-label|10|4|10|4|bd0319df00bcca63f2398df
 remove|ember-template-lint|no-builtin-form-components|8|8|8|8|b47a8595938f54bcb1f16e3b551e896fc847a064|1794614400000|||app/components/form-fields/field-search.hbs
 remove|ember-template-lint|no-nested-interactive|25|12|25|12|231b100719a7b297fb1e76b9106d22fa6516b58f|1794614400000|||app/components/form-fields/field-upload.hbs
 remove|ember-template-lint|no-nested-interactive|26|12|26|12|b8cd9068c58b78a035efbd5458ae62fcb1b9aa40|1794614400000|||app/components/form-fields/field-upload.hbs
+remove|ember-template-lint|no-nested-interactive|30|10|30|10|76bb27f04af873a974180e3e7a3d3ba17e46af3b|1794614400000|||app/components/ez-search/search-bar.hbs
+remove|ember-template-lint|require-presentational-children|30|10|30|10|76bb27f04af873a974180e3e7a3d3ba17e46af3b|1794614400000|||app/components/ez-search/search-bar.hbs

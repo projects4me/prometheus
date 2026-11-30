@@ -45,7 +45,7 @@ component (✓ = the component exists on `dev`; **new** = it doesn't):
 | `AppUi::Select` ✓ | power-select theme | Restyle (vendor layer) |
 | `AppUi::Editor` ✓ | Toast UI | Restyle toolbar and viewer |
 | `AppUi::InlineEditable` ✓ | | Restyle; hover affordance |
-| `EzSearch` ✓, `EzSearchCompact` ✓, `SavedSearch::CompactBar` ✓ | | Restyle; filter chips |
+| `EzSearch` ✓, `EzSearchCompact` ✓, `SavedSearch::CompactBar` ✓ | | ~~Restyle; filter chips~~: done (aprom-5141) |
 | `AppUi::Box` ✓ | 4px gradient bar | Bordered card with 2px variant line (D5) |
 | `AppUi::StatusLabel` ✓, `AppUi::Tag` ✓, `AppUi::PriorityIcon` ✓, `.label`, `.badge` | Solid labels | Tinted pairs (D7) |
 | `AppUi::Avatar` ✓, `AppUi::UserChip` ✓ | | Restyle; agent badge; stack +N |

@@ -102,8 +102,8 @@ module('Integration | Component | ez-search-compact', function (hooks) {
             const item = this.element.querySelector('[data-ez-saved-item]');
             item.focus();
             const style = getComputedStyle(item);
-            // The compact bar keeps its own crimson row; the full bar uses the shared standard menu.
-            const expected = full ? { background: tokenColor('backgroundColor', '--p4m-color-surface-hover'), color: tokenColor('color', '--p4m-color-text') } : { background: style.backgroundColor, color: 'rgb(255, 255, 255)' };
+            // Both use the shared dropdown menu row.
+            const expected = { background: tokenColor('backgroundColor', '--p4m-color-surface-hover'), color: tokenColor('color', '--p4m-color-text') };
             assert.notEqual(style.backgroundColor, 'rgba(0, 0, 0, 0)', 'has a background');
             assert.strictEqual(style.backgroundColor, expected.background, 'background');
             assert.strictEqual(style.color, expected.color, 'text colour');

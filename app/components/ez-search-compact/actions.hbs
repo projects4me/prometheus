@@ -1,8 +1,8 @@
 {{! Projects4Me Copyright (c) 2017. Licensing : http://legal.projects4.me/LICENSE.txt. Do not remove this line }}
 {{! The Search and Clear icon buttons, shared by the multi-row and the linear layout. }}
-<div class="ez-search-compact-actions" ...attributes>
+<div class="ez-search-compact__actions" ...attributes>
   <AppUi::Button
-    class="btn btn-primary btn-sm ez-search-compact-search"
+    class="btn btn-primary btn-sm ez-search-compact__search"
     title={{t "global.form.search"}}
     aria-label={{t "global.form.search"}}
     @onClick={{@onSearch}}
@@ -11,7 +11,7 @@
     data-ez-search-apply
   ><AppUi::Icon @name="search" /></AppUi::Button>
   <AppUi::Button
-    class="btn btn-default btn-sm ez-search-compact-clear"
+    class="btn btn-default btn-sm ez-search-compact__clear"
     title={{t "global.form.clear"}}
     aria-label={{t "global.form.clear"}}
     @onClick={{@onClear}}

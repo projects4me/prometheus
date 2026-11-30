@@ -4,14 +4,14 @@
     {{#each this.chips as |chip|}}
       <button
         type="button"
-        class="btn btn-default btn-xs ez-search-chip"
+        class="ez-search-chip"
         title={{chip.title}}
         aria-label={{t "components.ezSearch.chips.remove" filter=chip.title}}
         data-ez-chip={{chip.id}}
         {{on "click" (fn this.removeChip chip.id)}}
       >
-        <span class="ez-search-chip-text">{{chip.label}}{{#if chip.value}} <strong>{{chip.value}}</strong>{{/if}}</span>
-        <AppUi::Icon @name="times" />
+        <span class="ez-search-chip__text">{{chip.label}}{{#if chip.value}} <strong>{{chip.value}}</strong>{{/if}}</span>
+        <AppUi::Icon @name="times" class="ez-search-chip__remove" />
       </button>
     {{/each}}
   </div>

@@ -87,9 +87,9 @@ module('Integration | Component | ez-search/value-editor', function (hooks) {
     test('number BETWEEN renders two number inputs and each emits [from, to] changing one end', async function (assert) {
         await show(this, { id: 'Issue.estimate', type: 'number' }, 'BETWEEN', ['1', '9']);
         assert.dom('[data-ez-value-editor="numrange"] input[type="number"]').exists({ count: 2 });
-        await fillIn('[data-ez-value-editor="numrange"] .ez-search-range > :first-child input', '3');
+        await fillIn('[data-ez-value-editor="numrange"] .ez-search-value-editor__range > :first-child input', '3');
         assert.deepEqual(this.emitted.at(-1), ['3', '9']);
-        await fillIn('[data-ez-value-editor="numrange"] .ez-search-range > :last-child input', '7');
+        await fillIn('[data-ez-value-editor="numrange"] .ez-search-value-editor__range > :last-child input', '7');
         assert.deepEqual(this.emitted.at(-1), ['1', '7']);
     });
 
@@ -98,6 +98,6 @@ module('Integration | Component | ez-search/value-editor', function (hooks) {
         assert.dom('[data-ez-value-editor="date"] input').exists({ count: 1 });
         await show(this, { id: 'Issue.startDate', type: 'date' }, 'BETWEEN');
         assert.dom('[data-ez-value-editor="range"] input').exists({ count: 2 });
-        assert.dom('[data-ez-value-editor="range"] .ez-search-range-and').hasText('and');
+        assert.dom('[data-ez-value-editor="range"] .ez-search-value-editor__range-and').hasText('and');
     });
 });
