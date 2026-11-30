@@ -1,4 +1,5 @@
 @setupApplicationTest
+@widescreen
 Feature: Role | search a role
 
   Scenario: Searching a role from the list of roles

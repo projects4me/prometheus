@@ -1,7 +1,3 @@
 {{#if this.showNoMatch}}
-  <div class="box box-primary" data-role-no-match>
-    <div class="box-body text-center text-muted">
-      <AppUi::Icon @name="info-circle" /> {{t "views.app.role.browser.noMatch"}}
-    </div>
-  </div>
+  <AppUi::EmptyState @message={{t "views.app.role.browser.noMatch"}} data-role-no-match />
 {{/if}}

@@ -1,6 +1,20 @@
-// Roles list page (templates/app/role.hbs): the role rows. Tier colours: modules/user-role/role-tiers.scss. Owner: aprom-5100.
+// Roles page (templates/app/role.hbs): the page head, the split view and the role rows. Tier colours: modules/user-role/role-tiers.scss. Owner: aprom-5100.
 
 .roles {
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - 14rem);
+  min-height: 48rem;
+
+  .roles-split {
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+
+  .role-search {
+    padding: var(--p4m-space-8) var(--p4m-space-12);
+  }
+
   .role-row {
     .role-row__initials {
       align-items: center;
@@ -24,13 +38,13 @@
       flex: 0 0 auto;
       font-size: 1.1rem;
       font-weight: 600;
-      margin-left: 0.5rem;
+      margin-left: var(--p4m-space-4);
       white-space: nowrap;
     }
 
     .role-row__denied {
       color: var(--p4m-color-danger);
-      margin-left: 0.5rem;
+      margin-left: var(--p4m-space-4);
     }
 
     .role-row__description {
@@ -48,7 +62,7 @@
       align-items: center;
       display: flex;
       justify-content: space-between;
-      margin-top: 0.4rem;
+      margin-top: var(--p4m-space-4);
     }
 
     .role-row__modified {

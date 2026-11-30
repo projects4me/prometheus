@@ -1,4 +1,5 @@
 @setupApplicationTest
+@widescreen
 Feature: Role | assign userrole
 
   Scenario: Assign multiple users to a role in one action

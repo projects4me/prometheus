@@ -8,11 +8,11 @@ export default function (assert) {
             assert.ok(true, 'User clicks on View All members');
         })
         .when('User searches role members for $query', async function (query) {
-            await fillIn('[data-field="search role members"]', query);
+            await fillIn('[data-field="search role members"] input', query);
             assert.ok(true, `User searches role members for ${query}`);
         })
         .when('User clears role members search', async function () {
-            await fillIn('[data-field="search role members"]', '');
+            await fillIn('[data-field="search role members"] input', '');
             assert.ok(true, 'User clears role members search');
         })
         .when('User closes View All members modal', async function () {
@@ -40,7 +40,7 @@ export default function (assert) {
         })
         .then('View All members modal should show empty state', async function () {
             assert.dom('[data-role="role-members-view-all-list"] li[data-role-userrole-id]').doesNotExist();
-            assert.dom('[data-role="role-members-view-all"] .no-content').exists();
+            assert.dom('[data-role="role-members-view-all"] [data-test-empty-state]').exists();
         })
         .then('View All members modal should be closed', async function () {
             assert.dom('[data-role="role-members-view-all"]').doesNotExist();

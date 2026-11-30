@@ -1,4 +1,5 @@
 @setupApplicationTest
+@widescreen
 Feature: Role | render list of roles
 
   Scenario: Check the rendering of list of roles

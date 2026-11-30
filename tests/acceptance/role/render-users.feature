@@ -1,4 +1,5 @@
 @setupApplicationTest
+@widescreen
 Feature: Role | render users
 
   Scenario: Render and check list of users (userroles) associated with the given role

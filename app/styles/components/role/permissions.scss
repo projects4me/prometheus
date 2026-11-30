@@ -6,15 +6,15 @@
       .permission-module-list {
         display: flex;
         flex-direction: column;
-        gap: 0.75rem;
+        gap: var(--p4m-space-8);
       }
 
       .permission-module-row {
         display: flex;
         align-items: center;
         gap: 1rem;
-        padding: 1.25rem 0.5rem;
-        border-bottom: 1px solid var(--p4m-grey-98);
+        padding: var(--p4m-space-12) var(--p4m-space-4);
+        border-bottom: 1px solid var(--p4m-color-border);
 
         &:last-child {
           border-bottom: none;
@@ -28,7 +28,7 @@
         margin-right: 0.25rem;
         font-weight: 600;
         word-break: break-word;
-        border-right: 1px solid var(--p4m-grey-155);
+        border-right: 1px solid var(--p4m-color-border);
         align-self: stretch;
         display: flex;
         align-items: center;
@@ -39,9 +39,9 @@
         display: flex;
         flex-wrap: wrap;
         align-items: flex-end;
-        gap: 0.75rem 1rem;
+        gap: var(--p4m-space-8) 1rem;
         min-width: 0;
-        padding-left: 0.75rem;
+        padding-left: var(--p4m-space-8);
       }
 
       .permission-module-row__status {
@@ -54,15 +54,15 @@
         width: 2rem;
 
         i.fa-spinner {
-          color: var(--p4m-grey-1000);
+          color: var(--p4m-color-text);
         }
 
         i.fa-check-circle {
-          color: var(--p4m-green-750);
+          color: var(--p4m-color-success);
         }
 
         i.fa-times-circle {
-          color: var(--p4m-red-500);
+          color: var(--p4m-color-danger);
         }
       }
 
@@ -73,11 +73,11 @@
         gap: 0.25rem;
         min-width: 11rem;
         padding: 0.35rem 0.45rem;
-        border-radius: 0.3rem;
+        border-radius: var(--p4m-radius-control);
         scroll-margin-top: 12rem;
 
         &.light-gray {
-          background-color: var(--p4m-grey-175);
+          background-color: var(--p4m-color-surface-muted);
         }
       }
 
@@ -85,7 +85,7 @@
         margin: 0;
         font-size: 1.2rem;
         font-weight: 500;
-        color: var(--p4m-grey-665);
+        color: var(--p4m-color-text-muted);
         white-space: nowrap;
       }
 
@@ -110,7 +110,7 @@
 
         // Divider between adjacent scope sections
         & + .permission-scope-section {
-          border-top: 2px solid var(--p4m-grey-115);
+          border-top: 2px solid var(--p4m-color-border);
           padding-top: 1rem;
         }
       }
@@ -124,7 +124,7 @@
         letter-spacing: 0.04em;
         text-transform: uppercase;
         padding: 0.3rem 0.9rem 0.3rem 0.7rem;
-        border-radius: 0.3rem;
+        border-radius: var(--p4m-radius-control);
         margin-bottom: 0.9rem;
 
         i.fa {
@@ -135,12 +135,12 @@
       // System section — amber / warning palette (AdminLTE box-warning)
       .permission-scope-section--system {
         .permission-scope-section__header {
-          background-color: var(--p4m-orange-40);
-          border: 1px solid var(--p4m-orange-375);
-          color: var(--p4m-orange-615);
+          background-color: color-mix(in srgb, var(--p4m-color-warning) 12%, transparent);
+          border: 1px solid color-mix(in srgb, var(--p4m-color-warning) 40%, transparent);
+          color: var(--p4m-color-text);
 
           i.fa {
-            color: var(--p4m-orange-375);
+            color: var(--p4m-color-warning);
           }
         }
       }
@@ -148,12 +148,12 @@
       // User section — green / success palette
       .permission-scope-section--user {
         .permission-scope-section__header {
-          background-color: var(--p4m-green-45);
-          border: 1px solid var(--p4m-green-459);
-          color: var(--p4m-green-650);
+          background-color: color-mix(in srgb, var(--p4m-color-success) 12%, transparent);
+          border: 1px solid color-mix(in srgb, var(--p4m-color-success) 40%, transparent);
+          color: var(--p4m-color-text);
 
           i.fa {
-            color: var(--p4m-green-459);
+            color: var(--p4m-color-success);
           }
         }
       }
@@ -161,12 +161,12 @@
       // Project section — blue / info palette (AdminLTE box-info)
       .permission-scope-section--project {
         .permission-scope-section__header {
-          background-color: var(--p4m-blue-50);
-          border: 1px solid var(--p4m-teal-385);
-          color: var(--p4m-blue-625);
+          background-color: color-mix(in srgb, var(--p4m-color-info) 12%, transparent);
+          border: 1px solid color-mix(in srgb, var(--p4m-color-info) 40%, transparent);
+          color: var(--p4m-color-text);
 
           i.fa {
-            color: var(--p4m-teal-385);
+            color: var(--p4m-color-info);
           }
         }
       }

@@ -1,4 +1,5 @@
 @setupApplicationTest
+@widescreen
 Feature: Role | role browser
 
   Background:
@@ -18,7 +19,7 @@ Feature: Role | role browser
     When User opens the roles page
     Then The role Astronaut is open
     And The role browser lists Astronaut, Ground Control, Mission Lead
-    And The role browser count reads 3
+    And The role browser count reads 3 Roles
 
   Scenario: A row shows the initials, access, description, members and date
 

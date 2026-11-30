@@ -1,20 +1,28 @@
-// Role detail page (templates/app/role/page.hbs). Tier colours: modules/user-role/role-tiers.scss; the permissions tabs: components/role/permissions.scss. Owner: aprom-5100.
+// Role detail pane (templates/app/role/page.hbs). Tier colours: modules/user-role/role-tiers.scss; the permissions tabs: components/role/permissions.scss. Owner: aprom-5100.
 
 .roles {
+  .role-details {
+    display: flex;
+    flex-direction: column;
+    gap: var(--p4m-space-16);
+    padding: var(--p4m-space-16);
+  }
+
   .role-record {
     .role-record__identity {
       align-items: center;
       display: flex;
-      gap: 1.5rem;
-      margin-bottom: 1.5rem;
+      gap: var(--p4m-space-16);
+      margin-bottom: var(--p4m-space-16);
     }
 
     .role-record__initials {
       align-items: center;
+      border-radius: var(--p4m-radius-card);
       display: flex;
       flex: 0 0 auto;
-      font-size: 2rem;
-      font-weight: 700;
+      font-size: var(--p4m-font-size-20);
+      font-weight: var(--p4m-font-weight-bold);
       height: 6rem;
       justify-content: center;
       text-transform: uppercase;
@@ -27,9 +35,10 @@
     }
 
     .role-record__name {
-      font-size: 1.8rem;
-      font-weight: 700;
+      font-size: var(--p4m-font-size-18);
+      font-weight: var(--p4m-font-weight-bold);
       margin: 0;
+      overflow-wrap: anywhere;
 
       .form-field {
         margin: 0;
@@ -37,12 +46,14 @@
     }
 
     .role-record__caption {
-      margin-top: 0.4rem;
+      color: var(--p4m-color-text-muted);
+      margin-top: var(--p4m-space-4);
     }
 
-    // Lined up under the name: initials square (6rem) + identity gap (1.5rem)
+    // Lined up under the name: initials square (6rem) + identity gap (1.6rem)
     .role-record__description {
-      margin: 0 0 1rem 7.5rem;
+      margin: 0 0 var(--p4m-space-16) 7.6rem;
+      overflow-wrap: anywhere;
 
       .role-record__description-text {
         margin: 0;
@@ -58,107 +69,105 @@
       }
     }
 
-    .role-record__facts h4 {
-      font-size: 1.2rem;
-      font-weight: 600;
-      margin: 0 0 0.4rem;
+    .role-record__facts {
+      display: grid;
+      gap: var(--p4m-space-16);
+      grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+    }
+
+    .role-record__fact-title {
+      font-size: var(--p4m-font-size-12);
+      font-weight: var(--p4m-font-weight-600);
+      margin: 0 0 var(--p4m-space-4);
+    }
+
+    .role-record__granted,
+    .role-record__denied {
+      border-radius: var(--p4m-radius-pill);
+      color: var(--p4m-color-surface);
+      display: inline-block;
+      font-size: var(--p4m-font-size-12);
+      font-weight: var(--p4m-font-weight-600);
+      padding: 0 var(--p4m-space-8);
+    }
+
+    .role-record__denied {
+      background-color: var(--p4m-color-danger);
+    }
+
+    .role-record__muted {
+      color: var(--p4m-color-text-muted);
     }
   }
 
-  .role-details {
-    .role-members {
-      // Match project members avatar sizing (project sidebar col-md-4 users-list cells).
-      // Role detail is much wider, so AdminLTE's 25% li width grows avatars too large.
-      .users-list {
-        > li.member-item {
-          width: auto;
-          float: left;
-          padding: 1rem;
-        }
+  .role-members {
+    .role-members__list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--p4m-space-8) var(--p4m-space-16);
+      list-style: none;
+      margin: 0;
+      padding: var(--p4m-space-12) var(--p4m-space-16);
+    }
 
-        .no-content {
-          padding: 1.5rem;
-        }
+    .role-members__item {
+      align-items: center;
+      display: flex;
+      gap: var(--p4m-space-4);
+      min-width: 0;
+    }
+
+    .role-members__more {
+      padding: var(--p4m-space-8);
+      text-align: center;
+    }
+  }
+
+  .role-members-view-all {
+    &__search {
+      margin-bottom: var(--p4m-space-16);
+    }
+
+    &__list {
+      list-style: none;
+      margin: 0;
+      max-height: 40vh;
+      overflow-y: auto;
+      padding: 0;
+    }
+
+    &__item {
+      align-items: center;
+      border-bottom: 1px solid var(--p4m-color-border);
+      display: flex;
+      gap: var(--p4m-space-12);
+      padding: var(--p4m-space-8) var(--p4m-space-4);
+
+      &:last-child {
+        border-bottom: none;
       }
     }
 
-    .role-members-view-all {
-      &__search {
-        margin-bottom: 1.5rem;
-      }
-
-      &__list {
-        list-style: none;
-        margin: 0;
-        padding: 0;
-        max-height: 40vh;
-        overflow-y: auto;
-      }
-
-      &__item {
-        display: flex;
-        align-items: center;
-        gap: 1.2rem;
-        padding: 0.8rem 0.4rem;
-        border-bottom: 1px solid var(--p4m-grey-45);
-
-        &:last-child {
-          border-bottom: none;
-        }
-      }
-
-      &__avatar {
-        flex-shrink: 0;
-      }
-
-      &__info {
-        min-width: 0;
-        display: flex;
-        flex-direction: column;
-      }
-
-      &__name {
-        font-weight: 600;
-        color: var(--p4m-grey-800);
-      }
-
-      &__email {
-        font-size: 1.2rem;
-        color: var(--p4m-grey-535);
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-      }
-
-      .no-content {
-        padding: 2rem 1rem;
-      }
+    &__avatar {
+      flex-shrink: 0;
     }
 
-    .role-permissions-section {
-      margin-bottom: 0;
-
-      .box-body {
-        padding-top: 0.5rem;
-      }
-
-      .nav-tabs-custom {
-        margin-bottom: 0;
-        box-shadow: none;
-      }
+    &__info {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
     }
 
-    .nav-tabs-custom {
-      .nav-tabs {
-        li:hover {
-          cursor: pointer;
-          border-top: 3px solid var(--p4m-color-brand);
-        }
+    &__name {
+      color: var(--p4m-color-text);
+      font-weight: var(--p4m-font-weight-600);
+      overflow-wrap: anywhere;
+    }
 
-        li.active {
-          border-top: 3px solid var(--p4m-color-brand);
-        }
-      }
+    &__email {
+      color: var(--p4m-color-text-muted);
+      font-size: var(--p4m-font-size-12);
+      overflow-wrap: anywhere;
     }
   }
 }

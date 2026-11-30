@@ -315,9 +315,6 @@
     "ember/no-computed-properties-in-native-classes": {
       "count": 6
     },
-    "ember/no-jquery": {
-      "count": 2
-    },
     "ember/require-computed-property-dependencies": {
       "count": 1
     },
