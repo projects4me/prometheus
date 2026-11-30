@@ -1,0 +1,35 @@
+// Agent workflows list (app/components/agent/workflows.hbs). Owner: aprom-5102.
+
+.agent-workflows {
+  &__list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__row {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--p4m-space-10);
+    padding: var(--p4m-space-8) 0;
+    border-bottom: 1px solid var(--p4m-color-border);
+  }
+
+  &__text {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  &__detail {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--p4m-space-8);
+    color: var(--p4m-color-text-muted);
+  }
+
+  &__none {
+    margin: 0;
+    color: var(--p4m-color-text-muted);
+  }
+}

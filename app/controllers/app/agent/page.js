@@ -38,6 +38,8 @@ export default class AppAgentPageController extends PrometheusCreateController {
 
     @service profilePicture;
 
+    @service router;
+
     /**
      * The picture chosen for the agent's user, waiting to be cropped.
      *
@@ -160,6 +162,15 @@ export default class AppAgentPageController extends PrometheusCreateController {
      * @type Array
      */
     statuses = ['active', 'inactive'];
+
+    /**
+     * Opens the tool catalog, where grants are added.
+     *
+     * @method goToTools
+     */
+    @action goToTools() {
+        this.router.transitionTo('app.agent.tools');
+    }
 
     /**
      * @method togglePrompt

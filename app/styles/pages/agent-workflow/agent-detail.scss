@@ -1,25 +1,72 @@
 // The agent detail page (templates/app/agent/page.hbs). Owner: aprom-5102.
 
 .agent-detail {
-  .agent-header {
+  &__identity {
     display: flex;
+    align-items: flex-start;
+    gap: var(--p4m-space-16);
+  }
 
-    .agent-identity {
-      flex: 0 0 160px;
-      text-align: center;
-    }
+  &__identity-text {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
 
-    .agent-facts {
-      flex: 1 1 auto;
+  &__name {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--p4m-space-8);
+    margin: 0;
+  }
+
+  &__email,
+  &__line {
+    margin: var(--p4m-space-4) 0 0;
+    color: var(--p4m-color-text-muted);
+  }
+
+  &__columns {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    gap: var(--p4m-space-16);
+    align-items: start;
+  }
+
+  &__main,
+  &__side {
+    min-width: 0;
+  }
+
+  &__prompt {
+    max-height: 10rem;
+    overflow: hidden;
+
+    &--expanded {
+      max-height: none;
     }
   }
 
-  .agent-role-prompt {
-    max-height: 160px;
-    overflow: hidden;
+  &__tags {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--p4m-space-8);
+  }
 
-    &.expanded {
-      max-height: none;
+  &__empty {
+    color: var(--p4m-color-text-muted);
+  }
+
+  @media (max-width: 860px) {
+    &__columns {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (max-width: 600px) {
+    &__identity {
+      flex-direction: column;
     }
   }
 }

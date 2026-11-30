@@ -68,6 +68,8 @@ See what an agent is, how it is set up, what it can use, which workflows run it 
 - **Gap:** `Agent::Credentials` today shows client id and secret with Issue, Rotate and Revoke; the canvas modal shows a token with Rotate only. Keep Issue, Revoke and the client id.
 - **Gap:** today's Workflows table columns Trigger, Referenced in, Scope and Status become a short list. Keep Status at least.
 
+- **Built (aprom-5169):** the page is on `AppUi::PageHead` and `AppUi::Box`; facts are key-value lists in Access and Models and limits; tools and skills are `AppUi::Tag`s (the permission rule and server in the tooltip, version on the skill tag); workflows are list rows with a status tag. The status dropdown, email, badge, escalation model, catalog links and the credentials actions (issue, rotate, revoke, client id) are kept. Credentials stay an inline box in the side column, not the modal; the head Credentials button and the Escalates-to person / Member-of workspace stay open.
+
 ## New (needs its own issue)
 - "Escalates to" person and "Member of" workspace in Access: not in the agent data today.
 - Run count per workflow on this page: not loaded by `Agent::Workflows` today.

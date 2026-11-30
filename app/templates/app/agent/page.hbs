@@ -3,218 +3,201 @@
 {{else if this.loadFailed}}
   <Errors::500/>
 {{else}}
-  <section class="content-header">
-    <h1>
-      {{t "views.app.agent.detail.title"}}
-      <small>{{this.model.name}}</small>
-    </h1>
-  </section>
+  <div class="agent-detail" data-test-agent-detail>
+    <AppUi::PageHead
+      @title={{t "views.app.agent.detail.title"}}
+      @meta={{this.model.name}}
+      @backRoute="app.agent.index"
+    >
+      <:actions>
+        <AccessControl @aclContext="agent.update">
+          <LinkTo @route="app.agent.edit" @model={{this.model.id}} class="app-ui-button app-ui-button--default" data-btn="edit">
+            <AppUi::Icon @name="pencil" />
+            {{t "global.form.edit"}}
+          </LinkTo>
+        </AccessControl>
+      </:actions>
+    </AppUi::PageHead>
 
-  <section class="content">
-    <div class="row agent-detail">
-      <AccessControl @aclContext="agent.read">
-        <div class="col-md-8">
-          <div class="box box-primary agent-header-box" data-agent-box="header">
-            <div class="box-header with-border">
-              <h3 class="box-title">
-                {{t "views.app.agent.detail.heading" name=this.model.name}}
+    <AccessControl @aclContext="agent.read">
+      <AppUi::Box @variant="primary" class="agent-detail__head" data-agent-box="header">
+        <:body>
+          <div class="agent-detail__identity">
+            <AccessControl @aclContext="user.update">
+              <:default>
+                <User::Edit::ProfilePicture
+                  @model={{this.model.user}}
+                  @uploadImage={{this.uploadImage}}
+                  @cropImageSrc={{this.cropImageSrc}}
+                  @onApplyCrop={{this.applyCrop}}
+                  @onCancelCrop={{this.cancelCrop}}
+                >
+                  <AppUi::Avatar @user={{this.model.user}} @size="l" />
+                </User::Edit::ProfilePicture>
+              </:default>
+              <:fallback>
+                <AppUi::Avatar @user={{this.model.user}} @size="l" />
+              </:fallback>
+            </AccessControl>
+            <div class="agent-detail__identity-text">
+              <h2 class="agent-detail__name">
+                <span data-agent-field="name">{{this.model.name}}</span>
+                <Agent::Badge />
                 <AppUi::Dropdown>
                   <:button>
-                    <span class="label {{if this.model.isActive "label-success" "label-danger"}}" data-agent-field="status">
+                    <AppUi::Tag @variant={{if this.model.isActive "success" "danger"}} data-agent-field="status">
                       {{if this.model.isActive (t "views.app.agent.status.active") (t "views.app.agent.status.disabled")}}
-                    </span>
+                    </AppUi::Tag>
                   </:button>
                   <:content>
                     <div {{on "click" (fn this.changeStatus "active")}} data-agent-status="active">{{t "views.app.agent.status.active"}}</div>
                     <div {{on "click" (fn this.changeStatus "inactive")}} data-agent-status="inactive">{{t "views.app.agent.status.disabled"}}</div>
                   </:content>
                 </AppUi::Dropdown>
-              </h3>
-              <div class="box-tools pull-right">
-                <AccessControl @aclContext="agent.update">
-                  <LinkTo @route="app.agent.edit" @model={{this.model.id}} class="btn btn-box-tool" data-btn="edit" title={{t "global.form.edit"}}>
-                    <AppUi::Icon @name="pencil" />
-                  </LinkTo>
-                </AccessControl>
-              </div>
-            </div>
-            <div class="box-body">
-              <div class="agent-header">
-                <div class="agent-identity">
-                  <AccessControl @aclContext="user.update">
-                    <:default>
-                    <User::Edit::ProfilePicture
-                      @model={{this.model.user}}
-                      @uploadImage={{this.uploadImage}}
-                      @cropImageSrc={{this.cropImageSrc}}
-                      @onApplyCrop={{this.applyCrop}}
-                      @onCancelCrop={{this.cancelCrop}}
-                    >
-                      <AppUi::Avatar @user={{this.model.user}} @size="l" />
-                    </User::Edit::ProfilePicture>
-                    </:default>
-                    <:fallback>
-                      <AppUi::Avatar @user={{this.model.user}} @size="l" />
-                    </:fallback>
-                  </AccessControl>
-                  <div><strong data-agent-field="name">{{this.model.name}}</strong></div>
-                  <div class="text-muted" data-agent-field="email">{{this.model.user.email}}</div>
-                  <Agent::Badge />
-                </div>
-                <div class="agent-facts">
-                  <h4>{{t "views.app.agent.form.purpose"}}</h4>
-                  <p data-agent-field="purpose">{{this.model.purpose}}</p>
-                  <div class="row">
-                    <div class="col-sm-4">
-                      <h4>{{t "views.app.agent.detail.sponsor"}}</h4>
-                      <p data-agent-field="sponsor">
-                        {{#if this.model.sponsor.id}}
-                          <LinkTo @route="app.user.page" @model={{this.model.sponsor.id}}>{{this.model.sponsor.name}}</LinkTo>
-                        {{else}}
-                          <em>{{t "views.app.agent.autonomous"}}</em>
-                        {{/if}}
-                      </p>
-                    </div>
-                    <div class="col-sm-4">
-                      <h4>{{t "views.app.agent.form.permissionMode"}}</h4>
-                      <p data-agent-field="permission-mode">{{this.model.permissionMode}}</p>
-                    </div>
-                    <div class="col-sm-4">
-                      <h4>{{t "views.app.agent.detail.maxTurns"}}</h4>
-                      <p data-agent-field="max-turns">{{t "views.app.agent.detail.limits" turns=this.model.maxTurns runs=this.model.maxRunsPerIssue}}</p>
-                    </div>
-                  </div>
-                  <div class="row">
-                    <div class="col-sm-4">
-                      <h4>{{t "views.app.agent.detail.modelSimple"}}</h4>
-                      <p data-agent-field="model-simple">{{this.model.config.simple}}</p>
-                    </div>
-                    <div class="col-sm-4">
-                      <h4>{{t "views.app.agent.detail.modelComplex"}}</h4>
-                      <p data-agent-field="model-complex">{{this.model.config.complex}}</p>
-                    </div>
-                    <div class="col-sm-4">
-                      <h4>{{t "views.app.agent.detail.escalatesTo"}}</h4>
-                      <p data-agent-field="model-escalation">{{this.model.config.escalation}}</p>
-                    </div>
-                  </div>
-                  <div class="row">
-                    <div class="col-sm-12">
-                      <h4>{{t "views.app.agent.form.scopes"}}</h4>
-                      <p data-agent-field="delegation-scopes">
-                        {{#if this.model.delegationScopes.length}}
-                          {{join ", " this.model.delegationScopes}}
-                        {{else}}
-                          <em>{{t "views.app.agent.detail.noDelegation"}}</em>
-                        {{/if}}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              </div>
+              </h2>
+              <div class="agent-detail__email" data-agent-field="email">{{this.model.user.email}}</div>
+              <p class="agent-detail__line">
+                {{#if this.model.sponsor.id}}
+                  {{t "views.app.agent.detail.sponsoredBy" name=this.model.sponsor.name}}
+                {{else}}
+                  {{t "views.app.agent.autonomous"}}
+                {{/if}}
+                ·
+                <span data-agent-field="purpose">{{this.model.purpose}}</span>
+              </p>
             </div>
           </div>
+        </:body>
+      </AppUi::Box>
 
-          <div class="box box-info" data-agent-box="role-prompt">
-            <div class="box-header with-border">
-              <h3 class="box-title">{{t "views.app.agent.form.rolePrompt"}}</h3>
-              <div class="box-tools pull-right">
-                <AccessControl @aclContext="agent.update">
-                  <LinkTo @route="app.agent.edit" @model={{this.model.id}} class="btn btn-box-tool" data-btn="edit-prompt" title={{t "global.form.edit"}}>
-                    <AppUi::Icon @name="pencil" />
-                  </LinkTo>
-                </AccessControl>
+      <div class="agent-detail__columns">
+        <div class="agent-detail__main">
+          <AppUi::Box @variant="primary" data-agent-box="role-prompt">
+            <:header>{{t "views.app.agent.form.rolePrompt"}}</:header>
+            <:tools>
+              <AccessControl @aclContext="agent.update">
+                <LinkTo @route="app.agent.edit" @model={{this.model.id}} class="app-ui-button app-ui-button--default app-ui-button--sm app-ui-button--icon-only" data-btn="edit-prompt" title={{t "global.form.edit"}} aria-label={{t "global.form.edit"}}>
+                  <AppUi::Icon @name="pencil" />
+                </LinkTo>
+              </AccessControl>
+            </:tools>
+            <:body>
+              <div class="agent-detail__prompt {{if this.showWholePrompt "agent-detail__prompt--expanded"}}" data-agent-field="role-prompt">
+                <AppUi::Editor @readonly={{true}} @value={{this.model.rolePrompt}} />
               </div>
-            </div>
-            <div class="box-body">
-              <div class="agent-role-prompt {{if this.showWholePrompt "expanded"}}" data-agent-field="role-prompt" {{render-markdown this.model.rolePrompt}}></div>
-            </div>
-            <div class="box-footer text-center">
-              <AppUi::Button type="button" class="btn btn-link" data-btn="toggle-prompt" @onClick={{this.togglePrompt}}>
+            </:body>
+            <:footer>
+              <AppUi::Button type="button" @variant="default" @size="sm" data-btn="toggle-prompt" @onClick={{this.togglePrompt}}>
                 {{if this.showWholePrompt (t "views.app.agent.detail.hidePrompt") (t "views.app.agent.detail.showPrompt")}}
               </AppUi::Button>
-            </div>
-          </div>
+            </:footer>
+          </AppUi::Box>
+
+          <AppUi::Box @variant="info" data-agent-box="tools">
+            <:header>{{t "views.app.agent.detail.tools"}}</:header>
+            <:tools>
+              <LinkTo @route="app.agent.tools" class="app-ui-button app-ui-button--default app-ui-button--sm app-ui-button--icon-only" title={{t "views.nav.menu.agent.tools"}} aria-label={{t "views.nav.menu.agent.tools"}}><AppUi::Icon @name="wrench" /></LinkTo>
+            </:tools>
+            <:body>
+              <div class="agent-detail__tags">
+                {{#each this.grantedTools as |grant|}}
+                  <AppUi::Tag @variant="info" data-agent-tool={{grant.name}} title={{concat grant.server " · " grant.permissionRule}}>
+                    {{grant.name}}{{#if grant.isServer}} ({{t "views.app.agent.detail.wholeServer"}}){{/if}}
+                  </AppUi::Tag>
+                {{else}}
+                  <span class="agent-detail__empty">{{t "views.app.agent.detail.noTools"}}</span>
+                {{/each}}
+                <AppUi::DottedAddButton @title={{t "views.app.agent.detail.addTool"}} @aclContext="agent.update" @onClick={{this.goToTools}} />
+              </div>
+            </:body>
+          </AppUi::Box>
+
+          <AppUi::Box @variant="success" data-agent-box="skills">
+            <:header>{{t "views.app.agent.detail.skills"}}</:header>
+            <:tools>
+              <LinkTo @route="app.agent.skills" class="app-ui-button app-ui-button--default app-ui-button--sm app-ui-button--icon-only" title={{t "views.nav.menu.agent.skills"}} aria-label={{t "views.nav.menu.agent.skills"}}><AppUi::Icon @name="book" /></LinkTo>
+            </:tools>
+            <:body>
+              <div class="agent-detail__tags">
+                {{#each this.grantedSkills as |skill|}}
+                  <AppUi::Tag @variant="success" data-agent-skill={{skill.name}}>{{skill.name}}{{#if skill.version}} v{{skill.version}}{{/if}}</AppUi::Tag>
+                {{else}}
+                  <span class="agent-detail__empty">{{t "views.app.agent.detail.noSkills"}}</span>
+                {{/each}}
+              </div>
+            </:body>
+          </AppUi::Box>
 
           <Agent::Workflows @agent={{this.model}} />
 
-          <div class="box box-success" data-agent-box="tools">
-            <div class="box-header with-border">
-              <h3 class="box-title">{{t "views.app.agent.detail.tools"}}</h3>
-              <div class="box-tools pull-right">
-                <LinkTo @route="app.agent.tools" class="btn btn-box-tool" title={{t "views.nav.menu.agent.tools"}}><AppUi::Icon @name="wrench" /></LinkTo>
+          <AppUi::Box @variant="danger" data-agent-box="activities">
+            <:header>{{t "views.app.agent.detail.activities"}}</:header>
+            <:body>
+              <div class="agent-activities">
+                <AppUi::Timeline @activities={{this.groupedActivities}} @dataKey="data" as |key|>
+                  {{date-format key "Do MMM. YYYY"}}
+                </AppUi::Timeline>
               </div>
-            </div>
-            <div class="box-body no-padding">
-              <table class="table">
-                <tbody>
-                  {{#each this.grantedTools as |grant|}}
-                    <tr data-agent-tool={{grant.name}}>
-                      <td>
-                        <code>{{grant.name}}</code>
-                        {{#if grant.isServer}}<span class="label label-default">{{t "views.app.agent.detail.wholeServer"}}</span>{{/if}}
-                        {{#if grant.server}}<span class="text-muted small">{{grant.server}}</span>{{/if}}
-                      </td>
-                      <td><code>{{grant.permissionRule}}</code></td>
-                    </tr>
-                  {{else}}
-                    <tr><td class="text-muted">{{t "views.app.agent.detail.noTools"}}</td></tr>
-                  {{/each}}
-                </tbody>
-              </table>
-            </div>
-          </div>
-
-          <div class="box box-success" data-agent-box="skills">
-            <div class="box-header with-border">
-              <h3 class="box-title">{{t "views.app.agent.detail.skills"}}</h3>
-              <div class="box-tools pull-right">
-                <LinkTo @route="app.agent.skills" class="btn btn-box-tool" title={{t "views.nav.menu.agent.skills"}}><AppUi::Icon @name="book" /></LinkTo>
-              </div>
-            </div>
-            <div class="box-body">
-              {{#each this.grantedSkills as |skill|}}
-                <span class="label label-default" data-agent-skill={{skill.name}}>{{skill.name}}{{#if skill.version}} v{{skill.version}}{{/if}}</span>
-              {{else}}
-                <span class="text-muted">{{t "views.app.agent.detail.noSkills"}}</span>
-              {{/each}}
-            </div>
-          </div>
-
-          <div class="box box-danger" data-agent-box="activities">
-            <div class="box-header with-border">
-              <h3 class="box-title">{{t "views.app.agent.detail.activities"}}</h3>
-            </div>
-            <div class="box-body agent-activities">
-              <AppUi::Timeline @activities={{this.groupedActivities}} @dataKey="data" as |key|>
-                {{date-format key "Do MMM. YYYY"}}
-              </AppUi::Timeline>
-            </div>
-          </div>
+            </:body>
+          </AppUi::Box>
         </div>
 
-        <div class="col-md-4">
-          <Agent::Credentials @agent={{this.model}} />
+        <div class="agent-detail__side">
+          <AppUi::Box @variant="warning" data-agent-box="roles-projects">
+            <:header>{{t "views.app.agent.detail.access"}}</:header>
+            <:body>
+              <dl class="app-ui-key-value-list">
+                <dt class="app-ui-key-value-list__key">{{t "views.app.agent.detail.sponsor"}}</dt>
+                <dd class="app-ui-key-value-list__value" data-agent-field="sponsor">
+                  {{#if this.model.sponsor.id}}
+                    <LinkTo @route="app.user.page" @model={{this.model.sponsor.id}}>{{this.model.sponsor.name}}</LinkTo>
+                  {{else}}
+                    <em>{{t "views.app.agent.autonomous"}}</em>
+                  {{/if}}
+                </dd>
+                <dt class="app-ui-key-value-list__key">{{t "views.app.agent.form.roles"}}</dt>
+                <dd class="app-ui-key-value-list__value" data-agent-field="roles">
+                  {{#each this.userroles as |userrole|}}
+                    <AppUi::Tag @variant="default">{{userrole.role.name}}</AppUi::Tag>
+                  {{/each}}
+                </dd>
+                <dt class="app-ui-key-value-list__key">{{t "views.app.agent.detail.memberOf"}}</dt>
+                <dd class="app-ui-key-value-list__value" data-agent-field="projects">
+                  {{#each this.memberships as |membership|}}
+                    <AppUi::Tag @variant="default">{{membership.project.name}}</AppUi::Tag>
+                  {{/each}}
+                </dd>
+                <dt class="app-ui-key-value-list__key">{{t "views.app.agent.form.scopes"}}</dt>
+                <dd class="app-ui-key-value-list__value" data-agent-field="delegation-scopes">
+                  {{#if this.model.delegationScopes.length}}
+                    {{join ", " this.model.delegationScopes}}
+                  {{else}}
+                    <em>{{t "views.app.agent.detail.noDelegation"}}</em>
+                  {{/if}}
+                </dd>
+              </dl>
+            </:body>
+          </AppUi::Box>
 
-          <div class="box box-warning" data-agent-box="roles-projects">
-            <div class="box-header with-border">
-              <h3 class="box-title">{{t "views.app.agent.detail.rolesProjects"}}</h3>
-            </div>
-            <div class="box-body">
-              <h4>{{t "views.app.agent.form.roles"}}</h4>
-              <p data-agent-field="roles">
-                {{#each this.userroles as |userrole|}}
-                  <span class="label label-default">{{userrole.role.name}}</span>
-                {{/each}}
-              </p>
-              <h4>{{t "views.app.agent.detail.memberOf"}}</h4>
-              <p data-agent-field="projects">
-                {{#each this.memberships as |membership|}}
-                  <span class="label label-default">{{membership.project.name}}</span>
-                {{/each}}
-              </p>
-            </div>
-          </div>
+          <AppUi::Box @variant="info" data-agent-box="models">
+            <:header>{{t "views.app.agent.detail.modelsLimits"}}</:header>
+            <:body>
+              <dl class="app-ui-key-value-list">
+                <dt class="app-ui-key-value-list__key">{{t "views.app.agent.detail.modelSimple"}}</dt>
+                <dd class="app-ui-key-value-list__value" data-agent-field="model-simple">{{this.model.config.simple}}</dd>
+                <dt class="app-ui-key-value-list__key">{{t "views.app.agent.detail.modelComplex"}}</dt>
+                <dd class="app-ui-key-value-list__value" data-agent-field="model-complex">{{this.model.config.complex}}</dd>
+                <dt class="app-ui-key-value-list__key">{{t "views.app.agent.detail.escalatesTo"}}</dt>
+                <dd class="app-ui-key-value-list__value" data-agent-field="model-escalation">{{this.model.config.escalation}}</dd>
+                <dt class="app-ui-key-value-list__key">{{t "views.app.agent.form.permissionMode"}}</dt>
+                <dd class="app-ui-key-value-list__value" data-agent-field="permission-mode">{{this.model.permissionMode}}</dd>
+                <dt class="app-ui-key-value-list__key">{{t "views.app.agent.detail.maxTurns"}}</dt>
+                <dd class="app-ui-key-value-list__value" data-agent-field="max-turns">{{t "views.app.agent.detail.limits" turns=this.model.maxTurns runs=this.model.maxRunsPerIssue}}</dd>
+              </dl>
+            </:body>
+          </AppUi::Box>
+
+          <Agent::Credentials @agent={{this.model}} />
 
           <AccessControl>
             <UserProfile::Identities
@@ -227,7 +210,7 @@
             />
           </AccessControl>
         </div>
-      </AccessControl>
-    </div>
-  </section>
+      </div>
+    </AccessControl>
+  </div>
 {{/if}}
