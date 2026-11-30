@@ -29,6 +29,15 @@ import { toArray } from 'prometheus/utils/array/to-array';
  */
 export default class WidgetsWeeklyIssueTimelogsComponent extends WidgetsComponent {
 	/**
+	 * The role of each column in the table (see AppUi::DataTable), by column key.
+	 *
+	 * @property columnRoles
+	 * @type {Object}
+	 * @public
+	 */
+	columnRoles = { issueNumber: 'opt', subject: 'main', spent: 'end', project: 'opt' };
+
+	/**
 	 * The original timelog data to display, provided via the component's arguments.
 	 * @property data
 	 * @type {Array}

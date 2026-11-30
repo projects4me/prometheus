@@ -1,28 +1,13 @@
-<div class="widgets-container" data-widgets>
-  <div class="col-md-6">
-    {{#each (slice 0 3 (keys @widgets)) as |key|}}
-      <div class="widget">
-        {{#let (component (concat "widgets/" (dasherize key))) as |Widget|}}
-          <Widget
-            @data={{get @widgets key}}
-            @widgetSettings={{get-prop @widgetSettings key}}
-            @currentUser={{@currentUser}}
-          />
-        {{/let}}
-      </div>
-    {{/each}}
-  </div>
-  <div class="col-md-6">
-    {{#each (slice 3 6 (keys @widgets)) as |key|}}
-      <div class="widget">
-        {{#let (component (concat "widgets/" (dasherize key))) as |Widget|}}
-          <Widget
-            @data={{get @widgets key}}
-            @widgetSettings={{get-prop @widgetSettings key}}
-            @currentUser={{@currentUser}}
-          />
-        {{/let}}
-      </div>
-    {{/each}}
-  </div>
+<div class="widgets" data-widgets>
+  {{#each this.items as |item|}}
+    <div class="widgets__item {{if item.isFullWidth "widgets__item--full"}}" data-widget={{item.key}}>
+      {{#let (component (concat "widgets/" (dasherize item.key))) as |Widget|}}
+        <Widget
+          @data={{get @widgets item.key}}
+          @widgetSettings={{get-prop @widgetSettings item.key}}
+          @currentUser={{@currentUser}}
+        />
+      {{/let}}
+    </div>
+  {{/each}}
 </div>

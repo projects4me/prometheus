@@ -32,6 +32,15 @@ function toMilestoneArray(data) {
  * @extends WidgetsComponent
  */
 export default class WidgetsActiveMilestonesComponent extends WidgetsComponent {
+	/**
+	 * The role of each column in the table (see AppUi::DataTable), by column key.
+	 *
+	 * @property columnRoles
+	 * @type {Object}
+	 * @public
+	 */
+	columnRoles = { name: 'main', 'project.name': 'opt' };
+
 
 	/**
 	 * The bulk service that loads every overview in one request.

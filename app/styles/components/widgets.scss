@@ -1,74 +1,56 @@
-.widgets-container {
-  [data-recent-issues-table] {
-    [data-active-filters-count] {
-      padding: 0.1rem 0.4rem;
-    }
+// The dashboard grid (docs/ui/screens/home/dashboard.md): two columns of boxes, one column up to 1180px, the
+// activity box across the full width.
+.widgets {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--p4m-space-16);
+  align-items: start;
+}
+
+.widgets__item {
+  min-width: 0;
+}
+
+.widgets__item--full {
+  grid-column: 1 / -1;
+}
+
+.widgets__title {
+  margin: 0;
+  font-size: inherit;
+  font-weight: inherit;
+}
+
+.widgets__timelogs-summary {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--p4m-space-16);
+  padding: var(--p4m-space-8) var(--p4m-space-16);
+}
+
+.widgets .app-ui-table__scroll,
+.widgets .pagination-data-container {
+  max-height: 32rem;
+  overflow-y: auto;
+}
+
+.widgets [data-recent-conversations] {
+  .app-ui-accordion__body {
+    padding: 0 var(--p4m-space-10);
   }
+}
 
-  .pagination-data-container {
-    max-height: 32rem;
-    overflow-y: auto;
+.dashboard-welcome {
+  text-align: center;
+  padding: var(--p4m-space-20) 0;
+}
+
+.dashboard-welcome__logo {
+  max-width: 100%;
+}
+
+@media (max-width: 1180px) {
+  .widgets {
+    grid-template-columns: minmax(0, 1fr);
   }
-
-  .infinite-scroll-container {
-    max-height: 32rem;
-  }
-
-  .weekly-timelogs {
-    table {
-      margin-bottom: 0;
-    }
-    .timelogs-summary {
-      @include flexbox($display: flex, $justifyContent: space-between);
-      margin-top: 2rem;
-    }
-  }
-
-  .weekly-activities {
-    .time-label {
-      span {
-        a {
-          color: var(--p4m-grey-0);
-        }
-      }
-    }
-
-    .timeline-item {
-      box-shadow: rgba(14, 30, 37, 0.12) 0px 0.2rem 0.4rem 0px, rgba(14, 30, 37, 0.32) 0px 0.2rem 1.6rem 0px;
-      background: var(--p4m-grey-30);
-    }
-  }
-
-  [data-recent-conversations] {
-    // Beats AppUi::Accordion's .app-ui-accordion__body (0,1,0); this selector is (0,2,0), so no !important.
-    .app-ui-accordion__body {
-      background: var(--p4m-grey-30);
-      padding: 0 1rem;
-    }
-    .conversations {
-      .conversation-ui-comment-list {
-        margin-top: 2.5rem;
-      }
-    }
-  }
-
-  [data-refresh-button] {
-    padding: 0.2rem 0.6rem;
-    background-color: transparent;
-    color: var(--p4m-color-text);
-    font-size: 1.2rem;
-    line-height: 0;
-    border: none;
-    cursor: pointer;
-    transition: all 0.3s ease;
-    &:hover {
-      background-color: transparent;
-      color: var(--p4m-color-text);
-    }
-  }  
-
-  [data-refresh-button]:active {
-    background-color: transparent;
-    box-shadow: none;
-  }  
 }

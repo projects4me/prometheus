@@ -43,8 +43,6 @@ add|ember-template-lint|no-at-ember-render-modifiers|93|10|93|10|e23191c39460df2
 add|ember-template-lint|no-at-ember-render-modifiers|98|14|98|14|bc269752b1694fb5fac420364647e2acea535a46|1794614400000|||app/components/app-ui/gantt-chart.hbs
 add|ember-template-lint|no-at-ember-render-modifiers|99|14|99|14|64cdfcddf20f5b0dd595663e9b13a9739a5446d5|1794614400000|||app/components/app-ui/gantt-chart.hbs
 add|ember-template-lint|no-duplicate-attributes|11|2|11|2|f597f1ba765f5adfa181b123ab10f7f15624de82|1794614400000|||app/components/app-ui/language.hbs
-add|ember-template-lint|no-builtin-form-components|49|10|49|10|5f45567bd280c05e76988f975ecb6461a5034ead|1794614400000|||app/components/app-ui/table.hbs
-add|ember-template-lint|require-valid-named-block-naming-format|80|16|80|16|5bd7151968b52ee3db77b21a9c264f6613065389|1794614400000|||app/components/app-ui/table.hbs
 add|ember-template-lint|no-unsupported-role-attributes|6|10|6|10|14037998d96d15fda934d704d471bd260b8fba70|1794614400000|||app/components/app-ui/task-board.hbs
 add|ember-template-lint|no-at-ember-render-modifiers|2|64|2|64|1b4e4a03624573353c53fd4cb8c51e79520f9064|1794614400000|||app/components/canvas/progress-circle.hbs
 add|ember-template-lint|no-at-ember-render-modifiers|2|102|2|102|fb8f8ed34b021b6ee99600f796e06f9e2e7247be|1794614400000|||app/components/canvas/progress-circle.hbs
@@ -407,3 +405,4 @@ remove|ember-template-lint|require-presentational-children|30|10|30|10|76bb27f04
 remove|ember-template-lint|no-curly-component-invocation|70|62|70|62|f7f7a4ff734073dc355b3f1ba6253e12af140473|1794614400000|||app/components/widgets/weekly-conversations.hbs
 remove|ember-template-lint|no-curly-component-invocation|113|73|113|73|a5c5ac927c1d1cc2e8d794d2c87d00fb68412fd8|1794614400000|||app/templates/app/project/issue/index.hbs
 remove|ember-template-lint|no-curly-component-invocation|114|69|114|69|17cfa1e2a6b1bd54efc833feaef6a8a7fdcee53e|1794614400000|||app/templates/app/project/issue/index.hbs
+add|ember-template-lint|require-valid-named-block-naming-format|80|16|80|16|5bd7151968b52ee3db77b21a9c264f6613065389|1794614400000|||app/components/app-ui/table.hbs

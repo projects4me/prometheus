@@ -1,45 +1,28 @@
-<section class="content-header">
-</section>
+{{#if (gt this.currentUser.user.projects.length 0)}}
+  <AppUi::PageHead @title={{this.greeting}} @meta={{t "views.app.dashboard.subtitle"}} data-test-dashboard-head />
+  <Widgets
+    @widgets={{this.widgets}}
+    @widgetSettings={{this.widgetSettings}}
+    @currentUser={{this.currentUser}}
+  />
+{{else}}
+  <section class="dashboard-welcome" data-test-dashboard-welcome>
+    <img class="dashboard-welcome__logo" src="/img/app/logo-256.png" alt={{t "application"}} />
+    <h1 class="dashboard-welcome__title">{{safe-html (t "views.app.welcome")}}</h1>
 
-<section class="content">
-  <div class="row">
+    <AccessControl @aclContext="project.create">
+      <:default>
+        <p class="dashboard-welcome__text">{{t "views.app.createNewProjectDescription"}}</p>
+        <LinkTo @route="app.projects.create">
+          <AppUi::Button @variant="primary" @icon="plus">{{t "views.app.createProject"}}</AppUi::Button>
+        </LinkTo>
+      </:default>
 
-    {{#if (gt this.currentUser.user.projects.length 0)}}
-      <Widgets
-        @widgets={{this.widgets}}
-        @widgetSettings={{this.widgetSettings}}
-        @currentUser={{this.currentUser}}
-      />
-    {{else}}
-      <div class="col-md-12 text-center">
-        <img
-          class="img-responsive"
-          src="/img/app/logo-256.png"
-          alt={{t "application"}}
-        />
-        <h1>{{safe-html (t "views.app.welcome")}}</h1>
-
-        <AccessControl @aclContext="project.create">
-          <:default>
-            <p>{{t "views.app.createNewProjectDescription"}}</p>
-            <LinkTo @route="app.projects.create">
-              <AppUi::Button type="button" class="btn btn-primary"><AppUi::Icon @name="plus" />
-                {{t "views.app.createProject"}}</AppUi::Button>
-            </LinkTo>
-          </:default>
-
-          <:fallback>
-            <p>{{t "views.app.contactAdminForProject"}}
-              <LinkTo
-                role="button"
-                @route="app.user.page"
-                @model={{this.currentUser.user.createdUser}}
-              >{{this.currentUser.user.createdUserName}} </LinkTo>
-            </p>
-          </:fallback>
-        </AccessControl>
-
-      </div>
-    {{/if}}
-  </div>
-</section>
+      <:fallback>
+        <p class="dashboard-welcome__text">{{t "views.app.contactAdminForProject"}}
+          <LinkTo role="button" @route="app.user.page" @model={{this.currentUser.user.createdUser}}>{{this.currentUser.user.createdUserName}}</LinkTo>
+        </p>
+      </:fallback>
+    </AccessControl>
+  </section>
+{{/if}}

@@ -10,7 +10,7 @@ export const when = function () {
 			) =>
 				async function (issueSubject) {
 					let searchEl = document.querySelector(
-						'[data-recent-issues-table] input#table-search'
+						'[data-recent-issues-table] .field-search__input'
 					);
 					await typeIn(searchEl, issueSubject);
 				}

@@ -5,12 +5,25 @@
 import Component from '@glimmer/component';
 
 /**
- * This component is used internally by the AppUi::Table component to display the actual table content.
- * It supports both default rendering and custom body content through named blocks.
+ * The rows of an AppUi::Table, drawn by AppUi::DataTable. The caller describes a column as `{ label, valueKey, role }`
+ * and may draw the cells itself in the `<:cell as |record column|>` block; without it each cell shows the record's
+ * `valueKey` value.
  *
  * @class AppUiTableTableContentComponent
- * @extends Component
- * @author Rana Nouman <ranamnouman@gmail.com>
+ * @namespace Prometheus.Components
+ * @extends Glimmer.Component
  */
 export default class AppUiTableTableContentComponent extends Component {
+	/**
+	 * The columns as DataTable descriptors: `key` is the column's `valueKey`.
+	 *
+	 * @property columns
+	 * @type Array
+	 */
+	get columns() {
+		return (this.args.columns || []).map((column) => ({
+			...column,
+			key: column.key ?? column.valueKey,
+		}));
+	}
 }

@@ -1,22 +1,13 @@
-.table-container {
-  .box-tools {
-    gap: 0.5rem;
-    
-    @include flexbox($alignItems: center);
-    .fa-filter {
-      font-size: 1.2rem;
-      line-height: 0;
-    }
-  }
+// AppUi::Table: a box with a filter menu and a refresh button in its header, a search row and a data table.
+.app-ui-table__title {
+  margin: 0;
+  font-size: inherit;
+  font-weight: inherit;
+}
 
-  .input-group {
-    .input-group-addon,
-    .form-control {
-      height: 2.6rem;
-    }
-
-    .input-group-addon {
-      padding: 0.4rem 0.8rem;
-    }
-  }
+.app-ui-table__count {
+  margin-left: var(--p4m-space-4);
+  padding: 0 var(--p4m-space-4);
+  border-radius: var(--p4m-radius-pill);
+  background: var(--p4m-color-surface-muted);
 }

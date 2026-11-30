@@ -848,6 +848,17 @@
       "createNewProjectDescription": "No projects are found, please create one by clicking on the button below",
       "contactAdminForProject": "No projects are found, to create one please contact administrator",
       "welcome": "Welcome to <b>Projects</b>4<b>Me</b>",
+      "dashboard": {
+        "greeting": {
+          "morning": "Good morning, {name}",
+          "afternoon": "Good afternoon, {name}",
+          "evening": "Good evening, {name}",
+          "morningAnonymous": "Good morning",
+          "afternoonAnonymous": "Good afternoon",
+          "eveningAnonymous": "Good evening"
+        },
+        "subtitle": "Here's what changed while you were away."
+      },
       "timezone": {
         "change": {
           "prompt": "We've detected that your timezone has changed. Would you like to update your timezone of your profile?",
