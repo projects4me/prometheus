@@ -34,4 +34,10 @@ module('Integration | Component | app-ui/priority-icon', function (hooks) {
         }
 
     });
+
+    test('it names the priority in the tooltip', async function (assert) {
+        await render(hbs`<AppUi::PriorityIcon @priority="high" />`);
+
+        assert.dom('.app-ui-priority-icon').hasAttribute('title', 'High');
+    });
 });

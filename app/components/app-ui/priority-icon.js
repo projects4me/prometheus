@@ -3,6 +3,7 @@
  */
 
 import Component from '@glimmer/component';
+import { service } from '@ember/service';
 
 /**
  * This component is used to render priority icon of issue
@@ -13,6 +14,19 @@ import Component from '@glimmer/component';
  * @author Rana Nouman <ranamnouman@gmail.com>
  */
 export default class PriorityIconComponent extends Component {
+    @service intl;
+
+    /**
+     * The priority as a word for screen readers and the tooltip, so the icon never carries the meaning alone.
+     *
+     * @property label
+     * @type String
+     */
+    get label() {
+        const priority = this.priority;
+        return priority ? this.intl.t(`components.priorityIcon.${priority}`) : '';
+    }
+
 
     /**
      * This function returns the priority of issue

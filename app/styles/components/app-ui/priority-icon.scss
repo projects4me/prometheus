@@ -1,2 +1,6 @@
-// AppUi::PriorityIcon: Phase 4 styles (placeholder, no rules yet).
-// Owner: the AppUi::PriorityIcon component issue. Rules go under the component root class (docs/ui/scss-architecture.md).
+// AppUi::PriorityIcon: the icon with the priority name as its tooltip.
+.app-ui-priority-icon {
+  display: inline-flex;
+  align-items: center;
+  color: var(--p4m-color-text-muted);
+}

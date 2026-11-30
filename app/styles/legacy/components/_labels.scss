@@ -63,42 +63,43 @@ a.label:focus {
   }
 }
 
+// D7 (aprom-5131): the label colours are text on a light tint, never white on a solid fill.
 .label-default {
-  background-color: var(--p4m-slate-155);
-  color: var(--p4m-grey-735);
+  color: var(--p4m-color-text);
+  background-color: var(--p4m-color-status-deferred-bg);
 }
 
 .label-default[href]:hover,
 .label-default[href]:focus {
-  background-color: var(--p4m-grey-630);
+  background-color: var(--p4m-color-border);
 }
 
-// The background is not !important: modules/document.scss sets the brand colour with !important, and an
-// !important in this earlier layer would win over it (aprom-5078).
+// The background is not !important: modules/document.scss sets the brand colour with !important (aprom-5078).
 .label-primary {
-  color: var(--p4m-grey-0) !important;
-  background-color: var(--p4m-blue-515);
+  color: var(--p4m-color-brand-text);
+  background-color: var(--p4m-color-brand-subtle);
 }
 
 .label-success {
-  color: var(--p4m-grey-0) !important;
-  background-color: var(--p4m-green-675) !important;
+  color: var(--p4m-color-success);
+  background-color: var(--p4m-color-success-bg);
 }
 
 .label-info {
-  color: var(--p4m-grey-0) !important;
-  background-color: var(--p4m-teal-530) !important;
+  color: var(--p4m-color-info);
+  background-color: var(--p4m-color-info-bg);
 }
 
 .label-warning {
-  color: var(--p4m-grey-0) !important;
-  background-color: var(--p4m-orange-490) !important;
+  color: var(--p4m-color-warning);
+  background-color: var(--p4m-color-warning-bg);
 }
 
 .label-danger {
-  color: var(--p4m-grey-0) !important;
-  background-color: var(--p4m-red-455) !important;
+  color: var(--p4m-color-danger);
+  background-color: var(--p4m-color-danger-bg);
 }
+
 
 /* ── Badge ───────────────────────────────────────────────────────────────── */
 .badge {
