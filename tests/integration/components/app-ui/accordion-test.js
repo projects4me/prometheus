@@ -21,12 +21,12 @@ module('Integration | Component | app-ui/accordion', function (hooks) {
 			);
 			assert.dom(sectionElement).exists();
 			await click(`[data-accordion-toggle-section="${section}"]`);
-			assert.dom(sectionElement).hasClass('open');
+			assert.dom(sectionElement).hasClass('is-open');
 			assert
-				.dom(sectionElement.querySelector('.accordion-body'))
+				.dom(sectionElement.querySelector('.app-ui-accordion__body'))
 				.exists();
 			assert
-				.dom(sectionElement.querySelector('.accordion-body'))
+				.dom(sectionElement.querySelector('.app-ui-accordion__body'))
 				.hasText(sections[section]);
 		}
 	});

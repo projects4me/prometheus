@@ -1,101 +1,77 @@
-/*!
- * Projects4Me Copyright (c) 2017. Licensing : http://legal.projects4.me/LICENSE.txt. Do not remove this line
- */
-
-.accordion-container {
-  border: 1px solid var(--p4m-color-border);
-  border-radius: 4px;
+// AppUi::Accordion (docs/ui/components/key-value-list-timeline-accordion-milestone.md)
+.app-ui-accordion {
   overflow: hidden;
+  border: var(--p4m-border-width-1) solid var(--p4m-color-border);
+  border-radius: var(--p4m-radius-8);
   background: var(--p4m-color-surface);
 
-  .accordion-section {
-    border-bottom: 1px solid var(--p4m-color-border);
+  &__section {
+    border-bottom: var(--p4m-border-width-1) solid var(--p4m-color-border);
 
     &:last-child {
-      border-bottom: none;
+      border-bottom: 0;
+    }
+  }
+
+  &__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    padding: var(--p4m-space-12) var(--p4m-space-16);
+    background: var(--p4m-color-surface);
+    color: var(--p4m-color-text);
+    text-align: left;
+    cursor: pointer;
+    transition: background var(--p4m-duration-fast) var(--p4m-ease);
+
+    &:hover {
+      background: var(--p4m-color-surface-hover);
     }
 
-    .accordion-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 1rem 1.5rem;
-      background: var(--p4m-color-surface);
-      cursor: pointer;
-      transition: all 0.3s ease;
-      border: none;
-      width: 100%;
-      text-align: left;
-
-      &:hover {
-        background: var(--p4m-accordion-header-hover);
-      }
-
-      &.active {
-        background: var(--p4m-color-brand);
-
-        a {
-          color: var(--p4m-grey-0);
-        }
-
-        a:hover {
-          color: var(--p4m-grey-200);
-        }
-
-        .accordion-icon i {
-          color: var(--p4m-grey-0);
-        }
-      }
-
-      &:focus {
-        outline: 2px solid var(--p4m-color-brand);
-        outline-offset: -2px;
-      }
-
-      .accordion-title {
-        flex: 1;
-        font-weight: 500;
-      }
-
-      .accordion-icon {
-        margin-left: 1rem;
-
-        i {
-          color: var(--p4m-color-brand);
-          font-size: 1.2rem;
-          transition: transform 0.3s ease;
-        }
-      }
+    &:focus-visible {
+      outline: var(--p4m-border-width-2) solid var(--p4m-color-brand);
+      outline-offset: calc(-1 * var(--p4m-border-width-2));
     }
 
-    .accordion-content {
-      max-height: 0;
-      opacity: 0;
-      overflow: hidden;
-      transition: max-height 0.6s ease, opacity 0.3s ease;
-      background: var(--p4m-color-surface);
+    &.is-open {
+      background: var(--p4m-color-brand-subtle);
+      color: var(--p4m-color-brand-text);
+    }
+  }
 
-      &.open {
-        max-height: 500px;
-        overflow-y: auto;
-        opacity: 1;
-      }
+  &__title {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    font-weight: var(--p4m-font-weight-medium);
+  }
 
-      .accordion-body {
-        padding: 1.5rem;
-        border-top: 1px solid var(--p4m-accordion-body-border);
-      }
+  &__icon {
+    margin-left: var(--p4m-space-10);
+    color: var(--p4m-color-brand);
+  }
+
+  &__content {
+    max-height: 0;
+    overflow: hidden;
+    opacity: 0;
+    transition: max-height var(--p4m-duration-300) var(--p4m-ease), opacity var(--p4m-duration-fast) var(--p4m-ease);
+
+    &.is-open {
+      max-height: 50rem;
+      overflow-y: auto;
+      opacity: 1;
     }
 
-    &.open {
-      .accordion-header {
-        background: var(--p4m-color-brand);
-        color: var(--p4m-grey-0);
-
-        .accordion-icon i {
-          color: var(--p4m-grey-0);
-        }
-      }
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
     }
+  }
+
+  &__body {
+    padding: var(--p4m-space-16);
+    border-top: var(--p4m-border-width-1) solid var(--p4m-color-border);
+    overflow-wrap: anywhere;
   }
 }

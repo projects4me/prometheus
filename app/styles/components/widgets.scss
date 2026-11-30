@@ -40,9 +40,8 @@
   }
 
   [data-recent-conversations] {
-    // Matches AppUi::Accordion's .accordion-container .accordion-section .accordion-content .accordion-body
-    // (0,4,0); this selector is (0,5,0), so its padding wins without !important.
-    .accordion-section .accordion-content .accordion-body {
+    // Beats AppUi::Accordion's .app-ui-accordion__body (0,1,0); this selector is (0,2,0), so no !important.
+    .app-ui-accordion__body {
       background: var(--p4m-grey-30);
       padding: 0 1rem;
     }
