@@ -6,7 +6,7 @@
   "arguments": {
     "user": { "type": "object", "required": true, "description": "The user record" },
     "linked": { "type": "boolean", "required": false, "default": false, "description": "Link the name to the user page" },
-    "size": { "type": "string", "required": false, "description": "The avatar size: sm, xs or none" }
+    "size": { "type": "string", "required": false, "description": "The avatar size: xs, s (or sm), m, ml or l" }
   },
   "events": {},
   "blocks": {},

@@ -1,2 +1,33 @@
-// AppUi::UserChip: Phase 4 styles (placeholder, no rules yet).
-// Owner: the AppUi::UserChip component issue. Rules go under the component root class (docs/ui/scss-architecture.md).
+/*
+  AppUi::UserChip: an avatar followed by the name (link when @linked). A long name cuts off with an ellipsis
+  (the full name is the tooltip) and the avatar never shrinks.
+*/
+.app-ui-user-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--p4m-space-8);
+  max-width: 100%;
+  min-width: 0;
+  vertical-align: middle;
+
+  > .app-ui-avatar {
+    flex: none;
+  }
+
+  .app-ui-user-chip-name {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--p4m-color-text);
+  }
+
+  a.app-ui-user-chip-name {
+    color: var(--p4m-color-link);
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+}
