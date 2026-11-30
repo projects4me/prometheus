@@ -1,8 +1,75 @@
 // Entry body of the Component Library (app/components/developer/entry.hbs and its demos). Owner: aprom-5102.
 
 .developer {
+  .app-ui-button-group .app-ui-button,
+  .btn-group .btn {
+    text-transform: capitalize;
+  }
+
   table code {
     word-break: break-all;
+  }
+
+  // A labelled control in a demo's controls panel (replaces the legacy form-group / form-inline).
+  .developer-field {
+    margin-bottom: var(--p4m-space-12);
+
+    > label {
+      display: block;
+      margin-bottom: var(--p4m-space-4);
+      font-weight: 600;
+    }
+
+    &--inline {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--p4m-space-12);
+
+      > label {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--p4m-space-8);
+        margin-bottom: 0;
+      }
+    }
+  }
+
+  // A native select or input in a demo (replaces form-control input-sm).
+  .developer-control {
+    min-height: var(--p4m-space-30);
+    padding: var(--p4m-space-4) var(--p4m-space-10);
+    border: 1px solid var(--p4m-color-border);
+    border-radius: var(--p4m-radius-control);
+    background: var(--p4m-color-surface);
+    color: var(--p4m-color-text);
+    font-size: var(--p4m-font-size-sm);
+  }
+
+  .developer-demo-table {
+    width: 100%;
+    border-collapse: collapse;
+
+    th,
+    td {
+      padding: var(--p4m-space-4) var(--p4m-space-8);
+      border-top: 1px solid var(--p4m-color-border);
+      text-align: left;
+    }
+  }
+
+  .developer-demo-icon-set {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .developer-muted {
+    color: var(--p4m-color-text-muted);
+  }
+
+  .developer-danger {
+    color: var(--p4m-color-danger);
   }
 }
 
@@ -26,49 +93,4 @@
   &__docs {
     margin-top: var(--p4m-space-15);
   }
-}
-
-// The state switches: the button names read as words.
-.developer .app-ui-button-group .app-ui-button {
-  text-transform: capitalize;
-}
-
-// A labelled control in the controls box, a muted note and a native select of the demos.
-.developer-control {
-  margin-bottom: var(--p4m-space-15);
-
-  &__label {
-    display: block;
-    font-weight: 600;
-    margin-bottom: var(--p4m-space-5);
-  }
-}
-
-.developer-note {
-  color: var(--p4m-color-text-muted);
-}
-
-.developer-select {
-  background: var(--p4m-color-surface);
-  border: 1px solid var(--p4m-color-border);
-  border-radius: var(--p4m-radius-control);
-  color: var(--p4m-color-text);
-  padding: var(--p4m-space-4) var(--p4m-space-8);
-  width: 100%;
-}
-
-.developer-table {
-  border-collapse: collapse;
-  width: 100%;
-
-  td,
-  th {
-    border-bottom: 1px solid var(--p4m-color-border);
-    padding: var(--p4m-space-6) var(--p4m-space-8);
-    text-align: left;
-  }
-}
-
-.developer-docs__error {
-  color: var(--p4m-color-danger);
 }

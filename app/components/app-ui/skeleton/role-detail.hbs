@@ -1,6 +1,6 @@
-<div class="col-lg-10 col-md-12 col-sm-12 col-xs-12 role-details role-detail-skeleton" data-test-skeleton-role-detail>
+<div class="skeleton-centered skeleton-centered--wide role-details role-detail-skeleton" data-test-skeleton-role-detail>
 
-  {{!-- Name + description inline-edit fields --}}
+  {{! Name + description inline-edit fields }}
   <div class="field-group" style="margin-bottom: 1.5rem;">
     <div style="margin-bottom: 1.25rem;">
       <span class="skeleton-line skeleton-line--xs" style="width: 5rem;"></span>
@@ -13,36 +13,36 @@
     </div>
   </div>
 
-  {{!-- Members box --}}
-  <div class="box box-warning" style="margin-bottom: 1.5rem;">
-    <div class="box-header" style="display: flex; justify-content: space-between; align-items: center; padding: 0.75rem 1rem;">
-      <span class="skeleton-line skeleton-line--xs" style="width: 7rem;"></span>
-      <span class="skeleton-circle skeleton-circle--sm"></span>
-    </div>
-    <div class="box-body" style="padding: 1rem; display: flex; gap: 1rem; flex-wrap: wrap;">
-      {{#each (array 1 2 3 4)}}
-        <div style="display: flex; flex-direction: column; align-items: center; gap: 0.5rem;">
-          <span class="skeleton-circle" style="height: 4.5rem; width: 4.5rem;"></span>
-          <span class="skeleton-line skeleton-line--xs" style="width: 4rem;"></span>
-        </div>
-      {{/each}}
-    </div>
-  </div>
+  {{! Members box }}
+  <AppUi::Box @variant="warning">
+    <:header>
+      <div class="skeleton-box-header-row">
+        <span class="skeleton-line skeleton-line--xs" style="width: 7rem;"></span>
+        <span class="skeleton-circle skeleton-circle--sm"></span>
+      </div>
+    </:header>
+    <:body>
+      <div class="skeleton-avatar-row">
+        {{#each (array 1 2 3 4)}}
+          <div style="display: flex; flex-direction: column; align-items: center; gap: 0.5rem;">
+            <span class="skeleton-circle" style="height: 4.5rem; width: 4.5rem;"></span>
+            <span class="skeleton-line skeleton-line--xs" style="width: 4rem;"></span>
+          </div>
+        {{/each}}
+      </div>
+    </:body>
+  </AppUi::Box>
 
-  {{!-- Permission box --}}
-  <div class="box box-info">
-    <div class="box-header" style="display: flex; align-items: center; padding: 0.75rem 1rem;">
+  {{! Permission box }}
+  <AppUi::Box @variant="info">
+    <:header>
       <span class="skeleton-line skeleton-line--xs" style="width: 8rem;"></span>
-    </div>
-    <div class="box-body" style="padding: 0.5rem 1rem 1rem;">
-      <ul class="nav nav-tabs" style="display: flex; gap: 0; border-bottom: 1px solid #f4f4f4; margin-bottom: 0.75rem;">
-        <li style="padding: 0.75rem 1.25rem;">
-          <span class="skeleton-line skeleton-line--xs" style="width: 5rem;"></span>
-        </li>
-        <li style="padding: 0.75rem 1.25rem;">
-          <span class="skeleton-line skeleton-line--xs" style="width: 5rem;"></span>
-        </li>
-      </ul>
+    </:header>
+    <:body>
+      <div class="skeleton-tab-strip">
+        <span class="skeleton-line skeleton-line--xs" style="width: 5rem;"></span>
+        <span class="skeleton-line skeleton-line--xs" style="width: 5rem;"></span>
+      </div>
 
       {{#each (array 1 2 3 4 5)}}
         <div class="skeleton-list-row" style="padding: 0.75rem 0; align-items: flex-start;">
@@ -57,7 +57,7 @@
           </div>
         </div>
       {{/each}}
-    </div>
-  </div>
+    </:body>
+  </AppUi::Box>
 
 </div>

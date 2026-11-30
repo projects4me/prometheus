@@ -2,7 +2,7 @@
 <Developer::Entry @onReset={{this.reset}}>
   <:demo>
     <h4>Icons</h4>
-    <ul class="list-unstyled" data-demo-icon-set>
+    <ul class="developer-demo-icon-set" data-demo-icon-set>
       {{#each this.names as |name|}}
         <li data-demo-icon-row={{name}}>
           <AppUi::Icon @name={{name}} @fixedWidth={{this.fixedWidth}} @spin={{this.spin}} @size={{this.size}} data-test-demo-icon />
@@ -20,18 +20,18 @@
     <p data-demo-icon-spin><AppUi::Icon @name="refresh" @spin={{true}} @fixedWidth={{true}} data-test-demo-icon-spin /> Loading</p>
     <h4>Labelled</h4>
     <p data-demo-icon-labelled>
-      <button type="button" class="btn btn-default btn-sm"><AppUi::Icon @name="trash" @label="Delete" data-test-demo-icon-labelled /></button>
+      <button type="button" class="app-ui-button app-ui-button--default app-ui-button--sm"><AppUi::Icon @name="trash" @label="Delete" data-test-demo-icon-labelled /></button>
     </p>
     <h4>Prefixed name and passed classes</h4>
-    <p data-demo-icon-passthrough><AppUi::Icon @name="fa-times" class="text-danger" title="Remove" data-test-demo-icon-passthrough /></p>
+    <p data-demo-icon-passthrough><AppUi::Icon @name="fa-times" class="developer-danger" title="Remove" data-test-demo-icon-passthrough /></p>
   </:demo>
   <:controls>
-    <div class="form-group">
+    <div class="developer-field">
       <label>Size</label>
-      <div class="btn-group" data-control-icon-size>
-        <button type="button" class="btn btn-default {{unless this.size 'active'}}" data-size="none" {{on "click" (fn this.setSize null)}}>none</button>
+      <div class="app-ui-button-group app-ui-button-group--segmented" data-control-icon-size>
+        <button type="button" class="app-ui-button app-ui-button--default app-ui-button--sm {{unless this.size "is-selected"}}" data-size="none" {{on "click" (fn this.setSize null)}}>none</button>
         {{#each this.sizes as |size|}}
-          <button type="button" class="btn btn-default {{if (eq size this.size) 'active'}}" data-size={{size}} {{on "click" (fn this.setSize size)}}>{{size}}</button>
+          <button type="button" class="app-ui-button app-ui-button--default app-ui-button--sm {{if (eq size this.size) "is-selected"}}" data-size={{size}} {{on "click" (fn this.setSize size)}}>{{size}}</button>
         {{/each}}
       </div>
     </div>

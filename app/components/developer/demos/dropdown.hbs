@@ -22,19 +22,19 @@
     </div>
   </:demo>
   <:controls>
-    <div class="form-group">
+    <div class="developer-field">
       <label>Placement</label>
-      <div class="btn-group" data-control-placement>
+      <div class="app-ui-button-group app-ui-button-group--segmented" data-control-placement>
         {{#each this.placements as |placement|}}
-          <button type="button" class="btn btn-default {{if (eq placement this.placement) 'active'}}" data-placement={{placement}} {{on "click" (fn this.setPlacement placement)}}>{{placement}} edge</button>
+          <button type="button" class="app-ui-button app-ui-button--default app-ui-button--sm {{if (eq placement this.placement) "is-selected"}}" data-placement={{placement}} {{on "click" (fn this.setPlacement placement)}}>{{placement}} edge</button>
         {{/each}}
       </div>
     </div>
-    <div class="form-group">
+    <div class="developer-field">
       <label>Align</label>
-      <div class="btn-group" data-control-align>
+      <div class="app-ui-button-group app-ui-button-group--segmented" data-control-align>
         {{#each this.aligns as |align|}}
-          <button type="button" class="btn btn-default {{if (eq align this.align) 'active'}}" data-align={{align}} {{on "click" (fn this.setAlign align)}}>{{align}}</button>
+          <button type="button" class="app-ui-button app-ui-button--default app-ui-button--sm {{if (eq align this.align) "is-selected"}}" data-align={{align}} {{on "click" (fn this.setAlign align)}}>{{align}}</button>
         {{/each}}
       </div>
     </div>

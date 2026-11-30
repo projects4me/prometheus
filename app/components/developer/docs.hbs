@@ -7,7 +7,7 @@
     {{else if this.missing}}
       <p data-docs-missing>{{t "components.developerDocs.missing"}} <code>{{this.path}}</code></p>
     {{else if this.failed}}
-      <p class="developer-docs__error" data-docs-error>{{t "components.developerDocs.error"}}</p>
+      <p class="developer-danger" data-docs-error>{{t "components.developerDocs.error"}}</p>
     {{else}}
       <AppUi::Tabs @active={{this.active.title}} @onChange={{this.select}}>
         <:tabs as |t|>

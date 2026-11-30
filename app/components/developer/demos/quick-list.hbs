@@ -62,25 +62,25 @@
     </div>
   </:demo>
   <:controls>
-    <div class="developer-control">
-      <label class="developer-control__label">State</label>
+    <div class="developer-field">
+      <label>State</label>
       <Developer::StateSwitch @value={{this.state}} @onChange={{this.setState}} />
     </div>
     <FormFields::FieldCheckbox @label="&#64;selectable" @checked={{this.selectable}} @select={{this.setSelectable}} data-control-selectable />
     <FormFields::FieldCheckbox @label="&#64;embedded" @checked={{this.embedded}} @select={{this.setEmbedded}} data-control-embedded />
     <FormFields::FieldCheckbox @label="Trailing block" @checked={{this.trailingOn}} @select={{this.setTrailingOn}} data-control-trailing />
     <FormFields::FieldCheckbox @label="Search block" @checked={{this.searchOn}} @select={{this.setSearchOn}} data-control-search />
-    <div class="developer-control">
-      <label class="developer-control__label" for="demo-group-by">@groupBy</label>
-      <select id="demo-group-by" class="developer-select" data-control-group-by {{on "change" this.setGroupBy}}>
+    <div class="developer-field">
+      <label for="demo-group-by">@groupBy</label>
+      <select id="demo-group-by" class="developer-control" data-control-group-by {{on "change" this.setGroupBy}}>
         {{#each this.groupKeys as |key|}}
           <option value={{key}} selected={{eq this.groupValue key}}>{{key}}</option>
         {{/each}}
       </select>
     </div>
-    <div class="developer-control">
-      <label class="developer-control__label" for="demo-limit">@limit</label>
-      <select id="demo-limit" class="developer-select" data-control-limit {{on "change" this.setLimit}}>
+    <div class="developer-field">
+      <label for="demo-limit">@limit</label>
+      <select id="demo-limit" class="developer-control" data-control-limit {{on "change" this.setLimit}}>
         {{#each this.limits as |size|}}
           <option value={{size}} selected={{eq this.limit size}}>{{size}}</option>
         {{/each}}

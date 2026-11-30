@@ -14,16 +14,16 @@
     <AppUi::Button @variant="primary" @onClick={{fn this.post log}} data-test-demo-toast-post>Post toast</AppUi::Button>
   </:demo>
   <:controls>
-    <div class="developer-control">
-      <label class="developer-control__label">kind</label>
+    <div class="developer-field">
+      <label>kind</label>
       <Developer::StateSwitch @states={{this.kinds}} @value={{this.kind}} @onChange={{fn this.setField "kind"}} />
     </div>
-    <div class="developer-control">
-      <label class="developer-control__label">text</label>
+    <div class="developer-field">
+      <label>text</label>
       <Developer::StateSwitch @states={{this.texts}} @value={{this.text}} @onChange={{fn this.setField "text"}} />
     </div>
-    <div class="developer-control">
-      <label class="developer-control__label">action</label>
+    <div class="developer-field">
+      <label>action</label>
       <Developer::StateSwitch @states={{this.actions}} @value={{this.actionLabel}} @onChange={{fn this.setField "actionLabel"}} />
     </div>
   </:controls>
