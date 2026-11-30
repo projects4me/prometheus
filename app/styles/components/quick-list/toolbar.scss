@@ -24,12 +24,12 @@
     margin-left: auto;
   }
 
-  .app-dropdown {
+  .app-ui-dropdown {
     min-width: 0;
     max-width: 100%;
   }
 
-  .app-dropdown .app-dropdown-btn {
+  .app-ui-dropdown .app-ui-dropdown__trigger {
     height: auto;
     max-width: 100%;
     border-radius: var(--p4m-radius-none);

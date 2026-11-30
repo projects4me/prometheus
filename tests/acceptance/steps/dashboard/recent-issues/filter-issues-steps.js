@@ -48,7 +48,7 @@ export const when = function () {
 			) =>
 				async function () {
 					const filterButton = find(
-						'[data-recent-issues-table] .app-dropdown-btn'
+						'[data-recent-issues-table] .app-ui-dropdown__trigger'
 					);
 					await click(filterButton);
 					assert.ok(
@@ -225,7 +225,7 @@ export const then = function () {
 			'Both filters should be marked as active': (assert, ctx) =>
 				async function () {
 					const checkIcons = findAll(
-						`[data-recent-issues-table] .app-dropdown-content .fa-check`
+						`[data-recent-issues-table] .app-ui-dropdown__menu .fa-check`
 					);
 					assert.equal(
 						checkIcons.length,

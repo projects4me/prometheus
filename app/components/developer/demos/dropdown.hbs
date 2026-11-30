@@ -11,7 +11,7 @@
             {{#if item.divider}}
               <hr data-demo-dropdown-divider>
             {{else}}
-              <button type="button" class="{{if item.active 'active'}}{{if item.long ' dropdown-long'}}" data-demo-dropdown-item={{item.key}} {{on "click" (fn this.choose log item)}}>
+              <button type="button" class={{if item.active "is-selected"}} data-demo-dropdown-item={{item.key}} {{on "click" (fn this.choose log item)}} {{tooltip (if item.long item.label)}}>
                 <span>{{#if item.icon}}<AppUi::Icon @name={{item.icon}} /> {{/if}}{{item.label}}</span>
                 {{#if item.active}}<AppUi::Icon @name="check" />{{/if}}
               </button>
@@ -38,7 +38,7 @@
         {{/each}}
       </div>
     </div>
-    <FormFields::FieldCheckbox @label="Scoped left alignment (as in ezSearch)" @checked={{this.scoped}} @select={{this.setScoped}} data-control-scoped />
+    <FormFields::FieldCheckbox @label="Inside a scrolling box" @checked={{this.clipped}} @select={{this.setClipped}} data-control-clipped />
     <FormFields::FieldCheckbox @label="Many items (scroll)" @checked={{this.many}} @select={{this.setMany}} data-control-many />
   </:controls>
   <:docs>

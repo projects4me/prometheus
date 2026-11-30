@@ -1,97 +1,121 @@
-// Alignment rules have no specificity (:where) so a scoped override such as ezSearch's `left: 0; right: auto`
-// always wins over them.
-:where(.app-dropdown-content.is-start) {
-  left: 0;
-  right: auto;
+// AppUi::Dropdown (aprom-5133): a button that opens a menu of actions. The menu is an anchored popover
+// (docs/ui/patterns/anchored-popovers.md): fixed to the viewport at the left/top the component measures, so a
+// scrolling parent never clips it, above the page at the dropdown layer. 200–320px wide; over 320px tall it scrolls
+// inside itself and never grows past the window. Long labels cut off with an ellipsis.
+.app-ui-dropdown {
+  position: relative;
+  display: inline-block;
 }
 
-:where(.app-dropdown-content.is-end) {
-  right: 0;
-  left: auto;
+.app-ui-dropdown__trigger {
+  gap: var(--p4m-space-6);
 }
 
-.app-dropdown {
-    position: relative;
-    display: inline-block;
-  
-    .app-dropdown-btn {
-      cursor: pointer;
-      height: 2.6rem;
-      @include flexbox($display: inline-flex, $alignItems: center, $justifyContent: center);
-      padding: 0.4rem 0.6rem;
-      gap: 0.5rem;
+.app-ui-dropdown__menu {
+  display: none;
+  position: fixed;
+  z-index: var(--p4m-z-dropdown);
+  box-sizing: border-box;
+  min-width: var(--p4m-space-200);
+  // No token covers the 320px menu limits.
+  max-width: min(32rem, calc(100vw - 2 * var(--p4m-space-8)));
+  max-height: min(32rem, calc(100vh - 2 * var(--p4m-space-8)));
+  overflow-y: auto;
+  padding: var(--p4m-space-4) 0;
+  background-color: var(--p4m-color-surface);
+  border: 1px solid var(--p4m-color-border);
+  border-radius: var(--p4m-radius-control);
+  box-shadow: var(--p4m-shadow-2);
+  color: var(--p4m-color-text);
+  font-size: var(--p4m-font-size-md);
+  text-align: left;
 
-      i.fa-caret-down,i.fa-caret-up {
-        margin-top: 0.2rem;
-        font-size: 1.2rem;
+  &.is-open {
+    display: block;
+  }
+
+  hr {
+    margin: var(--p4m-space-4) 0;
+    padding: 0;
+    height: 1px;
+    width: 100%;
+    border: 0;
+    background-color: var(--p4m-color-border);
+  }
+
+  // Every direct child is a menu row: a link or a button, the full width of the menu.
+  > :not(hr) {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--p4m-space-8);
+    width: 100%;
+    min-height: var(--p4m-tap);
+    padding: var(--p4m-space-6) var(--p4m-space-12);
+    border: none;
+    background: none;
+    color: var(--p4m-color-text);
+    text-align: left;
+    text-decoration: none;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    cursor: pointer;
+
+    &:hover,
+    &:focus {
+      background-color: var(--p4m-color-surface-hover);
+      color: var(--p4m-color-text);
+      outline: none;
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--p4m-color-brand);
+      outline-offset: calc(-1 * var(--p4m-space-2));
+    }
+
+    // A selected item: accent text and a check, no fill.
+    &.is-selected,
+    &.active,
+    &[aria-selected="true"] {
+      color: var(--p4m-color-brand-text);
+
+      &:hover,
+      &:focus {
+        color: var(--p4m-color-brand-text);
       }
     }
-  
-    // The menu looks like a Bootstrap dropdown-menu.
-    .app-dropdown-content {
-      display: none;
-      position: absolute;
-      background-color: var(--p4m-grey-0);
-      border: 1px solid var(--p4m-grey-135);
-      border-radius: var(--p4m-radius-none);
-      min-width: 160px;
-      box-shadow: 0 8px 16px 0 rgba(0,0,0,0.2);
-      z-index: 1000;
-      top: 100%;
-  
-      &.show {
-        display: block;
-      }
 
-      &.is-up {
-        top: auto;
-        bottom: 100%;
-      }
-
-      hr {
-        margin: 2px 0;
-        padding: 0;
-        height: 1px;
-        width: 100%;
-        border: 0;
-        background-color: var(--p4m-color-border);
-      }
-  
-      > :not(hr) {
-        color: var(--p4m-grey-735);
-        padding: 0.4rem 0.6rem;
-        text-decoration: none;
-        @include flexbox($display: flex, $alignItems: center, $justifyContent: space-between);
-        background: none;
-        border: none;
-        width: 100%;
-        text-align: left;
-        cursor: pointer;
-  
-        &:hover,
-        &:focus {
-          background-color: var(--p4m-grey-45);
-          color: var(--p4m-grey-735);
-          outline: none;
-        }
-
-        // A selected item: crimson text and a check, no fill.
-        &.active,
-        &[aria-selected="true"] {
-          color: var(--p4m-color-brand);
-
-          &:hover,
-          &:focus {
-            color: var(--p4m-color-brand);
-          }
-        }
-
-        &.active:not(:has(.fa-check))::after,
-        &[aria-selected="true"]:not(:has(.fa-check))::after {
-          content: "\f00c";
-          font-family: FontAwesome;
-          margin-left: 0.5rem;
-        }
-      }
+    &.is-selected:not(:has(.fa-check))::after,
+    &.active:not(:has(.fa-check))::after,
+    &[aria-selected="true"]:not(:has(.fa-check))::after {
+      content: "\f00c";
+      font-family: var(--p4m-font-family-fontawesome);
+      margin-left: var(--p4m-space-8);
     }
+
+    // The label part of a row cuts off with an ellipsis; icons and checks keep their size.
+    > span {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    &.is-open {
+      animation: app-ui-dropdown-in var(--p4m-duration-fast) ease-out;
+    }
+  }
+}
+
+@keyframes app-ui-dropdown-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
 }

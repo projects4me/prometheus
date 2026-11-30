@@ -10,7 +10,7 @@ Small round “+” next to lists of people, tags and watchers.
 
 | Component | Where it is | Current docs |
 |---|---|---|
-| `AppUi::DottedAddButton` | `app/components/app-ui/dotted-add-button.hbs` ✓ | — |
+| `AppUi::DottedAddButton` | `app/components/app-ui/dotted-add-button.hbs` ✓ | [`public/ui-docs/app-ui-dotted-add-button.md`](../../../public/ui-docs/app-ui-dotted-add-button.md) |
 
 ![Dotted add button](img/dotted-add-button.png)
 

@@ -1,0 +1,16 @@
+{
+  "name": "AppUi::DottedAddButton",
+  "component": "app-ui/dotted-add-button",
+  "doc": "app-ui-dotted-add-button.md",
+  "description": "The small round \"+\" next to lists of people, tags and watchers: a dashed circle that takes the accent on hover and focus.",
+  "arguments": {
+    "title": { "type": "string", "required": true, "description": "The tooltip and the accessible label of the button" },
+    "aclContext": { "type": "string", "required": false, "description": "module.action the user needs; without it the button is not rendered" },
+    "data-add": { "type": "string", "required": false, "description": "Rendered as the button's data-add attribute" },
+    "class": { "type": "string", "required": false, "description": "Extra classes on the button, for its placement in the parent" }
+  },
+  "events": {
+    "onClick": { "payload": [{ "name": "event", "type": "object" }], "description": "Called when the button is clicked" }
+  },
+  "blocks": {}
+}

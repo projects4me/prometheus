@@ -141,7 +141,7 @@ export const when = function () {
         },
         {
             "User groups the role browser by $key": (assert) => async function (key) {
-                await click(`${BROWSER} .quick-list-toolbar-group .app-dropdown-btn`);
+                await click(`${BROWSER} .quick-list-toolbar-group .app-ui-dropdown__trigger`);
                 await click(`${BROWSER} [data-test-group-option="${key}"]`);
                 assert.ok(true, `User groups the role browser by ${key}`);
             }

@@ -3,6 +3,16 @@ import { setupRenderingTest } from 'ember-qunit';
 import { render, click } from '@ember/test-helpers';
 import { hbs } from 'ember-cli-htmlbars';
 
+// The computed colour of a token, read from a probe element (the menus take their colours from tokens).
+function tokenColor(property, token) {
+	const probe = document.createElement('div');
+	probe.style[property] = `var(${token})`;
+	document.body.appendChild(probe);
+	const value = getComputedStyle(probe)[property];
+	probe.remove();
+	return value;
+}
+
 module('Integration | Component | quick-list/toolbar', function (hooks) {
 	setupRenderingTest(hooks);
 
@@ -31,9 +41,9 @@ module('Integration | Component | quick-list/toolbar', function (hooks) {
 	test('it renders both menus with current labels', async function (assert) {
 		await render(template);
 		assert.dom('.quick-list-toolbar-group .fa-object-group').exists();
-		assert.dom('.quick-list-toolbar-group .app-dropdown-btn').includesText('Status');
+		assert.dom('.quick-list-toolbar-group .app-ui-dropdown__trigger').includesText('Status');
 		assert.dom('.quick-list-toolbar-sort .fa-sort-amount-asc').exists();
-		assert.dom('.quick-list-toolbar-sort .app-dropdown-btn').includesText('Title');
+		assert.dom('.quick-list-toolbar-sort .app-ui-dropdown__trigger').includesText('Title');
 	});
 
 	test('it renders the start block', async function (assert) {
@@ -45,7 +55,7 @@ module('Integration | Component | quick-list/toolbar', function (hooks) {
 		assert.expect(3);
 		this.onGroup = (key) => assert.strictEqual(key, '');
 		await render(template);
-		await click('.quick-list-toolbar-group .app-dropdown-btn');
+		await click('.quick-list-toolbar-group .app-ui-dropdown__trigger');
 		assert.dom('[data-test-group-option="status"]').hasClass('is-current');
 		assert.dom('[data-test-group-option="status"] .fa-check').exists();
 		await click('[data-test-group-option=""]');
@@ -55,7 +65,7 @@ module('Integration | Component | quick-list/toolbar', function (hooks) {
 		const calls = [];
 		this.onSort = (k, o) => calls.push([k, o]);
 		await render(template);
-		await click('.quick-list-toolbar-sort .app-dropdown-btn');
+		await click('.quick-list-toolbar-sort .app-ui-dropdown__trigger');
 		assert.dom('[data-test-sort-option="title"]').hasClass('is-current');
 		assert.dom('[data-test-sort-option="title"] .fa-sort-amount-asc').exists();
 		await click('[data-test-sort-option="title"]');
@@ -79,13 +89,13 @@ module('Integration | Component | quick-list/toolbar', function (hooks) {
 	for (const menu of ['group', 'sort']) {
 		test(`the current ${menu} option stays crimson on hover and focus`, async function (assert) {
 			await render(template);
-			await click(`.quick-list-toolbar-${menu} .app-dropdown-btn`);
+			await click(`.quick-list-toolbar-${menu} .app-ui-dropdown__trigger`);
 			const item = this.element.querySelector(`[data-test-${menu}-option].is-current`);
 			const rest = getComputedStyle(item).color;
-			assert.notStrictEqual(rest, 'rgb(68, 68, 68)', 'marker colour at rest');
+			assert.notStrictEqual(rest, tokenColor('color', '--p4m-color-text'), 'marker colour at rest');
 			item.focus();
 			assert.strictEqual(getComputedStyle(item).color, rest, 'still crimson when focused');
-			assert.strictEqual(getComputedStyle(item).backgroundColor, 'rgb(244, 244, 244)', 'no crimson fill when focused');
+			assert.strictEqual(getComputedStyle(item).backgroundColor, tokenColor('backgroundColor', '--p4m-color-surface-hover'), 'no crimson fill when focused');
 		});
 	}
 
@@ -99,7 +109,7 @@ module('Integration | Component | quick-list/toolbar', function (hooks) {
 		const box = this.element.querySelector('.narrow-box').getBoundingClientRect();
 		const toolbar = this.element.querySelector('.quick-list-toolbar');
 		assert.strictEqual(getComputedStyle(toolbar).flexWrap, 'wrap');
-		for (const btn of this.element.querySelectorAll('.app-dropdown-btn')) {
+		for (const btn of this.element.querySelectorAll('.app-ui-dropdown__trigger')) {
 			assert.true(btn.getBoundingClientRect().right <= box.right + 1, 'button stays inside the box');
 		}
 	});

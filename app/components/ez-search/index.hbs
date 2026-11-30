@@ -1,7 +1,7 @@
 <div class="ez-search {{if this.isNarrow 'ez-search--narrow'}}" data-ez-search {{observe-width this.onWidth}} {{did-update this.onActiveChange @activeSavedSearchId @savedSearches}} ...attributes>
   <div class="search ez-search-toolbar">
     <div class="ez-search-saved" data-ez-saved>
-      <AppUi::Dropdown @isPrimary={{true}}>
+      <AppUi::Dropdown @align="start" @isPrimary={{true}}>
         <:button>
           {{#if this.isNarrow}}
             <AppUi::Icon @name="bookmark" title={{this.savedTitle}} data-ez-saved-icon />
