@@ -18,7 +18,7 @@
     padding: var(--p4m-space-8) var(--p4m-space-16);
     position: sticky;
     top: 0;
-    z-index: 1;
+    z-index: var(--p4m-z-sticky);
   }
 
   .wiki-toolbar__actions {
