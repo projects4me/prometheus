@@ -1,0 +1,49 @@
+<Developer::EntryHeader @entry={{@entry}} />
+<Developer::Entry @onReset={{this.reset}}>
+  <:demo as |log|>
+    <h4>Variants</h4>
+    <div data-demo-callout-variants>
+      <AppUi::Callout @variant="info" @title="Tip" data-test-demo-callout="info">Saved searches are shared with the project.</AppUi::Callout>
+      <AppUi::Callout @variant="warning" data-test-demo-callout="warning">Moving the project stops its running agents.</AppUi::Callout>
+      <AppUi::Callout @variant="danger" @onDismiss={{fn this.logged log "dismiss"}} data-test-demo-callout="danger">The name is already taken.</AppUi::Callout>
+      <AppUi::Callout @variant="success" data-test-demo-callout="success">The test email was sent.</AppUi::Callout>
+    </div>
+    <h4>Chosen options</h4>
+    {{#if this.withActions}}
+      <AppUi::Callout
+        @variant={{this.variant}}
+        @title={{if this.withTitle "Heads up"}}
+        @onDismiss={{if this.dismissible (fn this.logged log "dismiss")}}
+        data-test-demo-callout="chosen"
+      >
+        <:default>{{this.text}}</:default>
+        <:actions>
+          <button type="button" class="btn btn-default" data-test-demo-callout-action {{on "click" (fn this.logged log "action")}}>Review</button>
+        </:actions>
+      </AppUi::Callout>
+    {{else}}
+      <AppUi::Callout
+        @variant={{this.variant}}
+        @title={{if this.withTitle "Heads up"}}
+        @onDismiss={{if this.dismissible (fn this.logged log "dismiss")}}
+        data-test-demo-callout="chosen"
+      >{{this.text}}</AppUi::Callout>
+    {{/if}}
+  </:demo>
+  <:controls>
+    <div class="form-group">
+      <label>variant</label>
+      <Developer::StateSwitch @states={{this.variants}} @value={{this.variant}} @onChange={{fn this.setField "variant"}} />
+    </div>
+    <div class="form-group">
+      <label>text</label>
+      <Developer::StateSwitch @states={{this.texts}} @value={{this.textKey}} @onChange={{fn this.setField "textKey"}} />
+    </div>
+    <FormFields::FieldCheckbox @label="Title" @checked={{this.withTitle}} @select={{fn this.toggle "withTitle"}} data-control-title />
+    <FormFields::FieldCheckbox @label="Actions" @checked={{this.withActions}} @select={{fn this.toggle "withActions"}} data-control-actions />
+    <FormFields::FieldCheckbox @label="Dismiss" @checked={{this.dismissible}} @select={{fn this.toggle "dismissible"}} data-control-dismiss />
+  </:controls>
+  <:docs>
+    <Developer::Docs @doc="app-ui-callout.md" />
+  </:docs>
+</Developer::Entry>

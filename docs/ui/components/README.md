@@ -59,7 +59,7 @@ Build screens only from these. If a screen needs something none of them does, as
 |---|---|---|
 | [Toast](toast.md) | `AppUi::Toast` | New component |
 | [Banner](banner.md) | `AppUi::Banner` | New component |
-| [Callout and alert](callout-and-alert.md) | `.callout`, `.alert` | Restyle |
+| [Callout and alert](callout-and-alert.md) | `AppUi::Callout` (legacy `.callout`, `.alert` until screens move) | Restyle |
 | [Empty, error and loading](empty-error-and-loading.md) | `AppUi::EmptyState`, `QuickList @error`, `AppUi::Loader`, `AppUi::Skeleton::*` | Restyle |
 
 ## Overlays

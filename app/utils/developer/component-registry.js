@@ -159,6 +159,17 @@ export const ENTRIES = [
         variants: ['warn', 'info', 'err']
     },
     {
+        name: 'callout',
+        label: 'Callout',
+        group: 'Feedback',
+        status: 'experimental',
+        summary: 'AppUi::Callout, an inline message that belongs to a section: info, warning, danger or success, an optional title, actions and a dismiss button.',
+        usedIn: [{ label: 'Screens move their .callout and .alert markup to it' }],
+        demo: 'developer/demos/callout',
+        doc: 'app-ui-callout.md',
+        variants: ['info', 'warning', 'danger', 'success']
+    },
+    {
         name: 'dropdown',
         label: 'Dropdown',
         group: 'Menus',
