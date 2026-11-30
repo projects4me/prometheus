@@ -1,21 +1,21 @@
-/*!
- * Projects4Me Copyright (c) 2017. Licensing : http://legal.projects4.me/LICENSE.txt. Do not remove this line
- */
-
 /**
-  The p4m tippy theme, used by the {{tooltip}} modifier (modifiers/tooltip.js).
-  It copies the Bootstrap 3 tooltip: black at 90% opacity, white 12px text, 3px 8px padding, 200px wide at most
-  (set by the modifier's maxWidth), a 5px arrow, and a 3px gap between the arrow and the element (the modifier's
-  offset of 13px = 5px arrow + 5px Bootstrap padding + 3px margin). Corners are square (design-system rule 1).
+  The p4m tooltip: the tippy theme used by the {{tooltip}} modifier (modifiers/tooltip.js) and the popup that the
+  delegated tooltips (utils/ui/delegated-tooltips.js) build. Both look the same: the inverse of the page, so
+  it is dark in the light theme and light in the dark theme (the text and surface tokens swap with the theme).
+  12px text, 3px 8px padding, 200px wide at most, a 5px arrow, and a 3px gap between the arrow and the element
+  (the modifier's offset of 13px = 5px arrow + 5px padding + 3px margin). Corners are square (design-system rule 1).
+  Tippy's own attribute selectors stay; our classes are named p4m-tooltip*.
 */
 
 $p4m-tooltip-arrow: 5px;
 // The tippy arrow element is 16px wide; centre the 10px wide arrow in it.
 $p4m-tooltip-arrow-inset: 3px;
+$p4m-tooltip-max-width: 200px;
+$p4m-tooltip-distance: 13px;
 
 .tippy-box[data-theme~="p4m"] {
-  background-color: var(--p4m-grey-1000);
-  color: var(--p4m-grey-0);
+  background-color: var(--p4m-color-text);
+  color: var(--p4m-color-surface);
   border-radius: var(--p4m-radius-none);
   box-shadow: var(--p4m-shadow-none);
   font-family: var(--p4m-font-family);
@@ -34,7 +34,7 @@ $p4m-tooltip-arrow-inset: 3px;
   }
 
   > .tippy-arrow {
-    color: var(--p4m-grey-1000);
+    color: var(--p4m-color-text);
   }
 
   &[data-placement^="top"] > .tippy-arrow::before {
@@ -60,4 +60,37 @@ $p4m-tooltip-arrow-inset: 3px;
     top: $p4m-tooltip-arrow-inset;
     border-width: $p4m-tooltip-arrow $p4m-tooltip-arrow $p4m-tooltip-arrow 0;
   }
+}
+
+// The delegated tooltip popup (data-toggle="tooltip" elements), placed above its element by delegated-tooltips.js
+.p4m-tooltip {
+  position: absolute;
+  z-index: var(--p4m-z-tooltip);
+  max-width: $p4m-tooltip-max-width;
+  padding-bottom: $p4m-tooltip-arrow;
+  pointer-events: none;
+  opacity: 0.9;
+  font-family: var(--p4m-font-family);
+  font-size: var(--p4m-font-size-sm);
+  font-weight: var(--p4m-font-weight-regular);
+  line-height: var(--p4m-line-height-base);
+  text-align: center;
+  word-wrap: normal;
+}
+
+.p4m-tooltip-text {
+  padding: 3px 8px;
+  background-color: var(--p4m-color-text);
+  color: var(--p4m-color-surface);
+  border-radius: var(--p4m-radius-none);
+}
+
+.p4m-tooltip-arrow {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  margin-left: -$p4m-tooltip-arrow;
+  border-style: solid;
+  border-color: var(--p4m-color-text) transparent transparent;
+  border-width: $p4m-tooltip-arrow $p4m-tooltip-arrow 0;
 }

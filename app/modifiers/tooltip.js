@@ -7,7 +7,7 @@ import { registerDestructor } from '@ember/destroyable';
 import tippy from 'tippy.js';
 
 /**
- * The tippy theme that copies the look of the Bootstrap 3 tooltip (styles/components/tooltip.scss).
+ * The tippy theme of the p4m tooltip (styles/components/tooltip.scss).
  */
 export const TOOLTIP_THEME = 'p4m';
 
