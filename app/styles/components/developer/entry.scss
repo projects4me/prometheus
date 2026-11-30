@@ -1,11 +1,74 @@
 // Entry body of the Component Library (app/components/developer/entry.hbs and its demos). Owner: aprom-5102.
 
 .developer {
-  .btn-group .btn {
-    text-transform: capitalize;
-  }
-
   table code {
     word-break: break-all;
   }
+}
+
+.developer-entry {
+  &__columns {
+    display: grid;
+    gap: var(--p4m-space-15);
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+
+    @media (max-width: 991px) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  &__main,
+  &__side,
+  &__docs {
+    min-width: 0;
+  }
+
+  &__docs {
+    margin-top: var(--p4m-space-15);
+  }
+}
+
+// The state switches: the button names read as words.
+.developer .app-ui-button-group .app-ui-button {
+  text-transform: capitalize;
+}
+
+// A labelled control in the controls box, a muted note and a native select of the demos.
+.developer-control {
+  margin-bottom: var(--p4m-space-15);
+
+  &__label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: var(--p4m-space-5);
+  }
+}
+
+.developer-note {
+  color: var(--p4m-color-text-muted);
+}
+
+.developer-select {
+  background: var(--p4m-color-surface);
+  border: 1px solid var(--p4m-color-border);
+  border-radius: var(--p4m-radius-control);
+  color: var(--p4m-color-text);
+  padding: var(--p4m-space-4) var(--p4m-space-8);
+  width: 100%;
+}
+
+.developer-table {
+  border-collapse: collapse;
+  width: 100%;
+
+  td,
+  th {
+    border-bottom: 1px solid var(--p4m-color-border);
+    padding: var(--p4m-space-6) var(--p4m-space-8);
+    text-align: left;
+  }
+}
+
+.developer-docs__error {
+  color: var(--p4m-color-danger);
 }

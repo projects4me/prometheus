@@ -1,35 +1,29 @@
 <div class="developer" data-developer-entry>
-  <div class="row">
-    <div class="col-md-7">
-      <div class="box box-default" data-entry-demo>
-        <div class="box-header with-border">
-          <h3 class="box-title">Demo</h3>
-          <div class="box-tools pull-right">
-            <button type="button" class="btn btn-box-tool" data-entry-reset {{on "click" this.reset}}>Reset</button>
-          </div>
-        </div>
-        <div class="box-body">
+  <div class="developer-entry__columns">
+    <div class="developer-entry__main">
+      <AppUi::Box @variant="default" data-entry-demo>
+        <:header>Demo</:header>
+        <:tools>
+          <AppUi::Button @variant="ghost" @size="xs" @onClick={{this.reset}} data-entry-reset>Reset</AppUi::Button>
+        </:tools>
+        <:body>
           {{yield this.log to="demo"}}
-        </div>
-      </div>
+        </:body>
+      </AppUi::Box>
     </div>
-    <div class="col-md-5">
-      <div class="box box-default" data-entry-controls>
-        <div class="box-header with-border">
-          <h3 class="box-title">Controls</h3>
-        </div>
-        <div class="box-body">
+    <div class="developer-entry__side">
+      <AppUi::Box @variant="default" data-entry-controls>
+        <:header>Controls</:header>
+        <:body>
           {{yield this.log to="controls"}}
-        </div>
-      </div>
+        </:body>
+      </AppUi::Box>
       <Developer::EventLog @log={{this.log}} />
     </div>
   </div>
   {{#if (has-block "docs")}}
-    <div class="row">
-      <div class="col-md-12" data-entry-docs>
-        {{yield this.log to="docs"}}
-      </div>
+    <div class="developer-entry__docs" data-entry-docs>
+      {{yield this.log to="docs"}}
     </div>
   {{/if}}
 </div>

@@ -1,13 +1,11 @@
-<div class="box box-default" data-event-log>
-  <div class="box-header with-border">
-    <h3 class="box-title">Event log</h3>
-    <div class="box-tools pull-right">
-      <button type="button" class="btn btn-box-tool" data-event-log-clear {{on "click" this.clear}}>Clear</button>
-    </div>
-  </div>
-  <div class="box-body no-padding">
+<AppUi::Box @variant="default" @noPadding={{true}} data-event-log>
+  <:header>Event log</:header>
+  <:tools>
+    <AppUi::Button @variant="ghost" @size="xs" @onClick={{this.clear}} data-event-log-clear>Clear</AppUi::Button>
+  </:tools>
+  <:body>
     {{#if this.rows.length}}
-      <table class="table table-condensed">
+      <table class="developer-event-log__table">
         <thead>
           <tr><th>Time</th><th>Event</th><th>Payload</th></tr>
         </thead>
@@ -22,7 +20,7 @@
         </tbody>
       </table>
     {{else}}
-      <p class="text-muted event-log-empty" data-event-log-empty>No events yet</p>
+      <p class="developer-note developer-event-log__empty" data-event-log-empty>No events yet</p>
     {{/if}}
-  </div>
-</div>
+  </:body>
+</AppUi::Box>

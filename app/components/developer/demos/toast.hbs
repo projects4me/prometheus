@@ -11,19 +11,19 @@
     <AppUi::Toast @kind="ok" @text={{this.longText}} @duration={{0}} @onClose={{fn this.logged log "close"}} data-test-demo-toast="long" />
     <h4>Posted through the toasts service</h4>
     <p>Floats bottom-right (bottom on phones), three at most; the oldest leaves first.</p>
-    <button type="button" class="btn btn-primary" data-test-demo-toast-post {{on "click" (fn this.post log)}}>Post toast</button>
+    <AppUi::Button @variant="primary" @onClick={{fn this.post log}} data-test-demo-toast-post>Post toast</AppUi::Button>
   </:demo>
   <:controls>
-    <div class="form-group">
-      <label>kind</label>
+    <div class="developer-control">
+      <label class="developer-control__label">kind</label>
       <Developer::StateSwitch @states={{this.kinds}} @value={{this.kind}} @onChange={{fn this.setField "kind"}} />
     </div>
-    <div class="form-group">
-      <label>text</label>
+    <div class="developer-control">
+      <label class="developer-control__label">text</label>
       <Developer::StateSwitch @states={{this.texts}} @value={{this.text}} @onChange={{fn this.setField "text"}} />
     </div>
-    <div class="form-group">
-      <label>action</label>
+    <div class="developer-control">
+      <label class="developer-control__label">action</label>
       <Developer::StateSwitch @states={{this.actions}} @value={{this.actionLabel}} @onChange={{fn this.setField "actionLabel"}} />
     </div>
   </:controls>

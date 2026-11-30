@@ -41,6 +41,14 @@ export default class DeveloperDemosPageHeadComponent extends Component {
     }
 
     /**
+     * The click handler of the demo's buttons, which only show how they look.
+     *
+     * @method noop
+     */
+    @action
+    noop() {}
+
+    /**
      * @method toggle
      * @param {String} key
      */

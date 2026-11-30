@@ -19,12 +19,12 @@
     <Charts::OpenClosedChart @openCount={{this.open}} @closedCount={{this.closed}} @for="demo" data-test-demo-chart />
   </:demo>
   <:controls>
-    <div class="form-group">
-      <label>tone</label>
+    <div class="developer-control">
+      <label class="developer-control__label">tone</label>
       <Developer::StateSwitch @states={{this.tones}} @value={{this.tone}} @onChange={{fn this.setField "tone"}} />
     </div>
-    <div class="form-group">
-      <label>value</label>
+    <div class="developer-control">
+      <label class="developer-control__label">value</label>
       <Developer::StateSwitch @states={{this.valueChoices}} @value={{this.valueChoice}} @onChange={{fn this.setField "valueChoice"}} />
     </div>
     <FormFields::FieldCheckbox @label="Progress" @checked={{this.withProgress}} @select={{fn this.toggle "withProgress"}} />

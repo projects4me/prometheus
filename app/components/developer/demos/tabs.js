@@ -43,6 +43,14 @@ export default class DeveloperDemosTabsComponent extends Component {
     @tracked activeCounted = 'Open';
 
     /**
+     * The click handler of the demo's buttons, which only show how they look.
+     *
+     * @method noop
+     */
+    @action
+    noop() {}
+
+    /**
      * Logs the change and makes the named counted tab active
      *
      * @method changeCounted

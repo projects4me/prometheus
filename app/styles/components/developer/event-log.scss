@@ -1,8 +1,20 @@
 // Event log (app/components/developer/event-log.hbs). Owner: aprom-5102.
 
-.developer {
-  .event-log-empty {
-    padding: 10px;
+.developer-event-log {
+  &__table {
+    border-collapse: collapse;
+    width: 100%;
+
+    td,
+    th {
+      border-bottom: 1px solid var(--p4m-color-border);
+      padding: var(--p4m-space-4) var(--p4m-space-8);
+      text-align: left;
+    }
+  }
+
+  &__empty {
     margin: 0;
+    padding: var(--p4m-space-10);
   }
 }
