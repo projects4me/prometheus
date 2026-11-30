@@ -2,7 +2,7 @@ import { click, currentURL, fillIn } from '@ember/test-helpers';
 import steps from '../steps';
 import { chooseOption, chooseOptionAt, openSelect, searchSelect } from 'prometheus/tests/helpers/select';
 
-const LINK_ISSUE_SELECTOR = 'dialog.app-modal [data-field="conversation.linkedIssue"]';
+const LINK_ISSUE_SELECTOR = 'dialog.app-ui-modal [data-field="conversation.linkedIssue"]';
 
 export default function (assert) {
     return (

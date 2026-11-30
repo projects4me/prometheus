@@ -26,10 +26,10 @@ The image shows, top to bottom: Form modal (md); Busy while confirming.
 | `@leftLabel / @leftAction` | left footer button | — |
 | `@disableSaveBtn / @removeConfirmBtn` | boolean | `false` |
 | `@containerClass` | custom width (legacy) | — |
-| `@size` **NEW** | sm 440 \| md 600 \| lg 880 \| xl 1120 | `md` |
-| `@tone` **NEW** | default \| danger | `default` |
+| `@size` | sm 440 \| md 600 \| lg 880 \| xl 1120 | `md` |
+| `@tone` | default \| danger | `default` |
 
-Options marked **NEW** don't exist today; adding them is part of this component's Phase 4 issue.
+Built in aprom-5134. `@text`, `@textParams` and `@typeName` serve the confirm dialog.
 
 ## States
 

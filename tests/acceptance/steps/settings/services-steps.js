@@ -70,28 +70,28 @@ export const when = function () {
         {
             "User approves the request $name and cancels": (assert) => async function (name) {
                 await click(findByAttr('data-request', name).querySelector('[data-btn="approve-request"]'));
-                assert.ok(document.querySelector('dialog.app-modal [data-request-confirm] [data-request-code]'), 'confirmation shows the code');
-                await click('dialog.app-modal .btn-default');
-                await waitUntil(() => !document.querySelector('dialog.app-modal'), { timeout: 3000 });
+                assert.ok(document.querySelector('dialog.app-ui-modal [data-request-confirm] [data-request-code]'), 'confirmation shows the code');
+                await click('dialog.app-ui-modal [data-btn="cancel"]');
+                await waitUntil(() => !document.querySelector('dialog.app-ui-modal'), { timeout: 3000 });
                 await settled();
             }
         },
         {
             "User approves the request $name and confirms": (assert) => async function (name) {
                 await click(findByAttr('data-request', name).querySelector('[data-btn="approve-request"]'));
-                await waitUntil(() => document.querySelector('dialog.app-modal .btn-primary'), { timeout: 3000 });
-                await click('dialog.app-modal .btn-primary');
+                await waitUntil(() => document.querySelector('dialog.app-ui-modal [data-btn="save"]'), { timeout: 3000 });
+                await click('dialog.app-ui-modal [data-btn="save"]');
                 await settled();
             }
         },
         {
             "User denies the request $name and confirms": (assert) => async function (name) {
                 await click(findByAttr('data-request', name).querySelector('[data-btn="deny-request"]'));
-                await waitUntil(() => document.querySelector('dialog.app-modal [data-request-confirm]'), { timeout: 3000 });
-                assert.ok(document.querySelector('dialog.app-modal [data-request-confirm]'), 'confirmation is open');
-                await click('dialog.app-modal .btn-primary');
+                await waitUntil(() => document.querySelector('dialog.app-ui-modal [data-request-confirm]'), { timeout: 3000 });
+                assert.ok(document.querySelector('dialog.app-ui-modal [data-request-confirm]'), 'confirmation is open');
+                await click('dialog.app-ui-modal [data-btn="save"]');
                 await settled();
-                await waitUntil(() => !document.querySelector('dialog.app-modal'), { timeout: 3000 });
+                await waitUntil(() => !document.querySelector('dialog.app-ui-modal'), { timeout: 3000 });
             }
         },
         {
@@ -103,7 +103,7 @@ export const when = function () {
         },
         {
             "User closes the created token": (assert) => async function () {
-                await click('dialog.app-modal [data-btn="cancel"]');
+                await click('dialog.app-ui-modal [data-btn="cancel"]');
                 await waitUntil(() => !document.querySelector('[data-token-created]'), { timeout: 3000 });
                 await settled();
             }
@@ -117,21 +117,21 @@ export const when = function () {
         {
             "User disables the service $name and cancels": (assert) => async function (name) {
                 await click(findRow(name).querySelector('[data-btn="disable-service"]'));
-                await waitUntil(() => document.querySelector('dialog.app-modal [data-services-confirm]'), { timeout: 3000 });
-                assert.ok(document.querySelector('dialog.app-modal [data-services-confirm]'), 'confirmation is open');
-                await click('dialog.app-modal .btn-default');
+                await waitUntil(() => document.querySelector('dialog.app-ui-modal [data-services-confirm]'), { timeout: 3000 });
+                assert.ok(document.querySelector('dialog.app-ui-modal [data-services-confirm]'), 'confirmation is open');
+                await click('dialog.app-ui-modal [data-btn="cancel"]');
                 await settled();
-                await waitUntil(() => !document.querySelector('dialog.app-modal'), { timeout: 3000 });
+                await waitUntil(() => !document.querySelector('dialog.app-ui-modal'), { timeout: 3000 });
             }
         },
         {
             "User disables the service $name and confirms": (assert) => async function (name) {
                 await click(findRow(name).querySelector('[data-btn="disable-service"]'));
-                await waitUntil(() => document.querySelector('dialog.app-modal [data-services-confirm]'), { timeout: 3000 });
-                assert.ok(document.querySelector('dialog.app-modal [data-services-confirm]'), 'confirmation is open');
-                await click('dialog.app-modal .btn-primary');
+                await waitUntil(() => document.querySelector('dialog.app-ui-modal [data-services-confirm]'), { timeout: 3000 });
+                assert.ok(document.querySelector('dialog.app-ui-modal [data-services-confirm]'), 'confirmation is open');
+                await click('dialog.app-ui-modal [data-btn="save"]');
                 await settled();
-                await waitUntil(() => !document.querySelector('dialog.app-modal'), { timeout: 3000 });
+                await waitUntil(() => !document.querySelector('dialog.app-ui-modal'), { timeout: 3000 });
             }
         }
     ];
@@ -167,9 +167,9 @@ export const then = function () {
         },
         {
             "The created token is shown with the single-use warning": (assert) => async function () {
-                assert.ok(document.querySelector('dialog.app-modal [data-token-value]').value, 'token is shown');
-                assert.ok(document.querySelector('dialog.app-modal [data-token-warning]').textContent.includes('single time'), 'warning');
-                assert.ok(document.querySelector('dialog.app-modal [data-btn="copy-token"]'), 'copy button');
+                assert.ok(document.querySelector('dialog.app-ui-modal [data-token-value]').value, 'token is shown');
+                assert.ok(document.querySelector('dialog.app-ui-modal [data-token-warning]').textContent.includes('single time'), 'warning');
+                assert.ok(document.querySelector('dialog.app-ui-modal [data-btn="copy-token"]'), 'copy button');
             }
         },
         {

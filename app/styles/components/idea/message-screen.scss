@@ -22,12 +22,12 @@
 }
 
 .idea-screen-modal {
-  .modal-dialog {
+  .app-ui-modal__dialog {
     width: 90%;
     max-width: 90vw;
   }
 
-  .modal-body {
+  .app-ui-modal__body {
     max-height: 75vh;
     overflow: auto;
   }

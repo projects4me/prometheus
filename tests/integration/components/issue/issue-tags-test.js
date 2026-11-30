@@ -47,7 +47,7 @@ module('Integration | Component | issue/issue-tags', function (hooks) {
 		await render_();
 		await click('[data-test-issue-tags-add]');
 		assert.dom('[data-test-tags-edit-modal]').exists();
-		assert.dom('[data-test-tags-edit-modal] .modal-title').hasText('Tags of #12');
+		assert.dom('[data-test-tags-edit-modal] .app-ui-modal__title').hasText('Tags of #12');
 	});
 
 	test('without tagged.create and tagged.delete there is no button', async function (assert) {

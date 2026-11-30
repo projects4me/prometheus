@@ -4,7 +4,7 @@
 
 import { module, test } from 'qunit';
 import { setupRenderingTest } from 'ember-qunit';
-import { click, render, settled, waitFor, waitUntil } from '@ember/test-helpers';
+import { click, fillIn, render, settled, waitFor, waitUntil } from '@ember/test-helpers';
 import { hbs } from 'ember-cli-htmlbars';
 import AclStub from '../../stub-services/acl-stub';
 import { topmostModal } from 'prometheus/utils/ui/modal-stack';
@@ -25,7 +25,7 @@ module('Integration | Component | app-ui/modal', function (hooks) {
         this.set('leftAction', () => this.left++);
     });
 
-    const DIALOG = 'dialog.app-modal';
+    const DIALOG = 'dialog.app-ui-modal';
 
     const renderModal = (context, confirm = () => true) => {
         context.set('confirm', () => {
@@ -65,16 +65,16 @@ module('Integration | Component | app-ui/modal', function (hooks) {
         assert.true(dialog().matches(':modal'), 'opened with showModal()');
         assert.dom(DIALOG).hasClass('custom-modal');
         assert.dom(DIALOG).doesNotHaveClass('modal', 'no Bootstrap .modal class');
-        assert.dom(`${DIALOG} > .modal-dialog > .modal-content.box.box-primary > .modal-header .modal-title`).exists();
-        assert.dom(`${DIALOG} .modal-header button.close .fa-times`).exists();
-        assert.dom(`${DIALOG} .modal-header button.close`).hasAttribute('aria-label', 'Close').doesNotHaveAttribute('aria-hidden');
-        assert.dom(`${DIALOG} .modal-body [data-test-body]`).hasText('Body');
-        assert.dom(`${DIALOG} .modal-footer [data-btn="cancel"]`).exists();
-        assert.dom(`${DIALOG} .modal-footer [data-btn="save"]`).exists();
-        assert.dom(`${DIALOG} .modal-footer [data-btn="left"]`).exists();
+        assert.dom(`${DIALOG} > .app-ui-modal__dialog > .app-ui-modal__content > .app-ui-modal__header .app-ui-modal__title`).exists();
+        assert.dom(`${DIALOG} .app-ui-modal__header .app-ui-modal__close .fa-times`).exists();
+        assert.dom(`${DIALOG} .app-ui-modal__header .app-ui-modal__close`).hasAttribute('aria-label', 'Close').doesNotHaveAttribute('aria-hidden');
+        assert.dom(`${DIALOG} .app-ui-modal__body [data-test-body]`).hasText('Body');
+        assert.dom(`${DIALOG} .app-ui-modal__footer [data-btn="cancel"]`).exists();
+        assert.dom(`${DIALOG} .app-ui-modal__footer [data-btn="save"]`).exists();
+        assert.dom(`${DIALOG} .app-ui-modal__footer [data-btn="left"]`).exists();
         assert.strictEqual(
             dialog().getAttribute('aria-labelledby'),
-            document.querySelector(`${DIALOG} .modal-title`).id,
+            document.querySelector(`${DIALOG} .app-ui-modal__title`).id,
             'labelled by its title'
         );
     });
@@ -114,7 +114,7 @@ module('Integration | Component | app-ui/modal', function (hooks) {
         assert.dom(`${DIALOG} [data-btn="save"]`).isDisabled();
         assert.dom(`${DIALOG} [data-btn="cancel"]`).isDisabled();
         assert.dom(`${DIALOG} [data-btn="left"]`).isDisabled();
-        assert.dom(`${DIALOG} .close`).isDisabled();
+        assert.dom(`${DIALOG} .app-ui-modal__close`).isDisabled();
 
         assert.true(pressEsc().defaultPrevented, 'Esc is cancelled while busy');
         await click(DIALOG);
@@ -182,7 +182,7 @@ module('Integration | Component | app-ui/modal', function (hooks) {
 
         this.set('show', true);
         await settled();
-        await click(`${DIALOG} .modal-header .close`);
+        await click(`${DIALOG} .app-ui-modal__header .app-ui-modal__close`);
         await waitClosed(this, 2);
 
         this.set('show', true);
@@ -192,7 +192,7 @@ module('Integration | Component | app-ui/modal', function (hooks) {
 
         this.set('show', true);
         await settled();
-        await click(`${DIALOG} .modal-body`);
+        await click(`${DIALOG} .app-ui-modal__body`);
         await settled();
         assert.true(dialog().open, 'a click inside the box does not close it');
         await click(DIALOG);
@@ -244,7 +244,7 @@ module('Integration | Component | app-ui/modal', function (hooks) {
         assert.strictEqual(this.closed, 0);
         assert.strictEqual(topmostModal(), outer);
 
-        await click('dialog.outer > .modal-dialog [data-btn="cancel"]');
+        await click('dialog.outer > .app-ui-modal__dialog [data-btn="cancel"]');
         await waitClosed(this);
         assert.strictEqual(topmostModal(), null);
     });
@@ -271,5 +271,40 @@ module('Integration | Component | app-ui/modal', function (hooks) {
         await click(`${DIALOG} [data-btn="cancel"]`);
         await waitClosed(this);
         assert.strictEqual(layer.parentNode, document.body, 'back in body');
+    });
+
+    test('@size and @tone put their modifier on the root', async function (assert) {
+        await render(hbs`<AppUi::Modal @title="global.form.close" @closeLabel="global.form.close" @confirmLabel="global.form.save" @size="lg" @tone="danger" />`);
+
+        assert.dom(DIALOG).hasClass('app-ui-modal--lg').hasClass('app-ui-modal--danger');
+        assert.dom(`${DIALOG} [data-btn="save"]`).hasClass('app-ui-button--danger-solid');
+    });
+
+    test('the size defaults to md', async function (assert) {
+        await render(hbs`<AppUi::Modal @title="global.form.close" @closeLabel="global.form.close" />`);
+
+        assert.dom(DIALOG).hasClass('app-ui-modal--md').doesNotHaveClass('app-ui-modal--danger');
+    });
+
+    test('@typeName keeps Confirm disabled until the name is typed', async function (assert) {
+        await render(hbs`<AppUi::Modal @title="global.form.close" @closeLabel="global.form.close" @confirmLabel="global.form.save" @tone="danger" @text="global.form.close" @typeName="Acme" />`);
+
+        assert.dom(`${DIALOG} [data-modal-text]`).exists();
+        assert.dom(`${DIALOG} [data-btn="save"]`).isDisabled();
+        await fillIn(`${DIALOG} [data-modal-type-name]`, 'Acm');
+        assert.dom(`${DIALOG} [data-btn="save"]`).isDisabled();
+        await fillIn(`${DIALOG} [data-modal-type-name]`, 'Acme');
+        assert.dom(`${DIALOG} [data-btn="save"]`).isNotDisabled();
+    });
+
+    test('a backdrop click does nothing once something was typed', async function (assert) {
+        this.set('closed', 0);
+        this.set('onClose', () => this.set('closed', this.closed + 1));
+        await render(hbs`<AppUi::Modal @title="global.form.close" @closeLabel="global.form.close" @onClose={{this.onClose}}><input data-test-input aria-label="Name"></AppUi::Modal>`);
+
+        await fillIn(`${DIALOG} [data-test-input]`, 'x');
+        await click(DIALOG);
+        assert.strictEqual(this.closed, 0, 'still open');
+        assert.true(dialog().open);
     });
 });

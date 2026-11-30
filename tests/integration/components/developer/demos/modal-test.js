@@ -29,13 +29,13 @@ module('Integration | Component | developer/demos/modal', function (hooks) {
 		await click('[data-state="sync"]');
 		await click('[data-modal-open]');
 
-		assert.dom('[data-modal-box] dialog.app-modal[open] [data-modal-content]').exists('rendered in the box, no in-element');
-		assert.true(document.querySelector('dialog.app-modal').matches(':modal'), 'shown in the top layer');
-		assert.dom('dialog.app-modal [data-field="demo.modal.tags"]').exists('the select is inside the dialog');
+		assert.dom('[data-modal-box] dialog.app-ui-modal[open] [data-modal-content]').exists('rendered in the box, no in-element');
+		assert.true(document.querySelector('dialog.app-ui-modal').matches(':modal'), 'shown in the top layer');
+		assert.dom('dialog.app-ui-modal [data-field="demo.modal.tags"]').exists('the select is inside the dialog');
 
-		await click('dialog.app-modal [data-btn="save"]');
+		await click('dialog.app-ui-modal [data-btn="save"]');
 		await waitUntil(() => rows().some((r) => r.includes('close')), { timeout: 3000 });
-		assert.dom('dialog.app-modal').doesNotExist();
+		assert.dom('dialog.app-ui-modal').doesNotExist();
 		const text = rows().join('|');
 		assert.ok(text.includes('open'), 'open logged');
 		assert.ok(text.includes('confirm'), 'confirm logged');
@@ -46,7 +46,7 @@ module('Integration | Component | developer/demos/modal', function (hooks) {
 		await click('[data-state="on"]');
 		await click('[data-state="removed"]');
 		await click('[data-modal-open]');
-		assert.dom('dialog.app-modal [data-btn="save"]').doesNotExist();
+		assert.dom('dialog.app-ui-modal [data-btn="save"]').doesNotExist();
 
 		await click('[data-modal-open-nested]');
 		assert.dom('dialog.demo-nested-modal[open] [data-modal-nested-content]').exists();
@@ -54,10 +54,10 @@ module('Integration | Component | developer/demos/modal', function (hooks) {
 		await click('dialog.demo-nested-modal [data-btn="cancel"]');
 		await waitUntil(() => rows().some((r) => r.includes('close nested')), { timeout: 3000 });
 		assert.dom('dialog.demo-nested-modal').doesNotExist();
-		assert.dom('dialog.app-modal[open]').exists('the outer modal stays open');
+		assert.dom('dialog.app-ui-modal[open]').exists('the outer modal stays open');
 
-		await click('dialog.app-modal [data-btn="cancel"]');
-		await waitUntil(() => !document.querySelector('dialog.app-modal'), { timeout: 3000 });
+		await click('dialog.app-ui-modal [data-btn="cancel"]');
+		await waitUntil(() => !document.querySelector('dialog.app-ui-modal'), { timeout: 3000 });
 		await settled();
 	});
 

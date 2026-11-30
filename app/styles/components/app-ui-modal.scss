@@ -2,12 +2,19 @@
  * Projects4Me Copyright (c) 2017. Licensing : http://legal.projects4.me/LICENSE.txt. Do not remove this line
  */
 
-// AppUi::Modal on the native <dialog>. The dialog is a transparent, scrolling layer over the
-// whole viewport; the visible box is Bootstrap's .modal-dialog inside it, so its width,
-// margins and containerClass rules apply unchanged. Bootstrap's .modal class is not used:
-// Bootstrap 3 hides it until its jQuery plugin adds .in.
+// AppUi::Modal (aprom-5134) on the native <dialog>. The dialog is a transparent layer over the whole viewport and
+// the scroll container: a long modal scrolls with its backdrop, header and footer included, never in a box with its
+// own scrollbar. The page behind is locked. Sizes are --sm, --md, --lg and --xl on the root, --danger is the
+// confirm dialog. On phones it is full screen with the actions fixed at the bottom.
 
-dialog.app-modal {
+$app-ui-modal-widths: (
+  'sm': 44rem,
+  'md': 60rem,
+  'lg': 88rem,
+  'xl': 112rem
+);
+
+dialog.app-ui-modal {
   position: fixed;
   inset: 0;
   width: 100%;
@@ -18,127 +25,193 @@ dialog.app-modal {
   padding: 0;
   border: 0;
   background: transparent;
-  color: inherit;
+  color: var(--p4m-color-text);
   overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
   opacity: 0;
   transition:
-    opacity 0.15s linear,
+    opacity var(--p4m-duration-150) linear,
     overlay 0.3s allow-discrete,
     display 0.3s allow-discrete;
 
-  .modal-dialog {
-    transform: translate(0, -25%);
-    transition: transform 0.3s ease-out;
-  }
-
   &[open] {
     opacity: 1;
-
-    .modal-dialog {
-      transform: translate(0, 0);
-    }
   }
 
   &::backdrop {
     background: color-mix(in srgb, var(--p4m-grey-1000) 0%, transparent);
-    backdrop-filter: blur(0);
     transition:
       background-color 0.15s linear,
-      backdrop-filter 0.15s linear,
       overlay 0.3s allow-discrete,
       display 0.3s allow-discrete;
   }
 
   &[open]::backdrop {
     background: color-mix(in srgb, var(--p4m-grey-1000) 50%, transparent);
-    backdrop-filter: blur(0.5rem);
+  }
+
+  &:focus-visible {
+    outline: none;
   }
 }
 
-@starting-style {
-  dialog.app-modal[open] {
-    opacity: 0;
+.app-ui-modal__dialog {
+  position: relative;
+  box-sizing: border-box;
+  width: calc(100% - 2 * var(--p4m-space-10));
+  margin: calc(var(--p4m-space-30) + var(--p4m-space-15)) auto var(--p4m-space-30);
+  transform: translate(0, -2rem);
+  transition: transform 0.3s ease-out;
+
+  @each $size, $width in $app-ui-modal-widths {
+    .app-ui-modal--#{$size} & {
+      max-width: $width;
+    }
   }
 
-  dialog.app-modal[open] .modal-dialog {
-    transform: translate(0, -25%);
+  dialog.app-ui-modal[open] & {
+    transform: translate(0, 0);
   }
+}
 
-  dialog.app-modal[open]::backdrop {
-    background: color-mix(in srgb, var(--p4m-grey-1000) 0%, transparent);
-    backdrop-filter: blur(0);
+.app-ui-modal__content {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--p4m-radius-card);
+  background-color: var(--p4m-color-surface);
+  box-shadow: var(--p4m-shadow-overlay);
+}
+
+.app-ui-modal__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--p4m-space-10);
+  padding: var(--p4m-space-15);
+  border-bottom: var(--p4m-border-width-1) solid var(--p4m-color-border);
+}
+
+.app-ui-modal__title {
+  min-width: 0;
+  margin: var(--p4m-space-0);
+  font-size: var(--p4m-font-size-lg);
+  line-height: var(--p4m-line-height-1-428571429);
+  overflow-wrap: anywhere;
+}
+
+.app-ui-modal__close {
+  flex: 0 0 auto;
+  margin-left: auto;
+  border: 0;
+  background: transparent;
+  color: var(--p4m-color-text-muted);
+  cursor: pointer;
+
+  &:hover {
+    color: var(--p4m-color-text);
   }
+}
+
+.app-ui-modal__body {
+  position: relative;
+  padding: var(--p4m-space-15);
+  overflow-wrap: anywhere;
+}
+
+.app-ui-modal__text {
+  margin: var(--p4m-space-0) var(--p4m-space-0) var(--p4m-space-10);
+}
+
+.app-ui-modal__type-name {
+  display: block;
+  margin-top: var(--p4m-space-10);
+
+  span {
+    display: block;
+    margin-bottom: var(--p4m-space-4);
+  }
+}
+
+.app-ui-modal__type-name-input {
+  width: 100%;
+  padding: var(--p4m-space-6) var(--p4m-space-8);
+  border: var(--p4m-border-width-1) solid var(--p4m-color-border-strong);
+  border-radius: var(--p4m-radius-control);
+  background: var(--p4m-color-surface);
+  color: var(--p4m-color-text);
+}
+
+.app-ui-modal__footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--p4m-space-8);
+  padding: var(--p4m-space-15);
+  border-top: var(--p4m-border-width-1) solid var(--p4m-color-border);
+}
+
+.app-ui-modal__left {
+  margin-right: auto;
+}
+
+// The confirm dialog: a red top edge on the box, the confirm button turns red through AppUi::Button
+.app-ui-modal--danger .app-ui-modal__content {
+  border-top: var(--p4m-space-3) solid var(--p4m-color-danger);
 }
 
 // Lock the page behind an open modal; the dialog scrolls on its own
-body:has(dialog.app-modal[open]) {
+body:has(dialog.app-ui-modal[open]) {
   overflow: hidden;
 }
 
-// Phones: the modal is a sheet fixed to the bottom, about 80% of the screen high. The header and
-// footer stay put and only the body scrolls. A modal opened from another one is a later top-layer
-// dialog, so it stacks above the first with its own backdrop.
-@media (max-width: 767px) {
-  dialog.app-modal {
+// Phones: full screen, the header fixed at the top, the actions fixed at the bottom and only the body scrolling. A
+// modal opened from another one is a later top-layer dialog, so it stacks above the first with its own backdrop.
+@include respond-below($p4m-bp-tablet) {
+  dialog.app-ui-modal {
     overflow: hidden;
-
-    .modal-dialog {
-      position: fixed;
-      right: 0;
-      bottom: 0;
-      left: 0;
-      width: 100%;
-      max-width: none;
-      height: 80vh;
-      height: 80dvh;
-      margin: 0;
-      transform: translate(0, 100%);
-    }
-
-    .modal-content {
-      display: flex;
-      flex-direction: column;
-      height: 100%;
-      border-radius: 0;
-    }
-
-    .modal-header,
-    .modal-footer {
-      flex: 0 0 auto;
-    }
-
-    .modal-body {
-      flex: 1 1 auto;
-      min-height: 0;
-      overflow-y: auto;
-      overscroll-behavior: contain;
-    }
-
-    .modal-footer {
-      display: flex;
-      gap: 5px;
-
-      .btn {
-        flex: 1 1 0;
-        float: none;
-        margin: 0;
-      }
-    }
   }
 
-  @starting-style {
-    dialog.app-modal[open] .modal-dialog {
-      transform: translate(0, 100%);
-    }
+  .app-ui-modal__dialog {
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    margin: 0;
+    transform: translate(0, 100%);
+  }
+
+  .app-ui-modal__content {
+    height: 100%;
+    border-radius: var(--p4m-radius-none);
+  }
+
+  .app-ui-modal__header,
+  .app-ui-modal__footer {
+    flex: 0 0 auto;
+  }
+
+  .app-ui-modal__body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .app-ui-modal__footer .app-ui-button {
+    flex: 1 1 0;
+  }
+
+  .app-ui-modal__left {
+    margin-right: 0;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  dialog.app-modal,
-  dialog.app-modal .modal-dialog,
-  dialog.app-modal::backdrop {
+  dialog.app-ui-modal,
+  .app-ui-modal__dialog,
+  dialog.app-ui-modal::backdrop {
     transition: none;
   }
 }

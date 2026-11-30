@@ -139,7 +139,7 @@ export const ENTRIES = [
         label: 'Modal',
         group: 'Overlays',
         status: 'stable',
-        summary: 'AppUi::Modal on the native dialog element: title, confirm handling and rendering in the top layer.',
+        summary: 'AppUi::Modal on the native dialog element: sizes, the danger tone as the confirm dialog, type-the-name, confirm handling and rendering in the top layer.',
         usedIn: [
             { label: 'Projects list', route: 'app.projects' }
         ],

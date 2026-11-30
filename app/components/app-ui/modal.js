@@ -22,6 +22,8 @@ function placeFloatingFeedback() {
     placeToastLayer(host);
 }
 
+const SIZES = ['sm', 'md', 'lg', 'xl'];
+
 /**
  * A modal dialog on the native `<dialog>` element, opened with `showModal()` as soon as it is
  * rendered. Callers keep `{{#if this.showX}}` around it and clear the flag in `@onClose`;
@@ -32,6 +34,10 @@ function placeFloatingFeedback() {
  * Promise settles: the buttons are disabled, Confirm shows a spinner and Esc and backdrop clicks
  * are ignored. It closes when the Promise resolves truthy and stays open, with its buttons
  * enabled again, when it resolves falsy or rejects.
+ *
+ * `@size` is `sm` (440px), `md` (600px, default), `lg` (880px) or `xl` (1120px). `@tone="danger"` makes it the
+ * confirm dialog: Confirm turns red, `@text` says what will happen and `@typeName` keeps Confirm disabled until
+ * that name is typed. A click on the backdrop closes the modal only while nothing has been typed in it.
  *
  * @class AppUiModal
  * @namespace Prometheus.Components
@@ -47,6 +53,33 @@ export default class AppUiModalComponent extends Component {
      * @public
      */
     @tracked busy = false;
+
+    /**
+     * What the user typed in the type-the-name field (`@typeName`)
+     *
+     * @property typed
+     * @type String
+     * @public
+     */
+    @tracked typed = '';
+
+    /**
+     * Whether anything was typed in the modal; a backdrop click then does nothing
+     *
+     * @property dirty
+     * @type Boolean
+     * @private
+     */
+    dirty = false;
+
+    /**
+     * The element that had focus before the modal opened; focus goes back to it on close
+     *
+     * @property opener
+     * @type Element
+     * @private
+     */
+    opener = null;
 
     /**
      * The dialog element, set once it is on the page
@@ -66,6 +99,48 @@ export default class AppUiModalComponent extends Component {
      * @private
      */
     pressTarget = null;
+
+    /**
+     * The root class list: `app-ui-modal`, its size (`sm`, `md`, `lg`, `xl`; default `md`), the danger tone and
+     * the caller's `@containerClass`
+     *
+     * @property classes
+     * @type String
+     * @public
+     */
+    get classes() {
+        let size = SIZES.includes(this.args.size) ? this.args.size : 'md';
+        let list = ['app-ui-modal', `app-ui-modal--${size}`];
+        if (this.isDanger) {
+            list.push('app-ui-modal--danger');
+        }
+        if (this.args.containerClass) {
+            list.push(this.args.containerClass);
+        }
+        return list.join(' ');
+    }
+
+    /**
+     * Whether this is the confirm dialog (`@tone="danger"`)
+     *
+     * @property isDanger
+     * @type Boolean
+     * @public
+     */
+    get isDanger() {
+        return this.args.tone === 'danger';
+    }
+
+    /**
+     * Whether the name to type is required and not typed yet, which keeps Confirm disabled
+     *
+     * @property typeNameMissing
+     * @type Boolean
+     * @public
+     */
+    get typeNameMissing() {
+        return Boolean(this.args.typeName) && this.typed.trim() !== String(this.args.typeName).trim();
+    }
 
     /**
      * Id of the title, for `aria-labelledby`
@@ -91,15 +166,18 @@ export default class AppUiModalComponent extends Component {
         let onClose = () => this.handleClose();
         let onPointerDown = (event) => { this.pressTarget = event.target; };
         let onClick = (event) => this.handleBackdropClick(event);
+        let onInput = () => { this.dirty = true; };
 
         dialog.addEventListener('cancel', onCancel);
         dialog.addEventListener('close', onClose);
         dialog.addEventListener('pointerdown', onPointerDown);
         dialog.addEventListener('click', onClick);
+        dialog.addEventListener('input', onInput);
 
         // A modal nested in another opens after it, so it stacks above it
         openInOrder(dialog, () => {
             if (!dialog.open) {
+                this.opener = document.activeElement;
                 dialog.showModal();
             }
             pushModal(dialog);
@@ -111,12 +189,14 @@ export default class AppUiModalComponent extends Component {
             dialog.removeEventListener('close', onClose);
             dialog.removeEventListener('pointerdown', onPointerDown);
             dialog.removeEventListener('click', onClick);
+            dialog.removeEventListener('input', onInput);
             cancelOpen(dialog);
             if (dialog.open) {
                 dialog.close();
             }
             removeModal(dialog);
             placeFloatingFeedback();
+            this.restoreFocus();
             this.dialog = null;
         };
     });
@@ -135,7 +215,7 @@ export default class AppUiModalComponent extends Component {
 
     /**
      * A click whose press and release are both on the dialog itself is a backdrop click: the
-     * dialog fills the viewport and the visible box is its `.modal-dialog` child.
+     * dialog fills the viewport and the visible box is its `.app-ui-modal__dialog` child.
      *
      * @method handleBackdropClick
      * @param {MouseEvent} event
@@ -144,7 +224,7 @@ export default class AppUiModalComponent extends Component {
     handleBackdropClick(event) {
         let startedOnBackdrop = this.pressTarget === null || this.pressTarget === this.dialog;
         this.pressTarget = null;
-        if (event.target === this.dialog && startedOnBackdrop) {
+        if (event.target === this.dialog && startedOnBackdrop && !this.dirty) {
             this.requestClose();
         }
     }
@@ -160,11 +240,38 @@ export default class AppUiModalComponent extends Component {
             removeModal(this.dialog);
         }
         placeFloatingFeedback();
+        this.restoreFocus();
         if (this._isGone()) {
             return;
         }
         this.busy = false;
         this.args.onClose?.();
+    }
+
+    /**
+     * Keep what was typed for the type-the-name check
+     *
+     * @method setTyped
+     * @param {Event} event
+     * @public
+     */
+    @action
+    setTyped(event) {
+        this.typed = event.target.value;
+    }
+
+    /**
+     * Return focus to the element that opened the modal, if it is still on the page
+     *
+     * @method restoreFocus
+     * @private
+     */
+    restoreFocus() {
+        let opener = this.opener;
+        this.opener = null;
+        if (opener?.isConnected && typeof opener.focus === 'function') {
+            opener.focus();
+        }
     }
 
     /**
@@ -205,7 +312,7 @@ export default class AppUiModalComponent extends Component {
      */
     @action
     onConfirm() {
-        if (this.busy || typeof this.args.confirm !== 'function') {
+        if (this.busy || this.typeNameMissing || typeof this.args.confirm !== 'function') {
             return;
         }
         let result = this.args.confirm();

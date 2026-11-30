@@ -23,12 +23,16 @@ export default class DeveloperDemosModalComponent extends Component {
 	confirmButtons = ['shown', 'removed'];
 	behaviours = ['async', 'reject', 'falsy', 'sync'];
 	nestedStates = ['off', 'on'];
+	sizes = ['sm', 'md', 'lg', 'xl'];
+	tones = ['default', 'danger'];
 	tagOptions = ['backend', 'frontend', 'design', 'testing'];
 
 	@tracked isOpen = false;
 	@tracked isNestedOpen = false;
 	@tracked title = 'views.app.idea.screen.preview';
 	@tracked containerClass = '';
+	@tracked size = 'md';
+	@tracked tone = 'default';
 	@tracked removeConfirmBtn = false;
 	@tracked behaviour = 'async';
 	@tracked nested = false;

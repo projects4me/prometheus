@@ -91,7 +91,7 @@ module('Integration | Component | ez-search-compact', function (hooks) {
         assert.dom('[data-ez-condition]').exists({ count: 1 });
         assert.dom('[data-ez-incomplete]').doesNotExist();
         assert.dom('[data-ez-draft-query]').hasText('');
-        await click('.modal-footer .btn-primary');
+        await click('.app-ui-modal__footer [data-btn="save"]');
         assert.deepEqual(this.applied, []);
         assert.dom('[data-ez-filter-count]').doesNotExist();
     });
@@ -214,11 +214,11 @@ module('Integration | Component | ez-search-compact', function (hooks) {
         this.query = DONE;
         await show();
         await click('[data-ez-builder-toggle]');
-        assert.dom('dialog.app-modal [data-ez-panel]').exists();
+        assert.dom('dialog.app-ui-modal [data-ez-panel]').exists();
 
-        await click('dialog.app-modal [data-ez-remove-condition]');
-        await click('dialog.app-modal [data-btn="save"]');
-        await waitUntil(() => !document.querySelector('dialog.app-modal'));
+        await click('dialog.app-ui-modal [data-ez-remove-condition]');
+        await click('dialog.app-ui-modal [data-btn="save"]');
+        await waitUntil(() => !document.querySelector('dialog.app-ui-modal'));
 
         assert.strictEqual(this.applied.length, 1);
     });
@@ -227,10 +227,10 @@ module('Integration | Component | ez-search-compact', function (hooks) {
         this.query = DONE;
         await show();
         await click('[data-ez-builder-toggle]');
-        await click('dialog.app-modal [data-ez-remove-condition]');
-        assert.dom('dialog.app-modal [data-ez-condition]').doesNotExist();
-        await click('dialog.app-modal [data-btn="cancel"]');
-        await waitUntil(() => !document.querySelector('dialog.app-modal'));
+        await click('dialog.app-ui-modal [data-ez-remove-condition]');
+        assert.dom('dialog.app-ui-modal [data-ez-condition]').doesNotExist();
+        await click('dialog.app-ui-modal [data-btn="cancel"]');
+        await waitUntil(() => !document.querySelector('dialog.app-ui-modal'));
         await settled();
 
         assert.strictEqual(this.applied.length, 0);
@@ -242,8 +242,8 @@ module('Integration | Component | ez-search-compact', function (hooks) {
         this.query = DONE;
         await show();
         await click('[data-ez-builder-toggle]');
-        await click('dialog.app-modal [data-btn="left"]');
-        await waitUntil(() => !document.querySelector('dialog.app-modal'));
+        await click('dialog.app-ui-modal [data-btn="left"]');
+        await waitUntil(() => !document.querySelector('dialog.app-ui-modal'));
 
         assert.strictEqual(this.applied.length, 1);
         assert.dom(INPUT).hasValue('');
@@ -252,20 +252,20 @@ module('Integration | Component | ez-search-compact', function (hooks) {
         this.query = DONE;
         await show();
         await click('[data-ez-builder-toggle]');
-        const FIELD = 'dialog.app-modal [data-ez-condition] [data-field="ez-search.condition.field"]';
-        const OPERATOR = 'dialog.app-modal [data-ez-condition] [data-field="ez-search.condition.operator"]';
+        const FIELD = 'dialog.app-ui-modal [data-ez-condition] [data-field="ez-search.condition.field"]';
+        const OPERATOR = 'dialog.app-ui-modal [data-ez-condition] [data-field="ez-search.condition.operator"]';
 
         await openSelect(FIELD);
         let fields = selectOptions();
         assert.ok(fields.length > 0, 'the field list opens');
-        assert.ok(fields.every((option) => option.closest('dialog.app-modal[open]')), 'the field list is inside the dialog');
+        assert.ok(fields.every((option) => option.closest('dialog.app-ui-modal[open]')), 'the field list is inside the dialog');
         await chooseOption(FIELD, 'Subject');
         assert.dom(FIELD).includesText('Subject');
 
         await openSelect(OPERATOR);
         let operators = selectOptions();
         assert.ok(operators.length > 1, 'the operator list opens');
-        assert.ok(operators.every((option) => option.closest('dialog.app-modal[open]')), 'the operator list is inside the dialog');
+        assert.ok(operators.every((option) => option.closest('dialog.app-ui-modal[open]')), 'the operator list is inside the dialog');
         let second = operators[1].textContent.trim();
         await chooseOptionAt(OPERATOR, 1);
         assert.dom(OPERATOR).includesText(second);

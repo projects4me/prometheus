@@ -1,20 +1,29 @@
-<dialog class={{concat "app-modal " @containerClass}} aria-labelledby={{this.titleId}} aria-busy={{if this.busy "true"}} {{this.setupDialog}} ...attributes>
-  <div class="modal-dialog">
-    <div class="modal-content box box-primary">
-      <div class="modal-header">
-        <AppUi::Button type="button" class="close" disabled={{this.busy}} aria-label={{t "global.form.close"}} @onClick={{this.requestClose}}><AppUi::Icon @name="times" /></AppUi::Button>
-        <h4 class="modal-title" id={{this.titleId}}>{{t @title @titleParams}}</h4>
+<dialog class={{this.classes}} aria-labelledby={{this.titleId}} aria-busy={{if this.busy "true"}} {{this.setupDialog}} ...attributes>
+  <div class="app-ui-modal__dialog">
+    <div class="app-ui-modal__content">
+      <div class="app-ui-modal__header">
+        <h2 class="app-ui-modal__title" id={{this.titleId}}>{{t @title @titleParams}}</h2>
+        <AppUi::Button type="button" class="app-ui-modal__close" disabled={{this.busy}} aria-label={{t "global.form.close"}} @onClick={{this.requestClose}}><AppUi::Icon @name="times" /></AppUi::Button>
       </div>
-      <div class="modal-body">
-        {{yield}}
-      </div>
-      <div class="modal-footer">
-        {{#if (and @leftLabel @leftAction)}}
-          <AppUi::Button type="button" data-btn="left" @onClick={{this.onLeft}} disabled={{this.busy}} class="btn btn-default pull-left">{{t @leftLabel}}</AppUi::Button>
+      <div class="app-ui-modal__body">
+        {{#if @text}}
+          <p class="app-ui-modal__text" data-modal-text>{{t @text @textParams}}</p>
         {{/if}}
-        <AppUi::Button type="button" data-btn="cancel" @onClick={{this.requestClose}} disabled={{this.busy}} class="btn btn-default">{{t @closeLabel}}</AppUi::Button>
+        {{yield}}
+        {{#if @typeName}}
+          <label class="app-ui-modal__type-name">
+            <span>{{t "components.modal.typeName" name=@typeName}}</span>
+            <input type="text" class="app-ui-modal__type-name-input" value={{this.typed}} autocomplete="off" data-modal-type-name {{on "input" this.setTyped}}>
+          </label>
+        {{/if}}
+      </div>
+      <div class="app-ui-modal__footer">
+        {{#if (and @leftLabel @leftAction)}}
+          <AppUi::Button type="button" data-btn="left" @onClick={{this.onLeft}} disabled={{this.busy}} @variant="default" class="app-ui-modal__left">{{t @leftLabel}}</AppUi::Button>
+        {{/if}}
+        <AppUi::Button type="button" data-btn="cancel" @onClick={{this.requestClose}} disabled={{this.busy}} @variant="default">{{t @closeLabel}}</AppUi::Button>
         {{#if (and @confirmLabel (not @removeConfirmBtn))}}
-          <AppUi::Button type="button" data-btn={{if @dataSaveBtn @dataSaveBtn "save"}} disabled={{or this.busy @disableSaveBtn}} class="btn btn-primary" @onClick={{this.onConfirm}}>{{#if this.busy}}<AppUi::Icon @name="spinner" @spin={{true}} /> {{/if}}{{t @confirmLabel @confirmParams}}</AppUi::Button>
+          <AppUi::Button type="button" data-btn={{if @dataSaveBtn @dataSaveBtn "save"}} disabled={{or this.busy @disableSaveBtn this.typeNameMissing}} @variant={{if this.isDanger "danger-solid" "primary"}} @onClick={{this.onConfirm}}>{{#if this.busy}}<AppUi::Icon @name="spinner" @spin={{true}} /> {{/if}}{{t @confirmLabel @confirmParams}}</AppUi::Button>
         {{/if}}
       </div>
     </div>

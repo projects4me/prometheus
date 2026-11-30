@@ -99,7 +99,7 @@ module('Integration | Component | issue/link-issue-modal', function (hooks) {
 	test('no info icons are rendered and the title names the issue', async function (assert) {
 		await show();
 		assert.dom('.fa-info-circle').doesNotExist();
-		assert.dom('.modal-title').hasText('Link issues to #1');
+		assert.dom('.app-ui-modal__title').hasText('Link issues to #1');
 		assert.dom('[data-test-link-issue-modal]').hasClass('link-issue-modal');
 	});
 
@@ -252,7 +252,7 @@ module('Integration | Component | issue/link-issue-modal', function (hooks) {
 
 		test('shows the relation buttons, the scope line and no per-row relation', async function (assert) {
 			await show();
-			assert.dom('.modal-title').hasText('Link #1 Parent subject');
+			assert.dom('.app-ui-modal__title').hasText('Link #1 Parent subject');
 			assert.dom('[data-test-link-issue-relations] button').exists({ count: 7 });
 			assert.dom('[data-test-link-issue-relation="relates"]').hasClass('active');
 			assert.dom('[data-test-link-issue-scope]').exists();

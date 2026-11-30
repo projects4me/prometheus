@@ -32,14 +32,14 @@ export const when = function () {
         {
             'User opens the board Filter modal': () => async function () {
                 await click(`${SEARCH} [data-ez-builder-toggle]`);
-                await waitUntil(() => document.querySelector('dialog.app-modal[open] .modal-dialog'));
+                await waitUntil(() => document.querySelector('dialog.app-ui-modal[open] .app-ui-modal__dialog'));
             }
         },
         {
             'User adds a condition and searches in the board Filter modal': (assert, ctx) => async function () {
                 ctx.set('issueQueries', []);
-                await click('dialog.app-modal [data-ez-add-condition]');
-                await click('dialog.app-modal [data-btn="save"]');
+                await click('dialog.app-ui-modal [data-ez-add-condition]');
+                await click('dialog.app-ui-modal [data-btn="save"]');
                 await settled();
             }
         },
@@ -81,7 +81,7 @@ export const then = function () {
                 // Toasts live in the body and outlive the test that raised them; a success toast left over
                 // from an earlier scenario can sit over the dialog centre and is not what this check is about.
                 getContext().owner.lookup('service:toasts').clear();
-                let dialog = document.querySelector('dialog.app-modal .modal-dialog');
+                let dialog = document.querySelector('dialog.app-ui-modal .app-ui-modal__dialog');
                 let rect = dialog.getBoundingClientRect();
                 let top = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2);
                 assert.ok(top && dialog.contains(top), `the dialog is on top of the overlay, got ${top && top.outerHTML.slice(0, 120)}`);
@@ -89,8 +89,8 @@ export const then = function () {
         },
         {
             'The board Filter modal and its backdrop are gone': (assert) => async function () {
-                await waitUntil(() => !document.querySelector('dialog.app-modal'));
-                assert.dom('dialog.app-modal').doesNotExist();
+                await waitUntil(() => !document.querySelector('dialog.app-ui-modal'));
+                assert.dom('dialog.app-ui-modal').doesNotExist();
             }
         },
         {
