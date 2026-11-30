@@ -97,6 +97,7 @@ Find a project and open it, start a new one, or manage projects in bulk.
 - The legacy list toolbar (checkbox toggle, `btn-group` of icon buttons, `pull-right` pager) becomes
   `AppUi::ListToolbar` + `AppUi::Pager` + `AppUi::DataTable`.
 - The workspace filter row moves into the Filter menu.
+- **Built (aprom-5157)**: page head with "New project", `AppUi::Box` + `AppUi::ListToolbar` (EzSearch, selection bar with delete, mass update and export, `AppUi::Pager`) + `AppUi::DataTable` with `AppUi::UserChip` and `AppUi::StatusLabel`. The workspace filter stays as a row under the toolbar (not yet in a Filter menu); tabs, the row menu and typed-name delete remain in New.
 - **Gap**: the canvas draws no saved searches, select all, bulk delete, mass update or export. All exist today
   and stay, in the selection bar and the EzSearch.
 

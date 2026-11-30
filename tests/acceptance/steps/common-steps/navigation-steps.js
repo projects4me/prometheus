@@ -45,9 +45,9 @@ export const when = function () {
                     "bulk move issues": "button[data-btn='bulk-status']",
                     "bulk priority issues": "button[data-btn='bulk-priority']",
                     "select all issues": "[data-test-issue-list] [data-quick-list-select-all]",
-                    "mass update projects": ".box-body .list-controls button[data-btn='mass-update-projects']",
-                    "select all projects": ".box-body .list-controls [data-select='all']",
-                    "delete projects": ".box-body .list-controls button[data-btn='delete-projects']",
+                    "mass update projects": "[data-test-projects-list] .app-ui-list-toolbar__controls button[data-btn='mass-update-projects']",
+                    "select all projects": "[data-test-projects-list] [data-quick-list-select-all]",
+                    "delete projects": "[data-test-projects-list] .app-ui-list-toolbar__controls button[data-btn='delete-projects']",
                     "delete issues": "button[data-btn='delete-issues']",
                 };
                 const selector = buttonMapping[buttonLabel];

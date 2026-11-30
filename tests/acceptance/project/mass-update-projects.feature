@@ -8,10 +8,9 @@ Feature: Project | mass update projects
     And There are 3 projects in system
     When User navigates to app/project
 
-  Scenario: Top and bottom list toolbars expose the same bulk actions
+  Scenario: The list toolbar exposes the bulk actions
 
-    Then top and bottom project list toolbars have matching bulk actions
-    And project list toolbars do not include discuss or refresh
+    Then the project list toolbar has the Delete, Mass Update and Export bulk actions
 
   Scenario: Mass updating projects from the top toolbar
 

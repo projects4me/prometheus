@@ -36,8 +36,8 @@ export const then = function () {
     return [
         {
             "the searched project should be inside list": (assert) => async function () {
-                let projectRow = document.querySelector('div.projects.project table tbody tr');
-                let expectedProjectName = projectRow.querySelector('td.project-name a');
+                let projectRow = document.querySelector('[data-test-projects-list] tr[data-test-data-table-row]');
+                let expectedProjectName = projectRow.querySelector('[data-test-project-name] a');
                 assert.dom(expectedProjectName).hasText(server.schema.projects.find(1).name);
             }
         },
