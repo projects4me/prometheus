@@ -1,34 +1,74 @@
-// User create and edit pages (templates/app/user/create.hbs). Owner: aprom-5100.
+// User create and edit pages (templates/app/user/create.hbs). Owner: aprom-5100, create rebuilt in aprom-5163.
 
-.email-password-hint {
-    margin-top: -2.6rem;
-    margin-bottom: 1.2rem;
-    margin-left: 3rem;
-    font-size: 1rem;
-    font-style: italic;
+.user-create {
+  &__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 300px;
+    gap: var(--p4m-space-16);
+    align-items: start;
 
-    i {
-        margin-right: 4px;
+    @media (max-width: 860px) {
+      grid-template-columns: minmax(0, 1fr);
     }
+  }
+
+  &__form {
+    display: flex;
+    gap: var(--p4m-space-20);
+    align-items: flex-start;
+
+    @media (max-width: 600px) {
+      flex-direction: column;
+    }
+  }
+
+  &__fields {
+    flex: 1;
+    min-width: 0;
+  }
+
+  &__actions {
+    display: flex;
+    gap: var(--p4m-space-8);
+    margin-top: var(--p4m-space-16);
+
+    @media (max-width: 600px) {
+      position: fixed;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      margin: 0;
+      padding: var(--p4m-space-8);
+      background: var(--p4m-color-surface);
+
+      > * {
+        flex: 1;
+        min-height: 44px;
+      }
+    }
+  }
 }
 
-.user-create,
 .user-edit {
-    .form {
-        display: flex;
-        flex-direction: column;
+  .form {
+    display: flex;
+    flex-direction: column;
 
-        .user-header {
-            gap: 2rem;
-            margin-bottom: 1rem;
+    .user-header {
+      gap: 2rem;
+      margin-bottom: 1rem;
 
-            .user-cv-basic-info {
-                flex: 1;
-            }
-        }
+      .user-cv-basic-info {
+        flex: 1;
+      }
     }
+  }
 
-    .profile-picture {
-        padding-left: 1rem;
-    }
+  .profile-picture {
+    padding-left: 1rem;
+  }
+}
+
+.user-create .profile-picture {
+  padding-left: var(--p4m-space-4);
 }

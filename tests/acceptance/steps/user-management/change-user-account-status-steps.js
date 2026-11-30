@@ -20,7 +20,7 @@ export const when = function () {
     return [
         {
             "User change account status of User $userId": (assert) => async function (userId) {
-                let switchEl = document.querySelector(`tr[data-user-id="${userId}"] label.field-switch input[type="checkbox"]`);
+                let switchEl = document.querySelector(`[data-test-data-table-row="${userId}"] label.field-switch input[type="checkbox"]`);
 
                 await click(switchEl);
             }

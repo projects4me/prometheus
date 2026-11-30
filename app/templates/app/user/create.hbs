@@ -1,143 +1,68 @@
-<div class="user-create">
-  <section class="content-header">
-    <h1>
-      {{t "views.app.user.create.title"}}
-    </h1>
-  </section>
+<AppUi::PageHead @title={{t "views.app.user.create.title"}} @backRoute="app.user.management" />
 
-  <section class="content">
-
-    <div class="row">
-      <AccessControl @aclContext="user.create">
-        <div class="col-md-8">
-
-          <div class="box box-primary">
-            <div class="box-header with-border">
-              <h3 class="box-title">
-                {{t "views.app.user.create.userInfo" }}
-              </h3>
+<section class="user-create">
+  <AccessControl @aclContext="user.create">
+    <div class="user-create__grid">
+      <AppUi::Box @variant="primary" data-user-create-box>
+        <:header>{{t "views.app.user.create.userInfo"}}</:header>
+        <:body>
+          <div class="user-create__form">
+            <div class="user-create__picture">
+              <User::Edit::ProfilePicture
+                @model={{this.model}}
+                @uploadImage={{this.uploadImage}}
+                @cropImageSrc={{this.cropImageSrc}}
+                @onApplyCrop={{this.applyCrop}}
+                @onCancelCrop={{this.cancelCrop}}
+              />
             </div>
+            <div class="user-create__fields">
+              <FormFields::FieldText 
+                @placeholder={{t "views.app.user.create.nameplaceholder" }}
+                @label={{t "views.app.user.create.name" }} 
+                @type="text" 
+                @value={{this.model.name}} 
+                @data-field="user.name"
+                @lengthRequired={{false}}
+                @validate={{fn this.validateField "userCreate" (hash name="name" value=this.model.name)}}
+                @message={{this.message.userCreate.name}}
+                {{autofocus}} 
+              />
 
-            <div class="form box-body no-padding">
-              <div class="user-header flex-row flex-ai-c">
-                <User::Edit::ProfilePicture
-                  @model={{this.model}}
-                  @uploadImage={{this.uploadImage}}
-                  @cropImageSrc={{this.cropImageSrc}}
-                  @onApplyCrop={{this.applyCrop}}
-                  @onCancelCrop={{this.cancelCrop}}
-                />
-
-                <div class="user-cv-basic-info">
-                  <FormFields::FieldText 
-                    @placeholder={{t "views.app.user.create.nameplaceholder" }}
-                    @label={{t "views.app.user.create.name" }} 
-                    @type="text" 
-                    @value={{this.model.name}} 
-                    @data-field="user.name"
-                    @lengthRequired={{false}}
-                    @validate={{fn this.validateField "userCreate" (hash name="name" value=this.model.name)}}
-                    @message={{this.message.userCreate.name}}
-                    {{autofocus}} 
-                  />
-
-                  <FormFields::FieldText 
-                    @placeholder={{t "views.app.user.create.emailplaceholder" }}
-                    @label={{t "views.app.user.create.email" }}
-                    @type="text" 
-                    @value={{this.model.email}}
-                    @data-field="user.email" 
-                    @lengthRequired={{false}} 
-                    @mask="email"
-                    @aclContext="user.email.create"
-                    @validate={{fn this.validateField "userCreate" (hash name="email" value=this.model.email)}}
-                    @message={{this.message.userCreate.email}}     
-                  />
-                  <p class="help-block email-password-hint">
-                    <AppUi::Icon @name="info-circle" />
-                    {{t "views.app.user.create.emailPasswordHint"}}
-                  </p>
-
-                  <FormFields::FieldDate 
-                    @placeholder={{t "views.app.user.create.dobplaceholder" }}
-                    @label={{t "views.app.user.create.dateofbirth" }} 
-                    @value="{{readonly this.model.dateOfBirth}}"
-                    @update={{fn this.selectStatic this.model 'dateOfBirth'}} 
-                    @mask="alphanumeric"
-                    @data-field="user.dateOfBirth" 
-                    @format="DD-MM" 
-                    @singleDatePicker={{true}}
-                    @showDropdowns={{true}} 
-                    @positionX="right" 
-                    @positionY="down" 
-                    @autoApply={{true}} 
-                    @minDate="01-01"
-                    @startDate="01-01"
-                    @parentEl='[data-field="user.dateOfBirth"]'
-                    @endDate="31-12"
-                    @maxDate="31-12"
-                    @aclContext="user.dateOfBirth.create"
-                    @validate={{fn this.validateField "userCreate" (hash name="dateOfBirth" value=this.model.dateOfBirth)}}
-                    @message={{this.message.userCreate.dateOfBirth}}     
-                  />
-                </div>
-              </div>
-
-
-            </div>
-          </div>
-
-        <div class="box box-primary">
-            <div class="box-header with-border">
-              <h3 class="box-title">
-                {{t "views.app.user.create.access.title"}}
-              </h3>
-            </div>
-
-            <div class="box-body">
-              <AccessControl @aclContext="membership.create">
-                <FormFields::FieldRelate
-                  @placeholder={{t "views.app.user.create.access.projectplaceholder"}}
-                  @label={{t "views.app.user.create.access.project"}}
-                  @options={{this.projectsList}}
-                  @selected={{this.selectedProject}}
-                  @onchange={{this.setSelectedProject}}
-                  @relateType="relate-simple"
-                  @searchEnabled={{false}}
-                  @data-field="user.membership.project"
-                  @aclContext="membership.create"
-                />
-              </AccessControl>
-
-              <AccessControl @aclContext="userrole.create">
-                <FormFields::FieldRelate
-                  @placeholder={{t "views.app.user.create.access.roleplaceholder"}}
-                  @label={{t "views.app.user.create.access.role"}}
-                  @options={{this.rolesList}}
-                  @selected={{this.selectedRole}}
-                  @onchange={{this.setSelectedRole}}
-                  @relateType="relate-simple"
-                  @searchEnabled={{false}}
-                  @data-field="user.userrole.role"
-                  @aclContext="userrole.create"
-                />
-              </AccessControl>
-            </div>
-          </div>          
-
-        </div>
-      </AccessControl>      
-
-      <div class="col-md-4">
-        <AccessControl @aclContext="user.create">
-          <div class="box box-primary">
-            <div class="box-header with-border">
-              <h3 class="box-title">
-                {{t "views.app.user.create.language"}}
-              </h3>
-            </div>
-
-            <div class="box-body">
+              <FormFields::FieldText 
+                @placeholder={{t "views.app.user.create.emailplaceholder" }}
+                @label={{t "views.app.user.create.email" }}
+                @type="text" 
+                @value={{this.model.email}}
+                @data-field="user.email" 
+                @lengthRequired={{false}} 
+                @mask="email"
+                @aclContext="user.email.create"
+                @validate={{fn this.validateField "userCreate" (hash name="email" value=this.model.email)}}
+                @message={{this.message.userCreate.email}}     
+              />
+              <FormFields::FieldDate 
+                @placeholder={{t "views.app.user.create.dobplaceholder" }}
+                @label={{t "views.app.user.create.dateofbirth" }} 
+                @value="{{readonly this.model.dateOfBirth}}"
+                @update={{fn this.selectStatic this.model 'dateOfBirth'}} 
+                @mask="alphanumeric"
+                @data-field="user.dateOfBirth" 
+                @format="DD-MM" 
+                @singleDatePicker={{true}}
+                @showDropdowns={{true}} 
+                @positionX="right" 
+                @positionY="down" 
+                @autoApply={{true}} 
+                @minDate="01-01"
+                @startDate="01-01"
+                @parentEl='[data-field="user.dateOfBirth"]'
+                @endDate="31-12"
+                @maxDate="31-12"
+                @aclContext="user.dateOfBirth.create"
+                @validate={{fn this.validateField "userCreate" (hash name="dateOfBirth" value=this.model.dateOfBirth)}}
+                @message={{this.message.userCreate.dateOfBirth}}     
+              />
               <AppUi::Language
                 @placeholder={{t "views.app.user.create.languageplaceholder"}}
                 @label={{t "views.app.user.create.languagelabel"}}
@@ -149,19 +74,6 @@
                 @message={{this.message.language}}
                 @disabled={{true}}
               />
-            </div>
-          </div>
-        </AccessControl>
-
-        <AccessControl @aclContext="user.create">
-          <div class="box box-primary">
-            <div class="box-header with-border">
-              <h3 class="box-title">
-                {{t "views.app.user.create.timezone"}}
-              </h3>
-            </div>
-
-            <div class="box-body">
               <User::Create::Timezones
                 @value={{this.model.timezone}}
                 @model={{this.model}}
@@ -170,17 +82,48 @@
                 @message={{this.message.timezone}}
               />
             </div>
-            
           </div>
-        </AccessControl>
-      </div>
+        </:body>
+      </AppUi::Box>
 
-    <div class="col-sm-12">
-      <AppUi::Button type="button" data-btn="save" class="btn btn-primary" @onClick={{fn this.save "userCreate"}} @disableOnSuccess={{true}} @aclContext="user.create">{{t "global.form.save"}}</AppUi::Button>
-      <AppUi::Button type="button" data-btn="cancel" class="btn btn-default" @onClick={{this.cancel}}>{{t "global.form.cancel"}}</AppUi::Button>
-    </div>
-        
+      <AppUi::Box @variant="warning" data-user-create-access>
+        <:header>{{t "views.app.user.create.access.title"}}</:header>
+        <:body>
+          <AccessControl @aclContext="membership.create">
+            <FormFields::FieldRelate
+              @placeholder={{t "views.app.user.create.access.projectplaceholder"}}
+              @label={{t "views.app.user.create.access.project"}}
+              @options={{this.projectsList}}
+              @selected={{this.selectedProject}}
+              @onchange={{this.setSelectedProject}}
+              @relateType="relate-simple"
+              @searchEnabled={{false}}
+              @data-field="user.membership.project"
+              @aclContext="membership.create"
+            />
+          </AccessControl>
+
+          <AccessControl @aclContext="userrole.create">
+            <FormFields::FieldRelate
+              @placeholder={{t "views.app.user.create.access.roleplaceholder"}}
+              @label={{t "views.app.user.create.access.role"}}
+              @options={{this.rolesList}}
+              @selected={{this.selectedRole}}
+              @onchange={{this.setSelectedRole}}
+              @relateType="relate-simple"
+              @searchEnabled={{false}}
+              @data-field="user.userrole.role"
+              @aclContext="userrole.create"
+            />
+          </AccessControl>
+          <AppUi::Callout @variant="info" data-user-create-hint>{{t "views.app.user.create.emailPasswordHint"}}</AppUi::Callout>
+        </:body>
+      </AppUi::Box>
     </div>
 
-  </section>
-</div>
+    <div class="user-create__actions">
+      <AppUi::Button @variant="primary" type="button" data-btn="save" @onClick={{fn this.save "userCreate"}} @disableOnSuccess={{true}} @aclContext="user.create">{{t "views.nav.menu.user.create"}}</AppUi::Button>
+      <AppUi::Button type="button" data-btn="cancel" @onClick={{this.cancel}}>{{t "global.form.cancel"}}</AppUi::Button>
+    </div>
+  </AccessControl>
+</section>

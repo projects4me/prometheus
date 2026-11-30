@@ -4,7 +4,7 @@ export const then = function () {
     return [
         {
             "There are $expectedCountOfUsers users present inside list view": (assert) => async function (expectedCountOfUsers) {
-                let userRows = document.querySelectorAll('div.users table tbody tr');
+                let userRows = document.querySelectorAll('[data-user-management-table] table tbody tr');
                 
                 //checking projects name are rendered properly.
                 userRows.forEach((userRow, i) => {

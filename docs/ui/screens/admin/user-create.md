@@ -55,5 +55,11 @@ An admin creates an account, gives it a first project and role, and the person g
 - **Gap:** the canvas drops the profile picture upload (`User::Edit::ProfilePicture`) from the create form. Keep it in the User box header row, or decide explicitly to set the picture only on the profile page.
 - "Save" is renamed "Create user".
 
+## Built (aprom-5163)
+- `create.hbs` uses `AppUi::PageHead` (with a back link to the users list), `AppUi::Box` primary (User: picture, Name, Email, Date of birth, Language, Timezone) and warning (Access: Project, Role, info callout), and `AppUi::Button` actions. The profile picture upload stays in the User box.
+- Decision: the page is not rendered inside the Settings shell; the route stays `app.user.create`. Rendering the shell needs a shared settings-frame component (see Users, *New*).
+- Not built: the error callout ("N fields need attention") and the fixed phone action bar's safe-area handling; the per-field messages still show.
+- Classes whose last use this removed: `email-password-hint`, `user-cv-basic-info`.
+
 ## New (needs its own issue)
 None.
