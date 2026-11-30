@@ -733,12 +733,16 @@ export default {
                     }
                 },
                 "edit" : {
+                    "title" : "Edit #{{issueNumber}}",
+                    "save" : "Save changes",
                     "page" : "Edit Issue : <strong>#{{issueNumber}} - {{name}}</strong>",
                     "files" : "Files",
                     "people" : "People"
                 },
                 "create" : {
-                    "title" : "Create Issue",
+                    "title" : "New issue",
+                    "issueBox" : "Issue",
+                    "save" : "Create issue",
                     "issueNumber" : "Issue Number",
                     "subject" : "Subject",
                     "description" : "Description",

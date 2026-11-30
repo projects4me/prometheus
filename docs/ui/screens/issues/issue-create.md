@@ -92,6 +92,7 @@ Create an issue in the current project: subject, type, planning fields, people, 
   last). The button label changes from Save to Create issue.
 - Field order: Subject, Type, Priority, Status, Milestone, Start, End, Tags, Description (today: Subject,
   Description, Type, Milestone, Start, End, Status, Priority, Tags).
+- **Built (aprom-5155):** the page runs on `AppUi::PageHead` and `AppUi::Box`, with the two-column grid, the new field order, the "New issue" title and the right-aligned Cancel / Create issue actions. Create and add another, the error summary and the phone action bar are not built yet.
 - Nothing is removed.
 
 ## New (needs its own issue)
