@@ -663,7 +663,9 @@
     "milestoneOverview": {},
     "comment": {},
     "tagsEditor": {},
-    "callout": {},
+    "callout": {
+      "dismiss": "Dismiss message"
+    },
     "splitView": {},
     "quickView": {},
     "toast": {

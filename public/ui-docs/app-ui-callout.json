@@ -1,0 +1,23 @@
+{
+  "name": "AppUi::Callout",
+  "component": "app-ui/callout",
+  "doc": "app-ui-callout.md",
+  "description": "An inline message that belongs to a section (a form error summary, a warning inside a modal, a tip): a tone, an icon for it, an optional title, the message, optional actions and an optional dismiss button.",
+  "arguments": {
+    "variant": { "type": "string", "required": false, "default": "info", "description": "info, warning, danger or success; anything else is info" },
+    "title": { "type": "string", "required": false, "description": "Optional bold first line" }
+  },
+  "events": {
+    "onDismiss": { "payload": [], "description": "Passing it shows the close button; called when the close button is clicked" }
+  },
+  "blocks": {
+    "default": { "description": "The message", "yields": [] },
+    "actions": { "description": "Buttons on the right; they drop below the text on narrow widths", "yields": [] }
+  },
+  "variants": [
+    { "name": "info", "description": "A tip or neutral guidance", "arguments": ["title"] },
+    { "name": "warning", "description": "Something to think about before going on", "arguments": ["variant"] },
+    { "name": "danger", "description": "An error, announced at once", "arguments": ["variant", "onDismiss"] },
+    { "name": "success", "description": "A result that went well", "arguments": ["variant"] }
+  ]
+}

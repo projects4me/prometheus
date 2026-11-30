@@ -1,0 +1,30 @@
+<div
+  class="app-ui-callout app-ui-callout--{{this.variant}}"
+  role={{this.role}}
+  data-test-callout={{this.variant}}
+  ...attributes
+>
+  <AppUi::Icon @name={{this.icon}} class="app-ui-callout__icon" />
+  <div class="app-ui-callout__body">
+    {{#if @title}}
+      <p class="app-ui-callout__title" data-test-callout-title>{{@title}}</p>
+    {{/if}}
+    <div class="app-ui-callout__text" data-test-callout-text>{{yield}}</div>
+  </div>
+  {{#if (has-block "actions")}}
+    <div class="app-ui-callout__actions" data-test-callout-actions>
+      {{yield to="actions"}}
+    </div>
+  {{/if}}
+  {{#if @onDismiss}}
+    <button
+      type="button"
+      class="app-ui-callout__close"
+      aria-label={{t "components.callout.dismiss"}}
+      data-test-callout-dismiss
+      {{on "click" this.dismiss}}
+    >
+      <AppUi::Icon @name="times" />
+    </button>
+  {{/if}}
+</div>

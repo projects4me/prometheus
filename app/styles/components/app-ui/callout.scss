@@ -1,2 +1,81 @@
-// AppUi::Callout: Phase 4 styles (placeholder, no rules yet).
-// Owner: the AppUi::Callout component issue. Rules go under the component root class (docs/ui/scss-architecture.md).
+// AppUi::Callout (aprom-5129): an inline message that belongs to a section. The variant sets the status pair: the
+// tint of the background and the colour of the icon and the left edge; the text keeps the page text colour.
+.app-ui-callout {
+  --app-ui-callout-tone: var(--p4m-color-info);
+  --app-ui-callout-tone-bg: var(--p4m-color-info-bg);
+
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--p4m-space-8) var(--p4m-space-10);
+  box-sizing: border-box;
+  width: 100%;
+  margin-bottom: var(--p4m-space-15);
+  padding: var(--p4m-space-12) var(--p4m-space-15);
+  border: 1px solid var(--p4m-color-border);
+  border-left: var(--p4m-space-4) solid var(--app-ui-callout-tone);
+  border-radius: var(--p4m-radius-card);
+  background: var(--app-ui-callout-tone-bg);
+  color: var(--p4m-color-text);
+  font-size: var(--p4m-font-size-md);
+  overflow-wrap: anywhere;
+
+  &--warning {
+    --app-ui-callout-tone: var(--p4m-color-warning);
+    --app-ui-callout-tone-bg: var(--p4m-color-warning-bg);
+  }
+
+  &--danger {
+    --app-ui-callout-tone: var(--p4m-color-danger);
+    --app-ui-callout-tone-bg: var(--p4m-color-danger-bg);
+  }
+
+  &--success {
+    --app-ui-callout-tone: var(--p4m-color-success);
+    --app-ui-callout-tone-bg: var(--p4m-color-success-bg);
+  }
+
+  &__icon {
+    margin-top: var(--p4m-space-2);
+    color: var(--app-ui-callout-tone);
+  }
+
+  &__body {
+    flex: 1 1 var(--p4m-space-200);
+    min-width: 0;
+  }
+
+  &__title {
+    margin: 0 0 var(--p4m-space-4);
+    font-weight: var(--p4m-font-weight-600);
+  }
+
+  &__text > :first-child {
+    margin-top: 0;
+  }
+
+  &__text > :last-child {
+    margin-bottom: 0;
+  }
+
+  // Beside the text on wide widths, below it on narrow ones (the body's basis makes the row wrap).
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--p4m-space-8);
+    align-items: center;
+  }
+
+  &__close {
+    margin-left: auto;
+    padding: var(--p4m-space-2);
+    border: 0;
+    background: transparent;
+    color: var(--p4m-color-text-muted);
+    cursor: pointer;
+
+    &:hover {
+      color: var(--p4m-color-text);
+    }
+  }
+}
