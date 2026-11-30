@@ -1,13 +1,9 @@
 <AccessControl @aclContext="wiki.create">
-  <div class="wiki-detail box box-primary">
+  <article class="wiki-paper wiki-detail" data-wiki-paper>
+    <h2 class="wiki-paper__title wiki-paper__title--form">{{t "views.app.wiki.create.new"}}</h2>
+    <div class="wiki-form">
+      <div class="wiki-form__fields">
 
-    <div class="box-header with-border">
-      <h3 class="box-title">{{t "views.app.wiki.create.new"}}</h3>
-    </div>
-    {{!-- /.box-header --}}
-    <div class="box-body">
-      <div class="form-group">
-        
         <div class="form-field">
           <FormFields::FieldText
             @placeholder={{t "views.app.wiki.create.name"}}
@@ -46,13 +42,13 @@
           @validate={{fn this.validateField "wikiCreate" (hash name="markUp" value=this.model.markUp)}}
           @message={{this.message.wikiCreate.markUp}}
         />
-        
+
       </div>
     </div>
 
-    <div class="box-footer">
-      <AppUi::Button type="button" class="btn btn-primary" @onClick={{fn this.save "wikiCreate"}} @aclContext="wiki.create">{{t "global.form.save"}}</AppUi::Button>
-      <AppUi::Button type="button" class="btn btn-default" @onClick={{this.cancel}}>{{t "global.form.cancel"}}</AppUi::Button>
+    <div class="wiki-form__actions">
+      <AppUi::Button @variant="primary" @onClick={{fn this.save "wikiCreate"}} @aclContext="wiki.create" data-wiki-save>{{t "global.form.save"}}</AppUi::Button>
+      <AppUi::Button @variant="ghost" @onClick={{this.cancel}} data-wiki-cancel>{{t "global.form.cancel"}}</AppUi::Button>
     </div>
-  </div>
+  </article>
 </AccessControl>

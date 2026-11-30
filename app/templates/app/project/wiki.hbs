@@ -1,35 +1,34 @@
 <div class="wiki-project-wrapper">
-  <div class="wiki-project row">
-
-    <AccessControl @aclContext="wiki.read">
-      <div class="wiki-list-wrapper col-md-2">
-        <div class="wiki-list">
-
-          <a href="#" class="btn btn-primary btn-block margin-bottom" {{on "click" (prevent-default this.create)}}><AppUi::Icon @name="plus" /> {{t "views.app.wiki.create.page"}}</a>
-
-          <div class="box box-solid">
-            <div class="box-header with-border">
-              <h3 class="box-title">{{t "views.app.wiki.list"}}</h3>
-            </div>
-            <div class="box-body">
-              <ul class="nav nav-pills nav-stacked">
-                {{#if (object-empty this.tree)}}
-                  <li class="no-entry">{{t "global.noentry"}}</li>
-                {{else}}
+  <AccessControl @aclContext="wiki.read">
+    <AppUi::PageHead @title={{t "views.app.wiki.title"}} />
+    <div class="wiki-split" data-wiki-split>
+      <AppUi::SplitView @storageKey="app.project.wiki" @flush={{true}} as |split|>
+        <split.pane @key="tree" @label={{t "views.app.wiki.list"}} @icon="sitemap" @count={{this.model.length}} @width={{260}} @minWidth={{200}} @maxWidth={{400}} data-wiki-tree-pane>
+          <:body>
+            <nav class="wiki-tree" aria-label={{t "views.app.wiki.list"}}>
+              {{#if (object-empty this.tree)}}
+                <p class="wiki-tree__empty" data-wiki-tree-empty>{{t "views.app.wiki.nopages"}}</p>
+              {{else}}
+                <ul class="wiki-tree__list">
                   <TreeList @lists={{this.tree}} />
-                {{/if}}
-              </ul>
+                </ul>
+              {{/if}}
+            </nav>
+            <AccessControl @aclContext="wiki.create">
+              <AppUi::Button @variant="primary" @icon="plus" @fullWidth={{true}} @onClick={{this.create}} class="wiki-tree__new" data-wiki-new-page>
+                {{t "views.app.wiki.create.page"}}
+              </AppUi::Button>
+            </AccessControl>
+          </:body>
+        </split.pane>
+        <split.pane @key="doc" @label={{t "views.app.wiki.title"}} @icon="file-text-o" @side={{false}} data-wiki-doc-pane>
+          <:body>
+            <div class="wiki-detail-wrapper">
+              {{outlet}}
             </div>
-          </div>
-
-        </div>
-      </div>
-    </AccessControl>
-
-    <AccessControl @aclContext="wiki.read">
-      <div class="wiki-detail-wrapper col-md-10">
-        {{outlet}}
-      </div>
-    </AccessControl>
-  </div>
+          </:body>
+        </split.pane>
+      </AppUi::SplitView>
+    </div>
+  </AccessControl>
 </div>

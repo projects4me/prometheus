@@ -201,6 +201,7 @@ The page uses the full content width with no padding: an [AppUi::SplitView](../.
 - **Gap**: the canvas draws no "add a new tag" control. Today's add-tag modal stays, inside Page settings.
 - **Gap**: on phones the canvas hides the Comments pane with no way to reach it. The bottom sheet above is
   required.
+- **Stage 1 built (aprom-5161).** `wiki.hbs` is a `PageHead` plus a two-pane `AppUi::SplitView` (Pages tree, page); page, create and edit use a toolbar, a paper, `AppUi::Button`, `AppUi::Tag`, `AppUi::Callout` and `AppUi::AttachmentIcon`. The `box`, `box-primary`, `callout`, `btn`, `row`, `col-md-*`, `nav-pills` and `label` classes are gone from the wiki templates. Not built yet: the Comments pane (so no phone bottom sheet), tree search, and Page settings (parent and tags stay in the edit form, with the add-tag modal).
 
 ## New (needs its own issue)
 Each of these is not in the app today:

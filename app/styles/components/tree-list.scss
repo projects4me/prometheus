@@ -3,31 +3,44 @@
  */
 
 /**
-  TreeList (app/components/tree-list.hbs): the wiki page tree's items, a parent (chevron) or a leaf (dot).
-  Scoped under the items' own classes. Owner: aprom-5097.
+  TreeList (app/components/tree-list.hbs): the wiki page tree's items, a parent (chevron) or a leaf (dot). Each title is
+  cut off with an ellipsis; children indent one level each. Owner: aprom-5097.
 */
-.wiki-list-parent {
-  padding-left: 1.3em;
+.wiki-list-parent,
+.wiki-list-no-parent {
+  list-style: none;
+
+  > a {
+    border-radius: var(--p4m-radius-control);
+    color: var(--p4m-color-text);
+    display: block;
+    min-height: var(--p4m-space-30);
+    overflow: hidden;
+    padding: var(--p4m-space-6) var(--p4m-space-8);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  > a:hover {
+    background: var(--p4m-color-surface-hover);
+  }
+
+  > ul {
+    list-style: none;
+    margin: 0;
+    padding-left: var(--p4m-space-18);
+  }
 }
 
-.wiki-list-parent:before {
+.wiki-list-parent > a::before {
   content: "\f107";
   font-family: FontAwesome;
-  display: inline-block;
-  margin-left: -1.3em;
-  width: 1.3em;
+  margin-right: var(--p4m-space-6);
 }
 
-.wiki-list-no-parent {
-  padding-left: 1.3em;
-}
-
-.wiki-list-no-parent:before {
+.wiki-list-no-parent > a::before {
   content: "\f111";
   font-family: FontAwesome;
-  font-size: 0.5rem;
-  display: inline-block;
-  margin-left: -3.5em;
-  width: 1.3em;
-  position: absolute;
+  font-size: var(--p4m-font-size-10);
+  margin-right: var(--p4m-space-8);
 }

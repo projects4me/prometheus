@@ -1,149 +1,101 @@
 {{#if this.model}}
   <AccessControl @aclContext="wiki.read">
-    <div class="wiki-detail box box-primary">
-      <div class="box-header with-border">
+    <div class="wiki-toolbar" data-wiki-toolbar>
+      <div class="wiki-toolbar__lock">
         {{#if (eq this.model.createdUser this.currentUser.user.id)}}
           {{#if (eq this.model.locked "0")}}
-            <a href="javascript:void(0);" {{on "click" (fn this.lockWiki "unlock")}}>
-              <AppUi::Icon @name="unlock" class="lock" @label={{t "views.app.wiki.lock"}} {{tooltip (t "views.app.wiki.lock")}} />
-            </a>
+            <AppUi::Button @variant="ghost" @size="sm" @icon="unlock" @iconOnly={{true}} @onClick={{fn this.lockWiki "unlock"}} aria-label={{t "views.app.wiki.lock"}} {{tooltip (t "views.app.wiki.lock")}} data-wiki-lock />
           {{else}}
-            <a href="javascript:void(0);" {{on "click" (fn this.lockWiki "lock")}}>
-              <AppUi::Icon @name="lock" class="lock" @label={{t "views.app.wiki.unlock"}} {{tooltip (t "views.app.wiki.unlock")}} />
-            </a>
+            <AppUi::Button @variant="ghost" @size="sm" @icon="lock" @iconOnly={{true}} @onClick={{fn this.lockWiki "lock"}} aria-label={{t "views.app.wiki.unlock"}} {{tooltip (t "views.app.wiki.unlock")}} data-wiki-lock />
           {{/if}}
         {{else}}
-          {{#if (eq this.model.locked "0")}}<AppUi::Icon @name="unlock" class="disabled" />{{else}}<AppUi::Icon @name="lock" class="disabled" />{{/if}}
+          <AppUi::Icon @name={{if (eq this.model.locked "0") "unlock" "lock"}} class="wiki-toolbar__lock-icon" />
         {{/if}}
-        <h2 class="box-title">{{this.model.name}} - </h2>
-        {{#if this.model.parentId}}
-          {{#if this.wikiList}}
-            <a href="javascript:void(0);" {{on "click" (fn this.loadWiki this.model.projectId (get-wiki this.model this.wikiList))}}>{{get-wiki this.model this.wikiList}}</a>
+      </div>
+      <div class="wiki-toolbar__actions">
+        {{#if (eq this.model.locked "0")}}
+          <AppUi::Button @variant="primary" @size="sm" @icon="pencil" @onClick={{this.edit}} @aclContext="wiki.update" data-wiki-edit>{{t "global.form.edit"}}</AppUi::Button>
+          <AppUi::Button @variant="ghost" @size="sm" @icon="trash" @onClick={{this.delete}} @aclContext="wiki.delete" data-wiki-delete>{{t "global.form.delete"}}</AppUi::Button>
+        {{else}}
+          <AppUi::Button @variant="primary" @size="sm" @icon="pencil" disabled={{true}} {{tooltip (t "views.app.wiki.page.lockedhead")}} data-wiki-edit>{{t "global.form.edit"}}</AppUi::Button>
+        {{/if}}
+      </div>
+    </div>
+
+    <article class="wiki-paper wiki-detail" data-wiki-paper>
+      <div class="wiki-paper__meta">
+        <nav class="wiki-paper__path" aria-label={{t "views.app.wiki.list"}}>
+          {{#if this.model.parentId}}
+            {{#if this.wikiList}}
+              <a href="#" {{on "click" (prevent-default (fn this.loadWiki this.model.projectId (get-wiki this.model this.wikiList)))}}>{{get-wiki this.model this.wikiList}}</a>
+              <span class="wiki-paper__sep" aria-hidden="true">/</span>
+            {{/if}}
           {{/if}}
-        {{/if}}
-        <span class="path-seperator"></span> {{this.model.name}}
-        <span class="wiki-upvotes">
-          {{this.model.vote.length}}
+          <span>{{this.model.name}}</span>
+        </nav>
+        <div class="wiki-paper__tags">
+          {{#each this.model.tag as |tags|}}
+            <AppUi::Tag @colorKey={{tags.tag}}>{{tags.tag}}</AppUi::Tag>
+          {{/each}}
+        </div>
+      </div>
+
+      <h2 class="wiki-paper__title" data-wiki-title>{{this.model.name}}</h2>
+
+      <div class="wiki-paper__byline">
+        <span class="wiki-paper__modified">{{t "global.form.modified" user=this.model.modifiedUserName date=(format-date date=this.model.dateModified format='MMM Do \'YY, h:mm a')}}</span>
+        <span class="wiki-paper__votes">
+          <span data-wiki-votes>{{this.model.vote.length}}</span>
           {{#if this.iVoted}}
-            <AppUi::Icon @name="heart" @label={{t "views.app.wiki.voted"}} {{tooltip (t "views.app.wiki.voted")}} />
+            <AppUi::Icon @name="heart" class="wiki-paper__heart is-voted" @label={{t "views.app.wiki.voted"}} {{tooltip (t "views.app.wiki.voted")}} />
           {{else}}
-            <a href="javascript:void(0);" {{on "click" (fn this.upvote this.model.id)}}>
-              <AppUi::Icon @name="heart-o" @label={{t "views.app.wiki.upvote"}} {{tooltip (t "views.app.wiki.upvote")}} />
-            </a>
+            <AppUi::Button @variant="ghost" @size="sm" @icon="heart-o" @iconOnly={{true}} @onClick={{fn this.upvote this.model.id}} aria-label={{t "views.app.wiki.upvote"}} {{tooltip (t "views.app.wiki.upvote")}} data-wiki-upvote />
           {{/if}}
         </span>
-        <div class="box-tools pull-right">
-          <span class="modified-by">{{t "global.form.modified" user=this.model.modifiedUserName date=(format-date date=this.model.dateModified format='MMM Do \'YY, h:mm a')}}</span>
-        </div>
-
-      </div>
-      {{!-- /.box-header --}}
-
-      <div class="box-body">
-
-        <div class="wiki-page-contents ql-container ql-snow">
-          <div class="note-editor wiki-default-page">
-            {{safe-html this.model.markUp}}
-          </div>
-        </div>
       </div>
 
-      {{!-- /.box-body --}}
-
-      <div class="box-footer">
-        {{#if (eq this.model.locked "0")}}
-          <AppUi::Button type="button" class="btn btn-primary" @onClick={{this.edit}} @aclContext="wiki.update"><AppUi::Icon @name="pencil" /> {{t "global.form.edit"}}</AppUi::Button>
-          <AppUi::Button type="button" class="btn btn-default" @onClick={{this.delete}} @aclContext="wiki.delete"><AppUi::Icon @name="trash" /> {{t "global.form.delete"}}</AppUi::Button>
-        {{/if}}
-
-        <div class="pull-right">
-          {{t "views.app.wiki.tags"}}<span class="colon"></span>
-          {{#if this.model.tag.length}}
-            {{#each this.model.tag as |tags|}}
-              <span class="label label-primary"><AppUi::Icon @name="tag" /> {{tags.tag}}</span>
-            {{/each}}
-          {{else}}
-            <span class="disabled-text">{{t "global.noentry"}}</span>
-          {{/if}}
-        </div>
-
-      </div>
-    </div>
-  </AccessControl>
-
-  <div class="clearfix"></div>
-
-  <AccessControl @aclContext="wiki.read">
-    {{!-- Issue Files--}}
-    <div class="box box-info wiki-files-section">
-
-      <div class="box-header with-border">
-
-        <h3 class="box-title">{{t "views.app.wiki.page.files"}}</h3>
-
-        <div class="box-tools pull-right">
-        </div>
-
+      <div class="wiki-paper__body note-editor ql-container ql-snow" data-wiki-body>
+        {{safe-html this.model.markUp}}
       </div>
 
-      <div class="box-body no-padding">
-
-        <div class="box-footer">
-          <ul class="attachments clearfix">
-            {{#each this.model.files as |file|}}
-              <li>
-                {{#if (not-eq file.fileThumbnail '0')}}
-                  <span class="attachment-icon has-img">
-                    <img src="{{file.fileThumbnail}}" alt="{{file.name}}"s>
-                  </span>
-                {{else}}
-                  <AppLayouts::AttachmentIcon @mime={{file.fileMime}}/>
-                {{/if}}
-                <div class="attachment-info">
-                  <div class="attachment-name clearfix">
-                    <a href="#" {{on "click" (prevent-default this.previewFile file)}}><AppUi::Icon @name="paperclip" /><span class="attachment-file-name">{{file.name}}</span></a>
-                  </div>
-                  <div class="attachment-additional">
-                    <span class="attachment-size">
-                      {{file-size file.fileSize}}
-                      <a href="#" {{on "click" (prevent-default this.deleteFile file)}} class="btn btn-default btn-xs pull-right"><AppUi::Icon @name="trash-o" /></a>
-                      <a href="#" {{on "click" (prevent-default this.downloadFile file)}} class="btn btn-default btn-xs pull-right"><AppUi::Icon @name="cloud-download" /></a>
-                    </span>
-                  </div>
-                </div>
-              </li>
-            {{/each}}
-          </ul>
-          <div class="filePreviewModal">
-            {{#if this.filePreviewDialog}}
-              <AppUi::Modal
-                  @title="views.app.wiki.page.file.preview"
-                  @closeLabel="global.form.close"
-                  @onClose={{this.removeModal}}>
-                <iframe title="{{t "views.app.wiki.page.file.preview"}}" id="file_preview"></iframe>
-              </AppUi::Modal>
-            {{/if}}
-          </div>
-
-        </div>
+      <section class="wiki-files" aria-labelledby="wiki-files-title" data-wiki-files>
+        <h2 class="wiki-files__title" id="wiki-files-title">{{t "views.app.wiki.page.files"}}</h2>
+        <ul class="wiki-files__list">
+          {{#each this.model.files as |file|}}
+            <li class="wiki-files__item">
+              {{#if (not-eq file.fileThumbnail '0')}}
+                <span class="attachment-icon has-img">
+                  <img src="{{file.fileThumbnail}}" alt="{{file.name}}">
+                </span>
+              {{else}}
+                <AppUi::AttachmentIcon @mime={{file.fileMime}} />
+              {{/if}}
+              <a href="#" class="wiki-files__name" {{on "click" (prevent-default (fn this.previewFile file))}}>{{file.name}}</a>
+              <span class="wiki-files__size">{{file-size file.fileSize}}</span>
+              <AppUi::Button @variant="ghost" @size="sm" @icon="cloud-download" @iconOnly={{true}} @onClick={{fn this.downloadFile file}} aria-label={{t "views.app.wiki.page.file.download"}} />
+              <AppUi::Button @variant="ghost" @size="sm" @icon="trash-o" @iconOnly={{true}} @onClick={{fn this.deleteFile file}} aria-label={{t "global.form.delete"}} />
+            </li>
+          {{/each}}
+        </ul>
         <FormFields::FieldUpload
-            @label={{t "views.app.wiki.page.selectfile"}}
-            @uploadFile={{this.uploadFile}}
+          @label={{t "views.app.wiki.page.selectfile"}}
+          @uploadFile={{this.uploadFile}}
         />
-
-      </div>
-    </div>
+        {{#if this.filePreviewDialog}}
+          <AppUi::Modal
+            @title="views.app.wiki.page.file.preview"
+            @closeLabel="global.form.close"
+            @onClose={{this.removeModal}}>
+            <iframe title="{{t "views.app.wiki.page.file.preview"}}" id="file_preview"></iframe>
+          </AppUi::Modal>
+        {{/if}}
+      </section>
+    </article>
   </AccessControl>
-
 {{else}}
   <div class="wiki-page-empty">
-
-    <div class="callout callout-danger">
-      <h4>
-        <AppUi::Icon @name="exclamation-triangle" /> {{t "views.app.wiki.notfound"}}
-      </h4>
+    <AppUi::Callout @variant="danger" @title={{t "views.app.wiki.notfound"}}>
       {{t "views.app.wiki.page.empty"}}
-    </div>
+    </AppUi::Callout>
   </div>
-
 {{/if}}

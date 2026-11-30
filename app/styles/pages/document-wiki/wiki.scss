@@ -3,28 +3,47 @@
  */
 
 /**
-  The wiki route's own template (app/templates/app/project/wiki.hbs): the page list beside every wiki page.
-  The tree items' own styles are in components/tree-list.scss. Owner: aprom-5097.
+  The wiki route's own template (app/templates/app/project/wiki.hbs): the page head, then the split view with the page
+  tree and the page. The tree items' own styles are in components/tree-list.scss. Owner: aprom-5097.
 */
 .wiki-project-wrapper {
-  .wiki-list {
-    ul {
-      list-style: none;
-      padding: 0rem 0rem 0rem 1rem;
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - 14rem);
+  min-height: 48rem;
 
-      li {
-        line-height: 3rem;
+  .wiki-split {
+    flex: 1 1 auto;
+    min-height: 0;
+  }
 
-        a {
-          border-bottom: 1px solid;
-        }
-      }
-    }
+  .wiki-tree {
+    padding: var(--p4m-space-8);
+  }
+
+  .wiki-tree__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .wiki-tree__empty {
+    color: var(--p4m-color-text-muted);
+    margin: 0;
+    padding: var(--p4m-space-8);
+  }
+
+  .wiki-tree__new {
+    margin-top: var(--p4m-space-8);
+  }
+
+  .wiki-detail-wrapper {
+    min-width: 0;
   }
 }
 
 @media print {
-  .wiki-project-wrapper .wiki-list-wrapper {
+  .wiki-project-wrapper [data-wiki-tree-pane] {
     display: none;
   }
 }

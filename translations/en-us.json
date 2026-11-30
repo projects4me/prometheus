@@ -1411,6 +1411,8 @@
         }
       },
       "wiki": {
+        "title": "Docs",
+        "nopages": "No pages yet",
         "welcome": "Welcome to Projects4Me documentation tool.",
         "nohome": "No wiki page found by the name of <strong>Home</strong>, please create one by clicking on the button below",
         "notfound": "Not found",
@@ -1447,7 +1449,8 @@
             "deletecancel": "Deletion cancelled",
             "onsecondthought": "Hmm, I will just keep it.",
             "deleted": "File has been deleted",
-            "preview": "Preview File"
+            "preview": "Preview File",
+            "download": "Download File"
           }
         },
         "tag": {
