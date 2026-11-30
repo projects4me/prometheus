@@ -7,7 +7,7 @@ import Component from '@glimmer/component';
 const VARIANTS = ['primary', 'default', 'info', 'success', 'warning', 'danger'];
 
 /**
- * An AdminLTE box with header, tools, body and footer blocks.
+ * The bordered card of a page section: header, tools, body and footer blocks, with a variant line on top and collapsed, loading and error states.
  *
  * @class AppUiBoxComponent
  * @namespace Prometheus.Components
@@ -15,7 +15,7 @@ const VARIANTS = ['primary', 'default', 'info', 'success', 'warning', 'danger'];
  */
 export default class AppUiBoxComponent extends Component {
     /**
-     * The colour variant: primary (default), default, info, success, warning or danger.
+     * The variant line colour: primary (default), default, info, success, warning or danger.
      *
      * @property variant
      * @type String

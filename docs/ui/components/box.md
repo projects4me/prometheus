@@ -24,6 +24,8 @@ The image shows, top to bottom: Variants; Tools, top slot and footer.
 | `@noPadding` | boolean (lists and tables) | `false` |
 | `@collapsed` | boolean | `false` |
 | `@listView` | boolean | `false` |
+| `@loading` | boolean (spinner overlay) | `false` |
+| `@error` | string (alert line under the header) | none |
 
 ## Blocks
 
@@ -37,4 +39,4 @@ Each has a picture on the card: Collapsed, Loading, Error.
 
 | Case | Rule |
 |---|---|
-| Long title and several tools | The title cuts off with “…” (full text in a tooltip); tools never drop below. |
+| Long title and several tools | The title wraps anywhere; tools keep their width on the right. |

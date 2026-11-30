@@ -2,12 +2,14 @@
   "name": "AppUi::Box",
   "component": "app-ui/box",
   "doc": "app-ui-box.md",
-  "description": "An AdminLTE box with square edges: header, tools, body and footer blocks.",
+  "description": "The bordered card of a page section with a variant line: header, tools, body and footer blocks.",
   "arguments": {
     "variant": { "type": "string", "required": false, "default": "primary", "description": "primary, default, info, success, warning or danger" },
-    "listView": { "type": "boolean", "required": false, "default": false, "description": "Adds the list-view class for list pages" },
+    "listView": { "type": "boolean", "required": false, "default": false, "description": "Adds the list-view hook for list pages" },
     "noPadding": { "type": "boolean", "required": false, "default": false, "description": "Removes the padding of the box body" },
-    "collapsed": { "type": "boolean", "required": false, "default": false, "description": "Renders the box collapsed" }
+    "collapsed": { "type": "boolean", "required": false, "default": false, "description": "Renders the box collapsed" },
+    "loading": { "type": "boolean", "required": false, "default": false, "description": "Shows a spinner overlay and sets aria-busy" },
+    "error": { "type": "string", "required": false, "default": null, "description": "An error message shown under the header" }
   },
   "events": {},
   "blocks": {

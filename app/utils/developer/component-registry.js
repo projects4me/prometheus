@@ -182,7 +182,7 @@ export const ENTRIES = [
         label: 'Box',
         group: 'Display',
         status: 'stable',
-        summary: 'AppUi::Box, the AdminLTE box with square edges: header, tools, body and footer blocks in six variants.',
+        summary: 'AppUi::Box, the bordered card of a page section with a variant line: header, tools, body and footer blocks in six variants, collapsed, loading and error states.',
         usedIn: [],
         demo: 'developer/demos/box',
         doc: 'app-ui-box.md',
