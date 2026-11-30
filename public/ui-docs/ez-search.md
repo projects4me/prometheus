@@ -45,6 +45,10 @@ An `enum` or `user` field lists its values with `values: { source, ...params }`.
 
 EzSearch measures its own box. Below 560px it adds `ez-search--narrow`: Saved Searches, Builder, Search and Clear show only their icons (each keeps its title and label for screen readers, and Saved Searches shows the saved name as its title) and the input keeps at least 160px. The xs viewport behaviour stays. Use `@narrow` to force either mode.
 
+### Class names
+
+Phase 4 names: roots `ez-search` (`--narrow`) and `ez-search-compact` (`--linear`); parts such as `ez-search__toolbar`, `ez-search-bar__menu`, `ez-search-chip`, `ez-search-group__conjunction` (`is-active`), `ez-search-condition__row`. Saved-search rows use `is-selected`. The suggestion menu uses the dropdown menu's surface, border, shadow and layer; the applied conditions are removable pill chips. Style only through these classes; use `data-ez-*` hooks in tests.
+
 ## Blocks
 
 None. Both components render their own layout.

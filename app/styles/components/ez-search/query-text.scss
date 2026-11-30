@@ -1,0 +1,17 @@
+/*
+ * Projects4Me Copyright (c) 2017. Licensing : http://legal.projects4.me/LICENSE.txt. Do not remove this line
+ */
+
+// The query coloured by kind (EzSearch::QueryText), in the bar's overlay and in the filter modal.
+.ez-search-query-text__token--field {
+  color: var(--p4m-color-link);
+}
+
+.ez-search-query-text__token--operator {
+  color: var(--p4m-color-brand-text);
+}
+
+.ez-search-query-text__token--keyword {
+  color: var(--p4m-color-brand-strong);
+  font-weight: 600;
+}

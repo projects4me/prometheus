@@ -18,6 +18,8 @@ Query bar with a visual builder and saved searches. Applied conditions show as r
 
 The image shows, top to bottom: Default; Narrow (icon-only controls).
 
+**Built (aprom-5141):** BEM class names (`ez-search__toolbar`, `ez-search-bar__menu`, `ez-search-chip`, `ez-search-group__*`, `ez-search-condition__*`, `ez-search-compact__*`), tokens only, no legacy classes. The suggestion menu is styled like the dropdown menu and flips to the right edge and above through `place-menu`; the builder's condition row is a CSS grid.
+
 ## Options
 
 | Option | Values | Default |

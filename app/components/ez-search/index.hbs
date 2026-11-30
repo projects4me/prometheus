@@ -1,21 +1,21 @@
 <div class="ez-search {{if this.isNarrow 'ez-search--narrow'}}" data-ez-search {{observe-width this.onWidth}} {{did-update this.onActiveChange @activeSavedSearchId @savedSearches}} ...attributes>
-  <div class="search ez-search-toolbar">
-    <div class="ez-search-saved" data-ez-saved>
+  <div class="ez-search__toolbar">
+    <div class="ez-search__saved" data-ez-saved>
       <AppUi::Dropdown @align="start" @isPrimary={{true}}>
         <:button>
           {{#if this.isNarrow}}
             <AppUi::Icon @name="bookmark" title={{this.savedTitle}} data-ez-saved-icon />
             <span class="sr-only">{{this.savedTitle}}</span>
           {{else}}
-            <AppUi::Icon @name="bookmark" class="visible-xs-inline" />
-            <span class="sr-only visible-xs-inline">{{t "views.app.issue.list.savedsearch.label"}}</span>
+            <AppUi::Icon @name="bookmark" class="ez-search__phone-only" />
+            <span class="sr-only ez-search__phone-only">{{t "views.app.issue.list.savedsearch.label"}}</span>
             {{#if this.pickedSearch}}
-              <span class="hidden-xs ez-search-saved-name" title={{this.pickedSearch.name}} data-ez-saved-name>{{this.pickedSearch.name}}</span>
+              <span class="ez-search__saved-name ez-search__wide-only" title={{this.pickedSearch.name}} data-ez-saved-name>{{this.pickedSearch.name}}</span>
               {{#if this.isEdited}}
-                <span class="hidden-xs ez-search-saved-edited" data-ez-saved-edited>&middot; {{t "components.ezSearch.savedSearch.edited"}}</span>
+                <span class="ez-search__saved-edited ez-search__wide-only" data-ez-saved-edited>&middot; {{t "components.ezSearch.savedSearch.edited"}}</span>
               {{/if}}
             {{else}}
-              <span class="hidden-xs">{{t "views.app.issue.list.savedsearch.label"}}</span>
+              <span class="ez-search__wide-only">{{t "views.app.issue.list.savedsearch.label"}}</span>
             {{/if}}
           {{/if}}
         </:button>
@@ -30,10 +30,10 @@
             <button type="button" data-ez-saved-revert {{on "click" this.revert}}>{{t "components.ezSearch.savedSearch.revert"}}</button>
           {{/if}}
           {{#each this.searches as |item|}}
-            <button type="button" class={{if item.active "active"}} data-ez-saved-item {{on "click" (fn this.pickSaved item.search)}}>
+            <button type="button" class={{if item.active "is-selected"}} data-ez-saved-item {{on "click" (fn this.pickSaved item.search)}}>
               {{item.search.name}}
               {{#if item.active}}
-                <AppUi::Icon @name="check" class="pull-right" />
+                <AppUi::Icon @name="check" />
               {{/if}}
             </button>
           {{/each}}
@@ -41,7 +41,7 @@
       </AppUi::Dropdown>
     </div>
 
-    <div class="ez-search-field" {{did-update this.reload @query}}>
+    <div class="ez-search__field" {{did-update this.reload @query}}>
       {{! A new loadId remounts the bar so a load drops its unparsed draft and errors. }}
       {{#each (array this.loadId) key="@identity"}}
         <EzSearch::SearchBar
@@ -54,13 +54,13 @@
         />
       {{/each}}
       {{#each this.storedMessages as |message|}}
-        <span class="error text-red ez-search-error" data-ez-stored-error>{{message}}</span>
+        <span class="ez-search__error" data-ez-stored-error>{{message}}</span>
       {{/each}}
     </div>
 
     <button
       type="button"
-      class="btn btn-default ez-search-builder {{if this.builderOpen 'active'}}"
+      class="btn btn-default ez-search__builder {{if this.builderOpen 'is-active'}}"
       title={{t "components.ezSearch.builderToggle"}}
       aria-label={{t "components.ezSearch.builderToggle"}}
       aria-pressed={{if this.builderOpen "true" "false"}}
@@ -69,11 +69,11 @@
     >
       <AppUi::Icon @name="sliders" />
       {{#unless this.isNarrow}}
-        <span class="hidden-xs">{{t "components.ezSearch.builderToggle"}}</span>
+        <span class="ez-search__wide-only">{{t "components.ezSearch.builderToggle"}}</span>
       {{/unless}}
     </button>
 
-    <div class="ez-search-actions">
+    <div class="ez-search__actions">
       <AppUi::Button
         class="btn btn-primary"
         @onClick={{this.apply}}
@@ -88,10 +88,10 @@
   </div>
 
   {{#if this.builderOpen}}
-    <div class="ez-search-builder-area">
+    <div class="ez-search__builder-area">
       <EzSearch::Panel @tree={{this.tree}} @schema={{@schema}} @onChange={{this.onTreeChange}} />
       {{#if @onSave}}
-        <div class="ez-search-save text-right">
+        <div class="ez-search__save">
           <button type="button" class="btn btn-primary" data-ez-save {{on "click" this.save}}>{{t "global.form.savesearch"}}</button>
         </div>
       {{/if}}

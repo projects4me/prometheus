@@ -1,6 +1,6 @@
 <div class="ez-search-condition" data-ez-condition={{@condition.id}}>
-  <div class="row">
-    <div class="col-xs-10 col-sm-3 ez-search-condition-field">
+  <div class="ez-search-condition__row">
+    <div class="ez-search-condition__field">
       <FormFields::FieldRelate
         @placeholder={{t "components.ezSearch.panel.field"}}
         @options={{this.fields}}
@@ -11,12 +11,12 @@
         @data-field="ez-search.condition.field"
       />
     </div>
-    <div class="col-xs-2 col-sm-1 col-sm-push-8 text-right ez-search-condition-remove">
-      <button type="button" class="btn btn-box-tool" data-ez-remove-condition title={{t "components.ezSearch.panel.removeCondition"}} {{on "click" this.removeRow}}>
+    <div class="ez-search-condition__remove">
+      <button type="button" class="ez-search-condition__remove-button" aria-label={{t "components.ezSearch.panel.removeCondition"}} data-ez-remove-condition title={{t "components.ezSearch.panel.removeCondition"}} {{on "click" this.removeRow}}>
         <AppUi::Icon @name="times" />
       </button>
     </div>
-    <div class="col-xs-12 col-sm-2 col-sm-pull-1 ez-search-condition-operator">
+    <div class="ez-search-condition__operator">
       <FormFields::FieldRelate
         @placeholder={{t "components.ezSearch.panel.operator"}}
         @options={{this.operators}}
@@ -28,7 +28,7 @@
         @data-field="ez-search.condition.operator"
       />
     </div>
-    <div class="col-xs-12 col-sm-6 col-sm-pull-1 ez-search-condition-value">
+    <div class="ez-search-condition__value">
       {{#if this.operator}}
         <EzSearch::ValueEditor
           @field={{this.valueField}}
@@ -40,9 +40,9 @@
     </div>
   </div>
   {{#if this.isIncomplete}}
-    <div class="text-muted ez-search-condition-note" data-ez-incomplete>{{t "components.ezSearch.panel.incomplete"}}</div>
+    <div class="ez-search-condition__note" data-ez-incomplete>{{t "components.ezSearch.panel.incomplete"}}</div>
   {{/if}}
   {{#each this.messages as |message|}}
-    <div class="error text-red ez-search-error" data-ez-error>{{message}}</div>
+    <div class="ez-search-condition__error" data-ez-error>{{message}}</div>
   {{/each}}
 </div>

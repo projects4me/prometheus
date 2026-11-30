@@ -61,24 +61,24 @@ module('Integration | Component | ez-search/search-bar', function (hooks) {
         await focus(INPUT);
         await fillIn(INPUT, 'prio');
         assert.dom('[data-ez-menu]').exists();
-        assert.dom('[data-ez-menu] li.active').includesText('Priority');
+        assert.dom('[data-ez-menu] li.is-active').includesText('Priority');
 
         await triggerKeyEvent(INPUT, 'keydown', 'Tab');
         assert.dom(INPUT).hasValue('priority ');
     });
 
-    test('the menu is readable: dark rows, crimson active row with white text', async function (assert) {
+    test('the menu is readable: token text, hover-surface active row', async function (assert) {
         await focus(INPUT);
         await fillIn(INPUT, '');
         await triggerKeyEvent(INPUT, 'keydown', 'ArrowDown');
 
-        const active = find('[data-ez-menu] li.active > a');
-        const normal = find('[data-ez-menu] li:not(.active):not(.dropdown-header):not(.ez-search-hint) > a');
+        const active = find('[data-ez-menu] li.is-active > a');
+        const normal = find('[data-ez-menu] li:not(.is-active):not(.ez-search-bar__group):not(.ez-search-bar__hint) > a');
         assert.ok(active && normal, 'active and normal rows exist');
 
         const activeStyle = getComputedStyle(active);
-        assert.strictEqual(activeStyle.backgroundColor, 'rgb(179, 36, 79)', 'active row uses the crimson token');
-        assert.strictEqual(activeStyle.color, 'rgb(255, 255, 255)', 'active row text is white');
+        assert.notEqual(activeStyle.backgroundColor, getComputedStyle(normal).backgroundColor, 'active row is highlighted');
+        assert.strictEqual(activeStyle.color, getComputedStyle(normal).color, 'active row keeps the text token');
         assert.strictEqual(getComputedStyle(normal).color, 'rgb(24, 24, 27)', 'normal rows use the text token (#18181b)');
         assert.strictEqual(getComputedStyle(find('[data-ez-menu]')).opacity, '1', 'the menu is not faded');
     });
@@ -89,11 +89,11 @@ module('Integration | Component | ez-search/search-bar', function (hooks) {
         const menu = find('[data-ez-menu]');
         menu.style.width = '240px';
         menu.style.minWidth = '0';
-        const detail = find('[data-ez-menu] li:not(.dropdown-header):not(.ez-search-hint) .ez-search-item-detail');
+        const detail = find('[data-ez-menu] li:not(.ez-search-bar__group):not(.ez-search-bar__hint) .ez-search-bar__item-detail');
         assert.ok(detail, 'a row with a detail exists');
         detail.textContent = 'issuemilestone.name.with.a.very.long.field.identifier.that.cannot.fit';
         const row = detail.closest('li');
-        row.classList.add('active');
+        row.classList.add('is-active');
 
         const link = row.querySelector('a').getBoundingClientRect();
         const box = detail.getBoundingClientRect();
@@ -105,9 +105,9 @@ module('Integration | Component | ez-search/search-bar', function (hooks) {
         await focus(INPUT);
         await fillIn(INPUT, '');
         await triggerKeyEvent(INPUT, 'keydown', 'ArrowDown');
-        assert.dom('[data-ez-menu] li.active').includesText('Priority');
+        assert.dom('[data-ez-menu] li.is-active').includesText('Priority');
         await triggerKeyEvent(INPUT, 'keydown', 'ArrowUp');
-        assert.dom('[data-ez-menu] li.active').includesText('Subject');
+        assert.dom('[data-ez-menu] li.is-active').includesText('Subject');
         await triggerKeyEvent(INPUT, 'keydown', 'Escape');
         assert.dom('[data-ez-menu]').doesNotExist();
     });
@@ -147,8 +147,8 @@ module('Integration | Component | ez-search/search-bar', function (hooks) {
         this.set('tree', parse('status:done', this.schema).tree);
         await settled();
 
-        assert.dom('[data-ez-query-text] .token-field').exists();
-        assert.dom('[data-ez-query-text] .token-operator').exists();
+        assert.dom('[data-ez-query-text] .ez-search-query-text__token--field').exists();
+        assert.dom('[data-ez-query-text] .ez-search-query-text__token--operator').exists();
         assert.dom('[data-ez-query-text]').hasText('((Issue.status : done))');
 
         let { tree, errors } = parse('"<b>x</b>"', this.schema);
@@ -213,8 +213,8 @@ module('Integration | Component | ez-search/search-bar placement', function (hoo
         stubViewport(rect.left + 5000, rect.bottom + 5000);
         await openMenu();
 
-        assert.dom('[data-ez-menu]').doesNotHaveClass('ez-search-menu--end');
-        assert.dom('[data-ez-menu]').doesNotHaveClass('ez-search-menu--up');
+        assert.dom('[data-ez-menu]').doesNotHaveClass('ez-search-bar__menu--end');
+        assert.dom('[data-ez-menu]').doesNotHaveClass('ez-search-bar__menu--up');
     });
 
     test('the menu grows left when there is no room to the right', async function (assert) {
@@ -222,8 +222,8 @@ module('Integration | Component | ez-search/search-bar placement', function (hoo
         stubViewport(rect.left + 100, rect.bottom + 5000);
         await openMenu();
 
-        assert.dom('[data-ez-menu]').hasClass('ez-search-menu--end');
-        assert.dom('[data-ez-menu]').doesNotHaveClass('ez-search-menu--up');
+        assert.dom('[data-ez-menu]').hasClass('ez-search-bar__menu--end');
+        assert.dom('[data-ez-menu]').doesNotHaveClass('ez-search-bar__menu--up');
     });
 
     test('the menu opens above when there is no room below', async function (assert) {
@@ -231,19 +231,19 @@ module('Integration | Component | ez-search/search-bar placement', function (hoo
         stubViewport(rect.left + 5000, rect.bottom + 20);
         await openMenu();
 
-        assert.dom('[data-ez-menu]').hasClass('ez-search-menu--up');
-        assert.dom('[data-ez-menu]').doesNotHaveClass('ez-search-menu--end');
+        assert.dom('[data-ez-menu]').hasClass('ez-search-bar__menu--up');
+        assert.dom('[data-ez-menu]').doesNotHaveClass('ez-search-bar__menu--end');
     });
 
     test('the placement is measured again when the window resizes', async function (assert) {
         const rect = find('[data-ez-search-bar]').getBoundingClientRect();
         stubViewport(rect.left + 5000, rect.bottom + 5000);
         await openMenu();
-        assert.dom('[data-ez-menu]').doesNotHaveClass('ez-search-menu--end');
+        assert.dom('[data-ez-menu]').doesNotHaveClass('ez-search-bar__menu--end');
 
         stubViewport(rect.left + 100, rect.bottom + 5000);
         window.dispatchEvent(new Event('resize'));
         await settled();
-        assert.dom('[data-ez-menu]').hasClass('ez-search-menu--end');
+        assert.dom('[data-ez-menu]').hasClass('ez-search-bar__menu--end');
     });
 });

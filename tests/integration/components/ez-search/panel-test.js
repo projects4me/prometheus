@@ -95,10 +95,10 @@ module('Integration | Component | ez-search/panel', function (hooks) {
         this.tree = group('AND', [], 'g1');
         await show(this);
 
-        assert.dom('.ez-search-group-header [data-ez-add-condition]').doesNotExist();
-        assert.dom('.ez-search-group-footer [data-ez-add-condition]').hasClass('btn-primary');
-        assert.dom('.ez-search-group-footer [data-ez-add-group]').hasClass('btn-default');
-        assert.dom('.ez-search-group-header [data-ez-conjunction]').exists({ count: 2 });
+        assert.dom('.ez-search-group__header [data-ez-add-condition]').doesNotExist();
+        assert.dom('.ez-search-group__footer [data-ez-add-condition]').hasClass('btn-primary');
+        assert.dom('.ez-search-group__footer [data-ez-add-group]').hasClass('btn-default');
+        assert.dom('.ez-search-group__header [data-ez-conjunction]').exists({ count: 2 });
     });
 
     test('removing a condition and a group', async function (assert) {

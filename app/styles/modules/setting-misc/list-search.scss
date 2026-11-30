@@ -1,10 +1,9 @@
 /*
   Read-only and disabled inputs in a list's search bar keep the white surface and a text cursor (aprom-5101, from
   modules/module.scss). The global name .search is scoped under the root class of each place that carries it:
-  AppUi::ListToolbar (.list-toolbar), EzSearch (.ez-search) and the user management page (.user-management).
+  AppUi::ListToolbar (.list-toolbar) and the user management page (.user-management). EzSearch no longer carries it.
 */
 .list-toolbar .search,
-.ez-search .search,
 .user-management .search {
   .form-control[disabled],
   .form-control[readonly],

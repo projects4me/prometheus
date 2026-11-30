@@ -32,7 +32,7 @@
         @data-field="ez-search.date"
       />
     {{else if (eq this.kind "range")}}
-      <div class="ez-search-range">
+      <div class="ez-search-value-editor__range">
         <FormFields::FieldDate
           @placeholder={{t "components.ezSearch.valueEditor.from"}}
           @value={{this.from}}
@@ -43,7 +43,7 @@
           @update={{this.setFrom}}
           @data-field="ez-search.from"
         />
-        <span class="ez-search-range-and">{{t "components.ezSearch.valueEditor.and"}}</span>
+        <span class="ez-search-value-editor__range-and">{{t "components.ezSearch.valueEditor.and"}}</span>
         <FormFields::FieldDate
           @placeholder={{t "components.ezSearch.valueEditor.to"}}
           @value={{this.to}}
@@ -56,7 +56,7 @@
         />
       </div>
     {{else if (eq this.kind "numrange")}}
-      <div class="ez-search-range">
+      <div class="ez-search-value-editor__range">
         <FormFields::FieldText
           @placeholder={{t "components.ezSearch.valueEditor.from"}}
           @type={{this.boundType}}
@@ -64,7 +64,7 @@
           @onInput={{this.typedFrom}}
           @data-field="ez-search.from"
         />
-        <span class="ez-search-range-and">{{t "components.ezSearch.valueEditor.and"}}</span>
+        <span class="ez-search-value-editor__range-and">{{t "components.ezSearch.valueEditor.and"}}</span>
         <FormFields::FieldText
           @placeholder={{t "components.ezSearch.valueEditor.to"}}
           @type={{this.boundType}}

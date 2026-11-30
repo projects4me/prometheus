@@ -1,7 +1,7 @@
 <div class="ez-search-bar" data-ez-search-bar>
   {{#if this.showQueryText}}
     {{! template-lint-disable no-invalid-interactive }}
-    <div class="ez-search-bar-overlay" data-ez-query-overlay {{on "click" this.focusInput}}>
+    <div class="ez-search-bar__overlay" data-ez-query-overlay {{on "click" this.focusInput}}>
       <EzSearch::QueryText @text={{this.text}} @schema={{@schema}} />
     </div>
   {{/if}}
@@ -21,26 +21,26 @@
   />
 
   {{#if this.showMenu}}
-    <ul class="dropdown-menu ez-search-menu {{if this.placement.end "ez-search-menu--end"}} {{if this.placement.up "ez-search-menu--up"}}" role="listbox" data-ez-menu {{place-menu ".ez-search-bar" this.onPlacement}}>
+    <ul class="ez-search-bar__menu {{if this.placement.end "ez-search-bar__menu--end"}} {{if this.placement.up "ez-search-bar__menu--up"}}" role="listbox" data-ez-menu {{place-menu ".ez-search-bar" this.onPlacement}}>
       {{#each this.items as |item|}}
         {{#if item.header}}
-          <li class="dropdown-header">{{item.header}}</li>
+          <li class="ez-search-bar__group" role="presentation">{{item.header}}</li>
         {{/if}}
-        <li class={{if item.active "active"}} role="option" aria-selected={{if item.active "true" "false"}}>
-          <a href="#" {{on "mousedown" (fn this.pick item.suggestion)}} {{on "click" (fn this.clickItem item.suggestion)}}>
-            <span class="ez-search-item-label">{{item.label}}</span>
+        <li class="ez-search-bar__item {{if item.active "is-active"}}" role="presentation">
+          <a href="#" class="ez-search-bar__option" role="option" aria-selected={{if item.active "true" "false"}} {{on "mousedown" (fn this.pick item.suggestion)}} {{on "click" (fn this.clickItem item.suggestion)}}>
+            <span class="ez-search-bar__item-label">{{item.label}}</span>
             {{#if item.suggestion.detail}}
-              <span class="ez-search-item-detail">{{item.suggestion.detail}}</span>
+              <span class="ez-search-bar__item-detail">{{item.suggestion.detail}}</span>
             {{/if}}
           </a>
         </li>
       {{/each}}
-      <li class="ez-search-hint">{{t "components.ezSearch.searchBar.hint"}}</li>
+      <li class="ez-search-bar__hint">{{t "components.ezSearch.searchBar.hint"}}</li>
     </ul>
   {{/if}}
 
   {{#each this.messages as |message|}}
-    <span class="error text-red ez-search-error" data-ez-error>
+    <span class="ez-search-bar__error" data-ez-error>
       {{t "components.ezSearch.searchBar.position" position=message.position}}: {{message.text}}
     </span>
   {{/each}}
