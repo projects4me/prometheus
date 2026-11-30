@@ -1,0 +1,12 @@
+<section class="app-ui-error-page" data-test-error-page ...attributes>
+  <p class="app-ui-error-page__code" aria-hidden="true" data-test-error-page-code>{{@code}}</p>
+  <h1 class="app-ui-error-page__title" data-test-error-page-title>{{@title}}</h1>
+  {{#if @text}}
+    <p class="app-ui-error-page__text" data-test-error-page-text>{{@text}}</p>
+  {{/if}}
+  {{#if (has-block)}}
+    <div class="app-ui-error-page__actions" data-test-error-page-actions>
+      {{yield}}
+    </div>
+  {{/if}}
+</section>

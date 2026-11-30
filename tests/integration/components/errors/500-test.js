@@ -9,6 +9,6 @@ module('Integration | Component | errors/500', function (hooks) {
     test('it renders', async function (assert) {
         await render(hbs`<Errors::500 />`);
 
-        assert.dom(this.element).hasText('500 Internal Server Error');
+        assert.dom(this.element).includesText('Something went wrong on our side');
     });
 });

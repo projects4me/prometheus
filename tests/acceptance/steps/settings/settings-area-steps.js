@@ -73,7 +73,7 @@ export const then = function () {
         },
         {
             "The access denied page is shown": (assert) => async function () {
-                assert.dom('.error-page .headline').hasText('403');
+                assert.dom('[data-test-error-403] [data-test-error-page-code]').hasText('403');
                 assert.dom('.settings-nav').doesNotExist();
             }
         }

@@ -88,21 +88,6 @@
       "count": 1
     }
   },
-  "app/components/errors/403.js": {
-    "ember/no-empty-glimmer-component-classes": {
-      "count": 1
-    }
-  },
-  "app/components/errors/404.js": {
-    "ember/no-empty-glimmer-component-classes": {
-      "count": 1
-    }
-  },
-  "app/components/errors/500.js": {
-    "ember/no-empty-glimmer-component-classes": {
-      "count": 1
-    }
-  },
   "app/components/form-fields/field-search.js": {
     "ember/no-runloop": {
       "count": 1
