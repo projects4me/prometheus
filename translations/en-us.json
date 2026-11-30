@@ -634,7 +634,14 @@
     "statusLabel": {},
     "tag": {},
     "label": {},
-    "priorityIcon": {},
+    "priorityIcon": {
+      "blocker": "Blocker",
+      "critical": "Critical",
+      "high": "High",
+      "medium": "Medium",
+      "low": "Low",
+      "lowest": "Lowest"
+    },
     "avatar": {
       "agentTitle": "{name} (agent)"
     },

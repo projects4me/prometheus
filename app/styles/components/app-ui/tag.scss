@@ -1,5 +1,5 @@
 /*
-  AppUi::Tag: the Task Board tag look. 1px border and text in the variant colour on a 16% tint of it,
+  AppUi::Tag: the Task Board tag look. 1px border and text in the variant colour on its tinted background (D7: text on a tint, never colour alone),
   11px semibold, square edges. Tags next to each other have a 4px gap and wrap.
 */
 @import '../../settings/variables';
@@ -7,7 +7,7 @@
 .app-ui-tag {
   display: inline-flex;
   align-items: center;
-  max-width: 200px;
+  max-width: 180px;
   margin: 0 4px 4px 0;
   padding: 2px 7px;
   border: 1px solid var(--p4m-color-border);

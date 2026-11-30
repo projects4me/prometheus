@@ -177,7 +177,7 @@ owner moves the entries when their component has landed, and the other component
 |---|---|---|
 | `components/_buttons.scss` | Button | `btn-group*` go with the same issue |
 | `components/_box.scss` | Box | |
-| `components/_labels.scss` | Status, tag, label, priority | `alert*`, `callout*` follow the Callout issue; `info-box*`, `progress*` follow the Stat tile issue |
+| `components/_labels.scss` | Status, tag, label, priority | `.label-*` and `.badge.<status>` are D7 tints (aprom-5131); `alert*`, `callout*`, `info-box*` and `progress*` stay until templates stop using them (they still do) |
 | `components/_forms.scss` | Text, textarea, masked fields | `checkbox*`, `icheck` follow the Date, checkbox, switch issue |
 | `components/_tables.scss` | Data table | |
 | `components/_nav.scss` | Tabs, breadcrumb | `pagination` follows the Pager issue |
