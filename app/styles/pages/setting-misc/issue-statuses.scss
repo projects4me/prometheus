@@ -1,25 +1,42 @@
 /*
   Issue statuses settings page (app/templates/app/settings/issue-statuses.hbs), under its root class
-  .settings-issue-statuses (aprom-5101, from modules/setting.scss).
+  .settings-issue-statuses (aprom-5101, from modules/setting.scss). The info callout of the issue types page
+  (.settings-issue-types) and the modal forms of both pages share the callout and form rules here.
 */
-.settings-issue-statuses {
-  .drag-handle {
+.settings-issue-statuses,
+.settings-issue-types {
+  .settings-drag-handle {
     display: inline-block;
-    width: 30px;
+    width: var(--p4m-space-30);
     cursor: move;
+    color: var(--p4m-color-text-muted);
+  }
+
+  .settings-status-label {
+    display: inline-block;
+    padding: var(--p4m-space-3) var(--p4m-space-10);
+    border-radius: var(--p4m-radius-4);
+    font-weight: var(--p4m-font-weight-600);
+    overflow-wrap: anywhere;
+  }
+
+  .settings-issue-statuses__info,
+  .settings-issue-types__info {
+    margin: var(--p4m-space-10);
+  }
+
+  .settings-modal-form__done {
+    margin-top: var(--p4m-space-10);
   }
 
   .issue-status-color-fields {
     display: flex;
     align-items: flex-start;
+    gap: var(--p4m-space-20);
 
     .form-field {
       flex: 1 1 0;
       min-width: 0;
-    }
-
-    .form-field + .form-field {
-      margin-left: 20px;
     }
   }
 
@@ -40,8 +57,7 @@
     }
   }
 
-  // Sits above the picker, lined up with the form fields, which have a 3rem margin.
   .issue-status-color-preview {
-    margin: 0 var(--p4m-space-30) var(--p4m-space-10);
+    margin: 0 0 var(--p4m-space-10);
   }
 }

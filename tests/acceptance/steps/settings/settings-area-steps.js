@@ -61,8 +61,8 @@ export const then = function () {
         },
         {
             "The settings navigation highlights the $item page": (assert) => async function (item) {
-                assert.dom('.settings-nav li.active').exists({ count: 1 });
-                assert.dom(`.settings-nav [data-settings-item="${item}"]`).hasClass('active');
+                assert.dom('.settings-nav .settings-nav__item--active').exists({ count: 1 });
+                assert.dom(`.settings-nav [data-settings-item="${item}"]`).hasClass('settings-nav__item--active');
             }
         },
         {

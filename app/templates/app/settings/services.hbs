@@ -1,243 +1,186 @@
 <section class="settings-services">
-  <div class="row module services">
-    <div class="col-md-12">
-      <AccessControl @aclContext="serviceclient.read">
-        <div class="box box-primary list-view">
-          <div class="box-header with-border">
-            <h3 class="box-title">{{t "views.app.settings.services.title"}}</h3>
-            <div class="box-tools pull-right">
-              <span class="text-muted"><AppUi::Icon @name="info-circle" /> {{t "views.app.settings.services.info"}}</span>
-            </div>
-          </div>
-
-          <div class="box-body no-padding">
-            <table class="table table-hover" data-services-table>
-              <thead>
-                <tr>
-                  <th>{{t "views.app.settings.services.name"}}</th>
-                  <th>{{t "views.app.settings.services.kind"}}</th>
-                  <th>{{t "views.app.settings.services.status"}}</th>
-                  <th>{{t "views.app.settings.services.lastUsed"}}</th>
-                  <th></th>
-                </tr>
-              </thead>
-              <tbody>
-                {{#each this.serviceClients as |client|}}
-                  <tr data-service-client={{client.id}}>
-                    <td data-column="name">{{client.name}}</td>
-                    <td data-column="kind"><code>{{client.kind}}</code></td>
-                    <td data-column="status">
-                      {{#if client.isActive}}
-                        <span class="label label-success">{{t "views.app.settings.services.active"}}</span>
-                      {{else}}
-                        <span class="label label-default">{{t "views.app.settings.services.disabled"}}</span>
-                      {{/if}}
-                    </td>
-                    <td data-column="lastUsed">
-                      {{#if client.lastUsedAt}}
-                        {{client.lastUsedAt}}
-                      {{else}}
-                        <span class="text-muted">{{t "views.app.settings.services.never"}}</span>
-                      {{/if}}
-                    </td>
-                    <td class="text-right">
-                      <AccessControl @aclContext="serviceclient.update">
-                        {{#if client.isActive}}
-                          <AppUi::Button type="button" class="btn btn-danger btn-xs" data-btn="disable-service" @onClick={{fn this.confirmToggle client}}>
-                            {{t "views.app.settings.services.disable"}}
-                          </AppUi::Button>
-                        {{else}}
-                          <AppUi::Button type="button" class="btn btn-success btn-xs" data-btn="enable-service" @onClick={{fn this.confirmToggle client}}>
-                            {{t "views.app.settings.services.enable"}}
-                          </AppUi::Button>
-                        {{/if}}
-                      </AccessControl>
-                    </td>
-                  </tr>
+  <AccessControl @aclContext="serviceclient.read">
+    <AppUi::Box @variant="warning" @noPadding={{true}} @listView={{true}} data-service-clients-box>
+      <:header>{{t "views.app.settings.services.title"}}</:header>
+      <:tools>
+        <span class="settings-muted"><AppUi::Icon @name="info-circle" /> {{t "views.app.settings.services.info"}}</span>
+      </:tools>
+      <:body>
+        <AppUi::DataTable @columns={{this.clientColumns}} @rows={{this.serviceClients}} data-services-table>
+          <:cell as |client column|>
+            {{#if (eq column.key "name")}}
+              <span data-column="name">{{client.name}}</span>
+            {{else if (eq column.key "kind")}}
+              <code data-column="kind">{{client.kind}}</code>
+            {{else if (eq column.key "status")}}
+              <span data-column="status">
+                {{#if client.isActive}}
+                  <AppUi::Tag @variant="success">{{t "views.app.settings.services.active"}}</AppUi::Tag>
                 {{else}}
-                  <tr>
-                    <td colspan="5" class="text-muted" data-services-empty>{{t "views.app.settings.services.empty"}}</td>
-                  </tr>
-                {{/each}}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </AccessControl>
-    </div>
-  </div>
-
-  <div class="row module service-enrollments">
-    <div class="col-md-12">
-      <AccessControl @aclContext="serviceenrollment.read">
-        <div class="box box-primary list-view">
-          <div class="box-header with-border">
-            <h3 class="box-title">{{t "views.app.settings.services.requests.title"}}</h3>
-            <div class="box-tools pull-right">
-              <span class="text-muted"><AppUi::Icon @name="info-circle" /> {{t "views.app.settings.services.requests.info"}}</span>
-            </div>
-          </div>
-          <div class="box-body no-padding">
-            <table class="table table-hover" data-requests-table>
-              <thead>
-                <tr>
-                  <th>{{t "views.app.settings.services.name"}}</th>
-                  <th>{{t "views.app.settings.services.kind"}}</th>
-                  <th>{{t "views.app.settings.services.requests.userCode"}}</th>
-                  <th>{{t "views.app.settings.services.requests.timeLeft"}}</th>
-                  <th></th>
-                </tr>
-              </thead>
-              <tbody>
-                {{#each this.pendingRequests as |item|}}
-                  <tr data-request={{item.record.id}}>
-                    <td data-column="name">{{item.record.name}}</td>
-                    <td data-column="kind"><code>{{item.record.kind}}</code></td>
-                    <td data-column="userCode"><code>{{item.record.userCode}}</code></td>
-                    <td data-column="timeLeft">
-                      {{#if item.expired}}
-                        <span class="label label-default">{{t "views.app.settings.services.requests.expired"}}</span>
-                      {{else}}
-                        {{t "views.app.settings.services.requests.minutesLeft" count=item.minutesLeft}}
-                      {{/if}}
-                    </td>
-                    <td class="text-right">
-                      {{#unless item.expired}}
-                        <AccessControl @aclContext="serviceenrollment.update">
-                          <AppUi::Button type="button" class="btn btn-success btn-xs" data-btn="approve-request" @onClick={{fn this.confirmDecision item.record "approved"}}>
-                            {{t "views.app.settings.services.requests.approve"}}
-                          </AppUi::Button>
-                          <AppUi::Button type="button" class="btn btn-danger btn-xs" data-btn="deny-request" @onClick={{fn this.confirmDecision item.record "denied"}}>
-                            {{t "views.app.settings.services.requests.deny"}}
-                          </AppUi::Button>
-                        </AccessControl>
-                      {{/unless}}
-                    </td>
-                  </tr>
+                  <AppUi::Tag>{{t "views.app.settings.services.disabled"}}</AppUi::Tag>
+                {{/if}}
+              </span>
+            {{else}}
+              <span data-column="lastUsed">
+                {{#if client.lastUsedAt}}
+                  {{client.lastUsedAt}}
                 {{else}}
-                  <tr>
-                    <td colspan="5" class="text-muted" data-requests-empty>{{t "views.app.settings.services.requests.empty"}}</td>
-                  </tr>
-                {{/each}}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </AccessControl>
-    </div>
-  </div>
+                  <span class="settings-muted">{{t "views.app.settings.services.never"}}</span>
+                {{/if}}
+              </span>
+            {{/if}}
+          </:cell>
+          <:rowActions as |client|>
+            <AccessControl @aclContext="serviceclient.update">
+              {{#if client.isActive}}
+                <AppUi::Button @variant="danger" @size="sm" @onClick={{fn this.confirmToggle client}} data-btn="disable-service">
+                  {{t "views.app.settings.services.disable"}}
+                </AppUi::Button>
+              {{else}}
+                <AppUi::Button @variant="default" @size="sm" @onClick={{fn this.confirmToggle client}} data-btn="enable-service">
+                  {{t "views.app.settings.services.enable"}}
+                </AppUi::Button>
+              {{/if}}
+            </AccessControl>
+          </:rowActions>
+          <:empty>
+            <AppUi::EmptyState @message={{t "views.app.settings.services.empty"}} data-services-empty />
+          </:empty>
+        </AppUi::DataTable>
+      </:body>
+    </AppUi::Box>
+  </AccessControl>
 
-  <div class="row module service-tokens">
-    <div class="col-md-12">
-      <AccessControl @aclContext="serviceenrollmenttoken.read">
-        <div class="box box-primary list-view">
-          <div class="box-header with-border">
-            <h3 class="box-title">{{t "views.app.settings.services.tokens.title"}}</h3>
-            <div class="box-tools pull-right">
-              <span class="text-muted"><AppUi::Icon @name="info-circle" /> {{t "views.app.settings.services.tokens.info"}}</span>
-            </div>
+  <AccessControl @aclContext="serviceenrollment.read">
+    <AppUi::Box @variant="primary" @noPadding={{true}} data-requests-box>
+      <:header>{{t "views.app.settings.services.requests.title"}}</:header>
+      <:tools>
+        <span class="settings-muted"><AppUi::Icon @name="info-circle" /> {{t "views.app.settings.services.requests.info"}}</span>
+      </:tools>
+      <:body>
+        <ul class="settings-rows" data-requests-table>
+          {{#each this.pendingRequests as |item|}}
+            <li class="settings-rows__row" data-request={{item.record.id}}>
+              <span class="settings-rows__main" data-column="name">{{item.record.name}}</span>
+              <code class="settings-rows__meta" data-column="kind">{{item.record.kind}}</code>
+              <code class="settings-rows__meta" data-column="userCode">{{item.record.userCode}}</code>
+              <span class="settings-rows__meta" data-column="timeLeft">
+                {{#if item.expired}}
+                  <AppUi::Tag>{{t "views.app.settings.services.requests.expired"}}</AppUi::Tag>
+                {{else}}
+                  {{t "views.app.settings.services.requests.minutesLeft" count=item.minutesLeft}}
+                {{/if}}
+              </span>
+              <span class="settings-rows__actions">
+                {{#unless item.expired}}
+                  <AccessControl @aclContext="serviceenrollment.update">
+                    <AppUi::Button @variant="default" @size="sm" @onClick={{fn this.confirmDecision item.record "denied"}} data-btn="deny-request">
+                      {{t "views.app.settings.services.requests.deny"}}
+                    </AppUi::Button>
+                    <AppUi::Button @variant="primary" @size="sm" @onClick={{fn this.confirmDecision item.record "approved"}} data-btn="approve-request">
+                      {{t "views.app.settings.services.requests.approve"}}
+                    </AppUi::Button>
+                  </AccessControl>
+                {{/unless}}
+              </span>
+            </li>
+          {{else}}
+            <li class="settings-rows__empty">
+              <AppUi::EmptyState @message={{t "views.app.settings.services.requests.empty"}} data-requests-empty />
+            </li>
+          {{/each}}
+        </ul>
+      </:body>
+    </AppUi::Box>
+  </AccessControl>
+
+  <AccessControl @aclContext="serviceenrollmenttoken.read">
+    <AppUi::Box @variant="primary" @noPadding={{true}} data-tokens-box>
+      <:header>{{t "views.app.settings.services.tokens.title"}}</:header>
+      <:tools>
+        <span class="settings-muted"><AppUi::Icon @name="info-circle" /> {{t "views.app.settings.services.tokens.info"}}</span>
+      </:tools>
+      <:top>
+        <AccessControl @aclContext="serviceenrollmenttoken.create">
+          <div class="settings-token-form" data-token-form>
+            <FormFields::FieldText
+              @placeholder={{t "views.app.settings.services.tokens.namePlaceholder"}}
+              @label={{t "views.app.settings.services.name"}}
+              @type="text"
+              @value={{this.tokenName}}
+              @data-field="serviceenrollmenttoken.name"
+              @length="100"
+            />
+            <FormFields::FieldRelate
+              @placeholder={{t "views.app.settings.services.kind"}}
+              @label={{t "views.app.settings.services.kind"}}
+              @value={{this.tokenKind}}
+              @options={{this.kindOptions}}
+              @selected={{this.selectedKind}}
+              @searchField="label"
+              @onchange={{this.selectKind}}
+              @relateType="relate-simple"
+              @data-field="serviceenrollmenttoken.kind"
+            />
+            <AppUi::Button @variant="primary" @onClick={{this.createToken}} data-btn="create-token">
+              {{t "views.app.settings.services.tokens.create"}}
+            </AppUi::Button>
           </div>
-          <AccessControl @aclContext="serviceenrollmenttoken.create">
-            <div class="box-body" data-token-form>
-              <div class="row">
-                <div class="col-md-5">
-                  <FormFields::FieldText
-                    @placeholder={{t "views.app.settings.services.tokens.namePlaceholder"}}
-                    @label={{t "views.app.settings.services.name"}}
-                    @type="text"
-                    @value={{this.tokenName}}
-                    @data-field="serviceenrollmenttoken.name"
-                    @length="100"
-                  />
-                </div>
-                <div class="col-md-4">
-                  <FormFields::FieldRelate
-                    @placeholder={{t "views.app.settings.services.kind"}}
-                    @label={{t "views.app.settings.services.kind"}}
-                    @value={{this.tokenKind}}
-                    @options={{this.kindOptions}}
-                    @selected={{this.selectedKind}}
-                    @searchField="label"
-                    @onchange={{this.selectKind}}
-                    @relateType="relate-simple"
-                    @data-field="serviceenrollmenttoken.kind"
-                  />
-                </div>
-                <div class="col-md-3">
-                  <AppUi::Button type="button" class="btn btn-primary" data-btn="create-token" @onClick={{this.createToken}}>
-                    {{t "views.app.settings.services.tokens.create"}}
+        </AccessControl>
+      </:top>
+      <:body>
+        <ul class="settings-rows" data-tokens-table>
+          {{#each this.tokenRows as |item|}}
+            <li class="settings-rows__row" data-token={{item.record.id}}>
+              <span class="settings-rows__main" data-column="name">{{item.record.name}}</span>
+              <code class="settings-rows__meta" data-column="kind">{{item.record.kind}}</code>
+              <span class="settings-rows__meta" data-column="state">
+                {{#if (eq item.state "active")}}
+                  <AppUi::Tag @variant="success">{{t "views.app.settings.services.tokens.active"}}</AppUi::Tag>
+                {{else if (eq item.state "used")}}
+                  <AppUi::Tag @variant="info">{{t "views.app.settings.services.tokens.used"}}</AppUi::Tag>
+                {{else}}
+                  <AppUi::Tag>{{t "views.app.settings.services.tokens.expired"}}</AppUi::Tag>
+                {{/if}}
+              </span>
+              <span class="settings-rows__actions">
+                <AccessControl @aclContext="serviceenrollmenttoken.delete">
+                  <AppUi::Button @variant="danger" @size="sm" @onClick={{fn this.revokeToken item.record}} data-btn="revoke-token">
+                    {{t "views.app.settings.services.tokens.revoke"}}
                   </AppUi::Button>
-                </div>
-              </div>
-            </div>
-          </AccessControl>
-          <div class="box-body no-padding">
-            <table class="table table-hover" data-tokens-table>
-              <thead>
-                <tr>
-                  <th>{{t "views.app.settings.services.name"}}</th>
-                  <th>{{t "views.app.settings.services.kind"}}</th>
-                  <th>{{t "views.app.settings.services.status"}}</th>
-                  <th></th>
-                </tr>
-              </thead>
-              <tbody>
-                {{#each this.tokenRows as |item|}}
-                  <tr data-token={{item.record.id}}>
-                    <td data-column="name">{{item.record.name}}</td>
-                    <td data-column="kind"><code>{{item.record.kind}}</code></td>
-                    <td data-column="state">
-                      {{#if (eq item.state "active")}}
-                        <span class="label label-success">{{t "views.app.settings.services.tokens.active"}}</span>
-                      {{else if (eq item.state "used")}}
-                        <span class="label label-info">{{t "views.app.settings.services.tokens.used"}}</span>
-                      {{else}}
-                        <span class="label label-default">{{t "views.app.settings.services.tokens.expired"}}</span>
-                      {{/if}}
-                    </td>
-                    <td class="text-right">
-                      <AccessControl @aclContext="serviceenrollmenttoken.delete">
-                        <AppUi::Button type="button" class="btn btn-danger btn-xs" data-btn="revoke-token" @onClick={{fn this.revokeToken item.record}}>
-                          {{t "views.app.settings.services.tokens.revoke"}}
-                        </AppUi::Button>
-                      </AccessControl>
-                    </td>
-                  </tr>
-                {{else}}
-                  <tr>
-                    <td colspan="4" class="text-muted" data-tokens-empty>{{t "views.app.settings.services.tokens.empty"}}</td>
-                  </tr>
-                {{/each}}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </AccessControl>
-    </div>
-  </div>
+                </AccessControl>
+              </span>
+            </li>
+          {{else}}
+            <li class="settings-rows__empty">
+              <AppUi::EmptyState @message={{t "views.app.settings.services.tokens.empty"}} data-tokens-empty />
+            </li>
+          {{/each}}
+        </ul>
+      </:body>
+    </AppUi::Box>
+  </AccessControl>
 
   {{#if this.deciding}}
     <AppUi::Modal @title={{if (eq this.decision "approved") "views.app.settings.services.requests.approveTitle" "views.app.settings.services.requests.denyTitle"}} @confirmLabel={{if (eq this.decision "approved") "views.app.settings.services.requests.approve" "views.app.settings.services.requests.deny"}} @closeLabel="global.form.cancel" @confirm={{this.decide}} @onClose={{this.cancelDecision}}>
-      <div class="box-body" data-request-confirm>
+      <div data-request-confirm>
         {{#if (eq this.decision "approved")}}
           {{t "views.app.settings.services.requests.approveMessage" name=this.deciding.name}}
         {{else}}
           {{t "views.app.settings.services.requests.denyMessage" name=this.deciding.name}}
         {{/if}}
-        <p class="lead text-center"><code data-request-code>{{this.deciding.userCode}}</code></p>
+        <p class="settings-request-code"><code data-request-code>{{this.deciding.userCode}}</code></p>
       </div>
     </AppUi::Modal>
   {{/if}}
 
   {{#if this.createdToken}}
     <AppUi::Modal @title="views.app.settings.services.tokens.createdTitle" @closeLabel="views.app.settings.services.tokens.copiedIt" @onClose={{this.closeCreatedToken}} @removeConfirmBtn={{true}}>
-      <div class="box-body" data-token-created>
-        <div class="alert alert-warning" data-token-warning>{{t "views.app.settings.services.tokens.warning"}}</div>
-        <div class="input-group">
-          <input type="text" class="form-control" readonly value={{this.createdToken.token}} data-token-value>
-          <span class="input-group-btn">
-            <button type="button" class="btn btn-default" data-btn="copy-token" {{on "click" this.copyToken}}>{{t "views.app.settings.services.tokens.copy"}}</button>
-          </span>
+      <div data-token-created>
+        <AppUi::Callout @variant="warning" data-token-warning>{{t "views.app.settings.services.tokens.warning"}}</AppUi::Callout>
+        <div class="settings-token-value">
+          <input type="text" class="settings-token-value__input" readonly aria-label={{t "views.app.settings.services.tokens.createdTitle"}} value={{this.createdToken.token}} data-token-value>
+          <AppUi::Button @variant="default" @onClick={{this.copyToken}} data-btn="copy-token">{{t "views.app.settings.services.tokens.copy"}}</AppUi::Button>
         </div>
       </div>
     </AppUi::Modal>
@@ -245,7 +188,7 @@
 
   {{#if this.confirming}}
     <AppUi::Modal @title={{if this.confirmingDisable "views.app.settings.services.disableTitle" "views.app.settings.services.enableTitle"}} @confirmLabel={{if this.confirmingDisable "views.app.settings.services.disable" "views.app.settings.services.enable"}} @closeLabel="global.form.cancel" @confirm={{this.toggleStatus}} @onClose={{this.cancelToggle}}>
-      <div class="box-body" data-services-confirm>
+      <div data-services-confirm>
         {{#if this.confirmingDisable}}
           {{t "views.app.settings.services.disableMessage" name=this.confirming.name}}
         {{else}}

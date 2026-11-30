@@ -1,40 +1,91 @@
 /*
-  Settings area navigation (app/templates/app/settings.hbs and settings-loading.hbs), under its root class
-  .settings-nav (aprom-5101, from modules/setting.scss).
+  Settings area frame and navigation (app/templates/app/settings.hbs and settings-loading.hbs), under the root
+  classes .settings-frame and .settings-nav. The sub-navigation is one list: a column beside the page on desktop, a
+  tab strip above it at the tablet breakpoint and below (docs/ui/components/settings-nav.md).
 */
+.settings-frame {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  gap: var(--p4m-space-20);
+  align-items: start;
+
+  @include respond-below($p4m-bp-tablet) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.settings-frame__content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--p4m-space-20);
+  min-width: 0;
+}
+
 .settings-nav {
-  .box-body {
-    padding: 0 0 10px;
+  padding: var(--p4m-space-10) 0;
+  background: var(--p4m-color-surface);
+  border: var(--p4m-border-width-1) solid var(--p4m-color-border);
+  border-radius: var(--p4m-radius-4);
+
+  @include respond-below($p4m-bp-tablet) {
+    display: flex;
+    overflow-x: auto;
+    padding: 0;
   }
 
   .settings-nav__group {
-    padding: 12px 15px 4px;
-    color: var(--p4m-color-text-muted);
-    font-size: 12px;
-    text-transform: uppercase;
+    @include respond-below($p4m-bp-tablet) {
+      display: flex;
+    }
   }
 
-  .nav-stacked > li > a {
-    border-radius: var(--p4m-radius-none);
+  .settings-nav__heading {
+    display: block;
+    padding: var(--p4m-space-10) var(--p4m-space-15) var(--p4m-space-5);
+    color: var(--p4m-color-text-muted);
+    font-size: var(--p4m-font-size-13);
+    text-transform: uppercase;
+
+    @include respond-below($p4m-bp-tablet) {
+      display: none;
+    }
+  }
+
+  .settings-nav__list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    @include respond-below($p4m-bp-tablet) {
+      display: flex;
+    }
+  }
+
+  .settings-nav__link {
+    display: flex;
+    align-items: center;
+    gap: var(--p4m-space-10);
+    padding: var(--p4m-space-10) var(--p4m-space-15);
     border-left: var(--p4m-border-width-3) solid transparent;
     color: var(--p4m-color-text);
-    padding: 8px 15px;
+    overflow-wrap: anywhere;
 
-    > .fa {
-      width: 20px;
-      color: var(--p4m-color-text-muted);
+    @include respond-below($p4m-bp-tablet) {
+      min-height: var(--p4m-tap);
+      border-left: 0;
+      border-bottom: var(--p4m-border-width-3) solid transparent;
+      white-space: nowrap;
     }
   }
 
-  .nav-stacked > li.active > a,
-  .nav-stacked > li.active > a:hover {
+  .settings-nav__item--active .settings-nav__link {
     background: var(--p4m-color-surface-muted);
-    border-left-color: var(--p4m-color-brand);
+    border-color: var(--p4m-color-brand);
     color: var(--p4m-color-brand);
     font-weight: var(--p4m-font-weight-600);
-
-    > .fa {
-      color: var(--p4m-color-brand);
-    }
   }
+}
+
+.settings-muted {
+  color: var(--p4m-color-text-muted);
 }

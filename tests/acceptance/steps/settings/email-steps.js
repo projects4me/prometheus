@@ -116,7 +116,7 @@ export const then = function () {
         },
         {
             "The test result shows $code in $style": (assert) => async function (code, style) {
-                assert.dom(`[data-test-result="${code}"]`).hasClass(`callout-${style}`);
+                assert.dom(`[data-test-result="${code}"]`).hasClass(`app-ui-callout--${style}`);
                 assert.dom(`[data-test-result="${code}"]`).doesNotContainText('views.app.settings');
             }
         },

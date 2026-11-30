@@ -48,7 +48,7 @@ export default class SortableRowsModifier extends Modifier {
      * @method modify
      * @param {Element} element
      * @param {Array} positional
-     * @param {Object} named `handle` is the drag handle selector, `onMove(oldIndex, newIndex)` receives the move
+     * @param {Object} named `handle` is the drag handle selector, `container` (optional) is the selector of the element inside the modified one whose children are the rows (a component that renders its own table body), `onMove(oldIndex, newIndex)` receives the move
      * @public
      */
     modify(element, positional, named) {
@@ -58,7 +58,13 @@ export default class SortableRowsModifier extends Modifier {
             return;
         }
 
-        this.sortable = Sortable.create(element, {
+        const container = named.container ? element.querySelector(named.container) : element;
+
+        if (!container) {
+            return;
+        }
+
+        this.sortable = Sortable.create(container, {
             handle: named.handle,
             animation: 150,
             onEnd: (event) => this.finish(event)

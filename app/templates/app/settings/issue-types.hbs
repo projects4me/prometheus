@@ -1,69 +1,53 @@
 <section class="settings-issue-types">
-  <div class="row module issue-types">
-    <div class="col-md-12">
-      <AccessControl @aclContext="setting.read">
-        <div class="box box-primary list-view">
-          <div class="box-header with-border">
-            <h3 class="box-title">{{t "views.app.settings.issueTypes.title"}}</h3>
-            <div class="box-tools pull-right">
-              <AccessControl @aclContext="setting.update">
-                <AppUi::Button type="button" class="btn btn-primary btn-sm" data-btn="add-issue-type" @onClick={{this.showAddDialog}}>
-                  <AppUi::Icon @name="plus" />
-                  {{t "views.app.settings.issueTypes.add"}}
-                </AppUi::Button>
-              </AccessControl>
-            </div>
-          </div>
-
-          <div class="box-body no-padding">
-            <div class="callout callout-info" data-issue-types-info>
-              <p>{{t "views.app.settings.issueTypes.info"}}</p>
-            </div>
-
-            <table class="table table-hover" data-issue-types-table>
-              <thead>
-                <tr>
-                  <th>{{t "views.app.settings.issueTypes.labelColumn"}}</th>
-                  <th>{{t "views.app.settings.issueTypes.value"}}</th>
-                  <th>{{t "views.app.settings.issueTypes.description"}}</th>
-                  <th>{{t "views.app.settings.issueTypes.projectsUsing"}}</th>
-                  <th></th>
-                </tr>
-              </thead>
-              <tbody>
-                {{#each this.rows as |row|}}
-                  <tr data-issue-type={{row.type.id}}>
-                    <td data-column="label">{{row.label}}</td>
-                    <td data-column="value"><code>{{row.type.name}}</code></td>
-                    <td data-column="description">{{row.type.description}}</td>
-                    <td data-column="projectCount">{{if row.type.projectCount row.type.projectCount 0}}</td>
-                    <td class="text-right">
-                      <AccessControl @aclContext="setting.update">
-                        <AppUi::Button type="button" class="btn btn-box-tool" data-btn="edit-issue-type" title={{t "global.form.edit"}} @onClick={{fn this.showEditDialog row.type}}>
-                          <AppUi::Icon @name="pencil" />
-                        </AppUi::Button>
-                        <AppUi::Button type="button" class="btn btn-box-tool" data-btn="delete-issue-type" title={{t "global.form.delete"}} @onClick={{fn this.deleteIssueType row.type}}>
-                          <AppUi::Icon @name="trash" />
-                        </AppUi::Button>
-                      </AccessControl>
-                    </td>
-                  </tr>
-                {{else}}
-                  <tr>
-                    <td colspan="5" class="text-muted">{{t "views.app.settings.issueTypes.empty"}}</td>
-                  </tr>
-                {{/each}}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </AccessControl>
-    </div>
-  </div>
+  <AccessControl @aclContext="setting.read">
+    <AppUi::Box @variant="primary" @noPadding={{true}} @listView={{true}} data-issue-types-box>
+      <:header>{{t "views.app.settings.issueTypes.title"}}</:header>
+      <:tools>
+        <AccessControl @aclContext="setting.update">
+          <AppUi::Button @variant="primary" @size="sm" @icon="plus" @onClick={{this.showAddDialog}} data-btn="add-issue-type">
+            {{t "views.app.settings.issueTypes.add"}}
+          </AppUi::Button>
+        </AccessControl>
+      </:tools>
+      <:top>
+        <AppUi::Callout @variant="info" class="settings-issue-types__info" data-issue-types-info>
+          {{t "views.app.settings.issueTypes.info"}}
+        </AppUi::Callout>
+      </:top>
+      <:body>
+        <AppUi::DataTable @columns={{this.columns}} @rows={{this.rows}} data-issue-types-table>
+          <:cell as |row column|>
+            {{#if (eq column.key "label")}}
+              <span data-column="label">{{row.label}}</span>
+            {{else if (eq column.key "value")}}
+              <code data-column="value">{{row.type.name}}</code>
+            {{else if (eq column.key "description")}}
+              <span data-column="description">{{row.type.description}}</span>
+            {{else}}
+              <span data-column="projectCount">{{if row.type.projectCount row.type.projectCount 0}}</span>
+            {{/if}}
+          </:cell>
+          <:moreActions as |row|>
+            <AccessControl @aclContext="setting.update">
+              <AppUi::Button @variant="ghost" @size="sm" @icon="pencil" @onClick={{fn this.showEditDialog row.type}} data-btn="edit-issue-type">
+                {{t "global.form.edit"}}
+              </AppUi::Button>
+              <AppUi::Button @variant="ghost" @size="sm" @icon="trash" @onClick={{fn this.deleteIssueType row.type}} data-btn="delete-issue-type">
+                {{t "global.form.delete"}}
+              </AppUi::Button>
+            </AccessControl>
+          </:moreActions>
+          <:empty>
+            <AppUi::EmptyState @message={{t "views.app.settings.issueTypes.empty"}} />
+          </:empty>
+        </AppUi::DataTable>
+      </:body>
+    </AppUi::Box>
+  </AccessControl>
 
   {{#if this.editing}}
     <AppUi::Modal @title={{if this.editing.isNew "views.app.settings.issueTypes.add" "views.app.settings.issueTypes.edit"}} @confirmLabel="global.form.save" @closeLabel="global.form.cancel" @confirm={{this.saveIssueType}} @onClose={{this.removeModal}}>
-      <div class="box-body">
+      <div class="settings-modal-form">
         {{#each this.form.labels as |field|}}
           <FormFields::FieldText
             @placeholder={{t "views.app.settings.issueTypes.labelPlaceholder"}}

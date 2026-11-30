@@ -80,6 +80,7 @@ Build screens only from these. If a screen needs something none of them does, as
 | [Header](header.md) | `AppLayouts::ApplicationHeader`, `AppLayouts::ProjectSwitcher` | Restyle |
 | [Sidebar](sidebar.md) | `AppLayouts::ApplicationSidebar`, `AppUi::NavBar` | Restyle |
 | [Page head](page-head.md) | `AppUi::PageHead`, `AppLayouts::ApplicationContent` (page container) | New component |
+| [Settings sub-navigation](settings-nav.md) | `app/templates/app/settings.hbs` | Restyle |
 | [Tabs and breadcrumb](tabs-and-breadcrumb.md) | `AppUi::Tabs`, `.breadcrumb` | Restyle |
 | [Split view](split-view.md) | `AppUi::SplitView` | New component |
 

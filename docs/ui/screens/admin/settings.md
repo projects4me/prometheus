@@ -76,3 +76,11 @@ Admins maintain the system lists (issue types and statuses), the outgoing email 
 - A Created column for service clients: the `serviceclient` model has no created date in Prometheus today.
 - An active/inactive status for issue types.
 - Move up / Move down buttons for status order (keyboard path for drag).
+
+## Built (aprom-5162)
+- The shell is `AppUi::PageHead` plus the one sub-navigation ([settings-nav](../../components/settings-nav.md)); the in-page tab card is dropped. `app.settings` is in `NARROW_ROUTES`.
+- Issue types, statuses and service clients use `AppUi::DataTable` inside `AppUi::Box`; Edit and Delete are in the row menu (types, statuses), Enable/Disable are row buttons (clients). Pending requests and tokens are row lists, not tables.
+- Email is a `Box` (info) with Send test email, Cancel and Save in the footer.
+- Modals keep their per-locale fields, colour editing and Counts-as-done checkbox (`FieldSwitch` and the inline switch are not built).
+- Not built, as the spec leaves them to later issues: Move up / Move down buttons, the New token modal (the inline form stays), a Retry state per box.
+- Classes whose last template use this removed: `callout-success`, `text-green`, `lead`. `compat-classes.mjs` and `legacy/` are untouched.

@@ -1,84 +1,70 @@
 <section class="settings-issue-statuses">
-  <div class="row module issue-statuses">
-    <div class="col-md-12">
-      <AccessControl @aclContext="setting.read">
-        <div class="box box-primary list-view">
-          <div class="box-header with-border">
-            <h3 class="box-title">{{t "views.app.settings.issueStatuses.title"}}</h3>
-            <div class="box-tools pull-right">
-              <span class="text-muted" data-issue-statuses-info><AppUi::Icon @name="info-circle" /> {{t "views.app.settings.issueStatuses.info"}}</span>
+  <AccessControl @aclContext="setting.read">
+    <AppUi::Box @variant="primary" @noPadding={{true}} @listView={{true}} data-issue-statuses-box>
+      <:header>{{t "views.app.settings.issueStatuses.title"}}</:header>
+      <:tools>
+        <AccessControl @aclContext="setting.update">
+          <AppUi::Button @variant="primary" @size="sm" @icon="plus" @onClick={{this.showAddDialog}} data-btn="add-issue-status">
+            {{t "views.app.settings.issueStatuses.add"}}
+          </AppUi::Button>
+        </AccessControl>
+      </:tools>
+      <:top>
+        <AppUi::Callout @variant="info" class="settings-issue-statuses__info" data-issue-statuses-info>
+          {{t "views.app.settings.issueStatuses.info"}}
+        </AppUi::Callout>
+      </:top>
+      <:body>
+        <div {{sortable-rows container="tbody" handle=".settings-drag-handle" onMove=this.moveStatus}}>
+          <AppUi::DataTable @columns={{this.columns}} @rows={{this.rows}} data-issue-statuses-table>
+            <:cell as |row column|>
+              {{#if (eq column.key "label")}}
+                <AccessControl @aclContext="setting.update">
+                  <span class="settings-drag-handle" title={{t "views.app.settings.issueStatuses.drag"}}><AppUi::Icon @name="bars" /></span>
+                </AccessControl>
+                <span data-column="label"><span class="settings-status-label" style={{row.style}}>{{row.label}}</span></span>
+              {{else if (eq column.key "value")}}
+                <code data-column="value">{{row.status.name}}</code>
+              {{else if (eq column.key "done")}}
+                <span data-column="done">
+                  {{#if (eq row.status.done "1")}}
+                    <AppUi::Icon @name="check" /> {{t "views.app.settings.issueStatuses.yes"}}
+                  {{else}}
+                    <span class="settings-muted">{{t "views.app.settings.issueStatuses.no"}}</span>
+                  {{/if}}
+                </span>
+              {{else}}
+                <span data-column="issueCount">{{if row.status.issueCount row.status.issueCount 0}}</span>
+              {{/if}}
+            </:cell>
+            <:moreActions as |row|>
               <AccessControl @aclContext="setting.update">
-                <AppUi::Button type="button" class="btn btn-primary btn-sm" data-btn="add-issue-status" @onClick={{this.showAddDialog}}>
-                  <AppUi::Icon @name="plus" />
-                  {{t "views.app.settings.issueStatuses.add"}}
+                <AppUi::Button @variant="ghost" @size="sm" @icon="pencil" @onClick={{fn this.showEditDialog row.status}} data-btn="edit-issue-status">
+                  {{t "global.form.edit"}}
                 </AppUi::Button>
-              </AccessControl>
-            </div>
-          </div>
-
-          <div class="box-body no-padding">
-            <table class="table table-hover" data-issue-statuses-table>
-              <thead>
-                <tr>
-                  <th></th>
-                  <th>{{t "views.app.settings.issueStatuses.status"}}</th>
-                  <th>{{t "views.app.settings.issueStatuses.value"}}</th>
-                  <th>{{t "views.app.settings.issueStatuses.countsAsDone"}}</th>
-                  <th>{{t "views.app.settings.issueStatuses.issues"}}</th>
-                  <th></th>
-                </tr>
-              </thead>
-              <tbody {{sortable-rows handle=".drag-handle" onMove=this.moveStatus}}>
-                {{#each this.rows as |row|}}
-                  <tr data-issue-status={{row.status.id}}>
-                    <td>
-                      <AccessControl @aclContext="setting.update">
-                        <span class="drag-handle text-muted" title={{t "views.app.settings.issueStatuses.drag"}}><AppUi::Icon @name="bars" /></span>
-                      </AccessControl>
-                    </td>
-                    <td data-column="label"><span class="label" style={{row.style}}>{{row.label}}</span></td>
-                    <td data-column="value"><code>{{row.status.name}}</code></td>
-                    <td data-column="done">
-                      {{#if (eq row.status.done "1")}}
-                        <AppUi::Icon @name="check" class="text-green" /> {{t "views.app.settings.issueStatuses.yes"}}
-                      {{else}}
-                        <span class="text-muted">{{t "views.app.settings.issueStatuses.no"}}</span>
-                      {{/if}}
-                    </td>
-                    <td data-column="issueCount">{{if row.status.issueCount row.status.issueCount 0}}</td>
-                    <td class="text-right">
-                      <AccessControl @aclContext="setting.update">
-                        <AppUi::Button type="button" class="btn btn-box-tool" data-btn="edit-issue-status" title={{t "global.form.edit"}} @onClick={{fn this.showEditDialog row.status}}>
-                          <AppUi::Icon @name="pencil" />
-                        </AppUi::Button>
-                        {{#if row.isUsed}}
-                          <button type="button" class="btn btn-box-tool" data-btn="delete-issue-status" disabled title={{t "views.app.settings.issueStatuses.deleteBlocked" count=row.status.issueCount}}>
-                            <AppUi::Icon @name="trash" />
-                          </button>
-                        {{else}}
-                          <AppUi::Button type="button" class="btn btn-box-tool" data-btn="delete-issue-status" title={{t "global.form.delete"}} @onClick={{fn this.deleteIssueStatus row.status}}>
-                            <AppUi::Icon @name="trash" />
-                          </AppUi::Button>
-                        {{/if}}
-                      </AccessControl>
-                    </td>
-                  </tr>
+                {{#if row.isUsed}}
+                  <AppUi::Button @variant="ghost" @size="sm" @icon="trash" disabled={{true}} title={{t "views.app.settings.issueStatuses.deleteBlocked" count=row.status.issueCount}} data-btn="delete-issue-status">
+                    {{t "global.form.delete"}}
+                  </AppUi::Button>
                 {{else}}
-                  <tr>
-                    <td colspan="6" class="text-muted">{{t "views.app.settings.issueStatuses.empty"}}</td>
-                  </tr>
-                {{/each}}
-              </tbody>
-            </table>
-          </div>
+                  <AppUi::Button @variant="ghost" @size="sm" @icon="trash" @onClick={{fn this.deleteIssueStatus row.status}} data-btn="delete-issue-status">
+                    {{t "global.form.delete"}}
+                  </AppUi::Button>
+                {{/if}}
+              </AccessControl>
+            </:moreActions>
+            <:empty>
+              <AppUi::EmptyState @message={{t "views.app.settings.issueStatuses.empty"}} />
+            </:empty>
+          </AppUi::DataTable>
         </div>
-      </AccessControl>
-    </div>
-  </div>
+      </:body>
+    </AppUi::Box>
+  </AccessControl>
 
   {{#if this.editing}}
     <AppUi::Modal @title={{if this.editing.isNew "views.app.settings.issueStatuses.add" "views.app.settings.issueStatuses.edit"}} @confirmLabel="global.form.save" @closeLabel="global.form.cancel" @confirm={{this.saveIssueStatus}} @onClose={{this.removeModal}}>
-      <div class="box-body">
+      <div class="settings-modal-form">
         {{#each this.form.labels as |field|}}
           <FormFields::FieldText
             @placeholder={{t "views.app.settings.issueStatuses.labelPlaceholder"}}
@@ -115,8 +101,8 @@
         {{/if}}
         <div class="issue-status-color" data-field="issuestatus.color">
           <div class="issue-status-color-preview" data-field="issuestatus.color.preview">
-            <span class="text-muted">{{t "views.app.settings.issueStatuses.colorPreview"}}:</span>
-            <span class="label" style={{this.previewStyle}}>{{this.previewLabel}}</span>
+            <span class="settings-muted">{{t "views.app.settings.issueStatuses.colorPreview"}}:</span>
+            <span class="settings-status-label" style={{this.previewStyle}}>{{this.previewLabel}}</span>
           </div>
           <div class="issue-status-color-fields">
             <FormFields::FieldText
@@ -137,7 +123,7 @@
             />
           </div>
         </div>
-        <div class="form-field" data-field="issuestatus.done">
+        <div class="settings-modal-form__done" data-field="issuestatus.done">
           <label>
             <input type="checkbox" checked={{eq this.editing.done "1"}} {{on "change" this.toggleDone}}>
             {{t "views.app.settings.issueStatuses.countsAsDoneHelp"}}

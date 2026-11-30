@@ -57,6 +57,24 @@ export default class AppSettingsServicesController extends Controller {
     kindOptions = [{ value: 'runtime', label: 'runtime' }, { value: 'hermes', label: 'hermes' }];
 
     /**
+     * The columns of the service clients' `<AppUi::DataTable>`; the template's cell block draws them.
+     *
+     * @property clientColumns
+     * @type Array
+     * @public
+     */
+    get clientColumns() {
+        let t = (key) => this.intl.t(`views.app.settings.services.${key}`);
+
+        return [
+            { key: 'name', label: t('name'), role: 'main' },
+            { key: 'kind', label: t('kind'), role: 'lo' },
+            { key: 'status', label: t('status') },
+            { key: 'lastUsed', label: t('lastUsed'), role: 'lo' }
+        ];
+    }
+
+    /**
      * The service clients listed on the page, read from the route model.
      *
      * @property serviceClients
@@ -252,7 +270,7 @@ export default class AppSettingsServicesController extends Controller {
             .map(request => {
                 let left = Math.ceil((this.toTime(request.expiresAt) - now) / 60000);
                 let expired = request.status === 'expired' || left <= 0;
-                return { record: request, expired, minutesLeft: expired ? 0 : left };
+                return { id: request.id, record: request, expired, minutesLeft: expired ? 0 : left };
             });
     }
 
@@ -267,7 +285,7 @@ export default class AppSettingsServicesController extends Controller {
         let now = Date.now();
         return this.tokens.map(token => {
             let state = token.usedAt ? 'used' : (this.toTime(token.expiresAt) <= now ? 'expired' : 'active');
-            return { record: token, state };
+            return { id: token.id, record: token, state };
         });
     }
 

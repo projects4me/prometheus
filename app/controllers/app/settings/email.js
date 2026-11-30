@@ -109,7 +109,22 @@ export default class AppSettingsEmailController extends PrometheusCreateControll
      * @type String
      * @public
      */
-    @tracked recipient = '';
+    @tracked _recipient = '';
+
+    get recipient() {
+        return this._recipient;
+    }
+
+    set recipient(value) {
+        this._recipient = value;
+        this.validate({ recipient: value }, 'testForm').then((validation) => {
+            if (this.isDestroying || this.isDestroyed) {
+                return;
+            }
+
+            this.recipientValid = validation.isValid;
+        });
+    }
 
     /**
      * Whether the recipient is a valid email address.
@@ -330,7 +345,7 @@ export default class AppSettingsEmailController extends PrometheusCreateControll
     @action openTest() {
         this.testResult = null;
         this.testOpen = true;
-        this.setRecipient(this.currentUser.user?.email ?? '');
+        this.recipient = this.currentUser.user?.email ?? '';
     }
 
     /**
@@ -341,17 +356,6 @@ export default class AppSettingsEmailController extends PrometheusCreateControll
      */
     @action closeTest() {
         this.testOpen = false;
-    }
-
-    /**
-     * Sets the recipient from the input and checks it.
-     *
-     * @method updateRecipient
-     * @param {Event} event
-     * @protected
-     */
-    @action updateRecipient(event) {
-        this.setRecipient(event.target.value);
     }
 
     /**
@@ -387,20 +391,6 @@ export default class AppSettingsEmailController extends PrometheusCreateControll
      */
     @action cancelEmail() {
         this.loadSettings(Object.values(this.records).filter(Boolean));
-    }
-
-    /**
-     * Sets the recipient and validates it with the form's email validation.
-     *
-     * @method setRecipient
-     * @param {string} value
-     * @private
-     */
-    setRecipient(value) {
-        this.recipient = value;
-        this.validate({ recipient: value }, 'testForm').then((validation) => {
-            this.recipientValid = validation.isValid;
-        });
     }
 
     /**

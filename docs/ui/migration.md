@@ -157,7 +157,7 @@ Screens use these, but the canvas library has no card for them. Write their comp
 (rule R6), or before, if the issue needs a decision:
 
 - ~~`PageHead`~~: done, [components/page-head.md](components/page-head.md) (aprom-5118).
-- Settings sub-navigation (markup in `settings.hbs` today).
+- ~~Settings sub-navigation~~: done, [components/settings-nav.md](components/settings-nav.md) (aprom-5162).
 - ~~`AppUi::GanttChart::DependencyLayer`, `AppUi::GanttChart::LinkTypePicker`, `Issue::LinkIssueModal`~~: done (aprom-5153),
   [dependency-layer.md](components/dependency-layer.md), [link-type-picker.md](components/link-type-picker.md), [link-issue-modal.md](components/link-issue-modal.md).
 - ~~`Issue::BlockedByLabel` / `Issue::BlockedByTag`, `IntervalSelector`~~: done (aprom-5154), [blocked-by-label.md](components/blocked-by-label.md), [interval-selector.md](components/interval-selector.md).

@@ -150,6 +150,24 @@ export default class AppSettingsIssueTypesController extends PrometheusCreateCon
     }
 
     /**
+     * The columns of the list's `<AppUi::DataTable>`; the template's cell block draws them.
+     *
+     * @property columns
+     * @type Array
+     * @public
+     */
+    get columns() {
+        let t = (key) => this.intl.t(`views.app.settings.issueTypes.${key}`);
+
+        return [
+            { key: 'label', label: t('labelColumn'), role: 'main' },
+            { key: 'value', label: t('value'), role: 'lo' },
+            { key: 'description', label: t('description'), role: 'lo' },
+            { key: 'projectCount', label: t('projectsUsing'), role: 'lo' }
+        ];
+    }
+
+    /**
      * The row view-models of the list, each with the label of the type.
      *
      * @property rows
@@ -158,6 +176,7 @@ export default class AppSettingsIssueTypesController extends PrometheusCreateCon
      */
     get rows() {
         return this.issueTypes.map((type) => ({
+            id: type.id,
             type,
             label: issueTypeRecordLabel(this.intl, type)
         }));
