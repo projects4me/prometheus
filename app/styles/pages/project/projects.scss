@@ -1,41 +1,33 @@
-// Projects list page (templates/app/projects/index.hbs, root class .projects): the nav pills and their filter.
+// Projects list page (templates/app/projects/index.hbs, root class .projects-list): the workspace filter row,
+// the name cell and the footer note.
 
-.projects {
-  .nav-pills {
-    > li > a {
-      margin-right: 2rem;
-    }
+.projects-list {
+  &__workspace {
+    align-items: center;
+    border-bottom: 0.1rem solid var(--p4m-color-border);
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--p4m-space-8);
+    padding: var(--p4m-space-8) var(--p4m-space-12);
+  }
 
-    a:hover {
-      color: var(--p4m-color-brand);
-    }
+  &__workspace-label,
+  &__muted,
+  &__note {
+    color: var(--p4m-color-text-muted);
+  }
 
-    .btn-group > .btn-box-tool:hover > .fa {
-      color: var(--p4m-color-brand);
-    }
+  &__name {
+    display: flex;
+    flex-direction: column;
+    gap: var(--p4m-space-4);
+  }
 
-    .dropdown-menu > li > a:hover {
-      background-color: var(--p4m-color-surface);
-    }
+  &__code {
+    white-space: nowrap;
+  }
 
-    .dropdown-menu li + li {
-      border-top: 0.1rem solid var(--p4m-color-border);
-    }
-
-    .search-name {
-      margin-right: 1rem;
-    }
-
-    .btn-group {
-      position: absolute;
-      right: 1rem;
-      top: 0.3rem;
-    }
-
-    .fa-filter {
-      position: absolute;
-      right: 0.5rem;
-      top: 1rem;
-    }
+  &__note {
+    font-size: var(--p4m-font-size-sm);
   }
 }

@@ -1,18 +1,21 @@
-<section class="content-header">
-  <h1>
-    {{t "global.module.plural.project"}}
-  </h1>
-</section>
+<div class="projects-list" data-test-projects-list>
+  <AppUi::PageHead @title={{t "global.module.plural.project"}}>
+    <:actions>
+      <AppUi::Button
+        data-btn="create-project"
+        @icon="plus"
+        @variant="primary"
+        @onClick={{this.createProject}}
+        @aclContext="project.create"
+      >{{t "views.app.project.list.create"}}</AppUi::Button>
+    </:actions>
+  </AppUi::PageHead>
 
-
-<section class="content">
-  <div class="row module projects project">
-    <div class="col-md-12">
-
-      <AccessControl @aclContext="project.read">
-        <div class="box box-primary list-view">
-          <div class="box-header with-border">
-
+  <AccessControl @aclContext="project.read">
+    <AppUi::Box @listView={{true}} @noPadding={{true}} class="module projects project">
+      <:top>
+        <AppUi::ListToolbar>
+          <:search>
             {{#if this.querySchema}}
               <EzSearch
                 @schema={{this.querySchema}}
@@ -26,228 +29,148 @@
                 @aclContext="project.read"
               />
             {{/if}}
-            {{#if this.saveSearchDialog}}
-              <AppUi::Modal
-                  @title="global.form.savesearch"
-                  @confirmLabel="global.form.save"
-                  @closeLabel="global.form.cancel"
-                  @confirm={{this.saveEzSearch}}
-                  @onClose={{this.removeSaveSearchDialog}}>
+          </:search>
+          <:selection>
+            <AppUi::Button data-btn="delete-projects" @variant="default" @size="sm" @iconOnly={{true}} @icon="trash-o" aria-label={{t "global.form.delete"}} {{tooltip (t "global.form.delete")}} @onClick={{this.deleteSelected}} @aclContext="project.delete" />
+            <AppUi::Button data-btn="mass-update-projects" @variant="default" @size="sm" @iconOnly={{true}} @icon="pencil" aria-label={{t "global.form.massupdate"}} {{tooltip (t "global.form.massupdate")}} @onClick={{this.showMassUpdateDialog}} @aclContext="project.update" />
+            <AppUi::Button data-btn="export-projects" @variant="default" @size="sm" @iconOnly={{true}} @icon="download" aria-label={{t "global.form.export"}} {{tooltip (t "global.form.export")}} @onClick={{this.showExportDialog}} />
+          </:selection>
+          <:pager>
+            <span class="list-view-count">{{t "global.list.selectedCount" count=this.checkboxCount}}</span>
+            <AppUi::Pager @offset={{this.offset}} @limit={{this.pageSize}} @count={{this.model.length}} @hasMore={{if this.model.meta.links.next true false}} @onPageChange={{this.changeOffset}} />
+          </:pager>
+        </AppUi::ListToolbar>
+        {{#if this.workspaceOptions.length}}
+          <div class="projects-list__workspace" data-test-projects-workspace-filter>
+            <span class="projects-list__workspace-label">{{t "views.app.project.list.workspace"}}</span>
+            {{#if this.manyWorkspaces}}
+              <FormFields::FieldRelate
+                @renderInPlace={{true}}
+                @placeholder={{t "views.app.project.list.workspaceAll"}}
+                @options={{this.workspaceOptions}}
+                @selected={{find-by "id" this.activeWorkspaceId this.workspaceOptions}}
+                @searchField="name"
+                @onchange={{this.selectWorkspace}}
+                @relateType="relate-simple"
+                @data-field="project.workspaceFilter"
+              />
+            {{else}}
+              <AppUi::Button data-workspace-filter="all" @size="sm" @variant={{if this.activeWorkspaceId "default" "primary"}} @onClick={{fn this.filterByWorkspace null}}>{{t "views.app.project.list.workspaceAll"}}</AppUi::Button>
+              {{#each this.workspaceOptions as |workspace|}}
+                <AppUi::Button data-workspace-filter={{workspace.id}} @size="sm" @variant={{if (eq workspace.id this.activeWorkspaceId) "primary" "default"}} @onClick={{fn this.filterByWorkspace workspace.id}}>{{workspace.name}}</AppUi::Button>
+              {{/each}}
+            {{/if}}
+          </div>
+        {{/if}}
+      </:top>
+      <:body>
+        <AppUi::DataTable @columns={{this.columns}} @rows={{this.model}} @sort={{this.sort}} @order={{this.order}} @selectable={{true}} @onSort={{this.sortData}} @onSelect={{this.selectRow}} @onSelectAll={{this.selectRows}}>
+          <:cell as |project column|>
+            {{#if (eq column.key "name")}}
+              <span class="projects-list__name" data-test-project-name>
+                <LinkTo @route="app.project" @model={{project.shortCode}}>{{project.name}}</LinkTo>
+                <code class="projects-list__code">{{project.shortCode}}</code>
+              </span>
+            {{else if (eq column.key "workspace")}}
+              {{#if project.workspace.id}}
+                <LinkTo @route="app.workspace" @model={{project.workspace.shortCode}}>{{project.workspace.name}}</LinkTo>
+                {{#if (eq project.workspace.projectCount 1)}}<em class="projects-list__muted">{{t "views.app.project.list.onlyProject"}}</em>{{/if}}
+              {{else}}
+                <span class="projects-list__muted">&mdash;</span>
+              {{/if}}
+            {{else if (eq column.key "openIssueCount")}}
+              {{project.openIssueCount}}
+            {{else if (eq column.key "activeMilestoneName")}}
+              {{#if project.activeMilestoneName}}{{project.activeMilestoneName}}{{else}}<span class="projects-list__muted">&mdash;</span>{{/if}}
+            {{else if (eq column.key "manager")}}
+              {{#if project.manager.id}}<AppUi::UserChip @user={{project.manager}} @linked={{true}} />{{/if}}
+            {{else if (eq column.key "status")}}
+              <AppUi::StatusLabel @status={{project.status}} />
+            {{else if (eq column.key "dateModified")}}
+              {{format-date date=project.dateModified}}
+            {{else if (eq column.key "members")}}
+              <Project::MemberAvatars @members={{project.members}} />
+            {{/if}}
+          </:cell>
+          <:empty>
+            <Exceptions::NothingFound @description={{t "views.app.user.page.latestProjects.noProject"}} />
+          </:empty>
+        </AppUi::DataTable>
+      </:body>
+      <:footer>
+        <span class="projects-list__note">{{t "views.app.project.list.workspaceNote"}}</span>
+      </:footer>
+    </AppUi::Box>
 
-                <div class="ember-view">
-                  <label>{{t "views.app.project.list.savedsearch.query"}}</label>
-                  <span data-save-search-query>{{this.saveSearchQuery}}</span>
-                </div>
+        {{#if this.saveSearchDialog}}
+          <AppUi::Modal
+              @title="global.form.savesearch"
+              @confirmLabel="global.form.save"
+              @closeLabel="global.form.cancel"
+              @confirm={{this.saveEzSearch}}
+              @onClose={{this.removeSaveSearchDialog}}>
 
-                <FormFields::FieldText
-                  @placeholder={{t "views.app.project.list.savedsearch.inputname"}}
-                  @label={{t "views.app.project.list.savedsearch.name"}}
-                  @value={{this.newSavedsearch.name}}
-                  @aclContex="App.Project.List.SavedSearch.Create.Name"
+            <div class="ember-view">
+              <label>{{t "views.app.project.list.savedsearch.query"}}</label>
+              <span data-save-search-query>{{this.saveSearchQuery}}</span>
+            </div>
+
+            <FormFields::FieldText
+              @placeholder={{t "views.app.project.list.savedsearch.inputname"}}
+              @label={{t "views.app.project.list.savedsearch.name"}}
+              @value={{this.newSavedsearch.name}}
+              @aclContex="App.Project.List.SavedSearch.Create.Name"
+            />
+
+          </AppUi::Modal>
+        {{/if}}
+
+        {{!-- Modals --}}
+        {{#if this.exportDialog}}
+          <AppUi::Modal
+              @title="global.form.export"
+              @confirmLabel="global.form.export"
+              @closeLabel="global.form.cancel"
+              @confirm={{this.exportModules}}
+              @onClose={{this.removeExportDialog}}>
+              
+              <div class="form-group">
+                <FormFields::FieldRelateMulti
+                  @renderInPlace={{true}}
+                  @options={{get-relationships "project" this.store}}
+                  @placeholder={{t "views.app.module.list.export.selectRelationship.placeholder"}}
+                  @selected={{this.exportRelationships}}
+                  @onchange={{fn this.selectStatic this 'exportRelationships'}}
+                  @label={{t "views.app.module.list.export.selectRelationship.label" moduleName=(lowercase (t "global.module.plural.project"))}}
+                  @relateType="relate-simple"
+                  @closeOnSelect={{false}}
                 />
-
-              </AppUi::Modal>
-            {{/if}}
-            {{!-- /.box-tools --}}
-          </div>
-          {{!-- /.box-header --}}
-          <div class="box-body no-padding">
-            <div class="list-controls">
-              {{!-- Check all button --}}
-              <span class="btn btn-default btn-sm checkbox-toggle" {{tooltip (t "global.list.selectAll")}}>
-                <FormFields::FieldCheckbox @select={{this.selectAll}} @data-select="all" @aclContex="App.Project.List.SelectAllProjects"/>
-              </span>
-              <div class="btn-group">
-                <AppUi::Button type="button" class="btn btn-default btn-sm" data-btn="delete-projects" aria-label={{t "global.form.delete"}} {{tooltip (t "global.form.delete")}} @onClick={{this.deleteSelected}} @aclContext="project.delete"><AppUi::Icon @name="trash-o" /></AppUi::Button>
-                <AppUi::Button type="button" class="btn btn-default btn-sm" data-btn="mass-update-projects" aria-label={{t "global.form.massupdate"}} {{tooltip (t "global.form.massupdate")}} @onClick={{this.showMassUpdateDialog}} @aclContext="project.update"><AppUi::Icon @name="pencil" /></AppUi::Button>
-                <AppUi::Button type="button" class="btn btn-default btn-sm" aria-label={{t "global.form.export"}} {{tooltip (t "global.form.export")}} @onClick={{this.showExportDialog}}><AppUi::Icon @name="download" /></AppUi::Button>
               </div>
-              <div class="pull-right">
-                <span class="list-view-count">{{t "global.list.selectedCount" count=this.checkboxCount}}</span>
-                {{add (mult (sub this.page 1) 20) 1}}-{{add (mult (sub this.page 1) 20) this.model.length}} / {{add (mult (sub this.page 1) 20) this.model.length}}
-                {{#if this.model.meta.links.next}}+{{/if}}
-                <div class="btn-group">
-                  {{#if this.model.meta.links.prev}}
-                    <AppUi::Button type="button" class="btn btn-default btn-sm" aria-label={{t "global.list.prevPage"}} {{tooltip (t "global.list.prevPage")}} @onClick={{fn this.paginate (get-page this.model.meta.links.prev.href)}} @aclContext="project.read"><AppUi::Icon @name="chevron-left" /></AppUi::Button>
-                  {{else}}
-                    <AppUi::Button type="button" class="btn btn-default btn-sm disabled" aria-label={{t "global.list.prevPage"}} {{tooltip (t "global.list.prevPage")}}><AppUi::Icon @name="chevron-left" /></AppUi::Button>
-                  {{/if}}
-                  {{#if this.model.meta.links.next}}
-                    <AppUi::Button type="button" class="btn btn-default btn-sm" aria-label={{t "global.list.nextPage"}} {{tooltip (t "global.list.nextPage")}} @onClick={{fn this.paginate (get-page this.model.meta.links.next.href)}} @aclContext="project.read"><AppUi::Icon @name="chevron-right" /></AppUi::Button>
-                  {{else}}
-                    <AppUi::Button type="button" class="btn btn-default btn-sm disabled" aria-label={{t "global.list.nextPage"}} {{tooltip (t "global.list.nextPage")}}><AppUi::Icon @name="chevron-right" /></AppUi::Button>
-                  {{/if}}
-                </div>
-                {{!-- /.btn-group --}}
+          </AppUi::Modal>
+        {{/if}}
+        {{#if this.massUpdateDialog}}
+          <AppUi::Modal
+              @title="global.form.massupdate"
+              @confirmLabel="global.form.save"
+              @closeLabel="global.form.cancel"
+              @confirm={{this.massUpdateProject}}
+              @onClose={{this.removeMassUpdateDialog}}>
+
+              <div class="form-group">
+                <FormFields::FieldRelate
+                  @renderInPlace={{true}}
+                  @placeholder={{t "views.app.project.create.statusplaceholder"}}
+                  @label={{t "views.app.project.create.status"}}
+                  @value={{this.massUpdateModel.status}}
+                  @options={{this.statusOptions}}
+                  @selected={{find-by "value" this.massUpdateModel.status this.statusOptions}}
+                  @searchField="label"
+                  @onchange={{fn this.selectRelated this.massUpdateModel 'status'}}
+                  @relateType="relate-simple"
+                  @data-field="project.status"
+                />
               </div>
-              {{!-- /.pull-right --}}
-            </div>
-            {{#if this.workspaceOptions.length}}
-              <div class="list-controls project-workspace-filter">
-                <span class="text-muted">{{t "views.app.project.list.workspace"}}</span>
-                {{#if this.manyWorkspaces}}
-                  <FormFields::FieldRelate
-                    @renderInPlace={{true}}
-                    @placeholder={{t "views.app.project.list.workspaceAll"}}
-                    @options={{this.workspaceOptions}}
-                    @selected={{find-by "id" this.activeWorkspaceId this.workspaceOptions}}
-                    @searchField="name"
-                    @onchange={{this.selectWorkspace}}
-                    @relateType="relate-simple"
-                    @data-field="project.workspaceFilter"
-                  />
-                {{else}}
-                  <div class="btn-group">
-                    <button type="button" class="btn btn-default btn-sm {{unless this.activeWorkspaceId "active"}}" data-workspace-filter="all" {{on "click" (fn this.filterByWorkspace null)}}>{{t "views.app.project.list.workspaceAll"}}</button>
-                    {{#each this.workspaceOptions as |workspace|}}
-                      <button type="button" class="btn btn-default btn-sm {{if (eq workspace.id this.activeWorkspaceId) "active"}}" data-workspace-filter={{workspace.id}} {{on "click" (fn this.filterByWorkspace workspace.id)}}>{{workspace.name}}</button>
-                    {{/each}}
-                  </div>
-                {{/if}}
-              </div>
-            {{/if}}
-            <div class="table-responsive list-view">
-              <table class="table table-hover table-striped">
-                <thead>
-                  <tr>
-                    <th class="select-box"></th>
-                    <th data-sort="Project.name">{{t "views.app.project.list.name"}} <AppUi::Button type="button" class="btn btn-box-tool" {{on "click" (fn this.sortData 'Project.name')}}><AppUi::Icon @name="sort" /></AppUi::Button></th>
-                    <th>{{t "views.app.project.list.workspace"}}</th>
-                    <th>{{t "views.app.project.list.openIssues"}}</th>
-                    <th>{{t "views.app.project.list.activeMilestone"}}</th>
-                    <th data-sort="manager.name">{{t "views.app.project.list.manager"}} <AppUi::Button type="button" class="btn btn-box-tool" {{on "click" (fn this.sortData 'manager.name')}}><AppUi::Icon @name="sort" /></AppUi::Button></th>
-                    <th data-sort="Project.status">{{t "views.app.project.list.status"}} <AppUi::Button type="button" class="btn btn-box-tool" {{on "click" (fn this.sortData 'Project.status')}}><AppUi::Icon @name="sort" /></AppUi::Button></th>
-                    <th data-sort="Project.dateModified">{{t "views.app.project.list.date"}} <AppUi::Button type="button" class="btn btn-box-tool" {{on "click" (fn this.sortData 'Project.dateModified')}}><AppUi::Icon @name="sort" /></AppUi::Button></th>
-                    <th>{{t "views.app.project.list.members"}}</th>
-                  </tr>
-                </thead>
-
-                <tbody>
-                  {{#if this.model.length}}
-                    {{#each this.model as |project|}}
-                      <tr data-project-id={{project.id}}>
-                        <td class="select-box">
-                          <FormFields::FieldCheckbox @select={{this.select}} @data-select={{project.id}} @aclContex="App.Project.List.SelectProject"/>
-                        </td>
-                        
-                        <td class="project-name"><LinkTo @route="app.project" @model={{project.shortCode}}>{{project.name}}</LinkTo> <small class="text-muted project-code">{{project.shortCode}}</small></td>
-                        <td class="project-workspace">
-                          {{#if project.workspace.id}}
-                            <LinkTo @route="app.workspace" @model={{project.workspace.shortCode}}>{{project.workspace.name}}</LinkTo>
-                            {{#if (eq project.workspace.projectCount 1)}}<em class="text-muted">{{t "views.app.project.list.onlyProject"}}</em>{{/if}}
-                          {{/if}}
-                        </td>
-                        <td class="project-open-issues">{{project.openIssueCount}}</td>
-                        <td class="project-active-milestone">{{project.activeMilestoneName}}</td>
-                        <td class="project-manager"><LinkTo @route="app.user.page" @model={{project.manager.id}}>{{project.manager.name}}</LinkTo></td>
-                        <td class="project-status"><span class="badge {{project.status}}">{{t (concat "views.app.project.lists.status." project.status)}}</span></td>
-                        <td class="project-date">{{format-date date=project.dateModified}}</td>
-                        <td class="project-members"><Project::MemberAvatars @members={{project.members}} /></td>
-                      </tr>
-                    {{/each}}
-                  {{else}}
-                    <tr>
-                      <td colspan="100%">
-                        <Exceptions::NothingFound 
-                          @description={{t "views.app.user.page.latestProjects.noProject"}}
-                        />
-                      </td>
-                    </tr>
-                  {{/if}}
-                </tbody>
-              </table>
-              {{!-- /.table --}}
-            </div>
-            {{!-- /.mail-box-messages --}}
-          </div>
-          {{!-- /.box-body --}}
-          <div class="box-footer no-padding">
-            <div class="list-controls">
-
-              <span class="btn btn-default btn-sm checkbox-toggle" {{tooltip (t "global.list.selectAll")}}>
-                <FormFields::FieldCheckbox @select={{this.selectAll}} @data-select="all" @aclContex="App.Project.List.SelectAllProjects"/>
-              </span>
-              <div class="btn-group">
-                <AppUi::Button type="button" class="btn btn-default btn-sm" data-btn="delete-projects" aria-label={{t "global.form.delete"}} {{tooltip (t "global.form.delete")}} @onClick={{this.deleteSelected}} @aclContext="project.delete"><AppUi::Icon @name="trash-o" /></AppUi::Button>
-                <AppUi::Button type="button" class="btn btn-default btn-sm" data-btn="mass-update-projects" aria-label={{t "global.form.massupdate"}} {{tooltip (t "global.form.massupdate")}} @onClick={{this.showMassUpdateDialog}} @aclContext="project.update"><AppUi::Icon @name="pencil" /></AppUi::Button>
-                <AppUi::Button type="button" class="btn btn-default btn-sm" aria-label={{t "global.form.export"}} {{tooltip (t "global.form.export")}} @onClick={{this.showExportDialog}}><AppUi::Icon @name="download" /></AppUi::Button>
-              </div>
-              <div class="pull-right">
-                <span class="list-view-count">{{t "global.list.selectedCount" count=this.checkboxCount}}</span>
-                {{add (mult (sub this.page 1) 20) 1}}-{{add (mult (sub this.page 1) 20) this.model.length}} / {{add (mult (sub this.page 1) 20) this.model.length}}
-                {{#if this.model.meta.links.next}}+{{/if}}
-                <div class="btn-group">
-                  {{#if this.model.meta.links.prev}}
-                    <AppUi::Button type="button" class="btn btn-default btn-sm" aria-label={{t "global.list.prevPage"}} {{tooltip (t "global.list.prevPage")}} @onClick={{fn this.paginate (get-page this.model.meta.links.prev.href)}} @aclContext="project.read"><AppUi::Icon @name="chevron-left" /></AppUi::Button>
-                  {{else}}
-                    <AppUi::Button type="button" class="btn btn-default btn-sm disabled" aria-label={{t "global.list.prevPage"}} {{tooltip (t "global.list.prevPage")}}><AppUi::Icon @name="chevron-left" /></AppUi::Button>
-                  {{/if}}
-                  {{#if this.model.meta.links.next}}
-                    <AppUi::Button type="button" class="btn btn-default btn-sm" aria-label={{t "global.list.nextPage"}} {{tooltip (t "global.list.nextPage")}} @onClick={{fn this.paginate (get-page this.model.meta.links.next.href)}} @aclContext="project.read"><AppUi::Icon @name="chevron-right" /></AppUi::Button>
-                  {{else}}
-                    <AppUi::Button type="button" class="btn btn-default btn-sm disabled" aria-label={{t "global.list.nextPage"}} {{tooltip (t "global.list.nextPage")}}><AppUi::Icon @name="chevron-right" /></AppUi::Button>
-                  {{/if}}
-                </div>
-              </div>
-
-            </div>
-          </div>
-
-          <div class="box-footer text-muted project-workspace-note">{{t "views.app.project.list.workspaceNote"}}</div>
-
-          {{!-- Modals --}}
-          {{#if this.exportDialog}}
-            <AppUi::Modal
-                @title="global.form.export"
-                @confirmLabel="global.form.export"
-                @closeLabel="global.form.cancel"
-                @confirm={{this.exportModules}}
-                @onClose={{this.removeExportDialog}}>
-                
-                <div class="form-group">
-                  <FormFields::FieldRelateMulti
-                    @renderInPlace={{true}}
-                    @options={{get-relationships "project" this.store}}
-                    @placeholder={{t "views.app.module.list.export.selectRelationship.placeholder"}}
-                    @selected={{this.exportRelationships}}
-                    @onchange={{fn this.selectStatic this 'exportRelationships'}}
-                    @label={{t "views.app.module.list.export.selectRelationship.label" moduleName=(lowercase (t "global.module.plural.project"))}}
-                    @relateType="relate-simple"
-                    @closeOnSelect={{false}}
-                  />
-                </div>
-            </AppUi::Modal>
-          {{/if}}
-          {{#if this.massUpdateDialog}}
-            <AppUi::Modal
-                @title="global.form.massupdate"
-                @confirmLabel="global.form.save"
-                @closeLabel="global.form.cancel"
-                @confirm={{this.massUpdateProject}}
-                @onClose={{this.removeMassUpdateDialog}}>
-
-                <div class="form-group">
-                  <FormFields::FieldRelate
-                    @renderInPlace={{true}}
-                    @placeholder={{t "views.app.project.create.statusplaceholder"}}
-                    @label={{t "views.app.project.create.status"}}
-                    @value={{this.massUpdateModel.status}}
-                    @options={{this.statusOptions}}
-                    @selected={{find-by "value" this.massUpdateModel.status this.statusOptions}}
-                    @searchField="label"
-                    @onchange={{fn this.selectRelated this.massUpdateModel 'status'}}
-                    @relateType="relate-simple"
-                    @data-field="project.status"
-                  />
-                </div>
-            </AppUi::Modal>
-          {{/if}}
-
-        </div>
-      </AccessControl>
-      {{!-- /. box --}}
-    </div>
-    {{!-- /.col --}}
-  </div>
-  {{!-- /.row --}}
-</section>
+          </AppUi::Modal>
+        {{/if}}
+  </AccessControl>
+</div>

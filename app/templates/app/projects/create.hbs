@@ -1,9 +1,4 @@
-<section class="content-header">
-  <h1>
-    {{t (concat "views.app.project." this.layoutName ".header")}}
-    <small>{{this.model.name}}</small>
-  </h1>
-</section>
+<AppUi::PageHead @title={{t (concat "views.app.project." this.layoutName ".header")}} @meta={{this.model.name}} />
 
 <section class="content">
   <div class="create-project">
@@ -11,12 +6,9 @@
       <AccessControl @aclContext="project.create">
         <div class="col-md-8">
 
-          <div class="box box-primary issues-details">
-            <div class="box-header with-border">
-              <h3 class="box-title">{{t "views.app.project.create.project"}}</h3>
-            </div>
-            {{!-- /.box-header --}}
-            <div class="box-body no-padding">
+          <AppUi::Box class="issues-details">
+            <:header>{{t "views.app.project.create.project"}}</:header>
+            <:body>
 
               <div class="form-group">
                 <div class="field-group">
@@ -111,20 +103,17 @@
 
               </div>
 
-            </div>
-          </div>
+            </:body>
+          </AppUi::Box>
 
         </div>
       </AccessControl>
 
       <div class="col-md-4">
         <AccessControl @aclContext="project.create">
-          <div class="box box-warning project-people">
-            <div class="box-header with-border">
-              <h3 class="box-title">{{t "views.app.project.create.projectmanager"}}</h3>
-            </div>
-
-            <div class="box-body no-padding">
+          <AppUi::Box @variant="warning" class="project-people">
+            <:header>{{t "views.app.project.create.projectmanager"}}</:header>
+            <:body>
 
                 <FormFields::FieldRelate
                   @placeholder={{t "views.app.project.create.selectprojectmanager"}}
@@ -140,18 +129,15 @@
                   @message={{this.message.projectCreate.projectManager}}
               />
 
-            </div>
-          </div>
+            </:body>
+          </AppUi::Box>
         </AccessControl>
 
         {{#if (eq this.layoutName "create")}}
           <AccessControl @aclContext="project.create">
-            <div class="box box-danger project-issue-types">
-              <div class="box-header with-border">
-                <h3 class="box-title">{{t "views.app.project.create.issuetypes"}}</h3>
-              </div>
-
-              <div class="box-body no-padding">
+            <AppUi::Box @variant="info" class="project-issue-types">
+              <:header>{{t "views.app.project.create.issuetypes"}}</:header>
+              <:body>
 
                 <FormFields::FieldRelateMulti
                   @placeholder={{t "views.app.project.create.selectissuetypes"}}
@@ -172,16 +158,16 @@
                   @info={{t "views.app.project.create.issueTypesInfo"}}                                  
                 />
 
-              </div>
-            </div>
+              </:body>
+            </AppUi::Box>
           </AccessControl>
         {{/if}}
 
       </div>
 
       <div class="col-sm-12">
-        <AppUi::Button type="button" data-btn="save" class="btn btn-primary" @onClick={{fn this.save "projectCreate"}} @disableOnSuccess={{true}} @aclContext="project.create">{{t "global.form.save"}}</AppUi::Button>
-        <AppUi::Button type="button" data-btn="cancel" class="btn btn-default" @onClick={{this.cancel}}>{{t "global.form.cancel"}}</AppUi::Button>
+        <AppUi::Button data-btn="save" @variant="primary" @onClick={{fn this.save "projectCreate"}} @disableOnSuccess={{true}} @aclContext="project.create">{{t "global.form.save"}}</AppUi::Button>
+        <AppUi::Button data-btn="cancel" @variant="default" @onClick={{this.cancel}}>{{t "global.form.cancel"}}</AppUi::Button>
       </div>
 
     </div>

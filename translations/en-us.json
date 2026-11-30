@@ -1082,6 +1082,7 @@
           "manager": "Manager",
           "description": "Description",
           "workspace": "Workspace",
+          "create": "New project",
           "workspaceAll": "All",
           "onlyProject": "only project",
           "openIssues": "Open issues",

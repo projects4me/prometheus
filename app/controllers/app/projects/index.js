@@ -124,6 +124,74 @@ export default class AppProjectsIndexController extends PrometheusListController
     sort = 'Project.dateModified';
 
     /**
+     * Adds a row to the selection of the current page or removes it. The table draws buttons, not checkboxes,
+     * so `isAllSelected` (every row of the page selected) is counted from the ids, not read from the DOM.
+     *
+     * @method selectRow
+     * @param {String} id the id of the row's record
+     * @param {Boolean} isChecked whether the row is now selected
+     * @public
+     */
+    @action selectRow(id, isChecked) {
+        this.setRowsSelected([id], isChecked);
+    }
+
+    /**
+     * Selects or deselects every shown row; the table's header checkbox reports this.
+     *
+     * @method selectRows
+     * @param {Array} rows the rows shown
+     * @param {Boolean} isChecked whether they are now selected
+     * @public
+     */
+    @action selectRows(rows, isChecked) {
+        this.setRowsSelected(Array.from(rows).map((row) => String(row.id)), isChecked);
+    }
+
+    /**
+     * Updates the current page's selected ids in one pass, then the counts.
+     *
+     * @method setRowsSelected
+     * @param {Array} ids the ids to select or deselect
+     * @param {Boolean} isChecked whether they are now selected
+     * @private
+     */
+    setRowsSelected(ids, isChecked) {
+        let page = this.page.toString();
+        let current = this.selectedIds[page] || [];
+        let next = isChecked ? [...new Set([...current, ...ids])] : current.filter((item) => !ids.includes(item));
+
+        if (next.length) {
+            this.selectedIds[page] = next;
+        } else {
+            delete this.selectedIds[page];
+        }
+        let shown = Array.from(this.model).map((row) => String(row.id));
+        this.isAllSelected = shown.length > 0 && shown.every((id) => next.includes(id));
+        this.selectedCount = this.getTotalSelectedCount();
+    }
+
+    /**
+     * The columns of the list's `<AppUi::DataTable>`; the template's cell block draws them.
+     *
+     * @property columns
+     * @type Array
+     */
+    get columns() {
+        let t = (key) => this.intl.t(`views.app.project.list.${key}`);
+        return [
+            { key: 'name', label: t('name'), sortable: true, sortKey: 'Project.name', role: 'main' },
+            { key: 'workspace', label: t('workspace'), role: 'lo' },
+            { key: 'openIssueCount', label: t('openIssues') },
+            { key: 'activeMilestoneName', label: t('activeMilestone'), role: 'lo' },
+            { key: 'manager', label: t('manager'), sortable: true, sortKey: 'manager.name', role: 'lo' },
+            { key: 'status', label: t('status'), sortable: true, sortKey: 'Project.status' },
+            { key: 'members', label: t('members'), role: 'lo' },
+            { key: 'dateModified', label: t('date'), sortable: true, sortKey: 'Project.dateModified', role: 'lo' }
+        ];
+    }
+
+    /**
      * Formatted project status options for the mass update dialog.
      *
      * @property statusOptions

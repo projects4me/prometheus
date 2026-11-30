@@ -398,3 +398,6 @@ remove|ember-template-lint|no-curly-component-invocation|113|73|113|73|a5c5ac927
 remove|ember-template-lint|no-curly-component-invocation|114|69|114|69|17cfa1e2a6b1bd54efc833feaef6a8a7fdcee53e|1794614400000|||app/templates/app/project/issue/index.hbs
 add|ember-template-lint|require-valid-named-block-naming-format|80|16|80|16|5bd7151968b52ee3db77b21a9c264f6613065389|1794614400000|||app/components/app-ui/table.hbs
 remove|ember-template-lint|require-presentational-children|63|274|63|274|63c443659267531e85ec2cd9b1e0dd766efabbca|1795478400000|||app/components/idea/plan-box.hbs
+remove|ember-template-lint|no-empty-headings|2|2|2|2|cc239c596a1065fda3404189c7b76232c5b5e88a|1794614400000|||app/templates/app/projects/create-loading.hbs
+remove|ember-template-lint|no-empty-headings|2|2|2|2|cc239c596a1065fda3404189c7b76232c5b5e88a|1794614400000|||app/templates/app/projects/edit-loading.hbs
+remove|ember-template-lint|no-empty-headings|2|2|2|2|cc239c596a1065fda3404189c7b76232c5b5e88a|1794614400000|||app/templates/app/projects/index-loading.hbs
