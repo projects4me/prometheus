@@ -113,16 +113,17 @@ export function scopeOf(scope) {
  * @method runStatsOf
  * @param {Array} runs the workflowrun records of the workflow
  * @param {Number} [now] the current time in milliseconds
- * @return {Object} `{ count, last }` where last is a date string or null
+ * @return {Object} `{ count, last, lastStatus }` where last is a date string or null
  * @public
  */
 export function runStatsOf(runs, now = Date.now()) {
-    let dates = runs
-        .map(run => run.startedAt || run.dateCreated)
-        .filter(Boolean)
-        .sort((a, b) => new Date(b) - new Date(a));
+    let dated = runs
+        .map(run => ({ date: run.startedAt || run.dateCreated, status: run.status }))
+        .filter(entry => entry.date)
+        .sort((a, b) => new Date(b.date) - new Date(a.date));
     return {
-        count: dates.filter(date => now - new Date(date).getTime() <= 7 * DAY).length,
-        last: dates[0] ?? null
+        count: dated.filter(entry => now - new Date(entry.date).getTime() <= 7 * DAY).length,
+        last: dated[0]?.date ?? null,
+        lastStatus: dated[0]?.status ?? null
     };
 }

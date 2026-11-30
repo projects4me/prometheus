@@ -1,15 +1,25 @@
 // The workflows list page (templates/app/workflow/index.hbs). Owner: aprom-5102.
 
 .workflows-list {
-  .workflow-description {
+  &__description {
     display: block;
+    overflow-wrap: anywhere;
+    color: var(--p4m-color-text-muted);
   }
 
-  .workflow-actor {
-    display: inline-block;
-    margin: 0 4px 4px 0;
-    padding: 1px 6px;
-    border: 1px solid var(--p4m-color-border);
-    background: var(--p4m-grey-0);
+  &__actors {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--p4m-space-4) var(--p4m-space-8);
+  }
+
+  &__actor {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--p4m-space-4);
+  }
+
+  &__more {
+    color: var(--p4m-color-text-muted);
   }
 }
