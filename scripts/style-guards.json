@@ -75,7 +75,7 @@
   "borderRadius": {
     "base/animations/dot-pulse.scss": 2,
     "components/app-layouts/notifications-sidebar.scss": 1,
-    "components/app-ui-skeleton.scss": 3,
+    "components/app-ui-skeleton.scss": 2,
     "components/app-ui-toolbar.scss": 1,
     "components/app-ui/accordion.scss": 1,
     "components/app-ui/gantt-chart/dependency-layer.scss": 1,
