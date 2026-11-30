@@ -1,16 +1,13 @@
-<div class="box box-info linked-issues" data-test-linked-issues {{on-insert this.load}} {{on-update @issue.id this.load}}>
-  <div class="box-header with-border">
-    <h3 class="box-title">{{t "views.app.issue.detail.linkedIssues.title"}}</h3>
-    <div class="box-tools pull-right">
-      <AccessControl @aclContext="issue.update">
-        <button type="button" class="btn btn-box-tool" title={{t "views.app.issue.detail.linkedIssues.link"}} data-test-linked-issues-link {{on "click" this.openLink}}><AppUi::Icon @name="link" /> {{t "views.app.issue.detail.linkedIssues.link"}}</button>
-      </AccessControl>
-    </div>
-  </div>
-
-  <div class="box-body no-padding">
+<AppUi::Box @variant="info" class="linked-issues" data-test-linked-issues {{on-insert this.load}} {{on-update @issue.id this.load}}>
+  <:header>{{t "views.app.issue.detail.linkedIssues.title"}}</:header>
+  <:tools>
+    <AccessControl @aclContext="issue.update">
+      <AppUi::Button @variant="link" @size="sm" @icon="link" data-test-linked-issues-link @onClick={{this.openLink}}>{{t "views.app.issue.detail.linkedIssues.link"}}</AppUi::Button>
+    </AccessControl>
+  </:tools>
+  <:body>
     {{#if this.isLoading}}
-      <div class="text-center linked-issues-loading" data-test-linked-issues-loading>
+      <div class="linked-issues__loading" data-test-linked-issues-loading>
         <AppUi::Icon @name="spinner" @spin={{true}} />
       </div>
     {{else if this.loadFailed}}
@@ -38,14 +35,14 @@
               {{#each record.guides}}<span class="linked-issue-guide" data-test-linked-issue-guide aria-hidden="true"></span>{{/each}}
               {{#if record.isCurrent}}
                 #{{record.issue.issueNumber}} {{record.issue.subject}}
-                <small class="text-muted" data-test-linked-issue-current>({{t "views.app.issue.detail.linkedIssues.thisIssue"}})</small>
+                <small class="linked-issues__muted" data-test-linked-issue-current>({{t "views.app.issue.detail.linkedIssues.thisIssue"}})</small>
               {{else}}
                 <LinkTo @route="app.project.issue.page" @models={{array (lowercase record.issue.projectShortcode) record.issue.issueNumber}}>{{this.label record.issue}}</LinkTo>
                 {{record.issue.subject}}
               {{/if}}
             </span>
             {{#if record.error}}
-              <div class="text-danger small" data-test-linked-issue-error>{{t "views.app.issue.detail.linkedIssues.loadNextFailed"}}</div>
+              <div class="linked-issues__error" data-test-linked-issue-error>{{t "views.app.issue.detail.linkedIssues.loadNextFailed"}}</div>
             {{/if}}
           {{else if (eq column.key "status")}}
             <AppUi::StatusLabel @status={{record.issue.status}} />
@@ -63,8 +60,8 @@
         </:moreActions>
       </AppUi::DataTable>
     {{/if}}
-  </div>
-</div>
+  </:body>
+</AppUi::Box>
 
 {{#if this.showLink}}
   <Issue::LinkIssueModal @issue={{@issue}} @onLinked={{this.changed}} @onClose={{this.closeLink}} />

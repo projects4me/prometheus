@@ -1,409 +1,329 @@
-<div class="issue" {{did-insert this.markNotificationsAsRead}} {{did-update this.markNotificationsAsRead @issue.id}}>
-  <div class="row">
-    {{!-- The first Column that contains the issue details,etc --}}
-    <div class="col-md-{{if (and @quickView this.renderSingleColumn) '12' '8'}}">
+<div class="issue issue-detail {{if (and @quickView this.renderSingleColumn) "issue-detail--single"}}" {{on-insert this.markNotificationsAsRead}} {{on-update @issue.id this.markNotificationsAsRead}}>
+  <AccessControl @aclContext="issue.read">
+    {{!-- Issue head: meta row, subject, actions --}}
+    <AppUi::PageHead class="issue-detail__head" data-field="issue.subject">
+      <:title>
+        {{#if @quickView}}
+          <LinkTo @route="app.project.issue.page" target="_blank" @model={{this.issue.issueNumber}}>#{{this.issue.issueNumber}} - {{this.issue.subject}}</LinkTo>
+        {{else}}
+          <AccessControl @aclContext="issue.subject.read">
+            <span class="issue-subject">{{this.issue.subject}}</span>
+          </AccessControl>
+        {{/if}}
+      </:title>
+      <:meta>
+        {{#unless @quickView}}
+          <span class="issue-detail__key">#{{this.issue.issueNumber}}</span>
+          <span class="issue-detail__type">{{type-label this.issue.issuetype}}</span>
+          <AppUi::Dropdown class="issue-detail__status" @title={{t "views.app.issue.detail.status"}}>
+            <:button><AppUi::StatusLabel @status={{this.issue.status}} /></:button>
+            <:content>
+              {{#each @issueStatuses as |issuestatus|}}
+                {{#if (not-eq issuestatus.name this.issue.status)}}
+                  <button type="button" class="issue-detail__status-option" {{on "click" (fn this.updateStatus this.issue issuestatus.name)}}>
+                    <AppUi::StatusLabel @status={{issuestatus.name}} />
+                  </button>
+                {{/if}}
+              {{/each}}
+            </:content>
+          </AppUi::Dropdown>
+          <span class="issue-detail__priority">
+            <AppUi::PriorityIcon @priority={{this.issue.priority}} />
+            {{t (concat "views.app.issue.lists.priority." this.issue.priority)}}
+          </span>
+          <Issue::BlockedByLabel @issue={{this.issue}} @refreshKey={{this.linksVersion}} />
+        {{/unless}}
+      </:meta>
+      <:actions>
+        {{!-- AI Plan button --}}
+        {{#unless (or @quickView this.issue.isPlanned)}}
+          <AppUi::Button
+            data-btn="ai-plan"
+            @variant="ghost"
+            @size="sm"
+            {{tooltip (t 'views.app.issue.planWithAi.title')}}
+            aria-label={{t 'views.app.issue.planWithAi.title'}}
+            @onClick={{this.showIssuePlanDialog}}
+          >
+            <svg class="issue-detail__ai-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 78 76" fill="none" aria-hidden="true">
+              <path data-ai-btn fill-rule="evenodd" clip-rule="evenodd" d="M9.73381 0.86665C6.41996 1.92159 1.91324 6.6113 0.875631 10.0853C-0.241692 13.8247 -0.311698 53.8126 0.792455 57.8307C1.76006 61.3525 6.39917 65.9015 10.1781 67.0334C11.9879 67.5761 17.8774 67.8811 26.5311 67.8811C42.5416 67.8811 42.9367 67.7237 39.4295 62.7471L37.1852 59.5635H25.1434C13.0061 59.5635 11.0563 59.2315 9.22921 56.8513C8.08901 55.3666 7.98089 13.9792 9.10999 11.4999C9.53349 10.5711 10.6397 9.4649 11.5685 9.0414C13.9716 7.94695 54.3227 7.98022 56.3855 9.07814C59.3777 10.6723 59.5871 11.5928 59.6099 23.263C59.6259 31.3393 59.8726 34.6393 60.4985 35.1557C60.9754 35.5487 62.7685 35.9771 64.484 36.1067L67.6031 36.3437L67.7937 24.6181C67.9448 15.3302 67.7535 12.1979 66.8746 9.55155C65.5785 5.64993 61.7302 1.9812 57.6511 0.759215C54.0677 -0.31444 13.1544 -0.222947 9.73381 0.86665ZM23.2332 17.9918C22.4714 19.2241 13.8856 46.2042 13.8856 47.3645C13.8856 48.1609 14.542 48.4735 16.2111 48.4735C18.2406 48.4735 18.619 48.1865 19.1811 46.2208L19.8258 43.9681L26.1055 43.7706L32.3852 43.5724L33.0347 45.85C33.5455 47.6424 34.1028 48.1754 35.6526 48.3542C36.7353 48.4797 37.8928 48.3099 38.2255 47.9772C38.5693 47.6334 36.727 40.8858 33.9538 32.3277L29.0776 17.2827H26.3744C24.8877 17.2827 23.4737 17.6015 23.2332 17.9918ZM45.4043 18.1207C45.2081 18.6322 45.1319 25.5933 45.2351 33.5892L45.423 48.1269L47.6888 48.3452L49.9553 48.5636L49.7682 33.0964L49.5817 17.6293L47.6715 17.4095C46.541 17.2792 45.6157 17.5697 45.4043 18.1207ZM28.1398 30.6254C29.1795 33.7708 30.1742 36.7339 30.3502 37.2101C30.5845 37.8464 29.4921 38.0765 26.2455 38.0765H21.822L23.9055 31.4918C25.0512 27.8702 26.0473 24.9071 26.1187 24.9071C26.1901 24.9071 27.0994 27.48 28.1398 30.6254ZM59.0818 47.327C57.1847 52.617 55.0789 54.7567 49.6317 56.9296C47.3721 57.8314 45.4147 58.896 45.2809 59.296C45.1478 59.6959 47.1946 60.8687 49.8292 61.9021C55.4706 64.116 56.5664 65.1869 58.9632 70.8338C59.9537 73.1655 61.1008 75.1866 61.5139 75.3239C61.9271 75.4618 62.9979 73.6409 63.8942 71.2781C65.9222 65.932 67.7771 64.0862 73.4947 61.7261C75.9726 60.703 78 59.6176 78 59.314C78 59.0104 75.8208 57.8321 73.1578 56.696C70.4948 55.56 67.8131 54.1758 67.1983 53.6192C66.5835 53.0634 65.2042 50.4302 64.1326 47.7686C63.061 45.1062 61.8411 42.9284 61.4218 42.9284C61.0024 42.9284 59.9496 44.908 59.0818 47.327Z" fill="currentColor"/>
+            </svg>
+          </AppUi::Button>
+        {{/unless}}
 
-      {{!-- This are the issue details --}}
+        <AppUi::Button
+          data-btn="edit"
+          @variant="default"
+          @size="sm"
+          @icon="pencil"
+          @onClick={{fn this.editIssue this.issue.issueNumber}}
+          @aclContext="issue.update"
+        >{{t "global.form.edit"}}</AppUi::Button>
+
+        <AppUi::Button
+          data-btn="watcher"
+          @variant="default"
+          @size="sm"
+          @icon={{if this.isCoreMember "eye-slash" (if this.isWatching "eye-slash" "eye")}}
+          {{tooltip (t (if this.isWatching 'views.app.issue.watcher.watching' 'views.app.issue.watcher.notWatching'))}}
+          @onClick={{this.toggleWatcher}}
+          disabled={{this.isCoreMember}}
+        >{{t (if this.isWatching "views.app.issue.watcher.watching" "views.app.issue.watcher.watch")}}</AppUi::Button>
+
+        <AppUi::Button
+          data-btn="log-time"
+          @variant="default"
+          @size="sm"
+          @icon="clock-o"
+          @onClick={{this.showLogTimeDialog}}
+          @aclContext="timelog.create"
+        >{{t "views.app.issue.detail.timelog.log"}}</AppUi::Button>
+
+        {{#if (and @quickView (not @hideCloseButton))}}
+          <AppUi::Button
+            data-btn="close"
+            @variant="ghost"
+            @size="sm"
+            @icon="times"
+            {{tooltip (t 'views.app.issue.close')}}
+            aria-label={{t 'views.app.issue.close'}}
+            @onClick={{@closeIssueDetails}}
+          />
+        {{/if}}
+      </:actions>
+    </AppUi::PageHead>
+  </AccessControl>
+
+  <div class="issue-detail__layout">
+    <div class="issue-detail__column">
+
+      {{!-- Description --}}
       <AccessControl @aclContext="issue.read">
-        <div class="box box-primary issue-details" data-field="issue.subject">
-          <div class="box-header with-border box-header-no-content flex-row flex-jc-sb flex-ai-c">
-            {{#unless @quickView}}
-            <h2 class="box-title issue-title">{{type-label this.issue.issuetype}} - #{{this.issue.issueNumber}} | 
-              <AccessControl @aclContext="issue.subject.read">
-                <span class="issue-subject">{{this.issue.subject}}</span>
-              </AccessControl>
-
-              {{!-- Issue status dropdown --}}
-              <span class="issue-status">
-                <div class="dropdown">
-                  <span class="badge {{this.issue.status}}" style={{status-style this.issue.status}} {{dropdown-toggle}}>
-                    {{status-label this.issue.status}}
-                    <AppUi::Icon @name="caret-down" />
-                  </span>
-                  <ul class="dropdown-menu">
-                    {{#each @issueStatuses as |issuestatus|}}
-                      {{#if (not-eq issuestatus.name this.issue.status)}}
-                        <li>
-                          <div {{on "click" (fn this.updateStatus this.issue issuestatus.name)}}>
-                            <span class="badge {{issuestatus.name}}" style={{status-style issuestatus.name}}>{{status-label issuestatus.name}}</span>
-                          </div>
-                        </li>
-                      {{/if}}
-                    {{/each}}
-                  </ul>
-                </div>
-              </span>
-              <Issue::BlockedByLabel @issue={{this.issue}} @refreshKey={{this.linksVersion}} />
-            </h2>
-            {{else}}
-            <h4 class="box-title issue-title">
-              <LinkTo @route="app.project.issue.page" target="_blank" @model={{this.issue.issueNumber}}>#{{this.issue.issueNumber}} - {{this.issue.subject}}</LinkTo>
-            </h4>
-            {{/unless}}
-            {{!-- Issue Actions Toolbar --}}
-            <AppUi::Toolbar>
-              <:primary>
-                {{!-- AI Plan button --}}
-                {{#unless (or @quickView this.issue.isPlanned)}}
-                  <AppUi::Button 
-                    data-btn="ai-plan" 
-                    type="button" 
-                    class="btn btn-box-tool btn-no-outline" 
-                    {{tooltip (t 'views.app.issue.planWithAi.title')}} 
-                    aria-label={{t 'views.app.issue.planWithAi.title'}} 
-                    @onClick={{this.showIssuePlanDialog}}
-                  >
-                  <svg xmlns="http://www.w3.org/2000/svg" width="78" height="76" viewBox="0 0 78 76" fill="none">
-                  <path data-ai-btn fill-rule="evenodd" clip-rule="evenodd" d="M9.73381 0.86665C6.41996 1.92159 1.91324 6.6113 0.875631 10.0853C-0.241692 13.8247 -0.311698 53.8126 0.792455 57.8307C1.76006 61.3525 6.39917 65.9015 10.1781 67.0334C11.9879 67.5761 17.8774 67.8811 26.5311 67.8811C42.5416 67.8811 42.9367 67.7237 39.4295 62.7471L37.1852 59.5635H25.1434C13.0061 59.5635 11.0563 59.2315 9.22921 56.8513C8.08901 55.3666 7.98089 13.9792 9.10999 11.4999C9.53349 10.5711 10.6397 9.4649 11.5685 9.0414C13.9716 7.94695 54.3227 7.98022 56.3855 9.07814C59.3777 10.6723 59.5871 11.5928 59.6099 23.263C59.6259 31.3393 59.8726 34.6393 60.4985 35.1557C60.9754 35.5487 62.7685 35.9771 64.484 36.1067L67.6031 36.3437L67.7937 24.6181C67.9448 15.3302 67.7535 12.1979 66.8746 9.55155C65.5785 5.64993 61.7302 1.9812 57.6511 0.759215C54.0677 -0.31444 13.1544 -0.222947 9.73381 0.86665ZM23.2332 17.9918C22.4714 19.2241 13.8856 46.2042 13.8856 47.3645C13.8856 48.1609 14.542 48.4735 16.2111 48.4735C18.2406 48.4735 18.619 48.1865 19.1811 46.2208L19.8258 43.9681L26.1055 43.7706L32.3852 43.5724L33.0347 45.85C33.5455 47.6424 34.1028 48.1754 35.6526 48.3542C36.7353 48.4797 37.8928 48.3099 38.2255 47.9772C38.5693 47.6334 36.727 40.8858 33.9538 32.3277L29.0776 17.2827H26.3744C24.8877 17.2827 23.4737 17.6015 23.2332 17.9918ZM45.4043 18.1207C45.2081 18.6322 45.1319 25.5933 45.2351 33.5892L45.423 48.1269L47.6888 48.3452L49.9553 48.5636L49.7682 33.0964L49.5817 17.6293L47.6715 17.4095C46.541 17.2792 45.6157 17.5697 45.4043 18.1207ZM28.1398 30.6254C29.1795 33.7708 30.1742 36.7339 30.3502 37.2101C30.5845 37.8464 29.4921 38.0765 26.2455 38.0765H21.822L23.9055 31.4918C25.0512 27.8702 26.0473 24.9071 26.1187 24.9071C26.1901 24.9071 27.0994 27.48 28.1398 30.6254ZM59.0818 47.327C57.1847 52.617 55.0789 54.7567 49.6317 56.9296C47.3721 57.8314 45.4147 58.896 45.2809 59.296C45.1478 59.6959 47.1946 60.8687 49.8292 61.9021C55.4706 64.116 56.5664 65.1869 58.9632 70.8338C59.9537 73.1655 61.1008 75.1866 61.5139 75.3239C61.9271 75.4618 62.9979 73.6409 63.8942 71.2781C65.9222 65.932 67.7771 64.0862 73.4947 61.7261C75.9726 60.703 78 59.6176 78 59.314C78 59.0104 75.8208 57.8321 73.1578 56.696C70.4948 55.56 67.8131 54.1758 67.1983 53.6192C66.5835 53.0634 65.2042 50.4302 64.1326 47.7686C63.061 45.1062 61.8411 42.9284 61.4218 42.9284C61.0024 42.9284 59.9496 44.908 59.0818 47.327Z" fill="black"/>
-                  </svg>
-                  </AppUi::Button>
-                {{/unless}}
-                
-                {{!-- Edit issue button --}}
-                  <AppUi::Button 
-                    data-btn="edit" 
-                    type="button" 
-                    class="btn btn-box-tool btn-no-outline" 
-                    {{tooltip (t 'global.form.edit')}} 
-                    aria-label={{t 'global.form.edit'}} 
-                    @onClick={{fn this.editIssue this.issue.issueNumber}} 
-                    @aclContext="issue.update"
-                  >
-                    <AppUi::Icon @name="pencil" />
-                  </AppUi::Button>
-
-                {{!-- Watcher Issue button --}}
-                <div class="watcher-container">
-                  <AppUi::Button 
-                    data-btn="watcher" 
-                    type="button" 
-                    class="btn btn-box-tool btn-no-outline" 
-                    {{tooltip (t (if this.isWatching 'views.app.issue.watcher.watching' 'views.app.issue.watcher.notWatching'))}} 
-                    aria-label={{t (if this.isWatching 'views.app.issue.watcher.watching' 'views.app.issue.watcher.notWatching')}} 
-                    @onClick={{this.toggleWatcher}}
-                    disabled={{this.isCoreMember}}
-                  >
-                    {{#if this.isCoreMember}}
-                      <AppUi::Icon @name="eye-slash" />
-                    {{else}}
-                      <AppUi::Icon @name={{if this.isWatching "eye-slash" "eye"}} />
-                    {{/if}}
-                  </AppUi::Button>
-                  
-                  {{#if this.isCoreMember}}
-                    <AppUi::Button 
-                      data-btn="add-watcher" 
-                      type="button" 
-                      class="btn btn-box-tool btn-no-outline btn-sm" 
-                      {{tooltip (t 'views.app.issue.watcher.addWatchers')}} 
-                      aria-label={{t 'views.app.issue.watcher.addWatchers'}} 
-                      @onClick={{this.showAddWatcherDialog}}
-                    >
-                      <AppUi::Icon @name="plus" />
-                    </AppUi::Button>
-                  {{/if}}                 
-                </div>
-
-                {{!-- Close issue button --}}
-                {{#if (and @quickView (not @hideCloseButton))}}
-                  <AppUi::Button 
-                    data-btn="close" 
-                    type="button" 
-                    class="btn btn-box-tool btn-no-outline" 
-                    {{tooltip (t 'views.app.issue.close')}} 
-                    aria-label={{t 'views.app.issue.close'}} 
-                    @onClick={{@closeIssueDetails}}>
-                    <AppUi::Icon @name="times" />
-                  </AppUi::Button>
-                {{/if}}
-              </:primary>
-            </AppUi::Toolbar>
-          </div>
-
-
-
-          <div class="box-body">
-
-            <div class="row issue-details-assignee-row">
-              <div class="issue-details-assignee" data-field="issue.assignee">
-                <div class="project-manager">
-                  <AppUi::Avatar @user={{hash id=this.issue.assignedTo.id type=this.issue.assignedTo.type name=this.issue.assignedTo.name profilePicture=this.issue.assignedTo.profilePicture}} @size="l" @minSize="m" />
-                  <LinkTo @route="app.user.page" @model={{this.issue.assignedTo.id}} class="users-list-name">{{this.issue.assignedTo.name}}</LinkTo>
-                  <Agent::UserTag @userId={{this.issue.assignedTo.id}} @type={{this.issue.assignedTo.type}} />
-                  <span class="users-list-date">{{t "views.app.issue.detail.assignedTo"}}</span>
-                </div>
-              </div>
-              <div class="issue-description"  data-field="issue.description">
-                <h4>{{t "views.app.issue.detail.description"}}</h4>
-                <p>
-                  {{safe-html this.issue.description}}
-                </p>
-              </div>
-            </div>
-
-            <div class="row">
-
-              <div class="col-xs-6 col-md-4" data-field="issue.priority">
-                <h4>{{t "views.app.issue.detail.priority"}}</h4>
-                <p>
-                  <AppUi::PriorityIcon @priority={{this.issue.priority}}/> {{t (concat "views.app.issue.lists.priority." this.issue.priority)}}
-                </p>
-              </div>
-
-              <div class="col-xs-6 col-md-4" data-field="issue.startDate">
-                <h4>{{t "views.app.issue.detail.duration"}}</h4>
-                <p>
-                  {{date-format this.issue.startDate 'Do MMM \'YY'}} - {{date-format this.issue.endDate 'DD MMM \'YY'}}
-                </p>
-              </div>
-
-              <div class="col-xs-6 col-md-4" data-field="issue.issuetype">
-                <h4>{{t "views.app.issue.detail.type"}}</h4>
-                <p>
-                  {{type-label this.issue.issuetype}}
-                </p>
-              </div>
-
-              <div class="col-xs-6 col-md-4" data-field="issue.milestone">
-                <h4>{{t "views.app.issue.detail.milestone"}}</h4>
-                <p>
-                  {{this.issue.issuemilestone.name}}
-                </p>
-              </div>
-
-              <div class="col-xs-6 col-md-4" data-field="issue.parentissue">
-                <h4>{{t "views.app.issue.detail.parent"}}</h4>
-                {{#if this.issue.parentId}}
-                  <LinkTo @route="app.project.issue.page" @model={{this.issue.parentissue.issueNumber}} {{on "click" (fn this.navigateToIssue this.issue.parentissue.issueNumber this.issue.projectId)}}>
-                    #{{this.issue.parentissue.issueNumber}} - {{this.issue.parentissue.subject}}
-                  </LinkTo>
-                {{else}}
-                  <p>-</p>
-                {{/if}}
-              </div>
-
-              <Issue::IssueTags @issue={{this.issue}} />
-
-            </div>
-
-          </div>
-          {{!-- /.box-body --}}
-
-          <div class="box-footer no-padding">
-          </div>
-        </div>
+        <AppUi::Box @variant="primary" class="issue-details" data-field="issue.description">
+          <:header>{{t "views.app.issue.detail.description"}}</:header>
+          <:body>
+            <div class="issue-description">{{safe-html this.issue.description}}</div>
+          </:body>
+        </AppUi::Box>
       </AccessControl>
-      {{!-- /.end project details --}}
 
       <AccessControl @aclContext="issue.read">
         <Issue::LinkedIssues @issue={{this.issue}} @onChange={{this.linksChanged}} />
       </AccessControl>
 
-      {{!-- This div contains the issue conversations and milestones --}}
-      <div class="row">
-
-        {{!-- This is the issue conversations --}}
-        <AccessControl @aclContext="issue.read">
-          <div class="col-md-12" {{did-insert this.scrollToElement 'conversation'}}>
-            <div class="box box-info conversations issue-conversation-section" data-conversation-id="{{this.issue.conversationroom.id}}">
-              <div class="box-header with-border">
-                <h3 class="box-title">{{t "views.app.issue.detail.conversation"}}</h3>
-                <div class="box-tools pull-right">
-                </div>
-              </div>
-              {{!-- /.box-header --}}
-              <div class="box-body conversation-ui-comment-list" {{did-insert this.scrollToElement 'comment'}}>
-
-                {{#each this.issue.comments as |comment|}}
-                  <ConversationUi::CommentItem 
-                    @comment={{comment}} 
-                    @usersList={{this.usersList}}
-                    @issueSearch={{perform this.search}}
-                  />
-                {{/each}}
-
-                <ConversationUi::CommentComposer
-                  @dataField="issue.conversation"
-                  @issueSearch={{perform this.search}}
-                  @usersList={{this.usersList}}
-                  @entity={{this.issue}}
-                  @placeholder={{t "views.app.conversation.messagebox"}}
-                  @save={{this.saveComment}}
-                />
-              </div>
-            </div>
-          </div>
-        </AccessControl>
-
-      </div>
-
-      <div class="row">
-        {{#unless @quickView}}
-        {{!-- This is the project activities section --}}
-        <AccessControl @aclContext="issue.read">
-          <div class="col-md-12">
-            <div class="box box-primary issue-activities-section">
-              <div class="box-header with-border">
-                <h3 class="box-title">{{t "views.app.issue.detail.issueactivities"}}</h3>
-              </div>
-              <div class="box-body no-padding">
-                <div class="issue-activities">
-                  <AppUi::Timeline @activities={{@activities}} @dataKey='data' as |key|>
-                    {{date-format key "Do MMM. YYYY"}}
-                  </AppUi::Timeline>
-                </div>
-              </div>
-            </div>
-          </div>
-        </AccessControl>
-        {{!-- ./ end project activities section --}}
-        {{/unless}}
-      </div>
-
-
-    </div>
-    {{!-- /.end col-md -8 --}}
-
-    <div class="col-md-{{if (and @quickView this.renderSingleColumn) '12' '4'}}">
-
-      {{!-- Project Members --}}
+      {{!-- Discussion: conversation and activity --}}
       <AccessControl @aclContext="issue.read">
-        <div class="box box-warning">
-          <div class="box-header with-border">
-            <h3 class="box-title">{{t "views.app.project.detail.members"}}</h3>
-            <div class="box-tools pull-right">
-            </div>
-          </div>
-          {{!-- /.box-header --}}
-          <div class="box-body no-padding">
-            <ul class="users-list clearfix">
-              <li>
-                <AppUi::Avatar @user={{hash id=this.issue.assignedTo.id type=this.issue.assignedTo.type name=this.issue.assignedTo.name profilePicture=this.issue.assignedTo.profilePicture}} @size="ml" />
+        <AppUi::Box @variant="info" class="conversations issue-conversation-section" data-conversation-id={{this.issue.conversationroom.id}} {{on-insert (fn this.scrollToElement "conversation")}}>
+          <:header>{{t "views.app.issue.detail.discussion"}}</:header>
+          <:body>
+            <AppUi::Tabs @active={{this.discussionTab}} @onChange={{this.selectDiscussionTab}}>
+              <:tabs as |tabs|>
+                <tabs.tab @name="conversation" @count={{this.issue.comments.length}}>{{t "views.app.issue.detail.conversation"}}</tabs.tab>
+                {{#unless @quickView}}
+                  <tabs.tab @name="activity">{{t "views.app.issue.detail.activity"}}</tabs.tab>
+                {{/unless}}
+              </:tabs>
+              <:panes as |tabs|>
+                <tabs.pane @name="conversation">
+                  <div class="conversation-ui-comment-list" {{on-insert (fn this.scrollToElement "comment")}}>
+                    {{#each this.issue.comments as |comment|}}
+                      <ConversationUi::CommentItem
+                        @comment={{comment}}
+                        @usersList={{this.usersList}}
+                        @issueSearch={{perform this.search}}
+                      />
+                    {{else}}
+                      <AppUi::EmptyState @icon="comments-o" @message={{t "views.app.issue.detail.noComments"}} />
+                    {{/each}}
+
+                    <ConversationUi::CommentComposer
+                      @dataField="issue.conversation"
+                      @issueSearch={{perform this.search}}
+                      @usersList={{this.usersList}}
+                      @entity={{this.issue}}
+                      @placeholder={{t "views.app.conversation.messagebox"}}
+                      @save={{this.saveComment}}
+                    />
+                  </div>
+                </tabs.pane>
+                <tabs.pane @name="activity">
+                  <div class="issue-activities">
+                    <AppUi::Timeline @activities={{@activities}} @dataKey="data" as |key|>
+                      {{date-format key "Do MMM. YYYY"}}
+                    </AppUi::Timeline>
+                  </div>
+                </tabs.pane>
+              </:panes>
+            </AppUi::Tabs>
+          </:body>
+        </AppUi::Box>
+      </AccessControl>
+    </div>
+
+    <div class="issue-detail__column">
+
+      {{!-- Details --}}
+      <AccessControl @aclContext="issue.read">
+        <AppUi::Box @variant="primary" class="issue-detail__details">
+          <:header>{{t "views.app.issue.detail.details"}}</:header>
+          <:body>
+            <dl class="app-ui-key-value-list">
+              <dt class="app-ui-key-value-list__key">{{t "views.app.issue.detail.priority"}}</dt>
+              <dd class="app-ui-key-value-list__value" data-field="issue.priority">
+                <AppUi::PriorityIcon @priority={{this.issue.priority}} /> {{t (concat "views.app.issue.lists.priority." this.issue.priority)}}
+              </dd>
+
+              <dt class="app-ui-key-value-list__key">{{t "views.app.issue.detail.type"}}</dt>
+              <dd class="app-ui-key-value-list__value" data-field="issue.issuetype">{{type-label this.issue.issuetype}}</dd>
+
+              <dt class="app-ui-key-value-list__key">{{t "views.app.issue.detail.milestone"}}</dt>
+              <dd class="app-ui-key-value-list__value" data-field="issue.milestone">{{this.issue.issuemilestone.name}}</dd>
+
+              <dt class="app-ui-key-value-list__key">{{t "views.app.issue.detail.duration"}}</dt>
+              <dd class="app-ui-key-value-list__value" data-field="issue.startDate">
+                {{date-format this.issue.startDate 'Do MMM \'YY'}} - {{date-format this.issue.endDate 'DD MMM \'YY'}}
+              </dd>
+
+              <dt class="app-ui-key-value-list__key">{{t "views.app.issue.detail.parent"}}</dt>
+              <dd class="app-ui-key-value-list__value" data-field="issue.parentissue">
+                {{#if this.issue.parentId}}
+                  <LinkTo @route="app.project.issue.page" @model={{this.issue.parentissue.issueNumber}} {{on "click" (fn this.navigateToIssue this.issue.parentissue.issueNumber this.issue.projectId)}}>
+                    #{{this.issue.parentissue.issueNumber}} - {{this.issue.parentissue.subject}}
+                  </LinkTo>
+                {{else}}
+                  -
+                {{/if}}
+              </dd>
+
+              <dt class="app-ui-key-value-list__key">{{t "views.app.issue.detail.tags.title"}}</dt>
+              <dd class="app-ui-key-value-list__value"><Issue::IssueTags @issue={{this.issue}} /></dd>
+            </dl>
+          </:body>
+        </AppUi::Box>
+      </AccessControl>
+
+      {{!-- People --}}
+      <AccessControl @aclContext="issue.read">
+        <AppUi::Box @variant="warning" class="issue-detail__people">
+          <:header>{{t "views.app.project.detail.members"}}</:header>
+          <:body>
+            <dl class="app-ui-key-value-list">
+              <dt class="app-ui-key-value-list__key">{{t "views.app.issue.detail.assignedTo"}}</dt>
+              <dd class="app-ui-key-value-list__value issue-detail__person" data-field="issue.assignee">
+                <AppUi::Avatar @user={{hash id=this.issue.assignedTo.id type=this.issue.assignedTo.type name=this.issue.assignedTo.name profilePicture=this.issue.assignedTo.profilePicture}} @size="m" />
                 <Issue::AssigneeSelect @issue={{this.issue}} @members={{this.projectController.model.members}} @onUpdated={{this.postUpdateAssignee}} />
                 <Agent::UserTag @userId={{this.issue.assignedTo.id}} @type={{this.issue.assignedTo.type}} />
-                <span class="users-list-date">{{t "views.app.issue.detail.assignedTo"}}</span>
-              </li>
-              <li>
-                <AppUi::Avatar @user={{hash id=this.issue.ownedBy.id type=this.issue.ownedBy.type name=this.issue.ownedBy.name profilePicture=this.issue.ownedBy.profilePicture}} @size="ml" />
-                <LinkTo @route="app.user.page" @model={{this.issue.ownedBy.id}} class="users-list-name">{{this.issue.ownedBy.name}}</LinkTo>
+              </dd>
+
+              <dt class="app-ui-key-value-list__key">{{t "views.app.issue.detail.ownedBy"}}</dt>
+              <dd class="app-ui-key-value-list__value">
+                <AppUi::UserChip @user={{this.issue.ownedBy}} @linked={{true}} />
                 <Agent::UserTag @userId={{this.issue.ownedBy.id}} @type={{this.issue.ownedBy.type}} />
-                <span class="users-list-date">{{t "views.app.issue.detail.ownedBy"}}</span>
-              </li>
-              <li>
-                <AppUi::Avatar @user={{hash id=this.issue.modifiedBy.id type=this.issue.modifiedBy.type name=this.issue.modifiedBy.name profilePicture=this.issue.modifiedBy.profilePicture}} @size="ml" />
-                <LinkTo @route="app.user.page" @model={{this.issue.modifiedBy.id}} class="users-list-name">{{this.issue.modifiedBy.name}}</LinkTo>
-                <Agent::UserTag @userId={{this.issue.modifiedBy.id}} @type={{this.issue.modifiedBy.type}} />
-                <span class="users-list-date">{{t "views.app.issue.detail.modifiedBy"}}</span>
-              </li>
-              <li>
-                <AppUi::Avatar @user={{hash id=this.issue.reportedBy.id type=this.issue.reportedBy.type name=this.issue.reportedBy.name profilePicture=this.issue.reportedBy.profilePicture}} @size="ml" />
-                <LinkTo @route="app.user.page" @model={{this.issue.reportedBy.id}} class="users-list-name">{{this.issue.reportedBy.name}}</LinkTo>
+              </dd>
+
+              <dt class="app-ui-key-value-list__key">{{t "views.app.issue.detail.reportedBy"}}</dt>
+              <dd class="app-ui-key-value-list__value">
+                <AppUi::UserChip @user={{this.issue.reportedBy}} @linked={{true}} />
                 <Agent::UserTag @userId={{this.issue.reportedBy.id}} @type={{this.issue.reportedBy.type}} />
-                <span class="users-list-date">{{t "views.app.issue.detail.reportedBy"}}</span>
-              </li>
-            </ul>
-            {{!-- /.users-list --}}
-          </div>
-          {{!-- /.box-body --}}
-        </div>
+              </dd>
+
+              <dt class="app-ui-key-value-list__key">{{t "views.app.issue.detail.modifiedBy"}}</dt>
+              <dd class="app-ui-key-value-list__value">
+                <AppUi::UserChip @user={{this.issue.modifiedBy}} @linked={{true}} />
+                <Agent::UserTag @userId={{this.issue.modifiedBy.id}} @type={{this.issue.modifiedBy.type}} />
+              </dd>
+            </dl>
+            {{#if this.isCoreMember}}
+              <AppUi::DottedAddButton
+                @data-add="watcher"
+                @title={{t "views.app.issue.watcher.addWatchers"}}
+                @onClick={{this.showAddWatcherDialog}}
+              />
+            {{/if}}
+          </:body>
+        </AppUi::Box>
       </AccessControl>
-      {{!-- /. Project Members --}}
 
-      <AccessControl @aclContext="issue.read">
-      {{!-- Issue Files--}}
-        <div class="box box-info issue-files-section">
-
-          <div class="box-header with-border">
-
-            <h3 class="box-title">{{t "views.app.issue.detail.files"}}</h3>
-
-            <div class="box-tools pull-right">
-            </div>
-
-          </div>
-
-          <div class="box-body no-padding">
-
-            <div class="box-footer">
-              <ul class="attachments clearfix">
-                {{#each this.issue.files as |file|}}
-                  <li>
-                    <a href="#" class="attachment-preview-link" tabindex="-1" aria-hidden="true" {{on "click" (fn this.previewFile file)}}>
-                      {{#if (not-eq file.fileThumbnail '0')}}
-                        <span class="attachment-icon has-img">
-                          <img src="{{file.fileThumbnail}}" alt="">
-                        </span>
-                      {{else}}
-                        <AppUi::AttachmentIcon @mime={{file.fileMime}}/>
-                      {{/if}}
-                    </a>
-                    <div class="attachment-info">
-                      <div class="attachment-name clearfix">
-                        <a href="#" {{on "click" (fn this.previewFile file)}}><AppUi::Icon @name="paperclip" /><span class="attachment-file-name">{{file.name}}</span></a>
-                      </div>
-                      <div class="attachment-additional">
-                        <span class="attachment-size">
-                          {{file-size file.fileSize}}
-                          <a href="#" {{on "click" (prevent-default this.deleteFile file)}} class="btn btn-default btn-xs pull-right"><AppUi::Icon @name="trash-o" /></a>
-                          <a href="#" {{on "click" (prevent-default this.downloadFile file)}} class="btn btn-default btn-xs pull-right"><AppUi::Icon @name="cloud-download" /></a>
-                        </span>
-                      </div>
-                    </div>
-                  </li>
-                {{/each}}
-              </ul>
-              {{#if this.previewedFile}}
-                <Issue::FilePreview @file={{this.previewedFile}} @onClose={{this.closePreview}} @onDownload={{this.downloadFile}} />
-              {{/if}}
-
-            </div>
-            <FormFields::FieldUpload
-                @label={{t "views.app.issue.detail.selectfile"}}
-                @uploadFile={{this.uploadFile}}
-            />
-
-          </div>
-        </div>
-      </AccessControl>
-      {{!-- Issue Files --}}
-
+      {{!-- Time: spent and estimates --}}
       <AccessControl @aclContext="timelog.read">
-        <div class="box box-success issues-details">
-          <div class="box-header with-border">
-            <h3 class="box-title">{{t "views.app.issue.detail.estimates"}}</h3>
-          </div>
-          {{!-- /.box-header --}}
-          <div class="box-body no-padding">
-            <ul class="time-log time-log-in-box products-list product-list-in-box" {{did-insert this.scrollToElement 'estimate'}}>
-              {{#if (gt this.issue.estimated.length 0)}}
-                {{#each this.issue.estimated as |timelog|}}
-                  <li class="item" data-issue-estimate-id={{timelog.id}}>
-                    <div class="time-log-user" {{tooltip timelog.createdUserName}}>
-                      <AppUi::Avatar @user={{hash id=timelog.createdUser name=timelog.createdUserName}} @size="m" />
-                    </div>
-                    <div class="log-info">
-                      <LinkTo @route="app.user.page" @model={{timelog.createdUser}} class="user-title">{{timelog.createdUserName}}</LinkTo>
-                      <Agent::UserTag @userId={{timelog.createdUser}} />
-                      <span>{{t "views.app.issue.detail.timelog.estimatedon"}}<strong>{{date-format timelog.dateCreated 'MMM Do `YY' 'YYYY-MM-DD 00:00:00'}}</strong></span>
-                      <span class="log-edit pull-right">
-                        <a href="javascript:void(0);" {{on "click" (fn this.showEditEstimateDialog timelog)}} {{tooltip (t "global.form.edit")}} aria-label={{t "global.form.edit"}}><AppUi::Icon @name="pencil" /></a>&nbsp;
-                        <a href="javascript:void(0);" {{on "click" (fn this.deleteLog timelog)}} {{tooltip (t "global.form.delete")}} aria-label={{t "global.form.delete"}}><AppUi::Icon @name="trash-o" /></a>
-                      </span>
-                      <span class="log-entry pull-right">
-                        {{#if (gt timelog.days 0)}}{{timelog.days}}{{t "views.app.issue.detail.timelog.d"}}{{/if}}
-                        {{#if (gt timelog.hours 0)}}{{timelog.hours}}{{t "views.app.issue.detail.timelog.h"}}{{/if}}
-                        {{#if (gt timelog.minutes 0)}}{{timelog.minutes}}{{t "views.app.issue.detail.timelog.m"}}{{/if}}
-                      </span>
-                      <span class="log-description" tabindex="0" {{modify-links}}>
-                        {{safe-html timelog.description}}
-                      </span>
-                    </div>
-                  </li>
-                {{/each}}
-              {{else}}
-                <li class="no-entry">{{t "views.app.issue.detail.timelog.noestimates"}}</li>
-              {{/if}}
-            </ul>
+        <AppUi::Box @variant="danger" class="issue-detail__time">
+          <:header>{{t "views.app.issue.detail.time"}}</:header>
+          <:tools>
+            <AppUi::Button
+              id={{if (eq this.timeTab "estimates") "addEstimateTime" "addLogTime"}}
+              @variant="link"
+              @size="sm"
+              @icon="plus"
+              @onClick={{if (eq this.timeTab "estimates") this.showEstimateTimeDialog this.showLogTimeDialog}}
+            >{{t (if (eq this.timeTab "estimates") "views.app.issue.detail.timelog.estimate" "views.app.issue.detail.timelog.log")}}</AppUi::Button>
+          </:tools>
+          <:body>
+            <AppUi::Tabs @active={{this.timeTab}} @onChange={{this.selectTimeTab}}>
+              <:tabs as |tabs|>
+                <tabs.tab @name="spent" @count={{this.issue.spent.length}}>{{t "views.app.issue.detail.timelogs"}}</tabs.tab>
+                <tabs.tab @name="estimates" data-time-tab="estimates" @count={{this.issue.estimated.length}}>{{t "views.app.issue.detail.estimates"}}</tabs.tab>
+              </:tabs>
+              <:panes as |tabs|>
+                <tabs.pane @name="spent">
+                  <ul class="issue-detail__time-list" {{on-insert (fn this.scrollToElement "spent")}}>
+                    {{#each this.issue.spent as |timelog|}}
+                      <li class="issue-detail__time-row" data-issue-spent-id={{timelog.id}}>
+                        <AppUi::Avatar @user={{hash id=timelog.createdUser name=timelog.createdUserName}} @size="m" />
+                        <div class="issue-detail__time-info">
+                          <strong class="issue-detail__time-amount">
+                            {{#if (gt timelog.days 0)}}{{timelog.days}}{{t "views.app.issue.detail.timelog.d"}}{{/if}}
+                            {{#if (gt timelog.hours 0)}}{{timelog.hours}}{{t "views.app.issue.detail.timelog.h"}}{{/if}}
+                            {{#if (gt timelog.minutes 0)}}{{timelog.minutes}}{{t "views.app.issue.detail.timelog.m"}}{{/if}}
+                          </strong>
+                          <LinkTo @route="app.user.page" @model={{timelog.createdUser}}>{{timelog.createdUserName}}</LinkTo>
+                          <Agent::UserTag @userId={{timelog.createdUser}} />
+                          <span class="issue-detail__time-date">{{date-format timelog.spentOn 'MMM Do `YY' 'YYYY-MM-DD 00:00:00'}}</span>
+                          <div class="issue-detail__time-description" tabindex="0" {{modify-links}}>{{safe-html timelog.description}}</div>
+                        </div>
+                        <AppUi::Dropdown class="issue-detail__row-menu" @align="end" @title={{t "global.form.actions"}}>
+                          <:button><AppUi::Icon @name="ellipsis-v" /></:button>
+                          <:content>
+                            <button type="button" {{on "click" (fn this.showEditLogDialog timelog)}}>{{t "global.form.edit"}}</button>
+                            <button type="button" {{on "click" (fn this.deleteLog timelog)}}>{{t "global.form.delete"}}</button>
+                          </:content>
+                        </AppUi::Dropdown>
+                      </li>
+                    {{else}}
+                      <li><AppUi::EmptyState @message={{t "views.app.issue.detail.timelog.noentry"}} /></li>
+                    {{/each}}
+                  </ul>
+                </tabs.pane>
+                <tabs.pane @name="estimates">
+                  <ul class="issue-detail__time-list" {{on-insert (fn this.scrollToElement "estimate")}}>
+                    {{#each this.issue.estimated as |timelog|}}
+                      <li class="issue-detail__time-row" data-issue-estimate-id={{timelog.id}}>
+                        <AppUi::Avatar @user={{hash id=timelog.createdUser name=timelog.createdUserName}} @size="m" />
+                        <div class="issue-detail__time-info">
+                          <strong class="issue-detail__time-amount">
+                            {{#if (gt timelog.days 0)}}{{timelog.days}}{{t "views.app.issue.detail.timelog.d"}}{{/if}}
+                            {{#if (gt timelog.hours 0)}}{{timelog.hours}}{{t "views.app.issue.detail.timelog.h"}}{{/if}}
+                            {{#if (gt timelog.minutes 0)}}{{timelog.minutes}}{{t "views.app.issue.detail.timelog.m"}}{{/if}}
+                          </strong>
+                          <LinkTo @route="app.user.page" @model={{timelog.createdUser}}>{{timelog.createdUserName}}</LinkTo>
+                          <Agent::UserTag @userId={{timelog.createdUser}} />
+                          <span class="issue-detail__time-date">{{date-format timelog.dateCreated 'MMM Do `YY' 'YYYY-MM-DD 00:00:00'}}</span>
+                          <div class="issue-detail__time-description" tabindex="0" {{modify-links}}>{{safe-html timelog.description}}</div>
+                        </div>
+                        <AppUi::Dropdown class="issue-detail__row-menu" @align="end" @title={{t "global.form.actions"}}>
+                          <:button><AppUi::Icon @name="ellipsis-v" /></:button>
+                          <:content>
+                            <button type="button" {{on "click" (fn this.showEditEstimateDialog timelog)}}>{{t "global.form.edit"}}</button>
+                            <button type="button" {{on "click" (fn this.deleteLog timelog)}}>{{t "global.form.delete"}}</button>
+                          </:content>
+                        </AppUi::Dropdown>
+                      </li>
+                    {{else}}
+                      <li><AppUi::EmptyState @message={{t "views.app.issue.detail.timelog.noestimates"}} /></li>
+                    {{/each}}
+                  </ul>
+                </tabs.pane>
+              </:panes>
+            </AppUi::Tabs>
 
             {{#if this.editEstimateDialog}}
               <AppUi::Modal
@@ -418,7 +338,7 @@
                   @hours={{this.editingLog.hours}}
                   @minutes={{this.editingLog.minutes}}
                   @update={{fn this.updateTimelog this.editingLog}}
-                />                      
+                />
 
                 <AppUi::Editor
                   @label={{t "views.app.issue.detail.timelog.description"}}
@@ -448,7 +368,7 @@
                   @hours={{this.newTimeLog.hours}}
                   @minutes={{this.newTimeLog.minutes}}
                   @update={{fn this.updateTimelog this.newTimeLog}}
-                />                      
+                />
 
                 <AppUi::Editor
                   @label={{t "views.app.issue.detail.timelog.description"}}
@@ -465,55 +385,6 @@
               </AppUi::Modal>
             {{/if}}
 
-          </div>
-
-          <div class="box-footer text-center">
-            <span>
-              <a href="javascript:void(0);" id="addEstimateTime" {{on "click" this.showEstimateTimeDialog}}><ion class="ion-md-stopwatch"></ion> {{t "views.app.issue.detail.timelog.estimate"}}</a>
-            </span>
-          </div>
-        </div>
-      </AccessControl>
-
-      <AccessControl @aclContext="timelog.read">
-      {{!-- Issue Timelogs --}}
-        <div class="box box-danger">
-          <div class="box-header with-border">
-            <h3 class="box-title">{{t "views.app.issue.detail.timelogs"}}</h3>
-          </div>
-          <div class="box-body no-padding">
-
-            <ul class="time-log time-log-in-box products-list product-list-in-box" {{did-insert this.scrollToElement 'spent'}}>
-              {{#if (gt this.issue.spent.length 0)}}
-                {{#each this.issue.spent as |timelog|}}
-                  <li class="item" data-issue-spent-id={{timelog.id}}>
-                    <div class="time-log-user" {{tooltip timelog.createdUserName}}>
-                      <AppUi::Avatar @user={{hash id=timelog.createdUser name=timelog.createdUserName}} @size="m" />
-                    </div>
-                    <div class="log-info">
-                      <LinkTo @route="app.user.page" @model={{timelog.createdUser}} class="user-title">{{timelog.createdUserName}}</LinkTo>
-                      <Agent::UserTag @userId={{timelog.createdUser}} />
-                      <span>{{t "views.app.issue.detail.timelog.on"}}<strong>{{date-format timelog.spentOn 'MMM Do `YY' 'YYYY-MM-DD 00:00:00'}}</strong></span>
-                      <span class="log-edit pull-right">
-                        <a href="javascript:void(0);" {{on "click" (fn this.showEditLogDialog timelog)}} {{tooltip (t "global.form.edit")}} aria-label={{t "global.form.edit"}}><AppUi::Icon @name="pencil" /></a>&nbsp;
-                        <a href="javascript:void(0);" {{on "click" (fn this.deleteLog timelog)}} {{tooltip (t "global.form.delete")}} aria-label={{t "global.form.delete"}}><AppUi::Icon @name="trash-o" /></a>
-                      </span>
-                      <span class="log-entry pull-right">
-                        {{#if (gt timelog.days 0)}}{{timelog.days}}{{t "views.app.issue.detail.timelog.d"}}{{/if}}
-                        {{#if (gt timelog.hours 0)}}{{timelog.hours}}{{t "views.app.issue.detail.timelog.h"}}{{/if}}
-                        {{#if (gt timelog.minutes 0)}}{{timelog.minutes}}{{t "views.app.issue.detail.timelog.m"}}{{/if}}
-                      </span>
-                      <span class="log-description" tabindex="0">
-                        {{safe-html timelog.description}}
-                      </span>
-                    </div>
-                  </li>
-                {{/each}}
-              {{else}}
-                <li class="no-entry">{{t "views.app.issue.detail.timelog.noentry"}}</li>
-              {{/if}}
-            </ul>
-
             {{#if this.editLogDialog}}
               <AppUi::Modal
                   @title="views.app.issue.detail.timelog.edit"
@@ -527,7 +398,7 @@
                   @hours={{this.editingLog.hours}}
                   @minutes={{this.editingLog.minutes}}
                   @update={{fn this.updateTimelog this.editingLog}}
-                />                      
+                />
 
                 <FormFields::FieldDate
                     @placeholder={{t "views.app.issue.detail.timelog.inputspenton"}}
@@ -560,7 +431,6 @@
               </AppUi::Modal>
             {{/if}}
 
-
             {{#if this.logTimeDialog}}
               <AppUi::Modal
                   @title="views.app.issue.detail.timelog.log"
@@ -574,7 +444,7 @@
                   @hours={{this.newTimeLog.hours}}
                   @minutes={{this.newTimeLog.minutes}}
                   @update={{fn this.updateTimelog this.newTimeLog}}
-                />                      
+                />
 
                 <FormFields::FieldDate
                     @placeholder={{t "views.app.issue.detail.timelog.inputspenton"}}
@@ -606,25 +476,45 @@
 
               </AppUi::Modal>
             {{/if}}
-          </div>
-
-          <div class="box-footer text-center">
-            <span>
-              <a href="javascript:void(0);" id="addLogTime" {{on "click" this.showLogTimeDialog}}><ion class="ion-md-stopwatch"></ion> {{t "views.app.issue.detail.timelog.log"}}</a>
-            </span>
-          </div>
-          {{!-- /.box-footer --}}
-        </div>
+          </:body>
+        </AppUi::Box>
       </AccessControl>
 
-      {{!-- Project Summary --}}
-
+      {{!-- Files --}}
+      <AccessControl @aclContext="issue.read">
+        <AppUi::Box @variant="info" class="issue-files-section">
+          <:header>{{t "views.app.issue.detail.files"}} ({{this.issue.files.length}})</:header>
+          <:body>
+            <ul class="issue-detail__files">
+              {{#each this.issue.files as |file|}}
+                <li class="issue-detail__file">
+                  {{#if (not-eq file.fileThumbnail '0')}}
+                    <img class="issue-detail__file-thumb" src={{file.fileThumbnail}} alt="">
+                  {{else}}
+                    <AppUi::AttachmentIcon @mime={{file.fileMime}} />
+                  {{/if}}
+                  <div class="issue-detail__file-info">
+                    <AppUi::Button @variant="link" @size="sm" class="issue-detail__file-name" @onClick={{fn this.previewFile file}}>{{file.name}}</AppUi::Button>
+                    <span class="issue-detail__file-size">{{file-size file.fileSize}}</span>
+                  </div>
+                  <AppUi::Button @variant="ghost" @size="sm" @icon="cloud-download" aria-label={{t "views.app.issue.detail.file.download"}} {{tooltip (t "views.app.issue.detail.file.download")}} @onClick={{fn this.downloadFile file}} />
+                  <AppUi::Button @variant="ghost" @size="sm" @icon="trash-o" aria-label={{t "global.form.delete"}} {{tooltip (t "global.form.delete")}} @onClick={{fn this.deleteFile file}} />
+                </li>
+              {{/each}}
+            </ul>
+            {{#if this.previewedFile}}
+              <Issue::FilePreview @file={{this.previewedFile}} @onClose={{this.closePreview}} @onDownload={{this.downloadFile}} />
+            {{/if}}
+            <FormFields::FieldUpload
+                @label={{t "views.app.issue.detail.selectfile"}}
+                @uploadFile={{this.uploadFile}}
+            />
+          </:body>
+        </AppUi::Box>
+      </AccessControl>
     </div>
-      {{!-- /.end col-md -4 --}}
   </div>
-  {{!-- /.end row --}}
 </div>
-{{!-- /.end project --}}
 
 {{!-- AI Planning Modal --}}
 <Issue::IssuePlanning

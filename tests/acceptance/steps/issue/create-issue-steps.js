@@ -115,20 +115,20 @@ export const then = function () {
         },
         {
             "Issue subject is $content": (assert) => async function (content) {
-                let el = document.querySelector('div[data-field="issue.subject"] span.issue-subject');
+                let el = document.querySelector('[data-field="issue.subject"] span.issue-subject');
                 assert.equal(content, el.innerText, 'subject matched');
             }
         },
         {
             "Issue description is $content": (assert) => async function (content) {
-                let el = document.querySelector('div[data-field="issue.description"] > p');
+                let el = document.querySelector('[data-field="issue.description"] .issue-description > p');
                 assert.equal(content, el.innerText, 'description matched');
             }
         },
         {
             "Issue parent issue is #$issueNumber": (assert) => async function (issueNumber) {
                 let parentIssue = server.schema.issues.findBy({issueNumber: parseInt(issueNumber, 10)});
-                assert.dom(`div[data-field="issue.parentissue"] a`).hasText(`#${parentIssue.issueNumber} - ${parentIssue.subject}`);
+                assert.dom(`[data-field="issue.parentissue"] a`).hasText(`#${parentIssue.issueNumber} - ${parentIssue.subject}`);
             }
         }
     ];

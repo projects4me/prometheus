@@ -1,9 +1,8 @@
-<div class="col-xs-6 col-md-4 issue-tags" data-test-issue-tags data-field="issue.tags" {{on-insert this.load}} {{on-update @issue.id this.load}}>
-  <h4>{{t "views.app.issue.detail.tags.title"}}</h4>
+<div class="issue-tags" data-test-issue-tags data-field="issue.tags" {{on-insert this.load}} {{on-update @issue.id this.load}}>
   {{#if this.loadFailed}}
-    <p class="text-danger" data-test-issue-tags-failed>{{t "views.app.issue.detail.tags.loadFailed"}}</p>
+    <p class="issue-tags__failed" data-test-issue-tags-failed>{{t "views.app.issue.detail.tags.loadFailed"}}</p>
   {{else}}
-    <p>
+    <div class="issue-tags__list">
       {{#each this.taggedList as |tagged|}}
         <AppUi::Tag @colorKey={{tagged.tag.tag}} data-test-issue-tag={{tagged.tag.tag}}>
           <LinkTo
@@ -14,14 +13,12 @@
           >{{tagged.tag.tag}}</LinkTo>
         </AppUi::Tag>
       {{else}}
-        <span class="text-muted">-</span>
+        <span class="issue-tags__none">-</span>
       {{/each}}
       {{#if this.canEdit}}
-        <AppUi::Button class="btn btn-box-tool" @onClick={{this.openEdit}} aria-label={{t "views.app.issue.detail.tags.edit"}} data-test-issue-tags-add>
-          <AppUi::Icon @name="plus" title={{t "views.app.issue.detail.tags.edit"}} />
-        </AppUi::Button>
+        <AppUi::DottedAddButton @data-add="tags" @title={{t "views.app.issue.detail.tags.edit"}} @onClick={{this.openEdit}} />
       {{/if}}
-    </p>
+    </div>
   {{/if}}
   {{#if this.editing}}
     <Tags::EditModal

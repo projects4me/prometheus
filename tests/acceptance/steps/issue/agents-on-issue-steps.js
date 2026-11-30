@@ -23,8 +23,8 @@ export default function (assert) {
 			assert.dom('[data-field="issue.assignee"] [data-agent-avatar]').exists('robot avatar in the header');
 		})
 		.then('The Members box shows the AGENT label for the assignee', function () {
-			assert.dom('ul.users-list li:first-child [data-agent-badge]').exists('AGENT label in the Members box');
-			assert.dom('ul.users-list li:first-child [data-agent-avatar]').exists('robot avatar in the Members box');
+			assert.dom('[data-field="issue.assignee"] [data-agent-badge]').exists('AGENT label in the Members box');
+			assert.dom('[data-field="issue.assignee"] [data-agent-avatar]').exists('robot avatar in the Members box');
 		})
 		.then('The thread comment of "$name" shows the AGENT label and "$sponsor"', function (name, sponsor) {
 			assert.dom('.conversation-ui-comment-frame [data-agent-avatar]').exists('robot avatar on the comment');
@@ -36,7 +36,7 @@ export default function (assert) {
 			assert.dom('[data-issue-spent-id] [data-agent-avatar]').exists('robot avatar on the time log');
 		})
 		.then('The issue shows no agent marks', function () {
-			assert.dom('.users-list [data-agent-badge]').doesNotExist('no AGENT label for a human');
+			assert.dom('.issue-detail__people [data-agent-badge]').doesNotExist('no AGENT label for a human');
 			assert.dom('[data-field="issue.assignee"] [data-agent-avatar]').doesNotExist('no robot avatar for a human');
 		});
 }

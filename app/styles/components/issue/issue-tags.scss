@@ -6,4 +6,20 @@
   .app-ui-tag a {
     color: inherit;
   }
+
+  &__list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--p4m-space-4);
+  }
+
+  &__none {
+    color: var(--p4m-color-text-muted);
+  }
+
+  &__failed {
+    margin: 0;
+    color: var(--p4m-color-danger);
+  }
 }

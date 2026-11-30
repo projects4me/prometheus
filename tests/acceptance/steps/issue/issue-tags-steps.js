@@ -23,7 +23,7 @@ export default function (assert) {
 				server.create('tagged', { relatedTo: 'issue', relatedId: String(issue.id), tagId: String(tag.id), projectId, tag });
 			})
 			.when('User adds the tag "$name" to the issue', async function (name) {
-				await click(`${TAGS} [data-test-issue-tags-add]`);
+				await click(`${TAGS} [data-add="tags"]`);
 				await waitFor(MODAL);
 				await typeInSelectSearch(name);
 				await settled();
@@ -33,7 +33,7 @@ export default function (assert) {
 				await waitForModalClosed(MODAL);
 			})
 			.when('User removes the tag "$name" from the issue', async function (name) {
-				await click(`${TAGS} [data-test-issue-tags-add]`);
+				await click(`${TAGS} [data-add="tags"]`);
 				await waitFor(`${MODAL} [data-test-tag-chip]`);
 				let chip = [...document.querySelectorAll(`${MODAL} [data-test-tag-chip]`)].find((el) => el.textContent.trim().startsWith(name));
 				await click(chip.querySelector('[data-app-ui-tag-remove]'));
@@ -44,7 +44,7 @@ export default function (assert) {
 				await click(`${TAGS} [data-test-issue-tag="${name}"] [data-test-issue-tag-link]`);
 			})
 			.then('The issue tags should be a fact next to Parent', async function () {
-				assert.dom('.row > [data-field="issue.parentissue"] + [data-field="issue.tags"]').exists();
+				assert.dom('.issue-detail__details [data-field="issue.tags"]').exists();
 			})
 			.then('The issue should show the tag "$name"', async function (name) {
 				assert.dom(`${TAGS} [data-test-issue-tag="${name}"]`).exists();

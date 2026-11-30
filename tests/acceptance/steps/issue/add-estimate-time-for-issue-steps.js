@@ -5,7 +5,8 @@ export const when = function () {
     return [
         {
             "User clicks on estimate time": (assert) => async function () {
-                await click('a#addEstimateTime');
+                await click('[data-time-tab="estimates"]');
+                await click('#addEstimateTime');
                 assert.ok(true, 'Estimate time dialog opened');
             }
         },
@@ -17,7 +18,8 @@ export const when = function () {
         },
         {
             "User clicks on edit estimate": (assert) => async function () {
-                await click('li[data-issue-estimate-id] a .fa-pencil');
+                await click('li[data-issue-estimate-id] .issue-detail__row-menu button');
+                await click(document.querySelectorAll('li[data-issue-estimate-id] .issue-detail__row-menu button')[1]);
                 assert.ok(true, 'Edit estimate dialog opened');
             }
         },
@@ -51,7 +53,7 @@ export const then = function () {
         },
         {
             "Estimate description is $description": (assert) => async function (description) {
-                assert.dom('li[data-issue-estimate-id] .log-description').containsText(description);
+                assert.dom('li[data-issue-estimate-id] .issue-detail__time-description').containsText(description);
             }
         },
     ];

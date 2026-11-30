@@ -1,9 +1,9 @@
 /*
-  Issue::LinkedIssues (app/components/issue/linked-issues.hbs), under its root .box.linked-issues (aprom-5092).
-  .box.linked-issues adds a class so the rows win over AppUi::DataTable's tree rows (one class each,
+  Issue::LinkedIssues (app/components/issue/linked-issues.hbs), under its root .linked-issues (an AppUi::Box) (aprom-5092).
+  The two classes on the root make the rows win over AppUi::DataTable's tree rows (one class each,
   components/app-ui/data-table.scss, later in this layer).
 */
-.box.linked-issues {
+.app-ui-box.linked-issues {
   .app-ui-data-table__row--current > td {
     border: 0;
   }
@@ -25,5 +25,19 @@
   .linked-issue-assignee .app-ui-avatar {
     margin-right: 4px;
     vertical-align: middle;
+  }
+
+  .linked-issues__loading {
+    padding: var(--p4m-space-16);
+    text-align: center;
+  }
+
+  .linked-issues__muted {
+    color: var(--p4m-color-text-muted);
+  }
+
+  .linked-issues__error {
+    color: var(--p4m-color-danger);
+    font-size: var(--p4m-font-size-sm);
   }
 }
