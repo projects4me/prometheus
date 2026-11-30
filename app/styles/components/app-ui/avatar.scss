@@ -27,9 +27,6 @@
     height: 100%;
     border-radius: var(--p4m-radius-round);
     object-fit: cover;
-  }
-
-  > .agent-avatar {
     border: 0;
     font-size: 20px;
     background: var(--p4m-color-brand-strong);
@@ -45,10 +42,10 @@
     justify-content: center;
     width: 40%;
     height: 40%;
-    border: 1px solid var(--p4m-grey-0);
+    border: 1px solid var(--p4m-color-border);
     border-radius: var(--p4m-radius-round);
-    background: var(--p4m-color-brand-strong);
-    color: var(--p4m-grey-0);
+    background: var(--p4m-color-surface);
+    color: var(--p4m-color-brand-strong);
     font-size: 10px;
     line-height: 1;
   }

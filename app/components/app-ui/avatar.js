@@ -36,6 +36,7 @@ function standardSize(value) {
  */
 export default class AppUiAvatarComponent extends Component {
     @service agentDirectory;
+    @service intl;
 
     @tracked failed = false;
     @tracked parentWidth = null;
@@ -117,7 +118,7 @@ export default class AppUiAvatarComponent extends Component {
     get title() {
         let name = this.field('name') ?? '';
 
-        return this.isAgent ? `${name} (agent)`.trim() : name;
+        return this.isAgent ? this.intl.t('components.avatar.agentTitle', { name }).trim() : name;
     }
 
     get imageUrl() {

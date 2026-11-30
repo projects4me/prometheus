@@ -635,7 +635,9 @@
     "tag": {},
     "label": {},
     "priorityIcon": {},
-    "avatar": {},
+    "avatar": {
+      "agentTitle": "{name} (agent)"
+    },
     "userChip": {},
     "tabs": {},
     "breadCrumb": {},

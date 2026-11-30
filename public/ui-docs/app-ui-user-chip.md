@@ -7,8 +7,8 @@
 | Argument | Type | Default | Meaning |
 |---|---|---|---|
 | @user | Object | none | The user record: `id`, `name` and optionally `type` |
-| @size | String | none |
-| @linked | Boolean | false | Link the name to the user page | The avatar size: `sm`, `xs` or none |
+| @size | String | none | The avatar size: `xs`, `s` (or `sm`), `m`, `ml`, `l` |
+| @linked | Boolean | false | Link the name to the user page |
 
 ## Blocks
 
@@ -22,4 +22,5 @@ None.
 
 ## Do and Avoid
 
+- A long name cuts off with an ellipsis and shows in full as the tooltip; the avatar never shrinks.
 - Avoid putting a second name label beside it.
