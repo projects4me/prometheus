@@ -67,7 +67,7 @@ export const then = function () {
         },
         {
             "The breadcrumb reads $trail": (assert) => async function (trail) {
-                let items = [...document.querySelectorAll('.breadcrumb li')].map(li => li.textContent.trim());
+                let items = [...document.querySelectorAll('.bread-crumb__item')].map(li => li.textContent.trim());
                 assert.equal(items.join(' > '), trail, `The breadcrumb reads ${trail}`);
             }
         },

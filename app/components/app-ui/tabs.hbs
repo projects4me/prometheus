@@ -1,11 +1,17 @@
-<div class="nav-tabs-custom app-tabs" ...attributes>
-  <ul class="nav nav-tabs" role="tablist">
-    {{yield (hash tab=(component "app-ui/tabs/tab" active=@active onSelect=@onChange) pane=(component "app-ui/tabs/pane" active=@active)) to="tabs"}}
+<div class="app-ui-tabs" ...attributes>
+  <div class="app-ui-tabs__bar">
+    {{! The keydown handler is the roving-focus keyboard support of the tablist. }}
+    {{! template-lint-disable no-invalid-interactive }}
+    <div class="app-ui-tabs__list" role="tablist" data-app-tabs-list
+      {{on "keydown" this.onKeydown}}
+      {{reveal-active-tab @active}}>
+      {{yield (hash tab=(component "app-ui/tabs/tab" active=@active onSelect=@onChange idPrefix=this.idPrefix) pane=(component "app-ui/tabs/pane" active=@active idPrefix=this.idPrefix)) to="tabs"}}
+    </div>
     {{#if (has-block "tools")}}
-      <li class="app-tabs-tools pull-right" data-app-tabs-tools>{{yield to="tools"}}</li>
+      <div class="app-ui-tabs__tools" data-app-tabs-tools>{{yield to="tools"}}</div>
     {{/if}}
-  </ul>
-  <div class="tab-content">
-    {{yield (hash tab=(component "app-ui/tabs/tab" active=@active onSelect=@onChange) pane=(component "app-ui/tabs/pane" active=@active)) to="panes"}}
+  </div>
+  <div class="app-ui-tabs__panes">
+    {{yield (hash tab=(component "app-ui/tabs/tab" active=@active onSelect=@onChange idPrefix=this.idPrefix) pane=(component "app-ui/tabs/pane" active=@active idPrefix=this.idPrefix)) to="panes"}}
   </div>
 </div>

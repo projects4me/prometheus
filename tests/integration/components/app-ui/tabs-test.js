@@ -4,7 +4,7 @@
 
 import { module, test } from 'qunit';
 import { setupRenderingTest } from 'ember-qunit';
-import { click, render } from '@ember/test-helpers';
+import { click, render, triggerKeyEvent } from '@ember/test-helpers';
 import { hbs } from 'ember-cli-htmlbars';
 
 module('Integration | Component | app-ui/tabs', function (hooks) {
@@ -28,16 +28,19 @@ module('Integration | Component | app-ui/tabs', function (hooks) {
             </:panes>
         </AppUi::Tabs>`;
 
-    test('it renders the nav-tabs markup with the active tab and its pane', async function (assert) {
+    test('it renders the tablist markup with the active tab and its pane', async function (assert) {
         await render(template);
-        assert.dom('[data-test-tabs].nav-tabs-custom ul.nav.nav-tabs').exists();
+        assert.dom('[data-test-tabs].app-ui-tabs [role="tablist"].app-ui-tabs__list').exists();
         assert.dom('[data-test-tab]').exists({ count: 2 });
         assert.dom('[data-test-tab="a"]').hasText('Alpha').hasAttribute('aria-selected', 'true');
         assert.dom('[data-test-tab="a"]').hasAttribute('href', '#');
-        assert.dom('li.active [data-test-tab="a"]').exists();
-        assert.dom('li.active [data-test-tab="b"]').doesNotExist();
+        assert.dom('[data-test-tab="a"]').hasClass('app-ui-tabs__tab--active').hasAttribute('tabindex', '0');
+        assert.dom('[data-test-tab="b"]').doesNotHaveClass('app-ui-tabs__tab--active').hasAttribute('tabindex', '-1');
         assert.dom('[data-test-tab="b"]').hasAttribute('aria-selected', 'false');
-        assert.dom('.tab-content > .tab-pane.active[data-test-pane="a"]').hasText('Alpha content');
+        assert.dom('.app-ui-tabs__panes > [role="tabpanel"][data-test-pane="a"]').hasText('Alpha content');
+        const tabId = document.querySelector('[data-test-tab="a"]').id;
+        assert.dom('[data-test-pane="a"]').hasAttribute('aria-labelledby', tabId);
+        assert.dom('[data-test-tab="a"]').hasAttribute('aria-controls', document.querySelector('[data-test-pane="a"]').id);
         assert.dom('[data-test-pane="b"]').doesNotExist();
     });
 
@@ -52,7 +55,7 @@ module('Integration | Component | app-ui/tabs', function (hooks) {
     test('it follows @active', async function (assert) {
         await render(template);
         this.set('active', 'b');
-        assert.dom('li.active [data-test-tab="b"]').exists();
+        assert.dom('[data-test-tab="b"]').hasClass('app-ui-tabs__tab--active');
         assert.dom('[data-test-pane="b"]').hasText('Beta content');
         assert.dom('[data-test-pane="a"]').doesNotExist();
     });
@@ -68,10 +71,10 @@ module('Integration | Component | app-ui/tabs', function (hooks) {
                 <:tools><button type="button" data-test-tool>Tool</button></:tools>
                 <:panes as |t|><t.pane @name="a">x</t.pane></:panes>
             </AppUi::Tabs>`);
-        assert.dom('[data-test-tab="a"] .label.label-default.milestone-tab-count').hasText('3');
-        assert.dom('[data-test-tab="b"] .milestone-tab-count').hasText('0');
-        assert.dom('[data-test-tab="c"] .milestone-tab-count').doesNotExist();
-        assert.dom('ul.nav-tabs > li.pull-right [data-test-tool]').exists();
+        assert.dom('[data-test-tab="a"] .app-ui-tabs__count').hasText('3');
+        assert.dom('[data-test-tab="b"] .app-ui-tabs__count').hasText('0');
+        assert.dom('[data-test-tab="c"] .app-ui-tabs__count').doesNotExist();
+        assert.dom('[data-app-tabs-tools] [data-test-tool]').exists();
     });
 
     test('it works without @onChange', async function (assert) {
@@ -82,5 +85,17 @@ module('Integration | Component | app-ui/tabs', function (hooks) {
             </AppUi::Tabs>`);
         await click('[data-test-tab="a"]');
         assert.dom('[data-test-tab="a"]').exists();
+    });
+
+    test('arrow keys move to the next and previous tab and open it, Home and End jump', async function (assert) {
+        await render(template);
+        await triggerKeyEvent('[data-test-tab="a"]', 'keydown', 'ArrowRight');
+        assert.deepEqual(this.changes, ['b']);
+        await triggerKeyEvent('[data-test-tab="b"]', 'keydown', 'ArrowRight');
+        assert.deepEqual(this.changes, ['b', 'a'], 'wraps around');
+        await triggerKeyEvent('[data-test-tab="a"]', 'keydown', 'End');
+        assert.deepEqual(this.changes, ['b', 'a', 'b']);
+        await triggerKeyEvent('[data-test-tab="b"]', 'keydown', 'Home');
+        assert.deepEqual(this.changes, ['b', 'a', 'b', 'a']);
     });
 });

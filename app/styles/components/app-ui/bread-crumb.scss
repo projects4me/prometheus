@@ -1,2 +1,49 @@
-// BreadCrumb: Phase 4 styles (placeholder, no rules yet).
-// Owner: the BreadCrumb component issue. Rules go under the component root class (docs/ui/scss-architecture.md).
+/*
+  BreadCrumb (docs/ui/components/tabs-and-breadcrumb.md): the path below the project, one line. In the shell it sits
+  in the header (components/app-layouts/application-header.scss); a long path is cut with "…".
+*/
+.bread-crumb {
+  min-width: 0;
+}
+
+.bread-crumb__list {
+  display: flex;
+  align-items: center;
+  margin: var(--p4m-space-0);
+  padding: var(--p4m-space-0);
+  list-style: none;
+  font-size: var(--p4m-font-size-small);
+  white-space: nowrap;
+}
+
+.bread-crumb__item {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--p4m-color-text-muted);
+  text-overflow: ellipsis;
+
+  & + &::before {
+    content: '/';
+    padding: var(--p4m-space-0) var(--p4m-space-5);
+    color: var(--p4m-color-text-faint);
+  }
+}
+
+.bread-crumb__item--current {
+  color: var(--p4m-color-text);
+  font-weight: var(--p4m-font-weight-600);
+}
+
+.bread-crumb__link {
+  color: var(--p4m-color-text-muted);
+  text-decoration: none;
+
+  &:hover {
+    color: var(--p4m-color-brand);
+  }
+
+  &:focus-visible {
+    outline: var(--p4m-border-width-2) solid var(--p4m-color-brand);
+    outline-offset: var(--p4m-border-width-2);
+  }
+}

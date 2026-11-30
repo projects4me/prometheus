@@ -61,7 +61,7 @@ component (✓ = the component exists on `dev`; **new** = it doesn't):
 | `AppUi::GanttChart::EditSheet` ✓ | | Restyle as the bottom sheet |
 | `{{tooltip}}` ✓ | tippy theme `p4m` | Restyle theme |
 | `AppLayouts::*` ✓, `AppUi::NavBar` ✓ | | Rebuilt shell |
-| `AppUi::Tabs` ✓, `BreadCrumb` ✓ | | Restyle; breadcrumb moves into the header |
+| `AppUi::Tabs` ✓, `BreadCrumb` ✓ | | ~~Restyle; breadcrumb moves into the header~~: done (aprom-5143) |
 | `AppUi::SplitView` **new** | | New |
 | `AppUi::TaskBoard::Milestones` ✓ (card) | | Card restyle, quick assign, quick view trigger |
 | `Issue::QuickView` **new** | `AppUi::GanttChart::IssueDetailsPanel` ✓ | New shared panel; gantt moves onto it |

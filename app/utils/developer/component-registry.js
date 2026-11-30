@@ -194,7 +194,7 @@ export const ENTRIES = [
         label: 'Tabs',
         group: 'Navigation',
         status: 'stable',
-        summary: 'AdminLTE nav-tabs with their panes; the active tab is an argument and a change is an event.',
+        summary: 'Tabs with their panes, keyboard and ARIA tabs, a row that scrolls at narrow widths; the active tab is an argument and a change is an event.',
         usedIn: [{ label: 'Component Library docs', route: 'app.developer.components' }],
         demo: 'developer/demos/tabs',
         doc: 'tabs.md'

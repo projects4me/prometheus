@@ -1,7 +1,7 @@
-// Foundation: tabs, pills, breadcrumb and pagination (aprom-5066, phase 3 of aprom-4999).
+// Foundation: tabs and pills (aprom-5066, phase 3 of aprom-4999).
 //
-// The fc-nav rows of docs/ui/foundation/inventory.md at today's values: .nav, .nav-divider, .nav-tabs,
-// .nav-tabs-custom, .nav-pills, .nav-stacked, .tab-content/.tab-pane, .breadcrumb and .pagination, with their
+// The fc-nav rows of docs/ui/foundation/inventory.md at today's values: .nav, .nav-tabs,
+// .nav-tabs-custom, .nav-pills, .nav-stacked and .tab-content/.tab-pane, with their
 // .active/.disabled/.open states. Bootstrap's rules come first and AdminLTE's overrides after them, as in the
 // vendor sheets. Selectors are no more specific than the vendor ones, so module overrides (AppUi::Tabs, Task Board
 // milestone tabs, Gantt phone tabs, idea plan tabs) still win. The sidebar menu and the header navbar rules
@@ -58,13 +58,6 @@
 .nav .open > a:focus {
   background-color: var(--p4m-grey-65);
   border-color: var(--p4m-blue-540);
-}
-
-.nav .nav-divider {
-  height: var(--p4m-border-width-1);
-  margin: var(--p4m-space-9) var(--p4m-space-0);
-  overflow: hidden;
-  background-color: var(--p4m-grey-100);
 }
 
 .nav > li > a > img {
@@ -337,150 +330,6 @@
   text-transform: uppercase;
 }
 
-/* ── .breadcrumb ─────────────────────────────────────────────────────────── */
-.breadcrumb {
-  padding: var(--p4m-space-8) var(--p4m-space-15);
-  margin-bottom: var(--p4m-space-20);
-  list-style: none;
-  background-color: var(--p4m-grey-40);
-  border-radius: var(--p4m-radius-4);
-}
-
-.breadcrumb > li {
-  display: inline-block;
-}
-
-.breadcrumb > li + li:before {
-  padding: 0 var(--p4m-space-5);
-  color: var(--p4m-grey-200);
-  content: '/ ';
-}
-
-.breadcrumb > .active {
-  color: var(--p4m-grey-535);
-}
-
-// AdminLTE
-.content-header > .breadcrumb {
-  float: right;
-  background: transparent;
-  margin-top: 0;
-  margin-bottom: 0;
-  font-size: var(--p4m-font-size-12);
-  padding: var(--p4m-space-7) var(--p4m-space-5);
-  position: absolute;
-  top: var(--p4m-space-15);
-  right: var(--p4m-space-10);
-  border-radius: var(--p4m-radius-2);
-}
-
-.content-header > .breadcrumb > li > a {
-  color: var(--p4m-grey-735);
-  text-decoration: none;
-  display: inline-block;
-}
-
-.content-header > .breadcrumb > li > a > .fa,
-.content-header > .breadcrumb > li > a > .glyphicon,
-.content-header > .breadcrumb > li > a > .ion {
-  margin-right: var(--p4m-space-5);
-}
-
-.content-header > .breadcrumb > li + li:before {
-  content: '>\00a0';
-}
-
-@media (max-width: $p4m-screen-sm-max) {
-  .content-header > .breadcrumb {
-    position: relative;
-    margin-top: var(--p4m-space-5);
-    top: 0;
-    right: 0;
-    float: none;
-    background: var(--p4m-slate-155);
-    padding-left: var(--p4m-space-10);
-  }
-
-  .content-header > .breadcrumb li:before {
-    color: var(--p4m-slate-355);
-  }
-}
-
-/* ── .pagination ─────────────────────────────────────────────────────────── */
-.pagination {
-  display: inline-block;
-  padding-left: 0;
-  margin: var(--p4m-space-20) 0;
-  border-radius: var(--p4m-radius-4);
-}
-
-.pagination > li {
-  display: inline;
-}
-
-.pagination > li > a,
-.pagination > li > span {
-  position: relative;
-  float: left;
-  padding: var(--p4m-space-6) var(--p4m-space-12);
-  margin-left: var(--p4m-space-neg-1);
-  line-height: var(--p4m-line-height-1-428571429);
-  color: var(--p4m-blue-540);
-  text-decoration: none;
-  background-color: var(--p4m-grey-0);
-  border: var(--p4m-border-width-1) solid var(--p4m-grey-135);
-}
-
-.pagination > li > a:hover,
-.pagination > li > a:focus,
-.pagination > li > span:hover,
-.pagination > li > span:focus {
-  z-index: 2;
-  color: var(--p4m-blue-690);
-  background-color: var(--p4m-grey-65);
-  border-color: var(--p4m-grey-135);
-}
-
-.pagination > li:first-child > a,
-.pagination > li:first-child > span {
-  margin-left: 0;
-  border-top-left-radius: var(--p4m-radius-4);
-  border-bottom-left-radius: var(--p4m-radius-4);
-}
-
-.pagination > li:last-child > a,
-.pagination > li:last-child > span {
-  border-top-right-radius: var(--p4m-radius-4);
-  border-bottom-right-radius: var(--p4m-radius-4);
-}
-
-.pagination > .active > a,
-.pagination > .active > a:hover,
-.pagination > .active > a:focus,
-.pagination > .active > span,
-.pagination > .active > span:hover,
-.pagination > .active > span:focus {
-  z-index: 3;
-  color: var(--p4m-grey-0);
-  cursor: default;
-  background-color: var(--p4m-blue-540);
-  border-color: var(--p4m-blue-540);
-}
-
-.pagination > .disabled > span,
-.pagination > .disabled > span:hover,
-.pagination > .disabled > span:focus,
-.pagination > .disabled > a,
-.pagination > .disabled > a:hover,
-.pagination > .disabled > a:focus {
-  color: var(--p4m-grey-535);
-  cursor: not-allowed;
-  background-color: var(--p4m-grey-0);
-  border-color: var(--p4m-grey-135);
-}
-
-// AdminLTE
-.pagination > li > a {
-  background: var(--p4m-grey-20);
-  color: var(--p4m-grey-600);
-}
+// aprom-5143: .breadcrumb, .nav-divider and .pagination are gone (no template uses them; BreadCrumb and AppUi::Pager
+// have their own styles). AppUi::Tabs no longer uses these classes either; the Task Board, Gantt phone, idea plan,
+// workspace settings and skeleton tabs still do, so the rest stays until each of them moves to AppUi::Tabs.

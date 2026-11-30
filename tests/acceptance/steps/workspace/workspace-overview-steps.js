@@ -152,15 +152,15 @@ export default function (assert) {
             'The workspace page header links to workspace $code',
             async function (code) {
                 assert.dom('.content-header h1 small a').exists('The workspace name is the header link');
-                assert.dom('.app-header-breadcrumb .breadcrumb').exists('The breadcrumb is shown');
+                assert.dom('.app-header-breadcrumb .bread-crumb__list').exists('The breadcrumb is shown');
                 assert.dom('.workspace-details .workspace-shortcode').hasText(`(${code})`, 'The header box shows the code');
             }
         )
         .then(
             'The workspace breadcrumb ends with "$label"',
             async function (label) {
-                assert.dom('.app-header-breadcrumb .breadcrumb li:nth-child(2)').includesText('Workspaces', 'The trail goes through Workspaces');
-                assert.dom('.app-header-breadcrumb .breadcrumb li:last-child').includesText(label, 'The trail ends with the workspace');
+                assert.dom('.app-header-breadcrumb .bread-crumb__item:nth-child(2)').includesText('Workspaces', 'The trail goes through Workspaces');
+                assert.dom('.app-header-breadcrumb .bread-crumb__item:last-child').includesText(label, 'The trail ends with the workspace');
             }
         )
         .then(
