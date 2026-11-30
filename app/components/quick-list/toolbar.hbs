@@ -1,10 +1,10 @@
-<div class="quick-list-toolbar" ...attributes>
-  <div class="quick-list-toolbar-start">
+<div class="quick-list__toolbar" ...attributes>
+  <div class="quick-list__toolbar-start">
     {{yield to="start"}}
   </div>
-  <div class="quick-list-toolbar-menus">
+  <div class="quick-list__toolbar-menus">
     {{#if this.hasGroupOptions}}
-      <AppUi::Dropdown class="quick-list-toolbar-group">
+      <AppUi::Dropdown class="quick-list__toolbar-group">
         <:button>
           <AppUi::Icon @name="object-group" />
           <span>{{t "components.quickList.toolbar.groupBy"}}{{#if this.groupLabel}}: {{this.groupLabel}}{{/if}}</span>
@@ -13,7 +13,7 @@
           {{#each @groupOptions as |option|}}
             <button
               type="button"
-              class="quick-list-toolbar-option {{if (eq option.key @groupBy) 'is-current'}}"
+              class="quick-list__toolbar-option {{if (eq option.key @groupBy) 'is-current'}}"
               data-test-group-option={{option.key}}
               {{on "click" (fn this.selectGroup option.key)}}
             >
@@ -25,7 +25,7 @@
       </AppUi::Dropdown>
     {{/if}}
     {{#if this.hasSortOptions}}
-      <AppUi::Dropdown class="quick-list-toolbar-sort">
+      <AppUi::Dropdown class="quick-list__toolbar-sort">
         <:button>
           <AppUi::Icon @name={{this.orderIcon}} />
           <span>{{t "components.quickList.toolbar.sortBy"}}{{#if this.sortLabel}}: {{this.sortLabel}}{{/if}}</span>
@@ -34,7 +34,7 @@
           {{#each @sortOptions as |option|}}
             <button
               type="button"
-              class="quick-list-toolbar-option {{if (eq option.key @sort) 'is-current'}}"
+              class="quick-list__toolbar-option {{if (eq option.key @sort) 'is-current'}}"
               data-test-sort-option={{option.key}}
               {{on "click" (fn this.selectSort option.key)}}
             >

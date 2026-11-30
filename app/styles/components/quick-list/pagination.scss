@@ -1,7 +1,9 @@
-.quick-list-pagination {
+// QuickList pager, closing the list under the rows.
+.quick-list__pagination {
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: 8px;
-  padding: 6px 10px;
+  gap: var(--p4m-space-8);
+  padding: var(--p4m-space-6) var(--p4m-space-10);
+  border-top: 1px solid var(--p4m-color-border);
 }

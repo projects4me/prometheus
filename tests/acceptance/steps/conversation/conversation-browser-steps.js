@@ -122,7 +122,7 @@ export const then = function () {
         },
         {
             "The thread $subject is open": (assert) => async function (subject) {
-                assert.dom(`${BROWSER} .quick-list-item--active [data-conversation-subject]`).hasText(subject);
+                assert.dom(`${BROWSER} .quick-list-item.is-active [data-conversation-subject]`).hasText(subject);
                 assert.ok(/\/conversations\/[^/?]+/.test(currentURL()), `the url is a thread page: ${currentURL()}`);
                 assert.dom('[data-conversation-opened] .conversation-item .subject').includesText(subject);
             }

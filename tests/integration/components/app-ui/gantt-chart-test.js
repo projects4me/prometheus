@@ -699,7 +699,7 @@ module('Integration | Component | app-ui/gantt-chart', function (hooks) {
         assert.dom('.gantt-container').hasClass('gantt-phone-timeline');
         assert.dom('.gantt-timeline-row.task-row[data-issue-id="2"]').hasClass('selected');
         await click('[data-test-gantt-tab="list"]');
-        assert.dom('[data-test-gantt-issue-list] [data-issue-id="2"]').hasClass('quick-list-item--active');
+        assert.dom('[data-test-gantt-issue-list] [data-issue-id="2"]').hasClass('is-active');
     });
 
     module('on phones: opening range and edge chips', function (nested) {

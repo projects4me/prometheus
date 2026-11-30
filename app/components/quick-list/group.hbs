@@ -1,18 +1,18 @@
-<div class="quick-list-group" data-test-quick-list-group={{@group.key}}>
-    <button type="button" class="quick-list-group-heading" aria-expanded={{if @collapsed "false" "true"}}
+<div class="quick-list__group-section" data-test-quick-list-group={{@group.key}}>
+    <button type="button" class="quick-list__group-heading" aria-expanded={{if @collapsed "false" "true"}}
         data-test-quick-list-group-toggle {{on "click" @onToggle}}>
         <AppUi::Icon @name={{this.caretClass}} />
-        <span class="quick-list-group-label" data-test-quick-list-group-label>
+        <span class="quick-list__group-label" data-test-quick-list-group-label>
             {{#if (has-block "heading")}}
                 {{yield @group to="heading"}}
             {{else}}
                 <QuickList::GroupLabel @group={{@group}} />
             {{/if}}
         </span>
-        <span class="badge" data-test-quick-list-group-count>{{@group.count}}</span>
+        <span class="quick-list__group-count" data-test-quick-list-group-count>{{@group.count}}</span>
     </button>
     {{#unless @collapsed}}
-        <div class="quick-list-group-items" data-test-quick-list-group-items>
+        <div class="quick-list__group-items" data-test-quick-list-group-items>
             {{yield @group}}
         </div>
     {{/unless}}

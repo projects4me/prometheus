@@ -45,17 +45,17 @@ module('Integration | Component | quick-list', function (hooks) {
     test('it renders the box, header, slots and items through the named blocks', async function (assert) {
         await render(LIST);
 
-        assert.dom('.quick-list').hasClass('box').hasClass('box-primary');
-        assert.dom('[data-test-quick-list-header] .box-title').includesText('Ideas');
+        assert.dom('.quick-list').exists();
+        assert.dom('[data-test-quick-list-header] .quick-list__title').includesText('Ideas');
         assert.dom('[data-test-quick-list-count]').hasText('2');
-        assert.dom('[data-test-quick-list-actions] [data-test-add]').exists('actions render in box-tools');
+        assert.dom('[data-test-quick-list-actions] [data-test-add]').exists('actions render in the header tools');
         assert.dom('.quick-list > [data-test-search]').exists('search slot is rendered without a wrapper');
         assert.dom('[data-test-quick-list-item]').exists({ count: 2 });
         assert.dom('[data-test-quick-list-item] [data-test-quick-list-item-primary] [data-test-name]').hasText('First idea');
         assert.dom('[data-test-quick-list-item-primary] [data-test-status]').hasText('new');
         assert.dom('[data-test-quick-list-item-secondary] [data-test-owner]').hasText('Ann');
         assert.dom('a[data-test-quick-list-item]').hasAttribute('href', /1$/, 'rows link through @route/@model');
-        assert.dom('.quick-list-item--active').doesNotExist();
+        assert.dom('.quick-list-item.is-active').doesNotExist();
     });
 
     test('it shows the count of the total when they differ', async function (assert) {
@@ -83,11 +83,11 @@ module('Integration | Component | quick-list', function (hooks) {
         this.activeId = 2;
         await render(LIST);
 
-        assert.dom('.quick-list-item--active').exists({ count: 1 });
-        assert.dom('.quick-list-item--active [data-test-name]').hasText('Second idea');
+        assert.dom('.quick-list-item.is-active').exists({ count: 1 });
+        assert.dom('.quick-list-item.is-active [data-test-name]').hasText('Second idea');
 
         this.set('activeId', '1');
-        assert.dom('.quick-list-item--active [data-test-name]').hasText('First idea');
+        assert.dom('.quick-list-item.is-active [data-test-name]').hasText('First idea');
     });
 
     test('it shows three skeleton rows while loading', async function (assert) {
@@ -152,10 +152,10 @@ module('Integration | Component | quick-list', function (hooks) {
           </QuickList>
         `);
 
-        assert.dom('.quick-list').hasClass('quick-list--embedded').doesNotHaveClass('box').doesNotHaveClass('box-primary');
+        assert.dom('.quick-list').hasClass('quick-list--embedded');
         assert.dom('[data-test-quick-list-header]').doesNotExist('no box header');
         assert.dom('[data-test-add]').doesNotExist('no header, so no actions');
-        assert.dom('.quick-list-toolbar .quick-list-toolbar-start [data-test-quick-list-count]').hasText('2 of 64 issues');
+        assert.dom('.quick-list__toolbar .quick-list__toolbar-start [data-test-quick-list-count]').hasText('2 of 64 issues');
         assert.dom('[data-test-quick-list-item]').exists({ count: 2 });
 
         this.set('total', undefined);
@@ -169,20 +169,20 @@ module('Integration | Component | quick-list', function (hooks) {
                      @hasNext={{true}} @onPage={{this.noop}} @isLoading={{this.isLoading}} />
         `);
 
-        assert.dom('.quick-list-toolbar [data-test-quick-list-count]').hasText('2+ issues');
+        assert.dom('.quick-list__toolbar [data-test-quick-list-count]').hasText('2+ issues');
         assert.dom('[data-test-pager-range]').hasText('1-2 / 2+', 'the pager stays');
 
         this.set('isLoading', true);
         assert.dom('[data-test-quick-list-count]').doesNotExist();
-        assert.dom('.quick-list-toolbar').exists('the toolbar stays while loading');
+        assert.dom('.quick-list__toolbar').exists('the toolbar stays while loading');
     });
 
     test('by default it keeps the box and header and has no toolbar count', async function (assert) {
         await render(LIST);
 
-        assert.dom('.quick-list').hasClass('box').hasClass('box-primary').doesNotHaveClass('quick-list--embedded');
+        assert.dom('.quick-list').doesNotHaveClass('quick-list--embedded');
         assert.dom('[data-test-quick-list-header] [data-test-quick-list-count]').hasText('2');
-        assert.dom('.quick-list-toolbar').doesNotExist('no options, so no toolbar');
+        assert.dom('.quick-list__toolbar').doesNotExist('no options, so no toolbar');
     });
 
     test('an item without a route is not a link', async function (assert) {
@@ -192,7 +192,7 @@ module('Integration | Component | quick-list', function (hooks) {
           </QuickList::Item>
         `);
 
-        assert.dom('div[data-test-quick-list-item]').hasClass('quick-list-item--active');
+        assert.dom('div[data-test-quick-list-item]').hasClass('is-active');
         assert.dom('[data-test-quick-list-item-primary]').hasText('Plain');
         assert.dom('[data-test-quick-list-item-secondary]').doesNotExist();
     });

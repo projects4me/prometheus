@@ -1,33 +1,33 @@
 // QuickList::Item with a <:trailing> block: the row element (the link or the plain row) and the trailing
-// actions sit side by side in .quick-list-item-wrap, so the actions are never inside the link. The wrap takes
+// actions sit side by side in .quick-list-item__wrap, so the actions are never inside the link. The wrap takes
 // the row hover, so the whole row lights up together; the trailing block is vertically centred at the right.
 .quick-list {
-  .quick-list-item-wrap {
+  .quick-list-item__wrap {
     align-items: center;
     display: flex;
 
     &:hover,
     &:focus-within {
-      background-color: var(--p4m-color-border);
+      background-color: var(--p4m-color-surface-hover);
     }
   }
 
-  // Under the wrap so it outranks the base row padding, which comes later in quick-list/index.scss.
-  .quick-list-item-wrap > .quick-list-item--with-trailing {
+  // Scoped under the wrap so it outranks the base row padding in quick-list/index.scss.
+  .quick-list-item__wrap > .quick-list-item--with-trailing {
     flex: 1 1 auto;
     min-width: 0;
-    padding-right: 0.6rem;
+    padding-right: var(--p4m-space-6);
   }
 
   .quick-list-item__trailing {
     align-items: center;
     display: flex;
     flex: 0 0 auto;
-    gap: 0.4rem;
-    padding-right: 1rem;
+    gap: var(--p4m-space-4);
+    padding-right: var(--p4m-space-15);
 
     .btn {
-      border-radius: var(--p4m-radius-none);
+      border-radius: var(--p4m-radius-control);
     }
   }
 }

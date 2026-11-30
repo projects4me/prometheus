@@ -35,6 +35,16 @@ export default class AppUiInlineEditableComponent extends Component {
     @service acl;
 
     /**
+     * The intl service, for the default empty text.
+     *
+     * @property intl
+     * @type Ember.Service
+     * @for AppUiInlineEditableComponent
+     * @public
+     */
+    @service intl;
+
+    /**
      * This flag is used to control whether the component is currently in edit
      * mode or display mode. The default value is false.
      *
@@ -159,7 +169,7 @@ export default class AppUiInlineEditableComponent extends Component {
      * @public
      */
     get emptyText() {
-        return this.args.emptyText ?? "Not set";
+        return this.args.emptyText ?? this.intl.t("components.inlineEditable.notSet");
     }
 
     /**

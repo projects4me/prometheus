@@ -1,10 +1,12 @@
-// QuickList with @embedded: flat inside a larger panel, no box frame or header. The count sits at the start of
-// the toolbar, which separates the list from what is above it. The pager keeps its own 10px side padding.
+// QuickList with @embedded: flat inside a larger panel, no frame or header. The count sits at the start of
+// the toolbar, which separates the list from what is above it. The pager keeps its own side padding.
 .quick-list--embedded {
   margin-bottom: 0;
+  border: 0;
+  border-radius: 0;
   background: transparent;
 
-  .quick-list-toolbar {
+  .quick-list__toolbar {
     border-bottom: 1px solid var(--p4m-color-border);
   }
 

@@ -78,7 +78,6 @@
     "components/app-ui/gantt-chart/dependency-layer.scss": 1,
     "components/app-ui/gantt-chart/gantt-bar.scss": 1,
     "components/app-ui/gantt-chart/gantt-chart.scss": 1,
-    "components/app-ui/inline-editable.scss": 1,
     "components/app-ui/loader.scss": 1,
     "components/app-ui/task-board/milestones.scss": 2,
     "components/app-ui/task-board/task-board.scss": 1,
