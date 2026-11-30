@@ -32,3 +32,12 @@ The image shows, top to bottom: Key–value; Timeline; Accordion; Milestone over
 | Case | Rule |
 |---|---|
 | Long values | Values wrap anywhere; the key column keeps its width (100px on phones). |
+
+## Classes (aprom-5146)
+
+| Component | Root and parts |
+|---|---|
+| Key–value list | `.app-ui-key-value-list`, `__key`, `__value` (no template uses it yet; `.kv` was never in a template) |
+| `AppUi::Timeline` | `.app-ui-timeline`, `__label`, `__date`, `__end`. The root also keeps legacy `.timeline` / `.time-label`: the activity blocks' `.timeline-item`, `-header`, `-body` are styled by `legacy/components/_widgets.scss` until the Comment issue (aprom-5147) moves them |
+| `AppUi::Accordion` | `.app-ui-accordion`, `__section`, `__header`, `__title`, `__icon`, `__content`, `__body`, `__item`; state `is-open` |
+| `AppUi::MilestoneOverview` | `.app-ui-milestone-overview`, `__header`, `__icon`, `__progress` (`--full`), `__info`, `__description`, `__times`, `__dates`; variant `--compact` |

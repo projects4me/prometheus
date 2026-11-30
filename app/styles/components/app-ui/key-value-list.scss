@@ -1,2 +1,26 @@
-// AppUi::KeyValueList: Phase 4 styles (placeholder, no rules yet).
-// Owner: the AppUi::KeyValueList component issue. Rules go under the component root class (docs/ui/scss-architecture.md).
+// Key-value list (docs/ui/components/key-value-list-timeline-accordion-milestone.md).
+// No template uses it yet; the rules are ready for the screens that do. Values wrap anywhere,
+// the key column keeps its width (100px on phones).
+.app-ui-key-value-list {
+  display: grid;
+  grid-template-columns: var(--p4m-key-value-list-key-width, 14rem) minmax(0, 1fr);
+  gap: var(--p4m-space-8) var(--p4m-space-16);
+  margin: 0;
+
+  &__key {
+    margin: 0;
+    color: var(--p4m-color-text-muted);
+    font-size: var(--p4m-font-size-sm);
+    font-weight: var(--p4m-font-weight-medium);
+  }
+
+  &__value {
+    margin: 0;
+    color: var(--p4m-color-text);
+    overflow-wrap: anywhere;
+  }
+
+  @media (max-width: 600px) {
+    grid-template-columns: 10rem minmax(0, 1fr);
+  }
+}

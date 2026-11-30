@@ -1,2 +1,31 @@
-// AppUi::Timeline: Phase 4 styles (placeholder, no rules yet).
-// Owner: the AppUi::Timeline component issue. Rules go under the component root class (docs/ui/scss-architecture.md).
+// AppUi::Timeline. The activity blocks inside (.timeline-item, .timeline-header, .timeline-body) are styled in
+// legacy/components/_widgets.scss until the Comment issue (aprom-5147) moves them.
+.app-ui-timeline {
+  // Selectors with the legacy .timeline class (0,3,x) outrank the legacy rules (0,2,1) that still style the activity blocks.
+  &::before {
+    background: var(--p4m-color-border);
+  }
+
+  &.timeline .app-ui-timeline__date {
+    padding: var(--p4m-space-4) var(--p4m-space-10);
+    border: var(--p4m-border-width-1) solid var(--p4m-color-border);
+    border-radius: var(--p4m-radius-8);
+    background: var(--p4m-color-surface);
+    color: var(--p4m-color-text);
+    font-size: var(--p4m-font-size-sm);
+    font-weight: var(--p4m-font-weight-medium);
+  }
+
+  &.timeline .app-ui-timeline__end > i {
+    position: absolute;
+    top: 0;
+    left: var(--p4m-space-18);
+    width: var(--p4m-space-30);
+    height: var(--p4m-space-30);
+    border-radius: var(--p4m-radius-round);
+    background: var(--p4m-color-surface-muted);
+    color: var(--p4m-color-text-muted);
+    line-height: var(--p4m-space-30);
+    text-align: center;
+  }
+}

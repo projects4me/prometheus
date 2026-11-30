@@ -1,35 +1,35 @@
 {{! template-lint-disable require-presentational-children }}
-<div class="accordion-container" ...attributes>
+<div class="app-ui-accordion" ...attributes>
   {{#each-in this.sections as |key content|}}
-    <div class="accordion-section {{if (includes key this.openSections) 'open'}}" data-accordion-section={{key}}>
+    <div class="app-ui-accordion__section {{if (includes key this.openSections) 'is-open'}}" data-accordion-section={{key}}>
       <div 
-        class="accordion-header {{if (includes key this.openSections) 'active'}}"
+        class="app-ui-accordion__header {{if (includes key this.openSections) 'is-open'}}"
         {{on "click" (fn this.toggleSection content key)}}
         role="button"
         tabindex="0"
         {{on "keydown" (fn this.handleKeydown content key)}}
         data-accordion-toggle-section={{key}}
       >
-        <div class="accordion-title">
+        <div class="app-ui-accordion__title">
           {{#if (has-block "title")}}
             {{yield key to="title"}}
           {{else}}
             {{key}}
           {{/if}}
         </div>
-        <div class="accordion-icon">
+        <div class="app-ui-accordion__icon">
           <AppUi::Icon @name={{if (includes key this.openSections) "minus" "plus"}} />
         </div>
       </div>
       
-      <div class="accordion-content {{if (includes key this.openSections) 'open'}}">
-        <div class="accordion-body">
+      <div class="app-ui-accordion__content {{if (includes key this.openSections) 'is-open'}}">
+        <div class="app-ui-accordion__body">
           {{#if (has-block "content")}}
             {{yield key to="content"}}
           {{else}}
             {{#if (is-array content)}}
               {{#each content as |contentItem|}}
-                <div class="content-item">
+                <div class="app-ui-accordion__item">
                   {{contentItem}}
                 </div>
               {{/each}}
