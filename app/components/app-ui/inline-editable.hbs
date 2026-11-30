@@ -1,6 +1,10 @@
 <div class="app-ui-inline-editable" ...attributes>
   {{#if this.isEditing}}
-    <div class="app-ui-inline-editable__edit-row">
+    <div
+      class="app-ui-inline-editable__edit-row {{if this.isSaving 'app-ui-inline-editable__edit-row--saving'}} {{if @message 'app-ui-inline-editable__edit-row--invalid'}}"
+      data-test-inline-editable-editing
+      aria-busy={{if this.isSaving "true"}}
+    >
       <div class="app-ui-inline-editable__edit-slot">
         {{yield this.editFields to="edit"}}
       </div>

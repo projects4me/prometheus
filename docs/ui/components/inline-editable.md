@@ -21,7 +21,7 @@ The image shows, top to bottom: Display.
 | Option | Values | Default |
 |---|---|---|
 | `@value / @label` | — | — |
-| `@emptyText` | string | `Not set` |
+| `@emptyText` | string | `Not set` (translated, `components.inlineEditable.notSet`) |
 | `@onSave` | async | — |
 | `@validate + @message` | — | — |
 | `@submitOnEnter` | boolean | `false` |
@@ -30,3 +30,13 @@ The image shows, top to bottom: Display.
 ## States
 
 Each has a picture on the card: Empty, Editing, Saving, Error.
+
+| State | What shows |
+|---|---|
+| Display | The value; on hover or keyboard focus the surface takes the field frame's border and a pencil hint (only when the user may edit) |
+| Empty | The label and the empty text in muted colour |
+| Editing | The field in the `edit` block with save and cancel icon buttons |
+| Saving | The row is dimmed and locked (`aria-busy`) until `@onSave` returns |
+| Error | The field inside shows its own danger border and message line (`@message`); the toolbar stays aligned with the input |
+
+Styles: `app/styles/components/app-ui/inline-editable.scss`; tokens only, no compat block. Test selector: `data-test-inline-editable-editing`.

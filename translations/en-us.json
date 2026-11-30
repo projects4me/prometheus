@@ -662,7 +662,9 @@
     "fieldUpload": {},
     "fieldSearch": {},
     "editor": {},
-    "inlineEditable": {},
+    "inlineEditable": {
+      "notSet": "Not set"
+    },
     "emptyState": {},
     "errorState": {},
     "loader": {},
