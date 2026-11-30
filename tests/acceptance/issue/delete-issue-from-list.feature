@@ -13,5 +13,5 @@ Feature: Issue | delete issue from list
     | 5     |
     ---------
     When User navigates to app/project/project_1/issue
-    And User deletes a issue of id 1
+    And User deletes the issue of id 1 from the issue list
     Then Issue of id 1 is not present inside list

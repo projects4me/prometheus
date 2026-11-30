@@ -11,30 +11,26 @@ module("Unit | Controller | issue preview registration", function (hooks) {
   module("issue list", function () {
     function setup(owner) {
       let controller = owner.lookup("controller:app/project/issue/index");
-      let issue = EmberObject.create({ id: "7" });
+      let issue = EmberObject.create({ id: "7", issueNumber: 7 });
       controller.set("model", A([issue]));
-      let opened = [];
-      controller.loadIssueDetails = async (i) => opened.push(i);
-      window.scrollTo = () => {};
       controller.registerIssuePreview();
-      return { controller, issue, opened };
+      return { controller, issue };
     }
 
     test("opens a loaded issue in the quick view", function (assert) {
-      let { controller, issue, opened } = setup(this.owner);
+      let { controller, issue } = setup(this.owner);
       let service = this.owner.lookup("service:issue-preview");
 
       assert.true(service.open("7"));
-      assert.deepEqual(opened, [issue]);
       assert.strictEqual(controller.selectedIssue, issue);
     });
 
     test("falls back when the issue is not loaded", function (assert) {
-      let { opened } = setup(this.owner);
+      let { controller } = setup(this.owner);
       let service = this.owner.lookup("service:issue-preview");
 
       assert.false(service.open("99"));
-      assert.deepEqual(opened, []);
+      assert.strictEqual(controller.selectedIssue, null);
     });
 
     test("disposes the registration", function (assert) {
@@ -50,7 +46,7 @@ module("Unit | Controller | issue preview registration", function (hooks) {
   module("gantt", function () {
     function setup(owner) {
       let controller = owner.lookup("controller:app/project/gantt");
-      let issue = EmberObject.create({ id: "7" });
+      let issue = EmberObject.create({ id: "7", issueNumber: 7 });
       controller.set(
         "milestones",
         A([EmberObject.create({ id: "m1", issues: A([issue]) })])

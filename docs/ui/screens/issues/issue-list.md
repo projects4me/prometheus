@@ -164,19 +164,22 @@ behaviour shared by all three (saving, live updates, states, edge cases) is in t
   New issue hidden without `issue.create`.
 
 ## Change from today
-- The side panel (`Issue::IssueDetails` in a `col-md-4` with a collapse divider) becomes the floating
-  `Issue::QuickView`; the list no longer shrinks to `col-md-8` when an issue opens.
-- The hand-built `<table>` becomes `AppUi::DataTable` with grouping by status; the "Overview" column (number,
-  priority, subject, status, tags) splits into Subject, Status and Priority columns.
-- Top and bottom `.list-controls` (select-all checkbox, delete, mass update, export icon buttons, page counter)
-  become `AppUi::ListToolbar` + `AppUi::Pager`; Export moves to the page head.
-- Mass update (status, priority, milestone in one modal) becomes per-field bulk actions Move, Assign, Milestone.
-- Page size: today 20, canvas 25. Keep 20 unless the list issue decides otherwise.
-- **Gap:** the Start date column is not on the canvas. Keep it as an `opt lo` column.
-- **Gap:** priority is not in the canvas bulk actions (today's mass update sets it). Keep a Priority bulk action.
-- **Gap:** the per-row Open conversation / Start conversation button (`routeToIssueComments`) is not on the canvas.
-  Keep it in the row `…` menu.
-- **Gap:** the priority is shown as an icon only; today it also carries the word in a tooltip. Keep the tooltip.
+Built in aprom-5151:
+- The side panel (`Issue::IssueDetails` in a `col-md-4` with a collapse divider) is now the floating `Issue::QuickView`;
+  the list no longer shrinks when an issue opens, and the list-collapse divider is gone. The open issue is kept in the
+  URL as `?issue=<number>` (`UrlState`), so Back closes it and a refresh reopens it. Ctrl/Cmd-click on a subject opens
+  the issue page.
+- The hand-built `<table>` is `AppUi::DataTable` (flat; no grouping yet). The "Overview" column split into Subject
+  (number, subject button, tags), Status and Priority (icon with the word as tooltip).
+- Top and bottom `.list-controls` are `AppUi::ListToolbar` + `AppUi::Pager`; Export moved to `AppUi::PageHead` next to
+  New issue. Select all and the selection bar come from the shared `Selection` (kept across pages).
+- Mass update (status, priority, milestone in one modal) is now per-field bulk actions Move, Priority and Milestone,
+  one field per modal, plus Delete with a confirm dialog naming the count.
+- Page size stays 20.
+- Kept gaps: the Start date column (`lo`), the Priority bulk action, the per-row Open / Start thread item in the row
+  `…` menu, the priority tooltip.
+- Not built (own issues, see New): saved views as tabs and the Save view modal, group by status, the Columns picker,
+  bulk Assign, editable Estimate, comment counts. The saved-search picker and Save search dialog of `EzSearch` stay.
 
 ## New (needs its own issue)
 - Saved searches shown as view tabs with counts, and the Save view modal with "Share with the project": not in the

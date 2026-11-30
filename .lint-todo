@@ -405,3 +405,5 @@ remove|ember-template-lint|no-nested-interactive|26|12|26|12|b8cd9068c58b78a035e
 remove|ember-template-lint|no-nested-interactive|30|10|30|10|76bb27f04af873a974180e3e7a3d3ba17e46af3b|1794614400000|||app/components/ez-search/search-bar.hbs
 remove|ember-template-lint|require-presentational-children|30|10|30|10|76bb27f04af873a974180e3e7a3d3ba17e46af3b|1794614400000|||app/components/ez-search/search-bar.hbs
 remove|ember-template-lint|no-curly-component-invocation|70|62|70|62|f7f7a4ff734073dc355b3f1ba6253e12af140473|1794614400000|||app/components/widgets/weekly-conversations.hbs
+remove|ember-template-lint|no-curly-component-invocation|113|73|113|73|a5c5ac927c1d1cc2e8d794d2c87d00fb68412fd8|1794614400000|||app/templates/app/project/issue/index.hbs
+remove|ember-template-lint|no-curly-component-invocation|114|69|114|69|17cfa1e2a6b1bd54efc833feaef6a8a7fdcee53e|1794614400000|||app/templates/app/project/issue/index.hbs
