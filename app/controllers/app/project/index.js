@@ -15,6 +15,8 @@ import * as dates from 'prometheus/utils/date';
 import { pushRecords } from 'prometheus/utils/array/record-list';
 import { toArray } from 'prometheus/utils/array/to-array';
 import ListLoader from 'prometheus/utils/state/list-loader';
+import { getIssuecount } from 'prometheus/helpers/get-issuecount';
+import { getTimelog } from 'prometheus/helpers/get-timelog';
 
 /**
  * This is the index page of the project, index page for the project is
@@ -539,6 +541,216 @@ export default class AppProjectIndexController extends PrometheusCreateControlle
         Logger.debug('Prometheus.App.Projects.Edit::editProject(' + projectShortCode + ')');
         this.router.transitionTo('app.projects.edit', projectShortCode);
         Logger.debug('-Prometheus.App.Projects.Edit::editProject');
+    }
+
+    /**
+     * The statuses that count as open (the same sets as the get-issuecount helper).
+     *
+     * @property OPEN_STATUSES
+     * @type Array
+     * @private
+     */
+    OPEN_STATUSES = ['new', 'in_progress', 'pending', 'feedback'];
+
+    /**
+     * The five newest issues of the project, for the Latest issues table.
+     *
+     * @property latestIssues
+     * @type Array
+     * @public
+     */
+    get latestIssues() {
+        return toArray(this.issuetime).slice(0, 5);
+    }
+
+    /**
+     * The columns of the Latest issues table.
+     *
+     * @property latestIssueColumns
+     * @type Array
+     * @public
+     */
+    get latestIssueColumns() {
+        let label = (key) => this.intl.t(`views.app.project.detail.latestIssueColumns.${key}`);
+        return [
+            { key: 'issueNumber', label: label('number') },
+            { key: 'subject', label: label('subject'), role: 'main' },
+            { key: 'status', label: label('status') },
+            { key: 'assignee', label: label('assignee'), role: 'opt' },
+        ];
+    }
+
+    /**
+     * The number of issues that are not closed.
+     *
+     * @property openIssuesCount
+     * @type Number
+     * @public
+     */
+    get openIssuesCount() {
+        return getIssuecount([toArray(this.issuetime), 'open']);
+    }
+
+    /**
+     * The number of issues that are closed.
+     *
+     * @property closedIssuesCount
+     * @type Number
+     * @public
+     */
+    get closedIssuesCount() {
+        return getIssuecount([toArray(this.issuetime), 'closed']);
+    }
+
+    /**
+     * The number of open issues whose end date has passed.
+     *
+     * @property overdueIssuesCount
+     * @type Number
+     * @public
+     */
+    get overdueIssuesCount() {
+        let today = new Date();
+        today.setHours(0, 0, 0, 0);
+        return toArray(this.issuetime).filter((issue) => {
+            if (!this.OPEN_STATUSES.includes(issue.status) || !issue.endDate) {
+                return false;
+            }
+            let end = new Date(issue.endDate);
+            return !Number.isNaN(end.getTime()) && end < today;
+        }).length;
+    }
+
+    /**
+     * The hours spent on the project's issues.
+     *
+     * @property spentHours
+     * @type Number
+     * @public
+     */
+    get spentHours() {
+        return getTimelog([toArray(this.issuetime), 'spent']);
+    }
+
+    /**
+     * The hours estimated on the project's issues.
+     *
+     * @property estimatedHours
+     * @type Number
+     * @public
+     */
+    get estimatedHours() {
+        return getTimelog([toArray(this.issuetime), 'estimated']);
+    }
+
+    /**
+     * Spent against estimated as a percentage, for the Spent tile's bar. It is capped by the bar itself.
+     *
+     * @property spentProgress
+     * @type Number
+     * @public
+     */
+    get spentProgress() {
+        return this.estimatedHours > 0 ? Math.round((this.spentHours / this.estimatedHours) * 100) : 0;
+    }
+
+    /**
+     * The open issues counted per status, for the list beside the donut.
+     *
+     * @property openStatusRows
+     * @type Array
+     * @public
+     */
+    get openStatusRows() {
+        let counts = {};
+        toArray(this.issuetime).forEach((issue) => {
+            if (this.OPEN_STATUSES.includes(issue.status)) {
+                counts[issue.status] = (counts[issue.status] || 0) + 1;
+            }
+        });
+        return Object.keys(counts).map((status) => ({ status, count: counts[status] }));
+    }
+
+    /**
+     * Whether the Members box lists every member (otherwise the first eight).
+     *
+     * @property showAllMembers
+     * @type Boolean
+     * @default false
+     */
+    @tracked showAllMembers = false;
+
+    /**
+     * The members the box lists.
+     *
+     * @property visibleMembers
+     * @type Array
+     * @public
+     */
+    get visibleMembers() {
+        let members = toArray(this.model.members);
+        return this.showAllMembers ? members : members.slice(0, 8);
+    }
+
+    /**
+     * The members the box hides until "Show all".
+     *
+     * @property hiddenMembersCount
+     * @type Number
+     * @public
+     */
+    get hiddenMembersCount() {
+        return this.showAllMembers ? 0 : Math.max(0, toArray(this.model.members).length - 8);
+    }
+
+    /**
+     * Lists every member.
+     *
+     * @method showAllMembersAction
+     * @public
+     */
+    @action revealAllMembers() {
+        this.showAllMembers = true;
+    }
+
+    /**
+     * Whether the About text rows show in full (otherwise they stop at six lines).
+     *
+     * @property aboutExpanded
+     * @type Boolean
+     * @default false
+     */
+    @tracked aboutExpanded = false;
+
+    /**
+     * Whether any About text row is long enough to need the "Show more" toggle.
+     *
+     * @property aboutIsLong
+     * @type Boolean
+     * @public
+     */
+    get aboutIsLong() {
+        return [this.model.description, this.model.vision, this.model.scope].some((text) => (text || '').length > 300);
+    }
+
+    /**
+     * Toggles the About text rows between six lines and the full text.
+     *
+     * @method toggleAbout
+     * @public
+     */
+    @action toggleAbout() {
+        this.aboutExpanded = !this.aboutExpanded;
+    }
+
+    /**
+     * Opens the new issue form of the project.
+     *
+     * @method newIssue
+     * @public
+     */
+    @action newIssue() {
+        this.router.transitionTo('app.project.issue.create', this.trackedProject.shortCode);
     }
 
     /**

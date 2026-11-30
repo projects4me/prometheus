@@ -1,32 +1,64 @@
-<LinkTo
-  @route="app.project.issue.index"
-  @model={{@projectShortcode}}
-  @query={{hash query=(concat "((issuemilestone.name : " @milestone.name "))")}}
+<div
+  class="project-milestone"
+  data-milestone-id={{@milestone.id}}
+  data-milestone={{concat @milestone.name " | " @milestone.startDate}}
+  data-milestone-status={{@milestone.status}}
+  data-test-project-milestone
+  ...attributes
 >
-  <AppUi::MilestoneBlock @milestone={{@milestone}}>
-    <AppUi::Button class="btn btn-box-tool" @onClick={{fn @editMilestone @milestone}} @eventRequired={{true}} data-milestone-action="edit">
-      <AppUi::Icon @name="pencil" @label={{t "global.form.edit"}} class="edit-milestone" {{tooltip (t "global.form.edit")}} />
-    </AppUi::Button>
-
-    <span class="pull-right" data-milestone="progress">
-      {{@milestone.progress}}%
-    </span>
-
-    <span class="info-box-number" title="{{t (concat "views.app.milestone.lists.type." @milestone.milestoneType)}} {{@milestone.name}}" data-milestone="details"> {{@milestone.name}} - {{@milestone.issues.length}} {{t "global.module.plural.issue"}} </span>
-
-    <div class="progress">
-      <div class="progress-bar" style={{progress-width @milestone.progress}} data-toggle='tooltip' title='{{t "views.app.project.detail.milestone.progress" closed=(get-issuecount @milestone.issues 'closed') total=@milestone.issues.length}}'></div>
-    </div>
-
-    <span class="progress-description">
-      <span data-milestone="dates">
-        {{date-format @milestone.startDate 'Do MMM. YYYY'}} - {{date-format @milestone.endDate 'Do MMM. YYYY'}}
-      </span>
-
-      <span class="pull-right">
-        ({{get-issuecount @milestone.issues 'closed'}}/{{@milestone.issues.length}} {{t "global.module.plural.issue"}})
-      </span>
-    </span>                
-    
-  </AppUi::MilestoneBlock>
-</LinkTo>
+  <div class="project-milestone__head">
+    {{! prettier-ignore }}
+    <LinkTo
+      @route="app.project.issue.index"
+      @model={{@projectShortcode}}
+      @query={{hash
+        query=(concat "((issuemilestone.name : " @milestone.name "))")
+      }}
+      class="project-milestone__name"
+      title="{{t (concat 'views.app.milestone.lists.type.' @milestone.milestoneType)}} {{@milestone.name}}"
+      data-milestone="details"
+    >{{@milestone.name}} - {{this.totalIssues}} {{t "global.module.plural.issue"}}</LinkTo>
+    <span class="project-milestone__status">{{t
+        (concat "views.app.milestone.lists.status." @milestone.status)
+      }}</span>
+    <span
+      class="project-milestone__percent"
+      data-milestone="progress"
+    >{{this.progress}}%</span>
+    <AppUi::Button
+      @variant="ghost"
+      @iconOnly={{true}}
+      @icon="pencil"
+      aria-label={{t "global.form.edit"}}
+      {{tooltip (t "global.form.edit")}}
+      @onClick={{fn @editMilestone @milestone}}
+      @eventRequired={{true}}
+      data-milestone-action="edit"
+    />
+  </div>
+  <AppUi::StatTile::Progress
+    @value={{this.progress}}
+    @label={{t
+      "views.app.project.detail.milestone.progress"
+      closed=this.closedIssues
+      total=this.totalIssues
+    }}
+    {{tooltip
+      (t
+        "views.app.project.detail.milestone.progress"
+        closed=this.closedIssues
+        total=this.totalIssues
+      )
+    }}
+  />
+  <div class="project-milestone__foot">
+    <span data-milestone="dates">{{date-format
+        @milestone.startDate
+        "Do MMM. YYYY"
+      }}
+      -
+      {{date-format @milestone.endDate "Do MMM. YYYY"}}</span>
+    <span>({{this.closedIssues}}/{{this.totalIssues}}
+      {{t "global.module.plural.issue"}})</span>
+  </div>
+</div>

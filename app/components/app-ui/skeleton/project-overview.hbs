@@ -1,0 +1,50 @@
+<div
+  class="project-overview project-overview--loading"
+  aria-busy="true"
+  data-test-skeleton-project-overview
+>
+  <div class="project-overview__tiles">
+    {{#each (array 1 2 3 4)}}
+      <div class="skeleton-tile">
+        <span class="skeleton-line skeleton-line--xs"></span>
+        <span class="skeleton-line skeleton-line--heading"></span>
+      </div>
+    {{/each}}
+  </div>
+  <div class="project-overview__grid">
+    <div class="project-overview__main">
+      {{#each (array 1 2)}}
+        <AppUi::Box @noPadding={{true}}>
+          <:header><span
+              class="skeleton-line skeleton-line--subtitle"
+            ></span></:header>
+          <:body>
+            {{#each (array 1 2 3 4)}}
+              <div class="skeleton-list-row">
+                <span class="skeleton-circle skeleton-circle--sm"></span>
+                <div class="skeleton-list-row__content">
+                  <span class="skeleton-line skeleton-line--short"></span>
+                  <span class="skeleton-line skeleton-line--medium"></span>
+                </div>
+              </div>
+            {{/each}}
+          </:body>
+        </AppUi::Box>
+      {{/each}}
+    </div>
+    <div class="project-overview__side">
+      {{#each (array 1 2 3)}}
+        <AppUi::Box>
+          <:header><span
+              class="skeleton-line skeleton-line--subtitle"
+            ></span></:header>
+          <:body>
+            <span class="skeleton-line"></span>
+            <span class="skeleton-line skeleton-line--medium"></span>
+            <span class="skeleton-line skeleton-line--short"></span>
+          </:body>
+        </AppUi::Box>
+      {{/each}}
+    </div>
+  </div>
+</div>

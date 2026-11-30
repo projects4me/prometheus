@@ -1,54 +1,263 @@
-// Project overview page (templates/app/project/index.hbs, root class .project): status and priority icon colours, status backgrounds and the empty-state text.
+// Project overview page (templates/app/project/index.hbs, root class .project-overview; the loading skeleton
+// AppUi::Skeleton::ProjectOverview shares it): the stat tile row, the main and side columns of the detail pattern,
+// the About facts, the members, status and thread lists and the milestone rows. Everything else is the components'.
+// Status colours come from the global status classes (components/app-ui/status-label.scss).
 
-.project {
-  .fa-ban {
+.project-overview {
+  display: flex;
+  flex-direction: column;
+  gap: var(--p4m-space-16);
+  min-width: 0;
+
+  &__name {
+    overflow-wrap: anywhere;
+  }
+
+  &__code {
+    font-family: var(--p4m-font-family-mono);
+    font-size: var(--p4m-font-size-12);
+  }
+
+  &__status {
+    margin-left: var(--p4m-space-8);
+  }
+
+  &__tiles {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--p4m-space-12);
+
+    // The tiles sit side by side here, not stacked as in a box.
+    > .app-ui-stat-tile + .app-ui-stat-tile {
+      margin-top: 0;
+    }
+  }
+
+  &__tile-note {
+    color: var(--p4m-color-text-muted);
+    font-size: var(--p4m-font-size-caption);
+  }
+
+  &__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 340px;
+    gap: var(--p4m-space-16);
+    align-items: start;
+  }
+
+  &__main,
+  &__side {
+    display: flex;
+    flex-direction: column;
+    gap: var(--p4m-space-16);
+    min-width: 0;
+  }
+
+  &__count {
+    margin-left: var(--p4m-space-4);
+    color: var(--p4m-color-text-muted);
+    font-weight: var(--p4m-font-weight-400);
+  }
+
+  &__view-all {
+    display: inline-block;
+    min-height: var(--p4m-tap);
+    line-height: var(--p4m-tap);
+  }
+
+  // About: a key-value list.
+  &__facts {
+    display: grid;
+    grid-template-columns: minmax(0, 9rem) minmax(0, 1fr);
+    gap: var(--p4m-space-8) var(--p4m-space-12);
+    margin: 0;
+
+    dt {
+      color: var(--p4m-color-text-muted);
+      font-weight: var(--p4m-font-weight-500);
+    }
+
+    dd {
+      margin: 0;
+      overflow-wrap: anywhere;
+    }
+  }
+
+  &__text.is-clamped {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 6;
+    line-clamp: 6;
+    overflow: hidden;
+  }
+
+  // Members: a user chip and the remove button on each row.
+  &__members {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .member-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--p4m-space-8);
+    padding: var(--p4m-space-8) var(--p4m-space-12);
+    border-bottom: 1px solid var(--p4m-color-border);
+  }
+
+  .member-avatar-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--p4m-space-8);
+    min-width: 0;
+  }
+
+  .member-account-status {
+    padding: 0 var(--p4m-space-8);
+    border-radius: var(--p4m-radius-pill);
+    font-size: var(--p4m-font-size-caption);
+    font-weight: var(--p4m-font-weight-600);
+    white-space: nowrap;
+  }
+
+  .member-account-status-inactive {
     color: var(--p4m-color-danger);
-  }
-  .fa-angle-double-up {
-    color: var(--p4m-color-danger);
-    font-weight: bold;
-  }
-  .fa-arrow-up {
-    color: var(--p4m-color-status-closed);
-  }
-  .fa-dot-circle-o {
-    color: var(--p4m-color-brand);
-  }
-  .fa-arrow-down {
-    color: var(--p4m-color-status-done);
-  }
-  .fa-angle-double-down {
-    color: var(--p4m-green-675);
-    font-weight: bold;
+    background-color: color-mix(
+      in srgb,
+      var(--p4m-color-danger) 12%,
+      transparent
+    );
   }
 
-  .done,
-  .complete {
-    background-color: var(--p4m-color-status-done);
+  .member-account-status-invited {
+    color: var(--p4m-color-warning);
+    background-color: color-mix(
+      in srgb,
+      var(--p4m-color-warning) 12%,
+      transparent
+    );
   }
 
-  .closed {
-    background-color: var(--p4m-color-status-closed);
+  // Open issues by status: the donut beside the status counts.
+  &__donut {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--p4m-space-16);
+
+    .open-close-chart-card {
+      width: 12rem;
+      max-width: 100%;
+    }
   }
 
-  .deferred,
-  .pending,
-  .feedback {
-    background-color: var(--p4m-color-status-feedback);
+  &__statuses {
+    flex: 1 1 10rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    li {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--p4m-space-8);
+      padding: var(--p4m-space-4) 0;
+    }
   }
 
-  .new {
-    background-color: var(--p4m-color-status-new);
+  &__status-count {
+    font-weight: var(--p4m-font-weight-600);
   }
 
-  .in_progress {
-    background-color: var(--p4m-color-brand);
+  // Latest threads.
+  &__threads {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    li {
+      display: flex;
+      gap: var(--p4m-space-12);
+      padding: var(--p4m-space-12);
+      border-bottom: 1px solid var(--p4m-color-border);
+    }
   }
 
-  .no-entry {
-    text-align: center;
-    margin: 2rem 0rem;
-    color: var(--p4m-color-text-disabled);
-    font-style: italic;
+  &__thread-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  &__thread-subject {
+    font-weight: var(--p4m-font-weight-600);
+  }
+
+  &__thread-excerpt {
+    color: var(--p4m-color-text-muted);
+  }
+
+  // Skeleton tile.
+  .skeleton-tile {
+    padding: var(--p4m-space-12);
+    border: 1px solid var(--p4m-color-border);
+    border-radius: var(--p4m-radius-card);
+    background: var(--p4m-color-surface);
+  }
+
+  // Phones and tablets: the side column drops under the main one, the tiles go two by two.
+  @media (max-width: 1180px) {
+    &__grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (max-width: 900px) {
+    &__tiles {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+}
+
+// One milestone row of the Milestones box (components/project/milestones.hbs).
+.project-milestone {
+  display: flex;
+  flex-direction: column;
+  gap: var(--p4m-space-8);
+  padding: var(--p4m-space-12);
+  border-bottom: 1px solid var(--p4m-color-border);
+
+  &__head {
+    display: flex;
+    align-items: center;
+    gap: var(--p4m-space-12);
+  }
+
+  &__name {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-weight: var(--p4m-font-weight-600);
+    overflow-wrap: anywhere;
+  }
+
+  &__status,
+  &__percent {
+    flex: 0 0 auto;
+    color: var(--p4m-color-text-muted);
+    font-size: var(--p4m-font-size-caption);
+  }
+
+  &__foot {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--p4m-space-8);
+    color: var(--p4m-color-text-muted);
+    font-size: var(--p4m-font-size-caption);
   }
 }
