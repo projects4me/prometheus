@@ -28,7 +28,11 @@ It opens as soon as it is rendered. Keep the `{{#if this.showX}}` around it and 
 | @confirmLabel | String | none | Translation key of the Confirm button; without it there is no Confirm button |
 | @confirm | Function | none | Called when Confirm is clicked, see the confirm contract below |
 | @onClose | Function | none | Called once the modal closed through Cancel, the close icon, Esc, a backdrop click, the left button or a successful confirm. Not called when the caller removes it. Replaces `close` |
-| @containerClass | String | empty | Extra class on the `<dialog>`, so rules such as `.idea-screen-modal .modal-dialog` keep working |
+| @containerClass | String | empty | Extra class on the `<dialog>`, so rules such as `.idea-screen-modal .app-ui-modal__dialog` keep working |
+| @size | String | md | `sm` (440px), `md` (600px), `lg` (880px) or `xl` (1120px) |
+| @tone | String | default | `danger` makes it the confirm dialog: the Confirm button is red |
+| @text / @textParams | String / Object | none | Translation key of a paragraph above the body, what will happen |
+| @typeName | String | none | A name the user must type before Confirm enables (delete a workspace or project) |
 | @removeConfirmBtn | Boolean | false | Hides the Confirm button |
 | @disableSaveBtn | Boolean | false | Disables the Confirm button |
 | @dataSaveBtn | String | save | Value of `data-btn` on the Confirm button |
@@ -43,16 +47,24 @@ It opens as soon as it is rendered. Keep the `{{#if this.showX}}` around it and 
 
 ### Markup
 
-The dialog keeps Bootstrap's inner markup: `dialog.app-modal > .modal-dialog > .modal-content.box.box-primary > .modal-header / .modal-body / .modal-footer`, the header close icon and the `data-btn` hooks (`cancel`, `save` or `@dataSaveBtn`, `left`). The dialog does not carry Bootstrap's `.modal` class, which Bootstrap 3 hides. In acceptance steps use `MODAL`, `OPEN_MODAL` and `inModal()` from `tests/acceptance/steps/common-steps/modal-steps.js`.
+The dialog is `dialog.app-ui-modal.app-ui-modal--<size>` (plus `--danger`) > `.app-ui-modal__dialog > .app-ui-modal__content > .app-ui-modal__header` (`__title`, `__close`) `/ __body / __footer`, with the `data-btn` hooks (`cancel`, `save` or `@dataSaveBtn`, `left`). In acceptance steps use `MODAL`, `OPEN_MODAL` and `inModal()` from `tests/acceptance/steps/common-steps/modal-steps.js`. The Bootstrap `.modal-*` classes are no longer used.
+
+### The page behind
+
+The whole backdrop scrolls: the dialog is as tall as its content, 48px below the top, and its header and footer scroll with it. The page behind is locked.
 
 ### Phones
 
-Below 768px (the design system's phone breakpoint) every modal is a sheet fixed to the bottom of the screen: full width, 80% of the screen high, no side margins and square edges. The header and footer stay in view, only `.modal-body` scrolls, and the footer buttons share the width. A modal opened from another one stacks above it with its own backdrop; closing it returns to the first. Desktop is unchanged, and `prefers-reduced-motion` still turns the slide off.
+At 860px and below every modal is full screen: the header stays at the top, the actions at the bottom and only `.app-ui-modal__body` scrolls. `AppUi::GanttChart::EditSheet` is the exception: a bottom sheet, as high as its content up to 90% of the screen. A modal opened from another one stacks above it with its own backdrop. `prefers-reduced-motion` turns the slide off.
+
+### Focus
+
+Focus returns to the element that opened the modal when it closes.
 
 ### Closing
 
 - Esc goes through the dialog's `cancel` event and the same close path as Cancel; it is ignored while busy.
-- A backdrop click is a click that starts and ends on the dialog itself, outside the `.modal-dialog` box.
+- A backdrop click is a click that starts and ends on the dialog itself, outside the `.app-ui-modal__dialog` box. It closes only while nothing has been typed in the modal.
 - Nested modals stack natively: a modal rendered inside another opens above it, and Esc closes only the top one.
 
 ## Blocks

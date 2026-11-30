@@ -47,7 +47,7 @@ export const when = function () {
         {
             "User approves the plan": (assert) => async function () {
                 await click('[data-idea-plan-approve]');
-                await click('dialog.app-modal [data-btn="save"]');
+                await click('dialog.app-ui-modal [data-btn="save"]');
                 assert.ok(true, 'User approves the plan');
             }
         }

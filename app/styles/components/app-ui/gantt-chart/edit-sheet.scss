@@ -1,24 +1,35 @@
-// AppUi::GanttChart::EditSheet: on phones, an AppUi::Modal pinned to the bottom of the screen. Scoped on the
-// modal's own dialog.app-modal class, so it overrides the dialog.app-modal .modal-dialog rules of AppUi::Modal.
+// AppUi::GanttChart::EditSheet (aprom-5134): an AppUi::Modal that is a bottom sheet on phones. From the tablet
+// breakpoint down it is pinned to the bottom edge, as high as its content up to 90% of the screen, and scrolls as
+// one; above it, it is the normal modal. Scoped on the modal's root class, so it overrides AppUi::Modal's phone
+// layout (full screen).
 
-.app-modal.gantt-edit-sheet {
-  .modal-dialog {
-    position: fixed;
-    right: 0;
-    bottom: 0;
-    left: 0;
-    width: auto;
-    max-height: 90vh;
-    margin: 0;
-    overflow-y: auto;
-  }
+.app-ui-modal.gantt-edit-sheet {
+  @include respond-below($p4m-bp-tablet) {
+    .app-ui-modal__dialog {
+      position: fixed;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      width: auto;
+      height: auto;
+      max-height: 90vh;
+      max-height: 90dvh;
+      margin: 0;
+      overflow-y: auto;
+    }
 
-  .modal-content {
-    border-radius: var(--p4m-radius-none);
+    .app-ui-modal__content {
+      height: auto;
+      border-radius: var(--p4m-radius-card) var(--p4m-radius-card) var(--p4m-radius-none) var(--p4m-radius-none);
+    }
+
+    .app-ui-modal__body {
+      overflow-y: visible;
+    }
   }
 
   .gantt-edit-sheet-subject {
-    margin-top: 5px;
+    margin-top: var(--p4m-space-5);
     font-weight: 600;
   }
 

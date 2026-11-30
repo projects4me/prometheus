@@ -1,12 +1,12 @@
 /*
   Issue::IssuePlanning (app/components/issue/issue-planning.hbs): the AI planning AppUi::Modal, whose dialog has
   the class .issue-plan-modal; its rules are scoped under it (aprom-5092).
-  .issue-plan-modal.app-modal .modal-dialog (0,3,0) keeps the width over AppUi::Modal's phone sheet
-  (dialog.app-modal .modal-dialog, 0,2,2, components/app-ui-modal.scss, later in this layer).
+  .issue-plan-modal.app-ui-modal .app-ui-modal__dialog (0,3,0) keeps the width over AppUi::Modal's phone sheet
+  (dialog.app-ui-modal .app-ui-modal__dialog, 0,2,2, components/app-ui-modal.scss, later in this layer).
   .issue-plan-test-case-pre is not in any template today; it is kept as it was.
 */
 .issue-plan-modal {
-  &.app-modal .modal-dialog {
+  &.app-ui-modal .app-ui-modal__dialog {
     width: 50%;
   }
 

@@ -5,19 +5,19 @@
 import { waitUntil } from '@ember/test-helpers';
 
 /**
- * Shared modal helpers for acceptance steps, for `AppUi::Modal` (a native `dialog.app-modal`).
+ * Shared modal helpers for acceptance steps, for `AppUi::Modal` (a native `dialog.app-ui-modal`).
  */
 
 /**
  * Matches the root of a modal; prefix inner selectors with it, e.g.
  * `${MODAL} [data-btn="save"]`.
  */
-export const MODAL = 'dialog.app-modal';
+export const MODAL = 'dialog.app-ui-modal';
 
 /**
  * Matches an open modal.
  */
-export const OPEN_MODAL = 'dialog.app-modal[open]';
+export const OPEN_MODAL = 'dialog.app-ui-modal[open]';
 
 /**
  * A selector inside any modal
@@ -42,7 +42,7 @@ export function isModalOpen() {
  * Clear modals left over from a previous scenario: open dialogs.
  */
 export function removeExistingModals() {
-	document.querySelectorAll('dialog.app-modal[open]').forEach((dialog) => {
+	document.querySelectorAll('dialog.app-ui-modal[open]').forEach((dialog) => {
 		dialog.close();
 	});
 }

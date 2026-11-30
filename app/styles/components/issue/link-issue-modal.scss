@@ -1,11 +1,11 @@
 /*
   Issue::LinkIssueModal (app/components/issue/link-issue-modal.hbs): an AppUi::Modal whose dialog has the class
   .link-issue-modal, and .link-issue-modal-phone on phones (aprom-5092).
-  .link-issue-modal.app-modal .modal-dialog (0,3,0) keeps the width over AppUi::Modal's phone sheet
-  (dialog.app-modal .modal-dialog, 0,2,2, components/app-ui-modal.scss, later in this layer).
+  .link-issue-modal.app-ui-modal .app-ui-modal__dialog (0,3,0) keeps the width over AppUi::Modal's phone sheet
+  (dialog.app-ui-modal .app-ui-modal__dialog, 0,2,2, components/app-ui-modal.scss, later in this layer).
 */
 .link-issue-modal {
-  &.app-modal .modal-dialog {
+  &.app-ui-modal .app-ui-modal__dialog {
     width: 860px;
     max-width: 95%;
   }
@@ -42,7 +42,7 @@
 
 // Phones: the Link issue modal is full screen, one relation for every selected issue
 @media (max-width: 767px) {
-  dialog.app-modal.link-issue-modal-phone .modal-dialog {
+  dialog.app-ui-modal.link-issue-modal-phone .app-ui-modal__dialog {
     height: 100vh;
     height: 100dvh;
   }

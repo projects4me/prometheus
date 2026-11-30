@@ -9,6 +9,8 @@
           @closeLabel="global.form.close"
           @confirmLabel="global.form.save"
           @containerClass={{this.containerClass}}
+          @size={{this.size}}
+          @tone={{this.tone}}
           @removeConfirmBtn={{this.removeConfirmBtn}}
           @confirm={{fn this.confirm log}}
           @onClose={{fn this.closed log}}>
@@ -45,6 +47,14 @@
     <div class="form-group">
       <label>@containerClass</label>
       <Developer::StateSwitch @states={{this.containerClasses}} @value={{this.containerClass}} @onChange={{fn this.setField "containerClass"}} />
+    </div>
+    <div class="form-group">
+      <label>@size</label>
+      <Developer::StateSwitch @states={{this.sizes}} @value={{this.size}} @onChange={{fn this.setField "size"}} />
+    </div>
+    <div class="form-group">
+      <label>@tone</label>
+      <Developer::StateSwitch @states={{this.tones}} @value={{this.tone}} @onChange={{fn this.setField "tone"}} />
     </div>
     <div class="form-group">
       <label>@removeConfirmBtn</label>

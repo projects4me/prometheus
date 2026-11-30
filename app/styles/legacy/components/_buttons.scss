@@ -2,7 +2,7 @@
 //
 // The fc-buttons rows of docs/ui/foundation/inventory.md at today's computed values (Bootstrap 3 buttons with
 // AdminLTE's overrides applied): .btn with its sizes, .btn-block, .btn-flat, the default, primary, success, danger
-// and link variants, .btn-group (-sm, -xs) and the .btn rules inside .input-group-btn and .modal-footer.
+// and link variants, .btn-group (-sm, -xs) and the .btn rules inside .input-group-btn.
 // Selectors are the vendor ones, in the vendor order, so modules still win exactly as before.
 //
 // Not here: .btn-box-tool (fc-box), and the info and warning variants, btn-toolbar and btn-app, which the
@@ -392,18 +392,6 @@ fieldset[disabled] .btn-link:focus {
   margin-left: var(--p4m-space-neg-1);
 }
 
-.modal-footer .btn + .btn {
-  margin-bottom: var(--p4m-space-0);
-  margin-left: var(--p4m-space-5);
-}
-
-.modal-footer .btn-group .btn + .btn {
-  margin-left: var(--p4m-space-neg-1);
-}
-
-.modal-footer .btn-block + .btn-block {
-  margin-left: var(--p4m-space-0);
-}
 
 // Square edges for every button (moved from the old modules/form-fields.scss, aprom-5078). Last in the file, so it wins over
 // the .btn and size rules above, while the more specific group rules (.btn-group-sm > .btn) keep their radius.

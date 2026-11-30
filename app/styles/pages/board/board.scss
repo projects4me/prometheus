@@ -14,7 +14,7 @@
 // Quick view in AppUi::Modal on phones: the global bottom sheet does the layout; keep the issue
 // details inside it from overflowing sideways.
 .board-quick-view-modal {
-  .modal-body {
+  .app-ui-modal__body {
     overflow-x: hidden;
   }
 

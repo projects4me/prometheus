@@ -22,9 +22,9 @@ The image shows, top to bottom: Simple; Type the name.
 
 | Option | Values | Default |
 |---|---|---|
-| `title` **NEW** | names the object | — |
-| `text` **NEW** | what will happen | — |
-| `confirm` **NEW** | verb + object, e.g. Delete workspace | `Delete` |
-| `typeName` **NEW** | name to type before confirm enables | — |
+| `@title` | names the object | — |
+| `@text` | what will happen | — |
+| `@confirmLabel` | verb + object, e.g. Delete workspace | — |
+| `@typeName` | name to type before confirm enables | — |
 
-Options marked **NEW** don't exist today; adding them is part of this component's Phase 4 issue.
+Built in aprom-5134.

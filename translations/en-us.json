@@ -2797,7 +2797,7 @@
           "minutes": "Minutes"
         },
         "modal": {
-          "times": "&times;"
+          "typeName": "Type {name} to confirm"
         },
         "chatBox": {
           "newMessages": "{count} New Messages",

@@ -77,8 +77,8 @@ export const when = function () {
                 await click(`${BAR} [data-ez-saved] button`);
                 await click(`${BAR} [data-ez-save]`);
                 assert.dom('[data-save-search-query]').includesText('Issue.subject');
-                await fillIn('dialog.app-modal input', name);
-                await click('dialog.app-modal [data-btn="save"]');
+                await fillIn('dialog.app-ui-modal input', name);
+                await click('dialog.app-ui-modal [data-btn="save"]');
                 await settled();
             }
         },
@@ -151,8 +151,8 @@ export const then = function () {
         },
         {
             'The gantt save dialog is closed': (assert) => async function () {
-                await waitUntil(() => !document.querySelector('dialog.app-modal'), { timeout: 3000 });
-                assert.dom('dialog.app-modal').doesNotExist();
+                await waitUntil(() => !document.querySelector('dialog.app-ui-modal'), { timeout: 3000 });
+                assert.dom('dialog.app-ui-modal').doesNotExist();
             }
         },
         {

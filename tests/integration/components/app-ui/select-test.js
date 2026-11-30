@@ -129,12 +129,12 @@ module('Integration | Component | app-ui/select', function (hooks) {
 				</AppUi::Select></div>
 			</AppUi::Modal>
 		`);
-		await waitFor('dialog.app-modal[open]');
+		await waitFor('dialog.app-ui-modal[open]');
 
 		await openSelect('[data-test-wrap]');
 		let options = selectOptions();
 		assert.strictEqual(options.length, 2);
-		assert.ok(options.every((option) => option.closest('dialog.app-modal[open]')), 'the list is inside the open dialog');
+		assert.ok(options.every((option) => option.closest('dialog.app-ui-modal[open]')), 'the list is inside the open dialog');
 		let rect = options[0].getBoundingClientRect();
 		assert.ok(rect.width > 0, 'the options have a width');
 		assert.ok(rect.height > 0, 'the options have a height');
@@ -177,7 +177,7 @@ module('Integration | Component | app-ui/select', function (hooks) {
 				</AppUi::Select></div>
 			</AppUi::Modal>
 		`);
-		await waitFor('dialog.app-modal[open]');
+		await waitFor('dialog.app-ui-modal[open]');
 
 		await openSelect('[data-test-wrap]');
 		assert.strictEqual(this.opened, 1);

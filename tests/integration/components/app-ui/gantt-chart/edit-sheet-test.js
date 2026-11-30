@@ -48,7 +48,7 @@ module('Integration | Component | app-ui/gantt-chart/edit-sheet', function (hook
 
     test('shows the number, subject, duration and the blockers it depends on and blocks', async function (assert) {
         await renderSheet();
-        assert.dom('.modal-title').hasText('#5');
+        assert.dom('.app-ui-modal__title').hasText('#5');
         assert.dom('[data-test-gantt-edit-subject]').hasText('Subject 5');
         assert.dom('[data-test-gantt-edit-duration]').hasText('4 days long');
         assert.dom('[data-test-gantt-edit-blocker="2"]').hasText('#2 Subject 2');
