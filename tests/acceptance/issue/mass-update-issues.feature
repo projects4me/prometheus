@@ -1,7 +1,7 @@
 @setupApplicationTest
 Feature: Issue | mass update issues
 
-  Scenario: Mass updating issues
+  Scenario: Moving and prioritising the selected issues
 
     Given There is no pre-existing data
     And default scenario is loaded
@@ -14,8 +14,10 @@ Feature: Issue | mass update issues
     ---------------------------------------
     When User navigates to app/project/project_1/issue
     And User clicks on the "select all issues" button
-    And User clicks on the "mass update issues" button
+    And User clicks on the "bulk move issues" button
     And User selects New value for issue status
+    And User clicks on save button
+    And User clicks on the "bulk priority issues" button
     And User selects Blocker value for issue priority
     And User clicks on save button
     Then all issues in the list should have status New

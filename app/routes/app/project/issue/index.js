@@ -7,6 +7,7 @@ import { service } from '@ember/service';
 import { hashSettled } from 'rsvp';
 import extractHashSettled from "prometheus/utils/rsvp/extract-hash-settled";
 
+import UrlState from 'prometheus/utils/state/url-state';
 import { objectAt } from 'prometheus/utils/array/object-at';
 /**
  * The issues route
@@ -60,6 +61,9 @@ export default class IssueIndexRoute extends App {
         },
         query:{
             refreshModel:true,
+        },
+        issue:{
+            refreshModel:false,
         }
     };
 
@@ -292,9 +296,9 @@ export default class IssueIndexRoute extends App {
         controller.set('issueTypes',this.issueTypes);
         controller.set('issueStatuses',this.issueStatuses);
         controller.set('milestones',this.milestones);
-        controller.set('selectedIssue', null);
         controller.registerIssuePreview();
         controller.loadTags(model);
+        controller.showIssueFromUrl(controller.issue);
 
         if(controller.searchId && this.savedsearches) {
             controller.set('activeSearch', this.savedsearches.find(search => search.id === controller.searchId) || null);
@@ -313,9 +317,9 @@ export default class IssueIndexRoute extends App {
         if (isExiting) {
             controller.unregisterIssuePreview();
             controller.selectedIssue = null;
-            controller.selectedIssueDetails = null;
-            controller.isLoadingIssueDetails = false;
-            controller.projectData = null;
+            controller.quickViewOrder = [];
+            controller.selection.clear();
+            UrlState.resetController(controller);
         }
     }
 }

@@ -14,12 +14,12 @@ Feature: Issue | issue list toolbar
     ---------
     When User navigates to app/project/project_1/issue
 
-  Scenario: Top and bottom list toolbars expose the same bulk actions as the project list
+  Scenario: The selection bar offers the bulk actions
 
-    Then top and bottom issue list toolbars have matching bulk actions
-    And issue list toolbars do not include share, discuss or refresh
+    When User clicks on the "select all issues" button
+    Then the selection bar offers Move, Priority, Milestone and Delete
 
-  Scenario: Deleting selected issues from the top toolbar
+  Scenario: Deleting selected issues from the selection bar
 
     When User clicks on the "select all issues" button
     And User clicks on the "delete issues" button
