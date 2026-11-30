@@ -1,0 +1,22 @@
+<Developer::EntryHeader @entry={{@entry}} />
+<Developer::Entry @onReset={{this.reset}}>
+  <:demo as |log|>
+    <h4>Default</h4>
+    <div data-demo-dotted-add-button>
+      <AppUi::DottedAddButton @title="Add a member" @onClick={{fn this.add log}} @data-add="demo-member" />
+    </div>
+    <h4>Next to a list</h4>
+    <div class="dotted-add-button-demo-list" data-demo-dotted-add-button-list>
+      {{#each this.people as |person|}}
+        <AppUi::Tag @colorKey={{person}}>{{person}}</AppUi::Tag>
+      {{/each}}
+      <AppUi::DottedAddButton @title="Add a watcher" @onClick={{fn this.add log}} @data-add="demo-watcher" />
+    </div>
+  </:demo>
+  <:controls>
+    <p>The round "+" next to lists of people, tags and watchers. @title is the tooltip and the accessible name.</p>
+  </:controls>
+  <:docs>
+    <Developer::Docs @doc="app-ui-dotted-add-button.md" />
+  </:docs>
+</Developer::Entry>

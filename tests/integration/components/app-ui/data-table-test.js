@@ -196,7 +196,7 @@ module('Integration | Component | app-ui/data-table', function (hooks) {
 			<:moreActions as |record|><button type="button">Del {{record.id}}</button></:moreActions>
 		</AppUi::DataTable>`);
 		assert.dom('[data-test-data-table-row="1"] td.actions .btn-box-tool').exists();
-		assert.dom('[data-test-data-table-row="1"] td.actions [data-test-data-table-more] .app-dropdown-btn').hasAttribute('aria-label');
+		assert.dom('[data-test-data-table-row="1"] td.actions [data-test-data-table-more] .app-ui-dropdown__trigger').hasAttribute('aria-label');
 	});
 
 	test('the actions header and cells stay table cells', async function (assert) {

@@ -170,14 +170,14 @@ export const when = function () {
         },
         {
             "User sorts the idea browser by $key": (assert) => async function (key) {
-                await click(`${BROWSER} .quick-list-toolbar-sort .app-dropdown-btn`);
+                await click(`${BROWSER} .quick-list-toolbar-sort .app-ui-dropdown__trigger`);
                 await click(`${BROWSER} [data-test-sort-option="${key}"]`);
                 assert.ok(true, `User sorts the idea browser by ${key}`);
             }
         },
         {
             "User groups the idea browser by $key": (assert) => async function (key) {
-                await click(`${BROWSER} .quick-list-toolbar-group .app-dropdown-btn`);
+                await click(`${BROWSER} .quick-list-toolbar-group .app-ui-dropdown__trigger`);
                 await click(`${BROWSER} [data-test-group-option="${key}"]`);
                 assert.ok(true, `User groups the idea browser by ${key}`);
             }

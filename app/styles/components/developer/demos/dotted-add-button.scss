@@ -1,0 +1,11 @@
+// DottedAddButton demo (app/components/developer/demos/dotted-add-button.hbs). Owner: aprom-5133.
+
+.developer {
+  // The button at the end of a wrapping row of tags, as on the issue's watchers.
+  .dotted-add-button-demo-list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--p4m-space-6);
+  }
+}

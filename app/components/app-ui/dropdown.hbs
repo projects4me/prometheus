@@ -1,21 +1,22 @@
 <div
-  class="app-dropdown"
+  class="app-ui-dropdown {{if this.isOpen 'is-open'}} {{if this.opensEnd 'app-ui-dropdown--end'}} {{if this.opensUp 'app-ui-dropdown--up'}}"
   {{click-outside this.closeDropdown disabled=(not this.isOpen)}}
   ...attributes
 >
   <button
     type="button"
-    class="btn {{if @isPrimary 'btn-primary' 'btn-default'}} app-dropdown-btn"
+    class="app-ui-button app-ui-button--md {{if @isPrimary 'app-ui-button--primary' 'app-ui-button--default'}} app-ui-dropdown__trigger"
     {{on "click" this.toggleDropdown}}
     title={{@title}}
     aria-label={{@title}}
     aria-haspopup="true"
-    aria-expanded={{this.isOpen}}
+    aria-expanded={{if this.isOpen "true" "false"}}
+    data-test-dropdown-trigger
   >
     {{yield to="button"}}
     <AppUi::Icon @name={{if this.isOpen "caret-up" "caret-down"}} />
   </button>
-  <div class="app-dropdown-content {{if this.isOpen 'show'}} is-{{this.resolvedAlign}} {{if this.opensUp 'is-up'}}">
+  <div class="app-ui-dropdown__menu {{if this.isOpen 'is-open'}}" data-test-dropdown-menu>
     {{yield to="content"}}
   </div>
 </div>

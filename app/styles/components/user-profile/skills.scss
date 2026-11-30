@@ -1,20 +1,5 @@
 // Skills (app/components/user-profile/skills.hbs). Owner: aprom-5100.
 
-.user-skills-section,
-.user-qualification-section {
-    .box-header {
-        .dotted-circle-add {
-            height: 2rem;
-            width: 2rem;
-            border-width: 0.2rem;
-
-            ion.ion-md-add {
-                font-size: 1.4rem;
-            }
-        }
-    }
-}
-
 .user-skills-section {
     .user-skills-tags {
         display: flex;

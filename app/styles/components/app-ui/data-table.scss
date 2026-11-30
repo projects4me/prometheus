@@ -99,7 +99,7 @@
 
     > .btn,
     > a,
-    .app-dropdown {
+    .app-ui-dropdown {
       vertical-align: middle;
     }
 
@@ -110,7 +110,7 @@
 
     .btn,
     .btn-box-tool,
-    .app-dropdown-btn {
+    .app-ui-dropdown__trigger {
       background: transparent;
       border: 0;
       border-radius: var(--p4m-radius-none);
@@ -173,8 +173,8 @@
     margin-left: 4px;
     text-align: left;
 
-    .app-dropdown-btn .fa-caret-down,
-    .app-dropdown-btn .fa-caret-up {
+    .app-ui-dropdown__trigger .fa-caret-down,
+    .app-ui-dropdown__trigger .fa-caret-up {
       display: none;
     }
   }

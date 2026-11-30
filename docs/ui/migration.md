@@ -40,7 +40,7 @@ component (✓ = the component exists on `dev`; **new** = it doesn't):
 | Tokens (colour, type/space/radius, layers/breakpoints) | `settings/tokens.scss` ✓ (v1 values) | New semantic tokens and dark values (design system §4) |
 | `AppUi::Icon` ✓ | Font Awesome 4 | Set decided by D3 |
 | `AppUi::Button` ✓, `.btn-group`, `.seg` | Legacy classes for groups | Restyle; `busy` state; segmented control as a component if used in 3+ places (R1) |
-| `AppUi::Dropdown` ✓, `AppUi::DottedAddButton` ✓ | | Restyle; anchored positioning |
+| `AppUi::Dropdown` ✓, `AppUi::DottedAddButton` ✓ | | ~~Restyle; anchored positioning~~: done (aprom-5133) |
 | `FormFields::*` ✓ | Underline inputs, crimson labels | Bordered inputs (D6), info-icon help, reserved message line, format masks |
 | `AppUi::Select` ✓ | power-select theme | Restyle (vendor layer) |
 | `AppUi::Editor` ✓ | Toast UI | Restyle toolbar and viewer |

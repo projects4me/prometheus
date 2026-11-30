@@ -1,7 +1,7 @@
 // Foundation: dropdown menus (aprom-5067, phase 3 of aprom-4999).
 //
 // The fc-dropdown rows of docs/ui/foundation/inventory.md at today's computed values: .dropdown, .dropdown-menu with
-// its right alignment, .dropdown-header, .divider, the item states, .open and the .dropdown-toggle states. Bootstrap's
+// its right alignment, .dropdown-header, the item states, .open and the .dropdown-toggle states. Bootstrap's
 // rules come first and AdminLTE's overrides after them, folded into one value, as in the vendor sheets. The behaviour
 // (the .open class) comes from the dropdown-toggle modifier.
 //
@@ -50,15 +50,7 @@
   display: block;
 }
 
-/* ── Divider and header ──────────────────────────────────────────────────── */
-.dropdown-menu .divider,
-.dropdown-menu > .divider {
-  height: var(--p4m-border-width-1);
-  margin: var(--p4m-space-9) var(--p4m-space-0);
-  overflow: hidden;
-  background-color: var(--p4m-grey-65);
-}
-
+/* ── Header ──────────────────────────────────────────────────────────────── */
 .dropdown-header {
   display: block;
   padding: var(--p4m-space-3) var(--p4m-space-20);

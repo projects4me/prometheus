@@ -20,6 +20,12 @@ Popovers render outside the clipping context and position against their trigger:
 3. In both cases the popover's left edge is **clamped** to the viewport (`max(8px, min(anchor-left, 100vw -
    width - 8px))`), so it never causes horizontal page scroll.
 
+**Built (aprom-5133):** `AppUi::Dropdown` uses the measured placement (2) for every browser, so there is one code
+path: the menu is `position: fixed` at `--p4m-z-dropdown`, placed by `menuPosition` (`app/utils/ui/menu-placement.js`)
+with the clamp of (3), and corrected when an ancestor has a `transform` (which moves a fixed element's origin). It
+closes on Esc (focus returns to the trigger), outside click, scrolling outside the menu and opening another dropdown.
+CSS anchor positioning (1) can replace the measurement later without changing the component's arguments.
+
 Closing, focus and keyboard follow the menu rules in [overlays and modals](overlays-and-modals.md). Scrolling
 the region closes the popover (rather than leaving it floating away from its trigger).
 
