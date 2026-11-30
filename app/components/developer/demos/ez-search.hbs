@@ -35,28 +35,28 @@
     {{/each}}
   </:demo>
   <:controls>
-    <div class="form-group">
+    <div class="developer-field">
       <label>Variant</label>
-      <div class="btn-group" data-ez-demo-variants>
+      <div class="app-ui-button-group app-ui-button-group--segmented" data-ez-demo-variants>
         {{#each this.variants as |variant|}}
-          <button type="button" class="btn btn-default {{if (eq variant.key this.variant) 'active'}}" data-variant={{variant.key}} {{on "click" (fn this.setVariant variant.key)}}>{{variant.label}}</button>
+          <button type="button" class="app-ui-button app-ui-button--default app-ui-button--sm {{if (eq variant.key this.variant) "is-selected"}}" data-variant={{variant.key}} {{on "click" (fn this.setVariant variant.key)}}>{{variant.label}}</button>
         {{/each}}
       </div>
     </div>
-    <div class="form-group" data-ez-demo-widths>
+    <div class="developer-field" data-ez-demo-widths>
       <label>Box width</label>
-      <div class="btn-group">
+      <div class="app-ui-button-group app-ui-button-group--segmented">
         {{#each this.widths as |width|}}
-          <button type="button" class="btn btn-default {{if (eq width.key this.widthKey) 'active'}}" data-width={{width.key}} {{on "click" (fn this.setWidth width.key)}}>{{width.label}}</button>
+          <button type="button" class="app-ui-button app-ui-button--default app-ui-button--sm {{if (eq width.key this.widthKey) "is-selected"}}" data-width={{width.key}} {{on "click" (fn this.setWidth width.key)}}>{{width.label}}</button>
         {{/each}}
       </div>
     </div>
-    <div class="form-group" data-ez-demo-query>
+    <div class="developer-field" data-ez-demo-query>
       <label>@query</label>
       <Developer::StateSwitch @states={{this.presets}} @value={{this.preset}} @onChange={{this.setPreset}} />
     </div>
     <FormFields::FieldCheckbox @label="&#64;baseQuery" @checked={{this.useBase}} @select={{this.toggleBase}} data-ez-demo-base />
-    <div class="form-group" data-ez-demo-active>
+    <div class="developer-field" data-ez-demo-active>
       <label>@activeSavedSearchId</label>
       <Developer::StateSwitch @states={{this.activeOptions}} @value={{this.activeKey}} @onChange={{this.setActive}} />
     </div>

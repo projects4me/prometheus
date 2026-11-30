@@ -2,44 +2,65 @@
 
 .developer {
   .developer-nav {
-    .box-body {
-      padding: 0 0 10px;
+    padding-bottom: var(--p4m-space-10);
+
+    .developer-nav__count {
+      display: inline-block;
+      padding: var(--p4m-space-2) var(--p4m-space-8);
+      border-radius: var(--p4m-radius-round);
+      background: var(--p4m-color-brand);
+      color: var(--p4m-color-surface);
+      font-size: var(--p4m-font-size-xs);
     }
 
     .developer-nav__search {
-      padding: 10px 15px 0;
-
-      .form-control,
-      .input-group-addon {
-        border-radius: var(--p4m-radius-none);
-      }
+      padding: var(--p4m-space-10) var(--p4m-space-16) 0;
     }
 
     .developer-nav__group {
-      padding: 12px 15px 4px;
+      padding: var(--p4m-space-12) var(--p4m-space-16) var(--p4m-space-4);
       color: var(--p4m-color-text-muted);
-      font-size: 12px;
+      font-size: var(--p4m-font-size-xs);
       text-transform: uppercase;
     }
 
     .developer-nav__empty {
-      padding: 12px 15px 0;
+      padding: var(--p4m-space-12) var(--p4m-space-16) 0;
       margin: 0;
+      color: var(--p4m-color-text-muted);
     }
 
-    .nav-stacked > li > a {
-      border-radius: var(--p4m-radius-none);
-      border-left: 3px solid transparent;
-      color: var(--p4m-color-text);
-      padding: 8px 15px;
+    .developer-nav__list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+
+      > li > a {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--p4m-space-8);
+        border-left: 3px solid transparent;
+        color: var(--p4m-color-text);
+        padding: var(--p4m-space-8) var(--p4m-space-16);
+      }
+
+      > li.active > a,
+      > li.active > a:hover {
+        background: var(--p4m-color-border);
+        border-left-color: var(--p4m-color-brand);
+        color: var(--p4m-color-brand);
+        font-weight: 600;
+      }
     }
 
-    .nav-stacked > li.active > a,
-    .nav-stacked > li.active > a:hover {
-      background: var(--p4m-color-border);
-      border-left-color: var(--p4m-color-brand);
-      color: var(--p4m-color-brand);
-      font-weight: 600;
+    .developer-nav__badge {
+      padding: var(--p4m-space-2) var(--p4m-space-6);
+      border-radius: var(--p4m-radius-control);
+      background: var(--p4m-color-warning);
+      color: var(--p4m-color-surface);
+      font-size: var(--p4m-font-size-xs);
+      font-weight: 400;
     }
   }
 }

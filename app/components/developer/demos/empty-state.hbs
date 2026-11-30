@@ -1,8 +1,8 @@
 <Developer::EntryHeader @entry={{@entry}} />
 <Developer::Entry @onReset={{this.reset}}>
   <:demo>
-    <div class="box box-primary" data-test-demo-empty-state>
-      <div class="box-body">
+    <AppUi::Box @variant="primary" data-test-demo-empty-state>
+      <:body>
         <AppUi::EmptyState @icon={{if this.customIcon "search"}} @message="No records found.">
           <:action>
             {{#if this.withAction}}
@@ -10,8 +10,8 @@
             {{/if}}
           </:action>
         </AppUi::EmptyState>
-      </div>
-    </div>
+      </:body>
+    </AppUi::Box>
   </:demo>
   <:controls>
     <FormFields::FieldCheckbox @label="Custom icon" @checked={{this.customIcon}} @select={{fn this.toggle "customIcon"}} data-control-icon />

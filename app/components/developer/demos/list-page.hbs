@@ -10,13 +10,13 @@
           <EzSearch @schema={{this.schema}} @query="" @savedSearches={{this.savedSearches}} @narrow={{narrow}} @onApply={{fn this.applyQuery log}} @aclContext="agent.read" />
         </:search>
         <:actions as |narrow|>
-          <button type="button" class="btn btn-default" title="New agent" aria-label="New agent" data-test-demo-list-create {{on "click" (fn this.create log)}}>
+          <button type="button" class="app-ui-button app-ui-button--default" title="New agent" aria-label="New agent" data-test-demo-list-create {{on "click" (fn this.create log)}}>
             <AppUi::Icon @name="plus" />{{#unless narrow}} New agent{{/unless}}
           </button>
         </:actions>
         <:bulkActions as |ids clear|>
-          <div class="btn-group">
-            <button type="button" class="btn btn-default btn-sm" title="Delete" aria-label="Delete" data-test-demo-list-delete {{on "click" (fn this.bulk log ids clear)}}><AppUi::Icon @name="trash-o" /></button>
+          <div class="app-ui-button-group">
+            <button type="button" class="app-ui-button app-ui-button--default app-ui-button--sm" title="Delete" aria-label="Delete" data-test-demo-list-delete {{on "click" (fn this.bulk log ids clear)}}><AppUi::Icon @name="trash-o" /></button>
           </div>
         </:bulkActions>
         <:pager>
@@ -35,7 +35,7 @@
             {{/if}}
           </:cell>
           <:rowActions>
-            <button type="button" class="btn btn-default btn-sm" title="Edit" aria-label="Edit"><AppUi::Icon @name="pencil" /></button>
+            <button type="button" class="app-ui-button app-ui-button--default app-ui-button--sm" title="Edit" aria-label="Edit"><AppUi::Icon @name="pencil" /></button>
           </:rowActions>
           <:empty>
             <Exceptions::NothingFound @description="No agents found." />
@@ -46,8 +46,8 @@
       {{#if this.showBottom}}
       <AppUi::ListToolbar @position="bottom" @selection={{this.selection}} @rows={{this.rows}} @onSelectionChange={{fn this.selectionChange log}}>
         <:bulkActions as |ids clear|>
-          <div class="btn-group">
-            <button type="button" class="btn btn-default btn-sm" title="Delete" aria-label="Delete" data-test-demo-list-delete-bottom {{on "click" (fn this.bulk log ids clear)}}><AppUi::Icon @name="trash-o" /></button>
+          <div class="app-ui-button-group">
+            <button type="button" class="app-ui-button app-ui-button--default app-ui-button--sm" title="Delete" aria-label="Delete" data-test-demo-list-delete-bottom {{on "click" (fn this.bulk log ids clear)}}><AppUi::Icon @name="trash-o" /></button>
           </div>
         </:bulkActions>
         <:pager>
@@ -60,17 +60,17 @@
     </div>
   </:demo>
   <:controls>
-    <div class="form-group">
+    <div class="developer-field">
       <label for="demo-list-position">Toolbar position</label>
-      <select id="demo-list-position" class="form-control" data-control-position {{on "change" this.setPosition}}>
+      <select id="demo-list-position" class="developer-control" data-control-position {{on "change" this.setPosition}}>
         {{#each this.positions as |position|}}
           <option value={{position}} selected={{eq position this.position}}>{{position}}</option>
         {{/each}}
       </select>
     </div>
-    <div class="form-group">
+    <div class="developer-field">
       <label for="demo-list-width">Width</label>
-      <select id="demo-list-width" class="form-control" data-control-width {{on "change" this.setWidth}}>
+      <select id="demo-list-width" class="developer-control" data-control-width {{on "change" this.setWidth}}>
         {{#each this.widths as |width|}}
           <option value={{width}} selected={{eq width this.width}}>{{width}}</option>
         {{/each}}

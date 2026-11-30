@@ -2,18 +2,18 @@
 <Developer::Entry @onReset={{this.reset}}>
   <:demo>
     <AppUi::Box @variant={{this.variant}} @listView={{this.listView}} @noPadding={{this.noPadding}} @collapsed={{this.collapsed}} data-test-demo-box>
-      <:header>{{#if this.showHeader}}<h3 class="box-title">Box title</h3>{{/if}}</:header>
-      <:tools>{{#if this.showTools}}<button type="button" class="btn btn-box-tool"><AppUi::Icon @name="cog" /></button>{{/if}}</:tools>
+      <:header>{{#if this.showHeader}}Box title{{/if}}</:header>
+      <:tools>{{#if this.showTools}}<button type="button" class="app-ui-button app-ui-button--ghost app-ui-button--xs" aria-label="Settings"><AppUi::Icon @name="cog" /></button>{{/if}}</:tools>
       <:body>The body of the box.</:body>
       <:footer>{{#if this.showFooter}}The footer of the box.{{/if}}</:footer>
     </AppUi::Box>
   </:demo>
   <:controls>
-    <div class="form-group">
+    <div class="developer-field">
       <label>Variant</label>
-      <div class="btn-group" data-control-variant>
+      <div class="app-ui-button-group app-ui-button-group--segmented" data-control-variant>
         {{#each this.variants as |variant|}}
-          <button type="button" class="btn btn-default {{if (eq variant this.variant) 'active'}}" data-variant={{variant}} {{on "click" (fn this.setVariant variant)}}>{{variant}}</button>
+          <button type="button" class="app-ui-button app-ui-button--default app-ui-button--sm {{if (eq variant this.variant) "is-selected"}}" data-variant={{variant}} {{on "click" (fn this.setVariant variant)}}>{{variant}}</button>
         {{/each}}
       </div>
     </div>
