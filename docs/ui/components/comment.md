@@ -41,6 +41,6 @@ The image shows, top to bottom: Person and agent.
 
 Legacy: `.box-comment`, `.box-comments` and `.comment-text` are moved to `error` in `lib/template-lint/compat-classes.mjs`
 and deleted from `legacy/components/_widgets.scss` (and the `.box-comments .text-muted` rule from `_utilities.scss`).
-Still used by templates, so they stay: `.timeline`, `.time-label`, `.timeline-item`, `.timeline-header`,
-`.timeline-body` (the activity blocks), `.user-block` (project overview), `.users-list*`, `.products-list`,
+Still used by templates, so they stay: `.timeline`, `.time-label` (AppUi::Timeline; the activity blocks moved to
+`.app-ui-timeline__*` in aprom-5178), `.user-block` (project overview), `.users-list*`, `.products-list`,
 `.product-list-in-box`; `.login-box*`, `.login-logo` and `.error-*` stay for the screens in step 7.

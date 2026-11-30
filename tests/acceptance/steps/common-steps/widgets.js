@@ -23,7 +23,7 @@ export const selectors = {
 	'weekly activities': {
 		selector: '[data-weekly-activities]',
 		handler: (assert, ctx, expectedCount) => {
-			assert.dom('[data-weekly-activities] .timeline-item').exists({
+			assert.dom('[data-weekly-activities] .app-ui-timeline__item').exists({
 				count: parseInt(expectedCount)
 			});
 		},

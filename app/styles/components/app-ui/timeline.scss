@@ -1,7 +1,83 @@
-// AppUi::Timeline. The activity blocks inside (.timeline-item, .timeline-header, .timeline-body) are styled in
-// legacy/components/_widgets.scss until the Comment issue (aprom-5147) moves them.
+// AppUi::Timeline and the activity blocks it renders (components/activity-blocks/): each block is an
+// .app-ui-timeline__icon (with a tone modifier) followed by an .app-ui-timeline__item card.
 .app-ui-timeline {
-  // Selectors with the legacy .timeline class (0,3,x) outrank the legacy rules (0,2,1) that still style the activity blocks.
+  &__item {
+    position: relative;
+    margin: var(--p4m-space-0) var(--p4m-space-15) var(--p4m-space-0) var(--p4m-space-60);
+    border: var(--p4m-border-width-1) solid var(--p4m-color-border);
+    border-radius: var(--p4m-radius-8);
+    background: var(--p4m-color-surface);
+    color: var(--p4m-color-text);
+    box-shadow: var(--p4m-shadow-1);
+  }
+
+  &__time {
+    float: right;
+    padding: var(--p4m-space-10);
+    color: var(--p4m-color-text-muted);
+    font-size: var(--p4m-font-size-xs);
+  }
+
+  &__header {
+    margin: var(--p4m-space-0);
+    padding: var(--p4m-space-10);
+    border-bottom: var(--p4m-border-width-1) solid var(--p4m-color-border);
+    color: var(--p4m-color-text);
+    font-size: var(--p4m-font-size-md);
+    line-height: var(--p4m-line-height-1-4);
+    overflow-wrap: anywhere;
+
+    > a {
+      font-weight: var(--p4m-font-weight-600);
+    }
+  }
+
+  &__body {
+    padding: var(--p4m-space-10);
+    overflow-wrap: anywhere;
+  }
+
+  // @layer components outranks the legacy `.timeline > li > .fa` rule whatever its specificity.
+  &__icon {
+    position: absolute;
+    top: 0;
+    left: var(--p4m-space-18);
+    width: var(--p4m-space-30);
+    height: var(--p4m-space-30);
+    border-radius: var(--p4m-radius-round);
+    background: var(--p4m-color-surface-muted);
+    color: var(--p4m-color-text-muted);
+    font-size: var(--p4m-font-size-15);
+    line-height: var(--p4m-line-height-30px);
+    text-align: center;
+  }
+
+  &__icon--info {
+    background: var(--p4m-color-info-bg);
+    color: var(--p4m-color-info);
+  }
+
+  &__icon--success {
+    background: var(--p4m-color-success-bg);
+    color: var(--p4m-color-success);
+  }
+
+  &__icon--warning {
+    background: var(--p4m-color-warning-bg);
+    color: var(--p4m-color-warning);
+  }
+
+  &__icon--danger {
+    background: var(--p4m-color-danger-bg);
+    color: var(--p4m-color-danger);
+  }
+
+  &__icon--related {
+    background: var(--p4m-color-brand-subtle);
+    color: var(--p4m-color-brand-strong);
+  }
+
+  // The list itself still carries the legacy .timeline class (left to the AppUi::Timeline rebuild).
   &::before {
     background: var(--p4m-color-border);
   }
