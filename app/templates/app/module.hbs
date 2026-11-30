@@ -1,97 +1,91 @@
 <div class="module-view-wrapper">
   <div class="module-view">
+    <AppUi::PageHead @title={{this.module}}>
+      <:actions>
+        <AppUi::Button @variant="default"><AppUi::Icon @name="plus" /> {{t "global.form.createnew"}}</AppUi::Button>
+      </:actions>
+    </AppUi::PageHead>
 
-    <div class="list-view-header clearfix">
+    <AppUi::Box @variant="primary" @noPadding={{true}}>
+      <:top>
+        <div class="module-view__toolbar">
+          <div class="module-view__search">
+            {{#if this.querySchema}}
+              <EzSearch @schema={{this.querySchema}} @query={{this.query}} @onApply={{this.applyQuery}} />
+            {{/if}}
+          </div>
 
-      <div class="list-view-module">
-        <h1>{{this.module}}</h1>
-      </div>
+          <div class="module-view__pager">
+            <span class="list-view-count">{{t "global.list.selected"}} {{this.selectedCount}}</span>
+            {{#if this.model.content.meta._links.prev}}
+              <AppUi::Button @variant="default" @size="sm" @iconOnly={{true}} @icon="angle-double-left" aria-label={{t "components.pager.previous"}} @onClick={{fn this.paginate (get-page this.model.content.meta._links.prev.href)}} />
+            {{else}}
+              <AppUi::Button @variant="default" @size="sm" @iconOnly={{true}} @icon="angle-double-left" aria-label={{t "components.pager.previous"}} disabled={{true}} />
+            {{/if}}
 
-      <div class="btn-group">
-        <AppUi::Button type="button" class="btn btn-default"> <AppUi::Icon @name="plus" /> {{t "global.form.createnew"}}</AppUi::Button>
-      </div>
-
-    </div>
-
-    <div class="row list-view-actions">
-      <div class="col-sm-10">
-        {{#if this.querySchema}}
-          <EzSearch @schema={{this.querySchema}} @query={{this.query}} @onApply={{this.applyQuery}} />
-        {{/if}}
-      </div>
-
-      <div class="btn-group col-sm-2">
-        <span class="list-view-count pull-left">{{t "global.list.selected"}} {{this.selectedCount}}</span>
-        <span>
-          {{#if this.model.content.meta._links.prev}}
-            <AppUi::Button type="button" class="btn btn-default" {{on "click" (fn this.paginate (get-page this.model.content.meta._links.next.href))}}><AppUi::Icon @name="angle-double-left" /></AppUi::Button>
-          {{else}}
-            <AppUi::Button type="button" class="btn btn-default disabled"><AppUi::Icon @name="angle-double-left" /></AppUi::Button>
-          {{/if}}
-
-          {{#if this.model.content.meta._links.next}}
-            <AppUi::Button type="button" class="btn btn-default" {{on "click" (fn this.paginate (get-page this.model.content.meta._links.next.href))}}><AppUi::Icon @name="angle-double-right" /></AppUi::Button>
-          {{else}}
-            <AppUi::Button type="button" class="btn btn-default disabled"><AppUi::Icon @name="angle-double-right" /></AppUi::Button>
-          {{/if}}
-        </span>
-      </div>
-    </div>
-
-    <div class="list-view table-responsive">
-      <table class="table table-hover table-striped table-bordered">
-        <thead>
-          <tr>
-            <th>
-              <div class="btn-group">
-                <AppUi::Button type="button" class="btn"><CheckboxField @onChange={{this.selectAll}} data-select="all" /></AppUi::Button>
-                <AppUi::Button type="button" class="btn dropdown-toggle" aria-haspopup="true" aria-expanded="false" {{dropdown-toggle}}>
-                  <span class="caret"></span>
-                  <span class="sr-only">{{t 'global.list.toggleDropdown'}}</span>
-                </AppUi::Button>
-                <ul class="dropdown-menu">
-                  <li><a href="javascript:void(0);" {{on "click" this.selectAll}}>{{t 'global.list.selectAll'}}</a></li>
-                  <li><a href="javascript:void(0);" {{on "click" this.deleteAll}}>{{t 'global.list.deleteAll'}}</a></li>
-                  <li><a href="javascript:void(0);" {{on "click" this.exportAll}}>{{t 'global.list.exportAll'}}</a></li>
-                  <li><a href="javascript:void(0);" {{on "click" this.updateAll}}>{{t 'global.list.updateAll'}}</a></li>
-                </ul>
-              </div>
-            </th>
-            {{#each-in this.metaData.fields as |field definition|}}
-              {{#if definition.sort}}
-                <th class="sortable" data-sort="{{this.module}}.{{definition.fieldName}}Sortable"><a href="javascript:void(0);" {{on "click" (fn this.sortData definition.fieldName)}}>{{t definition.label}}</a></th>
-              {{else}}
-                <th>{{t definition.label}}</th>
-              {{/if}}
-            {{/each-in}}
-          </tr>
-        </thead>
-        <tbody>
-          {{#each this.model as |entity|}}
-            <tr>
-              <td>
-                <div class="btn-group">
-                  <AppUi::Button type="button" class="btn"><CheckboxField @onChange={{this.select}} data-select={{entity.id}} /></AppUi::Button>
-                  <AppUi::Button type="button" class="btn dropdown-toggle" aria-haspopup="true" aria-expanded="false" {{dropdown-toggle}}>
-                    <span class="caret"></span>
-                    <span class="sr-only">{{t "global.list.toggleDropdown"}}</span>
-                  </AppUi::Button>
-                  <ul class="dropdown-menu">
-                    <li><a href="javascript:void(0);" {{on "click" this.select}}>{{t 'global.list.select'}}</a></li>
-                    <li><a href="javascript:void(0);" {{on "click" this.export}}>{{t 'global.list.export'}}</a></li>
-                    <li><a href="javascript:void(0);" {{on "click" this.delete}}>{{t 'global.list.delete'}}</a></li>
-                    <li><a href="javascript:void(0);" {{on "click" (fn this.edit entity.id)}}>{{t 'global.list.edit'}}</a></li>
-                    <li><a href="javascript:void(0);" {{on "click" (fn this.detail entity.id)}}>{{t 'global.list.detail'}}</a></li>
-                  </ul>
-                </div>
-              </td>
-              {{#each-in this.metaData.fields as |field definition|}}
-                <td><FieldView @navigate={{fn this.detail entity.id}} @definition={{definition}} @model={{entity}} @field={{field}} /></td>
-              {{/each-in}}
-            </tr>
-          {{/each}}
-        </tbody>
-      </table>
-    </div>
+            {{#if this.model.content.meta._links.next}}
+              <AppUi::Button @variant="default" @size="sm" @iconOnly={{true}} @icon="angle-double-right" aria-label={{t "components.pager.next"}} @onClick={{fn this.paginate (get-page this.model.content.meta._links.next.href)}} />
+            {{else}}
+              <AppUi::Button @variant="default" @size="sm" @iconOnly={{true}} @icon="angle-double-right" aria-label={{t "components.pager.next"}} disabled={{true}} />
+            {{/if}}
+          </div>
+        </div>
+      </:top>
+      <:body>
+        <div class="list-view module-view__scroll">
+          <table class="module-view__table">
+            <thead>
+              <tr>
+                <th>
+                  <div class="module-view__select">
+                    <CheckboxField @onChange={{this.selectAll}} data-select="all" aria-label={{t "global.list.selectAll"}} />
+                    <AppUi::Dropdown @title={{t "global.list.toggleDropdown"}}>
+                      <:button><span class="sr-only">{{t "global.list.toggleDropdown"}}</span></:button>
+                      <:content>
+                        <button type="button" class="module-view__menu-item" {{on "click" this.selectAll}}>{{t "global.list.selectAll"}}</button>
+                        <button type="button" class="module-view__menu-item" {{on "click" this.deleteAll}}>{{t "global.list.deleteAll"}}</button>
+                        <button type="button" class="module-view__menu-item" {{on "click" this.exportAll}}>{{t "global.list.exportAll"}}</button>
+                        <button type="button" class="module-view__menu-item" {{on "click" this.updateAll}}>{{t "global.list.updateAll"}}</button>
+                      </:content>
+                    </AppUi::Dropdown>
+                  </div>
+                </th>
+                {{#each-in this.metaData.fields as |field definition|}}
+                  {{#if definition.sort}}
+                    <th class="sortable" data-sort="{{this.module}}.{{definition.fieldName}}Sortable"><a href="javascript:void(0);" {{on "click" (fn this.sortData definition.fieldName)}}>{{t definition.label}}</a></th>
+                  {{else}}
+                    <th>{{t definition.label}}</th>
+                  {{/if}}
+                {{/each-in}}
+              </tr>
+            </thead>
+            <tbody>
+              {{#each this.model as |entity|}}
+                <tr>
+                  <td>
+                    <div class="module-view__select">
+                      <CheckboxField @onChange={{this.select}} data-select={{entity.id}} aria-label={{t "global.list.select"}} />
+                      <AppUi::Dropdown @title={{t "global.list.toggleDropdown"}}>
+                        <:button><span class="sr-only">{{t "global.list.toggleDropdown"}}</span></:button>
+                        <:content>
+                          <button type="button" class="module-view__menu-item" {{on "click" this.select}}>{{t "global.list.select"}}</button>
+                          <button type="button" class="module-view__menu-item" {{on "click" this.export}}>{{t "global.list.export"}}</button>
+                          <button type="button" class="module-view__menu-item" {{on "click" this.delete}}>{{t "global.list.delete"}}</button>
+                          <button type="button" class="module-view__menu-item" {{on "click" (fn this.edit entity.id)}}>{{t "global.list.edit"}}</button>
+                          <button type="button" class="module-view__menu-item" {{on "click" (fn this.detail entity.id)}}>{{t "global.list.detail"}}</button>
+                        </:content>
+                      </AppUi::Dropdown>
+                    </div>
+                  </td>
+                  {{#each-in this.metaData.fields as |field definition|}}
+                    <td><FieldView @navigate={{fn this.detail entity.id}} @definition={{definition}} @model={{entity}} @field={{field}} /></td>
+                  {{/each-in}}
+                </tr>
+              {{/each}}
+            </tbody>
+          </table>
+        </div>
+      </:body>
+    </AppUi::Box>
   </div>
 </div>

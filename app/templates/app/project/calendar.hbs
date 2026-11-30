@@ -1,19 +1,8 @@
 <div class="calendar">
-  <div class="row">
-
-    <div class="col-md-12">
-      <div class="box box-primary">
-        <div class="box-body no-padding">
-          {{!-- THE CALENDAR --}}
-
-        </div>
-        {{!-- /.box-body --}}
-      </div>
-      {{!-- /. box --}}
-    </div>
-    {{!-- /.col --}}
-
-  </div>
-  {{!-- /.row --}}
+  <AppUi::Box @variant="primary" @noPadding={{true}}>
+    <:body>
+      {{!-- THE CALENDAR --}}
+    </:body>
+  </AppUi::Box>
 </div>
 {{!-- /.calendar --}}

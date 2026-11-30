@@ -1,0 +1,61 @@
+// The generic module list page (templates/app/module.hbs). Owner: aprom-5180.
+
+.module-view {
+  &__toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--p4m-space-12);
+    padding: var(--p4m-space-12);
+  }
+
+  &__search {
+    flex: 1 1 20rem;
+    min-width: 0;
+  }
+
+  &__pager {
+    display: flex;
+    align-items: center;
+    gap: var(--p4m-space-8);
+  }
+
+  &__scroll {
+    overflow-x: auto;
+  }
+
+  &__table {
+    width: 100%;
+    border-collapse: collapse;
+
+    th,
+    td {
+      padding: var(--p4m-space-8) var(--p4m-space-12);
+      text-align: left;
+      border-bottom: 1px solid var(--p4m-color-border);
+      overflow-wrap: anywhere;
+    }
+  }
+
+  &__select {
+    display: flex;
+    align-items: center;
+    gap: var(--p4m-space-4);
+  }
+
+  &__menu-item {
+    display: block;
+    width: 100%;
+    padding: var(--p4m-space-8) var(--p4m-space-12);
+    border: 0;
+    background: none;
+    color: var(--p4m-color-text);
+    text-align: left;
+    cursor: pointer;
+
+    &:hover {
+      background-color: var(--p4m-color-surface-hover);
+    }
+  }
+}

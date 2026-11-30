@@ -1,0 +1,19 @@
+// The Component Library page frame (templates/app/developer.hbs): navigation beside the entry. Owner: aprom-5180.
+
+.developer {
+  &__layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
+    gap: var(--p4m-space-16);
+    align-items: start;
+
+    @media (max-width: 860px) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  &__nav,
+  .developer-content {
+    min-width: 0;
+  }
+}
