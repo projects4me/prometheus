@@ -5,7 +5,7 @@ export const when = function () {
     return [
         {
             "User clicks on $btnType button": (assert) => async function (btnType) {
-                await click(`[data-btn="${btnType}-record"]`);
+                await click(`[data-test-pager-${btnType === 'prev' ? 'previous' : btnType}]`);
                 assert.ok(true, `User clicks on ${btnType} button`)
             }
         }

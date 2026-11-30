@@ -1,194 +1,104 @@
 {{#unless this.embedded}}
-<section class="content-header">
-  <h1>
-    {{t "views.app.user.management.title"}}
-  </h1>
-</section>
+  <AppUi::PageHead @title={{t "views.app.user.management.title"}} />
 {{/unless}}
 
-<section class="user-management {{unless this.embedded "content"}}">
-  <div class="row module users">
-    <div class="col-md-12">
-      <AccessControl @aclContext="user.read">
-        <div class="box box-primary list-view">
-            <div class="box-header with-border">
-              <div class="header">
-                <div class="search">
-                  <div class="has-feedback user-management-search">
-                    <FormFields::FieldSearch
-                      @placeholder={{t "views.app.user.management.search"}}
-                      @data-module="user-management"
-                      @searchFunction={{this.searchUserByName}}
-                      @aclContext="user.read"
-                    />
-                  </div>
-                </div>
-                <AccessControl @aclContext="user.create">
-                  <LinkTo @route="app.user.create" class="user-management-create">
-                    <AppUi::Button type="button" class="btn btn-primary btn-sm" data-btn="create-user">
-                      <AppUi::Icon @name="plus" />
-                      {{t "views.nav.menu.user.create"}}
-                    </AppUi::Button>
-                  </LinkTo>
-                </AccessControl>
-              </div>
-            </div>
-
-            <div class="box-body no-padding">
-              <div class="list-controls">
-                <span class="btn btn-default btn-sm checkbox-toggle" {{tooltip (t "global.list.selectAll")}}>
-                  <FormFields::FieldCheckbox @select={{this.selectAll}} @data-select="all" @aclContext="user.update"/>
-                </span>
-
-                <div class="btn-group">
-                  <AppUi::Button data-btn="delete" type="button" class="btn btn-default btn-sm" aria-label={{t "global.form.delete"}} {{tooltip (t "global.form.delete")}} @aclContext="user.delete">
-                    <AppUi::Icon @name="trash-o" />
-                  </AppUi::Button>
-                </div>
-                <div class="user-mass-actions">
-                  <FormFields::FieldSwitch
-                    @callBack={{this.changeMultipleUserStatus}}
-                    @aclContext="user.update"
-                  />
-                </div>
-
-                <div class="pull-right">
-                  <span class="list-view-count">{{t "views.app.issue.list.selectedCount" count=this.checkboxCount}}</span>
-                  {{add (mult (sub this.page 1) 20) 1}}-{{add (mult (sub this.page 1) 20) this.model.length}} / {{add (mult (sub this.page 1) 20) this.model.length}}
-                  {{#if this.model.meta.links.next}}+{{/if}}
-                  <div class="btn-group">
-                    {{#if this.model.meta.links.prev}}
-                      <AppUi::Button data-btn="prev-record" type="button" class="btn btn-default btn-sm" aria-label={{t "global.list.prevPage"}} {{tooltip (t "global.list.prevPage")}} @onClick={{fn this.paginate (get-page this.model.meta.links.prev.href)}} @aclContext="user.read"><AppUi::Icon @name="chevron-left" /></AppUi::Button>
-                    {{else}}
-                      <AppUi::Button type="button" class="btn btn-default btn-sm disabled" aria-label={{t "global.list.prevPage"}} {{tooltip (t "global.list.prevPage")}}><AppUi::Icon @name="chevron-left" /></AppUi::Button>
-                    {{/if}}
-                    {{#if this.model.meta.links.next}}
-                      <AppUi::Button data-btn="next-record" type="button" class="btn btn-default btn-sm" aria-label={{t "global.list.nextPage"}} {{tooltip (t "global.list.nextPage")}} @onClick={{fn this.paginate (get-page this.model.meta.links.next.href)}} @aclContext="user.read"><AppUi::Icon @name="chevron-right" /></AppUi::Button>
-                    {{else}}
-                      <AppUi::Button type="button" class="btn btn-default btn-sm disabled" aria-label={{t "global.list.nextPage"}} {{tooltip (t "global.list.nextPage")}}><AppUi::Icon @name="chevron-right" /></AppUi::Button>
-                    {{/if}}
-                  </div>
-                </div>
-              </div>
-
-              <div class="table-responsive list-view users">
-                <table class="table table-hover table-striped">
-                  <thead>
-                    <tr>
-                      <th class="select-box"></th>
-                      <th data-sort="User.name">{{t "views.app.user.management.list.profile"}} <AppUi::Button type="button" class="btn btn-box-tool" {{on "click" (fn this.sortData 'User.name')}}><AppUi::Icon @name="sort" /></AppUi::Button></th>
-                      <th data-sort="User.email">{{t "views.app.user.management.list.emailaddress"}} <AppUi::Button type="button" class="btn btn-box-tool" {{on "click" (fn this.sortData 'User.email')}}><AppUi::Icon @name="sort" /></AppUi::Button></th>
-                      <th data-sort="User.accountStatus">{{t "views.app.user.management.list.accountStatus"}} <AppUi::Button type="button" class="btn btn-box-tool" {{on "click" (fn this.sortData 'User.accountStatus')}}><AppUi::Icon @name="sort" /></AppUi::Button></th>
-                      <th data-sort="User.lastActivityAt">{{t "views.app.user.management.list.lastActivityAt"}} <AppUi::Button type="button" class="btn btn-box-tool" {{on "click" (fn this.sortData 'User.lastActivityAt')}}><AppUi::Icon @name="sort" /></AppUi::Button></th>
-                      <th data-sort="User.dateJoined">{{t "views.app.user.management.list.dateJoined"}} <AppUi::Button type="button" class="btn btn-box-tool" {{on "click" (fn this.sortData 'User.dateJoined')}}><AppUi::Icon @name="sort" /></AppUi::Button></th>
-                    </tr>
-                  </thead>
-
-                  <tbody>
-                    {{#if this.model.length}}
-                      {{#each this.model as |user|}}
-                        <tr data-user-id={{user.id}}>
-                          <td>
-                            <FormFields::FieldCheckbox @select={{this.select}} @data-select={{user.id}} @aclContext="user.update"/>
-                          </td>
-
-                          <td class="user-profile" data-user-field="profile">
-                            <AppUi::Avatar @user={{user}} @size="m" />
-
-                            <div>
-                              <LinkTo @route="app.user.page" @model={{user.id}}>
-                                <div data-user-field="name">{{user.name}}</div>
-                              </LinkTo>
-                              <div class="title">{{user.title}}</div>
-                            </div>
-                          </td>
-
-                          <td data-user-field="email">
-                            <AccessControl @aclContext="user.email.read">
-                              {{user.email}}
-                            </AccessControl>
-                          </td>
-                          <td data-user-field="account-status" class={{concat "account-status-" user.accountStatus}}>{{t (concat "views.app.user.accountStatus." user.accountStatus)}}</td>
-
-                          <td data-user-field="last-activity-at">
-                            {{#if user.lastActivityAt}}
-                              {{format-date-time date=user.lastActivityAt humanize=true}}
-                            {{else}}
-                              {{t "views.app.user.management.list.noLastActivity"}}
-                            {{/if}}
-                          </td>
-                          <td data-user-field="date-joined">
-                            {{#if user.dateJoined}}
-                              {{format-date date=user.dateJoined}}
-                            {{else}}
-                              {{t "views.app.user.management.list.notJoinedYet"}}
-                            {{/if}}
-                          </td>
-
-                          <td class="pull-right actions">
-                            <AppUi::Button data-btn="delete" type="button" class="btn btn-default btn-sm" aria-label={{t "global.form.delete"}} {{tooltip (t "global.form.delete")}} @onClick={{fn this.deleteModel user 'name'}} @aclContext="user.delete">
-                              <AppUi::Icon @name="trash-o" />
-                            </AppUi::Button>
-
-                            <UserManagement::AccountStatus
-                              @user={{user}}
-                              @changeUserStatus={{fn this.changeUserStatus user}}
-                              @aclContext="user.update"
-                              @switchSize="sm"
-                            />
-                          </td>
-                        </tr>
-                      {{/each}}
-                    {{else}}
-                      <tr>
-                        <td colspan="100%">
-                          <Exceptions::NothingFound
-                            @description={{t "views.app.user.management.list.noUsersFound"}}
-                          />
-                        </td>
-                      </tr>
-                    {{/if}}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-            <div class="box-footer no-padding">
-              <div class="list-controls">
-                <span class="btn btn-default btn-sm checkbox-toggle" {{tooltip (t "global.list.selectAll")}}>
-                  <FormFields::FieldCheckbox @select={{this.selectAll}} @data-select="all" @aclContext="user.update"/>
-                </span>
-                <div class="btn-group">
-                  <AppUi::Button data-btn="delete" type="button" class="btn btn-default btn-sm" aria-label={{t "global.form.delete"}} {{tooltip (t "global.form.delete")}} @aclContext="user.delete">
-                    <AppUi::Icon @name="trash-o" />
-                  </AppUi::Button>
-                </div>
-                <div class="user-mass-actions">
-                  <FormFields::FieldSwitch
-                    @callBack={{this.changeMultipleUserStatus}}
-                    @aclContext="user.update"
-                  />
-                </div>
-                <div class="pull-right">
-                  <span class="list-view-count">{{t "views.app.issue.list.selectedCount" count=this.checkboxCount}}</span>
-                  {{add (mult (sub this.page 1) 20) 1}}-{{add (mult (sub this.page 1) 20) this.model.length}} / {{add (mult (sub this.page 1) 20) this.model.length}}
-                  {{#if this.model.meta.links.next}}+{{/if}}
-                  <div class="btn-group">
-                    {{#if this.model.meta.links.prev}}
-                      <AppUi::Button data-btn="prev-record" type="button" class="btn btn-default btn-sm" aria-label={{t "global.list.prevPage"}} {{tooltip (t "global.list.prevPage")}} @onClick={{fn this.paginate (get-page this.model.meta.links.prev.href)}} @aclContext="user.read"><AppUi::Icon @name="chevron-left" /></AppUi::Button>
-                    {{else}}
-                      <AppUi::Button type="button" class="btn btn-default btn-sm disabled" aria-label={{t "global.list.prevPage"}} {{tooltip (t "global.list.prevPage")}}><AppUi::Icon @name="chevron-left" /></AppUi::Button>
-                    {{/if}}
-                    {{#if this.model.meta.links.next}}
-                      <AppUi::Button data-btn="next-record" type="button" class="btn btn-default btn-sm" aria-label={{t "global.list.nextPage"}} {{tooltip (t "global.list.nextPage")}} @onClick={{fn this.paginate (get-page this.model.meta.links.next.href)}} @aclContext="user.read"><AppUi::Icon @name="chevron-right" /></AppUi::Button>
-                    {{else}}
-                      <AppUi::Button type="button" class="btn btn-default btn-sm disabled" aria-label={{t "global.list.nextPage"}} {{tooltip (t "global.list.nextPage")}}><AppUi::Icon @name="chevron-right" /></AppUi::Button>
-                    {{/if}}
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
+<section class="user-management">
+  <AccessControl @aclContext="user.read">
+    <AppUi::Box @variant="primary" @noPadding={{true}} @listView={{true}} data-user-management-box>
+      <:header>{{t "views.app.user.management.title"}}</:header>
+      <:tools>
+        <AccessControl @aclContext="user.create">
+          <LinkTo @route="app.user.create" class="user-management__create" data-btn="create-user">
+            <AppUi::Button @variant="primary" @size="sm" @icon="plus" type="button">
+              {{t "views.nav.menu.user.create"}}
+            </AppUi::Button>
+          </LinkTo>
         </AccessControl>
-      </div>
-  </div>
+      </:tools>
+      <:top>
+        <AppUi::ListToolbar @selection={{this.selection}} @rows={{this.model}}>
+          <:search>
+            <FormFields::FieldSearch
+              @placeholder={{t "views.app.user.management.search"}}
+              @data-module="user-management"
+              @searchFunction={{this.searchUserByName}}
+              @aclContext="user.read"
+            />
+          </:search>
+          <:bulkActions>
+            <div class="btn-group">
+              <AppUi::Button data-btn="delete" type="button" class="btn btn-default btn-sm" aria-label={{t "global.form.delete"}} {{tooltip (t "global.form.delete")}} @onClick={{this.deleteSelectedUsers}} @aclContext="user.delete">
+                <AppUi::Icon @name="trash-o" />
+              </AppUi::Button>
+            </div>
+            <div class="user-mass-actions">
+              <FormFields::FieldSwitch
+                @checkedValue={{this.allSelectedActive}}
+                @callBack={{this.changeMultipleUserStatus}}
+                @aclContext="user.update"
+              />
+            </div>
+          </:bulkActions>
+          <:pager>
+            <AppUi::Pager @offset={{this.offset}} @limit={{this.pageSize}} @count={{this.model.length}} @hasMore={{if this.model.meta.links.next true false}} @onPageChange={{this.changeOffset}} />
+          </:pager>
+        </AppUi::ListToolbar>
+      </:top>
+      <:body>
+        <AppUi::DataTable @columns={{this.columns}} @rows={{this.model}} @sort={{this.sort}} @order={{this.order}} @selectable={{true}} @selection={{this.selection}} @onSort={{this.sortData}} data-user-management-table>
+          <:cell as |user column|>
+            {{#if (eq column.key "name")}}
+              <span class="user-management__profile" data-user-field="profile">
+                <AppUi::Avatar @user={{user}} @size="m" />
+                <LinkTo @route="app.user.page" @model={{user.id}} data-user-field="name">{{user.name}}</LinkTo>
+              </span>
+            {{else if (eq column.key "email")}}
+              <AccessControl @aclContext="user.email.read">
+                <span data-user-field="email">{{user.email}}</span>
+              </AccessControl>
+            {{else if (eq column.key "accountStatus")}}
+              <span data-user-field="account-status" class="user-management__status">
+                {{#if (or (eq user.accountStatus "active") (eq user.accountStatus "inactive"))}}
+                  <UserManagement::AccountStatus
+                    @user={{user}}
+                    @changeUserStatus={{fn this.changeUserStatus user}}
+                    @aclContext="user.update"
+                    @switchSize="sm"
+                  />
+                {{else}}
+                  <AppUi::Tag @variant={{if (eq user.accountStatus "invited") "warning" "default"}}>{{t (concat "views.app.user.accountStatus." user.accountStatus)}}</AppUi::Tag>
+                {{/if}}
+              </span>
+            {{else if (eq column.key "lastActivityAt")}}
+              <span data-user-field="last-activity-at">
+                {{#if user.lastActivityAt}}
+                  {{format-date-time date=user.lastActivityAt humanize=true}}
+                {{else}}
+                  {{t "views.app.user.management.list.noLastActivity"}}
+                {{/if}}
+              </span>
+            {{else}}
+              <span data-user-field="date-joined">
+                {{#if user.dateJoined}}
+                  {{format-date date=user.dateJoined}}
+                {{else}}
+                  {{t "views.app.user.management.list.notJoinedYet"}}
+                {{/if}}
+              </span>
+            {{/if}}
+          </:cell>
+          <:moreActions as |user|>
+            <AccessControl @aclContext="user.delete">
+              <AppUi::Button @variant="ghost" @size="sm" @icon="trash" @onClick={{fn this.deleteModel user "name"}} data-btn="delete" data-user-id={{user.id}}>
+                {{t "global.form.delete"}}
+              </AppUi::Button>
+            </AccessControl>
+          </:moreActions>
+          <:empty>
+            <Exceptions::NothingFound @description={{t "views.app.user.management.list.noUsersFound"}} />
+          </:empty>
+        </AppUi::DataTable>
+      </:body>
+    </AppUi::Box>
+  </AccessControl>
 </section>

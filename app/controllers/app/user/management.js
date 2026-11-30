@@ -4,7 +4,9 @@
 
 import PrometheusListController from "prometheus/controllers/prometheus/list";
 import { action } from '@ember/object';
+import { tracked } from '@glimmer/tracking';
 import { service } from '@ember/service';
+import Selection from 'prometheus/utils/state/selection';
 
 /**
  * The controller for user management page.
@@ -78,19 +80,25 @@ export default class AppUserManagementController extends PrometheusListControlle
      */
     @action
     async changeMultipleUserStatus(evt) {
-        let accountStatus = evt.target.checked ? 'active' : 'inactive';
-        let selectedUsers = this.getSelectedUsers();
-        let usersToUpdate = selectedUsers.filter((user) => user.accountStatus !== accountStatus);
+        let switchEl = evt.target;
+        let accountStatus = switchEl.checked ? 'active' : 'inactive';
+
+        // Invited and disabled accounts have no status switch of their own, so the bulk switch leaves them alone.
+        let usersToUpdate = this.getSelectedUsers().filter(
+            (user) => ['active', 'inactive'].includes(user.accountStatus) && user.accountStatus !== accountStatus
+        );
         let previousStatuses = usersToUpdate.map((user) => ({
             user,
             accountStatus: user.accountStatus,
         }));
 
-        if (!usersToUpdate.length) {
+        if (this.massStatusBusy || !usersToUpdate.length) {
+            switchEl.checked = this.allSelectedActive;
             return;
         }
 
-        this.setMassSwitchesLoading(true);
+        this.massStatusBusy = true;
+        switchEl.disabled = true;
 
         try {
             await Promise.all(
@@ -107,8 +115,11 @@ export default class AppUserManagementController extends PrometheusListControlle
             });
             this.showStatusUpdateError(error);
         } finally {
-            this.setMassSwitchesLoading(false);
-            this.syncMassSwitchState();
+            if (!this.isDestroying && !this.isDestroyed) {
+                this.massStatusBusy = false;
+                switchEl.disabled = false;
+                switchEl.checked = this.allSelectedActive;
+            }
         }
     }
 
@@ -149,100 +160,93 @@ export default class AppUserManagementController extends PrometheusListControlle
     }
 
     /**
-     * This function is overridden and is used to call toggleMassSwitch() function which is used 
-     * to toggle the mass switch control button on selection of single user.
-     * @param {Event} evt 
+     * The users selected in the list, shared by the table and the toolbar and kept across pages.
+     *
+     * @property selection
+     * @type Prometheus.Utils.State.Selection
      */
-    @action select(evt) {
-        super.select(evt);
-        this.toggleMassSwitch(evt);
+    selection = new Selection();
+
+    /**
+     * The columns of the list's `<AppUi::DataTable>`; the template's cell block draws them.
+     *
+     * @property columns
+     * @type Array
+     */
+    get columns() {
+        return [
+            { key: 'name', label: this.intl.t('views.app.user.management.list.profile'), sortable: true, sortKey: 'User.name', role: 'main', subKey: 'title' },
+            { key: 'email', label: this.intl.t('views.app.user.management.list.emailaddress'), sortable: true, sortKey: 'User.email', role: 'lo' },
+            { key: 'dateJoined', label: this.intl.t('views.app.user.management.list.dateJoined'), sortable: true, sortKey: 'User.dateJoined', role: 'lo' },
+            { key: 'lastActivityAt', label: this.intl.t('views.app.user.management.list.lastActivityAt'), sortable: true, sortKey: 'User.lastActivityAt', role: 'opt' },
+            { key: 'accountStatus', label: this.intl.t('views.app.user.management.list.accountStatus'), sortable: true, sortKey: 'User.accountStatus', role: 'end' }
+        ];
     }
 
     /**
-     * This function is overridden and is used to call toggleMassSwitch() function which is used
-     * to toggle the mass switch control button on selection of multiple users.
-     * @param {Event} evt 
+     * Whether every selected user is active, which is how the bulk status switch shows.
+     *
+     * @property allSelectedActive
+     * @type Boolean
      */
-    @action selectAll(evt) {
-        super.selectAll(evt);
-        this.toggleMassSwitch(evt);
-    }
-
-    /**
-     * This function is used to toggle mass switch control button. It only make that switch to checked when
-     * all of the users are active and switch is checked. Otherwise it will make the switch to unchecked.
-     * @param {Event} evt 
-     */
-    toggleMassSwitch(evt) {
+    get allSelectedActive() {
         let users = this.getSelectedUsers();
-        let allUsersActive = users.every((user) => user.accountStatus === 'active');
-        let checked = allUsersActive && evt.target.checked;
 
-        this.syncMassSwitches(checked);
+        return users.length > 0 && users.every((user) => user.accountStatus === 'active');
     }
 
     /**
-     * Returns all mass status switch inputs (header and footer).
+     * Whether the bulk status switch is waiting for the users to save.
      *
-     * @returns {NodeListOf<HTMLInputElement>}
+     * @property massStatusBusy
+     * @type Boolean
      */
-    getMassSwitchElements() {
-        return document.querySelectorAll('.user-mass-actions [data-input-type=switch]');
-    }
+    @tracked massStatusBusy = false;
 
     /**
-     * Keeps header and footer mass switches in the same checked state.
+     * This function returns the loaded users that are selected.
      *
-     * @param {Boolean} checked
-     */
-    syncMassSwitches(checked) {
-        this.getMassSwitchElements().forEach((switchEl) => {
-            switchEl.checked = checked;
-        });
-    }
-
-    /**
-     * Updates both mass switches to reflect the current status of selected users.
-     */
-    syncMassSwitchState() {
-        let selectedUsers = this.getSelectedUsers();
-        let allUsersActive = selectedUsers.length > 0
-            && selectedUsers.every((user) => user.accountStatus === 'active');
-
-        this.syncMassSwitches(allUsersActive);
-    }
-
-    /**
-     * Applies loading state to all mass switches (header and footer).
-     *
-     * @param {Boolean} loading
-     */
-    setMassSwitchesLoading(loading) {
-        this.getMassSwitchElements().forEach((switchEl) => {
-            switchEl.disabled = loading;
-            this.toggleCursorStyle(
-                switchEl.nextElementSibling,
-                loading ? 'wait' : 'pointer',
-                loading ? 'wait' : 'auto'
-            );
-        });
-    }
-
-    /**
-     * This function returns list of users that are selected.
+     * @method getSelectedUsers
      * @returns Array
      */
     getSelectedUsers() {
-        let _self = this;
+        return this.selection.ids
+            .map((id) => this.store.peekRecord('user', id))
+            .filter(Boolean);
+    }
 
-        let users = $.makeArray(($('.list-view input[type=checkbox]:checked').not('[data-select=all], [data-input-type=switch]')))
-            .reduce((users, userEl) => {
-                let userId = $(userEl).data('select');
-                users.push(_self.store.peekRecord('user', userId));
-                return users;
-            }, []);
+    /**
+     * The ids of the selected users, for the shared delete.
+     *
+     * @method getSelectedIds
+     * @returns Array
+     */
+    getSelectedIds() {
+        return this.selection.ids;
+    }
 
-        return users;
+    /**
+     * How many users are selected, for the shared delete.
+     *
+     * @property checkboxCount
+     * @type Number
+     */
+    get checkboxCount() {
+        return this.selection.count;
+    }
+
+    /**
+     * Deletes the selected users after the confirmation, then drops the ones that are gone from the selection.
+     *
+     * @method deleteSelectedUsers
+     * @public
+     */
+    @action
+    async deleteSelectedUsers() {
+        await this.deleteSelected();
+
+        let gone = this.selection.ids.filter((id) => !this.store.peekRecord('user', id));
+        this.selection.set(gone, false);
     }
 
     /**

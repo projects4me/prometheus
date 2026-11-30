@@ -364,9 +364,6 @@
   "app/controllers/app/user/management.js": {
     "ember/classic-decorator-no-classic-methods": {
       "count": 1
-    },
-    "no-undef": {
-      "count": 3
     }
   },
   "app/controllers/app/user/page.js": {
@@ -1084,11 +1081,6 @@
     "ember/no-settled-after-test-helper": {
       "count": 3
     },
-    "no-unused-vars": {
-      "count": 1
-    }
-  },
-  "tests/acceptance/steps/user-management/change-multiple-user-account-status-steps.js": {
     "no-unused-vars": {
       "count": 1
     }

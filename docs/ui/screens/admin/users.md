@@ -61,6 +61,12 @@ Admins find people and agents, switch accounts on or off, delete accounts and st
 - **Gap:** today's bulk status switch (`changeMultipleUserStatus`) is missing from the canvas toolbar. Keep it next to bulk Delete.
 - Per-row delete button moves into the row menu.
 
+## Built (aprom-5163)
+- `management.hbs` now uses `AppUi::PageHead` (standalone route only), `AppUi::Box`, `AppUi::ListToolbar`, `AppUi::DataTable` and `AppUi::Pager`; selection is one shared `Selection` on the controller. Row status: `UserManagement::AccountStatus` for active/inactive, an `AppUi::Tag` for invited/disabled; Delete moved into the row menu.
+- Kept gaps: the title under the name (DataTable `subKey`), the bulk status switch next to bulk Delete (shown with a selection), and the signed-in user's row is unchanged.
+- Not built (still New): the People/Agents filter, disabling your own row, the settings sub-navigation component.
+- Classes whose last use this removed: `user-management-search`, `user-management-create`, `user-profile` (users table cell) and the `.user-management .search` rule.
+
 ## New (needs its own issue)
 - People / Agents filter (UI only; `user.type` already exists).
 - Disabling Active and Delete on your own row.

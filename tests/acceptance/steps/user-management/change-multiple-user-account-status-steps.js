@@ -16,16 +16,12 @@ export const given = function () {
 export const when = function () {
     return [
         {
-            "User update account status of all users to $accountStatus": (assert) => async function (accountStatus) {
-                let massCheckBox = document.querySelector('[data-select="all"]');
-                let massSwitchBtn = document.querySelector('.user-mass-actions [data-input-type="switch"]');
+            "User update account status of all users to $accountStatus": () => async function () {
+                let massCheckBox = document.querySelector('[data-test-data-table] [data-quick-list-select-all]');
 
                 await click(massCheckBox);
 
-                if (accountStatus === 'inactive') {
-                    document.querySelector('.user-mass-actions [data-input-type="switch"]').checked = true;
-                }
-                await click(massSwitchBtn);
+                await click(document.querySelector('.user-mass-actions [data-input-type="switch"]'));
             }
         }
     ];
@@ -38,7 +34,7 @@ export const then = function () {
                 let userStatusEls = document.querySelectorAll('tbody > tr [data-user-field="account-status"]');
 
                 userStatusEls.forEach((userStatusEl) => {
-                    assert.dom(userStatusEl).hasClass(`account-status-${accountStatus}`);
+                    assert.strictEqual(userStatusEl.querySelector('input[type="checkbox"]').checked, accountStatus === 'active');
                 });
             }
         }
