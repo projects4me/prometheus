@@ -18,7 +18,7 @@ module('Integration | Component | developer/demos/data-table', function (hooks) 
 		assert.dom('[data-test-data-table-select][aria-pressed="true"]').exists({ count: 1 });
 
 		await click('[data-test-data-table-row] [data-test-data-table-more] button');
-		assert.dom('[data-test-data-table-more] .app-dropdown-content.show').exists();
+		assert.dom('[data-test-data-table-more] .app-ui-dropdown__menu.is-open').exists();
 	});
 
 	test('the tree switch shows tree rows that load the next level on a caret click', async function (assert) {

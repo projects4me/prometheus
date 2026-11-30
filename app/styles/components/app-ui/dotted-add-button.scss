@@ -1,0 +1,37 @@
+// AppUi::DottedAddButton (aprom-5133): the small round "+" next to lists of people, tags and watchers. A dashed
+// circle in the muted text colour that takes the accent on hover and focus. One size: the small tap height.
+.app-ui-dotted-add-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  box-sizing: border-box;
+  width: var(--p4m-tap-sm);
+  height: var(--p4m-tap-sm);
+  padding: 0;
+  border: 2px dashed var(--p4m-color-border-strong);
+  border-radius: var(--p4m-radius-round);
+  background: transparent;
+  color: var(--p4m-color-text-muted);
+  font-size: var(--p4m-font-size-md);
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    border-color var(--p4m-duration-fast),
+    color var(--p4m-duration-fast);
+
+  &:hover,
+  &:focus-visible {
+    border-color: var(--p4m-color-brand);
+    color: var(--p4m-color-brand-text);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--p4m-color-brand);
+    outline-offset: var(--p4m-space-2);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}

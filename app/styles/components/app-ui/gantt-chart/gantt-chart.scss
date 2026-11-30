@@ -346,7 +346,7 @@
       top: 4px;
       right: 6px;
 
-      .app-dropdown-btn {
+      .app-ui-dropdown__trigger {
         border: 0;
         background: transparent;
         box-shadow: none;
@@ -354,7 +354,7 @@
     }
 
     .gantt-options-menu {
-      // The .app-dropdown-content > :not(hr) padding (components layer), which won here before the layers
+      // The .app-ui-dropdown__menu > :not(hr) padding (components layer), which won here before the layers
       padding: 0.4rem 0.6rem;
       white-space: nowrap;
 

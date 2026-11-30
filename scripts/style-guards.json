@@ -52,7 +52,6 @@
   "zIndex": {
     "components/app-layouts/notifications-sidebar.scss": 2,
     "components/app-ui-toolbar.scss": 1,
-    "components/app-ui/dropdown.scss": 1,
     "components/app-ui/gantt-chart/dependency-layer.scss": 2,
     "components/app-ui/gantt-chart/gantt-bar.scss": 3,
     "components/app-ui/gantt-chart/gantt-chart.scss": 8,

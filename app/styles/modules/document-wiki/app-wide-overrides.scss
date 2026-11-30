@@ -1,13 +1,13 @@
 /*
   Rules from the old modules/document.scss that left the layout layer to drop their !important (aprom-5097).
   They belong to other owners and stay here until a follow-up moves them:
-  - .search .app-dropdown-btn: the list toolbar (components/app-ui) and the user management search.
+  - .search .app-ui-dropdown__trigger: the list toolbar (components/app-ui) and the user management search.
   - .gantt-skeleton .box.box-primary: the gantt skeleton (components/app-ui/skeleton).
 */
 
-// Was layout `.search .app-dropdown-btn { height: auto !important; width: auto !important }`. In the modules
-// layer it beats components' `.app-dropdown .app-dropdown-btn { height: 2.6rem }` without !important.
-.search .app-dropdown-btn {
+// Was layout `.search .app-ui-dropdown__trigger { height: auto !important; width: auto !important }`. In the modules
+// layer it beats components' `.app-ui-dropdown .app-ui-dropdown__trigger { height: 2.6rem }` without !important.
+.search .app-ui-dropdown__trigger {
   height: auto;
   width: auto;
 }

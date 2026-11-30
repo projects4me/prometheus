@@ -1060,7 +1060,7 @@ module('Integration | Component | app-ui/gantt-chart', function (hooks) {
         });
 
         const LABEL = '[data-test-gantt-bar-label]';
-        const openMenu = () => click('[data-test-gantt-options] .app-dropdown-btn');
+        const openMenu = () => click('[data-test-gantt-options] .app-ui-dropdown__trigger');
 
         test('phones hide dependency lines and bar labels by default', async function (assert) {
             this.viewport.isPhone = true;

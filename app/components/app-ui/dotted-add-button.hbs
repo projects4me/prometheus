@@ -1,7 +1,13 @@
 <AccessControl @aclContext={{@aclContext}}>
-  <a href="#" {{on "click" @onClick}} data-add={{@data-add}}>
-    <div class={{concat "dotted-circle-add " @class}} {{tooltip @title}}>
-    <ion class="ion-md-add"></ion>
-    </div>
-  </a>
+  <button
+    type="button"
+    class="app-ui-dotted-add-button {{@class}}"
+    aria-label={{@title}}
+    data-add={{@data-add}}
+    data-test-dotted-add-button
+    {{tooltip @title}}
+    {{on "click" @onClick}}
+  >
+    <AppUi::Icon @name="plus" />
+  </button>
 </AccessControl>

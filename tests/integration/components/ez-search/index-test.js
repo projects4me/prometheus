@@ -91,18 +91,18 @@ module('Integration | Component | ez-search', function (hooks) {
         await show();
         await click('[data-ez-saved] button');
         const button = document.querySelector('[data-ez-saved] button').getBoundingClientRect();
-        const menu = document.querySelector('[data-ez-saved] .app-dropdown-content').getBoundingClientRect();
+        const menu = document.querySelector('[data-ez-saved] .app-ui-dropdown__menu').getBoundingClientRect();
         assert.true(Math.abs(menu.left - button.left) <= 4, 'the menu lines up with the left edge of the button');
         assert.true(menu.right <= window.innerWidth, 'the menu stays inside the viewport');
     });
 
     test('choosing a saved search loads it and marks it', async function (assert) {
         await show();
-        await click('.app-dropdown-btn');
+        await click('.app-ui-dropdown__trigger');
         await click('[data-ez-saved-item]');
 
         assert.dom(INPUT).hasValue('((Issue.status : done))');
-        await click('.app-dropdown-btn');
+        await click('.app-ui-dropdown__trigger');
         assert.dom('[data-ez-saved-item] .fa-check').exists();
     });
 
@@ -212,7 +212,7 @@ module('Integration | Component | ez-search', function (hooks) {
         await show();
 
         assert.dom(INPUT).hasValue('((Issue.status : done))');
-        await click('.app-dropdown-btn');
+        await click('.app-ui-dropdown__trigger');
         assert.dom('[data-ez-saved-item] .fa-check').exists();
     });
 
@@ -222,20 +222,20 @@ module('Integration | Component | ez-search', function (hooks) {
         await show();
 
         assert.dom(INPUT).hasValue('((Issue.status : new))');
-        await click('.app-dropdown-btn');
+        await click('.app-ui-dropdown__trigger');
         assert.dom('[data-ez-saved-item] .fa-check').exists();
     });
 
     test('picking a saved search reports it and applies; picking it again reports null', async function (assert) {
         await show();
-        await click('.app-dropdown-btn');
+        await click('.app-ui-dropdown__trigger');
         await click('[data-ez-saved-item]');
 
         assert.strictEqual(this.changes.length, 1);
         assert.strictEqual(this.changes[0].id, 's1');
         assert.deepEqual(this.applied, ['((Issue.status : done))']);
 
-        await click('.app-dropdown-btn');
+        await click('.app-ui-dropdown__trigger');
         await click('[data-ez-saved-item]');
 
         assert.deepEqual(this.changes.slice(1), [null]);
@@ -281,19 +281,19 @@ module('Integration | Component | ez-search', function (hooks) {
         assert.dom('[data-ez-saved-name]').hasText('Done ones');
         assert.dom('[data-ez-saved-edited]').exists();
         assert.deepEqual(this.changes, []);
-        await click('.app-dropdown-btn');
+        await click('.app-ui-dropdown__trigger');
         assert.dom('[data-ez-saved-item] .fa-check').exists();
     });
 
     test('the edited menu offers Update and Save as new only for given callbacks, and Revert', async function (assert) {
         this.activeId = 's1';
         await show();
-        await click('.app-dropdown-btn');
+        await click('.app-ui-dropdown__trigger');
         assert.dom('[data-ez-saved-revert]').doesNotExist();
-        await click('.app-dropdown-btn');
+        await click('.app-ui-dropdown__trigger');
 
         await edit();
-        await click('.app-dropdown-btn');
+        await click('.app-ui-dropdown__trigger');
         assert.dom('[data-ez-saved-update]').doesNotExist();
         assert.dom('[data-ez-saved-save-new]').doesNotExist();
         assert.dom('[data-ez-saved-revert]').exists();
@@ -313,7 +313,7 @@ module('Integration | Component | ez-search', function (hooks) {
           @aclContext="issue.read"
         />`);
         await edit();
-        await click('.app-dropdown-btn');
+        await click('.app-ui-dropdown__trigger');
         assert.dom('[data-ez-saved-update]').includesText('Update "Done ones"');
         await click('[data-ez-saved-update]');
 
@@ -330,7 +330,7 @@ module('Integration | Component | ez-search', function (hooks) {
         this.onSave = (query) => saved.push(query);
         await show();
         await edit();
-        await click('.app-dropdown-btn');
+        await click('.app-ui-dropdown__trigger');
         await click('[data-ez-saved-save-new]');
 
         assert.deepEqual(saved, ['((Issue.status : new))']);
@@ -340,7 +340,7 @@ module('Integration | Component | ez-search', function (hooks) {
         this.activeId = 's1';
         await show();
         await edit();
-        await click('.app-dropdown-btn');
+        await click('.app-ui-dropdown__trigger');
         await click('[data-ez-saved-revert]');
 
         assert.dom(INPUT).hasValue('((Issue.status : done))');
@@ -354,7 +354,7 @@ module('Integration | Component | ez-search', function (hooks) {
         this.activeId = 's1';
         await show();
         await edit();
-        await click('.app-dropdown-btn');
+        await click('.app-ui-dropdown__trigger');
         await click('[data-ez-saved-item]:last-of-type');
 
         assert.dom('[data-ez-saved-name]').hasText('Open ones');
