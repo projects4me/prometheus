@@ -8,12 +8,12 @@
         <strong class="gantt-grid-text">{{this.milestoneName}}</strong>
       </button>
       {{#if (eq this.state "overdue")}}
-        <span class="label label-danger" data-test-gantt-milestone-state="overdue">{{t "components.gantt.grid.overdue"}}</span>
+        <AppUi::Tag @variant="danger" data-test-gantt-milestone-state="overdue">{{t "components.gantt.grid.overdue"}}</AppUi::Tag>
       {{else if (eq this.state "done")}}
-        <span class="label label-success" data-test-gantt-milestone-state="done">{{t "components.gantt.grid.done"}}</span>
+        <AppUi::Tag @variant="success" data-test-gantt-milestone-state="done">{{t "components.gantt.grid.done"}}</AppUi::Tag>
       {{/if}}
       {{#if this.totalIssuesCount}}
-        <span class="text-muted gantt-grid-count" data-test-gantt-milestone-count>{{this.completedIssuesCount}} / {{this.totalIssuesCount}}</span>
+        <span class="gantt-grid-count" data-test-gantt-milestone-count>{{this.completedIssuesCount}} / {{this.totalIssuesCount}}</span>
       {{/if}}
     </div>
     <div class="gantt-grid-cell gantt-grid-who"></div>

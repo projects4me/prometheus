@@ -4,7 +4,7 @@ export const then = function () {
     return [
         {
             "There are $expectedCountOfIssues issues present inside list view": (assert) => async function (expectedCountOfIssues) {
-                let issueRows = document.querySelectorAll('div.row.issues table tbody tr');
+                let issueRows = document.querySelectorAll('[data-test-issue-list] [data-test-data-table-row]');
                 
                 //checking issues subject are rendered properly.
                 issueRows.forEach((issueRow, i) => {

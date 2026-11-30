@@ -1,4 +1,13 @@
 <div class="gantt-view">
+  <AppUi::PageHead @title={{t "views.app.gantt.title"}}>
+    <:actions>
+      <AccessControl @aclContext="issue.create">
+        <LinkTo @route="app.project.issue.create" @model={{this.trackedProject.shortCode}} class="app-ui-button app-ui-button--primary" data-test-gantt-new-issue>
+          <AppUi::Icon @name="plus" /> {{t "views.app.gantt.newIssue"}}
+        </LinkTo>
+      </AccessControl>
+    </:actions>
+  </AppUi::PageHead>
   <AppUi::GanttChart
     @milestones={{this.milestones}}
     @timeTotals={{this.timeTotals}}

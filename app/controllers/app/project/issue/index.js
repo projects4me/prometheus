@@ -9,6 +9,8 @@ import format from "prometheus/utils/data/format";
 import { inject as controller } from '@ember/controller';
 import { service } from '@ember/service';
 import { tracked } from '@glimmer/tracking';
+import UrlState from 'prometheus/utils/state/url-state';
+import Selection from 'prometheus/utils/state/selection';
 import { group, condition } from 'prometheus/utils/query/ast';
 import { serialize } from 'prometheus/utils/query/serializer';
 import { issueStatusLabel } from 'prometheus/utils/issue-status/label';
@@ -149,54 +151,6 @@ export default class AppProjectIssueIndexController extends PrometheusListContro
         this.applyQuery(serialize(tree).query);
     }
 
-
-    /**
-     * The full issue details loaded for the selected issue
-     *
-     * @property selectedIssueDetails
-     * @type Object
-     * @for AppProjectIssueIndexController
-     */
-    @tracked selectedIssueDetails = null;
-
-    /**
-     * Loading state for issue details
-     *
-     * @property isLoadingIssueDetails
-     * @type Boolean
-     * @for AppProjectIssueIndexController
-     */
-    @tracked isLoadingIssueDetails = false;
-
-    /**
-     * Whether the issue list panel is collapsed to give the issue detail panel full width.
-     *
-     * @property isListCollapsed
-     * @type Boolean
-     * @for AppProjectIssueIndexController
-     */
-    @tracked isListCollapsed = false;
-
-    /**
-     * The project data loaded for the selected issue
-     *
-     * @property projectData
-     * @type Object
-     * @for AppProjectIssueIndexController
-     */
-    @tracked projectData = null;
-
-    /**
-     * Returns the Bootstrap column class for the issue detail panel.
-     * Expands to full col-md-12 when the list is collapsed.
-     *
-     * @property issueColumnClass
-     * @type String
-     * @for AppProjectIssueIndexController
-     */
-    get issueColumnClass() {
-        return this.isListCollapsed ? 'col-md-12' : 'col-md-4';
-    }
 
     /**
      * This function is used to navigate the user to the detail page for the issues
@@ -431,49 +385,214 @@ export default class AppProjectIssueIndexController extends PrometheusListContro
     }
 
     /**
-     * Updates multiple issues with the values from the mass update model.
-     * This function iterates through all selected issues and updates their
-     * status, priority, and milestone based on the values set in the mass update model.
-     * It also handles the special case of updating the milestone relationship.
-     * 
-     * @method massUpdateIssue
-     * @for AppProjectIssueIndexController
-     * @public
-     * @action
+     * The table's columns. Subject is the main column (the card title on phones); Start date is a `lo` column.
+     *
+     * @property columns
+     * @type Array
      */
-    @action 
-    async massUpdateIssue() {
-        Logger.debug('AppProjectIssueIndexController::massUpdateIssue');
-        let messenger = this.toasts.show({ kind: 'info', text: this.intl.t('views.app.module.list.massUpdate.updating', {moduleName: 'issues'}), duration: 0 });
+    get columns() {
+        let t = (key) => this.intl.t(`views.app.issue.list.${key}`);
+        return [
+            { key: 'subject', label: t('subject'), sortable: true, sortKey: 'Issue.issueNumber', role: 'main' },
+            { key: 'status', label: t('status') },
+            { key: 'priority', label: t('priority'), role: 'opt' },
+            { key: 'issuetype', label: t('issuetype'), sortable: true, sortKey: 'issuetype.name', role: 'opt' },
+            { key: 'assignee', label: t('assignee'), sortable: true, sortKey: 'Issue.assignee', role: 'opt' },
+            { key: 'milestone', label: t('milestone'), sortable: true, sortKey: 'issuemilestone.name', role: 'opt' },
+            { key: 'startDate', label: t('startDate'), sortable: true, sortKey: 'Issue.startDate', role: 'lo' },
+            { key: 'endDate', label: t('due'), sortable: true, sortKey: 'Issue.endDate', role: 'end' }
+        ];
+    }
 
-        let selectedIds = this.getSelectedIds();
-        try{
-            for(let id of selectedIds) {
-                let issue = this.store.peekRecord('issue', id);
-                let fields = ['statusId', 'priority', 'milestoneId'];
-                let oldMilestoneId = issue.get('milestoneId');
-                
-                fields.forEach(field => {
-                    if(this.massUpdateModel.get(field)) {
-                        issue.set(field, this.massUpdateModel.get(field));
-                    }
-                });
-    
-                // Check if milestoneId has changed and update the relationship
-                if (this.massUpdateModel.get('milestoneId') && oldMilestoneId !== this.massUpdateModel.get('milestoneId')) {
-                    let newMilestone = this.store.peekRecord('milestone', this.massUpdateModel.get('milestoneId'));
-                    issue.set('issuemilestone', newMilestone);
-                }
-    
-                await issue.save();
-            }
-        } catch(error) {
-            messenger.update({ kind: 'error', text: this.intl.t('views.app.module.list.massUpdate.error', {moduleName: 'issues'}) });
+    /**
+     * The field the bulk modal sets on the selected issues: `status`, `priority` or `milestone`, null when closed.
+     *
+     * @property bulkField
+     * @type String|null
+     */
+    @tracked bulkField = null;
+
+    /**
+     * True while a bulk save or delete runs, so a second click does not start another loop.
+     *
+     * @property bulkPending
+     * @type Boolean
+     */
+    @tracked bulkPending = false;
+
+    /**
+     * The value picked in the bulk modal.
+     *
+     * @property bulkValue
+     * @type String|null
+     */
+    @tracked bulkValue = null;
+
+    /**
+     * The options of the bulk modal's field.
+     *
+     * @property bulkOptions
+     * @type Array
+     */
+    get bulkOptions() {
+        return {
+            status: this.statusOptions,
+            priority: this.priorityOptions,
+            milestone: this.milestoneOptions
+        }[this.bulkField] ?? [];
+    }
+
+    /**
+     * The selected option of the bulk modal's field.
+     *
+     * @property bulkSelected
+     * @type Object|undefined
+     */
+    get bulkSelected() {
+        return this.bulkOptions.find((option) => String(option.value) === String(this.bulkValue));
+    }
+
+    /**
+     * Opens the bulk modal for one field.
+     *
+     * @method openBulk
+     * @param {String} field `status`, `priority` or `milestone`
+     */
+    @action openBulk(field) {
+        this.bulkValue = null;
+        this.bulkField = field;
+    }
+
+    /**
+     * @method closeBulk
+     */
+    @action closeBulk() {
+        this.bulkField = null;
+        this.bulkValue = null;
+    }
+
+    /**
+     * @method pickBulkValue
+     * @param {Object} option the option picked
+     */
+    @action pickBulkValue(option) {
+        this.bulkValue = option?.value ?? null;
+    }
+
+    /**
+     * Sets the bulk field on every selected issue, one save each. The selection stays when a save fails.
+     *
+     * @method applyBulk
+     */
+    @action async applyBulk() {
+        if (!this.bulkValue || this.bulkPending) {
             return;
         }
-        messenger.update({ kind: 'success', text: this.intl.t('views.app.module.list.massUpdate.updated', {moduleName: 'Issues', count: this.selectedIds.length}) });
-        this.removeMassUpdateDialog();
-        Logger.debug('-AppProjectIssueIndexController::massUpdateIssue');
+        this.bulkPending = true;
+        let field = { status: 'statusId', priority: 'priority', milestone: 'milestoneId' }[this.bulkField];
+        let ids = this.selection.ids;
+        let messenger = this.toasts.show({ kind: 'info', text: this.intl.t('views.app.module.list.massUpdate.updating', { moduleName: 'issues' }), duration: 0 });
+        let saved = 0;
+        let failed = false;
+        for (let id of ids) {
+            let issue = this.store.peekRecord('issue', id);
+            if (!issue) {
+                continue;
+            }
+            try {
+                issue.set(field, this.bulkValue);
+                if (this.bulkField === 'milestone') {
+                    issue.set('issuemilestone', this.store.peekRecord('milestone', this.bulkValue));
+                }
+                await issue.save();
+                saved++;
+            } catch {
+                issue.rollbackAttributes();
+                failed = true;
+                break;
+            }
+        }
+        if (this.isDestroying || this.isDestroyed) {
+            return;
+        }
+        this.bulkPending = false;
+        if (failed) {
+            messenger.update({ kind: 'error', text: this.intl.t('views.app.module.list.massUpdate.error', { moduleName: 'issues' }) });
+            return;
+        }
+        messenger.update({ kind: 'success', text: this.intl.t('views.app.module.list.massUpdate.updated', { moduleName: 'Issues', count: saved }), duration: 3000 });
+        this.closeBulk();
+    }
+
+    /**
+     * Deletes the selected issues after a confirm dialog naming the count.
+     *
+     * @method deleteSelected
+     */
+    @action async deleteSelected() {
+        let ids = this.selection.ids;
+        if (ids.length === 0 || this.bulkPending) {
+            return;
+        }
+        let moduleName = this.intl.t('global.module.plural.issue');
+        let confirmed = await this.confirmPrompt.ask({
+            message: 'views.app.module.list.delete.messageSelected',
+            messageParams: { moduleName, count: ids.length, htmlSafe: true },
+            confirmLabel: 'views.app.module.list.delete.confirmDeleteSelected',
+            confirmParams: { moduleName, htmlSafe: true },
+            closeLabel: 'views.app.module.list.delete.onsecondthought'
+        });
+        if (!confirmed || this.isDestroying || this.isDestroyed) {
+            return;
+        }
+        this.bulkPending = true;
+        let toast = this.toasts.show({ text: this.intl.t('views.app.module.list.delete.deleting', { moduleName }), kind: 'info', duration: 0 });
+        let deleted = 0;
+        let failed = false;
+        for (let id of ids) {
+            let issue = this.store.peekRecord('issue', id);
+            if (issue) {
+                try {
+                    await issue.destroyRecord();
+                    deleted++;
+                } catch {
+                    issue.rollbackAttributes();
+                    failed = true;
+                    break;
+                }
+            }
+            if (this.isDestroying || this.isDestroyed) {
+                return;
+            }
+            this.selection.set([id], false);
+        }
+        this.bulkPending = false;
+        if (failed) {
+            toast.update({ text: this.intl.t('views.app.module.list.delete.error', { moduleName }), kind: 'error', duration: 4000 });
+        } else {
+            toast.update({ text: this.intl.t('views.app.module.list.delete.deletedSelected', { moduleName, count: deleted, htmlSafe: true }), kind: 'success', duration: 3000 });
+        }
+        if (this.selectedIssue && !this.store.peekRecord('issue', this.selectedIssue.id)) {
+            this.closeIssue();
+        }
+    }
+
+    /**
+     * Clears the search, for the empty state's Clear filters.
+     *
+     * @method clearFilters
+     */
+    @action clearFilters() {
+        this.applyQuery('');
+    }
+
+    /**
+     * Runs the list query again, for the error state's Try again.
+     *
+     * @method retry
+     */
+    @action retry() {
+        this.router.refresh();
     }
 
     /**
@@ -506,21 +625,186 @@ export default class AppProjectIssueIndexController extends PrometheusListContro
     }
 
     /**
-     * This action is used to select an issue for displaying in the sidebar
+     * The query params of the list; `issue` is the number of the issue open in the quick view.
      *
-     * @method selectIssue
-     * @param {Object} issue The issue to select
-     * @public
+     * @property queryParams
+     * @type Array
      */
-    @action async selectIssue(issue) {
-        Logger.debug("AppProjectIssueIndexController::selectIssue");
-        this.selectedIssue = issue;
-        this.isLoadingIssueDetails = true;
-        window.scrollTo({top: 0, behavior: 'smooth'});
-        await this.loadIssueDetails(issue);
-        this.isLoadingIssueDetails = false;
-        Logger.debug("-AppProjectIssueIndexController::selectIssue");
+    queryParams = ['sort', 'order', 'page', 'query', 'searchId', 'issue'];
+
+    /**
+     * The number of the issue whose quick view is open, 0 for none. Kept in the URL so Back closes it and a
+     * refresh reopens it.
+     *
+     * @property issue
+     * @type Number
+     */
+    @tracked issue = 0;
+
+    /**
+     * The typed URL state of the open quick view.
+     *
+     * @property urlState
+     * @type UrlState
+     */
+    urlState = new UrlState(this, {
+        schema: { issue: { default: 0, type: 'number' } },
+        routeName: 'app.project.issue.index'
+    });
+
+    constructor() {
+        super(...arguments);
+        this.urlState.onChange((values) => this.showIssueFromUrl(values.issue));
     }
+
+    /**
+     * The rows selected in the list, kept across pages and shared by the table and the toolbars.
+     *
+     * @property selection
+     * @type Selection
+     */
+    selection = new Selection();
+
+    /**
+     * The ids of the rows the quick view walks with previous and next: the rows the list had when it opened.
+     *
+     * @property quickViewOrder
+     * @type Array
+     */
+    @tracked quickViewOrder = [];
+
+    /**
+     * Whether the list failed to load, so the error state with Try again shows.
+     *
+     * @property loadFailed
+     * @type Boolean
+     */
+    get loadFailed() {
+        return !this.model;
+    }
+
+    /**
+     * Finds a loaded issue by its number.
+     *
+     * @method findIssueByNumber
+     * @param {Number} number
+     * @return {Prometheus.Models.Issue|undefined}
+     * @private
+     */
+    findIssueByNumber(number) {
+        return (this.model || []).find((issue) => Number(issue.issueNumber) === Number(number));
+    }
+
+    /**
+     * Opens (or closes, for 0) the quick view for the number in the URL, without writing the URL again. A number
+     * that is not on this page is loaded; one that does not exist is dropped from the URL.
+     *
+     * @method showIssueFromUrl
+     * @param {Number} number 0 for none
+     */
+    async showIssueFromUrl(number) {
+        if (!number) {
+            this.closeIssue(false);
+            return;
+        }
+        if (Number(this.selectedIssue?.issueNumber) === number) {
+            return;
+        }
+        let issue = this.findIssueByNumber(number);
+        if (!issue) {
+            let projectId = this.trackedProject.getProjectId();
+            try {
+                let result = await this.store.query('issue', {
+                    query: `((Issue.issueNumber : ${number}) AND (Issue.projectId : ${projectId}))`,
+                    rels: 'assignedTo,issuemilestone,issuetype,issuestatus',
+                    limit: 1
+                });
+                issue = objectAt(result, 0);
+            } catch {
+                issue = null;
+            }
+            if (this.isDestroying || this.isDestroyed || Number(this.issue) !== number) {
+                return;
+            }
+        }
+        if (!issue) {
+            this.urlState.set({ issue: 0 });
+            return;
+        }
+        this.openIssue(issue, false);
+    }
+
+    /**
+     * Opens the issue in the quick view. Each open adds a history entry, so Back closes it.
+     *
+     * @method openIssue
+     * @param {Prometheus.Models.Issue} issue
+     * @param {Boolean} [writeUrl=true]
+     */
+    @action openIssue(issue, writeUrl = true) {
+        if (!issue) {
+            return;
+        }
+        if (!this.selectedIssue) {
+            this.quickViewOrder = (this.model || []).map((row) => String(row.id));
+        }
+        this.selectedIssue = issue;
+        if (writeUrl !== false) {
+            this.urlState.set({ issue: Number(issue.issueNumber) || 0 });
+        }
+    }
+
+    /**
+     * Click on a subject: the quick view opens; Ctrl/Cmd-click opens the issue page instead.
+     *
+     * @method openFromSubject
+     * @param {Prometheus.Models.Issue} issue
+     * @param {MouseEvent} event
+     */
+    @action openFromSubject(issue, event) {
+        if (event?.ctrlKey || event?.metaKey) {
+            window.open(this.router.urlFor('app.project.issue.page', issue.issueNumber), '_blank', 'noopener');
+            return;
+        }
+        this.openIssue(issue);
+    }
+
+    /**
+     * Previous and next move the quick view to another issue of the list and replace the history entry.
+     *
+     * @method navigateIssue
+     * @param {String} id the id of the issue to show
+     */
+    @action navigateIssue(id) {
+        let issue = (this.model || []).find((row) => String(row.id) === String(id));
+        if (issue) {
+            this.selectedIssue = issue;
+            this.router.replaceWith({ queryParams: { issue: Number(issue.issueNumber) } });
+        }
+    }
+
+    /**
+     * Closes the quick view.
+     *
+     * @method closeIssue
+     * @param {Boolean} [writeUrl=true]
+     */
+    @action closeIssue(writeUrl = true) {
+        if (writeUrl !== false) {
+            this.urlState.set({ issue: 0 });
+        }
+        this.selectedIssue = null;
+        this.quickViewOrder = [];
+    }
+
+    /**
+     * Whether the row is the one open in the quick view.
+     *
+     * @method isOpen
+     * @param {Prometheus.Models.Issue} issue
+     * @return {Boolean}
+     */
+    isOpen = (issue) => Boolean(this.selectedIssue) && String(this.selectedIssue.id) === String(issue.id);
 
     /**
      * The issue preview service notification clicks are routed through.
@@ -564,7 +848,7 @@ export default class AppProjectIssueIndexController extends PrometheusListContro
         this.unregisterIssuePreview();
         this.issuePreviewDisposer = this.issuePreview.register(this, {
             hasIssue: (issueId) => Boolean(this.findLoadedIssue(issueId)),
-            open: (issueId) => this.selectIssue(this.findLoadedIssue(issueId))
+            open: (issueId) => this.openIssue(this.findLoadedIssue(issueId))
         });
     }
 
@@ -578,87 +862,5 @@ export default class AppProjectIssueIndexController extends PrometheusListContro
     unregisterIssuePreview() {
         this.issuePreviewDisposer?.();
         this.issuePreviewDisposer = null;
-    }
-
-    /**
-     * This action is used to close the issue details sidebar
-     *
-     * @method closeIssueDetails
-     * @public
-     */
-    @action closeIssueDetails() {
-        Logger.debug("AppProjectIssueIndexController::closeIssueDetails");
-        this.selectedIssue = null;
-        this.selectedIssueDetails = null;
-        this.isLoadingIssueDetails = false;
-        this.isListCollapsed = false;
-        Logger.debug("-AppProjectIssueIndexController::closeIssueDetails");
-    }
-
-    /**
-     * Toggles the issue list panel between its expanded and collapsed states.
-     *
-     * @method toggleListCollapse
-     * @public
-     */
-    @action toggleListCollapse() {
-        Logger.debug("AppProjectIssueIndexController::toggleListCollapse");
-        this.isListCollapsed = !this.isListCollapsed;
-        Logger.debug("-AppProjectIssueIndexController::toggleListCollapse");
-    }
-
-    /**
-     * This method loads the full issue details similar to the board page
-     *
-     * @method loadIssueDetails
-     * @param {Object} issue The issue to load details for
-     * @public
-     */
-    async loadIssueDetails(issue) {
-        Logger.debug("AppProjectIssueIndexController::loadIssueDetails");
-        let projectId = this.trackedProject.getProjectId();
-        
-        let options = {
-            query: `((Issue.issueNumber : ${issue.issueNumber}) AND (Issue.projectId : ${projectId}))`,
-            sort: 'Issue.issueNumber,comments.dateCreated',
-            order: 'ASC',
-            rels: 'comments,parentissue,assignedTo,ownedBy,modifiedBy,reportedBy,issuetype,files,spent,estimated,conversationroom,childissues,watchers',
-            limit: -1,
-        };
-
-        let _projectOptions = {
-            query: `(Project.id : ${projectId})`,
-            rels: 'issuestatuses,issuetypes',
-            limit: -1,
-        };
-
-        try {
-            if(this.projectData === null) {
-                let project = await this.store.query('project', _projectOptions);
-                this.projectData = objectAt(project, 0);
-            }
-            
-            if(this.projectData.issuestatuses === undefined || this.projectData.issuestatuses.length === 0) {
-                let issueStatuses = await this.store.query('issuestatus', {
-                    query: `(Issuestatus.system : 1)`,
-                    limit: -1,
-                });
-                this.projectData.issuestatuses = issueStatuses.slice();
-            }
-
-            let issueResult = await this.store.query('issue', options);
-            let fullIssue = objectAt(issueResult, 0);
-
-            this.selectedIssueDetails = fullIssue;
-            this.issueTypes = this.projectData.issuetypes || [];
-            this.issueStatuses = this.projectData.issuestatuses || [];
-
-            Logger.debug("-AppProjectIssueIndexController::loadIssueDetails");
-        } catch (error) {
-            Logger.error("AppProjectIssueIndexController::loadIssueDetails - Error:", error);
-            this.errorManager.handleError(error, {
-                moduleName: 'issue'
-            });
-        }
     }
 }

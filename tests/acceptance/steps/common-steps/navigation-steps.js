@@ -42,12 +42,13 @@ export const when = function () {
         {
             "User clicks on the \"$buttonLabel\" button": (assert) => async function (buttonLabel) {
                 const buttonMapping = {
-                    "mass update issues": "button[data-btn='mass-update-issues']",
-                    "select all issues": "[data-select='all']",
+                    "bulk move issues": "button[data-btn='bulk-status']",
+                    "bulk priority issues": "button[data-btn='bulk-priority']",
+                    "select all issues": "[data-test-issue-list] [data-quick-list-select-all]",
                     "mass update projects": ".box-body .list-controls button[data-btn='mass-update-projects']",
                     "select all projects": ".box-body .list-controls [data-select='all']",
                     "delete projects": ".box-body .list-controls button[data-btn='delete-projects']",
-                    "delete issues": ".box-body .list-controls button[data-btn='delete-issues']",
+                    "delete issues": "button[data-btn='delete-issues']",
                 };
                 const selector = buttonMapping[buttonLabel];
                 await click(selector);

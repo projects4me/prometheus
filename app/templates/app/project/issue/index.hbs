@@ -1,326 +1,217 @@
-<div class="row issues">
-  {{#unless (and this.selectedIssue this.isListCollapsed)}}
-  <div class="col-md-{{if this.selectedIssue '8' '12'}}">
+{{!-- Issue list, docs/ui/screens/issues/issue-list.md. List page pattern with the issue quick view floating over the right. --}}
+<AppUi::PageHead @title={{t "views.app.issue.list.title"}}>
+  <:actions>
+    <AppUi::Button class="issue-list-export" data-test-issue-list-export @onClick={{this.showExportDialog}} @icon="download">{{t "global.form.export"}}</AppUi::Button>
+    <AccessControl @aclContext="issue.create">
+      <LinkTo @route="app.project.issue.create" class="app-ui-button app-ui-button--md app-ui-button--primary" data-test-issue-list-create>
+        <AppUi::Icon @name="plus" /> {{t "views.app.issue.list.newIssue"}}
+      </LinkTo>
+    </AccessControl>
+  </:actions>
+</AppUi::PageHead>
 
-    <div class="box box-primary list-view">
-      <div class="box-header with-border">
-        {{#if this.querySchema}}
-        <EzSearch
-          @schema={{this.querySchema}}
-          @query={{this.query}}
-          @savedSearches={{this.ezSavedSearches}}
-          @activeSavedSearchId={{this.searchId}}
-          @onSavedSearchChange={{this.selectSavedSearch}}
-          @onApply={{this.applyQuery}}
-          @onSave={{this.showEzSaveSearchDialog}}
-          @onUpdateSavedSearch={{this.updateEzSavedSearch}}
-          @aclContext="issue.read"
-        />
-        {{/if}}
-        {{#if this.saveSearchDialog}}
-          <AppUi::Modal
-              @title="global.form.savesearch"
-              @confirmLabel="global.form.save"
-              @closeLabel="global.form.cancel"
-              @confirm={{this.saveEzSearch}}
-              @onClose={{this.removeSaveSearchDialog}}>
-
-            <div class="ember-view">
-              <label>{{t "views.app.issue.list.savedsearch.query"}}</label>
-              <span data-save-search-query>{{this.saveSearchQuery}}</span>
-            </div>
-
-            <FormFields::FieldText
-              @placeholder={{t "views.app.issue.list.savedsearch.inputname"}}
-              @label={{t "views.app.issue.list.savedsearch.name"}}
-              @value={{this.newSavedsearch.name}}
+{{#if this.loadFailed}}
+  <AppUi::Box @variant="primary">
+    <:body>
+      <AppUi::ErrorState @message={{t "views.app.issue.list.loadError"}} @onRetry={{this.retry}} />
+    </:body>
+  </AppUi::Box>
+{{else}}
+  <AppUi::Box @variant="primary" @listView={{true}} @noPadding={{true}}>
+    <:top>
+      <AppUi::ListToolbar @selection={{this.selection}} @rows={{this.model}}>
+        <:search as |narrow|>
+          {{#if this.querySchema}}
+            <EzSearch
+              @schema={{this.querySchema}}
+              @query={{this.query}}
+              @savedSearches={{this.ezSavedSearches}}
+              @activeSavedSearchId={{this.searchId}}
+              @narrow={{narrow}}
+              @onSavedSearchChange={{this.selectSavedSearch}}
+              @onApply={{this.applyQuery}}
+              @onSave={{this.showEzSaveSearchDialog}}
+              @onUpdateSavedSearch={{this.updateEzSavedSearch}}
+              @aclContext="issue.read"
             />
-
-          </AppUi::Modal>
-        {{/if}}
-      </div>
-
-      {{!-- /.box-header --}}
-      <div class="box-body no-padding">
-        <div class="list-controls">
-
-          <span class="btn btn-default btn-sm checkbox-toggle" {{tooltip (t "global.list.selectAll")}}>
-            <FormFields::FieldCheckbox @select={{this.selectAll}} @data-select="all" @aclContext="issue.read"/>
-          </span>
-          <div class="btn-group">
-            <AppUi::Button type="button" class="btn btn-default btn-sm" data-btn="delete-issues" aria-label={{t "global.form.delete"}} {{tooltip (t "global.form.delete")}} @onClick={{this.deleteSelected}} @aclContext="issue.delete"><AppUi::Icon @name="trash-o" /></AppUi::Button>
-            <AppUi::Button type="button" class="btn btn-default btn-sm" data-btn="mass-update-issues" aria-label={{t "global.form.massupdate"}} {{tooltip (t "global.form.massupdate")}} @onClick={{this.showMassUpdateDialog}} @aclContext="issue.update"><AppUi::Icon @name="pencil" /></AppUi::Button>
-            <AppUi::Button type="button" class="btn btn-default btn-sm" aria-label={{t "global.form.export"}} {{tooltip (t "global.form.export")}} @onClick={{this.showExportDialog}}><AppUi::Icon @name="download" /></AppUi::Button>
-          </div>
-          <div class="pull-right">
-            <span class="list-view-count">{{t "global.list.selectedCount" count=this.checkboxCount}}</span>
-            {{add (mult (sub this.page 1) 20) 1}}-{{add (mult (sub this.page 1) 20) this.model.length}} / {{add (mult (sub this.page 1) 20) this.model.length}}
-            {{#if this.model.meta.links.next}}+{{/if}}
-            <div class="btn-group">
-              {{#if this.model.meta.links.prev}}
-                <AppUi::Button type="button" class="btn btn-default btn-sm" aria-label={{t "global.list.prevPage"}} {{tooltip (t "global.list.prevPage")}} @onClick={{fn this.paginate (get-page this.model.meta.links.prev.href)}} @aclContext="issue.read"><AppUi::Icon @name="chevron-left" /></AppUi::Button>
-              {{else}}
-                <AppUi::Button type="button" class="btn btn-default btn-sm disabled" aria-label={{t "global.list.prevPage"}} {{tooltip (t "global.list.prevPage")}}><AppUi::Icon @name="chevron-left" /></AppUi::Button>
-              {{/if}}
-              {{#if this.model.meta.links.next}}
-                <AppUi::Button type="button" class="btn btn-default btn-sm" aria-label={{t "global.list.nextPage"}} {{tooltip (t "global.list.nextPage")}} @onClick={{fn this.paginate (get-page this.model.meta.links.next.href)}} @aclContext="issue.read"><AppUi::Icon @name="chevron-right" /></AppUi::Button>
-              {{else}}
-                <AppUi::Button type="button" class="btn btn-default btn-sm disabled" aria-label={{t "global.list.nextPage"}} {{tooltip (t "global.list.nextPage")}}><AppUi::Icon @name="chevron-right" /></AppUi::Button>
-              {{/if}}
-            </div>
-
-          </div>
-        </div>
-
-        <div class="table-responsive issue-list">
-          <table class="table table-hover table-striped">
-            <thead>
-              <tr>
-                <th class="select-box"></th>
-                <th data-sort="Issue.issueNumber">{{t "views.app.issue.list.overview"}} <AppUi::Button type="button" class="btn btn-box-tool" {{on "click" (fn this.sortData 'Issue.issueNumber')}}><AppUi::Icon @name="sort" /></AppUi::Button></th>
-                <th data-sort="Issue.assignee">{{t "views.app.issue.list.assignee"}} <AppUi::Button type="button" class="btn btn-box-tool" {{on "click" (fn this.sortData 'Issue.assignee')}}><AppUi::Icon @name="sort" /></AppUi::Button></th>
-                <th data-sort="issuetype.name">{{t "views.app.issue.list.issuetype"}} <AppUi::Button type="button" class="btn btn-box-tool" {{on "click" (fn this.sortData 'issuetype.name')}}><AppUi::Icon @name="sort" /></AppUi::Button></th>
-                <th data-sort="issuemilestone.name">{{t "views.app.issue.list.milestone"}} <AppUi::Button type="button" class="btn btn-box-tool" {{on "click" (fn this.sortData 'issuemilestone.name')}}><AppUi::Icon @name="sort" /></AppUi::Button></th>
-                <th data-sort="Issue.startDate">{{t "views.app.issue.list.startDate"}} <AppUi::Button type="button" class="btn btn-box-tool" {{on "click" (fn this.sortData 'Issue.startDate')}}><AppUi::Icon @name="sort" /></AppUi::Button></th>
-                <th data-sort="Issue.endDate">{{t "views.app.issue.list.endDate"}} <AppUi::Button type="button" class="btn btn-box-tool" {{on "click" (fn this.sortData 'Issue.endDate')}}><AppUi::Icon @name="sort" /></AppUi::Button></th>                
-              </tr>
-            </thead>
-
-            <tbody>
-              {{#if this.model.length}}
-                {{#each this.model as |issue|}}
-                  <tr class="issue" data-issue-id={{issue.id}}>
-                    <td class="select-box">
-                      <FormFields::FieldCheckbox @select={{this.select}} @data-select={{issue.id}}/>
-                    </td>
-                    <td class="issue-overview">
-                      <li class="issue-block-container">
-                        <div class="issue-block">
-                          <div data-field="issue.priority" data-priority="{{issue.priority}}" aria-label={{t (concat "views.app.issue.lists.priority." issue.priority)}} {{tooltip (t (concat "views.app.issue.lists.priority." issue.priority))}} class="priority"><AppUi::PriorityIcon @priority={{issue.priority}}/></div>
-                          <div class="data-block">
-                            <span class="subject"><LinkTo data-field="issue.number" @route="app.project.issue.page" @disabledClass="navigate-issue-quick-view" @disabled={{true}} @model={{issue.issueNumber}} {{on "click" (fn this.selectIssue issue)}}>{{issue.issueNumber}}</LinkTo> - <span data-field="issue.subject"> {{issue.subject}} </span></span>
-                            <AppUi::StatusLabel @status={{issue.status}} data-field="issue.status" />
-                            {{#each (call this.visibleTags issue) as |tag|}}
-                              <AppUi::Tag @colorKey={{tag.tag}} role="button" data-test-issue-list-tag={{tag.tag}} {{on "click" (fn this.filterByTag tag.tag)}}>{{tag.tag}}</AppUi::Tag>
-                            {{/each}}
-                            {{#let (call this.hiddenTags issue) as |hidden|}}
-                              {{#if hidden.length}}
-                                <AppUi::Tag @variant="default" title={{call this.hiddenTitle issue}} data-test-issue-list-tag-more>+{{hidden.length}}</AppUi::Tag>
-                              {{/if}}
-                            {{/let}}
-                          </div>
-                        </div>
-                      </li>
-                    </td>
-                    <td class="issue-assignee">
-                      <span><AppUi::Avatar @user={{issue.assignedTo}} @size="m" /></span>
-                      <span data-field="issue.assignee">{{issue.assignedTo.name}}</span>
-                    </td>
-                    <td data-field="issuetype.name" class="issue-type">{{type-label issue.issuetype}}</td>
-                    <td data-field="issue.milestone" class="issue-milestone"><a href="#">{{issue.issuemilestone.name}}</a></td>
-                    <td data-field="issue.startDate" class="issue-start">{{format-date date=issue.startDate}}</td>
-                    <td data-field="issue.endDate" class="issue-end">{{format-date date=issue.endDate}}</td>
-                    <td class="pull-right list-item-actions">
-                      <div class="btn-group">
-                        {{!-- Conversation Button --}}
-                        {{#if issue.conversationRoomId}}
-                          <AppUi::Button type="button" class="btn btn-box-tool" aria-label={{t "views.app.issue.list.openConversation"}} {{tooltip (t "views.app.issue.list.openConversation")}}>
-                            <LinkTo @route="app.project.conversation.page" @model={{issue.conversationRoomId}}>
-                              <AppUi::Icon @name="comments-o" />
-                            </LinkTo>
-                          </AppUi::Button>
-                        {{else}}
-                          <AppUi::Button {{on "click" (fn this.routeToIssueComments issue)}} type="button" class="btn btn-box-tool btn-comment-add" aria-label={{t "views.app.issue.list.startConversation"}} {{tooltip (t "views.app.issue.list.startConversation")}}>
-                            <AppUi::Icon @name="plus" class="fa-comments-plus" />
-                            <AppUi::Icon @name="comments-o" />
-                          </AppUi::Button>
-                        {{/if}}  
-
-                        {{!-- More Actions Button --}}
-                        <AppUi::Button type="button" class="btn btn-box-tool dropdown-toggle" aria-expanded="false" {{dropdown-toggle}}>
-                          <AppUi::Icon @name="ellipsis-v" />
-                        </AppUi::Button>
-
-                        {{!-- More Actions Dropdown --}}
-                        <ul class="dropdown-menu" role="menu">
-                          <li>
-                            <AppUi::Button data-btn="delete" type="button" @onClick={{fn this.deleteModel issue "issueNumber"}} class="btn btn-box-tool" aria-label={{t "global.form.delete"}} {{tooltip (t "global.form.delete")}} @aclContext="issue.delete">
-                              <AppUi::Icon @name="trash" /> {{t "global.form.delete"}}
-                            </AppUi::Button>
-                          </li>
-                        </ul>
-                      </div>
-                    </td>                    
-                  </tr>
-                {{/each}}
-              {{else}}
-              <tr>
-                <td colspan="100%">
-                  <Exceptions::NothingFound 
-                    @description={{t "views.app.user.page.latestIssues.noIssues"}}
-                  />
-                </td>
-              </tr>
-              {{/if}}
-            </tbody>
-          </table>
-          {{!-- /.table --}}
-        </div>
-
-      </div>
-      {{!-- /.box-body --}}
-      <div class="box-footer no-padding">
-        <div class="list-controls">
-
-          <span class="btn btn-default btn-sm checkbox-toggle" {{tooltip (t "global.list.selectAll")}}>
-            <FormFields::FieldCheckbox @select={{this.selectAll}} @data-select="all" @aclContext="issue.read"/>
-          </span>
-          <div class="btn-group">
-            <AppUi::Button type="button" class="btn btn-default btn-sm" data-btn="delete-issues" aria-label={{t "global.form.delete"}} {{tooltip (t "global.form.delete")}} @onClick={{this.deleteSelected}} @aclContext="issue.delete"><AppUi::Icon @name="trash-o" /></AppUi::Button>
-            <AppUi::Button type="button" class="btn btn-default btn-sm" data-btn="mass-update-issues" aria-label={{t "global.form.massupdate"}} {{tooltip (t "global.form.massupdate")}} @onClick={{this.showMassUpdateDialog}} @aclContext="issue.update"><AppUi::Icon @name="pencil" /></AppUi::Button>
-            <AppUi::Button type="button" class="btn btn-default btn-sm" aria-label={{t "global.form.export"}} {{tooltip (t "global.form.export")}} @onClick={{this.showExportDialog}}><AppUi::Icon @name="download" /></AppUi::Button>
-          </div>
-          <div class="pull-right">
-            <span class="list-view-count">{{t "global.list.selectedCount" count=this.checkboxCount}}</span>
-            {{add (mult (sub this.page 1) 20) 1}}-{{add (mult (sub this.page 1) 20) this.model.length}} / {{add (mult (sub this.page 1) 20) this.model.length}}
-            {{#if this.model.meta.links.next}}+{{/if}}
-            <div class="btn-group">
-              {{#if this.model.meta.links.prev}}
-                <AppUi::Button type="button" class="btn btn-default btn-sm" aria-label={{t "global.list.prevPage"}} {{tooltip (t "global.list.prevPage")}} @onClick={{fn this.paginate (get-page this.model.meta.links.prev.href)}} @aclContext="issue.read"><AppUi::Icon @name="chevron-left" /></AppUi::Button>
-              {{else}}
-                <AppUi::Button type="button" class="btn btn-default btn-sm disabled" aria-label={{t "global.list.prevPage"}} {{tooltip (t "global.list.prevPage")}}><AppUi::Icon @name="chevron-left" /></AppUi::Button>
-              {{/if}}
-              {{#if this.model.meta.links.next}}
-                <AppUi::Button type="button" class="btn btn-default btn-sm" aria-label={{t "global.list.nextPage"}} {{tooltip (t "global.list.nextPage")}} @onClick={{fn this.paginate (get-page this.model.meta.links.next.href)}} @aclContext="issue.read"><AppUi::Icon @name="chevron-right" /></AppUi::Button>
-              {{else}}
-                <AppUi::Button type="button" class="btn btn-default btn-sm disabled" aria-label={{t "global.list.nextPage"}} {{tooltip (t "global.list.nextPage")}}><AppUi::Icon @name="chevron-right" /></AppUi::Button>
-              {{/if}}
-            </div>
-          </div>
-
-        </div>
-      </div>
-    </div>
-    {{!-- /. box --}}
-  </div>
-  {{!-- /.col --}}
-  {{/unless}}
-
-  {{#if this.selectedIssue}}
-    <div class="{{this.issueColumnClass}} issue-details-container">
-      <button
-        class="board-panel-divider"
-        type="button"
-        title={{if this.isListCollapsed (t "views.app.issue.list.expandList") (t "views.app.issue.list.collapseList")}}
-        {{on "click" this.toggleListCollapse}}
+          {{/if}}
+        </:search>
+        <:bulkActions>
+          <AppUi::Button @size="sm" data-btn="bulk-status" @aclContext="issue.update" @onClick={{fn this.openBulk "status"}}>{{t "views.app.issue.list.bulk.status"}}</AppUi::Button>
+          <AppUi::Button @size="sm" data-btn="bulk-priority" @aclContext="issue.update" @onClick={{fn this.openBulk "priority"}}>{{t "views.app.issue.list.bulk.priority"}}</AppUi::Button>
+          <AppUi::Button @size="sm" data-btn="bulk-milestone" @aclContext="issue.update" @onClick={{fn this.openBulk "milestone"}}>{{t "views.app.issue.list.bulk.milestone"}}</AppUi::Button>
+          <AppUi::Button @size="sm" @variant="danger" @icon="trash-o" data-btn="delete-issues" aria-label={{t "global.form.delete"}} @aclContext="issue.delete" @onClick={{this.deleteSelected}}>{{t "global.form.delete"}}</AppUi::Button>
+        </:bulkActions>
+        <:pager>
+          <AppUi::Pager @offset={{this.offset}} @limit={{this.pageSize}} @count={{this.model.length}} @hasMore={{if this.model.meta.links.next true false}} @onPageChange={{this.changeOffset}} />
+        </:pager>
+      </AppUi::ListToolbar>
+    </:top>
+    <:body>
+      <AppUi::DataTable
+        @columns={{this.columns}}
+        @rows={{this.model}}
+        @sort={{this.sort}}
+        @order={{this.order}}
+        @selectable={{true}}
+        @selection={{this.selection}}
+        @onSort={{this.sortData}}
+        data-test-issue-list
       >
-        <span class="divider-handle">
-          <AppUi::Icon @name={{if this.isListCollapsed "angle-right" "angle-left"}} />
-        </span>
-      </button>
-      {{#if this.isLoadingIssueDetails}}
-        <div class="box box-primary">
-          <div class="box-header with-border">
-            <h3 class="box-title">{{t "views.app.board.issue.loading"}}</h3>
-          </div>
-          <div class="box-body flex-row flex-jc-c flex-ai-c">
-            <div class="dot-pulse"></div>
-          </div>
-        </div>
-      {{else if this.selectedIssueDetails}}
-        <div class="box">
-          <div class="box-body">
-            <Issue::IssueDetails 
-              @issue={{this.selectedIssueDetails}}
-              @activities={{null}}
-              @selectStatic={{this.selectStatic}}
-              @projectController={{this.appProjectController}}
-              @issueTypes={{this.issueTypes}}
-              @issueStatuses={{this.issueStatuses}}
-              @s_id={{null}}
-              @scrollAndHighlight={{this.scrollAndHighlight}}
-              @quickView={{not this.isListCollapsed}}
-              @closeIssueDetails={{this.closeIssueDetails}}
-            />
-          </div>
-        </div>
-      {{/if}}
+        <:cell as |issue column|>
+          {{#if (eq column.key "subject")}}
+            <div class="issue-list-number" data-field="issue.number">{{issue.issueNumber}}</div>
+            <button
+              type="button"
+              class="issue-list-subject"
+              aria-current={{if (call this.isOpen issue) "true"}}
+              data-field="issue.subject"
+              data-test-issue-list-subject={{issue.issueNumber}}
+              {{on "click" (fn this.openFromSubject issue)}}
+            >{{issue.subject}}</button>
+            {{#let (call this.visibleTags issue) (call this.hiddenTags issue) as |visible hidden|}}
+              {{#if (or visible.length hidden.length)}}
+                <div class="issue-list-tags">
+                  {{#each visible as |tag|}}
+                    <AppUi::Tag @colorKey={{tag.tag}} role="button" data-test-issue-list-tag={{tag.tag}} {{on "click" (fn this.filterByTag tag.tag)}}>{{tag.tag}}</AppUi::Tag>
+                  {{/each}}
+                  {{#if hidden.length}}
+                    <AppUi::Tag @variant="default" title={{call this.hiddenTitle issue}} data-test-issue-list-tag-more>+{{hidden.length}}</AppUi::Tag>
+                  {{/if}}
+                </div>
+              {{/if}}
+            {{/let}}
+          {{else if (eq column.key "status")}}
+            <AppUi::StatusLabel @status={{issue.status}} data-field="issue.status" />
+          {{else if (eq column.key "priority")}}
+            <span data-field="issue.priority" data-priority={{issue.priority}} aria-label={{t (concat "views.app.issue.lists.priority." issue.priority)}} {{tooltip (t (concat "views.app.issue.lists.priority." issue.priority))}}><AppUi::PriorityIcon @priority={{issue.priority}} /></span>
+          {{else if (eq column.key "issuetype")}}
+            <span data-field="issuetype.name">{{type-label issue.issuetype}}</span>
+          {{else if (eq column.key "assignee")}}
+            {{#if issue.assignedTo.id}}
+              <AppUi::UserChip @user={{issue.assignedTo}} @size="s" @linked={{true}} data-field="issue.assignee" />
+            {{else}}
+              —
+            {{/if}}
+          {{else if (eq column.key "milestone")}}
+            <span data-field="issue.milestone">{{if issue.issuemilestone.name issue.issuemilestone.name "—"}}</span>
+          {{else if (eq column.key "startDate")}}
+            <span data-field="issue.startDate">{{if issue.startDate (format-date date=issue.startDate) "—"}}</span>
+          {{else if (eq column.key "endDate")}}
+            <span data-field="issue.endDate">{{if issue.endDate (format-date date=issue.endDate) "—"}}</span>
+          {{/if}}
+        </:cell>
+        <:moreActions as |issue|>
+          {{#if issue.conversationRoomId}}
+            <LinkTo @route="app.project.conversation.page" @model={{issue.conversationRoomId}} data-test-issue-list-open-thread>
+              <AppUi::Icon @name="comments-o" /> {{t "views.app.issue.list.openConversation"}}
+            </LinkTo>
+          {{else}}
+            <button type="button" data-test-issue-list-start-thread {{on "click" (fn this.routeToIssueComments issue)}}>
+              <AppUi::Icon @name="comments-o" /> {{t "views.app.issue.list.startConversation"}}
+            </button>
+          {{/if}}
+          <AppUi::Button data-btn="delete" @variant="ghost" @icon="trash" @aclContext="issue.delete" @onClick={{fn this.deleteModel issue "issueNumber"}}>{{t "global.form.delete"}}</AppUi::Button>
+        </:moreActions>
+        <:empty>
+          {{#if this.query}}
+            <AppUi::EmptyState @message={{t "views.app.issue.list.noMatching"}}>
+              <:action>
+                <AppUi::Button @size="sm" data-test-issue-list-clear-filters @onClick={{this.clearFilters}}>{{t "views.app.issue.list.clearFilters"}}</AppUi::Button>
+              </:action>
+            </AppUi::EmptyState>
+          {{else}}
+            <AppUi::EmptyState @message={{t "views.app.issue.list.noIssues"}}>
+              <:action>
+                <AccessControl @aclContext="issue.create">
+                  <LinkTo @route="app.project.issue.create" class="app-ui-button app-ui-button--sm app-ui-button--primary">{{t "views.app.issue.list.newIssue"}}</LinkTo>
+                </AccessControl>
+              </:action>
+            </AppUi::EmptyState>
+          {{/if}}
+        </:empty>
+      </AppUi::DataTable>
+    </:body>
+    <:bottom>
+      <AppUi::ListToolbar @position="bottom" @selection={{this.selection}} @rows={{this.model}}>
+        <:pager>
+          <AppUi::Pager @offset={{this.offset}} @limit={{this.pageSize}} @count={{this.model.length}} @hasMore={{if this.model.meta.links.next true false}} @onPageChange={{this.changeOffset}} />
+        </:pager>
+      </AppUi::ListToolbar>
+    </:bottom>
+  </AppUi::Box>
+{{/if}}
+
+{{#if this.saveSearchDialog}}
+  <AppUi::Modal
+      @title="global.form.savesearch"
+      @confirmLabel="global.form.save"
+      @closeLabel="global.form.cancel"
+      @confirm={{this.saveEzSearch}}
+      @onClose={{this.removeSaveSearchDialog}}>
+    <div>
+      <span class="issue-list-save-query-label">{{t "views.app.issue.list.savedsearch.query"}}</span>
+      <span data-save-search-query>{{this.saveSearchQuery}}</span>
     </div>
-  {{/if}}
+    <FormFields::FieldText
+      @placeholder={{t "views.app.issue.list.savedsearch.inputname"}}
+      @label={{t "views.app.issue.list.savedsearch.name"}}
+      @value={{this.newSavedsearch.name}}
+    />
+  </AppUi::Modal>
+{{/if}}
 
-    {{!-- Modals --}}
-  {{#if this.exportDialog}}
-    <AppUi::Modal
-        @title="global.form.export"
-        @confirmLabel="global.form.export"
-        @closeLabel="global.form.cancel"
-        @confirm={{this.exportModules}}
-        @onClose={{this.removeExportDialog}}>
-        
-        <div class="form-group">
-          <FormFields::FieldRelateMulti
-            @renderInPlace={{true}}
-            @options={{get-relationships "issue" this.store}}
-            @placeholder={{t "views.app.module.list.export.selectRelationship.placeholder"}}
-            @selected={{this.exportRelationships}}
-            @onchange={{fn this.selectStatic this 'exportRelationships'}}
-            @relateType="relate-simple"
-            @label={{t "views.app.module.list.export.selectRelationship.label" moduleName=(lowercase (t "global.module.plural.issue"))}}
-            @closeOnSelect={{false}}
-          />
-        </div>
-    </AppUi::Modal>
-  {{/if}}
-  {{#if this.massUpdateDialog}}
-    <AppUi::Modal
-        @title="global.form.massupdate"
-        @confirmLabel="global.form.save"
-        @closeLabel="global.form.cancel"
-        @confirm={{this.massUpdateIssue}}
-        @onClose={{this.removeMassUpdateDialog}}>
+{{!-- Issue quick view: floats over the right side, docks when pinned; a peek bar and sheet on phones --}}
+{{#if this.selectedIssue}}
+  <Issue::QuickView
+    @issue={{this.selectedIssue}}
+    @order={{this.quickViewOrder}}
+    @members={{this.appProjectController.model.members}}
+    @milestones={{this.milestones}}
+    @onNavigate={{this.navigateIssue}}
+    @onClose={{this.closeIssue}}
+    data-test-issue-list-quick-view
+  />
+{{/if}}
 
-        <div class="form-group">
-          <FormFields::FieldRelate
-            @renderInPlace={{true}}
-            @placeholder={{t "views.app.issue.create.status"}}
-            @label={{t "views.app.issue.create.status"}}
-            @value={{this.massUpdateModel.statusId}}
-            @options={{this.statusOptions}}
-            @selected={{find-by "value" this.massUpdateModel.statusId this.statusOptions}}
-            @searchField="label"
-            @onchange={{fn this.selectRelated this.massUpdateModel 'statusId'}}
-            @relateType="relate-simple"
-            @data-field="issue.status"
-          />
-
-          <FormFields::FieldRelate
-            @renderInPlace={{true}}
-            @placeholder={{t "views.app.issue.create.priority"}}
-            @label={{t "views.app.issue.create.priority"}}
-            @value={{this.massUpdateModel.priority}}
-            @options={{this.priorityOptions}}
-            @selected={{find-by "value" this.massUpdateModel.priority this.priorityOptions}}
-            @searchField="label"
-            @onchange={{fn this.selectRelated this.massUpdateModel 'priority'}}
-            @relateType="relate-issuepriority"
-            @data-field="issue.priority"
-          />
-
-          <FormFields::FieldRelate
-            @renderInPlace={{true}}
-            @placeholder={{t "views.app.issue.create.selectmilestone"}}
-            @label={{t "views.app.issue.create.milestone"}}
-            @value={{this.massUpdateModel.milestoneId}}
-            @options={{this.milestoneOptions}}
-            @selected={{find-by "value" this.massUpdateModel.milestoneId this.milestoneOptions}}
-            @searchField="label"
-            @onchange={{fn this.selectRelated this.massUpdateModel 'milestoneId'}}
-            @relateType="relate-simple"
-            @data-field="issue.milestone"
-            @aclContext="issue.create"
-          />          
-        </div>
-     </AppUi::Modal>
-  {{/if}}
-  {{!-- /.col --}}
-</div>
+{{!-- Modals --}}
+{{#if this.exportDialog}}
+  <AppUi::Modal
+      @title="global.form.export"
+      @confirmLabel="global.form.export"
+      @closeLabel="global.form.cancel"
+      @confirm={{this.exportModules}}
+      @onClose={{this.removeExportDialog}}>
+    <FormFields::FieldRelateMulti
+      @renderInPlace={{true}}
+      @options={{get-relationships "issue" this.store}}
+      @placeholder={{t "views.app.module.list.export.selectRelationship.placeholder"}}
+      @selected={{this.exportRelationships}}
+      @onchange={{fn this.selectStatic this 'exportRelationships'}}
+      @relateType="relate-simple"
+      @label={{t "views.app.module.list.export.selectRelationship.label" moduleName=(lowercase (t "global.module.plural.issue"))}}
+      @closeOnSelect={{false}}
+    />
+  </AppUi::Modal>
+{{/if}}
+{{#if this.bulkField}}
+  <AppUi::Modal
+      @title={{concat "views.app.issue.list.bulk." this.bulkField}}
+      @confirmLabel="global.form.save"
+      @closeLabel="global.form.cancel"
+      @confirm={{this.applyBulk}}
+      @onClose={{this.closeBulk}}>
+    <FormFields::FieldRelate
+      @renderInPlace={{true}}
+      @placeholder={{t (concat "views.app.issue.list.bulk." this.bulkField)}}
+      @label={{t (concat "views.app.issue.list.bulk." this.bulkField)}}
+      @value={{this.bulkValue}}
+      @options={{this.bulkOptions}}
+      @selected={{this.bulkSelected}}
+      @searchField="label"
+      @onchange={{this.pickBulkValue}}
+      @relateType="relate-simple"
+      @data-field={{concat "issue." this.bulkField}}
+    />
+  </AppUi::Modal>
+{{/if}}

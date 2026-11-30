@@ -14,7 +14,7 @@
   {{#if this.viewport.isPhone}}
     <div class="link-issue-phone-relations" role="group" data-test-link-issue-relations>
       {{#each this.phoneRelations as |relation|}}
-        <button type="button" class="btn btn-default {{if relation.active "active"}}" aria-pressed={{if relation.active "true" "false"}} disabled={{relation.disabled}} data-test-link-issue-relation={{relation.value}} {{on "click" (fn this.setPhoneRelation relation.value)}}>{{relation.label}}</button>
+        <AppUi::Button @variant={{if relation.active "primary" "default"}} aria-pressed={{if relation.active "true" "false"}} disabled={{relation.disabled}} data-test-link-issue-relation={{relation.value}} @onClick={{fn this.setPhoneRelation relation.value}}>{{relation.label}}</AppUi::Button>
       {{/each}}
     </div>
   {{/if}}
@@ -32,8 +32,8 @@
   {{/if}}
 
   {{#if this.viewport.isPhone}}
-    <p class="text-muted small" data-test-link-issue-scope>{{this.scopeLine}}</p>
-    <ul class="list-unstyled link-issue-phone-results" data-test-link-issue-results>
+    <p class="link-issue-note" data-test-link-issue-scope>{{this.scopeLine}}</p>
+    <ul class="link-issue-phone-results" data-test-link-issue-results>
       {{#each this.phoneResults key="issue.id" as |item|}}
         <li class="link-issue-phone-result">
           <label data-test-link-issue-result={{item.issue.id}}>
@@ -41,12 +41,12 @@
             <span class="link-issue-phone-result-info">
               <strong>{{this.label item.issue}}</strong>
               <AppUi::StatusLabel @status={{item.issue.status}} />
-              {{#if item.issue.project.name}}<span class="text-muted small">{{item.issue.project.name}}</span>{{/if}}
+              {{#if item.issue.project.name}}<span class="link-issue-note">{{item.issue.project.name}}</span>{{/if}}
               <span class="link-issue-phone-result-subject">{{item.issue.subject}}</span>
             </span>
           </label>
           {{#if item.error}}
-            <div class="text-red small" data-test-link-issue-error>{{item.error}}</div>
+            <div class="link-issue-error" data-test-link-issue-error>{{item.error}}</div>
           {{/if}}
         </li>
       {{/each}}
@@ -74,23 +74,21 @@
   </AppUi::DataTable>
   {{/if}}
   {{#if this.searchFailed}}
-    <p class="text-red" data-test-link-issue-search-error>{{t "views.app.issue.detail.linkedIssues.linkModal.searchFailed"}}</p>
+    <p class="link-issue-error" data-test-link-issue-search-error>{{t "views.app.issue.detail.linkedIssues.linkModal.searchFailed"}}</p>
   {{else if this.countLine}}
-    <p class="text-muted small" data-test-link-issue-count>{{this.countLine}}</p>
+    <p class="link-issue-note" data-test-link-issue-count>{{this.countLine}}</p>
   {{/if}}
 
   {{#unless this.viewport.isPhone}}
-  <div class="box box-default link-issue-rows" data-test-link-issue-rows>
-    <div class="box-header with-border">
-      <h3 class="box-title">{{t "views.app.issue.detail.linkedIssues.linkModal.toLink"}}</h3>
-    </div>
-    <div class="box-body">
+  <AppUi::Box class="link-issue-rows" data-test-link-issue-rows>
+    <:header>{{t "views.app.issue.detail.linkedIssues.linkModal.toLink"}}</:header>
+    <:body>
       {{#each this.rows key="issue.id" as |row|}}
         <div class="link-issue-row" data-test-link-issue-row={{row.issue.id}}>
           <div class="link-issue-row-issue">
             <strong>{{this.label row.issue}}</strong> {{row.issue.subject}}
             {{#if row.error}}
-              <div class="text-red small" data-test-link-issue-error>{{row.error}}</div>
+              <div class="link-issue-error" data-test-link-issue-error>{{row.error}}</div>
             {{/if}}
           </div>
           <div class="link-issue-row-relation">
@@ -104,12 +102,12 @@
               @data-field="linkIssue.relation"
             />
           </div>
-          <button type="button" class="btn btn-box-tool" aria-label={{t "views.app.issue.detail.linkedIssues.linkModal.remove"}} data-test-link-issue-remove={{row.issue.id}} {{on "click" (fn this.removeRow row)}}><AppUi::Icon @name="times" /></button>
+          <AppUi::Button @variant="ghost" @size="xs" @iconOnly={{true}} aria-label={{t "views.app.issue.detail.linkedIssues.linkModal.remove"}} data-test-link-issue-remove={{row.issue.id}} @onClick={{fn this.removeRow row}}><AppUi::Icon @name="times" /></AppUi::Button>
         </div>
       {{else}}
-        <p class="text-muted" data-test-link-issue-rows-empty>{{t "views.app.issue.detail.linkedIssues.linkModal.noRows"}}</p>
+        <p class="link-issue-note" data-test-link-issue-rows-empty>{{t "views.app.issue.detail.linkedIssues.linkModal.noRows"}}</p>
       {{/each}}
-    </div>
-  </div>
+    </:body>
+  </AppUi::Box>
   {{/unless}}
 </AppUi::Modal>

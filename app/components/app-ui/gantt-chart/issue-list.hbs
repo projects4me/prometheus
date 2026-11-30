@@ -7,7 +7,7 @@
         <span class="gantt-issue-list__milestone" data-test-gantt-issue-list-milestone>
           <strong>{{m.name}}</strong>
           {{#if m.total}}<span class="issue-count">({{m.done}}/{{m.total}})</span>{{/if}}
-          {{#if m.start}}<small class="text-muted gantt-issue-list__dates">{{this.range m.start m.end}}</small>{{/if}}
+          {{#if m.start}}<small class="gantt-issue-list__dates">{{this.range m.start m.end}}</small>{{/if}}
         </span>
       {{/let}}
     </:group>
@@ -23,9 +23,9 @@
           <span class="gantt-issue-list__dates">{{this.range issue.startDate issue.endDate}}</span>
         </:secondary>
         <:trailing>
-          <button type="button" class="btn btn-box-tool" data-test-gantt-issue-list-open
+          <AppUi::Button @variant="ghost" @size="xs" @iconOnly={{true}} data-test-gantt-issue-list-open
             aria-label={{t "components.gantt.issueList.open"}} title={{t "components.gantt.issueList.open"}}
-            {{on "click" (fn this.open issue)}}><AppUi::Icon @name="eye" /></button>
+            @onClick={{fn this.open issue}}><AppUi::Icon @name="eye" /></AppUi::Button>
         </:trailing>
       </Item>
     </:item>

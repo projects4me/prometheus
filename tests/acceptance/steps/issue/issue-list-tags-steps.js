@@ -6,7 +6,7 @@ import steps from '../steps';
 import { click } from '@ember/test-helpers';
 
 function row(number) {
-	return `tr.issue[data-issue-id="${server.schema.issues.findBy({ issueNumber: parseInt(number, 10) }).id}"]`;
+	return `[data-test-issue-list] [data-test-data-table-row="${server.schema.issues.findBy({ issueNumber: parseInt(number, 10) }).id}"]`;
 }
 
 export default function (assert) {

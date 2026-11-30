@@ -1497,8 +1497,18 @@
           "selectedCount": "(Selected : {count}) ",
           "startConversation": "Start Thread",
           "openConversation": "Open Thread",
-          "collapseList": "Collapse list",
-          "expandList": "Expand list"
+          "title": "Issues",
+          "due": "Due",
+          "newIssue": "New issue",
+          "loadError": "Couldn't load the issues",
+          "noMatching": "No issues match these filters.",
+          "noIssues": "No issues yet.",
+          "clearFilters": "Clear filters",
+          "bulk": {
+            "status": "Move",
+            "priority": "Priority",
+            "milestone": "Milestone"
+          }
         },
         "detail": {
           "issueNumber": "Issue Number",
@@ -2802,6 +2812,8 @@
         }
       },
       "gantt": {
+        "title": "Gantt",
+        "newIssue": "New issue",
         "timeScale": {
           "days": "Days",
           "weeks": "Weeks"

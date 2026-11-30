@@ -304,11 +304,6 @@
       "count": 1
     }
   },
-  "app/controllers/app/project/issue/index.js": {
-    "no-unused-vars": {
-      "count": 1
-    }
-  },
   "app/controllers/app/project/wiki/create.js": {
     "ember/no-computed-properties-in-native-classes": {
       "count": 1
