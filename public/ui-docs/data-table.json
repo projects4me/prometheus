@@ -17,8 +17,9 @@
     "isExpandable": { "type": "function", "required": false, "description": "Tree rows: (record) => whether the row shows a caret button" },
     "expandedIds": { "type": "array", "required": false, "default": [], "description": "Tree rows: the ids of the open rows, kept by the owner" },
     "loadingIds": { "type": "array", "required": false, "default": [], "description": "Tree rows: the ids of the rows loading their next level, kept by the owner; they show a spinner in place of the caret" },
-    "currentId": { "type": "string", "required": false, "description": "Tree rows: the id of the pinned current row (class data-table-row--current, no caret, no row actions)" },
-    "hideHeader": { "type": "boolean", "required": false, "default": false, "description": "Leaves out the header row" },
+    "currentId": { "type": "string", "required": false, "description": "Tree rows: the id of the pinned current row (class app-ui-data-table__row--current, no caret, no row actions)" },
+    "hideHeader": { "type": "boolean", "required": false, "default": false, "description": "Leaves out the header row and the phone sort bar" },
+    "isLoading": { "type": "boolean", "required": false, "default": false, "description": "Shows skeleton rows in the shape of the columns instead of the rows" },
     "hasMoreActions": { "type": "function", "required": false, "description": "(record) => whether the row shows the moreActions menu; without it every row does" }
   },
   "events": {
@@ -82,7 +83,8 @@
         "sortKey": { "type": "string", "required": false, "description": "The key reported by onSort; defaults to key" },
         "cell": { "type": "string", "required": false, "description": "A component that draws the cell, called with @record and @column" },
         "subKey": { "type": "string", "required": false, "description": "The record field shown as a muted second line under the cell" },
-        "class": { "type": "string", "required": false, "description": "The class of the column's cells" }
+        "class": { "type": "string", "required": false, "description": "The class of the column's cells" },
+        "role": { "type": "string", "required": false, "description": "main (the record's name, one per table; the first column when none is), opt (no label on phone cards), lo (hidden at a container width of 980px or less) or end (right-aligned); anything else is a default column" }
       }
     },
     "rows": {

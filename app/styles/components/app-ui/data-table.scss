@@ -1,181 +1,381 @@
 /*
- * AppUi::DataTable: follows the QuickList look (compact controls, primary colour for the applied sort,
- * group headings like quick-list-group-heading).
+ * AppUi::DataTable (docs/ui/components/data-table.md, docs/ui/patterns/tables-on-phones.md).
+ *
+ * The root is a size container, so the table reacts to the width of the box it sits in, not the viewport:
+ * - container 980px or narrower: `lo` columns hide;
+ * - still too wide: the table scrolls sideways inside the root, the select and `main` columns stay on the left;
+ * - container 600px or narrower: rows become cards (check on the left, the main column as the title, actions on
+ *   the right, the other columns as label/value pairs and `opt` ones as a meta line) and the sort bar replaces the
+ *   header row.
  */
+$app-ui-data-table-lo-width: 980px;
+$app-ui-data-table-main-min: 22rem;
+
 .app-ui-data-table {
-  .table > thead > tr > th {
-    vertical-align: middle;
-    white-space: nowrap;
+  container: app-ui-data-table / inline-size;
+  overflow-x: auto;
+  color: var(--p4m-color-text);
+  font-size: var(--p4m-font-size-body);
+}
 
-    &.sortable {
-      padding-right: 4px;
-    }
+.app-ui-data-table__table {
+  width: 100%;
+  border-collapse: collapse;
+  background-color: var(--p4m-color-surface);
+}
+
+.app-ui-data-table__heading,
+.app-ui-data-table__cell,
+.app-ui-data-table__select,
+.app-ui-data-table__actions {
+  padding: var(--p4m-space-2) var(--p4m-space-3);
+  border-bottom: var(--p4m-border-width-1) solid var(--p4m-color-border);
+  background-color: inherit;
+  text-align: left;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.app-ui-data-table__head > tr {
+  background-color: var(--p4m-color-surface);
+}
+
+.app-ui-data-table__heading {
+  color: var(--p4m-color-text-muted);
+  font-size: var(--p4m-font-size-caption);
+  font-weight: 600;
+
+  &.is-active {
+    color: var(--p4m-color-text);
+  }
+}
+
+.app-ui-data-table__sort {
+  padding: 0 var(--p4m-space-1);
+  border: 0;
+  border-radius: var(--p4m-radius-control);
+  background: transparent;
+  color: var(--p4m-color-text-faint);
+  cursor: pointer;
+
+  &:hover,
+  &:focus-visible,
+  &.is-active {
+    color: var(--p4m-color-brand);
+  }
+}
+
+// Rows: the cells inherit the row background, so the sticky columns cover what scrolls under them.
+.app-ui-data-table__row {
+  background-color: var(--p4m-color-surface);
+
+  &:hover {
+    background-color: var(--p4m-color-surface-hover);
   }
 
-  .select-box {
-    width: 32px;
-    text-align: center;
-    vertical-align: middle;
+  &.is-selected {
+    background-color: var(--p4m-color-brand-subtle);
+  }
+}
 
-    .data-table-check {
-      background: transparent;
-      border: 0;
-      border-radius: var(--p4m-radius-none);
-      color: var(--p4m-color-text-muted);
-      padding: 0;
+// Tree rows: the pinned current row is bold on the muted surface, with a line above and below.
+.app-ui-data-table__row--current {
+  background-color: var(--p4m-color-surface-muted);
+  font-weight: 600;
 
-      .fa-check-square {
-        color: var(--p4m-color-brand);
-      }
-    }
+  > td {
+    border-top: var(--p4m-border-width-1) solid var(--p4m-color-border);
+  }
+}
+
+.app-ui-data-table__row--skeleton {
+  &:hover {
+    background-color: var(--p4m-color-surface);
   }
 
-  .data-table-row--selected {
-    background-color: var(--p4m-slate-20);
+  .skeleton-line {
+    width: 60%;
+    margin: 0;
   }
 
-  // Tree rows: the pinned current row uses the selected-row background, bold, with a top and bottom border.
-  .table > tbody > tr.data-table-row--current {
-    background-color: var(--p4m-slate-20);
-    font-weight: bold;
+  .app-ui-data-table__cell--main .skeleton-line {
+    width: 85%;
+  }
+}
 
-    > td {
-      border-top: 1px solid var(--p4m-color-border);
-      border-bottom: 1px solid var(--p4m-color-border);
-    }
+// Column roles. main: the record's name; wraps anywhere, keeps a minimum width and stays on the left.
+.app-ui-data-table__cell--main {
+  min-width: $app-ui-data-table-main-min;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  position: sticky;
+  left: 0;
+  z-index: var(--p4m-z-local-1);
+}
+
+.app-ui-data-table__cell--end {
+  text-align: right;
+}
+
+.app-ui-data-table__select {
+  width: var(--p4m-tap);
+  text-align: center;
+  position: sticky;
+  left: 0;
+  z-index: var(--p4m-z-local-1);
+}
+
+.app-ui-data-table--selectable .app-ui-data-table__cell--main {
+  left: var(--p4m-tap);
+}
+
+.app-ui-data-table__check {
+  padding: 0;
+  border: 0;
+  border-radius: var(--p4m-radius-control);
+  background: transparent;
+  color: var(--p4m-color-text-muted);
+  cursor: pointer;
+
+  &[aria-pressed='true'] {
+    color: var(--p4m-color-brand);
+  }
+}
+
+// The first cell of a tree row is indented one step per level below the top. The upper bound matches MAX_DEPTH in
+// app/components/app-ui/data-table.js.
+@for $depth from 2 through 8 {
+  .app-ui-data-table__cell--depth-#{$depth} {
+    padding-left: calc(var(--p4m-space-3) + #{$depth - 1} * var(--p4m-space-4));
+  }
+}
+
+.app-ui-data-table__toggle,
+.app-ui-data-table__toggle-spacer {
+  display: inline-block;
+  width: var(--p4m-space-4);
+  margin-right: var(--p4m-space-1);
+  text-align: center;
+  vertical-align: baseline;
+}
+
+.app-ui-data-table__toggle {
+  padding: 0;
+  border: 0;
+  border-radius: var(--p4m-radius-control);
+  background: transparent;
+  color: var(--p4m-color-text-muted);
+  cursor: pointer;
+
+  &:hover,
+  &:focus-visible {
+    color: var(--p4m-color-brand);
   }
 
-  // The first cell of a tree row is indented 16px per level below the top. The upper bound matches MAX_DEPTH in app/components/app-ui/data-table.js.
-  @for $depth from 2 through 8 {
-    .table > tbody > tr > td.data-table-depth-#{$depth} {
-      padding-left: 8px + ($depth - 1) * 16px;
-    }
+  &[disabled] {
+    cursor: default;
+  }
+}
+
+.app-ui-data-table__sub {
+  color: var(--p4m-color-text-muted);
+  font-size: var(--p4m-font-size-small);
+}
+
+// Row actions: icon-only buttons, muted until hovered, right-aligned with one gap.
+.app-ui-data-table__actions {
+  width: 1%;
+  text-align: right;
+
+  > * + * {
+    margin-left: var(--p4m-space-1);
   }
 
-  .data-table-toggle,
-  .data-table-toggle-spacer {
-    display: inline-block;
-    width: 16px;
-    margin-right: 4px;
-    text-align: center;
-    vertical-align: baseline;
-  }
-
-  .data-table-toggle {
-    background: transparent;
+  .btn,
+  .app-ui-button,
+  .app-ui-dropdown__trigger {
+    height: auto;
+    padding: var(--p4m-space-1);
     border: 0;
-    border-radius: var(--p4m-radius-none);
+    border-radius: var(--p4m-radius-control);
+    background: transparent;
+    box-shadow: none;
     color: var(--p4m-color-text-muted);
-    padding: 0;
-    cursor: pointer;
+    font-size: var(--p4m-font-size-small);
+    vertical-align: middle;
 
     &:hover,
-    &:focus {
-      color: var(--p4m-color-brand);
-    }
-
-    &[disabled] {
-      cursor: default;
-    }
-  }
-
-  .data-table-sort {
-    padding: 0 4px;
-    color: var(--p4m-color-text-muted);
-
-    &.active {
+    &:focus-visible {
+      background: var(--p4m-color-surface-hover);
       color: var(--p4m-color-brand);
     }
   }
+}
 
-  // Row actions: the same icon-only btn-box-tool look as the Issue and Project lists
-  // (AdminLTE grey, 12px, 5px padding, primary colour on hover), right-aligned with one gap.
-  // They stay table cells (the legacy .list-view .actions flex rule in modules/setting-misc/list-view.scss skips this
-  // table), or their borders are drawn mid-cell instead of on the row line.
-  .actions {
-    white-space: nowrap;
-    text-align: right;
-    vertical-align: middle;
+.app-ui-data-table__more {
+  text-align: left;
 
-    > .btn,
-    > a,
-    .app-ui-dropdown {
-      vertical-align: middle;
-    }
+  .app-ui-dropdown__trigger .fa-caret-down,
+  .app-ui-dropdown__trigger .fa-caret-up {
+    display: none;
+  }
+}
 
-    > .btn,
-    > .btn-box-tool {
-      margin-left: 4px;
-    }
+.app-ui-data-table__group > td {
+  padding: 0;
+  border-bottom: var(--p4m-border-width-1) solid var(--p4m-color-border);
+  background-color: var(--p4m-color-surface-muted);
+}
 
-    .btn,
-    .btn-box-tool,
-    .app-ui-dropdown__trigger {
-      background: transparent;
-      border: 0;
-      border-radius: var(--p4m-radius-none);
-      box-shadow: none;
-      color: var(--p4m-slate-355);
-      font-size: 12px;
-      height: auto;
-      line-height: 1.5;
-      padding: 5px;
-      outline: none;
+.app-ui-data-table__group-heading {
+  display: flex;
+  align-items: center;
+  gap: var(--p4m-space-2);
+  width: 100%;
+  padding: var(--p4m-space-2) var(--p4m-space-3);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--p4m-color-text-muted);
+  font-size: var(--p4m-font-size-caption);
+  font-weight: 600;
+  text-align: left;
+  text-transform: uppercase;
+  cursor: pointer;
+}
 
-      // The icon sets its own size and colour so no global i/.fa rule can override the button.
-      > i,
-      > .fa,
-      i.fa {
-        color: var(--p4m-slate-355);
-        font-size: 1.2rem;
-        line-height: 1.5;
-      }
+.app-ui-data-table__group-count {
+  padding: 0 var(--p4m-space-2);
+  border-radius: var(--p4m-radius-pill);
+  background-color: var(--p4m-color-surface);
+  color: var(--p4m-color-text-muted);
+  font-variant-numeric: tabular-nums;
+}
 
-      &:hover,
-      &:focus,
-      &:hover i.fa,
-      &:focus i.fa {
-        background: transparent;
-        color: var(--p4m-color-brand);
-      }
-    }
+.app-ui-data-table__empty {
+  padding: var(--p4m-space-4);
+  white-space: normal;
+}
+
+// The sort bar only shows on phone cards, where it replaces the header row.
+.app-ui-data-table__sort-bar {
+  display: none;
+  align-items: center;
+  gap: var(--p4m-space-1);
+  padding: var(--p4m-space-2) var(--p4m-space-3);
+  border-bottom: var(--p4m-border-width-1) solid var(--p4m-color-border);
+}
+
+.app-ui-data-table__sort-option.is-active {
+  color: var(--p4m-color-brand);
+  font-weight: 600;
+}
+
+@container app-ui-data-table (max-width: #{$app-ui-data-table-lo-width}) {
+  .app-ui-data-table__cell--lo {
+    display: none;
+  }
+}
+
+@container app-ui-data-table (max-width: #{$p4m-bp-phone}) {
+  .app-ui-data-table__sort-bar {
+    display: flex;
   }
 
-  .data-table-sub {
-    font-size: 12px;
-  }
-
-  .data-table-group > td {
-    padding: 0;
-    background: var(--p4m-grey-45);
-  }
-
-  .data-table-group-heading {
+  .app-ui-data-table__table,
+  .app-ui-data-table__body,
+  .app-ui-data-table__group,
+  .app-ui-data-table__group > td,
+  .app-ui-data-table__empty-row,
+  .app-ui-data-table__empty {
     display: block;
-    width: 100%;
-    text-align: left;
-    border: 0;
-    border-radius: var(--p4m-radius-none);
-    background: var(--p4m-grey-45);
-    padding: 6px 10px;
-    font-size: 12px;
-    font-weight: bold;
-    text-transform: uppercase;
-    cursor: pointer;
+  }
 
-    .fa {
-      width: 12px;
-      margin-right: 6px;
+  .app-ui-data-table__head {
+    display: none;
+  }
+
+  // A card: check top-left, then the title (main) and the actions on the first line; a break; then the rest.
+  .app-ui-data-table__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--p4m-space-1) var(--p4m-space-3);
+    position: relative;
+    padding: var(--p4m-space-3) var(--p4m-space-4);
+    border-bottom: var(--p4m-border-width-1) solid var(--p4m-color-border);
+
+    &::after {
+      content: '';
+      order: 3;
+      flex-basis: 100%;
+      height: 0;
     }
   }
 
-  .data-table-more {
-    margin-left: 4px;
-    text-align: left;
+  .app-ui-data-table--selectable .app-ui-data-table__row {
+    padding-left: calc(var(--p4m-space-4) + var(--p4m-tap-sm));
+  }
 
-    .app-ui-dropdown__trigger .fa-caret-down,
-    .app-ui-dropdown__trigger .fa-caret-up {
-      display: none;
+  .app-ui-data-table__row--current > td {
+    border-top: 0;
+  }
+
+  .app-ui-data-table__cell,
+  .app-ui-data-table__select,
+  .app-ui-data-table__actions {
+    display: block;
+    position: static;
+    width: auto;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    order: 4;
+  }
+
+  .app-ui-data-table__select {
+    position: absolute;
+    top: var(--p4m-space-3);
+    left: var(--p4m-space-2);
+    width: var(--p4m-tap-sm);
+  }
+
+  .app-ui-data-table__cell--main {
+    order: 1;
+    flex: 1 1 0;
+    font-weight: 600;
+  }
+
+  .app-ui-data-table__actions {
+    order: 2;
+    margin-left: auto;
+  }
+
+  .app-ui-data-table__cell--default,
+  .app-ui-data-table__cell--end {
+    &[data-label]::before {
+      content: attr(data-label) ': ';
+      color: var(--p4m-color-text-muted);
+    }
+  }
+
+  .app-ui-data-table__cell--default,
+  .app-ui-data-table__cell--opt,
+  .app-ui-data-table__cell--end {
+    font-size: var(--p4m-font-size-small);
+  }
+
+  .app-ui-data-table__cell--opt {
+    color: var(--p4m-color-text-muted);
+  }
+
+  .app-ui-data-table__cell--end {
+    margin-left: auto;
+  }
+
+  @for $depth from 2 through 8 {
+    .app-ui-data-table__cell--depth-#{$depth} {
+      padding-left: calc(#{$depth - 1} * var(--p4m-space-4));
     }
   }
 }

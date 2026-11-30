@@ -31,6 +31,7 @@
           @groupLabel={{this.groupLabel}}
           @onSort={{fn this.sortBy log}}
           @onSelectionChange={{fn this.selectionChanged log}}
+          @isLoading={{this.loading}}
         >
           <:rowActions as |record|>
             <button type="button" class="btn btn-box-tool" title="Edit" aria-label="Edit" data-test-demo-edit {{on "click" (fn this.act log "edit" record)}}><AppUi::Icon @name="pencil" /></button>
@@ -52,6 +53,7 @@
           @groupLabel={{this.groupLabel}}
           @onSort={{fn this.sortBy log}}
           @onSelectionChange={{fn this.selectionChanged log}}
+          @isLoading={{this.loading}}
         >
           <:empty><AppUi::EmptyState @message="No agents" /></:empty>
         </AppUi::DataTable>
@@ -79,6 +81,9 @@
     </div>
     <div class="form-group">
       <FormFields::FieldCheckbox @label="Empty" @checked={{this.empty}} @select={{fn this.flip "empty"}} />
+    </div>
+    <div class="form-group">
+      <FormFields::FieldCheckbox @label="Loading" @checked={{this.loading}} @select={{fn this.flip "loading"}} data-test-demo-loading />
     </div>
   </:controls>
   <:docs>

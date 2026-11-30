@@ -69,7 +69,7 @@ module('Integration | Component | app-ui/data-table', function (hooks) {
 
 	test('selectable rows report the id and the checked state', async function (assert) {
 		await render(hbs`<AppUi::DataTable @columns={{this.columns}} @rows={{this.rows}} @selectable={{true}} @onSelect={{this.onSelect}} />`);
-		assert.dom('th.select-box').exists();
+		assert.dom('th.app-ui-data-table__select').exists();
 		assert.dom('[data-test-data-table-row="1"] [data-test-data-table-select]').hasAttribute('data-select', '1');
 		await click('[data-test-data-table-row="1"] [data-test-data-table-select]');
 		await click('[data-test-data-table-row="1"] [data-test-data-table-select]');
@@ -101,7 +101,7 @@ module('Integration | Component | app-ui/data-table', function (hooks) {
 		await render(hbs`<AppUi::DataTable @columns={{this.columns}} @rows={{this.rows}} @sort="name" @order="asc" />`);
 		assert.dom('[data-test-data-table-sort="models"] i').hasClass('fa-sort');
 		assert.dom('[data-test-data-table-sort="models"]').doesNotHaveClass('active');
-		assert.dom('[data-test-data-table-sort="name"]').hasClass('active');
+		assert.dom('[data-test-data-table-sort="name"]').hasClass('is-active');
 	});
 
 	test('the select-all box reports and the selection spans pages', async function (assert) {
@@ -172,12 +172,12 @@ module('Integration | Component | app-ui/data-table', function (hooks) {
 		let btn = '[data-test-data-table-row="1"] [data-test-data-table-select]';
 		assert.dom(btn).hasTagName('button').hasAttribute('aria-pressed', 'false');
 		assert.dom(`${btn} i`).hasClass('fa-square-o');
-		assert.dom('[data-test-data-table-row="1"]').doesNotHaveClass('data-table-row--selected');
+		assert.dom('[data-test-data-table-row="1"]').doesNotHaveClass('is-selected');
 		await click(btn);
 		assert.dom(btn).hasAttribute('aria-pressed', 'true');
 		assert.dom(`${btn} i`).hasClass('fa-check-square');
-		assert.dom('[data-test-data-table-row="1"]').hasClass('data-table-row--selected');
-		assert.dom('[data-test-data-table-row="2"]').doesNotHaveClass('data-table-row--selected');
+		assert.dom('[data-test-data-table-row="1"]').hasClass('is-selected');
+		assert.dom('[data-test-data-table-row="2"]').doesNotHaveClass('is-selected');
 	});
 
 	test('the select-all button shows none, some and all', async function (assert) {
@@ -195,19 +195,19 @@ module('Integration | Component | app-ui/data-table', function (hooks) {
 			<:rowActions as |record|><button type="button" class="btn btn-box-tool" title="Edit" aria-label="Edit" data-test-edit={{record.id}}><i class="fa fa-pencil"></i></button></:rowActions>
 			<:moreActions as |record|><button type="button">Del {{record.id}}</button></:moreActions>
 		</AppUi::DataTable>`);
-		assert.dom('[data-test-data-table-row="1"] td.actions .btn-box-tool').exists();
-		assert.dom('[data-test-data-table-row="1"] td.actions [data-test-data-table-more] .app-ui-dropdown__trigger').hasAttribute('aria-label');
+		assert.dom('[data-test-data-table-row="1"] td.app-ui-data-table__actions .btn-box-tool').exists();
+		assert.dom('[data-test-data-table-row="1"] td.app-ui-data-table__actions [data-test-data-table-more] .app-ui-dropdown__trigger').hasAttribute('aria-label');
 	});
 
 	test('the actions header and cells stay table cells', async function (assert) {
 		await render(hbs`<AppUi::DataTable @columns={{this.columns}} @rows={{this.rows}}>
 			<:rowActions as |record|><button type="button">Edit {{record.id}}</button></:rowActions>
 		</AppUi::DataTable>`);
-		assert.strictEqual(getComputedStyle(this.element.querySelector('th.actions')).display, 'table-cell');
-		assert.strictEqual(getComputedStyle(this.element.querySelector('td.actions')).display, 'table-cell');
+		assert.strictEqual(getComputedStyle(this.element.querySelector('th.app-ui-data-table__actions')).display, 'table-cell');
+		assert.strictEqual(getComputedStyle(this.element.querySelector('td.app-ui-data-table__actions')).display, 'table-cell');
 
 		await render(hbs`<AppUi::DataTable @columns={{this.columns}} @rows={{this.rows}} />`);
-		for (const cell of this.element.querySelectorAll('th.actions, td.actions')) {
+		for (const cell of this.element.querySelectorAll('th.app-ui-data-table__actions, td.app-ui-data-table__actions')) {
 			assert.strictEqual(getComputedStyle(cell).display, 'table-cell');
 		}
 	});
@@ -233,15 +233,15 @@ module('Integration | Component | app-ui/data-table', function (hooks) {
 			await render(hbs`<AppUi::DataTable @columns={{this.columns}} @rows={{this.treeRows}} @depthKey="level"
 				@isExpandable={{this.isExpandable}} @expandedIds={{this.expandedIds}} @loadingIds={{this.loadingIds}}
 				@onToggle={{this.onToggle}} />`);
-			assert.dom('[data-test-data-table-row="b2"] [data-test-data-table-cell="name"]').hasClass('data-table-depth-2');
-			assert.dom('[data-test-data-table-row="b2"] [data-test-data-table-cell="models"]').doesNotHaveClass('data-table-depth-2');
-			assert.dom('[data-test-data-table-row="b1"] [data-test-data-table-cell="name"]').hasClass('data-table-depth-1');
+			assert.dom('[data-test-data-table-row="b2"] [data-test-data-table-cell="name"]').hasClass('app-ui-data-table__cell--depth-2');
+			assert.dom('[data-test-data-table-row="b2"] [data-test-data-table-cell="models"]').doesNotHaveClass('app-ui-data-table__cell--depth-2');
+			assert.dom('[data-test-data-table-row="b1"] [data-test-data-table-cell="name"]').hasClass('app-ui-data-table__cell--depth-1');
 			assert.dom('[data-test-data-table-row="b1"] [data-test-data-table-toggle]').hasAttribute('aria-expanded', 'true');
 			assert.dom('[data-test-data-table-row="b1"] [data-test-data-table-toggle] i').hasClass('fa-caret-down');
 			assert.dom('[data-test-data-table-row="r1"] [data-test-data-table-toggle]').hasAttribute('aria-expanded', 'false');
 			assert.dom('[data-test-data-table-row="r1"] [data-test-data-table-toggle] i').hasClass('fa-caret-right');
 			assert.dom('[data-test-data-table-row="b2"] [data-test-data-table-toggle]').doesNotExist('a leaf has no caret');
-			assert.dom('[data-test-data-table-row="b2"] .data-table-toggle-spacer').exists();
+			assert.dom('[data-test-data-table-row="b2"] .app-ui-data-table__toggle-spacer').exists();
 		});
 
 		test('a loading row shows a spinner in place of the caret', async function (assert) {
@@ -269,11 +269,11 @@ module('Integration | Component | app-ui/data-table', function (hooks) {
 				@isExpandable={{this.isExpandable}} @currentId="me">
 				<:rowActions><button type="button" class="btn btn-box-tool" data-test-row-action>Edit</button></:rowActions>
 			</AppUi::DataTable>`);
-			assert.dom('[data-test-data-table-row="me"]').hasClass('data-table-row--current');
-			assert.dom('[data-test-data-table-row="b1"]').doesNotHaveClass('data-table-row--current');
+			assert.dom('[data-test-data-table-row="me"]').hasClass('app-ui-data-table__row--current');
+			assert.dom('[data-test-data-table-row="b1"]').doesNotHaveClass('app-ui-data-table__row--current');
 			assert.dom('[data-test-data-table-row="me"] [data-test-data-table-toggle]').doesNotExist();
 			assert.dom('[data-test-data-table-row="me"] [data-test-row-action]').doesNotExist();
-			assert.dom('[data-test-data-table-row="me"] td.actions').exists('the actions cell stays so the columns line up');
+			assert.dom('[data-test-data-table-row="me"] td.app-ui-data-table__actions').exists('the actions cell stays so the columns line up');
 			assert.dom('[data-test-data-table-row="b1"] [data-test-row-action]').exists();
 		});
 
@@ -295,12 +295,80 @@ module('Integration | Component | app-ui/data-table', function (hooks) {
 			this.groupKey = (record) => (record.models === 'opus' ? null : record.models);
 			await render(hbs`<AppUi::DataTable @columns={{this.columns}} @rows={{this.rows}} @groupKey={{this.groupKey}} @groupLabel={{this.groupLabel}} />`);
 			assert.dom('[data-test-data-table-toggle]').doesNotExist();
-			assert.dom('.data-table-toggle-spacer').doesNotExist();
-			assert.dom('.data-table-row--current').doesNotExist();
+			assert.dom('.app-ui-data-table__toggle-spacer').doesNotExist();
+			assert.dom('.app-ui-data-table__row--current').doesNotExist();
 			assert.dom('[data-test-data-table-row="1"] [data-test-data-table-cell="name"]').hasClass('name-cell');
-			assert.dom('[class*="data-table-depth"]').doesNotExist();
-			assert.dom('tr.data-table-group').exists({ count: 2 }, 'a null key still forms the None group');
+			assert.dom('[class*="__cell--depth"]').doesNotExist();
+			assert.dom('tr.app-ui-data-table__group').exists({ count: 2 }, 'a null key still forms the None group');
+		});
+	});
+
+	module('column roles, loading and the phone sort control', function () {
+		test('the first column is main unless a column says so, and each cell carries its role', async function (assert) {
+			await render(hbs`<AppUi::DataTable @columns={{this.columns}} @rows={{this.rows}} />`);
+			assert.dom('[data-test-data-table-row="1"] [data-test-data-table-cell="name"]').hasClass('app-ui-data-table__cell--main');
+			assert.dom('[data-test-data-table-row="1"] [data-test-data-table-cell="models"]').hasClass('app-ui-data-table__cell--default');
+			assert.dom('[data-test-data-table-row="1"] [data-test-data-table-cell="models"]').hasAttribute('data-label', 'Models');
+
+			this.set('columns', [
+				{ key: 'name', label: 'Name', role: 'lo' },
+				{ key: 'models', label: 'Models', role: 'main' },
+				{ key: 'id', label: 'Id', role: 'end' },
+				{ key: 'kind', label: 'Kind', role: 'opt' },
+				{ key: 'other', label: 'Other', role: 'bogus' },
+			]);
+			assert.dom('[data-test-data-table-row="1"] [data-test-data-table-cell="name"]').hasClass('app-ui-data-table__cell--lo');
+			assert.dom('[data-test-data-table-row="1"] [data-test-data-table-cell="models"]').hasClass('app-ui-data-table__cell--main');
+			assert.dom('[data-test-data-table-header="id"]').hasClass('app-ui-data-table__cell--end');
+			assert.dom('[data-test-data-table-row="1"] [data-test-data-table-cell="kind"]').hasClass('app-ui-data-table__cell--opt');
+			assert.dom('[data-test-data-table-row="1"] [data-test-data-table-cell="other"]').hasClass('app-ui-data-table__cell--default');
+
+			this.set('columns', [{ key: 'name', label: 'Name' }, { key: 'models', label: '', role: 'end' }]);
+			assert.dom('[data-test-data-table-row="1"] [data-test-data-table-cell="models"]').doesNotHaveAttribute('data-label', 'an empty label leaves no phone-card prefix');
+		});
+
+		test('the sorted header carries aria-sort', async function (assert) {
+			await render(hbs`<AppUi::DataTable @columns={{this.columns}} @rows={{this.rows}} @sort={{this.sort}} @order={{this.order}} @onSort={{this.onSort}} />`);
+			assert.dom('[data-test-data-table-header="name"]').hasAttribute('aria-sort', 'ascending');
+			assert.dom('[data-test-data-table-header="models"]').doesNotHaveAttribute('aria-sort');
+			this.set('order', 'desc');
+			assert.dom('[data-test-data-table-header="name"]').hasAttribute('aria-sort', 'descending');
+		});
+
+		test('@isLoading shows skeleton rows in the shape of the columns instead of the rows', async function (assert) {
+			this.set('isLoading', true);
+			await render(hbs`<AppUi::DataTable @columns={{this.columns}} @rows={{this.rows}} @selectable={{true}} @isLoading={{this.isLoading}} />`);
+			assert.dom('[data-test-data-table]').hasAttribute('aria-busy', 'true');
+			assert.dom('[data-test-data-table-loading]').hasAttribute('role', 'status');
+			assert.dom('[data-test-data-table-skeleton]').exists({ count: 5 });
+			assert.dom('[data-test-data-table-skeleton="0"] td').exists({ count: 3 }, 'the select cell and one cell per column');
+			assert.dom('[data-test-data-table-row]').doesNotExist();
+			assert.dom('[data-test-data-table-empty]').doesNotExist();
+
+			this.set('isLoading', false);
+			assert.dom('[data-test-data-table-skeleton]').doesNotExist();
+			assert.dom('[data-test-data-table-row]').exists({ count: 2 });
+			assert.dom('[data-test-data-table]').doesNotHaveAttribute('aria-busy');
+			assert.dom('[data-test-data-table-loading]').doesNotExist();
+		});
+
+		test('the sort control lists the sortable columns and flips the order of the applied one', async function (assert) {
+			await render(hbs`<AppUi::DataTable @columns={{this.columns}} @rows={{this.rows}} @sort={{this.sort}} @order={{this.order}} @onSort={{this.onSort}} />`);
+			assert.dom('[data-test-data-table-sort-bar]').exists();
+			assert.dom('[data-test-data-table-sort-menu]').includesText('Name');
+
+			await click('[data-test-data-table-sort-menu] .app-ui-dropdown__trigger');
+			assert.dom('[data-test-data-table-sort-option]').exists({ count: 1 });
+			await click('[data-test-data-table-sort-option="name"]');
+			await click('[data-test-data-table-sort-order]');
+			assert.deepEqual(this.calls, [['sort', 'Agent.name'], ['sort', 'Agent.name']]);
+		});
+
+		test('there is no sort control without @onSort, a sortable column or the header', async function (assert) {
+			await render(hbs`<AppUi::DataTable @columns={{this.columns}} @rows={{this.rows}} />`);
+			assert.dom('[data-test-data-table-sort-bar]').doesNotExist();
+			await render(hbs`<AppUi::DataTable @columns={{this.columns}} @rows={{this.rows}} @onSort={{this.onSort}} @hideHeader={{true}} />`);
+			assert.dom('[data-test-data-table-sort-bar]').doesNotExist();
 		});
 	});
 });
-

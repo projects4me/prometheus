@@ -1,38 +1,82 @@
-<div class="table-responsive list-view app-ui-data-table" data-test-data-table ...attributes>
-  <table class="table table-hover">
+<div class="app-ui-data-table {{if @selectable "app-ui-data-table--selectable"}}" aria-busy={{if @isLoading "true"}} data-test-data-table ...attributes>
+  {{#if @isLoading}}
+    <span class="sr-only" role="status" data-test-data-table-loading>{{t "components.dataTable.loading"}}</span>
+  {{/if}}
+  {{#if this.showSortControl}}
+    <div class="app-ui-data-table__sort-bar" data-test-data-table-sort-bar>
+      <AppUi::Dropdown @title={{t "components.dataTable.sort.label"}} class="app-ui-data-table__sort-menu" data-test-data-table-sort-menu>
+        <:button>
+          {{#if this.sortedColumn}}
+            {{t "components.dataTable.sort.current" label=this.sortedColumn.label}}
+          {{else}}
+            {{t "components.dataTable.sort.none"}}
+          {{/if}}
+        </:button>
+        <:content>
+          {{#each this.sortableColumns as |column|}}
+            <button type="button" class="app-ui-data-table__sort-option {{if column.active "is-active"}}" aria-label={{t "components.dataTable.sort.column" label=column.label}} data-test-data-table-sort-option={{column.key}} {{on "click" (fn this.sort column)}}>{{column.label}}</button>
+          {{/each}}
+        </:content>
+      </AppUi::Dropdown>
+      {{#if this.sortedColumn}}
+        <AppUi::Button
+          @variant="ghost"
+          @size="sm"
+          @iconOnly={{true}}
+          @icon={{this.sortedColumn.sortIcon}}
+          @onClick={{this.toggleOrder}}
+          aria-label={{if (eq @order "desc") (t "components.dataTable.sort.descending") (t "components.dataTable.sort.ascending")}}
+          data-test-data-table-sort-order
+        />
+      {{/if}}
+    </div>
+  {{/if}}
+  <table class="app-ui-data-table__table">
     {{#unless @hideHeader}}
-    <thead>
+    <thead class="app-ui-data-table__head">
       <tr>
         {{#if @selectable}}
-          <th class="select-box">
+          <th class="app-ui-data-table__select" scope="col">
             {{#if this.showSelectAll}}
               <QuickList::SelectAll @state={{this.selectionState}} @onToggle={{this.toggleAll}} />
             {{/if}}
           </th>
         {{/if}}
         {{#each this.columns as |column|}}
-          <th class="{{if column.sortable "sortable"}} {{if column.active "sorted"}}" data-test-data-table-header={{column.key}}>
+          <th class="app-ui-data-table__heading {{column.roleClass}} {{if column.active "is-active"}}" scope="col" aria-sort={{column.ariaSort}} data-test-data-table-header={{column.key}}>
             {{column.label}}
             {{#if column.sortable}}
-              <button type="button" class="btn btn-box-tool data-table-sort {{if column.active "active"}}" data-test-data-table-sort={{column.key}} {{on "click" (fn this.sort column)}}><AppUi::Icon @name={{column.sortIcon}} /></button>
+              <button type="button" class="app-ui-data-table__sort {{if column.active "is-active"}}" aria-label={{t "components.dataTable.sort.column" label=column.label}} data-test-data-table-sort={{column.key}} {{on "click" (fn this.sort column)}}><AppUi::Icon @name={{column.sortIcon}} /></button>
             {{/if}}
           </th>
         {{/each}}
-        {{#if (has-block "rowActions")}}
-          <th class="actions"></th>
-        {{else if (has-block "moreActions")}}
-          <th class="actions"></th>
+        {{#if (or (has-block "rowActions") (has-block "moreActions"))}}
+          <th class="app-ui-data-table__actions" scope="col"></th>
         {{/if}}
       </tr>
     </thead>
     {{/unless}}
-    <tbody>
-      {{#if this.rows.length}}
+    <tbody class="app-ui-data-table__body">
+      {{#if @isLoading}}
+        {{#each this.skeletonRows as |index|}}
+          <tr class="app-ui-data-table__row app-ui-data-table__row--skeleton" aria-hidden="true" data-test-data-table-skeleton={{index}}>
+            {{#if @selectable}}
+              <td class="app-ui-data-table__select"></td>
+            {{/if}}
+            {{#each this.columns as |column|}}
+              <td class="app-ui-data-table__cell {{column.roleClass}}"><span class="skeleton-line"></span></td>
+            {{/each}}
+            {{#if (or (has-block "rowActions") (has-block "moreActions"))}}
+              <td class="app-ui-data-table__actions"></td>
+            {{/if}}
+          </tr>
+        {{/each}}
+      {{else if this.rows.length}}
         {{#each this.sections as |section|}}
           {{#unless section.plain}}
-            <tr class="data-table-group" data-test-data-table-group={{section.key}}>
+            <tr class="app-ui-data-table__group" data-test-data-table-group={{section.key}}>
               <td colspan="100%">
-                <button type="button" class="data-table-group-heading" aria-expanded={{if section.isCollapsed "false" "true"}} data-test-data-table-group-toggle {{on "click" (fn this.toggleGroup section.key)}}>
+                <button type="button" class="app-ui-data-table__group-heading" aria-expanded={{if section.isCollapsed "false" "true"}} data-test-data-table-group-toggle {{on "click" (fn this.toggleGroup section.key)}}>
                   <AppUi::Icon @name={{if section.isCollapsed "caret-right" "caret-down"}} />
                   {{#if (has-block "groupHeading")}}
                     {{yield section to="groupHeading"}}
@@ -41,7 +85,7 @@
                   {{else}}
                     {{t "components.quickList.group.none"}}
                   {{/if}}
-                  <span class="badge" data-test-data-table-group-count>{{section.count}}</span>
+                  <span class="app-ui-data-table__group-count" data-test-data-table-group-count>{{section.count}}</span>
                 </button>
               </td>
             </tr>
@@ -49,23 +93,23 @@
           {{#unless section.isCollapsed}}
             {{#each section.items as |record|}}
               {{#let (this.treeRow record) (this.isCurrent record) as |tree current|}}
-                <tr class="{{if (this.isSelected record) "data-table-row--selected"}} {{if current "data-table-row--current"}}" data-test-data-table-row={{record.id}}>
+                <tr class="app-ui-data-table__row {{if (this.isSelected record) "is-selected"}} {{if current "app-ui-data-table__row--current"}}" data-test-data-table-row={{record.id}}>
                   {{#if @selectable}}
-                    <td class="select-box">
-                      <button type="button" class="data-table-check" aria-pressed={{if (this.isSelected record) "true" "false"}} aria-label={{t "global.list.select"}} data-select={{record.id}} data-test-data-table-select {{on "click" (fn this.select record)}}>
+                    <td class="app-ui-data-table__select">
+                      <button type="button" class="app-ui-data-table__check" aria-pressed={{if (this.isSelected record) "true" "false"}} aria-label={{t "global.list.select"}} data-select={{record.id}} data-test-data-table-select {{on "click" (fn this.select record)}}>
                         <AppUi::Icon @name={{if (this.isSelected record) "check-square" "square-o"}} />
                       </button>
                     </td>
                   {{/if}}
                   {{#each this.columns as |column|}}
-                    <td class="{{column.class}} {{if column.isFirst tree.indentClass}}" data-test-data-table-cell={{column.key}}>
+                    <td class="app-ui-data-table__cell {{column.roleClass}} {{column.class}} {{if column.isFirst tree.indentClass}}" data-label={{if column.label column.label}} data-test-data-table-cell={{column.key}}>
                       {{#if (and column.isFirst tree)}}
                         {{#if tree.expandable}}
-                          <button type="button" class="data-table-toggle" aria-expanded={{if tree.expanded "true" "false"}} aria-busy={{if tree.loading "true"}} aria-label={{if tree.expanded (t "components.dataTable.collapse") (t "components.dataTable.expand")}} disabled={{tree.loading}} data-test-data-table-toggle {{on "click" (fn this.toggleRow record)}}>
+                          <button type="button" class="app-ui-data-table__toggle" aria-expanded={{if tree.expanded "true" "false"}} aria-busy={{if tree.loading "true"}} aria-label={{if tree.expanded (t "components.dataTable.collapse") (t "components.dataTable.expand")}} disabled={{tree.loading}} data-test-data-table-toggle {{on "click" (fn this.toggleRow record)}}>
                             <AppUi::Icon @name={{if tree.loading "spinner" (if tree.expanded "caret-down" "caret-right")}} @spin={{tree.loading}} />
                           </button>
                         {{else}}
-                          <span class="data-table-toggle-spacer" aria-hidden="true"></span>
+                          <span class="app-ui-data-table__toggle-spacer" aria-hidden="true"></span>
                         {{/if}}
                       {{/if}}
                       {{#if column.cell}}
@@ -76,16 +120,16 @@
                         {{get record column.key}}
                       {{/if}}
                       {{#if column.subKey}}
-                        <div class="data-table-sub text-muted" data-test-data-table-sub={{column.key}}>{{get record column.subKey}}</div>
+                        <div class="app-ui-data-table__sub" data-test-data-table-sub={{column.key}}>{{get record column.subKey}}</div>
                       {{/if}}
                     </td>
                   {{/each}}
                   {{#if (or (has-block "rowActions") (has-block "moreActions"))}}
-                    <td class="actions" data-test-data-table-actions>
+                    <td class="app-ui-data-table__actions" data-test-data-table-actions>
                       {{#unless current}}
                         {{yield record to="rowActions"}}
                         {{#if (and (has-block "moreActions") (this.hasMore record))}}
-                          <AppUi::Dropdown @align="end" @title={{t "components.quickList.moreActions"}} class="data-table-more" data-test-data-table-more>
+                          <AppUi::Dropdown @align="end" @title={{t "components.quickList.moreActions"}} class="app-ui-data-table__more" data-test-data-table-more>
                             <:button><AppUi::Icon @name="ellipsis-v" /></:button>
                             <:content>{{yield record to="moreActions"}}</:content>
                           </AppUi::Dropdown>
@@ -99,8 +143,8 @@
           {{/unless}}
         {{/each}}
       {{else}}
-        <tr>
-          <td colspan="100%" data-test-data-table-empty>
+        <tr class="app-ui-data-table__empty-row">
+          <td class="app-ui-data-table__empty" colspan="100%" data-test-data-table-empty>
             {{#if (has-block "empty")}}
               {{yield to="empty"}}
             {{else}}

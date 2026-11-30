@@ -79,7 +79,7 @@ export default class WorkspaceSettingsProjectsController extends AppWorkspacesCr
             { key: 'type', label: t('type') },
             { key: 'projects', label: t('projects') },
             { key: 'openIssues', label: t('openIssues') },
-            { key: 'actions', label: '' }
+            { key: 'actions', label: '', role: 'end' }
         ];
     }
 
@@ -282,7 +282,7 @@ export default class WorkspaceSettingsProjectsController extends AppWorkspacesCr
             { key: 'workspaceJoinedAt', label: t('joined'), sortable: true, sortKey: 'Project.workspaceJoinedAt' },
             { key: 'openIssueCount', label: t('openIssues') },
             { key: 'runsInProgress', label: t('workInFlight') },
-            { key: 'actions', label: '' }
+            { key: 'actions', label: '', role: 'end' }
         ];
     }
 

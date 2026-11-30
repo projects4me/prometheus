@@ -1,15 +1,15 @@
 /*
   Issue::LinkedIssues (app/components/issue/linked-issues.hbs), under its root .box.linked-issues (aprom-5092).
-  .box.linked-issues adds a class so the rows win over AppUi::DataTable's tree rows (.app-ui-data-table .table >
-  tbody > tr ..., 0,3,3, components/app-ui/data-table.scss, later in this layer).
+  .box.linked-issues adds a class so the rows win over AppUi::DataTable's tree rows (one class each,
+  components/app-ui/data-table.scss, later in this layer).
 */
 .box.linked-issues {
-  .table > tbody > tr.data-table-row--current > td {
+  .app-ui-data-table__row--current > td {
     border: 0;
   }
 
   // One 2px guide line per level below the first, replacing the padding indent.
-  .table > tbody > tr > td[class*="data-table-depth-"] {
+  .app-ui-data-table__cell[class*="app-ui-data-table__cell--depth-"] {
     padding-left: 8px;
   }
 

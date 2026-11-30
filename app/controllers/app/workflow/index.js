@@ -44,12 +44,12 @@ export default class AppWorkflowIndexController extends PrometheusListController
      */
     get columns() {
         return [
-            { key: 'workflow', label: this.intl.t('views.app.workflow.list.name'), sortable: true, sortKey: 'Workflow.name', class: 'workflow-cell' },
+            { key: 'workflow', label: this.intl.t('views.app.workflow.list.name'), sortable: true, sortKey: 'Workflow.name', class: 'workflow-cell', role: 'main' },
             { key: 'trigger', label: this.intl.t('views.app.workflow.list.trigger') },
             { key: 'scope', label: this.intl.t('views.app.workflow.list.scope') },
             { key: 'actors', label: this.intl.t('views.app.workflow.list.actors'), class: 'workflow-actors' },
             { key: 'runs', label: this.intl.t('views.app.workflow.list.runs') },
-            { key: 'last-run', label: this.intl.t('views.app.workflow.list.lastRun') }
+            { key: 'last-run', label: this.intl.t('views.app.workflow.list.lastRun'), role: 'lo' }
         ];
     }
 

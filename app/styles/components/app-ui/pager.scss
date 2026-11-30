@@ -1,7 +1,22 @@
 /*
-  AppUi::Pager: the range text and the previous/next buttons of a paged list. In a list toolbar it sits
-  inline after the selected count; QuickList lays it out as its footer (quick-list/pagination.scss).
+  AppUi::Pager (docs/ui/components/list-toolbar-and-pager.md): the range ("1-20 / 20+") and the previous/next
+  buttons of a paged list. In a list toolbar it sits in the pager slot; QuickList lays it out as its footer
+  (quick-list/pagination.scss).
 */
-.list-controls .app-ui-pager {
-  display: inline-block;
+.app-ui-pager {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--p4m-space-2);
+}
+
+.app-ui-pager__range {
+  color: var(--p4m-color-text-muted);
+  font-size: var(--p4m-font-size-small);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.app-ui-pager__buttons {
+  display: inline-flex;
+  gap: var(--p4m-space-1);
 }

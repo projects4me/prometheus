@@ -1,26 +1,95 @@
 /*
-  AppUi::ListToolbar: the search takes the width the actions leave in the box header, and the bottom
-  toolbar closes the list with a top border.
+  AppUi::ListToolbar (docs/ui/components/list-toolbar-and-pager.md): the search and actions above a list, and the
+  controls row with the selection bar and the pager. The search takes the width the actions leave and keeps a
+  minimum; past that the actions wrap under it. Under 600px of toolbar width (.is-narrow, measured by the
+  component) the actions turn icon-only (the callers read `narrow` from the blocks) and the pager wraps to its own line.
 */
-.list-view :is(.box-header, .app-ui-box__header) .search {
+.app-ui-list-toolbar__header {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 5px;
+  gap: var(--p4m-space-2);
+  padding: var(--p4m-space-3) var(--p4m-space-4);
+  border-bottom: var(--p4m-border-width-1) solid var(--p4m-color-border);
 }
 
-/* The search flexes first and keeps a minimum width; when the actions would push it below that they wrap under it. */
-.list-view :is(.box-header, .app-ui-box__header) .search .list-toolbar-search {
-  flex: 1 1 220px;
-  min-width: 220px;
+.app-ui-list-toolbar__search {
+  flex: 1 1 22rem;
+  min-width: 22rem;
 }
 
-.list-controls .quick-list-selection {
-  display: inline-flex;
+.app-ui-list-toolbar__actions {
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: var(--p4m-space-1);
 }
 
-.list-controls.list-controls-bottom {
-  border-top: 1px solid var(--p4m-grey-45);
+.app-ui-list-toolbar__controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--p4m-space-2);
+  padding: var(--p4m-space-2) var(--p4m-space-4);
+}
+
+.app-ui-list-toolbar--bottom .app-ui-list-toolbar__controls {
+  border-top: var(--p4m-border-width-1) solid var(--p4m-color-border);
+}
+
+.app-ui-list-toolbar__selection {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--p4m-space-2);
+  min-width: 0;
+
+  // With rows selected the bar replaces the actions: a tinted strip with the count, bulk actions and clear.
+  &.is-active {
+    flex: 1 1 auto;
+    padding: var(--p4m-space-1) var(--p4m-space-2);
+    border-radius: var(--p4m-radius-control);
+    background-color: var(--p4m-color-brand-subtle);
+  }
+}
+
+.app-ui-list-toolbar__count {
+  font-variant-numeric: tabular-nums;
+}
+
+.app-ui-list-toolbar__breakdown,
+.app-ui-list-toolbar__hint {
+  color: var(--p4m-color-text-muted);
+  font-size: var(--p4m-font-size-small);
+}
+
+.app-ui-list-toolbar__bulk {
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--p4m-space-1);
+}
+
+.app-ui-list-toolbar__pager {
+  display: flex;
+  align-items: center;
+  gap: var(--p4m-space-2);
+  margin-left: auto;
+}
+
+.app-ui-list-toolbar.is-narrow {
+  .app-ui-list-toolbar__search {
+    min-width: 0;
+  }
+
+  .app-ui-list-toolbar__breakdown {
+    display: none;
+  }
+
+  .app-ui-list-toolbar__pager {
+    flex-basis: 100%;
+    justify-content: flex-end;
+  }
 }

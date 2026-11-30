@@ -51,7 +51,7 @@ component (✓ = the component exists on `dev`; **new** = it doesn't):
 | `AppUi::Avatar` ✓, `AppUi::UserChip` ✓ | | Restyle; agent badge; stack +N |
 | `.info-box`, `.progress`, `Charts::OpenClosedChart` ✓ | Legacy classes | Stat tile component (R1 check), chart restyle |
 | `AppUi::Timeline` ✓, `AppUi::Accordion` ✓, `AppUi::MilestoneOverview` ✓, `.kv` | | Restyle |
-| `AppUi::DataTable` ✓, `AppUi::ListToolbar` ✓, `AppUi::Pager` ✓ | | Column roles, container query, phone cards |
+| `AppUi::DataTable` ✓, `AppUi::ListToolbar` ✓, `AppUi::Pager` ✓ | | ~~Column roles, container query, phone cards~~: done (aprom-5142) |
 | `QuickList` ✓ | | Restyle |
 | `AppUi::Toast` **new** | Messenger "air" | New component behind the notifications service |
 | `AppUi::Banner` **new** | Messenger prompt for timezone | New, floating |

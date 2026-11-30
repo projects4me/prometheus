@@ -17,12 +17,12 @@ export default class AppWorkspacesIndexController extends PrometheusListControll
 
     get columns() {
         return [
-            { key: 'name', label: this.intl.t('views.app.workspace.list.name'), sortable: true, sortKey: 'Workspace.name' },
+            { key: 'name', label: this.intl.t('views.app.workspace.list.name'), sortable: true, sortKey: 'Workspace.name', role: 'main' },
             { key: 'shortCode', label: this.intl.t('views.app.workspace.list.shortCode'), sortable: true, sortKey: 'Workspace.shortCode' },
             { key: 'projectCount', label: this.intl.t('views.app.workspace.list.projects'), sortable: true, sortKey: 'Workspace.projectCount' },
             { key: 'memberCount', label: this.intl.t('views.app.workspace.list.members'), sortable: true, sortKey: 'Workspace.memberCount' },
             { key: 'createdBy', label: this.intl.t('views.app.workspace.list.createdBy'), sortable: true, sortKey: 'createdBy.name' },
-            { key: 'dateCreated', label: this.intl.t('views.app.workspace.list.createdOn'), sortable: true, sortKey: 'Workspace.dateCreated' }
+            { key: 'dateCreated', label: this.intl.t('views.app.workspace.list.createdOn'), sortable: true, sortKey: 'Workspace.dateCreated', role: 'lo' }
         ];
     }
 }

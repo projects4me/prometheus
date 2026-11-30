@@ -375,7 +375,16 @@
     },
     "dataTable": {
       "expand": "Expand",
-      "collapse": "Collapse"
+      "collapse": "Collapse",
+      "sort": {
+        "label": "Sort by",
+        "current": "Sort: {label}",
+        "none": "Sort",
+        "ascending": "Ascending, switch to descending",
+        "descending": "Descending, switch to ascending",
+        "column": "Sort by {label}"
+      },
+      "loading": "Loading"
     },
     "gantt": {
       "tabs": {
