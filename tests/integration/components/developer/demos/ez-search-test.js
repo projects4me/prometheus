@@ -32,9 +32,9 @@ module('Integration | Component | developer/demos/ez-search', function (hooks) {
         assert.dom('[data-ez-search]').exists();
         await click('[data-variant="multi"]');
         assert.dom('[data-ez-search-compact]').exists();
-        assert.dom('.ez-search-compact-linear').doesNotExist();
+        assert.dom('.ez-search-compact--linear').doesNotExist();
         await click('[data-variant="linear"]');
-        assert.dom('.ez-search-compact-linear').exists();
+        assert.dom('.ez-search-compact--linear').exists();
     });
 
     test('a preset loads the query and Apply logs the exact query string', async function (assert) {

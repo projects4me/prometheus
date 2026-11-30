@@ -1,13 +1,13 @@
 {{! Projects4Me Copyright (c) 2017. Licensing : http://legal.projects4.me/LICENSE.txt. Do not remove this line }}
-<div class="ez-search-compact {{if @linear 'ez-search-compact-linear'}}" data-ez-search-compact {{did-update this.onActiveChange @activeSavedSearchId @savedSearches}} ...attributes>
-  <div class="ez-search-compact-saved ez-search-saved" data-ez-saved>
+<div class="ez-search-compact {{if @linear 'ez-search-compact--linear'}}" data-ez-search-compact {{did-update this.onActiveChange @activeSavedSearchId @savedSearches}} ...attributes>
+  <div class="ez-search-compact__saved" data-ez-saved>
     <AppUi::Dropdown @align="start" @isPrimary={{if this.pickedSearch true false}}>
       <:button>
         <AppUi::Icon @name={{if this.pickedSearch "bookmark" "bookmark-o"}} />
         {{#if this.pickedSearch}}
-          <span class="ez-search-compact-saved-name" title={{this.pickedSearch.name}} data-ez-saved-name>{{this.pickedSearch.name}}</span>
+          <span class="ez-search-compact__saved-name" title={{this.pickedSearch.name}} data-ez-saved-name>{{this.pickedSearch.name}}</span>
           {{#if this.isEdited}}
-            <span class="ez-search-compact-saved-edited" data-ez-saved-edited>&middot; {{t "components.ezSearch.savedSearch.edited"}}</span>
+            <span class="ez-search-compact__saved-edited" data-ez-saved-edited>&middot; {{t "components.ezSearch.savedSearch.edited"}}</span>
           {{/if}}
         {{else}}
           <span class={{if @linear "sr-only"}}>{{t "components.ezSearchCompact.saved"}}</span>
@@ -24,10 +24,10 @@
           <button type="button" data-ez-saved-revert {{on "click" this.revert}}>{{t "components.ezSearch.savedSearch.revert"}}</button>
         {{/if}}
         {{#each this.searches as |item|}}
-          <button type="button" class={{if item.active "active"}} data-ez-saved-item {{on "click" (fn this.pickSaved item.search)}}>
+          <button type="button" class={{if item.active "is-selected"}} data-ez-saved-item {{on "click" (fn this.pickSaved item.search)}}>
             {{item.search.name}}
             {{#if item.active}}
-              <AppUi::Icon @name="check" class="pull-right" />
+              <AppUi::Icon @name="check" />
             {{/if}}
           </button>
         {{/each}}
@@ -40,7 +40,7 @@
     </AppUi::Dropdown>
   </div>
 
-  <div class="ez-search-compact-bar" {{did-update this.reload @query}}>
+  <div class="ez-search-compact__bar" {{did-update this.reload @query}}>
     {{! A new loadId remounts the bar so a load drops its unparsed draft and errors. }}
     {{#each (array this.loadId) key="@identity"}}
       <EzSearch::SearchBar
@@ -53,13 +53,13 @@
       />
     {{/each}}
     {{#each this.storedMessages as |message|}}
-      <span class="error text-red ez-search-error" data-ez-stored-error>{{message}}</span>
+      <span class="ez-search-compact__error" data-ez-stored-error>{{message}}</span>
     {{/each}}
   </div>
 
   <button
     type="button"
-    class="btn btn-default btn-sm ez-search-compact-filter"
+    class="btn btn-default btn-sm ez-search-compact__filter"
     title={{t "components.ezSearchCompact.filter"}}
     data-ez-builder-toggle
     {{on "click" this.openFilter}}
@@ -67,14 +67,14 @@
     <AppUi::Icon @name="sliders" />
     <span class={{if @linear "sr-only"}}>{{t "components.ezSearchCompact.filter"}}</span>
     {{#if this.conditionCount}}
-      <span class="label label-primary" data-ez-filter-count>{{this.conditionCount}}</span>
+      <span class="ez-search-compact__filter-count" data-ez-filter-count>{{this.conditionCount}}</span>
     {{/if}}
   </button>
 
   <EzSearchCompact::Actions @onSearch={{this.apply}} @onClear={{this.clear}} @aclContext={{@aclContext}} @disabled={{this.hasErrors}} />
 
   {{#unless @linear}}
-    <div class="ez-search-compact-chips">
+    <div class="ez-search-compact__chips">
       <EzSearch::AppliedFilters @tree={{this.tree}} @schema={{@schema}} @onChange={{this.removeChip}} />
     </div>
   {{/unless}}
@@ -89,7 +89,7 @@
       @containerClass="ez-search-compact-modal"
       @onClose={{this.closeFilter}}
       @confirm={{this.searchFilter}}>
-      <div class="ez-search-compact-modal-query" data-ez-draft-query>
+      <div class="ez-search-compact-modal__query" data-ez-draft-query>
         <EzSearch::QueryText @text={{this.draftQuery}} @schema={{@schema}} />
       </div>
       <EzSearch::Panel @tree={{this.draft}} @schema={{@schema}} @onChange={{this.onDraftChange}} />

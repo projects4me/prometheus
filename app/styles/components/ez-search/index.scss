@@ -2,99 +2,126 @@
  * Projects4Me Copyright (c) 2017. Licensing : http://legal.projects4.me/LICENSE.txt. Do not remove this line
  */
 
-// The ezSearch toolbar; on mobile the bar takes the first row, the rest wrap below it.
+// EzSearch (Phase 4, docs/ui/components/search-and-filters.md): the toolbar of saved searches, the query bar, the
+// builder toggle and Search / Clear; the builder opens below it. Below 768px the bar takes the first row and the
+// buttons wrap beneath. In a narrow box (`--narrow`, set from the component's own width) the buttons show icons only.
 .ez-search {
-  .ez-search-toolbar {
-    display: flex;
-    align-items: flex-start;
-    gap: 8px;
+  min-width: 0;
+}
 
-    .ez-search-field {
-      flex: 1 1 auto;
-      min-width: 0;
-    }
+.ez-search__toolbar {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--p4m-space-8);
 
-    .ez-search-actions {
-      display: flex;
-      gap: 8px;
-    }
-
-    // The Saved Searches button is first in the toolbar: the menu lines up with its left edge (@align="start").
-    .ez-search-saved .app-ui-dropdown__menu {
-      min-width: min(160px, calc(100vw - 32px));
-      max-width: calc(100vw - 32px);
-
-      > * {
-        white-space: normal;
-        overflow-wrap: anywhere;
-        text-align: left;
-      }
-    }
-
-    @media (max-width: 767px) {
-      flex-wrap: wrap;
-
-      .ez-search-field {
-        order: -1;
-        flex: 1 1 100%;
-      }
-
-      .ez-search-actions {
-        margin-left: auto;
-      }
-    }
-  }
-
-  .ez-search-builder-area {
-    margin-top: 10px;
-
-    .ez-search-save {
-      margin-top: 10px;
-
-      @media (max-width: 767px) {
-        .btn {
-          width: 100%;
-        }
-      }
-    }
+  @media (max-width: 767px) {
+    flex-wrap: wrap;
   }
 }
 
-.ez-search .ez-search-saved .dropdown-menu button {
-    @include menu-item-button;
+.ez-search__field {
+  flex: 1 1 auto;
+  min-width: 0;
+
+  @media (max-width: 767px) {
+    order: -1;
+    flex-basis: 100%;
+  }
 }
 
-// The active saved search's name on the Saved Searches button: one line, cut with an ellipsis.
-.ez-search .ez-search-saved {
-    .ez-search-saved-name {
-        display: inline-block;
-        max-width: 160px;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-        vertical-align: bottom;
-    }
+.ez-search__actions {
+  display: flex;
+  gap: var(--p4m-space-8);
 
-    .ez-search-saved-edited {
-        white-space: nowrap;
-    }
+  @media (max-width: 767px) {
+    margin-left: auto;
+  }
 }
 
-// Narrow box (set by the component from its own width): the buttons show only icons, the input keeps the room.
-.ez-search.ez-search--narrow .ez-search-toolbar {
-    gap: 4px;
+// The Saved Searches button comes first: its menu lines up with the button's left edge (@align="start"). Long
+// names wrap inside the menu rather than widening it.
+.ez-search__saved .app-ui-dropdown__menu {
+  min-width: min(16rem, calc(100vw - 2 * var(--p4m-space-8)));
 
-    .ez-search-field {
-        flex: 1 1 160px;
-        min-width: 160px;
-    }
+  > * {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-align: left;
+  }
+}
 
-    .ez-search-actions {
-        gap: 4px;
-    }
+// The active saved search's name on the button: one line, cut with an ellipsis.
+.ez-search__saved-name {
+  display: inline-block;
+  max-width: 16rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: bottom;
+}
 
+.ez-search__saved-edited {
+  white-space: nowrap;
+}
+
+// Labels shown from 768px up (the phone shows the icon alone), and the phone's own icon label.
+.ez-search__wide-only {
+  @media (max-width: 767px) {
+    display: none;
+  }
+}
+
+.ez-search__phone-only {
+  @media (min-width: 768px) {
+    display: none;
+  }
+}
+
+.ez-search__builder.is-active {
+  background-color: var(--p4m-color-brand-subtle);
+  border-color: var(--p4m-color-brand);
+  color: var(--p4m-color-brand-text);
+}
+
+.ez-search__builder-area {
+  margin-top: var(--p4m-space-8);
+}
+
+.ez-search__save {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: var(--p4m-space-8);
+
+  @media (max-width: 767px) {
     .btn {
-        padding-left: 10px;
-        padding-right: 10px;
+      width: 100%;
     }
+  }
+}
+
+// A message under the bar (an unparsed stored query): danger text, wraps anywhere.
+.ez-search__error {
+  display: block;
+  color: var(--p4m-color-danger);
+  font-size: var(--p4m-font-size-caption);
+  overflow-wrap: anywhere;
+}
+
+// Narrow box: icon-only buttons, the input keeps its room.
+.ez-search--narrow .ez-search__toolbar {
+  gap: var(--p4m-space-4);
+
+  .ez-search__field {
+    flex: 1 1 16rem;
+    min-width: 16rem;
+  }
+
+  .ez-search__actions {
+    gap: var(--p4m-space-4);
+  }
+
+  .btn {
+    padding-left: var(--p4m-space-8);
+    padding-right: var(--p4m-space-8);
+  }
 }

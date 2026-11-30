@@ -675,7 +675,10 @@
       "notSet": "Not set"
     },
     "emptyState": {},
-    "errorState": {},
+    "errorState": {
+      "message": "Something went wrong.",
+      "retry": "Try again"
+    },
     "loader": {},
     "skeleton": {},
     "statTile": {},

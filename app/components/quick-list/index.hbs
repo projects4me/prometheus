@@ -33,15 +33,7 @@
         </div>
       {{/each}}
     {{else if @error}}
-      <p class="quick-list__state quick-list__state--error" data-test-quick-list-error>
-        <AppUi::Icon @name="exclamation-triangle" />
-        {{t "components.quickList.error"}}
-        {{#if @onRetry}}
-          <button type="button" class="btn btn-link quick-list__state-action" data-test-quick-list-retry {{on "click" @onRetry}}>
-            {{t "components.quickList.retry"}}
-          </button>
-        {{/if}}
-      </p>
+      <AppUi::ErrorState @message={{t "components.quickList.error"}} @onRetry={{@onRetry}} data-test-quick-list-error />
     {{else if this.isEmpty}}
       {{#if (has-block "empty")}}
         {{yield to="empty"}}

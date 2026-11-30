@@ -2,136 +2,149 @@
  * Projects4Me Copyright (c) 2017. Licensing : http://legal.projects4.me/LICENSE.txt. Do not remove this line
  */
 
-@import '../../settings/variables';
-
-// The ezSearch search bar: a text input with a suggestion menu and a coloured, formatted view.
+// The ezSearch bar: a text field with a coloured view of the query while it is unfocused, and a suggestion menu. The
+// menu is a popover at the dropdown layer, styled like AppUi::Dropdown's menu and placed by `place-menu` (it flips to
+// the right edge and above when it does not fit; docs/ui/patterns/anchored-popovers.md).
 .ez-search-bar {
   position: relative;
   width: 100%;
-  border-radius: var(--p4m-radius-none);
 
-  .form-field,
-  input {
-    width: 100%;
-    border-radius: var(--p4m-radius-none);
-  }
-
-  // The bar is a toolbar field, not a form layout field: drop the form-layout spacing.
+  // The bar is a toolbar field, not a form layout field: drop the form-layout spacing and its label row.
   .form-field {
+    width: 100%;
     margin: 0;
-
-    [data-form-field="label"] {
-      display: none;
-    }
   }
 
-  .ez-search-bar-overlay {
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 30px;
-    padding: 5px 10px;
-    background: var(--p4m-color-surface);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    cursor: text;
-    z-index: 2;
+  .field-text__label-row {
+    display: none;
+  }
+}
+
+// The unfocused view: the query coloured by kind, on one line, cut with an ellipsis; the field shows in full when
+// focused.
+.ez-search-bar__overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: var(--p4m-z-local-2);
+  box-sizing: border-box;
+  height: var(--p4m-tap);
+  padding: var(--p4m-space-6) var(--p4m-space-12);
+  background-color: var(--p4m-color-surface);
+  border-radius: var(--p4m-radius-control);
+  font-family: var(--p4m-font-family-mono);
+  font-size: var(--p4m-font-size-small);
+  line-height: calc(var(--p4m-tap) - 2 * var(--p4m-space-6));
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: text;
+}
+
+.ez-search-bar__menu {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  z-index: var(--p4m-z-dropdown);
+  box-sizing: border-box;
+  min-width: max(32rem, 100%);
+  max-width: min(48rem, calc(100vw - 2 * var(--p4m-space-8)));
+  max-height: 32rem;
+  margin: var(--p4m-space-4) 0 0;
+  padding: var(--p4m-space-4) 0;
+  overflow-y: auto;
+  list-style: none;
+  background-color: var(--p4m-color-surface);
+  border: 1px solid var(--p4m-color-border);
+  border-radius: var(--p4m-radius-control);
+  box-shadow: var(--p4m-shadow-2);
+  color: var(--p4m-color-text);
+  font-size: var(--p4m-font-size-md);
+  text-align: left;
+}
+
+.ez-search-bar__menu--end {
+  left: auto;
+  right: 0;
+}
+
+.ez-search-bar__menu--up {
+  top: auto;
+  bottom: 100%;
+  margin: 0 0 var(--p4m-space-4);
+}
+
+.ez-search-bar__group {
+  padding: var(--p4m-space-6) var(--p4m-space-12) var(--p4m-space-2);
+  color: var(--p4m-color-text-muted);
+  font-size: var(--p4m-font-size-caption);
+  font-weight: 500;
+  text-transform: uppercase;
+}
+
+.ez-search-bar__option {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 var(--p4m-space-16);
+  box-sizing: border-box;
+  min-height: var(--p4m-tap);
+  padding: var(--p4m-space-6) var(--p4m-space-12);
+  color: var(--p4m-color-text);
+  text-decoration: none;
+  white-space: normal;
+}
+
+.ez-search-bar__item.is-active > .ez-search-bar__option,
+.ez-search-bar__option:hover,
+.ez-search-bar__option:focus {
+  background-color: var(--p4m-color-surface-hover);
+  color: var(--p4m-color-text);
+  outline: none;
+}
+
+.ez-search-bar__option:focus-visible {
+  outline: 2px solid var(--p4m-color-brand);
+  outline-offset: calc(-1 * var(--p4m-space-2));
+}
+
+.ez-search-bar__item-label {
+  overflow-wrap: anywhere;
+}
+
+.ez-search-bar__item-detail {
+  margin-left: auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: var(--p4m-color-text-muted);
+}
+
+.ez-search-bar__hint {
+  padding: var(--p4m-space-4) var(--p4m-space-12);
+  border-top: 1px solid var(--p4m-color-border);
+  color: var(--p4m-color-text-faint);
+  font-size: var(--p4m-font-size-caption);
+}
+
+// A parse error under the bar: position and text in the danger colour (the text says it, not the colour alone).
+.ez-search-bar__error {
+  display: block;
+  margin-top: var(--p4m-space-2);
+  color: var(--p4m-color-danger);
+  font-size: var(--p4m-font-size-caption);
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 767px) {
+  .ez-search-bar__menu {
+    width: 100%;
+    min-width: 0;
+    max-width: none;
   }
 
-  .token-field {
-    color: var(--p4m-color-link);
-  }
-
-  .token-operator {
-    color: var(--p4m-color-brand);
-  }
-
-  .token-keyword {
-    color: var(--p4m-color-brand-strong);
-    font-weight: bold;
-  }
-
-  .ez-search-menu {
-    display: block;
-    top: 100%;
-    left: 0;
-    min-width: max(32rem, 100%);
-    max-width: min(48rem, calc(100vw - 16px));
-    max-height: 320px;
-    overflow-y: auto;
-    border-radius: var(--p4m-radius-none);
-    z-index: $ezSearchMenuZIndex;
-
-    &.ez-search-menu--end {
-      left: auto;
-      right: 0;
-    }
-
-    &.ez-search-menu--up {
-      top: auto;
-      bottom: 100%;
-    }
-
-    .dropdown-header {
-      text-transform: uppercase;
-      font-size: 11px;
-    }
-
-    .dropdown-header {
-      color: var(--p4m-color-text-muted);
-    }
-
-    li > a {
-      color: var(--p4m-color-text);
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      gap: 0 16px;
-      white-space: normal;
-    }
-
-    li.active > a,
-    li > a:hover,
-    li > a:focus {
-      background: var(--p4m-color-brand);
-      color: var(--p4m-grey-0);
-      outline: none;
-
-      .ez-search-item-detail {
-        color: var(--p4m-grey-0);
-      }
-    }
-
-    .ez-search-item-detail {
-      margin-left: auto;
-      min-width: 0;
-      overflow-wrap: anywhere;
-      color: var(--p4m-color-text-muted);
-    }
-
-    .ez-search-hint {
-      padding: 3px 20px;
-      color: var(--p4m-color-text-muted);
-      font-size: 11px;
-      border-top: 1px solid var(--p4m-color-border);
-    }
-  }
-
-  .ez-search-error {
-    display: block;
-  }
-
-  @media (max-width: 767px) {
-    .ez-search-menu {
-      width: 100%;
-      min-width: 0;
-      max-width: none;
-
-      .ez-search-hint {
-        display: none;
-      }
-    }
+  .ez-search-bar__hint {
+    display: none;
   }
 }

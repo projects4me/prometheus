@@ -1,6 +1,6 @@
 {{#if (gt this.activitiesCount 0)}}
 
-  <ul class="timeline">
+  <ul class="timeline app-ui-timeline">
     {{!
 
     The timeline supports the following use cases
@@ -18,8 +18,8 @@
   }}
     {{#each-in this.activitiesList as |key activityArray|}}
       {{! Group the time label }}
-      <li class="time-label">
-        <span class="bg-primary">
+      <li class="time-label app-ui-timeline__label">
+        <span class="app-ui-timeline__date">
           {{yield key activityArray}}
         </span>
       </li>
@@ -30,8 +30,8 @@
 
     {{/each-in}}
 
-    <li>
-      <AppUi::Icon @name="clock-o" class="bg-gray" />
+    <li class="app-ui-timeline__end">
+      <AppUi::Icon @name="clock-o" />
     </li>
   </ul>
 {{else}}

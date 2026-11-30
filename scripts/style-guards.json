@@ -11,14 +11,12 @@
     "vendor/power-select.scss": 3
   },
   "genericClasses": {
-    "components/app-ui/accordion.scss": 3,
     "components/app-ui/dropdown.scss": 2,
     "components/app-ui/gantt-chart/dependency-layer.scss": 2,
     "components/app-ui/gantt-chart/gantt-bar.scss": 1,
     "components/app-ui/gantt-chart/gantt-chart.scss": 3,
     "components/app-ui/task-board/task-board.scss": 1,
     "components/developer/component-nav.scss": 2,
-    "components/ez-search/search-bar.scss": 1,
     "components/workflow/canvas-node.scss": 2,
     "components/workflow/flow-canvas.scss": 1,
     "layout/_layout.scss": 7,
@@ -61,7 +59,6 @@
     "components/app-ui/loader.scss": 2,
     "components/app-ui/task-board/milestones.scss": 2,
     "components/app-ui/task-board/task-board.scss": 1,
-    "components/ez-search/search-bar.scss": 2,
     "components/form-fields/form-field.scss": 1,
     "components/project/member-avatars.scss": 1,
     "layout/document/document.scss": 2,
@@ -72,9 +69,8 @@
   "borderRadius": {
     "base/animations/dot-pulse.scss": 2,
     "components/app-layouts/notifications-sidebar.scss": 1,
-    "components/app-ui-skeleton.scss": 3,
+    "components/app-ui-skeleton.scss": 2,
     "components/app-ui-toolbar.scss": 1,
-    "components/app-ui/accordion.scss": 1,
     "components/app-ui/gantt-chart/dependency-layer.scss": 1,
     "components/app-ui/gantt-chart/gantt-bar.scss": 1,
     "components/app-ui/gantt-chart/gantt-chart.scss": 1,

@@ -2,27 +2,50 @@
  * Projects4Me Copyright (c) 2017. Licensing : http://legal.projects4.me/LICENSE.txt. Do not remove this line
  */
 
-// The ezSearch applied-filter chips: removable conditions that wrap onto more lines.
+// The applied-filter chips: one removable pill per condition, wrapping onto more lines. A long condition cuts with
+// an ellipsis inside its chip (the full text is the chip's title).
 .ez-search-chips {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px;
+  gap: var(--p4m-space-4);
+}
 
-  .ez-search-chip {
-    display: inline-flex;
-    align-items: center;
-    max-width: 100%;
-    border-radius: 0;
+.ez-search-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--p4m-space-6);
+  box-sizing: border-box;
+  max-width: 100%;
+  min-height: var(--p4m-tap-sm);
+  padding: var(--p4m-space-2) var(--p4m-space-8) var(--p4m-space-2) var(--p4m-space-12);
+  background-color: var(--p4m-color-surface-hover);
+  border: 1px solid var(--p4m-color-border);
+  border-radius: var(--p4m-radius-pill);
+  color: var(--p4m-color-text);
+  font-size: var(--p4m-font-size-small);
+  cursor: pointer;
 
-    .ez-search-chip-text {
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-
-    .fa-times {
-      margin-left: 6px;
-      flex: none;
-    }
+  &:hover {
+    border-color: var(--p4m-color-border-strong);
   }
+
+  &:focus-visible {
+    outline: 2px solid var(--p4m-color-brand);
+    outline-offset: var(--p4m-space-2);
+  }
+}
+
+.ez-search-chip__text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ez-search-chip__remove {
+  flex: none;
+  color: var(--p4m-color-text-muted);
+}
+
+.ez-search-chip:hover .ez-search-chip__remove {
+  color: var(--p4m-color-danger);
 }
