@@ -23,3 +23,7 @@ The image shows, top to bottom: Edit tags.
 |---|---|---|
 | `@projectId / @relatedTo / @relatedId` | issue \| conversationroom | `required` |
 | `@onSaved / @onClose` | — | — |
+
+## Classes
+
+`Tags::EditModal`: the modal container class `.tags-edit-modal` is passed as `@containerClass`; parts `__error`, `__chips`, `__chip`, `__rename` and `__empty`. `Tags::RenamePanel`: root `.tags-rename-panel` with parts `__title`, `__usage`, `__message`, `__actions` and `__delete`. Messages are `AppUi::Callout`, buttons are `AppUi::Button`; no `alert`, `callout`, `btn` or `text-*` classes.

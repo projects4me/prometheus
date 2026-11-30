@@ -1,2 +1,26 @@
-// Tags::EditModal: Phase 4 styles (placeholder, no rules yet).
-// Owner: the Tags::EditModal component issue. Rules go under the component root class (docs/ui/scss-architecture.md).
+// Tags::EditModal: the record's tags as removable chips over the tag picker.
+.tags-edit-modal__error {
+  margin-bottom: var(--p4m-space-8);
+}
+
+.tags-edit-modal__chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--p4m-space-4);
+  margin-bottom: var(--p4m-space-8);
+}
+
+.tags-edit-modal__chip {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.tags-edit-modal__empty {
+  margin: 0;
+  color: var(--p4m-color-text-muted);
+  font-size: var(--p4m-font-size-sm);
+  overflow-wrap: anywhere;
+}
