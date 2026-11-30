@@ -86,6 +86,7 @@ Build screens only from these. If a screen needs something none of them does, as
 | Card | Prometheus component(s) | Phase 4 change |
 |---|---|---|
 | [Task board card](task-board-card.md) | `AppUi::TaskBoard::Milestones (card)` | Restyle + new options |
+| [Task board Move](task-board-move-issue.md) | `AppUi::TaskBoard::MoveIssue` | None (documented) |
 | [Issue quick view](issue-quick-view.md) | `Issue::QuickView (generalises GanttChart::IssueDetailsPanel)` | New component |
 | [Gantt bar](gantt-bar.md) | `AppUi::GanttChart::GanttBar` | Restyle |
 | [Comment](comment.md) | `ConversationUi::CommentItem` | Restyle |

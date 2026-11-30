@@ -12,7 +12,7 @@ function hexOf(color) {
  * The column headers of the first milestone on the board.
  */
 function columnHeaders() {
-    return [...document.querySelector('.lane-header-strip').querySelectorAll('.box-header[data-field-status]')];
+    return [...document.querySelector('.task-board__head-strip').querySelectorAll('[data-lane-head]')];
 }
 
 function columnHeader(name) {
@@ -39,7 +39,7 @@ export default function (assert) {
             assert.equal(hexOf(getComputedStyle(columnHeader(name)).borderTopColor), color);
         })
         .then('The $name column header shows the label $label', function (name, label) {
-            assert.equal(columnHeader(name).innerText.replace(/\(\d+\)/, '').trim(), label);
+            assert.equal(columnHeader(name).innerText.replace(/\d+\s*$/, '').trim(), label);
         })
         .then('The issue status badge is coloured $color', function (color) {
             let badge = document.querySelector('[data-field="issue.status"].badge');

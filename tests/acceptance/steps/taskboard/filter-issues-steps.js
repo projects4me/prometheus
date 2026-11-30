@@ -112,7 +112,7 @@ export const then = function () {
         },
         {
             'Every board lane can be sorted': (assert) => async function () {
-                let lanes = [...document.querySelectorAll('.lane.box-body')];
+                let lanes = [...document.querySelectorAll('.task-board__cards')];
                 assert.ok(lanes.length > 0, 'lanes are rendered');
                 assert.ok(lanes.every(lane => Sortable.get(lane)), 'every lane has Sortable');
             }
@@ -120,7 +120,7 @@ export const then = function () {
         {
             'The board search and the milestone tabs share one row': (assert) => async function () {
                 let search = document.querySelector(SEARCH).getBoundingClientRect();
-                let tabs = document.querySelector('.milestone-tabs').getBoundingClientRect();
+                let tabs = document.querySelector('.app-ui-tabs__list').getBoundingClientRect();
                 assert.ok(Math.abs(search.top - tabs.top) < 20 || (search.top < tabs.bottom && search.bottom > tabs.top), `search top ${search.top}, tabs top ${tabs.top}`);
             }
         },

@@ -1,200 +1,150 @@
-<div class="milestone box" data-milestone-details={{this.milestone.id}}>
-  
-  <div class="box-header with-border">
-    <div class="milestone-header-content flex-row">
-      <div class="milestone-icon {{this.milestoneBgClass}} flex-row jc-c">
-        <AppUi::Icon @name={{this.milestoneIcon}} />
-      </div>
-      
-      <div class="milestone-progress-section">
-        <div class="milestone-progress-info flex-row flex-jc-sb">
-          <strong class="progress-description">{{this.milestoneProgress}}% ({{this.completedIssuesCount}}/{{this.milestone.issues.length}} {{t "global.module.plural.issue"}})</strong>
-          <div class="flex-row">
-            <div data-milestone-time="spent">{{t "views.app.board.spent"}} {{this.spent.hours}} {{t "views.app.board.hours"}} {{this.spent.minutes}} {{t "views.app.board.minutes"}}</div>
-            <div>&nbsp;|&nbsp;</div>
-            <div data-milestone-time="estimated">{{t "views.app.board.estimated"}} {{this.estimated.hours}} {{t "views.app.board.hours"}} {{this.estimated.minutes}} {{t "views.app.board.minutes"}}</div>
-          </div>
-          <span data-milestone="dates">
-            {{date-format this.milestone.startDate 'Do MMM. YYYY'}} - {{date-format this.milestone.endDate 'Do MMM. YYYY'}}
-          </span>
-        </div>
-        
-        <div class="progress">
-          <div class="progress-bar" style={{progress-width this.milestoneProgress}} {{tooltip (t "views.app.project.detail.milestone.progress" closed=this.completedIssuesCount total=this.milestone.issues.length)}}></div>
-        </div>
-      </div>
-    </div>
+<div class="task-board__milestone" data-milestone-details={{this.milestone.id}}>
+  <div class="task-board__totals">
+    <span data-milestone-time="spent">{{t "views.app.board.spent"}} {{this.spent.hours}} {{t "views.app.board.hours"}} {{this.spent.minutes}} {{t "views.app.board.minutes"}}</span>
+    <span data-milestone-time="estimated">{{t "views.app.board.estimated"}} {{this.estimated.hours}} {{t "views.app.board.hours"}} {{this.estimated.minutes}} {{t "views.app.board.minutes"}}</span>
   </div>
 
-  <div class="lane-status-bar" data-lane-status-bar aria-label={{t "views.app.board.laneStatusBar"}}>
+  <div class="task-board__chips" data-lane-status-bar aria-label={{t "views.app.board.laneStatusBar"}}>
     {{#each @statuses as |status|}}
-      <button type="button" class="lane-status-chip {{if (eq status.name this.activeLane) "is-active"}}" data-lane-chip={{status.name}} {{on "click" (fn this.scrollToLane status.name)}}>
-        {{status-label status.name}} <span class="lane-status-chip-count">({{call (fn this.getIssuesCountForStatus status.name)}})</span>
+      <button type="button" class="task-board__chip {{if (eq status.name this.activeLane) "task-board__chip--active"}}" data-lane-chip={{status.name}} {{on "click" (fn this.scrollToLane status.name)}}>
+        {{status-label status.name}} <span class="task-board__chip-count">({{call (fn this.getIssuesCountForStatus status.name)}})</span>
       </button>
     {{/each}}
   </div>
 
-  <div class="lane-header-strip" data-lane-header-strip {{sticky-lane-headers}}>
-    <div class="lane-header-row">
+  <div class="task-board__head-strip" data-lane-header-strip {{sticky-lane-headers}}>
+    <div class="task-board__head-row">
       {{#each @statuses as |status|}}
         {{#let (includes status.name this.collapsedLanes) as |collapsed|}}
-        <div class="lane-head {{if collapsed "lane-collapsed"}}" data-lane-head={{status.name}}>
-            <div class="box-header with-border box {{get-prop @statusClass status.name}}" style={{if status.color (status-style status.name "border-top-color")}} data-field-status="{{status.name}}">
-              <div class="flex-row flex-jc-sb flex-ai-c lane-header">
-                <button type="button" class="btn btn-box-tool lane-collapse-toggle" data-lane-toggle={{status.name}} title={{t (if collapsed "views.app.board.expandLane" "views.app.board.collapseLane")}} {{on "click" (fn this.toggleLane status.name)}}>
-                  <AppUi::Icon @name={{if collapsed "angle-right" "angle-left"}} />
-                </button>
-                <div class="lane-title">
-                  <span class="lane-name">{{status-label status.name}}</span> <span class="lane-count">({{call (fn this.getIssuesCountForStatus status.name)}})</span>{{#if collapsed}} <AppUi::Icon @name="arrow-down" class="lane-drop-icon" />{{/if}}
-                </div>
-                {{#unless collapsed}}
-                  <AppUi::DottedAddButton 
-                    @onClick={{fn this.showAddIssueDialog status.name}}
-                    @title={{t "views.app.board.issue.create"}}
-                    @data-add={{concat "issue-" status.name}}
-                    @aclContext="issue.create"
-                  />
-                {{/unless}}
-              </div>
+          <div class="task-board__head {{if collapsed "task-board__head--collapsed"}}" style={{if status.color (status-style status.name "--lane-color")}} data-lane-head={{status.name}} data-field-status={{status.name}}>
+            <button type="button" class="task-board__head-toggle" data-lane-toggle={{status.name}} title={{t (if collapsed "views.app.board.expandLane" "views.app.board.collapseLane")}} aria-label={{t (if collapsed "views.app.board.expandLane" "views.app.board.collapseLane")}} aria-expanded={{if collapsed "false" "true"}} {{on "click" (fn this.toggleLane status.name)}}>
+              <AppUi::Icon @name={{if collapsed "angle-right" "angle-left"}} />
+            </button>
+            <div class="task-board__head-title">
+              <AppUi::StatusLabel @status={{status.name}} class="task-board__head-name" />
+              <span class="task-board__head-count">{{call (fn this.getIssuesCountForStatus status.name)}}</span>
+              {{#if collapsed}}<AppUi::Icon @name="arrow-down" class="task-board__head-drop" />{{/if}}
             </div>
-        </div>
+            {{#unless collapsed}}
+              <AppUi::DottedAddButton
+                @onClick={{fn this.showAddIssueDialog status.name}}
+                @title={{t "views.app.board.issue.create"}}
+                @data-add={{concat "issue-" status.name}}
+                @aclContext="issue.create"
+              />
+            {{/unless}}
+          </div>
         {{/let}}
       {{/each}}
     </div>
   </div>
 
-  <div class="milestone box-body" data-field-milestone-id={{if this.milestone.id this.milestone.id "backlog"}} {{observe-active-lane this.setActiveLane}}>
+  <div class="task-board__lanes" data-field-milestone-id={{if this.milestone.id this.milestone.id "backlog"}} {{observe-active-lane this.setActiveLane}}>
     {{#each @statuses as |status|}}
       {{#let (includes status.name this.collapsedLanes) as |collapsed|}}
-      <div class="lane {{if collapsed "lane-collapsed"}}" data-lane-name={{status.name}}>
-        
-        <div class="lane box-body lane-status-{{get-prop @statusClass status.name}}" style={{if status.color (status-style status.name "--lane-color")}} data-field-lane-group={{@group}} data-field-milestone-id={{this.milestone.id}} data-field-status="{{status.name}}" data-issue-status-id={{status.id}}>
+      <div class="task-board__lane {{if collapsed "task-board__lane--collapsed"}}" data-lane-name={{status.name}}>
+        <div class="task-board__cards" style={{if status.color (status-style status.name "--lane-color")}} data-field-lane-group={{@group}} data-field-milestone-id={{this.milestone.id}} data-field-status={{status.name}} data-issue-status-id={{status.id}}>
           <AccessControl @aclContext="issue.create">
-            <button type="button" class="lane-add-row" data-lane-add={{status.name}} {{on "click" (fn this.showAddIssueDialog status.name)}}>
+            <button type="button" class="task-board__lane-add" data-lane-add={{status.name}} {{on "click" (fn this.showAddIssueDialog status.name)}}>
               <AppUi::Icon @name="plus" />
-              <span>{{t "views.app.board.laneAdd"}} <span class="lane-add-status">{{status-label status.name}}</span></span>
+              <span>{{t "views.app.board.laneAdd"}} <span class="task-board__lane-add-status">{{status-label status.name}}</span></span>
             </button>
           </AccessControl>
           {{#if (eq (call (fn this.getIssuesCountForStatus status.name)) 0)}}
-            <div class="lane-empty" data-lane-empty={{status.name}}>
+            <div class="task-board__empty" data-lane-empty={{status.name}}>
               <AppUi::Icon @name="inbox" />
-              <span>{{t "views.app.board.laneEmpty" status=(status-label status.name)}}</span>
+              <span>{{t "views.app.board.noIssues"}}</span>
             </div>
           {{/if}}
           <AppUi::TaskBoard::IssuesProvider @issues={{this.sortedIssues}} as |issues|>
             {{#each issues as |issue|}}
               {{#if (eq issue.status status.name)}}
-                <div class="board-issue-item" style="{{laneitem-color issue.issuetype.name}}" data-field-issue-id="{{issue.id}}" data-field-issue-status="{{issue.status}}" data-field-issue-milestone="{{issue.milestoneId}}">
-                  <div class="flex-row flex-ai-c issue-card-meta flex-jc-sb">
-                    <div class="flex-row flex-ai-c issue-card-meta-left">
-                      <span class="issue-number">#{{issue.issueNumber}}</span>
-                      <span class="issue-priority badge priority-{{issue.priority}}">
-                        <AppUi::PriorityIcon @priority={{issue.priority}} />
-                        {{t (concat "views.app.issue.lists.priority." issue.priority)}}
-                      </span>
-                    </div>
-                    <button type="button" class="btn btn-box-tool issue-card-move" data-issue-move data-test-issue-move title={{t "views.app.board.move.action"}} aria-label={{t "views.app.board.move.action"}} {{on "click" (fn this.openMoveIssue issue)}}>
+                {{#let (call (fn this.getBlockers issue)) as |blockers|}}
+                <article class="task-card {{if blockers.length "task-card--blocked"}} {{if (eq issue.id @selectedIssueId) "task-card--selected"}}" style="{{laneitem-color issue.issuetype.name}}" data-field-issue-id="{{issue.id}}" data-field-issue-status="{{issue.status}}" data-field-issue-milestone="{{issue.milestoneId}}">
+                  <div class="task-card__meta">
+                    <span class="task-card__number">#{{issue.issueNumber}}</span>
+                    <span class="task-card__priority" title={{t (concat "views.app.issue.lists.priority." issue.priority)}}>
+                      <AppUi::PriorityIcon @priority={{issue.priority}} />
+                    </span>
+                    <button type="button" class="task-card__move" data-issue-move data-test-issue-move title={{t "views.app.board.move.action"}} aria-label={{t "views.app.board.move.action"}} {{on "click" (fn this.openMoveIssue issue)}}>
                       <AppUi::Icon @name="arrows" />
                     </button>
                   </div>
 
-                  {{!-- Issue card subject --}}
-                  <div class="issue-card-subject">
-                    <LinkTo @route="app.project.issue.page" @disabledClass="navigate-issue-quick-view" @disabled={{true}} @model={{issue.issueNumber}} title={{issue.subject}} {{on "click" (fn @selectIssue issue)}}>
-                      {{issue.subject}}
-                    </LinkTo>
-                  </div>
+                  <button type="button" class="task-card__subject" title={{issue.subject}} data-issue-subject {{on "click" (fn this.openCard issue)}}>
+                    {{issue.subject}}
+                  </button>
 
                   {{#if issue.parentissue}}
-                    <div class="issue-parent-reference">
+                    <div class="task-card__parent">
                       <span>{{t "views.app.issue.create.parentIssue"}}:</span>
-                      <LinkTo
-                        @route="app.project.issue.page"
-                        @disabledClass="navigate-issue-quick-view"
-                        @disabled={{true}}
-                        @model={{issue.parentissue.issueNumber}}
-                        {{on "click" (fn @selectIssue issue.parentissue)}}
-                      >
-                        #{{issue.parentissue.issueNumber}}
-                      </LinkTo>
+                      <button type="button" class="task-card__parent-link" {{on "click" (fn this.openCard issue.parentissue)}}>#{{issue.parentissue.issueNumber}}</button>
                     </div>
                   {{/if}}
 
-                  {{!-- Issue card effort --}}
-                  <div class="flex-row flex-ai-c flex-jc-sb issue-card-effort">
+                  <div class="task-card__effort">
                     <span><AppUi::Icon @name="clock-o" /> {{t "views.app.board.estimated"}}: {{call (fn this.getIssueTimeLabel issue "estimated")}}</span>
                     <span><AppUi::Icon @name="hourglass-half" /> {{t "views.app.board.spent"}}: {{call (fn this.getIssueTimeLabel issue "spent")}}</span>
                   </div>
 
-                  {{!-- Issue card time left --}}
                   {{#let (call (fn this.getIssueTimeLeftMeta issue)) as |timeLeftMeta|}}
                     {{#if timeLeftMeta.isVisible}}
-                      <div class="issue-card-time-left-wrap">
-                        <div class="issue-card-time-left {{if (eq timeLeftMeta.state "warning") "is-warning"}} {{if (eq timeLeftMeta.state "overdue") "is-overdue"}}">
-                          <AppUi::Icon @name={{if (eq timeLeftMeta.state "overdue") "calendar-times-o" "calendar-o"}} />
-                          {{timeLeftMeta.label}}
-                        </div>
+                      <div class="task-card__time-left {{if (eq timeLeftMeta.state "warning") "task-card__time-left--warning"}} {{if (eq timeLeftMeta.state "overdue") "task-card__time-left--overdue"}}">
+                        <AppUi::Icon @name={{if (eq timeLeftMeta.state "overdue") "calendar-times-o" "calendar-o"}} />
+                        {{timeLeftMeta.label}}
                       </div>
                     {{/if}}
                   {{/let}}
 
-                  {{!-- Issue card blocked by --}}
-                  {{#let (call (fn this.getBlockers issue)) as |blockers|}}
-                    {{#if blockers.length}}
-                      <div class="issue-card-blocked-by-wrap">
-                        <Issue::BlockedByTag @blockers={{blockers}} @projectId={{issue.projectId}} />
-                      </div>
-                    {{/if}}
-                  {{/let}}
+                  {{#if blockers.length}}
+                    <div class="task-card__blocked-by">
+                      <Issue::BlockedByTag @blockers={{blockers}} @projectId={{issue.projectId}} />
+                    </div>
+                  {{/if}}
 
-                  {{!-- Issue card footer --}}
-                  <div class="flex-row flex-jc-sb flex-ai-c issue-card-footer">
-                    <div class="issue-card-tags">
+                  <div class="task-card__footer">
+                    <div class="task-card__tags">
                       {{#if issue.issuetype.name}}
-                        <span class="badge issue-type-tag" style={{call (fn this.getIssueTypeTagStyle issue)}}>
+                        <span class="task-card__type" style={{call (fn this.getIssueTypeTagStyle issue)}}>
                           {{type-label issue.issuetype}}
                         </span>
                       {{/if}}
                       {{#if issue.infoTag}}
-                        <span class="badge info-tag">{{issue.infoTag}}</span>
+                        <span class="task-card__info-tag">{{issue.infoTag}}</span>
                       {{/if}}
                     </div>
-                  
-                      <div class="flex-row flex-ai-c flex-jc-sb issue-card-right-meta">
-                        {{#if issue.files.length}}
-                          <div class="issue-card-files-count">
-                            <AppUi::Icon @name="paperclip" /> {{issue.files.length}}
-                          </div>
-                        {{/if}}
-
-                        {{#if issue.comments.length}}
-                          <div class="issue-card-comments-count">
-                            <AppUi::Icon @name="comments-o" /> {{issue.comments.length}}
-                          </div>
-                        {{/if}}
-                        <div class="issue-card-assignee">
-                          <Issue::AssigneeSelect @issue={{issue}} @members={{@members}} @compact={{true}} />
-                        </div>
+                    <div class="task-card__counts">
+                      {{#if issue.files.length}}
+                        <span class="task-card__count" data-issue-files-count>
+                          <AppUi::Icon @name="paperclip" /> {{issue.files.length}}
+                        </span>
+                      {{/if}}
+                      {{#if issue.comments.length}}
+                        <span class="task-card__count" data-issue-comments-count>
+                          <AppUi::Icon @name="comments-o" /> {{issue.comments.length}}
+                        </span>
+                      {{/if}}
+                      <div class="task-card__assignee">
+                        <Issue::AssigneeSelect @issue={{issue}} @members={{@members}} @compact={{true}} />
                       </div>
+                    </div>
                   </div>
-                  
+
                   {{#if issue.isSaving}}
-                    <div class="item-overlay" {{lock-item}}>
+                    <div class="task-card__saving" {{lock-item}}>
                       <div class="dot-pulse"></div>
                     </div>
                   {{/if}}
-
-                </div>
+                </article>
+                {{/let}}
               {{/if}}
             {{/each}}
           </AppUi::TaskBoard::IssuesProvider>
-
         </div>
       </div>
       {{/let}}
     {{/each}}
   </div>
-
 </div>
 
 {{!-- Add Issue Modal --}}

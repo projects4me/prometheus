@@ -70,7 +70,7 @@ export default function (assert) {
 	.then('User should see "$tagText" info tag on first issue', function (tagText) {
 		let issue = server.schema.issues.all().models[0];
 		let issueEl = document.querySelector(`[data-field-issue-id="${issue.id}"]`);
-		let infoTagEl = issueEl.querySelector('.info-tag');
+		let infoTagEl = issueEl.querySelector('.task-card__info-tag');
 		
 		assert.ok(infoTagEl, 'Info tag element should exist');
 		assert.equal(infoTagEl.innerText.trim(), tagText, `Should see "${tagText}" info tag`);
@@ -78,7 +78,7 @@ export default function (assert) {
 	.then('User should see no info tag on first issue', function () {
 		let issue = server.schema.issues.all().models[0];
 		let issueEl = document.querySelector(`[data-field-issue-id="${issue.id}"]`);
-		let infoTagEl = issueEl.querySelector('.info-tag');
+		let infoTagEl = issueEl.querySelector('.task-card__info-tag');
 		
 		assert.notOk(infoTagEl, 'Info tag element should not exist');
 	});

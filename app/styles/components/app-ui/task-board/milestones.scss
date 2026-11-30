@@ -2,653 +2,504 @@
  * Projects4Me Copyright (c) 2017. Licensing : http://legal.projects4.me/LICENSE.txt. Do not remove this line
  */
 
-// AppUi::TaskBoard::Milestones (components/app-ui/task-board/milestones.hbs): the milestone header, the lane
-// headers and lanes, and the issue cards. Scoped under .board, the Task Board page's root class, as they always were.
+// AppUi::TaskBoard::Milestones (components/app-ui/task-board/milestones.hbs): the lane heads, the lanes and the
+// issue cards. Roots: .task-board__milestone (the lanes) and .task-card (a card).
 
-.board {
-  .milestone.box-body {
-    display: flex;
-    overflow-x: auto;
-    scrollbar-width: thin;
-    padding: 0rem;
-    // Keep the board's height when every lane is collapsed (collapsed lanes stretch to it)
-    min-height: 45rem;
+.task-board__milestone {
+  min-width: 0;
+}
+
+// The milestone's time totals, under the milestone bar
+.task-board__totals {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--p4m-space-4) var(--p4m-space-16);
+  margin-bottom: var(--p4m-space-8);
+  color: var(--p4m-color-text-muted);
+  font-size: var(--p4m-font-size-small);
+}
+
+.task-board__lanes {
+  display: flex;
+  gap: var(--p4m-space-12);
+  overflow-x: auto;
+  scrollbar-width: thin;
+  // Keep the board's height when every lane is collapsed
+  min-height: 45rem;
+}
+
+// Lane heads sit in a strip of their own above the lanes. The strip is natively sticky (the sticky-lane-headers
+// modifier sets its top to the navbar's height); the row inside follows the lanes' horizontal scroll.
+.task-board__head-strip {
+  position: sticky;
+  top: 0;
+  z-index: var(--p4m-z-local-3);
+  // Clip the row sideways only, so a collapsed lane's title can hang below the strip
+  overflow-x: clip;
+  background-color: var(--p4m-color-surface-page);
+}
+
+.task-board__head-row {
+  display: flex;
+  gap: var(--p4m-space-12);
+  will-change: transform;
+}
+
+.task-board__head {
+  --lane-color: var(--p4m-color-border-strong);
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: var(--p4m-space-6);
+  width: 28rem;
+  height: var(--p4m-space-40);
+  padding: 0 var(--p4m-space-10);
+  background-color: var(--p4m-color-surface);
+  border: 1px solid var(--p4m-color-border);
+  border-top: 3px solid var(--lane-color);
+  border-radius: var(--p4m-radius-card);
+  position: relative;
+}
+
+.task-board__head-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--p4m-tap-sm);
+  height: var(--p4m-tap-sm);
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: var(--p4m-radius-control);
+  color: var(--p4m-color-text-muted);
+  cursor: pointer;
+
+  &:hover {
+    background-color: var(--p4m-color-surface-hover);
   }
+}
 
-  .lane-status-bar {
+.task-board__head-title {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: var(--p4m-space-6);
+  min-width: 0;
+  line-height: 1;
+}
+
+.task-board__head-count {
+  color: var(--p4m-color-text-muted);
+  font-size: var(--p4m-font-size-small);
+}
+
+.task-board__head-drop {
+  display: none;
+}
+
+// A collapsed lane is a 48px strip: the expand button and the label written vertically
+.task-board__head--collapsed {
+  flex-direction: column;
+  justify-content: flex-start;
+  width: var(--p4m-space-44);
+  padding: 0;
+
+  .task-board__head-title {
+    flex: 0 1 auto;
+    writing-mode: vertical-rl;
+    white-space: nowrap;
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    padding-top: var(--p4m-space-6);
+  }
+}
+
+.task-board__lane {
+  flex: 0 0 auto;
+  width: 28rem;
+  scroll-snap-align: start;
+}
+
+.task-board__cards {
+  --lane-color: var(--p4m-color-border-strong);
+  box-sizing: border-box;
+  height: 100%;
+  min-height: 45rem;
+  padding: var(--p4m-space-10);
+  background-color: var(--p4m-color-surface-muted);
+  border: 2px solid transparent;
+  border-radius: var(--p4m-radius-card);
+}
+
+// While dragging: the lanes that take the card are dashed, the one under the card is accent
+.task-board__cards--target {
+  border: 2px dashed var(--p4m-color-border-strong);
+}
+
+.task-board__cards--over {
+  border-color: var(--p4m-color-brand);
+}
+
+.task-board__cards--origin {
+  border-color: transparent;
+}
+
+.task-board__lane--collapsed {
+  width: var(--p4m-space-44);
+
+  .task-board__cards {
     display: none;
   }
 
-  // Lane headers sit in a strip of their own above the board. The strip is natively sticky (its top is set to the
-  // navbar's height by the sticky-lane-headers modifier); the row inside follows the board's horizontal scroll.
-  .lane-header-strip {
-    position: sticky;
-    top: 0;
-    z-index: 999;
-    // Clip the row sideways only, so a collapsed lane's title can hang below the strip
-    overflow-x: clip;
-    background-color: var(--p4m-color-surface);
-
-    @media (max-width: 767px) {
-      display: none;
-    }
+  .task-board__head-drop {
+    display: none;
   }
 
-  .lane-header-row {
+  &.task-board__lane--droppable {
+    outline: 2px dashed var(--p4m-color-border-strong);
+    outline-offset: -2px;
+  }
+
+  // Peek: while a card is held over the lane it opens at full width, so the card drops into its card area
+  // (utils/ui/lane-peek.js adds the class; it is never saved)
+  &.task-board__lane--peek {
+    width: 28rem;
+    outline: none;
+
+    .task-board__cards {
+      display: block;
+    }
+  }
+}
+
+.task-board__head--collapsed.task-board__lane--peek {
+  width: 28rem;
+  flex-direction: row;
+
+  .task-board__head-title {
+    flex: 1;
+    writing-mode: horizontal-tb;
+    position: static;
+    transform: none;
+    padding-top: 0;
+  }
+}
+
+.task-board__head--collapsed.task-board__lane--droppable .task-board__head-drop {
+  display: inline-block;
+}
+
+.task-board__empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--p4m-space-8);
+  padding: var(--p4m-space-40) var(--p4m-space-10);
+  color: var(--p4m-color-text-muted);
+  text-align: center;
+}
+
+.task-board__lane-add,
+.task-board__chips {
+  display: none;
+}
+
+// The phone status bar (chips) replaces the lane heads
+.task-board__chip {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  min-height: var(--p4m-tap);
+  padding: var(--p4m-space-10) var(--p4m-space-12);
+  background: transparent;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  white-space: nowrap;
+}
+
+.task-board__chip--active {
+  border-bottom-color: var(--p4m-color-brand);
+  color: var(--p4m-color-brand);
+  font-weight: var(--p4m-font-weight-bold);
+}
+
+@media (max-width: 767px) {
+  .task-board__head-strip {
+    display: none;
+  }
+
+  .task-board__chips {
     display: flex;
-    will-change: transform;
+    overflow-x: auto;
+    margin-bottom: var(--p4m-space-8);
+    border-bottom: 1px solid var(--p4m-color-border);
   }
 
-  .lane-head {
-    flex: 0 0 auto;
+  .task-board__lanes {
+    scroll-snap-type: x mandatory;
   }
 
-  @media (max-width: 767px) {
-    .lane-status-bar {
-      display: flex;
-      overflow-x: auto;
-      border: 1px solid var(--p4m-grey-200);
-      border-left: 0;
-      border-right: 0;
-    }
-
-    .lane-status-chip {
-      flex: 0 0 auto;
-      display: flex;
-      align-items: center;
-      min-height: 4.4rem;
-      padding: 1rem 1.4rem;
-      border: 1px solid var(--p4m-grey-200);
-      border-top: 0;
-      border-bottom: 0;
-      background: transparent;
-      border-radius: var(--p4m-radius-none);
-      white-space: nowrap;
-
-      &.is-active {
-        border-color: var(--p4m-color-brand);
-        color: var(--p4m-color-brand);
-        font-weight: bold;
-      }
-    }
-
-    .milestone.box-body {
-      scroll-snap-type: x mandatory;
-    }
+  .task-board__lane,
+  .task-board__lane--collapsed {
+    width: 86%;
+    flex: 0 0 86%;
   }
 
-  .lane, .lane-head {
-    height: inherit;
-    width: 22rem;
-    margin-right: 0.4rem;
-
-    .box-header {
-      height: 4rem;
-      position: relative;
-
-      z-index: 999;
-      background-color: var(--p4m-color-surface);
-    }
-
-    .milestone, .box-body {
-      min-height: 45rem;
-      height: 100%;
-      padding: 0rem;
-      border: 0.25rem solid var(--p4m-color-surface);
-    }
-
-    .box-body-border {
-      border: 0.25rem dashed var(--p4m-grey-1000);
-    }
-
-    .box-body-color {
-      border-color: var(--p4m-color-brand);
-    }
-
-    .box-body.curr-lane {
-      border-color: var(--p4m-color-surface);
-    }
-
-    .lane-empty {
-      display: none;
-    }
-
-    .lane-add-row {
-      display: none;
-    }
-
-    .lane-header {
-      gap: 0.5rem;
-      height: 100%;
-      padding: 0.4rem 0.6rem;
-      font-size: 1.3rem;
-    }
-
-    .lane-title {
-      flex: 1;
-      line-height: 1;
-    }
-
-    @media (max-width: 767px) {
-      .lane-collapse-toggle {
-        display: none;
-      }
-    }
-
-    &.lane-collapsed {
-      width: 4.5rem;
-      flex: 0 0 4.5rem;
-
-      .lane-header {
-        flex-direction: column;
-        height: 100%;
-        justify-content: center;
-        align-items: center;
-        padding: 0;
-      }
-
-      // The header is a fixed 4rem tall: keep the arrow centred in it and let the title hang below
-      .lane-title {
-        flex: 0 1 auto;
-        writing-mode: vertical-rl;
-        white-space: nowrap;
-        position: absolute;
-        top: 100%;
-        left: 50%;
-        transform: translateX(-50%);
-        padding-top: 0.5rem;
-      }
-
-      .lane-collapse-toggle {
-        order: 1;
-      }
-
-      > .box-body {
-        display: none;
-      }
-
-      .lane-drop-icon {
-        display: none;
-      }
-
-      &.lane-droppable {
-        outline: 2px dashed var(--p4m-grey-1000);
-        outline-offset: -2px;
-
-        .lane-drop-icon {
-          display: inline-block;
-          margin-top: 0.3rem;
-        }
-      }
-
-      // Peek: while a card is held over the lane it opens at full width, so the card drops into its card area
-      // (utils/ui/lane-peek.js adds the class; it is never saved)
-      &.lane-peek {
-        width: 22rem;
-        flex: 0 0 22rem;
-        outline: none;
-
-        .lane-header {
-          flex-direction: row;
-          justify-content: space-between;
-          padding: 0.4rem 0.6rem;
-        }
-
-        .lane-title {
-          flex: 1;
-          writing-mode: horizontal-tb;
-          position: static;
-          transform: none;
-          padding-top: 0;
-        }
-
-        .lane-collapse-toggle {
-          order: 0;
-        }
-
-        .lane-drop-icon {
-          display: none;
-        }
-
-        > .box-body {
-          display: block;
-        }
-      }
-    }
-
-    // Phones: one lane in view, the next peeks in; the status bar replaces the headers
-    @media (max-width: 767px) {
-      &[data-lane-name] {
-        margin-right: 0;
-        flex: 0 0 90%;
-        width: 90%;
-        scroll-snap-align: start;
-      }
-
-      > .lane {
-        width: auto;
-        margin-right: 0;
-      }
-
-      > .box-header {
-        display: none;
-      }
-
-      // Grey panel with a status-colour top border; the gap to the next lane comes from the margin
-      &[data-lane-name] {
-        margin-right: 0.8rem;
-      }
-
-      > .lane.box-body {
-        --lane-color: var(--p4m-grey-200);
-        background-color: var(--p4m-grey-45);
-        border: 0;
-        border-top: 3px solid var(--lane-color);
-
-        &.lane-status-box-info { --lane-color: var(--p4m-color-info); }
-        &.lane-status-box-primary { --lane-color: var(--p4m-color-brand); }
-        &.lane-status-box-success { --lane-color: var(--p4m-color-success); }
-        &.lane-status-box-warning { --lane-color: var(--p4m-color-warning); }
-        &.lane-status-box-danger { --lane-color: var(--p4m-color-danger); }
-      }
-
-      .lane-add-row {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 0.6rem;
-        width: 100%;
-        margin-bottom: 0.8rem;
-        padding: 1rem;
-        background: var(--p4m-grey-0);
-        border: 1px dashed var(--p4m-grey-335);
-        border-radius: var(--p4m-radius-none);
-        color: var(--p4m-color-text-muted);
-
-        .lane-add-status {
-          color: var(--p4m-color-brand);
-        }
-      }
-
-      .lane-empty {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        gap: 0.8rem;
-        padding: 4rem 1rem;
-        color: var(--p4m-color-text-muted);
-        text-align: center;
-
-        .fa {
-          font-size: 3rem;
-        }
-      }
-
-      &.lane-collapsed {
-        width: 90%;
-        flex: 0 0 90%;
-
-        > .box-body {
-          display: block;
-        }
-      }
-    }
+  .task-board__lane--collapsed .task-board__cards {
+    display: block;
   }
 
-  .box-header {
-    .filters {
-      input {
-        margin-right: 3rem;
-        width: 30rem;
-      }
-    }
-
-    .milestone-header-content {
-      .milestone-icon {
-        width: fit-content;
-        justify-content: center;
-
-        i {
-          text-align: center;
-          padding: 5px;
-          font-size: 3.5rem;
-        }
-      }
-
-      .milestone-progress-section {
-        width: 98%;
-
-        .progress {
-          height: 0.6rem;
-          background-color: var(--p4m-color-brand-subtle);
-
-          .progress-bar {
-            background-color: var(--p4m-color-brand);
-          }
-        }
-
-        .milestone-progress-info {
-          font-style: italic;
-          margin-left: 1rem;
-        }
-      }
-    }
+  .task-board__cards {
+    border-top: 3px solid var(--lane-color);
   }
 
-  .board-issue-item {
-    position: relative;
-    cursor: move;
-    margin: 0.2rem 0.2rem 0.6rem 0.2rem;
-    padding: 0.6rem 0.8rem;
-    border-left: 0.5rem solid var(--p4m-grey-65);
-    background-color: var(--p4m-color-surface);
-    user-select: none;
-    box-shadow: rgba(0, 0, 0, 0.35) 0px 2px 8px, rgba(0, 0, 0, 0.2) 0px 0px 0px 0.3px;
-    width: auto;
-
-    // Quick view icon styles
-    .issue-quick-view-icon {
-      opacity: 0;
-      transition: opacity 0.3s ease;
-      cursor: pointer;
-      font-size: 1.6rem;
-      
-      i {
-        transition: color 0.3s ease;
-        
-        &:hover {
-          color: var(--p4m-grey-400);
-        }
-      }
-    }
-
-    &:hover .issue-quick-view-icon {
-      opacity: 1;
-    }
-
-    .issue-card-meta {
-      gap: 0.8rem;
-
-      .issue-card-meta-left {
-        gap: 0.8rem;
-      }
-
-      .issue-card-move {
-        font-size: 1.4rem;
-      }
-
-      margin-bottom: 0.3rem;
-
-      .issue-number {
-        color: var(--p4m-grey-610);
-        font-size: 1.4rem;
-        font-weight: 600;
-      }
-
-      .issue-priority {
-        display: inline-flex;
-        align-items: center;
-        gap: 0.5rem;
-        background-color: var(--p4m-slate-31);
-        color: var(--p4m-slate-660);
-        border: 0.1rem solid var(--p4m-slate-130);
-        font-weight: 600;
-        font-size: 1.1rem;
-        padding: 0.1rem 0.4rem;
-
-        &.priority-low {
-          background-color: var(--p4m-green-60);
-          color: var(--p4m-green-620);
-          border-color: var(--p4m-green-180);
-        }
-
-        &.priority-medium {
-          background-color: var(--p4m-blue-45);
-          color: var(--p4m-blue-535);
-          border-color: var(--p4m-blue-135);
-        }
-
-        &.priority-high {
-          background-color: var(--p4m-red-44);
-          color: var(--p4m-red-440);
-          border-color: var(--p4m-red-145);
-        }
-
-        &.priority-critical {
-          background-color: var(--p4m-red-45);
-          color: var(--p4m-red-540);
-          border-color: var(--p4m-red-150);
-        }
-
-        &.priority-blocker {
-          background-color: var(--p4m-red-60);
-          color: var(--p4m-red-620);
-          border-color: var(--p4m-red-190);
-        }
-      }
-    }
-
-    .issue-card-subject {
-      margin-bottom: 0.5rem;
-
-      a {
-        font-size: 1.5rem;
-        line-height: 1.3;
-        text-decoration: none;
-        display: -webkit-box;
-        -webkit-box-orient: vertical;
-        -webkit-line-clamp: 3;
-        overflow: hidden;
-        overflow-wrap: anywhere;
-        word-break: break-word;
-      }
-    }
-
-    .issue-parent-reference {
-      font-size: 1.1rem;
-      margin-bottom: 0.3rem;
-      display: flex;
-      gap: 0.4rem;
-      align-items: center;
-
-      a {
-        font-size: 1.1rem;
-        font-weight: 600;
-        display: inline;
-      }
-    }    
-
-    .issue-card-effort {
-      gap: 1.2rem;
-      margin-bottom: 0.3rem;
-      font-size: 1.1rem;
-
-      span {
-        white-space: nowrap;
-      }
-    }
-
-    .issue-card-time-left-wrap,
-    .issue-card-blocked-by-wrap {
-      margin-bottom: 0.3rem;
-    }
-
-    .issue-card-time-left {
-      border: 0.1rem solid var(--p4m-slate-100);
-      background-color: var(--p4m-slate-32);
-      color: var(--p4m-slate-660);
-      border-radius: 0.8rem;
-      text-align: center;
-      font-size: 1.1rem;
-      font-weight: 600;
-      padding: 0.1rem 0.5rem;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.5rem;
-
-      &.is-warning {
-        border-color: var(--p4m-orange-190);
-        background-color: var(--p4m-orange-65);
-        color: var(--p4m-orange-675);
-      }
-
-      &.is-overdue {
-        border-color: var(--p4m-red-150);
-        background-color: var(--p4m-red-45);
-        color: var(--p4m-red-540);
-      }
-    }
-
-    .fa-ban {
-      color: var(--p4m-red-515);
-    }
-
-    .fa-angle-double-up {
-      color: var(--p4m-red-515);
-      font-weight: bold;
-    }
-
-    .fa-arrow-up {
-      color: var(--p4m-red-295);
-    }
-
-    .fa-dot-circle-o {
-      color: var(--p4m-color-brand);
-    }
-
-    .fa-arrow-down {
-      color: var(--p4m-green-435);
-    }
-
-    .fa-angle-double-down {
-      color: var(--p4m-green-675);
-      font-weight: bold;
-    }
-
-    .item-overlay {
-      background-color: inherit;
-      position: absolute;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      height: 100%;
-      width: 100%;
-      top: 0%;
-      left: 0%;
-      bottom: 0%;
-      right: 0%;
-    }
-
-    .issue-card-footer {
-      margin-top: 0.2rem;
-      margin-bottom: 0;
-      border-top: 0.1rem solid var(--p4m-grey-135);
-      padding-top: 0.4rem;
-      min-height: 4.6rem;
-      flex-wrap: wrap;
-      row-gap: 0.4rem;
-    }
-
-    .issue-card-right-meta {
-      flex: 0 0 auto;
-      flex-wrap: nowrap;
-      gap: 0.5rem;
-      margin-left: auto;
-    }
-
-    .issue-card-assignee [data-issue-assignee-toggle] {
-      display: inline-flex;
-      align-items: center;
-      white-space: nowrap;
-    }
-
-    .issue-card-comments-count, .issue-card-files-count {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.4rem;
-      min-width: 3.4rem;
-      height: 2.2rem;
-      padding: 0 0.8rem;
-      border: 0.1rem solid var(--p4m-slate-96);
-      border-radius: 0.6rem;
-      background-color: var(--p4m-slate-30);
-      color: var(--p4m-slate-575);
-      font-size: 1.2rem;
-      line-height: 1;
-
-      i {
-        color: var(--p4m-slate-465);
-        font-size: 1.2rem;
-      }
-    }
-
-    .issue-card-tags {
-      display: flex;
-      align-items: center;
-      gap: 0.6rem;
-      flex-wrap: wrap;
-      flex: 1 0 auto;
-      max-width: 100%;
-    }
-
-    .issue-type-tag {
-      border: 0.1rem solid transparent;
-      font-weight: 600;
-    }
-
-    .info-tag {
-      border: 0.1rem solid var(--p4m-crimson-660);
-    }
+  .task-board__lane-add {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--p4m-space-6);
+    width: 100%;
+    min-height: var(--p4m-tap);
+    margin-bottom: var(--p4m-space-8);
+    padding: var(--p4m-space-10);
+    background: var(--p4m-color-surface);
+    border: 1px dashed var(--p4m-color-border-strong);
+    border-radius: var(--p4m-radius-control);
+    color: var(--p4m-color-text-muted);
   }
 
-  .item-closed {
-    border-left-color: var(--p4m-color-text);
+  .task-board__lane-add-status {
+    color: var(--p4m-color-brand);
   }
+}
 
-  .item-complete {
-    border-left-color: var(--p4m-color-success);
+// An issue card
+.task-card {
+  position: relative;
+  box-sizing: border-box;
+  max-width: 100%;
+  margin-bottom: var(--p4m-space-8);
+  padding: var(--p4m-space-10);
+  background-color: var(--p4m-color-surface);
+  border: 1px solid var(--p4m-color-border);
+  border-left: 4px solid var(--p4m-color-border-strong);
+  border-radius: var(--p4m-radius-card);
+  box-shadow: var(--p4m-shadow-1);
+  cursor: grab;
+  user-select: none;
+  overflow-wrap: anywhere;
+}
+
+// A blocked card has a red edge
+.task-card--blocked {
+  border-left-color: var(--p4m-color-danger);
+}
+
+// The card open in the quick view stays selected
+.task-card--selected {
+  outline: 2px solid var(--p4m-color-brand);
+  outline-offset: -1px;
+}
+
+// A dragged card lifts with a shadow
+.task-card--dragging {
+  box-shadow: var(--p4m-shadow-2);
+  border-color: var(--p4m-color-brand);
+}
+
+.task-card__meta {
+  display: flex;
+  align-items: center;
+  gap: var(--p4m-space-8);
+  margin-bottom: var(--p4m-space-4);
+}
+
+.task-card__number {
+  flex: 1;
+  color: var(--p4m-color-text-muted);
+  font-size: var(--p4m-font-size-small);
+  font-weight: var(--p4m-font-weight-600);
+}
+
+.task-card__move {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--p4m-tap-sm);
+  min-height: var(--p4m-tap-sm);
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: var(--p4m-radius-control);
+  color: var(--p4m-color-text-muted);
+  cursor: pointer;
+
+  &:hover {
+    background-color: var(--p4m-color-surface-hover);
   }
+}
 
-  .item-deferred {
-    border-left-color: var(--p4m-color-info);
+// The subject: a button, up to three lines, then "…"
+.task-card__subject {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  width: 100%;
+  margin: 0 0 var(--p4m-space-6);
+  padding: 0;
+  background: transparent;
+  border: 0;
+  color: var(--p4m-color-text);
+  font-size: var(--p4m-font-size-body);
+  line-height: 1.3;
+  text-align: left;
+  cursor: pointer;
+
+  &:hover {
+    color: var(--p4m-color-brand-text);
   }
+}
 
-  .item-done {
-    border-left-color: var(--p4m-color-success);
+.task-card__parent {
+  display: flex;
+  gap: var(--p4m-space-4);
+  align-items: center;
+  margin-bottom: var(--p4m-space-4);
+  font-size: var(--p4m-font-size-xs);
+}
+
+.task-card__parent-link {
+  padding: 0;
+  background: transparent;
+  border: 0;
+  color: var(--p4m-color-brand-text);
+  font-weight: var(--p4m-font-weight-600);
+  cursor: pointer;
+}
+
+.task-card__effort {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--p4m-space-4) var(--p4m-space-12);
+  margin-bottom: var(--p4m-space-4);
+  color: var(--p4m-color-text-muted);
+  font-size: var(--p4m-font-size-xs);
+}
+
+.task-card__time-left {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--p4m-space-4);
+  margin-bottom: var(--p4m-space-4);
+  padding: var(--p4m-space-2) var(--p4m-space-6);
+  background-color: var(--p4m-color-surface-muted);
+  border: 1px solid var(--p4m-color-border);
+  border-radius: var(--p4m-radius-pill);
+  color: var(--p4m-color-text-muted);
+  font-size: var(--p4m-font-size-xs);
+  font-weight: var(--p4m-font-weight-600);
+}
+
+.task-card__time-left--warning {
+  background-color: var(--p4m-color-warning-bg);
+  border-color: var(--p4m-color-warning);
+  color: var(--p4m-color-text);
+}
+
+.task-card__time-left--overdue {
+  background-color: var(--p4m-color-danger-bg);
+  border-color: var(--p4m-color-danger);
+  color: var(--p4m-color-danger);
+}
+
+.task-card__blocked-by {
+  margin-bottom: var(--p4m-space-4);
+}
+
+.task-card__footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--p4m-space-4) var(--p4m-space-8);
+  margin-top: var(--p4m-space-4);
+  padding-top: var(--p4m-space-6);
+  border-top: 1px solid var(--p4m-color-border);
+}
+
+// Tags wrap; the card never grows wider than its lane
+.task-card__tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--p4m-space-6);
+  min-width: 0;
+  max-width: 100%;
+}
+
+.task-card__type {
+  padding: var(--p4m-space-2) var(--p4m-space-6);
+  border: 1px solid transparent;
+  border-radius: var(--p4m-radius-control);
+  font-size: var(--p4m-font-size-xs);
+  font-weight: var(--p4m-font-weight-600);
+}
+
+.task-card__info-tag {
+  padding: var(--p4m-space-2) var(--p4m-space-6);
+  background-color: var(--p4m-color-danger-bg);
+  border: 1px solid var(--p4m-color-danger);
+  border-radius: var(--p4m-radius-control);
+  color: var(--p4m-color-danger);
+  font-size: var(--p4m-font-size-xs);
+}
+
+.task-card__counts {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: var(--p4m-space-6);
+  margin-left: auto;
+}
+
+.task-card__count {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--p4m-space-4);
+  padding: 0 var(--p4m-space-6);
+  background-color: var(--p4m-color-surface-muted);
+  border: 1px solid var(--p4m-color-border);
+  border-radius: var(--p4m-radius-control);
+  color: var(--p4m-color-text-muted);
+  font-size: var(--p4m-font-size-xs);
+  line-height: 2;
+}
+
+.task-card__assignee {
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+
+  [data-issue-assignee-toggle] {
+    display: inline-flex;
+    align-items: center;
+    white-space: nowrap;
   }
+}
 
-  .item-feedback {
-    border-left-color: var(--p4m-color-warning);
-  }
-
-  .item-in-progress {
-    border-left-color: var(--p4m-color-brand);
-  }
-
-  .item-new {
-    border-left-color: var(--p4m-grey-200);
-  }
-
-  .item-pending {
-    border-left-color: var(--p4m-color-danger);
-  }
-
-  .info-tag {
-    background-color: color-mix(in srgb, var(--p4m-crimson-580) 78.0392%, transparent);
-    color: var(--p4m-grey-0);
-  }
-
-  .items-body {
-    height: 100%;
-  }
-
-  .curr-item {
-    border-top: 0.06rem dashed var(--p4m-color-brand);
-    border-bottom: 0.06rem dashed var(--p4m-color-brand);
-    border-right: 0.06rem dashed var(--p4m-color-brand);
-  }  
-
+// A saving card shows a loading overlay
+.task-card__saving {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: color-mix(in srgb, var(--p4m-color-surface) 70%, transparent);
+  border-radius: inherit;
 }

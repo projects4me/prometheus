@@ -12,7 +12,7 @@ import { registerDestructor } from '@ember/destroyable';
  * - sets the strip's `top` from the navbar's height;
  * - translates the header row by the board's horizontal scroll;
  * - copies each lane's width onto its header (ResizeObserver: collapse, peek, window resize);
- * - mirrors the transient `lane-peek` and `lane-droppable` lane classes onto the headers.
+ * - mirrors the transient `task-board__lane--peek` and `task-board__lane--droppable` lane classes onto the headers.
  *
  * @example
  *      <div class="lane-header-strip" {{sticky-lane-headers}}>
@@ -36,7 +36,7 @@ export default class StickyLaneHeadersModifier extends Modifier {
 	}
 
 	modify(element) {
-		const board = element.parentElement?.querySelector(':scope > .milestone.box-body');
+		const board = element.parentElement?.querySelector(':scope > .task-board__lanes');
 		if (!board) {
 			return;
 		}
@@ -47,7 +47,7 @@ export default class StickyLaneHeadersModifier extends Modifier {
 		this.teardown();
 		this.element = element;
 		this.board = board;
-		this.row = element.querySelector('.lane-header-row');
+		this.row = element.querySelector('.task-board__head-row');
 
 		this.onScroll = () => this.syncScroll();
 		this.onResize = () => this.schedule();
@@ -57,7 +57,7 @@ export default class StickyLaneHeadersModifier extends Modifier {
 		if (typeof ResizeObserver === 'function') {
 			this.resizeObserver = new ResizeObserver(() => this.schedule());
 			this.resizeObserver.observe(board);
-			board.querySelectorAll(':scope > .lane').forEach((lane) => this.resizeObserver.observe(lane));
+			board.querySelectorAll(':scope > .task-board__lane').forEach((lane) => this.resizeObserver.observe(lane));
 		}
 		if (typeof MutationObserver === 'function') {
 			this.mutationObserver = new MutationObserver(() => this.schedule());
@@ -107,7 +107,7 @@ export default class StickyLaneHeadersModifier extends Modifier {
 	 * @method syncWidths
 	 */
 	syncWidths() {
-		const lanes = Array.from(this.board.querySelectorAll(':scope > .lane'));
+		const lanes = Array.from(this.board.querySelectorAll(':scope > .task-board__lane'));
 		lanes.forEach((lane) => {
 			if (this.resizeObserver) {
 				this.resizeObserver.observe(lane);
@@ -117,7 +117,7 @@ export default class StickyLaneHeadersModifier extends Modifier {
 				return;
 			}
 			head.style.width = `${lane.getBoundingClientRect().width}px`;
-			['lane-peek', 'lane-droppable'].forEach((name) => {
+			['task-board__lane--peek', 'task-board__lane--droppable'].forEach((name) => {
 				head.classList.toggle(name, lane.classList.contains(name));
 			});
 		});

@@ -19,7 +19,7 @@ export default function (assert) {
 	})
 	.when('User clicks on first issue quick view', async function () {
 		let issue = server.schema.issues.all().models[0];
-		let issueEl = document.querySelector(`[data-field-issue-id="${issue.id}"] a`);
+		let issueEl = document.querySelector(`[data-field-issue-id="${issue.id}"] [data-issue-subject]`);
 		await click(issueEl);
 	})
 	.then('User should see $hours hours and $minutes minutes of $context time of first milestone', function (hours, minutes, context) {
@@ -32,8 +32,9 @@ export default function (assert) {
 	})
 	.then('User should see issue details section with issue subject', function () {
 		let issue = server.schema.issues.all().models[0];
-		let issueDetails = document.querySelector('.issue-details-container .issue-details .issue-title');
-		assert.equal(issueDetails.innerText.includes(issue.subject), true);
+		let panel = document.querySelector('[data-test-issue-quick-view-panel]');
+		assert.ok(panel, 'the quick view is open');
+		assert.true(panel.textContent.includes(issue.subject));
 	})
 	.given('API requests are recorded', function () {
 		recorded = [];
@@ -53,7 +54,7 @@ export default function (assert) {
 			let statusLane = document.querySelector(
 				`[data-field-status="${status}"]`
 			);
-			let match = statusLane.innerText.match(/\((\d+)\)/);
+			let match = statusLane.innerText.match(/(\d+)\s*$/);
 			assert.equal(
 				match[1],
 				issuesCount,

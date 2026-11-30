@@ -21,7 +21,7 @@ function milestoneParam() {
 export default function (assert) {
   return steps(assert)
     .when('User opens the "$key" milestone tab', async function (key) {
-      await click(`[data-milestone-tab][data-milestone-id="${key}"] > a`);
+      await click(`[data-milestone-tab][data-milestone-id="${key}"]`);
     })
     .when('User opens the board with milestone "$key"', async function (key) {
       await visit(`${BOARD_URL}?milestone=${key}`);
@@ -30,20 +30,20 @@ export default function (assert) {
       await visit(currentURL());
     })
     .when('User clicks Mark as complete checkbox', async function () {
-      await click('.milestone-tabs .milestone-mark-complete-button');
+      await click('.task-board__complete');
     })
     .then('The "$key" milestone tab is open', function (key) {
       let tab = find(`[data-milestone-tab][data-milestone-id="${key}"]`);
       assert.ok(tab, `the ${key} tab exists`);
-      assert.true(tab.classList.contains('active'), `the ${key} tab is active`);
-      assert.strictEqual(tab.querySelector('a').getAttribute('aria-expanded'), 'true', 'the tab link is expanded');
-      assert.dom(`#tab_${key}`).hasClass('active', `the ${key} pane is shown`);
-      assert.strictEqual(document.querySelectorAll('[data-milestone-tab].active').length, 1, 'one tab is active');
+      assert.true(tab.classList.contains('app-ui-tabs__tab--active'), `the ${key} tab is active`);
+      assert.strictEqual(tab.getAttribute('aria-selected'), 'true', 'the tab link is expanded');
+      assert.dom(`#tab_${key}`).hasClass('task-board__pane--open', `the ${key} pane is shown`);
+      assert.strictEqual(document.querySelectorAll('[data-milestone-tab].app-ui-tabs__tab--active').length, 1, 'one tab is active');
     })
     .then('The first milestone tab is open', function () {
       let first = find('[data-milestone-tab]');
-      assert.ok(first.classList.contains('active'), 'the first tab is active');
-      assert.strictEqual(document.querySelectorAll('[data-milestone-tab].active').length, 1, 'one tab is active');
+      assert.ok(first.classList.contains('app-ui-tabs__tab--active'), 'the first tab is active');
+      assert.strictEqual(document.querySelectorAll('[data-milestone-tab].app-ui-tabs__tab--active').length, 1, 'one tab is active');
     })
     .then('The "$key" milestone tab is gone', function (key) {
       assert.dom(`[data-milestone-tab][data-milestone-id="${key}"]`).doesNotExist(`the ${key} tab is removed`);

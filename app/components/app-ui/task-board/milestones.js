@@ -10,6 +10,7 @@ import DateUtils from 'prometheus/utils/date';
 import format from 'prometheus/utils/data/format';
 import * as dates from 'prometheus/utils/date';
 import { pushRecords } from 'prometheus/utils/array/record-list';
+import { loadCollapsedLanes, saveCollapsedLanes } from 'prometheus/utils/board/collapsed-lanes';
 
 const TIME_LEFT_WARNING_THRESHOLD_HOURS = 8;
 const TIME_LEFT_HIDDEN_STATUSES = ['done', 'deferred', 'wont_fix'];
@@ -31,6 +32,22 @@ export default class TaskBoardMilestonesComponent extends AppComponent {
 	 * @private
 	 */
 	@tracked movingIssue = null;
+
+	/**
+	 * Click on a card's subject (or its parent reference): opens the quick view; Ctrl/Cmd-click opens the issue page
+	 *
+	 * @method openCard
+	 * @param {Object} issue
+	 * @param {MouseEvent} event
+	 * @public
+	 */
+	@action openCard(issue, event) {
+		if (event?.ctrlKey || event?.metaKey) {
+			this.args.openIssue?.(issue);
+			return;
+		}
+		this.args.selectIssue?.(issue);
+	}
 
 	/**
 	 * Opens the Move modal for an issue
@@ -127,52 +144,6 @@ export default class TaskBoardMilestonesComponent extends AppComponent {
 	}
 
 	/**
-	 * This property returns the appropriate icon name based on milestone status
-	 *
-	 * @property milestoneIcon
-	 * @type String
-	 * @for TaskBoardMilestones
-	 * @public
-	 */
-	get milestoneIcon() {
-		let milestone = this.milestone;
-		let status = milestone.status;
-
-		// Check if milestone is overdue
-		if (status === 'in_progress' || status === 'planned') {
-			if (dates.isSameOrAfter(dates.now(), milestone.endDate)) {
-				status = 'overdue';
-			}
-		}
-
-		return status === 'overdue'
-			? 'exclamation-triangle'
-			: 'bullseye';
-	}
-
-	/**
-	 * This property returns the appropriate background color class based on milestone status
-	 *
-	 * @property milestoneBgClass
-	 * @type String
-	 * @for TaskBoardMilestones
-	 * @public
-	 */
-	get milestoneBgClass() {
-		let milestone = this.milestone;
-		let status = milestone.status;
-
-		// Check if milestone is overdue
-		if (status === 'in_progress' || status === 'planned') {
-			if (dates.isSameOrAfter(dates.now(), milestone.endDate)) {
-				status = 'overdue';
-			}
-		}
-
-		return status === 'overdue' ? 'bg-red' : 'bg-yellow';
-	}
-
-	/**
 	 * This function calculates and sets the progress of the milestone based on issue statuses.
 	 *
 	 * @method constructor
@@ -223,7 +194,7 @@ export default class TaskBoardMilestonesComponent extends AppComponent {
 	 * @public
 	 */
 	@action scrollToLane(statusName, event) {
-		const board = event.currentTarget.closest('.milestone.box').querySelector('.milestone.box-body');
+		const board = event.currentTarget.closest('.task-board__milestone').querySelector('.task-board__lanes');
 		const lane = Array.from(board.children).find((el) => el.getAttribute('data-lane-name') === statusName);
 		if (!lane) return;
 		this.activeLane = statusName;
@@ -231,17 +202,8 @@ export default class TaskBoardMilestonesComponent extends AppComponent {
 		board.scrollTo({ left, behavior: 'smooth' });
 	}
 
-	get collapsedLanesKey() {
-		return `board-collapsed-lanes:${this.trackedProject.getProjectId()}`;
-	}
-
 	loadCollapsedLanes() {
-		try {
-			const saved = JSON.parse(window.localStorage.getItem(this.collapsedLanesKey));
-			return Array.isArray(saved) ? saved : [];
-		} catch {
-			return [];
-		}
+		return loadCollapsedLanes(this.trackedProject.getProjectId());
 	}
 
 	/**
@@ -256,11 +218,8 @@ export default class TaskBoardMilestonesComponent extends AppComponent {
 			? this.collapsedLanes.filter((name) => name !== statusName)
 			: [...this.collapsedLanes, statusName];
 		this.collapsedLanes = names;
-		try {
-			window.localStorage.setItem(this.collapsedLanesKey, JSON.stringify(names));
-		} catch {
-			// storage unavailable: the state stays for this session only
-		}
+		saveCollapsedLanes(this.trackedProject.getProjectId(), names);
+		this.args.onLanesChange?.();
 	}
 
 	/**

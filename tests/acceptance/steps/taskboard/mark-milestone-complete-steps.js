@@ -6,20 +6,20 @@ export default function (assert) {
   return steps(assert)
     .when('User activates the "$tabName" tab', async function (tabName) {
       if (tabName === 'backlog') {
-        let backlog =  document.querySelector('.milestone-tabs li.milestone-tab[data-milestone-id="backlog"]');
+        let backlog =  document.querySelector('[data-milestone-tab][data-milestone-id="backlog"]');
         assert.ok(backlog, 'Backlog tab exists');
-        let anchor = backlog.querySelector('a[href^="#tab_"]');
+        let anchor = backlog;
         await click(anchor);
         return;
       }
       throw new Error('Only "backlog" is supported for this step. Use dedicated steps for milestone tabs.');
     })
     .when('Mark as complete checkbox is visible', async function () {
-      let el = find('.milestone-mark-complete-button');
+      let el = find('.task-board__complete');
       assert.ok(el, 'Mark as complete button is visible');
     })    
     .then('Mark as complete checkbox is not visible', async function () {
-      let el = find('.milestone-mark-complete-button');
+      let el = find('.task-board__complete');
       assert.strictEqual(!!el, false, 'Mark as complete button should not be visible');
     })
     .then('Mark as complete checkbox is unchecked', async function () {
@@ -27,13 +27,13 @@ export default function (assert) {
       assert.ok(true, 'Button state check not applicable');
     })
     .when('User clicks Mark as complete checkbox', async function () {
-      let el = find('.milestone-mark-complete-button');
+      let el = find('.task-board__complete');
       let ctx = new Context();
       ctx.set('milestoneToComplete', server.schema.milestones.find(1).name);
       await click(el);
     })
     .then('The active milestone tab is removed from the milestone tabs', async function () {
-      let tabs = document.querySelectorAll('[data-milestone-tab] a');
+      let tabs = document.querySelectorAll('[data-milestone-tab-name]');
       let ctx = new Context();
       let completedMilestone = ctx.get('milestoneToComplete');
       let milestoneTabNotFound = true;

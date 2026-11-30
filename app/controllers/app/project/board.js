@@ -13,6 +13,7 @@ import { refreshView } from 'prometheus/utils/live/reload';
 import { issueStatusLabel } from 'prometheus/utils/issue-status/label';
 
 import { objectAt } from 'prometheus/utils/array/object-at';
+import { loadCollapsedLanes } from 'prometheus/utils/board/collapsed-lanes';
 import { pushRecords, removeRecord } from 'prometheus/utils/array/record-list';
 const SAVED_SEARCH_MESSAGES = 'views.app.issue.list.savedsearch';
 
@@ -484,71 +485,6 @@ export default class AppProjectBoardController extends ProjectRelated {
     @tracked selectedIssue = null;
 
     /**
-     * The full issue details loaded for the selected issue
-     *
-     * @property selectedIssueDetails
-     * @type Object
-     * @for Board
-     */
-    @tracked selectedIssueDetails = null;
-
-    /**
-     * The issue types for the project
-     *
-     * @property issueTypes
-     * @type Array
-     * @for Board
-     */
-    @tracked issueTypes = [];
-
-    /**
-     * Loading state for issue details
-     *
-     * @property isLoadingIssueDetails
-     * @type Boolean
-     * @for Board
-     */
-    @tracked isLoadingIssueDetails = false;
-
-    /**
-     * Whether the board panel is collapsed to give the issue detail panel more space.
-     *
-     * @property isBoardCollapsed
-     * @type Boolean
-     * @for Board
-     */
-    @tracked isBoardCollapsed = false;
-
-    /**
-     * True when the quick view was opened on a phone (viewport below 768px) and so shows in
-     * AppUi::Modal instead of the side panel. Set in selectIssue, reset in closeIssueDetails.
-     *
-     * @property quickViewAsModal
-     * @type Boolean
-     * @default false
-     */
-    @tracked quickViewAsModal = false;
-
-    /**
-     * Whether the viewport is below the 768px desktop breakpoint. The single place for this check.
-     *
-     * @method isPhoneViewport
-     * @return {Boolean}
-     */
-    isPhoneViewport() {
-        return window.matchMedia('(max-width: 767px)').matches;
-    }
-
-    /**
-     * The project data loaded for the selected issue
-     *
-     * @property projectData
-     * @type Object
-     * @for Board
-     */
-    @tracked projectData = null;
-
-    /**
      * These are the actions supported by the Project Board View
      *
      * @property actions
@@ -951,8 +887,8 @@ export default class AppProjectBoardController extends ProjectRelated {
     postUpdateProcessing(issueId, elTo, elFrom) {
         Logger.debug("AppProjectBoardController::postUpdateProcessing");
         let milestoneEls = [];
-        let milestoneEl1 = elTo.closest('div.milestone.box-body');
-        let milestoneEl2 = elFrom.closest('div.milestone.box-body');
+        let milestoneEl1 = elTo.closest('.task-board__lanes');
+        let milestoneEl2 = elFrom.closest('.task-board__lanes');
         (milestoneEl1 !== milestoneEl2) && (milestoneEls.push(milestoneEl1));
         milestoneEls.push(milestoneEl2);
         Logger.debug("-AppProjectBoardController::postUpdateProcessing");
@@ -1170,21 +1106,16 @@ export default class AppProjectBoardController extends ProjectRelated {
     }
 
     /**
-     * This action is used to select an issue for displaying in the sidebar
+     * This action is used to open an issue in the quick view
      *
      * @method selectIssue
      * @param {Object} issue The issue to select
      * @public
      */
-    @action async selectIssue(issue) {
+    @action selectIssue(issue) {
         Logger.debug("AppProjectBoardController::selectIssue");
-        this.quickViewAsModal = this.isPhoneViewport();
         this.selectedIssue = issue;
         this.issue = String(issue.issueNumber);
-        this.isLoadingIssueDetails = true;
-        window.scrollTo({top: 0, behavior: 'smooth'});
-        await this.loadIssueDetails(issue);
-        this.isLoadingIssueDetails = false;
         Logger.debug("-AppProjectBoardController::selectIssue");
     }
 
@@ -1252,7 +1183,7 @@ export default class AppProjectBoardController extends ProjectRelated {
     }
 
     /**
-     * This action is used to close the issue details sidebar
+     * This action is used to close the quick view
      *
      * @method closeIssueDetails
      * @public
@@ -1261,123 +1192,77 @@ export default class AppProjectBoardController extends ProjectRelated {
         Logger.debug("AppProjectBoardController::closeIssueDetails");
         this.selectedIssue = null;
         this.issue = null;
-        this.selectedIssueDetails = null;
-        this.isLoadingIssueDetails = false;
-        this.isBoardCollapsed = false;
-        this.quickViewAsModal = false;
         Logger.debug("-AppProjectBoardController::closeIssueDetails");
     }
 
     /**
-     * Returns the Bootstrap column class for the board panel.
+     * The ids of the board's cards in lane order (top to bottom, lane by lane, collapsed lanes skipped), for the
+     * quick view's previous and next.
      *
-     * @property boardColumnClass
-     * @type String
-     * @for Board
-     */
-    get boardColumnClass() {
-        return `board-column col-md-${this.selectedIssue && !this.quickViewAsModal ? '8' : '12'}`;
-    }
-
-    /**
-     * Whether the board panel is shown: hidden only when the side panel has collapsed it.
-     *
-     * @property showBoard
-     * @type Boolean
-     */
-    get showBoard() {
-        return !(this.selectedIssue && this.isBoardCollapsed && !this.quickViewAsModal);
-    }
-
-    /**
-     * Returns the Bootstrap column class for the issue detail panel.
-     *
-     * @property issueColumnClass
-     * @type String
-     * @for Board
-     */
-    get issueColumnClass() {
-        return this.isBoardCollapsed ? 'col-md-12' : 'col-md-4';
-    }
-
-    /**
-     * Toggles the board between its expanded and collapsed states.
-     *
-     * @method toggleBoardCollapse
+     * @property quickViewOrder
+     * @type Array<String>
      * @public
      */
-    @action toggleBoardCollapse() {
-        Logger.debug("AppProjectBoardController::toggleBoardCollapse");
-        this.isBoardCollapsed = !this.isBoardCollapsed;
-        Logger.debug("-AppProjectBoardController::toggleBoardCollapse");
+    get quickViewOrder() {
+        // read so the order recomputes when a lane is collapsed or expanded
+        this.lanesRevision;
+        let milestone = (this.milestoneList || []).find((item) => (item.id ? String(item.id) : 'backlog') === String(this.milestone ?? ''))
+            || objectAt(this.milestoneList || [], 0);
+        let collapsed = loadCollapsedLanes(this.trackedProject.getProjectId());
+        let issues = (milestone?.issues || []).slice().sort((a, b) => new Date(b.dateModified) - new Date(a.dateModified));
+        let order = [];
+        (this.statuses || []).forEach((status) => {
+            if (collapsed.includes(status.name)) {
+                return;
+            }
+            issues.filter((issue) => issue.status === status.name).forEach((issue) => order.push(String(issue.id)));
+        });
+        return order;
     }
 
     /**
-     * This method loads the full issue details similar to the page route
+     * Bumped when a lane is collapsed or expanded, so quickViewOrder recomputes (collapsed lanes live in storage)
      *
-     * @method loadIssueDetails
-     * @param {Object} issue The issue to load details for
+     * @property lanesRevision
+     * @type Number
+     * @protected
+     */
+    @tracked lanesRevision = 0;
+
+    /**
+     * A lane was collapsed or expanded
+     *
+     * @method lanesChanged
      * @public
      */
-    async loadIssueDetails(issue) {
-        Logger.debug("AppProjectBoardController::loadIssueDetails");
-        let projectId = this.trackedProject.getProjectId();
-        let issueNumber = issue.get('issueNumber');
-        
-        let options = {
-            query: `((Issue.issueNumber : ${issueNumber}) AND (Issue.projectId : ${projectId}))`,
-            sort: 'Issue.issueNumber,comments.dateCreated',
-            order: 'ASC',
-            rels: 'comments,parentissue,assignedTo,ownedBy,modifiedBy,reportedBy,issuetype,files,spent,estimated,conversationroom,watchers',
-            limit: -1,
-        };
+    @action lanesChanged() {
+        this.lanesRevision += 1;
+    }
 
-        let _projectOptions = {
-            query: `(Project.id : ${projectId})`,
-            rels: 'issuestatuses,issuetypes',
-            limit: -1,
-        };
-
-        try {
-            if(this.projectData === null) {
-                let project = await this.store.query('project', _projectOptions);
-                this.projectData = objectAt(project, 0);
-            }
-            
-            if(this.projectData.issuestatuses === undefined || this.projectData.issuestatuses.length === 0) {
-                let issueStatuses = await this.store.query('issuestatus', {
-                    query: `(Issuestatus.system : 1)`,
-                    limit: -1,
-                });
-                this.projectData.issuestatuses = issueStatuses;
-            }
-
-            let issueResult = await this.store.query('issue', options);
-            let fullIssue = objectAt(issueResult, 0);
-
-            this.selectedIssueDetails = fullIssue;
-            this.issueTypes = this.projectData.issuetypes || [];
-
-            Logger.debug("-AppProjectBoardController::loadIssueDetails");
-        } catch (error) {
-            Logger.error("AppProjectBoardController::loadIssueDetails - Error:", error);
-            this.errorManager.handleError(error, {
-                moduleName: 'issue'
-            });
+    /**
+     * The quick view's previous / next: opens that card's issue
+     *
+     * @method navigateQuickView
+     * @param {String} issueId
+     * @public
+     */
+    @action navigateQuickView(issueId) {
+        let issue = this.findIssueAcrossMilestones(issueId);
+        if (issue) {
+            this.selectIssue(issue);
         }
     }
 
     /**
-     * Callback invoked after an assignee update from the issue details panel.
-     * Pointer-events cleanup is handled by the lock-item modifier.
+     * True when the project has no milestone and no backlog issue yet
      *
-     * @method postUpdateAssignee
-     * @param {Object} issue The issue that was updated
+     * @property hasNothingToPlan
+     * @type Boolean
      * @public
      */
-    @action postUpdateAssignee(issue) {
-        Logger.debug("AppProjectBoardController::postUpdateAssignee", issue?.id);
-        Logger.debug("-AppProjectBoardController::postUpdateAssignee");
+    get hasNothingToPlan() {
+        let list = this.milestoneList || [];
+        return list.every((milestone) => !milestone.id && !(milestone.issues?.length));
     }
 
     /**

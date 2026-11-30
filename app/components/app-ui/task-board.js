@@ -283,40 +283,39 @@ export default class TaskBoardComponent extends AppComponent {
 	}
 
 	/**
-	 * Tab click: opens the clicked milestone
+	 * Tab click: opens the milestone with the key (its id, or `backlog`)
 	 *
-	 * @method selectMilestone
-	 * @param {Object} milestone The clicked milestone
-	 * @param {Event} event The click event
+	 * @method selectMilestoneByKey
+	 * @param {String} key
 	 * @public
 	 */
 	@action
-	selectMilestone(milestone, event) {
-		event?.preventDefault();
-		this.changeMilestone(milestone);
+	selectMilestoneByKey(key) {
+		this.changeMilestone((this.args.milestones || []).find((item) => milestoneKey(item) === String(key)));
 	}
 
 	/**
-	 * The milestone shown in the phone dropdown: the open one
+	 * The label of a milestone's tab: its type and name
 	 *
-	 * @property selectedMilestone
-	 * @type Object
-	 * @public
-	 */
-	get selectedMilestone() {
-		return this.activeMilestone;
-	}
-
-	/**
-	 * Phone dropdown change: opens the chosen milestone, like a tab click
-	 *
-	 * @method selectMilestoneFromDropdown
-	 * @param {Object} milestone The chosen milestone
+	 * @method milestoneLabel
+	 * @param {Object} milestone
+	 * @return {String}
 	 * @public
 	 */
 	@action
-	selectMilestoneFromDropdown(milestone) {
-		this.changeMilestone(milestone);
+	milestoneLabel(milestone) {
+		return `${this.intl.t(`views.app.milestone.lists.type.${milestone.milestoneType}`)} ${milestone.name}`;
+	}
+
+	/**
+	 * The number of open issues of the open milestone, which move to the next milestone when it is completed
+	 *
+	 * @property openIssuesCount
+	 * @type Number
+	 * @public
+	 */
+	get openIssuesCount() {
+		return (this.activeMilestone?.issues?.length || 0) - this.completedIssuesCount;
 	}
 
 	/**

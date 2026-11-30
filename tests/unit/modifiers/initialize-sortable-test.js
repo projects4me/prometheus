@@ -39,7 +39,7 @@ module('Unit | Modifier | initialize-sortable', function () {
 
     test('crossing the breakpoint updates the Sortable disabled option', function (assert) {
         let lane = document.createElement('div');
-        lane.className = 'lane box-body';
+        lane.className = 'task-board__cards';
         document.body.appendChild(lane);
         let sortable = new Sortable(lane, { disabled: false });
         let fake = { phoneQuery: { matches: true }, named: {} };
@@ -68,13 +68,13 @@ module('Unit | Modifier | initialize-sortable', function () {
 
     test('a drop in a peeked lane card area saves its status and the lane collapses again', function (assert) {
         let lane = document.createElement('div');
-        lane.className = 'lane lane-collapsed lane-peek';
+        lane.className = 'task-board__lane task-board__lane--collapsed task-board__lane--peek';
         let laneBody = document.createElement('div');
-        laneBody.className = 'lane box-body';
+        laneBody.className = 'task-board__cards';
         lane.appendChild(laneBody);
         let fromLane = document.createElement('div');
         let from = document.createElement('div');
-        from.className = 'lane box-body';
+        from.className = 'task-board__cards';
         fromLane.appendChild(from);
         let item = document.createElement('div');
         laneBody.appendChild(item);
@@ -86,15 +86,15 @@ module('Unit | Modifier | initialize-sortable', function () {
             lanePeek: {
                 stop: () => {
                     stopped++;
-                    lane.classList.remove('lane-peek');
+                    lane.classList.remove('task-board__lane--peek');
                 }
             }
         };
         InitializeSortable.prototype._onEnd.call(fake, { to: laneBody, from, item });
         assert.deepEqual(calls, [[item, laneBody, from]], 'saved through updateIssue with the lane card area');
         assert.strictEqual(stopped, 1, 'the peek stops on drag end');
-        assert.false(lane.classList.contains('lane-peek'));
-        assert.true(lane.classList.contains('lane-collapsed'), 'the lane is collapsed again');
+        assert.false(lane.classList.contains('task-board__lane--peek'));
+        assert.true(lane.classList.contains('task-board__lane--collapsed'), 'the lane is collapsed again');
     });
 
     test('drag end stops the lane peek even when the card is put back', function (assert) {
@@ -107,7 +107,7 @@ module('Unit | Modifier | initialize-sortable', function () {
 
     test('collapsed lanes keep their card area Sortable for the peek drop', function (assert) {
         let board = document.createElement('div');
-        board.innerHTML = '<div class="lane lane-collapsed"><div class="lane box-body"></div></div>';
+        board.innerHTML = '<div class="task-board__lane task-board__lane--collapsed"><div class="task-board__cards"></div></div>';
         document.body.appendChild(board);
         let fake = {
             element: board,
@@ -115,7 +115,7 @@ module('Unit | Modifier | initialize-sortable', function () {
             _setupMilestoneTabsAsSortable: () => {}
         };
         InitializeSortable.prototype._attachSortableToLanes.call(fake);
-        let body = board.querySelector('.lane.box-body');
+        let body = board.querySelector('.task-board__cards');
         assert.ok(Sortable.get(body), 'the hidden card area has its Sortable');
         Sortable.get(body).destroy();
         board.remove();
@@ -124,12 +124,12 @@ module('Unit | Modifier | initialize-sortable', function () {
     test('every milestone tab but the open one is a drop target, and the drop zones follow the open tab', function (assert) {
         let board = document.createElement('div');
         board.innerHTML = ['backlog', '5', '6'].map((id) =>
-            `<li data-milestone-tab data-milestone-id="${id}"><a></a><div class="drop-zone-area"></div></li>`).join('');
+            `<li data-milestone-tab data-milestone-id="${id}"><a></a><div class="task-board__drop-zone"></div></li>`).join('');
         document.body.appendChild(board);
         let fake = { element: board, named: { activeMilestoneId: '5' } };
         Object.defineProperty(fake, 'activeMilestoneId', { get: () => read('activeMilestoneId', fake) });
         fake._isActiveTab = InitializeSortable.prototype._isActiveTab;
-        let zone = (id) => board.querySelector(`[data-milestone-id="${id}"] .drop-zone-area`);
+        let zone = (id) => board.querySelector(`[data-milestone-id="${id}"] .task-board__drop-zone`);
 
         InitializeSortable.prototype._setupMilestoneTabsAsSortable.call(fake);
         assert.notOk(zone('5').sortable, 'the open tab is not a drop target');

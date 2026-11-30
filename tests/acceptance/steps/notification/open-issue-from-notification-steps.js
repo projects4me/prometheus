@@ -142,8 +142,8 @@ export const then = function () {
 						'The quick view shows the issue of the notification'
 					);
 					assert.ok(
-						find('.board-panel-divider'),
-						'The quick view is open next to the board'
+						find('[data-test-issue-quick-view]'),
+						'The quick view is open over the board'
 					);
 				}
 		},

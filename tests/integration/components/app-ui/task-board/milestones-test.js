@@ -43,7 +43,7 @@ module('Integration | Component | app-ui/task-board/milestones', function (hooks
             </div>
         `);
 
-        let link = this.element.querySelector('.issue-card-subject a');
+        let link = this.element.querySelector('[data-issue-subject]');
         assert.ok(link, 'subject link is rendered');
         assert.strictEqual(link.getAttribute('title'), subject, 'subject link has the full subject as title');
 
@@ -83,43 +83,15 @@ module('Integration | Component | app-ui/task-board/milestones', function (hooks
         assert.strictEqual(chips.length, 3, 'one chip per status');
         assert.ok(chips[0].textContent.includes('(2)'), 'chip shows the count');
 
-        let board = this.element.querySelector('.milestone.box-body');
+        let board = this.element.querySelector('.task-board__lanes');
         let scrolls = [];
         board.scrollTo = (options) => scrolls.push(options);
 
         await click('[data-lane-chip="done"]');
-        assert.ok(chips[2].classList.contains('is-active'), 'tapped chip is highlighted');
+        assert.ok(chips[2].classList.contains('task-board__chip--active'), 'tapped chip is highlighted');
         assert.strictEqual(scrolls.length, 1, 'the board is asked to scroll once');
         assert.strictEqual(typeof scrolls[0].left, 'number', 'to the position of the lane');
         window.IntersectionObserver = RealObserver;
-    });
-
-    test('phone dropdown lists the milestones and switching shows that milestone', async function (assert) {
-        this.set('milestones', [
-            { id: null, name: 'Backlog', milestoneType: 'backlog', issues: [{ id: 1 }] },
-            { id: 5, name: 'Sprint 5', milestoneType: 'sprint', issues: [] }
-        ]);
-        this.set('statuses', []);
-        this.set('statusClass', {});
-        this.set('noop', () => 0);
-        this.set('activeMilestoneId', null);
-        this.set('changeMilestone', (key) => {
-            assert.step(`change ${key}`);
-            this.set('activeMilestoneId', key);
-        });
-
-        await render(hbs`
-            <AppUi::TaskBoard @milestones={{this.milestones}} @activeMilestoneId={{this.activeMilestoneId}} @onMilestoneChange={{this.changeMilestone}} @statuses={{this.statuses}} @statusClass={{this.statusClass}} @selectIssue={{this.noop}} @getMilestoneProgress={{this.noop}} @getCompletedIssuesCount={{this.noop}} />
-        `);
-
-        assert.dom('[data-milestone-select-row] .milestone-mark-complete-mobile').doesNotExist('no Complete button for Backlog');
-        await click('[data-milestone-select-row] .ember-power-select-trigger');
-        let options = document.querySelectorAll('.ember-power-select-option');
-        assert.strictEqual(options.length, 2, 'one option per milestone');
-        await click(options[1]);
-        assert.dom('#tab_5').hasClass('active', 'the chosen milestone pane is shown');
-        assert.dom('[data-milestone-select-row] .milestone-mark-complete-mobile').exists('Complete button shows for a sprint');
-        assert.verifySteps(['change 5'], 'the dropdown reports the change instead of clicking the tab');
     });
 
     test('the open tab follows @activeMilestoneId and a tab click reports the change', async function (assert) {
@@ -138,19 +110,18 @@ module('Integration | Component | app-ui/task-board/milestones', function (hooks
             <AppUi::TaskBoard @milestones={{this.milestones}} @activeMilestoneId={{this.activeMilestoneId}} @onMilestoneChange={{this.changeMilestone}} @statuses={{this.statuses}} @statusClass={{this.statusClass}} @selectIssue={{this.noop}} @getMilestoneProgress={{this.noop}} @getCompletedIssuesCount={{this.noop}} />
         `);
 
-        assert.dom('[data-milestone-id="6"]').hasClass('active', 'the tab from the argument is open');
-        assert.dom('[data-milestone-id="6"] > a').hasAttribute('aria-expanded', 'true');
-        assert.dom('[data-milestone-id="backlog"]').doesNotHaveClass('active');
-        assert.dom('#tab_6').hasClass('active', 'its pane is shown');
-        assert.dom('[data-milestone-id="6"] > a').doesNotHaveAttribute('data-toggle', 'Bootstrap no longer switches the tabs');
+        assert.dom('[data-milestone-id="6"]').hasClass('app-ui-tabs__tab--active', 'the tab from the argument is open');
+        assert.dom('[data-milestone-id="6"]').hasAttribute('aria-selected', 'true');
+        assert.dom('[data-milestone-id="backlog"]').doesNotHaveClass('app-ui-tabs__tab--active');
+        assert.dom('#tab_6').hasClass('task-board__pane--open', 'its pane is shown');
 
-        await click('[data-milestone-id="backlog"] > a');
+        await click('[data-milestone-id="backlog"]');
         assert.verifySteps(['change backlog'], 'a tab click reports the backlog key');
-        assert.dom('[data-milestone-id="6"]').hasClass('active', 'the tab stays until the owner changes the argument');
+        assert.dom('[data-milestone-id="6"]').hasClass('app-ui-tabs__tab--active', 'the tab stays until the owner changes the argument');
 
         this.set('activeMilestoneId', 'unknown');
-        assert.dom('[data-milestone-id="backlog"]').hasClass('active', 'an unknown milestone opens the first tab');
-        assert.dom('#tab_backlog').hasClass('active');
+        assert.dom('[data-milestone-id="backlog"]').hasClass('app-ui-tabs__tab--active', 'an unknown milestone opens the first tab');
+        assert.dom('#tab_backlog').hasClass('task-board__pane--open');
     });
 
     test('an empty lane shows the empty state, a filled lane does not', async function (assert) {
@@ -178,7 +149,7 @@ module('Integration | Component | app-ui/task-board/milestones', function (hooks
         assert.dom('[data-lane-empty="open"]').doesNotExist('a lane with issues has no empty state');
         assert.dom('[data-lane-empty="inprogress"]').exists('an empty lane has the empty state');
         assert.dom('[data-lane-empty="inprogress"] .fa-inbox').exists('the empty state has the inbox icon');
-        assert.dom('[data-lane-empty="inprogress"] span').hasText(/^No issues in /, 'the empty state names the status');
+        assert.dom('[data-lane-empty="inprogress"] span').hasText('No issues', 'the empty state says so');
     });
 
     test('every lane starts with an add row that opens the add issue dialog', async function (assert) {
@@ -206,7 +177,7 @@ module('Integration | Component | app-ui/task-board/milestones', function (hooks
         assert.dom('[data-lane-add]').exists({ count: 2 }, 'filled and empty lanes both have the row');
         assert.dom('[data-lane-add="inprogress"] .fa-plus').exists('the row has the plus icon');
         assert.dom('[data-lane-add="inprogress"]').includesText('Add to', 'the row says what it does');
-        assert.dom('[data-lane-add="inprogress"] .lane-add-status').exists('the status label is in its own span');
+        assert.dom('[data-lane-add="inprogress"] .task-board__lane-add-status').exists('the status label is in its own span');
     });
 
     test('the add row is hidden without issue.create', async function (assert) {
@@ -269,7 +240,7 @@ module('Integration | Component | app-ui/task-board/milestones', function (hooks
 
         this.element.querySelector('.board').style.width = '260px';
 
-        let toggle = this.element.querySelector('.issue-card-assignee [data-issue-assignee-toggle]');
+        let toggle = this.element.querySelector('.task-card__assignee [data-issue-assignee-toggle]');
         let caret = toggle.querySelector('.fa-caret-down');
         let avatar = toggle.firstElementChild;
         let avatarBox = avatar.getBoundingClientRect();
@@ -278,7 +249,7 @@ module('Integration | Component | app-ui/task-board/milestones', function (hooks
         assert.strictEqual(window.getComputedStyle(toggle).display, 'inline-flex', 'toggle is inline-flex');
         let sameLine = caretBox.top < avatarBox.bottom;
         assert.true(sameLine, 'caret is on the same line as the avatar');
-        assert.strictEqual(window.getComputedStyle(this.element.querySelector('.issue-card-right-meta')).flexShrink, '0', 'right meta does not shrink');
+        assert.strictEqual(window.getComputedStyle(this.element.querySelector('.task-card__counts')).flexShrink, '0', 'right meta does not shrink');
     });
 
     test('the Blocked by tag sits between the time-left row and the footer, only on blocked cards', async function (assert) {
@@ -312,11 +283,11 @@ module('Integration | Component | app-ui/task-board/milestones', function (hooks
         `);
 
         assert.dom('[data-test-blocked-by]').exists({ count: 2 }, 'only the two blocked cards show the tag');
-        let cards = [...this.element.querySelectorAll('.issue-card-blocked-by-wrap')];
-        assert.dom('.issue-card-time-left-wrap').exists({ count: 2 }, 'the deferred card has no time-left row');
+        let cards = [...this.element.querySelectorAll('.task-card__blocked-by')];
+        assert.dom('.task-card__time-left').exists({ count: 2 }, 'the deferred card has no time-left row');
         cards.forEach((wrap) => {
-            assert.true(wrap.nextElementSibling?.classList.contains('issue-card-footer'), 'the tag row is directly above the footer');
-            assert.dom('.issue-card-footer [data-test-blocked-by]').doesNotExist();
+            assert.true(wrap.nextElementSibling?.classList.contains('task-card__footer'), 'the tag row is directly above the footer');
+            assert.dom('.task-card__footer [data-test-blocked-by]').doesNotExist();
             assert.strictEqual(wrap.textContent.replace(/\s+/g, ' ').trim(), 'Blocked by #99');
         });
     });

@@ -24,41 +24,16 @@ Feature: Board collapse functionality | Taskboard
     And There is custom callback for board issues
     When User navigates to app/project/project_1/board
 
-  Scenario: Divider handle is not visible when no issue is open
+  Scenario: The quick view is closed until a card is opened
 
-    Then User should not see the panel divider handle
+    Then User should not see the board quick view
+    And User should see the task board content
 
-  Scenario: Divider handle becomes visible when an issue is opened
-
-    Given User clicks on first issue on the board to open details
-    Then User should see the panel divider handle
-
-  Scenario: Board is hidden when the divider handle is clicked
+  Scenario: Opening a card shows the quick view over the board, which stays in place
 
     Given User clicks on first issue on the board to open details
-    When User clicks the panel divider handle
-    Then User should not see the task board content
-
-  Scenario: Issue details panel expands to full width when board is collapsed
-
-    Given User clicks on first issue on the board to open details
-    When User clicks the panel divider handle
-    Then The issue details panel should be in full width mode
-
-  Scenario: Board expands again when divider handle is clicked again
-
-    Given User clicks on first issue on the board to open details
-    And User clicks the panel divider handle
-    When User clicks the panel divider handle to expand
-    Then User should see the task board content
-    And User should see the panel divider handle
-
-  Scenario: Issue details panel returns to default width after board is expanded
-
-    Given User clicks on first issue on the board to open details
-    And User clicks the panel divider handle
-    When User clicks the panel divider handle to expand
-    Then The issue details panel should be in default width mode
+    Then User should see the board quick view
+    And User should see the task board content
 
   Scenario: A status lane collapses and expands
 
