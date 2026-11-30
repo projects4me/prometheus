@@ -78,11 +78,11 @@ export default function (assert) {
 			await visit(page === 'edit' ? '/app/agent/edit/no-such-agent' : '/app/agent/no-such-agent');
 		})
 		.then('The page not found error is shown', function () {
-			assert.ok(document.querySelector('.error-page .headline.text-warning'), 'The 404 error page is shown');
+			assert.ok(document.querySelector('[data-test-error-404]'), 'The 404 error page is shown');
 			assert.notOk(document.querySelector('[data-agent-box="header"]'), 'No agent is shown');
 		})
 		.then('The server error is shown', function () {
-			assert.ok(document.querySelector('.error-page .headline.text-red'), 'The 500 error page is shown');
+			assert.ok(document.querySelector('[data-test-error-500]'), 'The 500 error page is shown');
 			assert.notOk(document.querySelector('[data-agent-box="header"]'), 'No agent is shown');
 		})
 		.when('User opens the detail page of agent "$name"', async function (name) {

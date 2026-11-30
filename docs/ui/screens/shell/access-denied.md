@@ -48,6 +48,8 @@ Say which page the user can't open and why, and how to get access.
 - **Role changed while on the page**: the page doesn't re-check. "Go back" retries the original route.
 
 ## Change from today
+- Built (aprom-5167): `app/templates/app/access-denied.hbs` renders `Errors::403` (`AppUi::ErrorPage` with a "Go back" button),
+  so the page is no longer blank. Not built yet: role names, the `from` param and the page name in the text.
 - Today `app.access-denied` renders an empty template inside the shell, so the user sees a blank content area.
   It gets the message block. The 403 error component (`Errors::403`, "Forbidden") uses the same block.
 - Redirects add the `from` query param so the page can be named.

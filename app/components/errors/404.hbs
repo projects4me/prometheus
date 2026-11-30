@@ -1,12 +1,5 @@
-<div class="error-page">
-  <h2 class="headline text-warning">404</h2>
-  <div class="error-content">
-      <h3>
-          <AppUi::Icon @name="warning" class="text-yellow" />
-          {{t "errors.api.pageNotFound"}}
-      </h3>
-      <p>
-          {{t "errors.api.returnTo"}} <a href="/app">{{t "errors.api.homepage"}}</a>
-      </p>
-  </div>
-</div>
+<AppUi::ErrorPage @code="404" @title={{t "errors.api.pageNotFoundTitle"}} @text={{t "errors.api.pageNotFoundText"}} data-test-error-404>
+  <AppUi::Button @variant="primary" @onClick={{this.goToDashboard}} data-test-error-dashboard>
+    {{t "errors.api.goToDashboard"}}
+  </AppUi::Button>
+</AppUi::ErrorPage>

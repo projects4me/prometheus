@@ -1,9 +1,5 @@
-<div class="error-page">
-  <h2 class="headline text-warning">403</h2>
-  <div class="error-content">
-      <h3>
-          <AppUi::Icon @name="warning" class="text-yellow" />
-          {{t "errors.api.forbidden"}}
-      </h3>
-  </div>
-</div>
+<AppUi::ErrorPage @code="403" @title={{t "errors.api.forbiddenTitle"}} @text={{t "errors.api.forbiddenText"}} data-test-error-403>
+  <AppUi::Button @icon="arrow-left" @onClick={{this.goBack}} data-test-error-back>
+    {{t "errors.api.goBack"}}
+  </AppUi::Button>
+</AppUi::ErrorPage>

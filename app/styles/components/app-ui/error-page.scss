@@ -1,0 +1,47 @@
+// AppUi::ErrorPage: the centred message block of the 403, 404 and 500 pages (aprom-5167).
+.app-ui-error-page {
+  box-sizing: border-box;
+  max-width: var(--p4m-space-600);
+  margin: var(--p4m-space-20) auto var(--p4m-space-0);
+  padding: var(--p4m-space-0) var(--p4m-space-15);
+  text-align: center;
+  overflow-wrap: anywhere;
+
+  &__code {
+    margin: var(--p4m-space-0);
+    color: var(--p4m-color-text-muted);
+    font-size: var(--p4m-font-size-45);
+    font-weight: var(--p4m-font-weight-300);
+    line-height: 1;
+    opacity: 0.5;
+  }
+
+  &__title {
+    margin: var(--p4m-space-10) var(--p4m-space-0);
+    color: var(--p4m-color-text);
+    font-size: var(--p4m-font-size-25);
+    font-weight: var(--p4m-font-weight-300);
+  }
+
+  &__text {
+    margin: var(--p4m-space-0) var(--p4m-space-0) var(--p4m-space-15);
+    color: var(--p4m-color-text-muted);
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--p4m-space-8);
+  }
+}
+
+@media (max-width: $p4m-screen-sm-max) {
+  .app-ui-error-page {
+    max-width: 100%;
+
+    &__code {
+      font-size: var(--p4m-font-size-35);
+    }
+  }
+}

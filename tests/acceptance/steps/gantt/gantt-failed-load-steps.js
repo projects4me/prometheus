@@ -90,12 +90,13 @@ export const then = function () {
         {
             'The gantt went to the access denied page': (assert) => async function () {
                 assert.ok(currentURL().includes('access-denied'), `the url ${currentURL()} is the access denied page`);
+                assert.dom('[data-test-error-403] [data-test-error-page-title]').exists('the access denied page renders its message');
             }
         },
         {
             'The gantt shows no milestone and no error page': (assert) => async function () {
                 assert.dom('.milestone-row').doesNotExist();
-                assert.dom('.error-page').doesNotExist();
+                assert.dom('[data-test-error-page]').doesNotExist();
             }
         },
     ];

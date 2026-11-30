@@ -50,6 +50,8 @@ the record (for example `issue_number`).
 - **Signed out**: unauthenticated users are sent to `signin` by the session, never shown this page.
 
 ## Change from today
+- Built (aprom-5167): `Errors::404` and `Errors::500` render `AppUi::ErrorPage` with a "Go to dashboard" button.
+  Not built yet: the record-naming text, "Search issues" and the 500 Retry button.
 - AdminLTE `error-page` (`headline text-warning`, warning icon, "Oops! Page not found", "Return to home page")
   becomes the centred block with a specific text and two buttons.
 - The 500 component (`components/errors/500.hbs`) gets the same layout plus Retry.
