@@ -24,3 +24,7 @@ The image shows, top to bottom: Placement top.
 |---|---|---|
 | `text` | string | — |
 | `placement` | top \| bottom \| left \| right | `top` |
+
+## Look
+
+The theme is the inverse of the page, from tokens only: `--p4m-color-text` background and `--p4m-color-surface` text, so it is dark in the light theme and light in the dark theme, with no dark styles of its own. 12px text, 3px 8px padding, 200px wide at most, a 5px arrow, square corners, `--p4m-z-tooltip`. The styles are in `styles/components/tooltip.scss`: the tippy theme `p4m` (the `{{tooltip}}` modifier) and the `.p4m-tooltip` classes of the delegated tooltips (`data-toggle="tooltip"`, `utils/ui/delegated-tooltips.js`) share one look. Tippy's own attribute selectors stay. The component adds no strings (`components.tooltip` is empty).
