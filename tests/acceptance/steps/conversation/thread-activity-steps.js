@@ -1,3 +1,4 @@
+import openDetails from './open-details';
 import { click } from '@ember/test-helpers';
 import voteThreadSteps from './vote-thread-steps';
 
@@ -22,17 +23,21 @@ export default function (assert) {
 			assert.ok(true, `Conversation ${conversationIndex} has ${table.length} activities`);
 		}).
 		when('User shows more activities', async function () {
+			await openDetails();
 			await click('[data-btn="show-more-activities"]');
 			assert.ok(true, 'User shows more activities');
 		}).
-		then('The Activity box lists $count rows, newest first', function (count) {
+		then('The Activity box lists $count rows, newest first', async function (count) {
+			await openDetails();
 			assert.dom('[data-activity-box] [data-activity-row]').exists({ count: parseInt(count) });
 		}).
-		then('The Activity box row $index reads "$sentence"', function (index, sentence) {
+		then('The Activity box row $index reads "$sentence"', async function (index, sentence) {
+			await openDetails();
 			assert.dom(`[data-activity-box] [data-activity-row]:nth-child(${index}) [data-activity-sentence]`).hasText(sentence);
 			assert.dom(`[data-activity-box] [data-activity-row]:nth-child(${index}) [data-activity-date]`).exists();
 		}).
-		then('The Activity box has no Show more button', function () {
+		then('The Activity box has no Show more button', async function () {
+			await openDetails();
 			assert.dom('[data-btn="show-more-activities"]').doesNotExist();
 		});
 }

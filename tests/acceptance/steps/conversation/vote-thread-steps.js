@@ -1,3 +1,4 @@
+import openDetails from './open-details';
 import steps from '../steps';
 import { click } from '@ember/test-helpers';
 
@@ -33,18 +34,21 @@ export default function (assert) {
 			await click(`[data-thread-vote] [data-btn="vote-${side}"]`);
 			assert.ok(true, `User votes ${side}`);
 		}).
-		then('Vote body counts $agree agree and $disagree disagree votes, "$leaning" and the hint to vote', function (agree, disagree, leaning) {
+		then('Vote body counts $agree agree and $disagree disagree votes, "$leaning" and the hint to vote', async function (agree, disagree, leaning) {
+			await openDetails();
 			assertTallies(assert, agree, disagree, leaning);
 			assert.dom('[data-vote-status="hint"]').hasText("You haven't voted yet. Click a thumb to vote; one vote per person.");
 		}).
-		then('Vote body counts $agree agree and $disagree disagree votes, "$leaning" and "$status"', function (agree, disagree, leaning, status) {
+		then('Vote body counts $agree agree and $disagree disagree votes, "$leaning" and "$status"', async function (agree, disagree, leaning, status) {
+			await openDetails();
 			assertTallies(assert, agree, disagree, leaning);
 			assert.dom('[data-vote-status="voted"]').hasText(status);
 		}).
-		then('Vote body has no reply box and no linked issue box', function () {
+		then('Vote body has no reply box and no linked issue box', async function () {
+			await openDetails();
 			assert.dom('[data-thread-reply]').doesNotExist('No reply box');
 			assert.dom('[data-linked-issue-box]').doesNotExist('No linked issue box');
-			assert.dom('[data-result-box].box-warning').exists('The result box is shown');
+			assert.dom('[data-result-box].app-ui-box--success').exists('The result box is shown');
 		}).
 		then('Vote body thumbs are locked', function () {
 			assert.dom('[data-btn="vote-agree"]').doesNotExist('The agree thumb is locked');
@@ -67,7 +71,8 @@ export default function (assert) {
 			}
 			assert.ok(true, `Conversation ${conversationIndex} has comments by ${count} people`);
 		}).
-		then('Participants box lists $people', function (people) {
+		then('Participants box lists $people', async function (people) {
+			await openDetails();
 			let ids = people.split(',').map((id) => id.trim());
 			assert.dom('[data-participants-box] [data-member-link]').exists({ count: ids.length });
 			ids.forEach((id, index) => {

@@ -43,5 +43,6 @@ export default class AppProjectConversationIndexRoute extends App {
      */
     setupController() {
         this.controllerFor('app.project.conversation').selectedConversationId = null;
+        this.controllerFor('app.project.conversation').pageController = null;
     }
 }

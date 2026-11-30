@@ -134,6 +134,8 @@ Discuss a decision with the project: browse threads, read and reply, vote, link 
 - **A thread from another project in the URL**: Page not found.
 
 ## Change from today
+
+**Built in aprom-5159.** The page is now `AppUi::PageHead` plus the three-pane `AppUi::SplitView` (`storageKey` "threads"): the list pane holds an embedded `QuickList`, the thread pane the outlet, and the Details pane the Result or Linked issue, Participants, Tags and Activity boxes (`AppUi::Box`), read from the open thread page controller (`pageController` on the layout controller). The thread boxes, `VoteBody`, `VoterList` and `EditThreadModal` no longer use `box*`, `info-box*`, `progress*`, `label-*`, `btn-box-tool`, `form-group`, `col-md-*` or `text-muted` classes. The conversation module and page styles held no `!important` to remove. No legacy class lost its last use (each is still used on other screens), so `compat-classes.mjs` is untouched. Not done yet: the status label and thread actions menu in the Thread pane head, the up / down votes in the pane head, and `AppUi::Timeline` for Activity.
 - The `col-md-3` QuickList plus `col-md-9` outlet (with a `col-md-8` / `col-md-4` detail) becomes the
   three-pane SplitView. The page gets a "Threads" title row.
 - The list gains resize and collapse. Today only Ideas can collapse its list.

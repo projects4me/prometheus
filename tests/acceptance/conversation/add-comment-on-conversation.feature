@@ -1,4 +1,5 @@
 @setupApplicationTest
+@widescreen
 Feature: Conversation | add comment on conversation
 
   Scenario: Adding a comment of existing conversations

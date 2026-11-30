@@ -1,4 +1,5 @@
 @setupApplicationTest
+@widescreen
 Feature: Conversation | create conversation
 
   Scenario: Creating an conversation related to a project

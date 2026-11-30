@@ -1,61 +1,59 @@
 <div class="conversation-item thread-box" id={{@entity.id}} data-thread-box>
-  <div class="box box-primary">
-    <div class="box-header with-border">
-      <h3 class="box-title thread-title subject">{{@entity.subject}}</h3>
-      <div class="box-tools">
+  <div class="thread-box__head">
+    <div class="thread-box__meta" data-thread-started>
+      {{t "views.app.conversation.thread.startedBy"}}
+      <a href="/app/user/{{@entity.createdBy.id}}">{{@entity.createdBy.name}}</a> · {{format-date-time date=@entity.dateCreated}}
+    </div>
+    <div class="thread-box__actions">
+      {{#if this.isOwnConversation}}
         <AppUi::Button
-          class="upvotes btn btn-box-tool"
-          data-btn="toggle-vote"
-          title={{if (user-created @entity.votes @currentUser.user.id) (t "views.app.conversation.downvote") (t "views.app.conversation.upvote")}}
-          @onClick={{fn @toggleVote @entity.id}}
-        >
-          {{@entity.votes.length}}
-          {{#if (user-created @entity.votes @currentUser.user.id)}}
-            <AppUi::Icon @name="heart" />
-          {{else}}
-            <AppUi::Icon @name="heart-o" />
-          {{/if}}
-        </AppUi::Button>
-        {{#if this.isOwnConversation}}
-          <AppUi::Button
-            type="button"
-            class="btn btn-box-tool"
-            data-btn="edit-conversation"
-            @onClick={{this.showEditConversationDialog}}
-            {{tooltip (t 'global.form.edit')}}
-            aria-label={{t 'global.form.edit'}}
-          >
-            <AppUi::Icon @name="pencil" />
-          </AppUi::Button>
-        {{/if}}
-      </div>
-      <div class="thread-meta">
-        <div class="text-muted" data-thread-started>
-          {{t "views.app.conversation.thread.startedBy"}}
-          <a href="/app/user/{{@entity.createdBy.id}}">{{@entity.createdBy.name}}</a> · {{format-date-time date=@entity.dateCreated}}
-        </div>
-      </div>
+          @variant="ghost"
+          @size="sm"
+          @icon="pencil"
+          @iconOnly={{true}}
+          @onClick={{this.showEditConversationDialog}}
+          data-btn="edit-conversation"
+          {{tooltip (t 'global.form.edit')}}
+          aria-label={{t 'global.form.edit'}}
+        />
+      {{/if}}
     </div>
-    <div class="box-body">
-      <p>{{translate-comment @entity.description}}</p>
-    </div>
-    {{!-- Body slot by roomType: the comments of a discussion, the tallies and voters of a vote --}}
-    {{#if this.isVote}}
-      <Conversation::VoteBody @votes={{@votes}} @currentUser={{@currentUser}} @onVote={{@onVote}} />
-    {{else if this.isDiscussion}}
-      <Conversation::ThreadComments
-        @roomId={{@entity.id}}
-        @comments={{@comments.items}}
-        @hasOlder={{@comments.hasOlder}}
-        @isLoading={{@comments.isLoading}}
-        @failed={{@comments.failed}}
-        @onLoadOlder={{@onLoadOlderComments}}
-        @onReply={{@onReply}}
-        @membersList={{@membersList}}
-        @search={{@search}}
-      />
-    {{/if}}
   </div>
+  <h1 class="thread-box__title subject">{{@entity.subject}}</h1>
+  <div class="thread-box__votes">
+    <AppUi::Button
+      @variant="ghost"
+      @size="sm"
+      class="upvotes"
+      @onClick={{fn @toggleVote @entity.id}}
+      data-btn="toggle-vote"
+      title={{if (user-created @entity.votes @currentUser.user.id) (t "views.app.conversation.downvote") (t "views.app.conversation.upvote")}}
+    >
+      {{@entity.votes.length}}
+      {{#if (user-created @entity.votes @currentUser.user.id)}}
+        <AppUi::Icon @name="heart" />
+      {{else}}
+        <AppUi::Icon @name="heart-o" />
+      {{/if}}
+    </AppUi::Button>
+  </div>
+  <p class="thread-box__description">{{translate-comment @entity.description}}</p>
+  {{!-- Body slot by roomType: the comments of a discussion, the tallies and voters of a vote --}}
+  {{#if this.isVote}}
+    <Conversation::VoteBody @votes={{@votes}} @currentUser={{@currentUser}} @onVote={{@onVote}} />
+  {{else if this.isDiscussion}}
+    <Conversation::ThreadComments
+      @roomId={{@entity.id}}
+      @comments={{@comments.items}}
+      @hasOlder={{@comments.hasOlder}}
+      @isLoading={{@comments.isLoading}}
+      @failed={{@comments.failed}}
+      @onLoadOlder={{@onLoadOlderComments}}
+      @onReply={{@onReply}}
+      @membersList={{@membersList}}
+      @search={{@search}}
+    />
+  {{/if}}
 
   {{#if this.showEditConversationModal}}
     <Conversation::EditThreadModal

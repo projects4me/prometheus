@@ -5,8 +5,8 @@
   @onClose={{this.close}}
   @confirm={{this.updateConversation}}
 >
-  <div class="edit-conversation-form">
-    <div class="form-group">
+  <div class="edit-thread-form">
+    <div class="edit-thread-form__field">
       <FormFields::FieldText
         @placeholder={{t "views.app.conversation.fields.subject"}}
         @label={{t "views.app.conversation.fields.subject"}}
@@ -29,7 +29,7 @@
       @placeholder={{t "views.app.conversation.fields.description"}}
     />
     {{#if @linkIssueSearch}}
-      <div class="form-group">
+      <div class="edit-thread-form__field">
         <FormFields::FieldRelate
           @placeholder={{t "views.app.conversation.linkIssuePlaceholder"}}
           @label={{t "views.app.conversation.linkIssue"}}

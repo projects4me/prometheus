@@ -1,4 +1,5 @@
 @setupApplicationTest
+@widescreen
 Feature: Conversation | toggle vote (love / unlove)
 
   Scenario: User loves a conversation

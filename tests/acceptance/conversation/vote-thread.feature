@@ -1,4 +1,5 @@
 @setupApplicationTest
+@widescreen
 @setupHermesFake
 Feature: Conversation | vote thread
 

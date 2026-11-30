@@ -995,6 +995,15 @@ export default class AppProjectConversationController extends ProjectRelated.ext
     @tracked selectedConversationId = null;
 
     /**
+     * The controller of the open thread page, whose boxes the details pane shows; null with no thread open
+     *
+     * @property pageController
+     * @type Controller
+     * @public
+     */
+    @tracked pageController = null;
+
+    /**
      * The milestone names by milestone id, loaded by the route
      *
      * @property milestones

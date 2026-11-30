@@ -1,4 +1,5 @@
 @setupApplicationTest
+@widescreen
 Feature: Conversation | edit comment
 
   Scenario: Edit comment created by the logged in user

@@ -1,7 +1,17 @@
-  <div class="row conversation-wrapper">
-    <AccessControl @aclContext="conversationroom.read">
-      <div class="col-md-3">
+<AppUi::PageHead @title={{t "views.app.conversation.browser.title"}} />
+<AccessControl @aclContext="conversationroom.read">
+  <AppUi::SplitView @storageKey="threads" as |split|>
+    <split.pane @key="list" @label={{t "views.app.conversation.browser.title"}} @icon="comments-o" @count={{this.listedConversations.length}} @width={{360}} @minWidth={{280}} @maxWidth={{520}}>
+      <:tools>
+        <AccessControl @aclContext="conversationroom.create">
+          <AppUi::Button @variant="primary" @size="sm" @icon="plus" @onClick={{this.showDialog}} data-btn="addConversation">
+            {{t "views.app.conversation.browser.newShort"}}
+          </AppUi::Button>
+        </AccessControl>
+      </:tools>
+      <:body>
         <QuickList
+          @embedded={{true}}
           @title={{t "views.app.conversation.browser.title"}}
           @items={{this.listedConversations}}
           @hasNext={{this.hasNext}}
@@ -21,16 +31,9 @@
           @onGroup={{this.groupList}}
           data-conversation-browser
         >
-          <:actions>
-            <AccessControl @aclContext="conversationroom.create">
-              <button type="button" class="btn btn-primary btn-sm" {{on "click" this.showDialog}} data-btn="addConversation">
-                <AppUi::Icon @name="plus" /> {{t "views.app.conversation.browser.new"}}
-              </button>
-            </AccessControl>
-          </:actions>
           <:search>
             {{#if this.querySchema}}
-              <div class="box-body" data-conversation-search>
+              <div class="conversation-search" data-conversation-search>
                 <EzSearchCompact
                   @schema={{this.querySchema}}
                   @query={{this.query}}
@@ -59,17 +62,17 @@
                     <span data-conversation-issue>#{{conversation.issue.issueNumber}} · {{conversation.issue.subject}}</span><br>
                   {{/if}}
                 {{/if}}
-                {{if conversation.createdBy.name conversation.createdBy.name (t "views.app.conversation.browser.unknownUser")}} · {{format-date-time date=conversation.dateModified humanize=true}}
+                {{if conversation.createdBy.name conversation.createdBy.name (t "views.app.conversation.browser.unknownUser")}}
                 {{#let (get this.threadCounts.byRoom conversation.id) as |counts|}}
                   {{#if counts}}
-                    <br>
                     {{#if (eq conversation.roomType "vote")}}
-                      <span data-conversation-votes>{{t "views.app.conversation.browser.votes" agree=counts.agreeCount disagree=counts.disagreeCount}}</span>
+                      · <span data-conversation-votes>{{t "views.app.conversation.browser.votes" agree=counts.agreeCount disagree=counts.disagreeCount}}</span>
                     {{else}}
-                      <span data-conversation-comments><AppUi::Icon @name="comment-o" /> {{counts.commentCount}}</span>
+                      · <span data-conversation-comments><AppUi::Icon @name="comment-o" /> {{counts.commentCount}}</span>
                     {{/if}}
                   {{/if}}
                 {{/let}}
+                · {{format-date-time date=conversation.dateModified humanize=true}}
               </:secondary>
             </Item>
           </:item>
@@ -105,13 +108,33 @@
 
           </AppUi::Modal>
         {{/if}}
-      </div>
+      </:body>
+    </split.pane>
 
-      <div class="col-md-9">
+    <split.pane @key="thread" @label={{t "views.app.conversation.browser.threadPane"}} @icon="comment-o" @side={{false}}>
+      <:body>
         {{outlet}}
-      </div>
-    </AccessControl>
-  </div>
+      </:body>
+    </split.pane>
+
+    {{#if this.pageController.model}}
+      <split.pane @key="info" @label={{t "views.app.conversation.browser.detailsPane"}} @icon="info-circle" @width={{300}} @minWidth={{240}} @maxWidth={{440}}>
+        <:body>
+          <div class="conversation-details" data-conversation-details>
+            {{#if (eq this.pageController.model.roomType "vote")}}
+              <Conversation::ResultBox @votes={{this.pageController.threadVotes}} @members={{this.membersList}} />
+            {{else}}
+              <Conversation::LinkedIssueBox @issue={{this.pageController.model.issue}} @thread={{this.pageController.model}} />
+            {{/if}}
+            <Conversation::ParticipantsBox @participants={{this.pageController.participants}} />
+            <Conversation::TagsBox @tags={{this.pageController.threadTags.records}} @projectId={{this.pageController.threadTags.projectId}} @threadId={{this.pageController.model.id}} @threadTitle={{this.pageController.model.subject}} @onSaved={{this.pageController.reloadTags}} />
+            <Conversation::ActivityBox @activities={{this.pageController.threadActivities}} @roomType={{this.pageController.model.roomType}} />
+          </div>
+        </:body>
+      </split.pane>
+    {{/if}}
+  </AppUi::SplitView>
+</AccessControl>
 
   {{#if this.addConversationDialog}}
       <AppUi::Modal

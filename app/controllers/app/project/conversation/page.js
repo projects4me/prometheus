@@ -61,6 +61,15 @@ export default class AppProjectConversationPageController extends Controller {
     @tracked layout = null;
 
     /**
+     * The open thread. Tracked so the details pane of the parent layout follows it.
+     *
+     * @property model
+     * @type Prometheus.Models.Conversationroom
+     * @public
+     */
+    @tracked model = null;
+
+    /**
      * The comments of the open thread, loaded with their own query
      *
      * @property threadComments

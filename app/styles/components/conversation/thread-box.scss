@@ -1,29 +1,62 @@
-// Conversation::ThreadBox: one thread (discussion or vote) on the threads page. Its root keeps .conversation-item
-// (the conversation-grid skeleton reuses that class for its search bar card); the box itself is a standard
-// box-primary and keeps the compatibility look.
+// The threads screen (docs/ui/screens/collab/threads.md): Conversation::ThreadBox, its vote body, the details
+// boxes and the Edit thread modal. Root .conversation-item stays because the conversation-grid skeleton reuses it
+// for its search bar card.
 .conversation-item {
   width: 100%;
   margin-bottom: var(--p4m-space-15);
   display: block;
 }
 
+.conversation-opened {
+  min-width: 0;
+}
+
+.conversation-search {
+  padding: var(--p4m-space-8);
+}
+
+.conversation-details {
+  display: flex;
+  flex-direction: column;
+  gap: var(--p4m-space-10);
+}
+
 .thread-box {
-  .upvotes {
-    font-size: var(--p4m-font-size-12);
-    margin-left: var(--p4m-space-10);
+  min-width: 0;
+  overflow-wrap: anywhere;
 
-    .fa {
-      color: var(--p4m-color-brand);
-      font-size: var(--p4m-font-size-15);
-    }
+  &__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--p4m-space-10);
   }
 
-  .thread-title {
-    font-size: var(--p4m-font-size-20);
+  &__meta,
+  &__muted {
+    color: var(--p4m-color-text-muted);
   }
 
-  .thread-meta {
-    margin-top: var(--p4m-space-8);
+  &__error {
+    color: var(--p4m-color-danger);
+  }
+
+  &__title {
+    margin: var(--p4m-space-8) var(--p4m-space-0);
+    font-size: var(--p4m-font-size-section);
+    overflow-wrap: anywhere;
+  }
+
+  &__votes {
+    margin-bottom: var(--p4m-space-8);
+  }
+
+  &__description {
+    margin-bottom: var(--p4m-space-15);
+  }
+
+  .upvotes .fa {
+    color: var(--p4m-color-brand);
   }
 
   // The headings of Conversation::ThreadComments and Conversation::VoterList inside the thread.
@@ -33,4 +66,90 @@
     text-transform: uppercase;
     color: var(--p4m-color-text-muted);
   }
+}
+
+.thread-vote {
+  &__sides {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--p4m-space-10);
+  }
+
+  &__side {
+    flex: 1 1 200px;
+    display: flex;
+    gap: var(--p4m-space-10);
+    padding: var(--p4m-space-10);
+    border: 1px solid var(--p4m-color-border);
+    border-radius: var(--p4m-radius-card);
+    background: var(--p4m-color-surface);
+  }
+
+  &__icon {
+    font-size: var(--p4m-font-size-24);
+    border: 0;
+    background: transparent;
+    color: var(--p4m-color-text-muted);
+
+    &--action {
+      cursor: pointer;
+    }
+  }
+
+  &__side--agree &__icon,
+  &__side--agree &__fill {
+    color: var(--p4m-color-success);
+  }
+
+  &__side--disagree &__icon,
+  &__side--disagree &__fill {
+    color: var(--p4m-color-danger);
+  }
+
+  &__content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  &__label,
+  &__percent {
+    color: var(--p4m-color-text-muted);
+  }
+
+  &__number {
+    font-size: var(--p4m-font-size-section);
+  }
+
+  &__bar {
+    height: var(--p4m-space-4);
+    background: var(--p4m-color-surface-muted);
+    border-radius: var(--p4m-radius-card);
+    overflow: hidden;
+  }
+
+  &__fill {
+    height: 100%;
+    background: currentColor;
+  }
+}
+
+.thread-activities {
+  list-style: none;
+  margin: var(--p4m-space-0);
+  padding: var(--p4m-space-0);
+
+  li {
+    margin-bottom: var(--p4m-space-8);
+  }
+
+  &__date {
+    display: block;
+    color: var(--p4m-color-text-muted);
+  }
+}
+
+.edit-thread-form__field {
+  margin-bottom: var(--p4m-space-15);
 }
