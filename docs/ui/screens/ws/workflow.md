@@ -73,7 +73,7 @@ The editor is on `AppUi::PageHead`, `AppUi::Box`, `AppUi::Button`, `AppUi::Tag` 
 - Runs and Test run still open as boxes under the editor (the recent-runs box and the run page are in "New").
 - Below 1180px the palette takes its own row above the canvas instead of a dropdown.
 - Legacy classes dropped from the editor templates: `box box-*`, `box-header with-border`, `box-title`, `box-tools pull-right`, `box-body no-padding`, `btn btn-*`, `btn-box-tool`, `nav nav-stacked`, `list-unstyled`, `table table-hover`, `label label-default`, `text-muted`, `text-red`, `row`, `col-md-*`. Each is still used by other templates, so none loses its last use.
-- The editor rules had no `!important`. The `.workflow-editor` nesting is gone: the rules are BEM blocks (`workflow-node`, `workflow-edge`, `workflow-palette`, …) and state classes are modifiers (`workflow-node--selected`; the old bare `.selected`, `.ran`, `.has-errors`, `.connecting` are gone).
+- The editor rules had no `!important`. The `.workflow-editor` nesting is gone: the rules are BEM blocks (`workflow-node`, `workflow-edge`, `workflow-palette` and the others) and state classes are modifiers (`workflow-node--selected`; the old bare `.selected`, `.ran`, `.has-errors`, `.connecting` are gone).
 
 ## New (needs its own issue)
 - A "Wait" step and a "Skill" field on the agent task: not in `node-catalog.js` / `node-config.js` today.
