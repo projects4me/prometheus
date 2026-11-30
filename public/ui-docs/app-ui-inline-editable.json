@@ -1,0 +1,75 @@
+{
+  "name": "AppUi::InlineEditable",
+  "component": "app-ui/inline-editable",
+  "doc": "app-ui-inline-editable.md",
+  "description": "A value edited in place: click, type, Enter saves, Esc cancels. Display, empty, editing, saving and error states on the shared field frame.",
+  "arguments": {
+    "value": {
+      "type": "any",
+      "required": false,
+      "description": "The committed value"
+    },
+    "label": {
+      "type": "string",
+      "required": false,
+      "description": "Names the field in the empty state"
+    },
+    "emptyText": {
+      "type": "string",
+      "required": false,
+      "default": "Not set",
+      "description": "Shown when the value is empty"
+    },
+    "onSave": {
+      "type": "function",
+      "required": true,
+      "description": "Async; called with the draft"
+    },
+    "validate": {
+      "type": "function",
+      "required": false,
+      "description": "Async; called before saving"
+    },
+    "message": {
+      "type": "string",
+      "required": false,
+      "description": "The current validation message"
+    },
+    "onClearMessage": {
+      "type": "function",
+      "required": false,
+      "description": "Called when the message should be dismissed"
+    },
+    "submitOnEnter": {
+      "type": "boolean",
+      "required": false,
+      "default": true,
+      "description": "Enter saves"
+    },
+    "aclContext": {
+      "type": "string",
+      "required": false,
+      "description": "Edit only when allowed"
+    },
+    "disabled": {
+      "type": "boolean",
+      "required": false,
+      "default": false,
+      "description": "Never editable"
+    }
+  },
+  "events": {},
+  "blocks": {
+    "display": {
+      "description": "Read-only content",
+      "yields": []
+    },
+    "edit": {
+      "description": "The field shown while editing",
+      "yields": [
+        "fields (hash: value, model, update, updateDirect, onKeydown, saving, message)"
+      ]
+    }
+  },
+  "variants": []
+}
