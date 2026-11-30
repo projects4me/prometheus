@@ -23,7 +23,7 @@ export default function (assert) {
 		})
 		.when('User selects "$provider" as identity provider', async function (provider) {
 			const selectEl = document.querySelector(
-				'[data-field="user-identity.provider"] > div.input-group'
+				'[data-field="user-identity.provider"] > div.field-select__control'
 			);
 			await chooseOptionAt(selectEl.querySelector('div'), PROVIDER_INDEX[provider]);
 			assert.ok(true, `User selected ${provider} as identity provider`);

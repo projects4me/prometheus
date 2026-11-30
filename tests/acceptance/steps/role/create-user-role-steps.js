@@ -9,7 +9,7 @@ export default function (assert) {
             assert.ok(true, 'User clicks on create userrole button');
         })
         .when('User selects $userName as a role member', async function (userName) {
-            await chooseOption('div[data-field="userrole.user"] div.input-group', `${userName}`);
+            await chooseOption('div[data-field="userrole.user"] div.field-select__control', `${userName}`);
             assert.ok(true, `${userName} selected as role member`);
         })
         .then('There should $count userroles exists', async function (count) {
@@ -28,7 +28,7 @@ export default function (assert) {
             assert.dom('[data-role="user-userroles"]').includesText(userName);
         })
         .then('Add role member picker should offer $count users', async function (count) {
-            await openSelect('div[data-field="userrole.user"] div.input-group');
+            await openSelect('div[data-field="userrole.user"] div.field-select__control');
             assert.dom(optionsSelector()).exists({
                 count: parseInt(count, 10)
             });

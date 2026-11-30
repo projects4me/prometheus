@@ -27,9 +27,9 @@ export const when = function () {
 			'Issues of that member are assigned to User 1': (assert) =>
 				async function () {
 					await openSelect(
-						'div[data-field="new-assignee"] > div.input-group.select-input'
+						'div[data-field="new-assignee"] > div.field-select__control.select-input'
 					);
-					await chooseOptionAt('div[data-field="new-assignee"] > div.input-group.select-input > div', 1);
+					await chooseOptionAt('div[data-field="new-assignee"] > div.field-select__control.select-input > div', 1);
 
 					assert.ok(
 						true,

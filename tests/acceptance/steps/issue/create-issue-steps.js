@@ -56,22 +56,22 @@ export const when = function () {
         },
         {
             "User selects option $id of $module $field": (assert) => async function (id, module, field) {
-                let selectEl = document.querySelector(`div[data-field="${module}.${field}"] > div.input-group`);
+                let selectEl = document.querySelector(`div[data-field="${module}.${field}"] > div.field-select__control`);
                 await chooseOptionAt(selectEl.querySelector('div'), id - 1);
                 assert.ok(true, "User selects type");
             }
         },
         {
             "User selects $value value for $module $field": (assert) => async function (value, module, field) {
-                let selectEl = document.querySelector(`div[data-field="${module}.${field}"] > div.input-group > div`);
+                let selectEl = document.querySelector(`div[data-field="${module}.${field}"] > div.field-select__control > div`);
                 await chooseOption(selectEl, value);
                 assert.ok(true, `User selects option ${value} of ${module} ${field}`);
             }
         },
         {
             "User selects option $id from milestone": (assert) => async function (id) {
-                await openSelect('div[data-field="issue.milestone"] > div.input-group.select-input');
-                await chooseOptionAt('div[data-field="issue.milestone"] > div.input-group.select-input > div', id); //not subtracted by 1 because it has it default value
+                await openSelect('div[data-field="issue.milestone"] > div.field-select__control.select-input');
+                await chooseOptionAt('div[data-field="issue.milestone"] > div.field-select__control.select-input > div', id); //not subtracted by 1 because it has it default value
                 assert.ok(true, "User selects milestone");
             }
         },

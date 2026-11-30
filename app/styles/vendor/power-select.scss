@@ -10,15 +10,79 @@
   z-index: 2000 !important;
 }
 
-.ember-power-select-trigger {
-  border-radius: var(--p4m-radius-none);
+// The trigger shares the bordered input look of the text field (D6); values and chips cut off with "...".
+.field-select__control .ember-power-select-trigger {
+  min-height: var(--p4m-tap);
+  box-sizing: border-box;
+  padding: 0 var(--p4m-space-10);
+  font-family: var(--p4m-font-family);
+  font-size: var(--p4m-font-size-body);
+  color: var(--p4m-color-text);
+  background-color: var(--p4m-color-surface);
+  border: var(--p4m-border-width-1) solid var(--p4m-color-border-strong);
+  border-radius: var(--p4m-radius-control);
+  transition: border-color var(--p4m-duration-fast) var(--p4m-ease-in-out);
+
+  &:hover {
+    border-color: var(--p4m-color-text-faint);
+  }
+
+  &:focus,
+  &[aria-expanded="true"] {
+    border-color: var(--p4m-color-brand);
+    outline: 0;
+  }
+
+  &:focus-visible {
+    outline: var(--p4m-border-width-2) solid var(--p4m-color-brand);
+    outline-offset: 1px;
+  }
+
+  &[aria-disabled="true"] {
+    color: var(--p4m-color-text-faint);
+    background-color: var(--p4m-color-surface-muted);
+    border-color: var(--p4m-color-border);
+    cursor: not-allowed;
+  }
+
+  .ember-power-select-selected-item,
+  .ember-power-select-placeholder {
+    margin-left: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .ember-power-select-placeholder {
+    color: var(--p4m-color-text-faint);
+  }
+}
+
+// Many chips wrap: the field grows taller, never wider.
+.field-select__control .ember-power-select-multiple-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--p4m-space-4);
+  padding: var(--p4m-space-4) 0;
 }
 
 .ember-power-select-dropdown {
-  border-color: var(--p4m-grey-200);
+  color: var(--p4m-color-text);
+  background-color: var(--p4m-color-surface);
+  border-color: var(--p4m-color-border-strong);
+  border-radius: var(--p4m-radius-control);
 
   .ember-power-select-search-input {
-    border-color: var(--p4m-grey-200);
+    border-color: var(--p4m-color-border-strong);
+    border-radius: var(--p4m-radius-control);
+    background-color: var(--p4m-color-surface);
+    color: var(--p4m-color-text);
+  }
+
+  .ember-power-select-option {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 }
 
@@ -70,7 +134,10 @@
   background-color: var(--p4m-color-brand);
   color: var(--p4m-color-surface);
   border-color: var(--p4m-color-brand);
-  border-radius: 0.2rem;
+  border-radius: var(--p4m-radius-control);
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 /* Sidebar switcher */

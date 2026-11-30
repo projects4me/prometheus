@@ -4,8 +4,8 @@ import agentFixtureSteps from '../agents/agent-fixtures';
 import { click } from '@ember/test-helpers';
 import { openSelect, selectGroupNames, selectOptions } from 'prometheus/tests/helpers/select';
 
-const assigneeTrigger = 'div[data-field="issue.assignee"] > div.input-group.select-input';
-const ownerTrigger = 'div[data-field="issue.owner"] > div.input-group.select-input';
+const assigneeTrigger = 'div[data-field="issue.assignee"] > div.field-select__control.select-input';
+const ownerTrigger = 'div[data-field="issue.owner"] > div.field-select__control.select-input';
 
 
 export default function (assert) {

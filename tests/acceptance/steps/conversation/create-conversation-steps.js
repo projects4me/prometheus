@@ -40,12 +40,12 @@ export default function (assert) {
                 assert.ok(true, `User enters ${description} in description of conversation`);
             })
             .when('User selects type of conversation', async function () {
-                let selectEl = document.querySelector('[data-field="newConversation.roomType"] > div.input-group');
+                let selectEl = document.querySelector('[data-field="newConversation.roomType"] > div.field-select__control');
                 await chooseOptionAt(selectEl.querySelector('div'), 1);
                 assert.ok(true, 'User selects type of conversation');
             })
             .when('User selects Discussion as conversation type', async function () {
-                let selectEl = document.querySelector('[data-field="newConversation.roomType"] > div.input-group');
+                let selectEl = document.querySelector('[data-field="newConversation.roomType"] > div.field-select__control');
                 await chooseOptionAt(selectEl.querySelector('div'), 0);
                 assert.ok(true, 'User selects Discussion as conversation type');
             })

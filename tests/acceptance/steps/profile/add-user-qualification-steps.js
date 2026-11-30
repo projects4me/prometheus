@@ -18,14 +18,14 @@ function queryQualificationFormButton(selector) {
 
 async function selectQualificationType(type) {
 	const selectEl = document.querySelector(
-		'[data-field="user-qualification.type"] > div.input-group'
+		'[data-field="user-qualification.type"] > div.field-select__control'
 	);
 	await chooseOptionAt(selectEl.querySelector('div'), TYPE_INDEX[type]);
 }
 
 async function selectCompletionYear(year) {
 	const selectEl = document.querySelector(
-		'[data-field="user-qualification.completionYear"] > div.input-group'
+		'[data-field="user-qualification.completionYear"] > div.field-select__control'
 	);
 	await chooseOption(selectEl.querySelector('div'), String(year));
 }
