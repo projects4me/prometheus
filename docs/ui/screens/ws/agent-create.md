@@ -56,6 +56,7 @@ Create or edit an agent: its identity, sponsor, role prompt, models and limits, 
 - **Gap:** the escalation **model** (`modelConfig.escalation`, a third model select) is missing; the canvas instead shows "Escalates to" as a **person**. These are different things. Keep the escalation model in Models and limits. A person to escalate to is new (see New).
 - **Gap:** the Active checkbox (`agent-active`) is missing. Keep it in the Access box as a `FormFields::FieldSwitch`.
 - **Decision:** the canvas marks Sponsor required. Today it is optional: an agent without a sponsor is "Autonomous". Keep it optional unless Gaia changes the rule.
+- Built: `AppUi::PageHead` with a back link, Agent box (Name, Email, Purpose, Sponsor optional, Roles, Role prompt), Models and limits box (three models, permission mode, max turns, runs per issue), Access box (Projects, Scopes, Active switch). Cancel and Save sit below the boxes, right-aligned; the fixed bottom action bar on phones and the error callout are not built yet.
 - Max runs per issue is labelled "Runs per issue".
 
 ## New (needs its own issue)

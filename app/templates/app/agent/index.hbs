@@ -1,96 +1,106 @@
-<section class="content-header">
-  <h1>
-    {{t "global.module.plural.agent"}}
-    <small>{{t "views.app.agent.list.subtitle"}}</small>
-  </h1>
-</section>
-
-<section class="content">
-  <div class="row module agents agents-list">
-    <div class="col-md-12">
-      <AccessControl @aclContext="agent.read">
-        <div class="box box-primary list-view">
-          <AppUi::ListToolbar>
-            <:search>
-              {{#if this.querySchema}}
-                <EzSearch
-                  @schema={{this.querySchema}}
-                  @query={{this.query}}
-                  @savedSearches={{this.ezSavedSearches}}
-                  @activeSavedSearchId={{this.searchId}}
-                  @onSavedSearchChange={{this.selectSavedSearch}}
-                  @onApply={{this.applyQuery}}
-                  @aclContext="agent.read"
-                />
-              {{/if}}
-            </:search>
-            <:selection>
-              <span class="btn btn-default btn-sm checkbox-toggle" {{tooltip (t "global.list.selectAll")}}>
-                <FormFields::FieldCheckbox @select={{this.selectAll}} @data-select="all" @aclContext="agent.read"/>
-              </span>
-              <div class="btn-group">
-                <AppUi::Button type="button" class="btn btn-default btn-sm" data-test-list-action="delete" aria-label={{t "global.form.delete"}} {{tooltip (t "global.form.delete")}} @onClick={{this.deleteSelected}} @aclContext="agent.delete"><AppUi::Icon @name="trash-o" /></AppUi::Button>
-                <AppUi::Button type="button" class="btn btn-default btn-sm" data-test-list-action="activate" aria-label={{t "views.app.module.list.activation.activate"}} {{tooltip (t "views.app.module.list.activation.activate")}} @onClick={{fn this.setSelectedActive true}} @aclContext="agent.update"><AppUi::Icon @name="toggle-on" /></AppUi::Button>
-                <AppUi::Button type="button" class="btn btn-default btn-sm" data-test-list-action="deactivate" aria-label={{t "views.app.module.list.activation.deactivate"}} {{tooltip (t "views.app.module.list.activation.deactivate")}} @onClick={{fn this.setSelectedActive false}} @aclContext="agent.update"><AppUi::Icon @name="toggle-off" /></AppUi::Button>
-                <AppUi::Button type="button" class="btn btn-default btn-sm" data-test-list-action="export" aria-label={{t "views.app.module.list.export.label"}} {{tooltip (t "views.app.module.list.export.label")}} @onClick={{this.exportSelected}} @aclContext="agent.read"><AppUi::Icon @name="download" /></AppUi::Button>
-              </div>
-            </:selection>
-            <:pager>
-              <span class="list-view-count">{{t "global.list.selectedCount" count=this.checkboxCount}}</span>
-              <AppUi::Pager @offset={{this.offset}} @limit={{this.pageSize}} @count={{this.model.length}} @hasMore={{if this.model.meta.links.next true false}} @onPageChange={{this.changeOffset}} />
-            </:pager>
-          </AppUi::ListToolbar>
-
-          <div class="box-body no-padding">
-            <AppUi::DataTable @columns={{this.columns}} @rows={{this.model}} @sort={{this.sort}} @order={{this.order}} @selectable={{true}} @onSort={{this.sortData}} @onSelect={{this.selectRow}}>
-              <:cell as |agent column|>
-                {{#if (eq column.key "agent")}}
-                  <AppUi::Avatar @user={{agent.user}} @size="m" />
-                  <div>
-                    <LinkTo @route="app.agent.page" @model={{agent.id}} data-test-agent-name>{{agent.name}}</LinkTo>
-                    {{#if agent.isActive}}
-                      <span class="label label-success" data-test-agent-status>{{t "views.app.agent.status.active"}}</span>
-                    {{else}}
-                      <span class="label label-danger" data-test-agent-status>{{t "views.app.agent.status.disabled"}}</span>
-                    {{/if}}
-                    <span class="agent-purpose">{{agent.purpose}}</span>
-                  </div>
-                {{else if (eq column.key "sponsor")}}
-                  {{#if agent.sponsor.id}}
-                    <LinkTo @route="app.user.page" @model={{agent.sponsor.id}}>{{agent.sponsor.name}}</LinkTo>
-                  {{else}}
-                    <em>{{t "views.app.agent.autonomous"}}</em>
-                  {{/if}}
-                {{else if (eq column.key "projects")}}
-                  {{#each (call (fn this.projectsOf agent)) as |project|}}
-                    <span class="label label-default">{{project.name}}</span>
-                  {{/each}}
-                {{else if (eq column.key "grants")}}
-                  &mdash;
-                {{else if (eq column.key "last-active")}}
-                  {{#if agent.user.lastActivityAt}}
-                    {{format-date-time date=agent.user.lastActivityAt humanize=true}}
-                  {{else}}
-                    {{t "views.app.user.management.list.noLastActivity"}}
-                  {{/if}}
-                {{else}}
-                  {{get agent column.key}}
-                {{/if}}
-              </:cell>
-              <:rowActions as |agent|>
-                <AccessControl @aclContext="agent.update">
-                  <LinkTo @route="app.agent.edit" @model={{agent.id}} class="btn btn-default btn-sm" data-test-row-action="edit" title={{t "global.form.edit"}}>
-                    <AppUi::Icon @name="pencil" />
-                  </LinkTo>
-                </AccessControl>
-              </:rowActions>
-              <:empty>
-                <Exceptions::NothingFound @description={{t "views.app.agent.list.noAgents"}} />
-              </:empty>
-            </AppUi::DataTable>
-          </div>
-        </div>
+<div class="agents-list" data-test-agents-list>
+  <AppUi::PageHead @title={{t "global.module.plural.agent"}}>
+    <:actions>
+      <AccessControl @aclContext="agent.create">
+        <LinkTo @route="app.agent.create" class="app-ui-button app-ui-button--primary" data-test-agent-new>
+          <AppUi::Icon @name="plus" />
+          {{t "views.app.agent.list.create"}}
+        </LinkTo>
       </AccessControl>
-    </div>
-  </div>
-</section>
+    </:actions>
+  </AppUi::PageHead>
+
+  <AccessControl @aclContext="agent.read">
+    <AppUi::Box @variant="primary" @listView={{true}} @noPadding={{true}} class="module agents">
+      <:top>
+        <AppUi::ListToolbar>
+          <:search>
+            {{#if this.querySchema}}
+              <EzSearch
+                @schema={{this.querySchema}}
+                @query={{this.query}}
+                @savedSearches={{this.ezSavedSearches}}
+                @activeSavedSearchId={{this.searchId}}
+                @onSavedSearchChange={{this.selectSavedSearch}}
+                @onApply={{this.applyQuery}}
+                @aclContext="agent.read"
+              />
+            {{/if}}
+          </:search>
+          <:selection>
+            <AppUi::Button data-test-list-action="delete" @variant="default" @size="sm" @iconOnly={{true}} @icon="trash-o" aria-label={{t "global.form.delete"}} {{tooltip (t "global.form.delete")}} @onClick={{this.deleteSelected}} @aclContext="agent.delete" />
+            <AppUi::Button data-test-list-action="activate" @variant="default" @size="sm" @iconOnly={{true}} @icon="toggle-on" aria-label={{t "views.app.module.list.activation.activate"}} {{tooltip (t "views.app.module.list.activation.activate")}} @onClick={{fn this.setSelectedActive true}} @aclContext="agent.update" />
+            <AppUi::Button data-test-list-action="deactivate" @variant="default" @size="sm" @iconOnly={{true}} @icon="toggle-off" aria-label={{t "views.app.module.list.activation.deactivate"}} {{tooltip (t "views.app.module.list.activation.deactivate")}} @onClick={{fn this.setSelectedActive false}} @aclContext="agent.update" />
+            <AppUi::Button data-test-list-action="export" @variant="default" @size="sm" @iconOnly={{true}} @icon="download" aria-label={{t "views.app.module.list.export.label"}} {{tooltip (t "views.app.module.list.export.label")}} @onClick={{this.exportSelected}} @aclContext="agent.read" />
+          </:selection>
+          <:pager>
+            <span class="list-view-count">{{t "global.list.selectedCount" count=this.checkboxCount}}</span>
+            <AppUi::Pager @offset={{this.offset}} @limit={{this.pageSize}} @count={{this.model.length}} @hasMore={{if this.model.meta.links.next true false}} @onPageChange={{this.changeOffset}} />
+          </:pager>
+        </AppUi::ListToolbar>
+      </:top>
+      <:body>
+        <AppUi::DataTable @columns={{this.columns}} @rows={{this.model}} @sort={{this.sort}} @order={{this.order}} @selectable={{true}} @onSort={{this.sortData}} @onSelect={{this.selectRow}}>
+          <:cell as |agent column|>
+            {{#if (eq column.key "agent")}}
+              <AppUi::Avatar @user={{agent.user}} @size="m" />
+              <div class="agents-list__identity">
+                <LinkTo @route="app.agent.page" @model={{agent.id}} data-test-agent-name>{{agent.name}}</LinkTo>
+                {{#if agent.isActive}}
+                  <AppUi::Tag @variant="success" data-test-agent-status>{{t "views.app.agent.status.active"}}</AppUi::Tag>
+                {{else}}
+                  <AppUi::Tag @variant="danger" data-test-agent-status>{{t "views.app.agent.status.disabled"}}</AppUi::Tag>
+                {{/if}}
+                <span class="agents-list__purpose">{{agent.purpose}}</span>
+              </div>
+            {{else if (eq column.key "sponsor")}}
+              {{#if agent.sponsor.id}}
+                <AppUi::UserChip @user={{agent.sponsor}} @linked={{true}} />
+              {{else}}
+                <em>{{t "views.app.agent.autonomous"}}</em>
+              {{/if}}
+            {{else if (eq column.key "projects")}}
+              {{#each (call (fn this.projectsOf agent)) as |project index|}}
+                {{#if (lt index 2)}}
+                  <AppUi::Tag>{{project.name}}</AppUi::Tag>
+                {{/if}}
+              {{/each}}
+              {{#let (sub (get (call (fn this.projectsOf agent)) "length") 2) as |more|}}
+                {{#if (gt more 0)}}
+                  <span class="agents-list__more">{{t "views.app.agent.list.moreProjects" count=more}}</span>
+                {{/if}}
+              {{/let}}
+            {{else if (eq column.key "grants")}}
+              &mdash;
+            {{else if (eq column.key "last-active")}}
+              {{#if agent.user.lastActivityAt}}
+                {{format-date-time date=agent.user.lastActivityAt humanize=true}}
+              {{else}}
+                {{t "views.app.user.management.list.noLastActivity"}}
+              {{/if}}
+            {{else}}
+              {{get agent column.key}}
+            {{/if}}
+          </:cell>
+          <:moreActions as |agent|>
+            <AccessControl @aclContext="agent.update">
+              <LinkTo @route="app.agent.edit" @model={{agent.id}} class="app-ui-button app-ui-button--ghost app-ui-button--sm" data-test-row-action="edit">
+                <AppUi::Icon @name="pencil" />
+                {{t "global.form.edit"}}
+              </LinkTo>
+              <AppUi::Button @variant="ghost" @size="sm" @icon={{if agent.isActive "toggle-off" "toggle-on"}} @onClick={{fn this.setActive agent (not agent.isActive)}} data-test-row-action="toggle-active">
+                {{t (if agent.isActive "views.app.module.list.activation.deactivate" "views.app.module.list.activation.activate")}}
+              </AppUi::Button>
+            </AccessControl>
+            <AppUi::Button @variant="ghost" @size="sm" @icon="trash" @onClick={{fn this.deleteModel agent "name"}} @aclContext="agent.delete" data-test-row-action="delete">
+              {{t "global.form.delete"}}
+            </AppUi::Button>
+          </:moreActions>
+          <:empty>
+            <AppUi::EmptyState @message={{t "views.app.agent.list.noAgents"}} />
+          </:empty>
+        </AppUi::DataTable>
+      </:body>
+    </AppUi::Box>
+  </AccessControl>
+</div>
