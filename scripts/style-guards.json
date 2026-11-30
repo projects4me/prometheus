@@ -29,7 +29,7 @@
     "legacy/components/_nav.scss": 40,
     "legacy/components/_utilities.scss": 1,
     "modules/document-wiki/app-wide-overrides.scss": 1,
-    "modules/setting-misc/list-search.scss": 2,
+    "modules/setting-misc/list-search.scss": 1,
     "pages/setting-misc/settings.scss": 2,
     "pages/user-role/role-detail.scss": 1,
     "pages/user-role/user-management.scss": 2
