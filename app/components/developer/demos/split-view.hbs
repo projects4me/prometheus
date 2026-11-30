@@ -1,0 +1,47 @@
+<Developer::EntryHeader @entry={{@entry}} />
+<Developer::Entry @onReset={{this.reset}}>
+  <:demo as |log|>
+    {{#each this.generations key="@identity" as |generation|}}
+      <div class="developer-split-view-demo" data-test-demo-split-view={{generation}}>
+        <AppUi::SplitView @storageKey={{this.storageKey}} @flush={{this.flush}} @onLayoutChange={{fn this.layoutChanged log}} as |split|>
+          <split.pane @key="list" @label={{this.listLabel}} @icon="comments-o" @count={{if this.withCount 3}}>
+            <:tools>
+              <AppUi::Button @variant="ghost" @size="sm" @icon="plus" @iconOnly={{true}} @onClick={{fn split.showPane "thread"}} aria-label="New thread" />
+            </:tools>
+            <:body>
+              <ul class="developer-split-view-demo__list">
+                {{#each this.threads as |thread|}}
+                  <li>
+                    <AppUi::Button @variant="link" @onClick={{fn split.showPane "thread"}}>{{thread}}</AppUi::Button>
+                  </li>
+                {{/each}}
+              </ul>
+            </:body>
+          </split.pane>
+          <split.pane @key="thread" @label="Release checklist" @icon="comment-o" @side={{false}}>
+            <:body>
+              <p class="developer-split-view-demo__text">{{this.body}}</p>
+            </:body>
+          </split.pane>
+          {{#if this.withDetails}}
+            <split.pane @key="details" @label="Details" @icon="info-circle" @width={{260}}>
+              <:body>
+                <p class="developer-split-view-demo__text">Watchers, tags and dates of the thread.</p>
+              </:body>
+            </split.pane>
+          {{/if}}
+        </AppUi::SplitView>
+      </div>
+    {{/each}}
+  </:demo>
+  <:controls>
+    <FormFields::FieldCheckbox @label="Details pane (right)" @checked={{this.withDetails}} @select={{fn this.toggle "withDetails"}} data-control-details />
+    <FormFields::FieldCheckbox @label="Count badge" @checked={{this.withCount}} @select={{fn this.toggle "withCount"}} data-control-count />
+    <FormFields::FieldCheckbox @label="Long label" @checked={{this.longLabel}} @select={{fn this.toggle "longLabel"}} data-control-long-label />
+    <FormFields::FieldCheckbox @label="Flush (no border)" @checked={{this.flush}} @select={{fn this.toggle "flush"}} data-control-flush />
+    <p class="text-muted">Collapse, expand and drag the dividers; the layout is kept in this browser. Reset forgets it.</p>
+  </:controls>
+  <:docs>
+    <Developer::Docs @doc="app-ui-split-view.md" />
+  </:docs>
+</Developer::Entry>

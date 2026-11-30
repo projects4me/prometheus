@@ -62,7 +62,7 @@ component (✓ = the component exists on `dev`; **new** = it doesn't):
 | `{{tooltip}}` ✓ | tippy theme `p4m` | Restyle theme |
 | `AppLayouts::*` ✓, `AppUi::NavBar` ✓ | | Rebuilt shell |
 | `AppUi::Tabs` ✓, `BreadCrumb` ✓ | | ~~Restyle; breadcrumb moves into the header~~: done (aprom-5143) |
-| `AppUi::SplitView` **new** | | New |
+| `AppUi::SplitView` **new** | | ~~New~~: done (aprom-5149); presets come with Ideas |
 | `AppUi::TaskBoard::Milestones` ✓ (card) | | Card restyle, quick assign, quick view trigger |
 | `Issue::QuickView` **new** | `AppUi::GanttChart::IssueDetailsPanel` ✓ | New shared panel; gantt moves onto it |
 | `AppUi::GanttChart::GanttBar` ✓ | | Restyle; conflict marker |

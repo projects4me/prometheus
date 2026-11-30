@@ -10,9 +10,9 @@ Side-by-side panes (list and detail, page tree and editor, chat and plan) where 
 
 | Component | Where it is | Current docs |
 |---|---|---|
-| `AppUi::SplitView` | **new** | — |
+| `AppUi::SplitView`, `AppUi::SplitView::Pane` | `app/components/app-ui/split-view.js`, `split-view/pane.js`; rules in `app/utils/split-view-layout.js` | [`public/ui-docs/app-ui-split-view.md`](../../../public/ui-docs/app-ui-split-view.md) |
 
-> Not in the app today. Width, collapsed and expanded state are remembered per user and per page in the browser first; syncing them to the user's account later is a Gaia contract change with its own issue.
+> Built in aprom-5149 (Component Library: Navigation → SplitView). `@presets` is not built yet: it comes with the Ideas screen. Width, collapsed and expanded state are remembered per user and per page in the browser first; syncing them to the user's account later is a Gaia contract change with its own issue.
 
 ![Split view](img/split-view.png)
 
@@ -30,11 +30,11 @@ The image shows, top to bottom: Live: collapse with ‹, expand with ⤢, restor
 | `@storageKey` **NEW** | remembers widths, collapsed panes and preset per user, per page | `route name` |
 | `@onLayoutChange` **NEW** | action(layout) | — |
 
-Options marked **NEW** don't exist today; adding them is part of this component's Phase 4 issue.
+Options marked **NEW** were added by this component's Phase 4 issue (aprom-5149), except `@presets`. The component also takes `@flush`, `@phonePane` and `@onPhoneBack`, and each pane `@side`, `@hideOnPhone` and `@edge` (see the [pattern](../patterns/split-view.md) and the ui-docs page).
 
 ## Blocks
 
-<:pane> per pane, <:tools> in each pane header
+`split.pane` per pane (yielded), with `<:tools>` in the pane header and `<:body>` for its content
 
 ## When it goes wrong
 

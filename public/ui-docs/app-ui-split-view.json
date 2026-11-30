@@ -1,0 +1,32 @@
+{
+  "name": "AppUi::SplitView",
+  "component": "app-ui/split-view",
+  "doc": "app-ui-split-view.md",
+  "description": "Side-by-side panes (list and detail, page tree and editor) where the user decides which pane gets the space: side panes collapse to a strip and resize on the divider, any pane can take the whole split view until Restore or Esc, and the layout is kept per user and per page in the browser. On phones one pane shows at a time with a back button.",
+  "arguments": {
+    "storageKey": { "type": "string", "required": false, "description": "The key the layout is kept under in the browser; the route name by default" },
+    "flush": { "type": "boolean", "required": false, "default": false, "description": "No outer border or rounded corners, for a split view that fills its region" },
+    "phonePane": { "type": "string", "required": false, "description": "The key of the pane phones show; the main pane by default, or the pane the back button or showPane chose" }
+  },
+  "events": {
+    "onLayoutChange": {
+      "payload": [{ "name": "layout", "type": "object", "description": "{ widths, collapsed, expanded }: the widths the user set by pane key, the collapsed side panes and the expanded pane or null" }],
+      "description": "The user collapsed, opened, expanded, restored or resized a pane"
+    },
+    "onPhoneBack": {
+      "payload": [{ "name": "key", "type": "string", "description": "The key of the pane the back button is in" }],
+      "description": "The phone back button was pressed; without it the pane before shows"
+    }
+  },
+  "blocks": {
+    "default": {
+      "description": "The panes, left to right, as split.pane with @key, @label, @icon, @count, @side (false for the one main pane), @width / @minWidth / @maxWidth, @collapsible, @expandable, @hideOnPhone and @edge, and the blocks tools (in the pane header) and body (the pane's scrolling content)",
+      "yields": [{ "name": "split", "type": "object", "description": "Holds pane (the contextual pane component), showPane(key) to show a pane on phones, restore() and the current layout" }]
+    }
+  },
+  "data": {},
+  "variants": [
+    { "name": "list and detail", "description": "A side list pane and the main detail pane", "arguments": ["storageKey"], "blocks": ["default"] },
+    { "name": "three panes", "description": "A side pane on each side of the main pane, as on Docs", "arguments": ["storageKey", "flush"], "blocks": ["default"] }
+  ]
+}

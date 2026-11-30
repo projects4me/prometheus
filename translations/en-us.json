@@ -693,7 +693,15 @@
     "callout": {
       "dismiss": "Dismiss message"
     },
-    "splitView": {},
+    "splitView": {
+      "back": "Back",
+      "collapse": "Collapse {label}",
+      "expand": "Expand {label}",
+      "resize": "Resize {label}",
+      "restore": "Restore",
+      "show": "Show {label}",
+      "width": "{width}px"
+    },
     "quickView": {},
     "toast": {
       "close": "Close message"

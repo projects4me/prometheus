@@ -1,0 +1,12 @@
+{{! Esc anywhere in the split view restores an expanded layout. }}
+{{! template-lint-disable no-invalid-interactive }}
+<div
+  class="app-ui-split-view {{if @flush 'app-ui-split-view--flush'}} {{if this.isExpandedLayout 'is-expanded'}} {{if this.drag 'is-resizing'}}"
+  data-test-split-view
+  {{register-element this.setElement}}
+  {{observe-width this.onWidth}}
+  {{on "keydown" this.onKeydown}}
+  ...attributes
+>
+  {{yield (hash pane=(component "app-ui/split-view/pane" splitView=this) showPane=this.showPane restore=this.restore layout=this.layout)}}
+</div>

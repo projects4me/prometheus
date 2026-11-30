@@ -1,0 +1,19 @@
+// AppUi::SplitView demo (app/components/developer/demos/split-view.hbs). Owner: aprom-5149.
+
+.developer {
+  // The split view fills the height of the region it sits in; the demo gives it one.
+  .developer-split-view-demo {
+    height: var(--p4m-space-360);
+  }
+
+  .developer-split-view-demo__list {
+    margin: 0;
+    padding: var(--p4m-space-8) var(--p4m-space-12);
+    list-style: none;
+  }
+
+  .developer-split-view-demo__text {
+    margin: 0;
+    padding: var(--p4m-space-12);
+  }
+}
