@@ -644,7 +644,9 @@
     "dropdown": {},
     "modal": {},
     "tooltip": {},
-    "fieldText": {},
+    "fieldText": {
+      "maskRejected": "That character is not allowed here"
+    },
     "fieldTextArea": {},
     "select": {},
     "fieldDate": {},

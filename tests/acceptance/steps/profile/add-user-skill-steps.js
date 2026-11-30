@@ -90,9 +90,9 @@ export default function (assert) {
 			);
 		})
 		.then('User sees duplicate skill validation error', function () {
-			assert.dom('[data-field="user-skill.name"] span.error').exists();
+			assert.dom('[data-field="user-skill.name"] [role="alert"]').exists();
 			assert
-				.dom('[data-field="user-skill.name"] span.error')
+				.dom('[data-field="user-skill.name"] [role="alert"]')
 				.includesText('already been added');
 		})
 		.then('Skill add form is not visible', function () {

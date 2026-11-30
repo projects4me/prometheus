@@ -1,3 +1,173 @@
+// FormFields::FieldText and FormFields::FieldTextArea: the shared field frame (D6: bordered input, label in text
+// colour above it, info icon with tooltip, counter on the label row, reserved message line) and the text input.
+// The text area shares the frame through the selector lists below; it adds only growing (field-text-area.scss).
+// Each rule sits under the component's root class (.field-text / .field-text-area), as scss-architecture.md asks.
+.field-text,
+.field-text-area {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    "label"
+    "control"
+    "message";
+  margin: 0;
+  min-width: 0;
+
+  &.readonly {
+    margin: 0;
+  }
+}
+
+.field-text .field-text__label-row,
+.field-text-area .field-text-area__label-row {
+  grid-area: label;
+  display: flex;
+  align-items: baseline;
+  gap: var(--p4m-space-6);
+  margin-bottom: var(--p4m-space-4);
+  font-size: var(--p4m-font-size-small);
+  font-weight: var(--p4m-font-weight-medium);
+  color: var(--p4m-color-text);
+}
+
+.field-text .field-text__label,
+.field-text-area .field-text-area__label {
+  margin: 0;
+  font-weight: inherit;
+  color: var(--p4m-color-text);
+  overflow-wrap: anywhere;
+}
+
+.field-text .field-text__required,
+.field-text-area .field-text-area__required {
+  margin-left: var(--p4m-space-2);
+  color: var(--p4m-color-danger);
+}
+
+.field-text .field-text__info,
+.field-text-area .field-text-area__info {
+  display: inline-flex;
+  padding: 0;
+  color: var(--p4m-color-text-muted);
+  background: none;
+  border: 0;
+  cursor: help;
+}
+
+.field-text .field-text__count {
+  margin-left: auto;
+  font-size: var(--p4m-font-size-caption);
+  font-variant-numeric: tabular-nums;
+  color: var(--p4m-color-text-muted);
+
+  &.is-over {
+    color: var(--p4m-color-danger);
+  }
+}
+
+// The input: bordered, surface background, scrolls its own text, never wider than its column.
+.field-text .field-text__input,
+.field-text-area .field-text-area__input {
+  grid-area: control;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: var(--p4m-space-6) var(--p4m-space-10);
+  font-family: var(--p4m-font-family);
+  font-size: var(--p4m-font-size-body);
+  font-weight: var(--p4m-font-weight-body);
+  line-height: var(--p4m-line-height-1-428571429);
+  color: var(--p4m-color-text);
+  background-color: var(--p4m-color-surface);
+  border: var(--p4m-border-width-1) solid var(--p4m-color-border-strong);
+  border-radius: var(--p4m-radius-control);
+  box-shadow: var(--p4m-shadow-none);
+  transition: border-color var(--p4m-duration-fast) var(--p4m-ease-in-out);
+
+  &::placeholder {
+    color: var(--p4m-color-text-faint);
+    opacity: 1;
+  }
+
+  &:hover {
+    border-color: var(--p4m-color-text-faint);
+  }
+
+  &:focus {
+    border-color: var(--p4m-color-brand);
+    outline: 0;
+  }
+
+  &:focus-visible {
+    outline: var(--p4m-border-width-2) solid var(--p4m-color-brand);
+    outline-offset: 1px;
+  }
+
+  &[readonly] {
+    background-color: var(--p4m-color-surface-muted);
+    border-color: var(--p4m-color-border);
+  }
+
+  &:disabled {
+    color: var(--p4m-color-text-faint);
+    background-color: var(--p4m-color-surface-muted);
+    border-color: var(--p4m-color-border);
+    cursor: not-allowed;
+  }
+}
+
+.field-text .field-text__input {
+  height: var(--p4m-tap);
+}
+
+// Format mask: the pattern shows faintly behind what was typed (same grid cell as the input, input transparent).
+.field-text .field-text__ghost {
+  grid-area: control;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  padding: 0 var(--p4m-space-10);
+  border: var(--p4m-border-width-1) solid transparent;
+  font-family: var(--p4m-font-family-mono);
+  font-size: var(--p4m-font-size-body);
+  color: var(--p4m-color-text-faint);
+  white-space: pre;
+  overflow: hidden;
+  pointer-events: none;
+
+  .field-text__ghost-typed {
+    visibility: hidden;
+  }
+}
+
+.field-text .field-text__ghost ~ .field-text__input {
+  background-color: transparent;
+  font-family: var(--p4m-font-family-mono);
+}
+
+// Invalid: danger border; the message line carries the text with an icon.
+.field-text.is-invalid .field-text__input,
+.field-text-area.is-invalid .field-text-area__input {
+  border-color: var(--p4m-color-danger);
+}
+
+// The reserved message line: always there (16px), so a message never moves the fields below.
+.field-text .field-text__message,
+.field-text-area .field-text-area__message {
+  grid-area: message;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--p4m-space-4);
+  min-height: var(--p4m-space-16);
+  margin-top: var(--p4m-space-3);
+  font-size: var(--p4m-font-size-caption);
+  line-height: var(--p4m-space-16);
+  color: var(--p4m-color-danger);
+  overflow-wrap: anywhere;
+}
+
 // Inline edit of FieldText and FieldTextArea.
 /* Inline Edit Input & Textarea Field ======================================= */
 .form-field.edit-field {

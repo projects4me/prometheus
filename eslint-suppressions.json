@@ -1246,7 +1246,7 @@
   },
   "tests/integration/components/form-fields/field-text-test.js": {
     "qunit/no-assert-equal": {
-      "count": 3
+      "count": 2
     }
   },
   "tests/integration/components/infinite-scroll-test.js": {

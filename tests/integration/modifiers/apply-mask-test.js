@@ -6,6 +6,7 @@ import { module, test } from 'qunit';
 import { setupRenderingTest } from 'ember-qunit';
 import { fillIn, render } from '@ember/test-helpers';
 import { hbs } from 'ember-cli-htmlbars';
+import { fitToFormat } from 'prometheus/modifiers/apply-mask';
 import AclStub from '../stub-services/acl-stub';
 
 module('Integration | Modifier | apply-mask', function (hooks) {
@@ -21,7 +22,7 @@ module('Integration | Modifier | apply-mask', function (hooks) {
                 @mask="alpha"
             />
         `);
-        assert.dom('input.form-control').hasValue('abc');
+        assert.dom('input.field-text__input').hasValue('abc');
 
         await render(hbs`
             <Input
@@ -69,5 +70,39 @@ module('Integration | Modifier | apply-mask', function (hooks) {
         assert.strictEqual(el.value, 'abcd');
         assert.strictEqual(el.selectionStart, 2);
         assert.ok(events >= 2, 'a corrective input event fired');
+    });
+    test('a format mask adds the fixed parts and rejects characters that do not fit', async function (assert) {
+        this.rejected = 0;
+        this.onReject = () => this.rejected++;
+        await render(hbs`<input id="test" {{apply-mask "00h 00m" onReject=this.onReject}} />`);
+
+        await fillIn('#test', '0305');
+        assert.dom('#test').hasValue('03h 05', 'fixed parts are inserted before the next digit');
+        assert.strictEqual(this.rejected, 0);
+
+        await fillIn('#test', '03h x5');
+        assert.dom('#test').hasValue('03h 5', 'a letter in a digit slot is dropped');
+        assert.strictEqual(this.rejected, 1, 'the field is told');
+
+        await fillIn('#test', '03h');
+        assert.dom('#test').hasValue('03h', 'a typed fixed part is accepted as that part');
+    });
+
+    test('a character mask tells the field when it drops a character', async function (assert) {
+        this.rejected = 0;
+        this.onReject = () => this.rejected++;
+        await render(hbs`<input id="test" {{apply-mask "alpha" onReject=this.onReject}} />`);
+        await fillIn('#test', 'a1');
+        assert.strictEqual(this.rejected, 1);
+    });
+
+    test('a delete in the middle of a format mask is not a rejection', function (assert) {
+        const result = fitToFormat('1h 30m', '00h 00m');
+        assert.false(result.rejected, 'the fixed parts left over are skipped silently');
+        assert.strictEqual(result.value, '13h 0', 'the digits shift into the slots');
+    });
+
+    test('a character the slot does not accept is a rejection', function (assert) {
+        assert.true(fitToFormat('1x', '00h 00m').rejected);
     });
 });

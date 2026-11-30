@@ -115,11 +115,11 @@ export default function (assert) {
 				'The error toast should describe required qualification fields'
 			);
 			assert.notOk(
-				document.querySelector('[data-field="user-qualification.type"] span.error'),
+				document.querySelector('[data-field="user-qualification.type"] [role="alert"]'),
 				'Inline type field error should not be shown on save'
 			);
 			assert.notOk(
-				document.querySelector('[data-field="user-qualification.title"] span.error'),
+				document.querySelector('[data-field="user-qualification.title"] [role="alert"]'),
 				'Inline title field error should not be shown on save'
 			);
 		})

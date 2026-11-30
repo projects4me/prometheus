@@ -8,8 +8,8 @@ Shared by the fields that extend the base field: `@data-field` (the field's test
 
 | Argument | Type | Default | Meaning |
 |---|---|---|---|
-| FieldText: `@value`, `@placeholder`, `@type`, `@mask`, `@length`, `@readonly`, `@onInput` | mixed | none | Single line text; `@onInput` gets the input event |
-| FieldTextArea: `@value`, `@placeholder`, `@onInput` | mixed | none | Multi line text |
+| FieldText: `@value`, `@placeholder`, `@type`, `@mask`, `@length`, `@lengthRequired`, `@info`, `@readonly`, `@onInput` | mixed | none | Single line text; `@onInput` gets the input event. Bordered input, label above, `@info` is an ⓘ tooltip, `@lengthRequired` shows the n/max counter on the label row, and a reserved message line sits under the input. `@mask` is a character mask (`alpha`, `alphanumeric`, `email`) or a format mask (`0` digit, `a` letter, `*` any, other characters fixed, e.g. `00h 00m`): the pattern shows as a ghost behind the input and a rejected character shows a short message. A format mask keeps the masked text in `@value` (saving the unmasked value is a follow-up) |
+| FieldTextArea: `@value`, `@placeholder`, `@info`, `@grow`, `@onInput` | mixed | none | Multi line text with the same frame as FieldText. `@grow` (default on, `@grow={{false}}` to turn off) grows it with its content up to 320px, then it scrolls |
 | FieldRelate: `@options`, `@selected`, `@relateType`, `@searchField`, `@searchEnabled`, `@disabled`, `@onchange` | mixed | none | One related record; `@relateType="relate-simple"` renders the option label |
 | FieldRelate, FieldRelateMulti, FieldMultiSelect: `@renderInPlace` | Boolean | false | Renders the options list next to the field instead of in the body; pass `true` inside `AppUi::Modal` |
 | FieldRelateMulti: same as FieldRelate | mixed | none | Several related records; `@onchange` gets the selected list |
