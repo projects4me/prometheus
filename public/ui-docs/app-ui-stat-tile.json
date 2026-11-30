@@ -1,0 +1,23 @@
+{
+  "name": "AppUi::StatTile",
+  "component": "app-ui/stat-tile",
+  "doc": "app-ui-stat-tile.md",
+  "description": "A number at a glance: an icon in a tone colour, a label, the value and optionally a progress bar. Replaces the .info-box classes.",
+  "arguments": {
+    "tone": { "type": "string", "required": false, "default": "accent", "description": "accent, ok, warn, danger or info; anything else is accent" },
+    "icon": { "type": "string", "required": false, "description": "An AppUi::Icon name; no icon when empty" },
+    "label": { "type": "string", "required": true, "description": "What the number counts; cut off with a tooltip when long" },
+    "value": { "type": "string", "required": true, "description": "The number or text shown large; wraps rather than overflows" },
+    "progress": { "type": "number", "required": false, "description": "0 to 100; draws a progress bar when numeric, clamped to the range" },
+    "progressVariant": { "type": "string", "required": false, "default": "default", "description": "default, done, danger or info" }
+  },
+  "events": {},
+  "blocks": { "default": { "description": "Extra content under the value", "yields": [] } },
+  "variants": [
+    { "name": "accent", "description": "The default tone", "arguments": ["label", "value", "icon"] },
+    { "name": "ok", "description": "Good news", "arguments": ["tone", "label", "value"] },
+    { "name": "warn", "description": "Needs attention", "arguments": ["tone", "label", "value"] },
+    { "name": "danger", "description": "Something wrong", "arguments": ["tone", "label", "value"] },
+    { "name": "info", "description": "Neutral information", "arguments": ["tone", "label", "value"] }
+  ]
+}

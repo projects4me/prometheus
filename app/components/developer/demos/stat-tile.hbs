@@ -1,0 +1,35 @@
+<Developer::EntryHeader @entry={{@entry}} />
+<Developer::Entry @onReset={{this.reset}}>
+  <:demo>
+    <h4>Stat tile</h4>
+    <div data-test-demo-stat-tile>
+      <AppUi::StatTile @tone={{this.tone}} @icon="tasks" @label={{this.label}} @value={{this.value}} @progress={{if this.withProgress this.progress}} />
+    </div>
+    <h4>Tones</h4>
+    <div>
+      {{#each this.tones as |tone|}}
+        <AppUi::StatTile @tone={{tone}} @icon="tasks" @label={{tone}} @value="12" data-test-demo-stat-tile-tone={{tone}} />
+      {{/each}}
+    </div>
+    <h4>Progress</h4>
+    {{#each this.variants as |variant|}}
+      <AppUi::StatTile::Progress @variant={{variant}} @value={{this.progress}} @label={{variant}} data-test-demo-progress={{variant}} />
+    {{/each}}
+    <h4>Open vs closed</h4>
+    <Charts::OpenClosedChart @openCount={{this.open}} @closedCount={{this.closed}} @for="demo" data-test-demo-chart />
+  </:demo>
+  <:controls>
+    <div class="form-group">
+      <label>tone</label>
+      <Developer::StateSwitch @states={{this.tones}} @value={{this.tone}} @onChange={{fn this.setField "tone"}} />
+    </div>
+    <div class="form-group">
+      <label>value</label>
+      <Developer::StateSwitch @states={{this.valueChoices}} @value={{this.valueChoice}} @onChange={{fn this.setField "valueChoice"}} />
+    </div>
+    <FormFields::FieldCheckbox @label="Progress" @checked={{this.withProgress}} @select={{fn this.toggle "withProgress"}} />
+  </:controls>
+  <:docs>
+    <Developer::Docs @doc="app-ui-stat-tile.md" />
+  </:docs>
+</Developer::Entry>
