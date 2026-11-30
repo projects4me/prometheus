@@ -8,18 +8,13 @@
 */
 .wiki-project-wrapper {
   // wiki/index, wiki/page and wiki/edit.
-  .wiki-page-empty {
-    padding: 2rem;
-  }
-
-  // wiki/page and wiki/edit (was .colon:after in modules/document.scss, layout layer).
-  .colon:after {
-    content: ":";
-    padding: 0.2rem;
+  .wiki-page-empty,
+  .wiki-page-islocked {
+    padding: var(--p4m-space-20);
   }
 
   // wiki/page, wiki/edit, wiki/create and the wiki-article skeleton.
   .wiki-detail .note-editor {
-    overflow-wrap: break-word;
+    overflow-wrap: anywhere;
   }
 }

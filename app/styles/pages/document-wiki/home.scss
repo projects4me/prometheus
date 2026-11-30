@@ -7,15 +7,19 @@
 */
 .wiki-page-body {
   .wiki-no-home {
-    margin: 0px auto;
+    margin: 0 auto;
+    max-width: 60rem;
+    padding: var(--p4m-space-50) var(--p4m-space-20);
     text-align: center;
-    padding: 5rem;
+  }
 
-    .fa-file-text-o {
-      font-size: 3rem;
-    }
-    .btn {
-      margin-top: 2rem;
-    }
+  .wiki-no-home__icon {
+    color: var(--p4m-color-text-muted);
+    font-size: var(--p4m-font-size-30);
+  }
+
+  .wiki-no-home__text {
+    color: var(--p4m-color-text-muted);
+    margin-bottom: var(--p4m-space-20);
   }
 }

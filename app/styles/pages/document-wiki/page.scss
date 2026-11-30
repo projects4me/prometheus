@@ -3,51 +3,149 @@
  */
 
 /**
-  The wiki page view (app/templates/app/project/wiki/page.hbs), scoped under the wiki route's root class.
-  .lock, .path-seperator and .modified-by were app-wide in modules/document.scss (layout layer);
-  only this page uses them. Owner: aprom-5097.
+  The wiki page view (app/templates/app/project/wiki/page.hbs), scoped under the wiki route's root class: the toolbar,
+  the paper (path, tags, title, byline, body) and the files at its end. Owner: aprom-5097.
 */
 .wiki-project-wrapper {
-  .lock {
-    cursor: pointer;
+  .wiki-toolbar {
+    align-items: center;
+    background: var(--p4m-color-surface);
+    border-bottom: 1px solid var(--p4m-color-border);
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--p4m-space-8);
+    justify-content: space-between;
+    padding: var(--p4m-space-8) var(--p4m-space-16);
+    position: sticky;
+    top: 0;
+    z-index: 1;
   }
 
-  .lock:hover {
-    color: var(--p4m-color-brand-strong);
+  .wiki-toolbar__actions {
+    display: flex;
+    gap: var(--p4m-space-8);
   }
 
-  .path-seperator:after {
-    content: "/";
+  .wiki-toolbar__lock-icon {
+    color: var(--p4m-color-text-disabled);
   }
 
-  .modified-by {
+  .wiki-paper {
+    margin: 0 auto;
+    max-width: 76rem;
+    overflow-x: clip;
+    padding: var(--p4m-space-30) var(--p4m-space-40);
+  }
+
+  .wiki-paper__meta {
+    align-items: center;
     color: var(--p4m-color-text-muted);
-    font-style: italic;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--p4m-space-8);
+    justify-content: space-between;
   }
 
-  .wiki-page-contents {
-    min-height: 35rem;
-    height: 100%;
+  .wiki-paper__path {
+    overflow-wrap: anywhere;
   }
 
-  .wiki-default-page {
+  .wiki-paper__sep {
+    padding: 0 var(--p4m-space-4);
+  }
+
+  .wiki-paper__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--p4m-space-4);
+  }
+
+  .wiki-paper__title {
+    font-size: var(--p4m-font-size-28);
+    margin: var(--p4m-space-12) 0;
+    overflow-wrap: anywhere;
+  }
+
+  .wiki-paper__title--form {
+    font-size: var(--p4m-font-size-20);
+  }
+
+  .wiki-paper__byline {
+    align-items: center;
+    color: var(--p4m-color-text-muted);
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--p4m-space-12);
+    margin-bottom: var(--p4m-space-20);
+  }
+
+  .wiki-paper__votes {
+    align-items: center;
+    display: inline-flex;
+    gap: var(--p4m-space-4);
+  }
+
+  .wiki-paper__heart.is-voted {
+    color: var(--p4m-color-brand);
+  }
+
+  .wiki-paper__body {
+    min-height: 20rem;
+    overflow-wrap: anywhere;
     white-space: pre-line;
-    padding: 0rem 0rem;
+
+    table,
+    pre {
+      max-width: 100%;
+      overflow-x: auto;
+    }
   }
 
-  .wiki-upvotes {
-    font-size: 1.2rem;
-    margin-left: 1rem;
-    cursor: pointer;
+  .wiki-files {
+    border-top: 1px solid var(--p4m-color-border);
+    margin-top: var(--p4m-space-30);
+    padding-top: var(--p4m-space-16);
+  }
 
-    .fa {
-      color: var(--p4m-color-brand);
-      font-size: 1.5rem;
+  .wiki-files__title {
+    font-size: var(--p4m-font-size-16);
+    margin: 0 0 var(--p4m-space-8);
+  }
+
+  .wiki-files__list {
+    list-style: none;
+    margin: 0 0 var(--p4m-space-12);
+    padding: 0;
+  }
+
+  .wiki-files__item {
+    align-items: center;
+    display: flex;
+    gap: var(--p4m-space-8);
+    padding: var(--p4m-space-4) 0;
+  }
+
+  .wiki-files__name {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .wiki-files__size {
+    color: var(--p4m-color-text-muted);
+  }
+}
+
+@media (max-width: 860px) {
+  .wiki-project-wrapper {
+    .wiki-paper {
+      padding: var(--p4m-space-20) var(--p4m-space-16);
     }
-    .fa:hover {
-      font-size: 1.7rem;
-      text-shadow: 2px 2px 4px color-mix(in srgb, var(--p4m-color-brand) 50%, transparent);
-      font-weight: bold;
+
+    .wiki-paper__title {
+      font-size: var(--p4m-font-size-24);
     }
   }
 }

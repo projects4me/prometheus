@@ -3,10 +3,41 @@
  */
 
 /**
-  The wiki page editor (app/templates/app/project/wiki/edit.hbs). Owner: aprom-5097.
+  The wiki page editor and the create form (app/templates/app/project/wiki/edit.hbs and create.hbs): the form
+  inside the paper. Owner: aprom-5097.
 */
 .wiki-project-wrapper {
-  .wiki-page-islocked {
-    padding: 2rem;
+  .wiki-form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--p4m-space-12);
+  }
+
+  .wiki-form__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--p4m-space-8);
+    margin-top: var(--p4m-space-16);
+  }
+
+  .wiki-tags {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--p4m-space-8);
+    margin-top: var(--p4m-space-16);
+  }
+
+  .wiki-tags__label {
+    color: var(--p4m-color-text-muted);
+    font-weight: var(--p4m-font-weight-600);
+  }
+
+  .wiki-tags__field {
+    align-items: center;
+    display: flex;
+    flex: 1 1 24rem;
+    flex-wrap: wrap;
+    gap: var(--p4m-space-8);
   }
 }
