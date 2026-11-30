@@ -140,6 +140,10 @@ export default class ProjectIndexRoute extends App {
         }
         controller.set('model', objectAt(model.project, 0));
 
+        // The controller is a singleton: start each project collapsed
+        controller.showAllMembers = false;
+        controller.aboutExpanded = false;
+
         // Set issues
         controller.set('issuetime', model.issues);
 

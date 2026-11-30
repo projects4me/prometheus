@@ -1,408 +1,109 @@
-<div class="project">
-  <div class="row">
+<div class="project-overview" data-test-project-overview>
 
-    {{!-- The first Column that contains the project information , conversation, issues and time time tracks --}}
-    <div class="col-md-8">
+  <AppUi::PageHead>
+    <:title>
+      <span class="project-overview__name">{{this.model.name}}</span>
+    </:title>
+    <:meta>
+      <code
+        class="project-overview__code"
+        data-test-project-shortcode
+      >{{this.model.shortCode}}</code>
+      <AppUi::StatusLabel
+        @status={{this.model.status}}
+        class="project-overview__status"
+        data-test-project-status
+      />
+    </:meta>
+    <:actions>
+      <AppUi::Button
+        data-btn="edit"
+        @icon="pencil"
+        @variant="default"
+        @onClick={{fn this.editProject this.model.shortCode}}
+        @aclContext="project.update"
+      >{{t "global.form.edit"}}</AppUi::Button>
+      <AppUi::Button
+        data-btn="new-issue"
+        @icon="plus"
+        @variant="primary"
+        @onClick={{this.newIssue}}
+        @aclContext="issue.create"
+      >{{t "views.app.project.detail.newIssue"}}</AppUi::Button>
+    </:actions>
+  </AppUi::PageHead>
 
-      {{!-- This are the project details --}}
-      <AccessControl @aclContext="project.read">
-        <div class="box box-primary project-details">
-          <div class="box-header with-border">
-            <h2 class="box-title">
-              <span class="project-name">{{this.model.name}}</span> 
-              -
-              <span class="project-shortcode">({{this.model.shortCode}})</span>
-            </h2>
-
-            <div class="box-tools pull-right">
-              <span class="project-status"><span class="badge {{this.model.status}}">{{t (concat "views.app.project.lists.status." this.model.status)}}</span></span>
-              <AppUi::Button data-btn="edit" type="button" class="btn btn-box-tool" aria-label={{t "global.form.edit"}} {{tooltip (t "global.form.edit")}} @onClick={{fn this.editProject this.model.shortCode}} @aclContext="project.update"><AppUi::Icon @name="pencil" /></AppUi::Button>
-            </div>
-            {{!-- /.box-tools --}}
-          </div>
-          {{!-- /.box-header --}}
-          <div class="box-body">
-
-            <div class="row project-manager-row">
-
-              <div class="project-manager-col">
-                <div class="project-manager">
-                  <AppUi::Avatar @user={{this.model.manager}} @size="l" @minSize="m" />
-                  <LinkTo @route="app.user.page" @model={{this.model.manager.id}} class="users-list-name" >{{this.model.manager.name}}</LinkTo>
-                  <span class="users-list-date">{{t "views.app.project.detail.manager"}}</span>
-                </div>
-              </div>
-
-              <div class="project-manager-details">
-                <h4>{{t "views.app.project.detail.description"}}</h4>
-                <p class="project-description">
-                  {{safe-html this.model.description}}
-                </p>
-              </div>
-            </div>
-
-            {{#if this.model.workspace.id}}
-              <div class="row project-workspace-row">
-                <div class="col-xs-12">
-                  <h4>{{t "views.app.project.detail.workspace"}}</h4>
-                  <p class="project-workspace">
-                    <AccessControl @aclContext="workspace.read">
-                      <:default><LinkTo @route="app.workspace" @model={{this.model.workspace.shortCode}} data-test-project-workspace-link>{{this.model.workspace.name}}</LinkTo></:default>
-                      <:fallback><span data-test-project-workspace-name>{{this.model.workspace.name}}</span></:fallback>
-                    </AccessControl>
-                  </p>
-                </div>
-              </div>
-            {{/if}}
-
-            <div class="row">
-
-              <div class="col-xs-6 col-md-6">
-                <h4>{{t "views.app.project.detail.duration"}}</h4>
-                <p class="project-duration">
-                  {{date-format this.model.startDate 'Do MMM \'YY'}} - {{date-format this.model.endDate 'DD MMM \'YY'}}
-                </p>
-              </div>
-
-              <div class="col-xs-6 col-md-6">
-                <h4>{{t "views.app.project.detail.vision"}}</h4>
-                <p class="project-vision">
-                  {{this.model.vision}}
-                </p>
-              </div>
-
-            </div>
-
-          </div>
-          {{!-- /.box-body --}}
-
-          <div class="box-footer no-padding">
-          </div>
-        </div>
-      </AccessControl>
-      {{!-- /.end project details --}}
-
-      {{!-- This div contains the project conversations and milestones --}}
-      <div class="row">
-
-        {{!-- This is the project conversations --}}
-        <AccessControl @aclContext="project.read">
-          <div class="col-md-6">
-            <div class="box box-info  project-conversations-section">
-              <div class="box-header with-border">
-                <h3 class="box-title">{{t "views.app.project.detail.latestConversations"}}</h3>
-
-                <div class="box-tools pull-right">
-                </div>
-
-              </div>
-              {{!-- /.box-header --}}
-              <div class="box-body no-padding">
-                <ul class="project-conversations show-5 slim-scroll slim-scroll-wide">
-                  {{#if this.conversations}}
-                    {{#each this.conversations as |conversation|}}
-                      <li data-conversation-id="{{conversation.id}}">
-                        <div class="user-block">
-                          <AppUi::Avatar @user={{hash id=conversation.createdBy}} @size="m" />
-                          <LinkTo @route="app.project.conversation.page" @model={{conversation.id}}><span class="subject">{{conversation.subject}}</span></LinkTo>
-                          <span class="description">{{translate-comment conversation.description}}</span>
-                        </div>
-                      </li>
-                    {{/each}}
-                  {{else}}
-                    <Exceptions::NothingFound
-                      @description={{t "views.app.project.detail.noLatestConversations"}}
-                    />
-                  {{/if}}
-                </ul>
-                {{!-- /.users-list --}}
-              </div>
-              {{!-- /.box-body --}}
-              <div class="box-footer text-center">
-                <a href="javascript:void(0)" class="uppercase" {{on "click" (fn this.navigateToProjectPage "conversation")}}>{{t "views.app.project.detail.viewallconversations"}}</a>
-              </div>
-              {{!-- /.box-footer --}}
-            </div>
-          </div>
-        </AccessControl>  
-        {{!-- end of project conversations --}}
-
-        {{!-- These are the lastest 5 open issues in this project --}}
-        <AccessControl @aclContext="project.read">
-          <div class="col-md-6">
-            <div class="box box-success issue-overview-section">
-              <div class="box-header with-border">
-                <h3 class="box-title">{{t "views.app.project.detail.latestissues"}}</h3>
-
-                <div class="box-tools pull-right">
-
-                </div>
-
-              </div>
-              {{!-- /.box-header --}}
-              <div class="box-body no-padding">
-                <ul class="issue-overview show-5 clearfix slim-scroll slim-scroll-wide">
-                  {{#if this.issuetime}}
-                    {{#each this.issuetime as |issue|}}
-                      <li>
-                        <div class="issue-block">
-                          <div class="priority"><AppUi::PriorityIcon @priority={{issue.priority}}/></div>
-                          <div class="data-block">
-                            <span class="subject"><LinkTo @route="app.project.issue.page" @model={{issue.issueNumber}}>{{issue.issueNumber}}</LinkTo> - {{issue.subject}}</span>
-                            <span class="description">{{translate-comment issue.description}}</span>
-                            <span class="badge {{issue.status}}" style={{status-style issue.status}}>{{status-label issue.status}}</span>
-                          </div>
-                        </div>
-                      </li>
-                    {{/each}}
-                  {{else}}
-                    <Exceptions::NothingFound
-                      @description={{t "views.app.project.detail.noLatestIssues"}}
-                    />
-                  {{/if}}
-                </ul>
-                {{!-- /.users-list --}}
-              </div>
-              {{!-- /.box-body --}}
-              <div class="box-footer text-center">
-                <a href="javascript:void(0)" class="uppercase" {{on "click" (fn this.navigateToProjectPage "issue")}}>{{t "views.app.project.detail.viewallissues"}}</a>
-              </div>
-              {{!-- /.box-footer --}}
-            </div>
-          </div>
-        </AccessControl>
-        {{!-- end of last 5 latest issues --}}
-
-      </div>
-
-
-      <div class="row">
-
-        {{!-- This is the project time estimated vs spent (filtered by milestone) --}}
-        <div class="col-md-12">
-          <div class="box box-default project-estimated-spent-section">
-            {{#if this.estimatedSpentMilestoneOptions.length}}
-            <div class="box-header with-border box-header-flex box-header-no-content">
-              <h3 class="box-title">{{t "views.app.project.detail.estimatedspent"}}</h3>
-              <div class="project-estimated-spent-filter">
-                <FormFields::FieldRelate
-                  @data-field="project.estimated-spent-milestone"
-                  @label={{t "views.app.project.detail.charts.milestoneFilter"}}
-                  @placeholder={{t "views.app.project.detail.charts.milestoneFilterPlaceholder"}}
-                  @options={{this.estimatedSpentMilestoneOptions}}
-                  @selected={{find-by "value" this.selectedMilestoneId this.estimatedSpentMilestoneOptions}}
-                  @onchange={{this.onEstimatedSpentMilestoneChange}}
-                  @relateType="relate-simple"
-                  @searchField="label"
-                  @aclContext="project.read"
-                />
-              </div>
-            </div>
-            {{else}}
-            <div class="box-header with-border">
-              <h3 class="box-title">{{t "views.app.project.detail.estimatedspent"}}</h3>
-            </div>
-            {{/if}}
-            {{!-- /.box-header --}}
-            <div class="box-body no-padding">
-              <ul class="project-estimated-spent">
-                {{#if this.estimatedSpentMilestoneOptions.length}}
-                  {{#if this.hasEstimatedSpentChartData}}
-                    <ChartEstimatedspent @issues={{this.estimatedSpentChartIssues}} />
-                  {{else}}
-                    <Exceptions::NothingFound
-                      @description={{t "views.app.project.detail.charts.noIssuesForEstimatedSpent"}}
-                    />
-                  {{/if}}
-                {{else}}
-                  <Exceptions::NothingFound
-                    @description={{t "views.app.project.detail.milestone.noentry"}}
-                  />
-                {{/if}}
-              </ul>
-              {{!-- /.users-list --}}
-            </div>
-            {{!-- /.box-body --}}
-          </div>
-        </div>
-        {{!-- end of project time estimated vs spent --}}
-
-      </div>
-
-
-      <div class="row">
-
-        {{!-- This is the project activities section --}}
-        <AccessControl @aclContext="project.read">
-          <div class="col-md-12">
-            <div class="box box-primary project-activities-section">
-              <div class="box-header with-border">
-                <h3 class="box-title">{{t "views.app.project.detail.projectactivities"}}</h3>
-              </div>
-              <div class="box-body no-padding">
-                <div class="project-activities">
-                  <AppUi::Timeline @activities={{this.activities}} @dataKey='data' as |key|>
-                    {{date-format key "Do MMM. YYYY"}}
-                  </AppUi::Timeline>
-                </div>
-              </div>
-            </div>
-          </div>
-        </AccessControl>
-        {{!-- ./ end project activities section --}}
-
-      </div>
-
-
+  <AccessControl @aclContext="project.read">
+    <div class="project-overview__tiles" data-test-project-tiles>
+      <AppUi::StatTile
+        @icon="tasks"
+        @tone="accent"
+        @label={{t "views.app.project.detail.openissues"}}
+        @value={{this.openIssuesCount}}
+        data-test-tile="open"
+      />
+      <AppUi::StatTile
+        @icon="exclamation-triangle"
+        @tone="danger"
+        @label={{t "views.app.project.detail.overdue"}}
+        @value={{this.overdueIssuesCount}}
+        data-test-tile="overdue"
+      >
+        <span class="project-overview__tile-note">{{t
+            "views.app.project.detail.needsAttention"
+          }}</span>
+      </AppUi::StatTile>
+      <AppUi::StatTile
+        @icon="check"
+        @tone="ok"
+        @label={{t "views.app.project.detail.closedissues"}}
+        @value={{this.closedIssuesCount}}
+        data-test-tile="closed"
+      />
+      <AppUi::StatTile
+        @icon="clock-o"
+        @tone="info"
+        @label={{t "views.app.project.detail.spenttime"}}
+        @value={{this.spentHours}}
+        @progress={{this.spentProgress}}
+        data-test-tile="spent"
+      >
+        <span class="project-overview__tile-note">{{t
+            "views.app.project.detail.ofEstimated"
+            hours=this.estimatedHours
+          }}</span>
+      </AppUi::StatTile>
     </div>
-    {{!-- /.end col-md -8 --}}
+  </AccessControl>
 
-    <div class="col-md-4">
+  <div class="project-overview__grid">
 
-      {{!-- Project Members --}}
+    <div class="project-overview__main">
+
+      {{! Milestones }}
       <AccessControl @aclContext="project.read">
-        <div class="box box-warning">
-          <div class="box-header with-border box-header-flex box-header-no-content">
-            <h3 class="box-title">{{t "views.app.project.detail.members"}}</h3>
-            <AppUi::DottedAddButton
-              @title={{t "views.app.project.detail.membership.add"}}
-              @onClick={{this.showAddMemberDialog}}
-              @class="pull-right"
-              @aclContext="membership.create"
-              @data-add="members"
-            />
-          </div>
-          {{!-- /.box-header --}}
-          <div class="box-body no-padding">
-            <ul class="users-list clearfix">
-            {{#if this.model.members.length}}
-              {{#each this.model.members as |member|}}
-                <li data-member-id={{member.id}} class="member-item">
-                  {{!-- Delete Member --}}
-                  <AppUi::Button data-delete-member class="btn btn-box-tool" aria-label={{t "views.app.project.detail.membership.removeMember"}} {{tooltip (t "views.app.project.detail.membership.removeMember")}} @onClick={{fn this.showDeleteMemberDialog member}} @aclContext="membership.delete">
-                    <AppUi::Icon @name="times" />
-                  </AppUi::Button>
-
-                  <div class="member-avatar-wrap">
-                    <AppUi::Avatar @user={{member}} @size="ml" />
-                    {{#if (eq member.accountStatus "inactive")}}
-                      <span class="member-account-status member-account-status-inactive">
-                        {{t "views.app.user.accountStatus.inactive"}}
-                      </span>
-                    {{/if}}
-                    {{#if (eq member.accountStatus "invited")}}
-                      <span class="member-account-status member-account-status-invited">
-                        {{t "views.app.user.accountStatus.invited"}}
-                      </span>
-                    {{/if}}
-                  </div>
-                  <LinkTo @route="app.user.page" @model={{member.id}} class="users-list-name">{{member.name}}</LinkTo>
-                </li>
-              {{/each}}
-            {{else}}
-              <Exceptions::NothingFound
-                @description={{t "views.app.project.detail.noMembers"}}
-              />
-            {{/if}}              
-            </ul>
-            {{#if this.addMemberDialog}}
-              <AppUi::Modal
-                  @title="views.app.project.detail.membership.add"
-                  @confirmLabel="global.form.save"
-                  @closeLabel="global.form.cancel"
-                  @confirm={{this.addMembers}}
-                  @onClose={{this.removeAddMemberModal}}>
-                  <div class="form-group">
-                      <FormFields::FieldRelateMulti
-                          @renderInPlace={{true}}
-                          @placeholder={{t "views.app.project.detail.membership.selectuser"}}
-                          @label={{t "views.app.project.detail.membership.user"}}
-                          @data-field="select-member"
-                          @options={{this.usersList}}
-                          @selected={{this.selectedUsers}}
-                          @searchField="label"
-                          @onchange={{fn this.selectStatic this 'selectedUsers'}}
-                          @relateType="relate-user"
-                          @aclContext="membership.create"
-                          @closeOnSelect={{false}}
-                      />
-                  </div>
-              </AppUi::Modal>
-            {{/if}}
-
-            {{#if this.deleteMemberDialog}}
-              <AppUi::Modal
-                  @title="views.app.project.detail.membership.delete"
-                  @confirmLabel="global.form.remove"
-                  @closeLabel="global.form.cancel"
-                  @confirm={{this.deleteMember}}
-                  @onClose={{this.removeDeleteMemberModal}}>
-                  
-                  <div class="flex-row" data-remove-member-warning>
-                    <AppUi::Icon @name="exclamation-triangle" />
-                    <h5>{{this.deleteMemberWarning}}</h5>
-                  </div>
-                  <div class="form-group">
-                      <FormFields::FieldRelate
-                          @renderInPlace={{true}}
-                          @label={{t "views.app.project.detail.membership.user"}}
-                          @data-field="selected-member"
-                          @options={{this.currentMembers}}
-                          @selected={{find-by "value" this.selectedUser.id this.currentMembers}}
-                          @searchField="label"
-                          @relateType="relate-user"
-                          @aclContext="membership.delete"
-                          @closeOnSelect={{false}}
-                          @disabled={{true}}
-                      />
-                      <FormFields::FieldRelate
-                          @renderInPlace={{true}}
-                          @placeholder={{t "views.app.project.detail.membership.reAssignIssuesPlaceholder"}}
-                          @label={{t "views.app.project.detail.membership.reAssignIssues"}}
-                          @data-field="new-assignee"
-                          @options={{this.otherMembers}}
-                          @selected={{find-by "value" this.selectedNewIssuesAssignee.value this.otherMembers}}
-                          @onchange={{fn this.selectStatic this 'selectedNewIssuesAssignee'}}
-                          @searchField="label"
-                          @relateType="relate-user"
-                          @aclContext="membership.delete"
-                          @closeOnSelect={{false}}
-                          @validate={{fn this.validateField "memberDelete" (hash name="reAssignIssues" model=this.reAssignIssuesModel)}}
-                          @message={{this.message.memberDelete.reAssignIssues}}
-                          @required={{true}}
-                      />
-                  </div>
-              </AppUi::Modal>
-            {{/if}}                     
-          </div>
-          {{!-- /.box-body --}}
-        </div>
-      </AccessControl>
-      {{!-- /. Project Members --}}
-
-      {{!-- Project Milestones --}}
-      <AccessControl @aclContext="project.read">
-        <div class="box box-info project-milestones-section">
-          <div class="box-header with-border box-header-flex box-header-no-content">
-            <h3 class="box-title">{{t "views.app.project.detail.milestones"}}</h3>
+        <AppUi::Box
+          @variant="primary"
+          @noPadding={{true}}
+          class="project-milestones-section"
+          data-test-milestones-box
+        >
+          <:header>{{t "views.app.project.detail.milestones"}}</:header>
+          <:tools>
             <AppUi::DottedAddButton
               @title={{t "views.app.project.detail.milestone.add"}}
               @onClick={{this.showMilestoneDialog}}
-              @class="pull-right"
               @data-add="milestone"
               @aclContext="membership.create"
             />
-          </div>
-
-          <div class="box-body no-padding">
+          </:tools>
+          <:body>
             {{#if this.milestonesError}}
-              <p class="quick-list__state quick-list__state--error" data-test-milestones-error>
-                <AppUi::Icon @name="exclamation-triangle" />
-                {{t "components.quickList.error"}}
-                <button type="button" class="btn btn-link quick-list__state-action" data-test-milestones-retry {{on "click" this.retryMilestones}}>
-                  {{t "components.quickList.retry"}}
-                </button>
-              </p>
+              <AppUi::ErrorState
+                @message={{t "components.quickList.error"}}
+                @onRetry={{this.retryMilestones}}
+                data-test-milestones-error
+              />
             {{else if this.milestones.length}}
               {{#each this.milestones as |milestone|}}
                 <Project::Milestones
@@ -412,145 +113,565 @@
                 />
               {{/each}}
             {{else if (not this.isMilestonesLoading)}}
-              <Exceptions::NothingFound
-                @description={{t "views.app.project.detail.milestone.noentry"}}
-              />
+              <AppUi::EmptyState
+                @icon="flag"
+                @message={{t "views.app.project.detail.milestone.noentry"}}
+              >
+                <:action>
+                  <AppUi::Button
+                    @variant="link"
+                    @onClick={{this.showMilestoneDialog}}
+                    @aclContext="membership.create"
+                  >{{t
+                      "views.app.project.detail.milestone.add"
+                    }}</AppUi::Button>
+                </:action>
+              </AppUi::EmptyState>
             {{/if}}
-          </div>
-
-          {{#if (or (gt this.milestonesPage 1) this.hasNextMilestones)}}
-            <div class="box-footer no-padding" data-milestones-pagination>
-              <AppUi::Pager
-                @offset={{this.milestonesOffset}}
-                @limit={{this.milestonesPageSize}}
-                @hasMore={{this.hasNextMilestones}}
-                @count={{this.milestones.length}}
-                @disabled={{this.isMilestonesLoading}}
-                @onPageChange={{this.changeMilestonesOffset}}
-              />
-            </div>
-          {{/if}}
-
-          {{#if this.milestoneDialog}}
-            <AppUi::Modal
-                @title="views.app.project.detail.milestone.manage"
-                @closeLabel="global.form.close"
-                @confirmLabel="global.form.save"
-                @onClose={{this.removeMilestoneDialog}}
-                @confirm={{this.saveMilestone}}>
-
-              <FormFields::FieldText
-                  @placeholder={{t "views.app.project.detail.milestone.inputname"}}
-                  @label={{t "views.app.project.detail.milestone.name"}}
-                  @value={{this.newMilestone.name}}
-              />
-
-              <FormFields::FieldDate
-                  @placeholder={{t "views.app.project.detail.milestone.inputstartdate"}}
-                  @label={{t "views.app.project.detail.milestone.startdate"}}
-                  @value={{readonly this.newMilestone.startDate}}
-                  @update={{this.milestoneStartDateChanged}}
-                  @mask="alphanumeric"
-                  @data-field="project.milestone.startDate"
-                  @format="YYYY-MM-DD"
-                  @singleDatePicker={{true}}
-                  @showDropdowns={{true}}
-                  @positionX="right"
-                  @positionY="down"
-                  @autoApply={{true}}
-                  @minDate='1990'
-              />
-
-              <FormFields::FieldDate
-                  @placeholder={{t "views.app.project.detail.milestone.inputenddate"}}
-                  @label={{t "views.app.project.detail.milestone.enddate"}}
-                  @value={{readonly this.newMilestone.endDate}}
-                  @update={{this.milestoneEndDateChanged}}
-                  @mask="alphanumeric"
-                  @data-field="project.milestone.endDate"
-                  @format="YYYY-MM-DD"
-                  @singleDatePicker={{true}}
-                  @showDropdowns={{true}}
-                  @positionX="right"
-                  @positionY="down"
-                  @autoApply={{true}}
-                  @minDate='1990'
-              />
-
-              <FormFields::FieldRelate
-                  @renderInPlace={{true}}
-                  @placeholder={{t "views.app.project.detail.milestone.inputtype"}}
-                  @label={{t "views.app.project.detail.milestone.type"}}
-                  @value={{this.newMilestone.milestoneType}}
-                  @options={{this.milestoneTypes}}
-                  @selected={{find-by "value" this.newMilestone.milestoneType this.milestoneTypes}}
-                  @searchField="label"
-                  @onchange={{this.selectMilestoneType}}
-                  @relateType="relate-simple"
-              />
-
-              <FormFields::FieldRelate
-                  @renderInPlace={{true}}
-                  @placeholder={{t "views.app.project.detail.milestone.inputstatus"}}
-                  @label={{t "views.app.project.detail.milestone.status"}}
-                  @value={{this.newMilestone.status}}
-                  @options={{this.milestoneStatuses}}
-                  @selected={{find-by "value" this.newMilestone.status this.milestoneStatuses}}
-                  @searchField="label"
-                  @onchange={{this.selectMilestoneStatus}}
-                  @relateType="relate-simple"
-              />
-
-              <FormFields::FieldTextArea
-                  @placeholder={{t "views.app.project.detail.milestone.inputdescription"}}
-                  @label={{t "views.app.project.detail.milestone.description"}}
-                  @value={{this.newMilestone.description}}
-              />
-
-            </AppUi::Modal>
-          {{/if}}
-        </div>
+          </:body>
+          <:footer>
+            {{#if (or (gt this.milestonesPage 1) this.hasNextMilestones)}}
+              <div data-milestones-pagination>
+                <AppUi::Pager
+                  @offset={{this.milestonesOffset}}
+                  @limit={{this.milestonesPageSize}}
+                  @hasMore={{this.hasNextMilestones}}
+                  @count={{this.milestones.length}}
+                  @disabled={{this.isMilestonesLoading}}
+                  @onPageChange={{this.changeMilestonesOffset}}
+                />
+              </div>
+            {{/if}}
+          </:footer>
+        </AppUi::Box>
       </AccessControl>
-      {{!-- Project Milestones --}}
 
+      {{! Latest issues }}
+      <AccessControl @aclContext="project.read">
+        <AppUi::Box
+          @variant="primary"
+          @noPadding={{true}}
+          class="issue-overview-section"
+          data-test-latest-issues-box
+        >
+          <:header>{{t "views.app.project.detail.latestissues"}}</:header>
+          <:body>
+            {{#if this.latestIssues.length}}
+              <AppUi::DataTable
+                @columns={{this.latestIssueColumns}}
+                @rows={{this.latestIssues}}
+                data-test-latest-issues
+              >
+                <:cell as |issue column|>
+                  {{#if (eq column.key "issueNumber")}}
+                    <LinkTo
+                      @route="app.project.issue.page"
+                      @model={{issue.issueNumber}}
+                    >{{issue.issueNumber}}</LinkTo>
+                  {{else if (eq column.key "subject")}}
+                    <LinkTo
+                      @route="app.project.issue.page"
+                      @model={{issue.issueNumber}}
+                    >{{issue.subject}}</LinkTo>
+                  {{else if (eq column.key "status")}}
+                    <AppUi::StatusLabel @status={{issue.status}} />
+                  {{else if issue.assignedTo.id}}
+                    <AppUi::UserChip
+                      @user={{issue.assignedTo}}
+                      @linked={{true}}
+                    />
+                  {{/if}}
+                </:cell>
+              </AppUi::DataTable>
+            {{else}}
+              <AppUi::EmptyState
+                @icon="tasks"
+                @message={{t "views.app.project.detail.noLatestIssues"}}
+              >
+                <:action>
+                  <AppUi::Button
+                    @variant="link"
+                    @onClick={{this.newIssue}}
+                    @aclContext="issue.create"
+                  >{{t "views.app.project.detail.newIssue"}}</AppUi::Button>
+                </:action>
+              </AppUi::EmptyState>
+            {{/if}}
+          </:body>
+          <:footer>
+            <a
+              href="javascript:void(0)"
+              class="project-overview__view-all"
+              {{on "click" (fn this.navigateToProjectPage "issue")}}
+            >{{t "views.app.project.detail.viewallissues"}}</a>
+          </:footer>
+        </AppUi::Box>
+      </AccessControl>
 
-      {{!-- These are the issues of the project distributed w.r.t. to status --}}
-      <div class="box box-danger">
-        <div class="box-header with-border">
-          <h3 class="box-title">{{t "views.app.project.detail.issueratio"}}</h3>
-        </div>
-        <div class="box-body no-padding">
-          <ul class="users-list clearfix">
-            <ChartIssueratio @issues={{this.issuetime}} />
-          </ul>
-        </div>
-      </div>
-
-      {{!-- This is the project summary --}}
-      <div class="box box-info">
-        <div class="box-header with-border">
-          <h3 class="box-title">{{t "views.app.project.detail.summary"}}</h3>
-        </div>
-        <div class="box-body no-padding">
-
-          <AppUi::StatTile @icon="users" @label={{t "views.app.project.detail.teamsize"}} @value={{this.model.members.length}} />
-
-          <AppUi::StatTile @icon="tasks" @label={{t "views.app.project.detail.openissues"}} @value={{get-issuecount this.issuetime "open"}} />
-
-          <AppUi::StatTile @icon="tasks" @label={{t "views.app.project.detail.closedissues"}} @value={{get-issuecount this.issuetime "closed"}} />
-
-          <AppUi::StatTile @icon="clock-o" @label={{t "views.app.project.detail.estimatedtime"}} @value={{get-timelog this.issuetime "estimated"}} />
-
-          <AppUi::StatTile @icon="clock-o" @label={{t "views.app.project.detail.spenttime"}} @value={{get-timelog this.issuetime "spent"}} />
-
-        </div>
-      </div>
-      {{!-- Project Summary --}}
+      {{! Activity }}
+      <AccessControl @aclContext="project.read">
+        <AppUi::Box
+          @variant="primary"
+          @noPadding={{true}}
+          class="project-activities-section"
+        >
+          <:header>{{t "views.app.project.detail.projectactivities"}}</:header>
+          <:body>
+            <div class="project-activities">
+              <AppUi::Timeline
+                @activities={{this.activities}}
+                @dataKey="data"
+                as |key|
+              >
+                {{date-format key "Do MMM. YYYY"}}
+              </AppUi::Timeline>
+            </div>
+          </:body>
+        </AppUi::Box>
+      </AccessControl>
 
     </div>
-    {{!-- /.end col-md -4 --}}
 
+    <div class="project-overview__side">
+
+      {{! About }}
+      <AccessControl @aclContext="project.read">
+        <AppUi::Box @variant="info" class="project-details" data-test-about-box>
+          <:header>{{t "views.app.project.detail.about"}}</:header>
+          <:body>
+            <dl class="project-overview__facts">
+              <dt>{{t "views.app.project.detail.manager"}}</dt>
+              <dd class="project-manager" data-test-project-manager>
+                <AppUi::UserChip
+                  @user={{this.model.manager}}
+                  @linked={{true}}
+                />
+              </dd>
+
+              <dt>{{t "views.app.project.detail.duration"}}</dt>
+              <dd class="project-duration">{{date-format
+                  this.model.startDate
+                  "Do MMM 'YY"
+                }}
+                -
+                {{date-format this.model.endDate "Do MMM 'YY"}}</dd>
+
+              {{#if this.model.workspace.id}}
+                <dt>{{t "views.app.project.detail.workspace"}}</dt>
+                <dd class="project-workspace">
+                  <AccessControl @aclContext="workspace.read">
+                    <:default><LinkTo
+                        @route="app.workspace"
+                        @model={{this.model.workspace.shortCode}}
+                        data-test-project-workspace-link
+                      >{{this.model.workspace.name}}</LinkTo></:default>
+                    <:fallback><span
+                        data-test-project-workspace-name
+                      >{{this.model.workspace.name}}</span></:fallback>
+                  </AccessControl>
+                </dd>
+              {{/if}}
+
+              <dt>{{t "views.app.project.fields.shortCode"}}</dt>
+              <dd><code>{{this.model.shortCode}}</code></dd>
+
+              <dt>{{t "views.app.project.detail.description"}}</dt>
+              <dd
+                class="project-description project-overview__text
+                  {{unless this.aboutExpanded 'is-clamped'}}"
+              >{{safe-html this.model.description}}</dd>
+
+              <dt>{{t "views.app.project.detail.vision"}}</dt>
+              <dd
+                class="project-vision project-overview__text
+                  {{unless this.aboutExpanded 'is-clamped'}}"
+              >{{this.model.vision}}</dd>
+
+              <dt>{{t "views.app.project.fields.scope"}}</dt>
+              <dd
+                class="project-scope project-overview__text
+                  {{unless this.aboutExpanded 'is-clamped'}}"
+              >{{this.model.scope}}</dd>
+            </dl>
+            {{#if this.aboutIsLong}}
+              <AppUi::Button
+                @variant="link"
+                @onClick={{this.toggleAbout}}
+                aria-expanded={{if this.aboutExpanded "true" "false"}}
+                data-test-about-toggle
+              >
+                {{if
+                  this.aboutExpanded
+                  (t "views.app.project.detail.showLess")
+                  (t "views.app.project.detail.showMore")
+                }}
+              </AppUi::Button>
+            {{/if}}
+          </:body>
+        </AppUi::Box>
+      </AccessControl>
+
+      {{! Members }}
+      <AccessControl @aclContext="project.read">
+        <AppUi::Box
+          @variant="warning"
+          @noPadding={{true}}
+          data-test-members-box
+        >
+          <:header>{{t "views.app.project.detail.members"}}
+            <span
+              class="project-overview__count"
+            >{{this.model.members.length}}</span></:header>
+          <:tools>
+            <AppUi::DottedAddButton
+              @title={{t "views.app.project.detail.membership.add"}}
+              @onClick={{this.showAddMemberDialog}}
+              @aclContext="membership.create"
+              @data-add="members"
+            />
+          </:tools>
+          <:body>
+            {{#if this.model.members.length}}
+              <ul class="project-overview__members">
+                {{#each this.visibleMembers as |member|}}
+                  <li data-member-id={{member.id}} class="member-item">
+                    <span class="member-avatar-wrap">
+                      <AppUi::UserChip @user={{member}} @linked={{true}} />
+                      {{#if (eq member.accountStatus "inactive")}}
+                        <span
+                          class="member-account-status member-account-status-inactive"
+                        >{{t "views.app.user.accountStatus.inactive"}}</span>
+                      {{/if}}
+                      {{#if (eq member.accountStatus "invited")}}
+                        <span
+                          class="member-account-status member-account-status-invited"
+                        >{{t "views.app.user.accountStatus.invited"}}</span>
+                      {{/if}}
+                    </span>
+                    <AppUi::Button
+                      data-delete-member
+                      @variant="ghost"
+                      @iconOnly={{true}}
+                      @icon="times"
+                      aria-label={{t
+                        "views.app.project.detail.membership.removeMember"
+                      }}
+                      {{tooltip
+                        (t "views.app.project.detail.membership.removeMember")
+                      }}
+                      @onClick={{fn this.showDeleteMemberDialog member}}
+                      @aclContext="membership.delete"
+                    />
+                  </li>
+                {{/each}}
+              </ul>
+              {{#if this.hiddenMembersCount}}
+                <AppUi::Button
+                  @variant="link"
+                  @onClick={{this.revealAllMembers}}
+                  data-test-show-all-members
+                >{{t
+                    "views.app.project.detail.showAllMembers"
+                    count=this.model.members.length
+                  }}</AppUi::Button>
+              {{/if}}
+            {{else}}
+              <AppUi::EmptyState
+                @icon="users"
+                @message={{t "views.app.project.detail.noMembers"}}
+              />
+            {{/if}}
+          </:body>
+        </AppUi::Box>
+      </AccessControl>
+
+      {{! Open issues by status }}
+      <AppUi::Box @variant="danger" data-test-status-box>
+        <:header>{{t "views.app.project.detail.openByStatus"}}</:header>
+        <:body>
+          <div class="project-overview__donut">
+            <Charts::OpenClosedChart
+              @openCount={{this.openIssuesCount}}
+              @closedCount={{this.closedIssuesCount}}
+            />
+            <ul class="project-overview__statuses">
+              {{#each this.openStatusRows as |row|}}
+                <li data-test-status-row={{row.status}}>
+                  <AppUi::StatusLabel @status={{row.status}} />
+                  <span
+                    class="project-overview__status-count"
+                  >{{row.count}}</span>
+                </li>
+              {{/each}}
+            </ul>
+          </div>
+        </:body>
+      </AppUi::Box>
+
+      {{! Latest threads }}
+      <AccessControl @aclContext="project.read">
+        <AppUi::Box
+          @variant="info"
+          @noPadding={{true}}
+          class="project-conversations-section"
+          data-test-threads-box
+        >
+          <:header>{{t
+              "views.app.project.detail.latestConversations"
+            }}</:header>
+          <:body>
+            {{#if this.conversations.length}}
+              <ul class="project-overview__threads project-conversations">
+                {{#each this.conversations as |conversation|}}
+                  <li data-conversation-id={{conversation.id}}>
+                    <AppUi::Avatar
+                      @user={{hash id=conversation.createdBy}}
+                      @size="m"
+                    />
+                    <span class="project-overview__thread-text">
+                      <LinkTo
+                        @route="app.project.conversation.page"
+                        @model={{conversation.id}}
+                        class="project-overview__thread-subject"
+                      >{{conversation.subject}}</LinkTo>
+                      <span
+                        class="project-overview__thread-excerpt"
+                      >{{translate-comment conversation.description}}</span>
+                    </span>
+                  </li>
+                {{/each}}
+              </ul>
+            {{else}}
+              <AppUi::EmptyState
+                @icon="comments"
+                @message={{t "views.app.project.detail.noLatestConversations"}}
+              />
+            {{/if}}
+          </:body>
+          <:footer>
+            <a
+              href="javascript:void(0)"
+              class="project-overview__view-all"
+              {{on "click" (fn this.navigateToProjectPage "conversation")}}
+            >{{t "views.app.project.detail.viewallconversations"}}</a>
+          </:footer>
+        </AppUi::Box>
+      </AccessControl>
+
+      {{! Estimated vs spent (filtered by milestone) }}
+      <AppUi::Box
+        @variant="success"
+        class="project-estimated-spent-section"
+        data-test-estimated-spent-box
+      >
+        <:header>{{t "views.app.project.detail.estimatedspent"}}</:header>
+        <:body>
+          {{#if this.estimatedSpentMilestoneOptions.length}}
+            <div class="project-estimated-spent-filter">
+              <FormFields::FieldRelate
+                @data-field="project.estimated-spent-milestone"
+                @label={{t "views.app.project.detail.charts.milestoneFilter"}}
+                @placeholder={{t
+                  "views.app.project.detail.charts.milestoneFilterPlaceholder"
+                }}
+                @options={{this.estimatedSpentMilestoneOptions}}
+                @selected={{find-by
+                  "value"
+                  this.selectedMilestoneId
+                  this.estimatedSpentMilestoneOptions
+                }}
+                @onchange={{this.onEstimatedSpentMilestoneChange}}
+                @relateType="relate-simple"
+                @searchField="label"
+                @aclContext="project.read"
+              />
+            </div>
+            {{#if this.hasEstimatedSpentChartData}}
+              <ChartEstimatedspent @issues={{this.estimatedSpentChartIssues}} />
+            {{else}}
+              <AppUi::EmptyState
+                @icon="clock-o"
+                @message={{t
+                  "views.app.project.detail.charts.noIssuesForEstimatedSpent"
+                }}
+              />
+            {{/if}}
+          {{else}}
+            <AppUi::EmptyState
+              @icon="clock-o"
+              @message={{t "views.app.project.detail.milestone.noentry"}}
+            />
+          {{/if}}
+        </:body>
+      </AppUi::Box>
+
+    </div>
   </div>
-  {{!-- /.end row --}}
+
+  {{! Overlays }}
+  {{#if this.addMemberDialog}}
+    <AppUi::Modal
+      @title="views.app.project.detail.membership.add"
+      @confirmLabel="global.form.save"
+      @closeLabel="global.form.cancel"
+      @confirm={{this.addMembers}}
+      @onClose={{this.removeAddMemberModal}}
+    >
+      <FormFields::FieldRelateMulti
+        @renderInPlace={{true}}
+        @placeholder={{t "views.app.project.detail.membership.selectuser"}}
+        @label={{t "views.app.project.detail.membership.user"}}
+        @data-field="select-member"
+        @options={{this.usersList}}
+        @selected={{this.selectedUsers}}
+        @searchField="label"
+        @onchange={{fn this.selectStatic this "selectedUsers"}}
+        @relateType="relate-user"
+        @aclContext="membership.create"
+        @closeOnSelect={{false}}
+      />
+    </AppUi::Modal>
+  {{/if}}
+
+  {{#if this.deleteMemberDialog}}
+    <AppUi::Modal
+      @title="views.app.project.detail.membership.delete"
+      @confirmLabel="global.form.remove"
+      @closeLabel="global.form.cancel"
+      @confirm={{this.deleteMember}}
+      @onClose={{this.removeDeleteMemberModal}}
+    >
+
+      <AppUi::Callout
+        @variant="warning"
+        data-remove-member-warning
+      >{{this.deleteMemberWarning}}</AppUi::Callout>
+      <FormFields::FieldRelate
+        @renderInPlace={{true}}
+        @label={{t "views.app.project.detail.membership.user"}}
+        @data-field="selected-member"
+        @options={{this.currentMembers}}
+        @selected={{find-by "value" this.selectedUser.id this.currentMembers}}
+        @searchField="label"
+        @relateType="relate-user"
+        @aclContext="membership.delete"
+        @closeOnSelect={{false}}
+        @disabled={{true}}
+      />
+      <FormFields::FieldRelate
+        @renderInPlace={{true}}
+        @placeholder={{t
+          "views.app.project.detail.membership.reAssignIssuesPlaceholder"
+        }}
+        @label={{t "views.app.project.detail.membership.reAssignIssues"}}
+        @data-field="new-assignee"
+        @options={{this.otherMembers}}
+        @selected={{find-by
+          "value"
+          this.selectedNewIssuesAssignee.value
+          this.otherMembers
+        }}
+        @onchange={{fn this.selectStatic this "selectedNewIssuesAssignee"}}
+        @searchField="label"
+        @relateType="relate-user"
+        @aclContext="membership.delete"
+        @closeOnSelect={{false}}
+        @validate={{fn
+          this.validateField
+          "memberDelete"
+          (hash name="reAssignIssues" model=this.reAssignIssuesModel)
+        }}
+        @message={{this.message.memberDelete.reAssignIssues}}
+        @required={{true}}
+      />
+    </AppUi::Modal>
+  {{/if}}
+
+  {{#if this.milestoneDialog}}
+    <AppUi::Modal
+      @title="views.app.project.detail.milestone.manage"
+      @closeLabel="global.form.close"
+      @confirmLabel="global.form.save"
+      @onClose={{this.removeMilestoneDialog}}
+      @confirm={{this.saveMilestone}}
+    >
+
+      <FormFields::FieldText
+        @placeholder={{t "views.app.project.detail.milestone.inputname"}}
+        @label={{t "views.app.project.detail.milestone.name"}}
+        @value={{this.newMilestone.name}}
+      />
+
+      <FormFields::FieldDate
+        @placeholder={{t "views.app.project.detail.milestone.inputstartdate"}}
+        @label={{t "views.app.project.detail.milestone.startdate"}}
+        @value={{readonly this.newMilestone.startDate}}
+        @update={{this.milestoneStartDateChanged}}
+        @mask="alphanumeric"
+        @data-field="project.milestone.startDate"
+        @format="YYYY-MM-DD"
+        @singleDatePicker={{true}}
+        @showDropdowns={{true}}
+        @positionX="right"
+        @positionY="down"
+        @autoApply={{true}}
+        @minDate="1990"
+      />
+
+      <FormFields::FieldDate
+        @placeholder={{t "views.app.project.detail.milestone.inputenddate"}}
+        @label={{t "views.app.project.detail.milestone.enddate"}}
+        @value={{readonly this.newMilestone.endDate}}
+        @update={{this.milestoneEndDateChanged}}
+        @mask="alphanumeric"
+        @data-field="project.milestone.endDate"
+        @format="YYYY-MM-DD"
+        @singleDatePicker={{true}}
+        @showDropdowns={{true}}
+        @positionX="right"
+        @positionY="down"
+        @autoApply={{true}}
+        @minDate="1990"
+      />
+
+      <FormFields::FieldRelate
+        @renderInPlace={{true}}
+        @placeholder={{t "views.app.project.detail.milestone.inputtype"}}
+        @label={{t "views.app.project.detail.milestone.type"}}
+        @value={{this.newMilestone.milestoneType}}
+        @options={{this.milestoneTypes}}
+        @selected={{find-by
+          "value"
+          this.newMilestone.milestoneType
+          this.milestoneTypes
+        }}
+        @searchField="label"
+        @onchange={{this.selectMilestoneType}}
+        @relateType="relate-simple"
+      />
+
+      <FormFields::FieldRelate
+        @renderInPlace={{true}}
+        @placeholder={{t "views.app.project.detail.milestone.inputstatus"}}
+        @label={{t "views.app.project.detail.milestone.status"}}
+        @value={{this.newMilestone.status}}
+        @options={{this.milestoneStatuses}}
+        @selected={{find-by
+          "value"
+          this.newMilestone.status
+          this.milestoneStatuses
+        }}
+        @searchField="label"
+        @onchange={{this.selectMilestoneStatus}}
+        @relateType="relate-simple"
+      />
+
+      <FormFields::FieldTextArea
+        @placeholder={{t "views.app.project.detail.milestone.inputdescription"}}
+        @label={{t "views.app.project.detail.milestone.description"}}
+        @value={{this.newMilestone.description}}
+      />
+
+    </AppUi::Modal>
+  {{/if}}
 </div>
-{{!-- /.end project --}}

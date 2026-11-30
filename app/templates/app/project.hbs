@@ -1,13 +1,3 @@
-<section class="content-header">
-  {{#if this.projectId}}
-    <h1>
-      <small><LinkTo @route="app.project" @model={{this.model.shortCode}}>{{this.model.name}}</LinkTo></small>
-    </h1>
-  {{/if}}
-</section>
-
-<section class="content">
-  {{#if this.model}}
-    {{outlet}}
-  {{/if}}
-</section>
+{{#if this.model}}
+  {{outlet}}
+{{/if}}

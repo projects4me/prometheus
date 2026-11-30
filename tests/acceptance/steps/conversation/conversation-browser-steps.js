@@ -99,7 +99,7 @@ export const then = function () {
         {
             "The project header shows $count breadcrumb and no extra title row": (assert) => async function (count) {
                 assert.equal(document.querySelectorAll('ol.bread-crumb__list').length, Number(count), 'one breadcrumb');
-                assert.equal(document.querySelectorAll('section.content-header').length, 1, 'only the project layout header');
+                assert.equal(document.querySelectorAll('section.content-header').length, 0, 'the project layout draws no header of its own');
                 assert.notOk(document.querySelector('section.content-header h1 .pull-right'), 'no title row button');
             }
         },

@@ -154,6 +154,20 @@ The donut uses the same issues. The milestones box keeps its own paged query (`m
 - **Gap**: the canvas Estimated vs spent box has no milestone filter. Today's filter stays.
 - **Gap**: milestone editing and the milestones pager aren't drawn. Both stay.
 
+**Built in aprom-5156** (what the screen does now, where it differs from the spec above):
+- The page head, the tiles, the Milestones, Latest issues and Activity boxes, and the side column in the spec's order
+  are built from `AppUi::PageHead`, `AppUi::StatTile`, `AppUi::Box`, `AppUi::DataTable`, `AppUi::UserChip`,
+  `AppUi::EmptyState`, `AppUi::ErrorState`, `AppUi::Callout` and `Charts::OpenClosedChart`.
+- The tiles are Open issues, Overdue, Closed issues and Spent ("of N h estimated"). "Done this month" and "N due this
+  week" wait for their own issues, so Closed issues takes the fourth place.
+- The milestone rows (`Project::Milestones`) show name, status, progress, dates and issue counts. Spent / estimated
+  per milestone needs the milestone overview call per row and is left for the `AppUi::MilestoneOverview` issue.
+  There is no Active / All control (new).
+- The estimated-vs-spent milestone filter sits in the box body, above the chart, not in the header.
+- The remove-member and add-member dialogs are still `AppUi::Modal` (the confirm dialog is not used yet).
+- The project layout (`project.hbs`) no longer draws a header; its project-name link is gone.
+- Loading uses `AppUi::Skeleton::ProjectOverview`; `ProjectDashboard` stays for the workspace page.
+
 ## New (needs its own issue)
 - **"Done this month" tile with trend**: not in the app today. It needs a closed date per issue, or a Gaia
   aggregate.

@@ -78,7 +78,7 @@ export const when = function () {
         },
         {
             "User retries the milestones page": (assert) => async function () {
-                await click(`${BOX} [data-test-milestones-retry]`);
+                await click(`${BOX} [data-test-milestones-error] [data-test-error-state-retry]`);
                 assert.ok(true, 'User retries');
             }
         }
@@ -136,7 +136,7 @@ export const then = function () {
         {
             "The milestones box shows the empty state": (assert) => async function () {
                 assert.dom(`${BOX} [data-milestone="details"]`).doesNotExist();
-                assert.dom(`${BOX} .box-body`).includesText('No milestone found for the project');
+                assert.dom(`${BOX} [data-test-box-body]`).includesText('No milestone found for the project');
             }
         },
         {

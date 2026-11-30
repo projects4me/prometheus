@@ -39,7 +39,7 @@ export const then = function () {
 			'Project name is $expectedProjectName': (assert) =>
 				async function (expectedProjectName) {
 					assert
-						.dom('span.project-name')
+						.dom('.project-overview__name')
 						.hasText(expectedProjectName);
 				}
 		},
@@ -47,7 +47,7 @@ export const then = function () {
 			'Project description is $expectedProjectDescription': (assert) =>
 				async function (expectedProjectDescription) {
 					assert
-						.dom('p.project-description')
+						.dom('.project-description')
 						.hasText(expectedProjectDescription);
 				}
 		},

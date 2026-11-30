@@ -3,14 +3,60 @@
  */
 
 import Component from '@glimmer/component';
+import { getIssuecount } from 'prometheus/helpers/get-issuecount';
+import { toArray } from 'prometheus/utils/array/to-array';
 
 /**
- * This component is used to render milestones, related to a project.
+ * One milestone row of the project overview: the name (a link to the project's issues of that milestone), its status,
+ * the progress bar, the dates and the issue count, with an edit button.
  *
- * @class ProjectMilestones
- * @namespace Prometheus.Components
- * @extends Ember.Component
- * @author Rana Nouman <ranamnouman@gmail.com>
+ * **Arguments**
+ * - `@milestone` the milestone, with its project issues attached
+ * - `@projectShortcode` the project's short code, for the issue list link
+ * - `@editMilestone` called with the milestone and the click event when the edit button is pressed
+ *
+ * @class ProjectMilestonesComponent
+ * @extends Component
  */
 export default class ProjectMilestonesComponent extends Component {
+	/**
+	 * The milestone's issues.
+	 *
+	 * @property issues
+	 * @type Array
+	 * @private
+	 */
+	get issues() {
+		return toArray(this.args.milestone.issues);
+	}
+
+	/**
+	 * The number of the milestone's issues.
+	 *
+	 * @property totalIssues
+	 * @type Number
+	 */
+	get totalIssues() {
+		return this.issues.length;
+	}
+
+	/**
+	 * The number of the milestone's closed issues.
+	 *
+	 * @property closedIssues
+	 * @type Number
+	 */
+	get closedIssues() {
+		return getIssuecount([this.issues, 'closed']);
+	}
+
+	/**
+	 * Closed issues as a percentage of all of them.
+	 *
+	 * @property progress
+	 * @type Number
+	 */
+	get progress() {
+		return this.totalIssues ? Math.round((this.closedIssues / this.totalIssues) * 100) : 0;
+	}
 }

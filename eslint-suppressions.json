@@ -165,11 +165,6 @@
       "count": 1
     }
   },
-  "app/components/project/milestones.js": {
-    "ember/no-empty-glimmer-component-classes": {
-      "count": 1
-    }
-  },
   "app/components/quick-list/index.js": {
     "ember/no-runloop": {
       "count": 1
