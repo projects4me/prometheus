@@ -29,10 +29,10 @@ module('Integration | Component | developer/docs', function (hooks) {
         await settled();
 
         assert.dom('[data-docs-tab]').exists({ count: 2 });
-        assert.dom('li.active [data-docs-tab]').hasText('Overview');
+        assert.dom('.app-ui-tabs__tab--active[data-docs-tab]').hasText('Overview');
         assert.dom('[data-docs-content]').includesText('First text');
         await click('[data-docs-tab="Arguments"]');
-        assert.dom('li.active [data-docs-tab]').hasText('Arguments');
+        assert.dom('.app-ui-tabs__tab--active[data-docs-tab]').hasText('Arguments');
         assert.dom('[data-docs-content]').includesText('Second text');
     });
 

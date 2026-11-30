@@ -1,21 +1,21 @@
-<li class="{{if @isLast 'active'}}">
+<li class="bread-crumb__item {{if @isLast 'bread-crumb__item--current'}}" aria-current={{if @isLast "page"}}>
   {{#if this.isClickable}}
     {{#if this.useModels}}
-      <LinkTo @route={{@item.route}} @models={{this.linkToModel}}>
+      <LinkTo class="bread-crumb__link" @route={{@item.route}} @models={{this.linkToModel}}>
         {{#if @item.icon}}
           <AppUi::Icon @name={{@item.icon}} />
         {{/if}}
         {{@item.title}}
       </LinkTo>
     {{else if this.linkToModel}}
-      <LinkTo @route={{@item.route}} @model={{this.linkToModel}}>
+      <LinkTo class="bread-crumb__link" @route={{@item.route}} @model={{this.linkToModel}}>
         {{#if @item.icon}}
           <AppUi::Icon @name={{@item.icon}} />
         {{/if}}
         {{@item.title}}
       </LinkTo>
     {{else}}
-      <LinkTo @route={{@item.route}}>
+      <LinkTo class="bread-crumb__link" @route={{@item.route}}>
         {{#if @item.icon}}
           <AppUi::Icon @name={{@item.icon}} />
         {{/if}}

@@ -22,7 +22,7 @@
 
       <div class="btn-group col-sm-2">
         <span class="list-view-count pull-left">{{t "global.list.selected"}} {{this.selectedCount}}</span>
-        <span class="pagination">
+        <span>
           {{#if this.model.content.meta._links.prev}}
             <AppUi::Button type="button" class="btn btn-default" {{on "click" (fn this.paginate (get-page this.model.content.meta._links.next.href))}}><AppUi::Icon @name="angle-double-left" /></AppUi::Button>
           {{else}}

@@ -25,16 +25,6 @@
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
-
-  /* The breadcrumb component's own box would add page spacing; in the header it is one line. */
-  .breadcrumb {
-    display: block;
-    margin: var(--p4m-space-0);
-    padding: var(--p4m-space-0);
-    background: transparent;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
 }
 
 .app-header-search {

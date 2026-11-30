@@ -1,6 +1,6 @@
 ## Overview
 
-`AppUi::Tabs` is the AdminLTE `nav-tabs-custom` box (the markup of the task board and role permissions) with its tab panes. It replaces hand-written tab markup. It holds no state: the caller passes the name of the active tab and changes it in `@onChange`. It is used by the Component Library documentation viewer and the role permissions.
+`AppUi::Tabs` is a tab row with its panes (`app-ui-tabs` BEM classes, tokens only). The row is a `tablist` with roving focus: Left/Right and Home/End move between tabs and open the one reached. A row wider than its box scrolls sideways inside itself and keeps the active tab in view. It replaces hand-written tab markup. It holds no state: the caller passes the name of the active tab and changes it in `@onChange`. It is used by the Component Library documentation viewer and the role permissions.
 
 The `:tabs` block yields `t.tab` for each header; the `:panes` block yields `t.pane` for each content. Both take `@name`; `t.tab` also takes an optional `@count`, shown as a count label (0 is shown). A pane is rendered only while its name is the active one.
 
@@ -9,7 +9,7 @@ The `:tabs` block yields `t.tab` for each header; the `:panes` block yields `t.p
 | Argument | Type | Default | Meaning |
 |---|---|---|---|
 | `@active` | string | none | The name of the active tab |
-| `...attributes` | HTML attributes | none | Applied to the wrapping `.nav-tabs-custom.app-tabs` element; on `t.tab` they go on the link, on `t.pane` on the pane |
+| `...attributes` | HTML attributes | none | Applied to the wrapping `.app-ui-tabs` element; on `t.tab` they go on the link, on `t.pane` on the pane |
 
 ## Blocks
 

@@ -12,11 +12,11 @@ import Context from '../../../../mirage/yadda-context/context';
  * Selectors for breadcrumb elements
  */
 const selectors = {
-    breadcrumb: 'ol.breadcrumb',
-    breadcrumbItem: 'ol.breadcrumb li',
-    breadcrumbLink: 'ol.breadcrumb li a',
-    breadcrumbActive: 'ol.breadcrumb li.active',
-    breadcrumbIcon: 'ol.breadcrumb li i.fa'
+    breadcrumb: 'ol.bread-crumb__list',
+    breadcrumbItem: 'ol.bread-crumb__list li',
+    breadcrumbLink: 'ol.bread-crumb__list li a',
+    breadcrumbActive: 'ol.bread-crumb__list li.bread-crumb__item--current',
+    breadcrumbIcon: 'ol.bread-crumb__list li i.fa'
 };
 
 export default function(assert) {
@@ -165,7 +165,7 @@ export default function(assert) {
             const item = breadcrumbItems[itemIndex];
             
             assert.ok(
-                item.classList.contains('active'),
+                item.classList.contains('bread-crumb__item--current'),
                 `Breadcrumb item ${itemIndex} should have active class, but classList is: ${item.className}`
             );
         })
