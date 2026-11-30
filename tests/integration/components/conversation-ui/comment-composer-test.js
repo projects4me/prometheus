@@ -8,8 +8,8 @@ import { click, render, settled, waitUntil } from '@ember/test-helpers';
 import { hbs } from 'ember-cli-htmlbars';
 import CurrentUserStub from '../../stub-services/current-user-stub';
 
-const EDITABLE = '.message-box .tui-editor-contents[contenteditable="true"]';
-const POST = '.message-box button.btn-primary';
+const EDITABLE = '.conversation-ui-message-box .tui-editor-contents[contenteditable="true"]';
+const POST = '.conversation-ui-message-box button.btn-primary';
 
 async function write(text) {
     let editable = document.querySelector(EDITABLE);
@@ -56,8 +56,8 @@ module('Integration | Component | conversation-ui/comment-composer', function (h
         await waitUntil(() => document.querySelector(EDITABLE).textContent.trim() === '');
         assert.dom(EDITABLE).hasText('', 'the editor is cleared before the save ends');
         assert.dom('[data-pending-comment="posting"]').exists({ count: 1 });
-        assert.dom('[data-pending-comment="posting"] .comment-text').includesText('Hello there');
-        assert.dom('[data-pending-comment="posting"] .comment-posting-dots').exists();
+        assert.dom('[data-pending-comment="posting"] .conversation-ui-comment-frame__body').includesText('Hello there');
+        assert.dom('[data-pending-comment="posting"] .conversation-ui-pending-comment__dots').exists();
 
         calls[0].resolve();
         await settled();
@@ -75,7 +75,7 @@ module('Integration | Component | conversation-ui/comment-composer', function (h
         calls[0].reject(new Error('offline'));
         await waitUntil(() => document.querySelector('[data-pending-comment="failed"]'));
 
-        assert.dom('[data-pending-comment="failed"] .comment-text').includesText('Try again', 'the text is kept');
+        assert.dom('[data-pending-comment="failed"] .conversation-ui-comment-frame__body').includesText('Try again', 'the text is kept');
         assert.dom('[data-pending-comment="failed"] [data-btn="retry"]').exists();
 
         await click('[data-btn="retry"]');

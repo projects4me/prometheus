@@ -27,9 +27,9 @@ export default function (assert) {
 			assert.dom('ul.users-list li:first-child [data-agent-avatar]').exists('robot avatar in the Members box');
 		})
 		.then('The thread comment of "$name" shows the AGENT label and "$sponsor"', function (name, sponsor) {
-			assert.dom('.box-comment [data-agent-avatar]').exists('robot avatar on the comment');
-			assert.dom('.box-comment [data-agent-badge]').exists('AGENT label on the comment');
-			assert.dom('.box-comment [data-agent-sponsor]').hasText(sponsor);
+			assert.dom('.conversation-ui-comment-frame [data-agent-avatar]').exists('robot avatar on the comment');
+			assert.dom('.conversation-ui-comment-frame [data-agent-badge]').exists('AGENT label on the comment');
+			assert.dom('.conversation-ui-comment-frame [data-agent-sponsor]').hasText(sponsor);
 		})
 		.then('The time log of "$name" shows the AGENT label', function () {
 			assert.dom('[data-issue-spent-id] [data-agent-badge]').exists('AGENT label on the time log');

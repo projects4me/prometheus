@@ -1,9 +1,39 @@
-// ConversationUi::CommentComposer: the reply box. In an issue's comment list the editor and the Post button sit on
-// one row; the editor's 120px height and zero min-height are in vendor/editor.scss, because Toast UI sets both
-// inline and only an important declaration (allowed in vendor/ only) overrides them.
-.conversations .box-comments .message-box {
-  display: inline-flex;
-  width: 100%;
+// ConversationUi::CommentComposer: the reply box (avatar and AppUi::Editor with the Post button). In a comment
+// list the editor and the Post button sit on one row; the editor's 120px height and zero min-height are in
+// vendor/editor.scss, because Toast UI sets both inline and only an important declaration (allowed in vendor/
+// only) overrides them.
+.conversation-ui-comment-composer {
+  padding: var(--p4m-space-10);
+  border-top: var(--p4m-border-width-1) solid var(--p4m-color-border);
+  background-color: var(--p4m-color-surface);
+
+  &__form {
+    display: grid;
+    grid-template-columns: var(--p4m-space-30) minmax(0, 1fr);
+    column-gap: var(--p4m-space-10);
+    align-items: start;
+
+    > .app-ui-avatar {
+      width: var(--p4m-space-30);
+      height: var(--p4m-space-30);
+    }
+  }
+
+  &__field {
+    min-width: 0;
+  }
+}
+
+.conversation-ui-message-box {
+  &__actions {
+    display: flex;
+    justify-content: flex-end;
+  }
+}
+
+.conversation-ui-comment-list .conversation-ui-message-box {
+  display: flex;
+  gap: var(--p4m-space-10);
 
   > .app-ui-editor {
     flex: 1;
@@ -17,13 +47,5 @@
 
   .btn {
     height: var(--p4m-space-40);
-    margin-left: var(--p4m-space-10);
   }
-}
-
-// AdminLTE floated img.img-sm and offset the text by 40px; keep that with the AppUi avatar.
-.box-footer > form > .app-ui-avatar {
-  float: left;
-  width: var(--p4m-space-30);
-  height: var(--p4m-space-30);
 }

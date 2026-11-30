@@ -32,7 +32,7 @@
     </div>
   </div>
 
-  <div class="box-footer box-comments idea-thread" data-idea-thread>
+  <div class="conversation-ui-comment-list idea-thread" data-idea-thread>
     {{#each this.orderedMessages as |message|}}
       <Idea::MessageItem @message={{message}} @onShowPlan={{@onShowPlan}} />
     {{else}}

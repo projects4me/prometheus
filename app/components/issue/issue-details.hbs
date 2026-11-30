@@ -212,7 +212,7 @@
                 </div>
               </div>
               {{!-- /.box-header --}}
-              <div class="box-body box-footer box-comments" {{did-insert this.scrollToElement 'comment'}}>
+              <div class="box-body conversation-ui-comment-list" {{did-insert this.scrollToElement 'comment'}}>
 
                 {{#each this.issue.comments as |comment|}}
                   <ConversationUi::CommentItem 
@@ -223,7 +223,6 @@
                 {{/each}}
 
                 <ConversationUi::CommentComposer
-                  class="box-comments"
                   @dataField="issue.conversation"
                   @issueSearch={{perform this.search}}
                   @usersList={{this.usersList}}

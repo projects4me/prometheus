@@ -6,7 +6,6 @@
     "legacy/components/_nav.scss": 1,
     "legacy/components/_tables.scss": 4,
     "legacy/components/_utilities.scss": 27,
-    "legacy/components/_widgets.scss": 2,
     "vendor/editor.scss": 2,
     "vendor/power-select.scss": 3
   },

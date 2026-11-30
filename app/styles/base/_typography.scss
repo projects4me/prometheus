@@ -347,7 +347,6 @@ pre code {
 // User content: long unbroken text (URLs, file names, hashes) wraps at any point when it would
 // overflow. Kept off body on purpose: it lowers min-content width, which would let flex and grid
 // items shrink in layouts that rely on it.
-.comment-text,
 .idea-message-body,
 .issue-subject,
 .issue-description,
@@ -356,7 +355,7 @@ pre code {
 .workspace-description,
 .workflow-description,
 .thread-meta,
-.box-comment,
+.conversation-ui-comment-frame,
 .conversation-item,
 .toastui-editor-contents {
   overflow-wrap: anywhere;

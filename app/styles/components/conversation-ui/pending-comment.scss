@@ -1,15 +1,19 @@
-// ConversationUi::PendingComment: an issue comment that is still posting (faded, animated dots) or failed to post.
-.conversations .box-comments > .comment-pending {
-  > .box-comment {
+// ConversationUi::PendingComment: a comment that is still posting (faded, animated dots) or failed to post.
+.conversation-ui-pending-comment {
+  .conversation-ui-comment-frame {
     opacity: 0.55;
   }
 
-  &.comment-pending-failed > .box-comment {
+  &--failed .conversation-ui-comment-frame {
     opacity: 1;
     border-left: var(--p4m-border-width-3) solid var(--p4m-color-danger);
   }
 
-  .comment-posting-dots > span {
+  &__status {
+    color: var(--p4m-color-danger);
+  }
+
+  &__dots > span {
     animation: comment-posting-dot 1.4s infinite both;
 
     &:nth-child(2) {

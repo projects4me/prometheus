@@ -37,7 +37,7 @@ export default function (assert) {
 					);
 				assert
 					.dom(
-						`[data-recent-conversations] [data-accordion-section='${conversationroom.id}'] .box-comment`
+						`[data-recent-conversations] [data-accordion-section='${conversationroom.id}'] .conversation-ui-comment-frame`
 					)
 					.exists({
 						count: parseInt(commentCount, 10)
