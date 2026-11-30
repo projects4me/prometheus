@@ -27,7 +27,7 @@
 | Block | Meaning |
 |---|---|
 | display | Read-only content |
-| edit | The field; yields the draft value, update callbacks and keydown handler |
+| edit | The field; yields the draft value, update callbacks, `commit(value)` (sets the draft and saves at once, for a select or date that saves on change) and keydown handler |
 
 ## Events
 

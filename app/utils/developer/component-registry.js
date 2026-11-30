@@ -317,6 +317,17 @@ export const ENTRIES = [
         demo: 'developer/demos/editor',
         doc: 'app-ui-editor.md',
         variants: ['bare', 'form field', 'mentions', 'markdown', 'read-only', 'disabled']
+    },
+    {
+        name: 'issue-quick-view',
+        label: 'Issue quick view',
+        group: 'Overlays',
+        status: 'experimental',
+        summary: 'Issue::QuickView, an issue opened beside the board, gantt or list: fields edited in place with Undo, links, latest comments and a reply box. Floats, docks when pinned, a peek bar and sheet on phones.',
+        usedIn: [{ label: 'Gantt' }],
+        demo: 'developer/demos/issue-quick-view',
+        doc: 'issue-quick-view.md',
+        variants: ['floating', 'pinned', 'sheet', 'read only', 'deleted']
     }
 ];
 

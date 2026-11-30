@@ -25,6 +25,23 @@ export const PHONE_MAX_WIDTH = 767;
 export const PHONE_MEDIA_QUERY = `(max-width: ${PHONE_MAX_WIDTH}px)`;
 
 /**
+ * The widest viewport (in px) that counts as a tablet or phone: $p4m-bp-tablet in the styles. Up to it the sidebar
+ * is a drawer and the issue quick view is a peek bar and a sheet.
+ *
+ * @property TABLET_MAX_WIDTH
+ * @type Number
+ * @final
+ */
+export const TABLET_MAX_WIDTH = 860;
+
+/**
+ * @property TABLET_MEDIA_QUERY
+ * @type String
+ * @final
+ */
+export const TABLET_MEDIA_QUERY = `(max-width: ${TABLET_MAX_WIDTH}px)`;
+
+/**
  * Viewport service: a single shared, live check of the screen width.
  * Inject it and read `isPhone`; it updates when the window crosses 768px.
  *
@@ -43,6 +60,22 @@ export default class ViewportService extends Service {
      */
     @tracked isPhone = false;
 
+    /**
+     * Whether the viewport is at most TABLET_MAX_WIDTH wide (phones included)
+     *
+     * @property isTablet
+     * @type Boolean
+     * @public
+     */
+    @tracked isTablet = false;
+
+    /**
+     * @property tabletQuery
+     * @type MediaQueryList|null
+     * @private
+     */
+    tabletQuery = null;
+
     query = null;
 
     constructor() {
@@ -53,6 +86,9 @@ export default class ViewportService extends Service {
         this.query = window.matchMedia(PHONE_MEDIA_QUERY);
         this.isPhone = this.query.matches;
         this.query.addEventListener('change', this.onChange);
+        this.tabletQuery = window.matchMedia(TABLET_MEDIA_QUERY);
+        this.isTablet = this.tabletQuery.matches;
+        this.tabletQuery.addEventListener('change', this.onTabletChange);
     }
 
     /**
@@ -66,8 +102,18 @@ export default class ViewportService extends Service {
         this.isPhone = event.matches;
     };
 
+    /**
+     * @method onTabletChange
+     * @param {MediaQueryListEvent} event
+     * @private
+     */
+    onTabletChange = (event) => {
+        this.isTablet = event.matches;
+    };
+
     willDestroy() {
         super.willDestroy(...arguments);
         this.query?.removeEventListener('change', this.onChange);
+        this.tabletQuery?.removeEventListener('change', this.onTabletChange);
     }
 }

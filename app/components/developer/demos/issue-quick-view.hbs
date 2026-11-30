@@ -1,0 +1,41 @@
+<Developer::EntryHeader @entry={{@entry}} />
+<Developer::Entry @onReset={{this.reset}}>
+  <:demo as |log|>
+    <div class="issue-quick-view-demo-stage" data-test-demo-quick-view-stage>
+      <div class="issue-quick-view-demo-page">
+        <p>A board, gantt or list sits here. The quick view floats over its right side, or docks as a column when pinned.</p>
+        {{#unless this.open}}
+          <AppUi::Button @onClick={{this.reopen}} type="button" data-test-demo-quick-view-reopen>Open issue</AppUi::Button>
+        {{/unless}}
+      </div>
+      {{#if this.open}}
+        <Issue::QuickView
+          @issue={{this.issue}}
+          @order={{this.order}}
+          @readOnly={{eq this.state "read only"}}
+          @pinned={{this.pinned}}
+          @estimate={{150}}
+          @onPinChange={{this.setPinned}}
+          @onNavigate={{fn this.navigated log}}
+          @onFieldChange={{fn this.fieldChanged log}}
+          @onClose={{fn this.closed log}}
+          data-test-demo-quick-view
+        />
+      {{/if}}
+    </div>
+  </:demo>
+  <:controls>
+    <div class="form-group">
+      <label>state</label>
+      <Developer::StateSwitch @states={{this.states}} @value={{this.state}} @onChange={{this.setState}} />
+    </div>
+    <div class="form-group">
+      <label>subject</label>
+      <Developer::StateSwitch @states={{this.subjects}} @value={{this.subjectKey}} @onChange={{this.setSubject}} />
+    </div>
+    <FormFields::FieldCheckbox @label="Pinned" @checked={{this.pinned}} @select={{this.togglePinned}} data-control-pinned />
+  </:controls>
+  <:docs>
+    <Developer::Docs @doc="issue-quick-view.md" />
+  </:docs>
+</Developer::Entry>

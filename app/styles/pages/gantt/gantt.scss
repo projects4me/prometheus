@@ -13,12 +13,6 @@
     min-height: 0;
   }
 
-  // The Task Board's divider on the quick view's edge: its own .board-panel-divider rule sits in the modules
-  // layer.
-  .gantt-quick-view .board-panel-divider {
-    left: -0.1rem;
-  }
-
   // Gantt bar colours per status: the --p4m-gantt-bar-* tokens, each one gives white text at least 4.5:1 contrast
   // (guarded by tests/unit/gantt/bar-colours-test.js). Gantt-only: status labels elsewhere keep their own colours.
   // They override the global status classes (.new, .done, ...) of the modules layer. Unknown statuses fall back

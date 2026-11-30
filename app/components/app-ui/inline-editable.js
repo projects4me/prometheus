@@ -83,7 +83,8 @@ export default class AppUiInlineEditableComponent extends Component {
      * This property returns the hash that is yielded to the <:edit> named
      * block. It exposes the draft value, model adapter, update callbacks,
      * keydown handler, saving flag and the current validation message so that
-     * the field component inside the slot can own its own error display.
+     * the field component inside the slot can own its own error display. `commit`
+     * sets the draft and saves it at once (a select or date that saves on change).
      *
      * @property editFields
      * @type Object
@@ -96,6 +97,7 @@ export default class AppUiInlineEditableComponent extends Component {
             model: this.draftModel,
             update: this.updateDraft,
             updateDirect: this.updateDraftDirect,
+            commit: this.commitValue,
             onKeydown: this.handleEditKeydown,
             saving: this.isSaving,
             message: this.args.message,
@@ -352,6 +354,20 @@ export default class AppUiInlineEditableComponent extends Component {
 
         this._clearMessage();
         this.isEditing = false;
+    }
+
+    /**
+     * Sets the draft to a value and saves it at once, for fields that save on change (a select, a date)
+     *
+     * @method commitValue
+     * @param {any} value
+     * @for AppUiInlineEditableComponent
+     * @public
+     */
+    @action
+    commitValue(value) {
+        this.updateDraftDirect(value);
+        return this.commitSave();
     }
 
     /**

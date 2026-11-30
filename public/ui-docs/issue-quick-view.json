@@ -1,0 +1,31 @@
+{
+  "name": "Issue::QuickView",
+  "component": "issue/quick-view",
+  "doc": "issue-quick-view.md",
+  "description": "An issue opened beside the board, gantt or list: header with previous/next, pin, open full issue and close; fields edited in place that save at once with Undo; links, description, latest comments and a reply box. Floats over the right side, docks as a column when pinned, a peek bar then a full sheet up to 860px.",
+  "arguments": {
+    "issue": { "type": "object", "required": false, "description": "The open issue" },
+    "issueId": { "type": "string", "required": false, "description": "Without @issue: the id it loads with belongsTo rels only" },
+    "order": { "type": "array", "required": false, "description": "Issue ids for previous / next" },
+    "editableFields": { "type": "array", "required": false, "default": "all seven", "description": "Editable fields among status, assignee, priority, milestone, start, end, estimate" },
+    "pinned": { "type": "boolean", "required": false, "default": "the stored choice", "description": "Docked as a column instead of floating" },
+    "members": { "type": "array", "required": false, "description": "The assignee options" },
+    "milestones": { "type": "array", "required": false, "description": "The milestone options" },
+    "estimate": { "type": "number", "required": false, "description": "The estimate in minutes" },
+    "readOnly": { "type": "boolean", "required": false, "default": false, "description": "Forces the read-only state" }
+  },
+  "events": {
+    "onClose": { "payload": [], "description": "The close button, Esc or Close on the deleted state" },
+    "onNavigate": { "payload": ["id"], "description": "Open another issue: previous, next or a link" },
+    "onFieldChange": { "payload": ["field", "value"], "description": "After a field saved, and after an Undo" },
+    "onPinChange": { "payload": ["pinned"], "description": "The pin button" }
+  },
+  "blocks": {},
+  "variants": [
+    { "name": "floating", "description": "Over the right side of the caller's container; nothing moves", "arguments": ["issue"] },
+    { "name": "pinned", "description": "Docked as a column; the page reflows", "arguments": ["pinned"] },
+    { "name": "sheet", "description": "Up to 860px: a peek bar, then a full-screen sheet", "arguments": ["issue"] },
+    { "name": "read only", "description": "An info callout; fields shown as values", "arguments": ["readOnly"] },
+    { "name": "deleted", "description": "The issue no longer exists; Close", "arguments": ["issueId"] }
+  ]
+}

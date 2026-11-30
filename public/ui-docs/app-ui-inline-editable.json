@@ -67,7 +67,7 @@
     "edit": {
       "description": "The field shown while editing",
       "yields": [
-        "fields (hash: value, model, update, updateDirect, onKeydown, saving, message)"
+        "fields (hash: value, model, update, updateDirect, commit, onKeydown, saving, message)"
       ]
     }
   },

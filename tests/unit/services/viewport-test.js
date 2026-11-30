@@ -21,8 +21,9 @@ module('Unit | Service | viewport', function (hooks) {
                     this.listeners.delete(fn);
                 }
             };
+            this.queries = [];
             window.matchMedia = (query) => {
-                this.query = query;
+                this.queries.push(query);
                 return mql;
             };
         };
@@ -34,8 +35,10 @@ module('Unit | Service | viewport', function (hooks) {
 
     test('starts with the current match', function (assert) {
         this.stub(true);
-        assert.true(this.owner.lookup('service:viewport').isPhone);
-        assert.strictEqual(this.query, '(max-width: 767px)');
+        const service = this.owner.lookup('service:viewport');
+        assert.true(service.isPhone);
+        assert.true(service.isTablet);
+        assert.deepEqual(this.queries, ['(max-width: 767px)', '(max-width: 860px)'], 'phones, then tablets ($p4m-bp-tablet)');
     });
 
     test('updates on change', function (assert) {
@@ -51,16 +54,18 @@ module('Unit | Service | viewport', function (hooks) {
     test('removes the listener on destroy', function (assert) {
         this.stub(false);
         const service = this.owner.lookup('service:viewport');
-        assert.strictEqual(this.listeners.size, 1);
+        assert.strictEqual(this.listeners.size, 2);
         service.destroy();
         return new Promise((resolve) => setTimeout(resolve, 0)).then(() => {
             assert.strictEqual(this.listeners.size, 0);
-            assert.strictEqual(this.removed, 1);
+            assert.strictEqual(this.removed, 2);
         });
     });
 
     test('is false without matchMedia', function (assert) {
         window.matchMedia = undefined;
-        assert.false(this.owner.lookup('service:viewport').isPhone);
+        const service = this.owner.lookup('service:viewport');
+        assert.false(service.isPhone);
+        assert.false(service.isTablet);
     });
 });

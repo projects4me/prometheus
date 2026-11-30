@@ -1,0 +1,21 @@
+// Issue::QuickView demo (app/components/developer/demos/issue-quick-view.hbs). Owner: aprom-5150.
+
+.developer {
+  // The stand-in page the quick view floats over or docks into
+  .issue-quick-view-demo-stage {
+    position: relative;
+    display: flex;
+    height: 640px;
+    overflow: hidden;
+    border: 1px solid var(--p4m-color-border);
+    border-radius: var(--p4m-radius-card);
+  }
+
+  .issue-quick-view-demo-page {
+    flex: 1;
+    min-width: 0;
+    padding: var(--p4m-space-15);
+    background: var(--p4m-color-surface-page);
+    color: var(--p4m-color-text-muted);
+  }
+}

@@ -1,0 +1,266 @@
+{{! Issue::QuickView, docs/ui/patterns/issue-quick-view.md. The caller decides which issue is open. }}
+{{! On phones the peek bar and sheet render at the end of the body, out of the page's containers }}
+<div
+  class="issue-quick-view issue-quick-view--{{this.layout}}"
+  data-test-issue-quick-view={{this.layout}}
+  ...attributes
+  {{on-insert this.setup}}
+  {{on-update this.issueKey this.issueChanged}}
+>
+{{#if this.host}}
+{{#in-element this.host insertBefore=null}}
+<div
+  class="issue-quick-view__surface issue-quick-view__surface--{{this.layout}} {{if this.showPeek 'issue-quick-view__surface--peek'}}"
+  data-test-issue-quick-view-surface
+  {{this.keyboard}}
+>
+  {{#if this.showPeek}}
+    <div class="issue-quick-view__peek" data-test-issue-quick-view-peek>
+      <button type="button" class="issue-quick-view__peek-open" {{autofocus}} data-test-issue-quick-view-peek-open {{on "click" this.openSheet}}>
+        {{#if this.issue}}
+          <AppUi::StatusLabel @status={{this.issue.status}} />
+          <span class="issue-quick-view__key">{{this.issueKeyLabel}}</span>
+          <span class="issue-quick-view__peek-subject" title={{this.issue.subject}}>{{this.issue.subject}}</span>
+          {{#if this.issue.assignedTo.id}}
+            <AppUi::Avatar @user={{this.issue.assignedTo}} @size="xs" />
+          {{/if}}
+        {{/if}}
+        <AppUi::Icon @name="angle-double-up" />
+      </button>
+      <AppUi::Button @variant="ghost" @size="sm" @icon="times" @iconOnly={{true}} @onClick={{this.close}}
+        type="button" aria-label={{t "components.quickView.close"}} data-test-issue-quick-view-close />
+    </div>
+  {{else}}
+    <section class="issue-quick-view__panel" role="dialog" aria-labelledby="issue-quick-view-title-{{this.issueKey}}" data-test-issue-quick-view-panel>
+      <header class="issue-quick-view__header">
+        <h2 class="issue-quick-view__key" id="issue-quick-view-title-{{this.issueKey}}" tabindex="-1" {{autofocus}} data-test-issue-quick-view-key>
+          {{this.issueKeyLabel}}
+          {{#if this.issue.issuetype.name}}
+            <span class="issue-quick-view__type">· {{this.issue.issuetype.name}}</span>
+          {{/if}}
+        </h2>
+        <div class="issue-quick-view__header-actions">
+          <AppUi::Button @variant="ghost" @size="sm" @icon="arrow-up" @iconOnly={{true}} @onClick={{fn this.navigate this.previousId}}
+            type="button" disabled={{not this.previousId}} aria-label={{t "components.quickView.previous"}} data-test-issue-quick-view-previous />
+          <AppUi::Button @variant="ghost" @size="sm" @icon="arrow-down" @iconOnly={{true}} @onClick={{fn this.navigate this.nextId}}
+            type="button" disabled={{not this.nextId}} aria-label={{t "components.quickView.next"}} data-test-issue-quick-view-next />
+          {{#unless this.isNarrow}}
+            <AppUi::Button @variant="ghost" @size="sm" @icon="columns" @iconOnly={{true}} @onClick={{this.togglePin}}
+              type="button" aria-pressed={{if this.isPinned "true" "false"}}
+              aria-label={{if this.isPinned (t "components.quickView.unpin") (t "components.quickView.pin")}} data-test-issue-quick-view-pin />
+          {{/unless}}
+          {{#if this.issue.issueNumber}}
+            <LinkTo @route="app.project.issue.page" @models={{this.pageModels}} class="issue-quick-view__icon-link"
+              aria-label={{t "components.quickView.openFull"}} {{tooltip (t "components.quickView.openFull")}} data-test-issue-quick-view-open-full-icon>
+              <AppUi::Icon @name="external-link" />
+            </LinkTo>
+          {{/if}}
+          <AppUi::Button @variant="ghost" @size="sm" @icon="times" @iconOnly={{true}} @onClick={{this.closeOrBack}}
+            type="button" aria-label={{t "components.quickView.close"}} data-test-issue-quick-view-close />
+        </div>
+      </header>
+
+      <div class="issue-quick-view__body">
+        {{#if this.isLoading}}
+          <div class="issue-quick-view__skeleton" aria-busy="true" data-test-issue-quick-view-loading>
+            <span class="skeleton-line skeleton-line--heading"></span>
+            <span class="skeleton-line skeleton-line--subtitle"></span>
+            <span class="skeleton-line"></span>
+            <span class="skeleton-line"></span>
+            <span class="skeleton-line"></span>
+            <span class="skeleton-line skeleton-line--subtitle"></span>
+          </div>
+        {{else if this.isError}}
+          <AppUi::ErrorState @message={{t "components.quickView.loadFailed"}} @onRetry={{this.load}} data-test-issue-quick-view-error />
+        {{else if this.isDeleted}}
+          <AppUi::EmptyState @message={{t "components.quickView.deleted"}} @icon="trash" data-test-issue-quick-view-deleted>
+            <:action>
+              <AppUi::Button @onClick={{this.close}} type="button">{{t "components.quickView.close"}}</AppUi::Button>
+            </:action>
+          </AppUi::EmptyState>
+        {{else}}
+          {{! re-created per issue, so a field left open does not carry its draft to the next issue }}
+          {{#each (array this.issueKey)}}
+            {{#unless this.canEdit}}
+              <AppUi::Callout @variant="info" data-test-issue-quick-view-read-only>{{t "components.quickView.readOnly"}}</AppUi::Callout>
+            {{/unless}}
+
+            <div class="issue-quick-view__subject" data-test-issue-quick-view-subject>
+              <AppUi::InlineEditable
+                @value={{this.fields.subject.value}}
+                @disabled={{not this.fields.subject.editable}}
+                @onSave={{fn this.saveField "subject"}}
+                @message={{this.fields.subject.message}}
+                @onClearMessage={{fn this.clearFieldError "subject"}}
+              >
+                <:display><h3 class="issue-quick-view__subject-text">{{this.issue.subject}}</h3></:display>
+                <:edit as |f|>
+                  <FormFields::FieldText @value={{f.value}} @type="text" @onInput={{f.update}} @message={{f.message}}
+                    @data-field="issue.subject" @lengthRequired={{false}} {{autofocus}} {{on "keydown" f.onKeydown}} />
+                </:edit>
+              </AppUi::InlineEditable>
+              <p class="issue-quick-view__summary" data-test-issue-quick-view-summary>
+                <AppUi::StatusLabel @status={{this.issue.status}} />
+                <span><AppUi::PriorityIcon @priority={{this.issue.priority}} /> {{this.fields.priority.option.label}}</span>
+                {{#if this.issue.endDate}}
+                  <span>{{t "components.quickView.due" date=(date-format this.issue.endDate "MMM DD, YYYY")}}</span>
+                {{/if}}
+              </p>
+            </div>
+
+            <dl class="issue-quick-view__fields">
+              {{#each (array "status" "assignee" "priority" "milestone") as |name|}}
+                {{#let (get this.fields name) as |field|}}
+                  <div class="issue-quick-view__field" data-test-issue-quick-view-field={{name}}>
+                    <dt class="issue-quick-view__label">{{t (concat "components.quickView.fields." name)}}</dt>
+                    <dd class="issue-quick-view__value">
+                      <AppUi::InlineEditable
+                        @value={{field.value}}
+                        @emptyText="—"
+                        @disabled={{not field.editable}}
+                        @onSave={{fn this.saveField name}}
+                        @message={{field.message}}
+                        @onClearMessage={{fn this.clearFieldError name}}
+                      >
+                        <:display>
+                          {{#if (eq name "status")}}
+                            <AppUi::StatusLabel @status={{this.issue.status}} />
+                          {{else if (eq name "assignee")}}
+                            <AppUi::UserChip @user={{this.issue.assignedTo}} @size="xs" />
+                          {{else if (eq name "priority")}}
+                            <AppUi::PriorityIcon @priority={{this.issue.priority}} /> {{field.option.label}}
+                          {{else}}
+                            {{or field.option.label this.issue.issuemilestone.name}}
+                          {{/if}}
+                        </:display>
+                        <:edit as |f|>
+                          <FormFields::FieldRelate
+                            @options={{get this.options name}}
+                            @selected={{field.option}}
+                            @searchEnabled={{true}}
+                            @searchField="label"
+                            @allowClear={{or (eq name "assignee") (eq name "milestone")}}
+                            @relateType={{if (eq name "assignee") "relate-user" (if (eq name "priority") "relate-issuepriority" "relate-simple")}}
+                            @onchange={{fn this.commitOption f.commit}}
+                            @message={{f.message}}
+                            @data-field={{concat "issue." name}}
+                          />
+                        </:edit>
+                      </AppUi::InlineEditable>
+                    </dd>
+                  </div>
+                {{/let}}
+              {{/each}}
+              {{#each (array "start" "end") as |name|}}
+                {{#let (get this.fields name) as |field|}}
+                  <div class="issue-quick-view__field" data-test-issue-quick-view-field={{name}}>
+                    <dt class="issue-quick-view__label">{{t (concat "components.quickView.fields." name)}}</dt>
+                    <dd class="issue-quick-view__value">
+                      <AppUi::InlineEditable
+                        @value={{field.value}}
+                        @emptyText="—"
+                        @disabled={{not field.editable}}
+                        @onSave={{fn this.saveField name}}
+                        @message={{field.message}}
+                        @onClearMessage={{fn this.clearFieldError name}}
+                      >
+                        <:display>{{date-format field.value "MMM DD, YYYY"}}</:display>
+                        <:edit as |f|>
+                          <FormFields::FieldDate @value={{f.value}} @update={{f.commit}} @message={{f.message}}
+                            @data-field={{if (eq name "start") "issue.startDate" "issue.endDate"}} />
+                        </:edit>
+                      </AppUi::InlineEditable>
+                    </dd>
+                  </div>
+                {{/let}}
+              {{/each}}
+              <div class="issue-quick-view__field" data-test-issue-quick-view-field="estimate">
+                <dt class="issue-quick-view__label">{{t "components.quickView.fields.estimate"}}</dt>
+                <dd class="issue-quick-view__value">{{or this.estimateLabel "—"}}</dd>
+              </div>
+            </dl>
+
+            <section class="issue-quick-view__section" data-test-issue-quick-view-links>
+              <h4 class="issue-quick-view__section-title">{{t "components.quickView.links"}}</h4>
+              {{#if this.hasConflict}}
+                <AppUi::Callout @variant="warning" data-test-issue-quick-view-conflict>{{t "components.quickView.conflict"}}</AppUi::Callout>
+              {{/if}}
+              {{#if this.linksLoading}}
+                <span class="skeleton-line"></span>
+              {{else if this.shownLinks.length}}
+                <ul class="issue-quick-view__links">
+                  {{#each this.shownLinks as |row|}}
+                    <li class="issue-quick-view__link" data-test-issue-quick-view-link={{row.issue.id}}>
+                      <span class="issue-quick-view__relation">{{t (concat "components.quickView.relations." row.relation)}}</span>
+                      <button type="button" class="issue-quick-view__link-open" title={{row.issue.subject}} {{on "click" (fn this.navigate row.issue.id)}}>
+                        <span class="issue-quick-view__key">#{{row.issue.issueNumber}}</span>
+                        <span class="issue-quick-view__link-subject">{{row.issue.subject}}</span>
+                      </button>
+                      {{#if row.conflict}}
+                        <AppUi::Tag @variant="warning" data-test-issue-quick-view-link-conflict>{{t "components.quickView.conflictChip"}}</AppUi::Tag>
+                      {{/if}}
+                      <AppUi::StatusLabel @status={{row.issue.status}} />
+                    </li>
+                  {{/each}}
+                </ul>
+                {{#if this.moreLinks}}
+                  <LinkTo @route="app.project.issue.page" @models={{this.pageModels}} class="issue-quick-view__more" data-test-issue-quick-view-more-links>
+                    {{t "components.quickView.moreLinks" count=this.moreLinks}}
+                  </LinkTo>
+                {{/if}}
+              {{else}}
+                <p class="issue-quick-view__none">{{t "components.quickView.noLinks"}}</p>
+              {{/if}}
+            </section>
+
+            {{#if this.issue.description}}
+              <section class="issue-quick-view__section" data-test-issue-quick-view-description>
+                <h4 class="issue-quick-view__section-title">{{t "components.quickView.description"}}</h4>
+                <div class="issue-quick-view__description {{unless this.descriptionExpanded 'issue-quick-view__description--clamped'}}">
+                  {{translate-comment this.issue.description}}
+                </div>
+                <AppUi::Button @variant="link" @size="sm" @onClick={{this.toggleDescription}} type="button" aria-expanded={{if this.descriptionExpanded "true" "false"}} data-test-issue-quick-view-description-toggle>
+                  {{if this.descriptionExpanded (t "components.quickView.showLess") (t "components.quickView.showMore")}}
+                </AppUi::Button>
+              </section>
+            {{/if}}
+
+            <section class="issue-quick-view__section" data-test-issue-quick-view-comments>
+              <h4 class="issue-quick-view__section-title">
+                {{t "components.quickView.comments"}}
+                {{#if this.commentTotal}}
+                  <LinkTo @route="app.project.issue.page" @models={{this.pageModels}} class="issue-quick-view__more" data-test-issue-quick-view-all-comments>
+                    {{t "components.quickView.allComments" count=this.commentTotal}}
+                  </LinkTo>
+                {{/if}}
+              </h4>
+              {{#each this.comments as |comment|}}
+                <ConversationUi::CommentItem @comment={{comment}} />
+              {{/each}}
+              {{#if this.canEdit}}
+                <ConversationUi::CommentComposer
+                  @dataField="issue.conversation"
+                  @entity={{this.issue}}
+                  @placeholder={{t "components.quickView.reply"}}
+                  @save={{this.saveComment}}
+                />
+              {{/if}}
+            </section>
+          {{/each}}
+        {{/if}}
+      </div>
+
+      <footer class="issue-quick-view__footer">
+        <span class="issue-quick-view__hint">{{t "components.quickView.savesAsYouGo"}}</span>
+        {{#if this.issue.issueNumber}}
+          <LinkTo @route="app.project.issue.page" @models={{this.pageModels}} class="app-ui-button app-ui-button--default app-ui-button--sm" data-test-issue-quick-view-open-full>
+            {{t "components.quickView.openFull"}}
+          </LinkTo>
+        {{/if}}
+      </footer>
+    </section>
+  {{/if}}
+</div>
+{{/in-element}}
+{{/if}}
+</div>

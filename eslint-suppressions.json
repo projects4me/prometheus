@@ -58,11 +58,6 @@
       "count": 1
     }
   },
-  "app/components/app-ui/gantt-chart/issue-details-panel.js": {
-    "ember/no-runloop": {
-      "count": 2
-    }
-  },
   "app/components/app-ui/milestone-block.js": {
     "no-undef": {
       "count": 1

@@ -10,6 +10,7 @@ import IssueAttachmentQueue from 'prometheus/utils/upload/issue-attachment-queue
 
 import { objectAt } from 'prometheus/utils/array/object-at';
 import { pushRecords, removeRecord } from 'prometheus/utils/array/record-list';
+import { saveIssueComment } from 'prometheus/utils/issue/issue-comment-writer';
 import { toArray } from 'prometheus/utils/array/to-array';
 /**
  * This component is used to render the issue details.
@@ -306,37 +307,6 @@ export default class IssueIssueDetailsComponent extends AppComponent {
         this.toasts.show({
             text: String(message),
             kind: 'error'
-        });
-    }
-
-    /**
-     * This function saves the comment in the database
-     *
-     * @param issue
-     * @param comment
-     * @param mentionedIssues
-     * @return {Promise}
-     * @private
-     */
-    async _createComment(issue, content, mentionedIssues) {
-        Logger.debug('Prometheus.Controllers.App.Project.Issue.Page::_createComment');
-
-        let _self = this;
-        let comment = _self.store.createRecord('comment', {
-            relatedId: issue.get('conversationRoomId'),
-            relatedTo: 'conversationrooms',
-            comment: content,
-        });
-
-        Logger.debug('-Prometheus.Controllers.App.Project.Issue.Page::_createComment');
-
-        return comment.save({adapterOptions: {mentionedIssues: mentionedIssues}}).then(function (savedComment) {
-            pushRecords(issue.get('comments'), [savedComment]);
-        }).catch(function (error) {
-            if (comment.isNew) {
-                comment.unloadRecord();
-            }
-            throw error;
         });
     }
 
@@ -723,34 +693,9 @@ export default class IssueIssueDetailsComponent extends AppComponent {
             return false;
         }
 
-        let _self = this;
-        Logger.debug(issue);
-        Logger.debug(comment);
-        if (issue.get('conversationRoomId') == undefined) {
-            let newConversation = _self.store.createRecord('conversationroom', {
-                subject: 'Issue #' + issue.get('issueNumber'),
-                description: issue.get('subject'),
-                roomType: 'discussion',
-                projectId: issue.get('projectId'),
-                projectName: issue.get('project.name'),
-                issueId: issue.get('id'),
-                projectShortcode: issue.get('projectShortcode'),
-                issueNumber: issue.get('issueNumber')
-            });
-            Logger.debug('-Prometheus.Controller.App.Project.Issue.Page::saveComment');
-            return newConversation.save().then(function (conversation) {
-                issue.set('conversationRoomId', conversation.get('id'))
-               return _self._createComment(issue, comment, mentionedIssues);
-            }).catch(function (error) {
-                if (newConversation.get('isNew')) {
-                    newConversation.unloadRecord();
-                }
-                throw error;
-            });
-        } else {
-            Logger.debug('-Prometheus.Controller.App.Project.Issue.Page::saveComment');
-            return _self._createComment(issue, comment, mentionedIssues);
-        }
+        return saveIssueComment(this.store, issue, comment, mentionedIssues).then((savedComment) => {
+            pushRecords(issue.get('comments'), [savedComment]);
+        });
     }
 
     /**
