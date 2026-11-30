@@ -84,46 +84,6 @@
   cursor: not-allowed;
 }
 
-.messenger{
-    .alert-success, .alert-danger, .alert-error, .alert-warning, .alert-info{
-      background-color: var(--p4m-color-surface);
-      color: var(--p4m-color-text);
-    }
-
-    .messenger-message.alert-error{
-      border:0.1rem solid var(--p4m-color-error);
-    }
-
-    .messenger-message.alert-success{
-      border:0.1rem solid var(--p4m-color-success);
-    }
-
-    .messenger-message.alert-info{
-      border:0.1rem solid var(--p4m-color-info);
-    }
-
-    .messenger-message.alert-warning{
-      border:0.1rem solid var(--p4m-color-warning);
-      .messenger-message-inner:before{
-        background-color: var(--p4m-color-warning);
-      }
-    }
-
-    .messenger-message.alert-danger{
-      border:0.1rem solid var(--p4m-color-danger);
-      .messenger-message-inner:before{
-      background-color: var(--p4m-color-danger);
-      }
-    }
-
-    .messenger-message.alert-missing{
-      border:0.1rem solid var(--p4m-grey-1000);
-      .messenger-message-inner:before{
-        background-color: var(--p4m-grey-1000);
-      }
-    }
-}
-
 span[id="@"]{
   border-radius: 0.3rem;
 

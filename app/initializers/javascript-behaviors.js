@@ -30,7 +30,7 @@ export default {
 
     /**
      * This function is called by EmberJs by default and in this application we
-     * apply the Pace transport exclusions, the Messenger options and one delegated
+     * apply the Pace transport exclusions and one delegated
      * tooltip handler on the body, which also covers elements rendered later.
      *
      * @method initialize
@@ -46,10 +46,5 @@ export default {
         applyPaceTransportExclusions();
 
         registerDelegatedTooltips();
-
-        Messenger.options = {
-            extraClasses: 'messenger-fixed messenger-on-top',
-            theme: 'air'
-        };
     }
 };

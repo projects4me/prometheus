@@ -1,4 +1,4 @@
-import { click, currentURL, fillIn, focus, settled, waitUntil } from '@ember/test-helpers';
+import { click, currentURL, fillIn, focus, getContext, settled, waitUntil } from '@ember/test-helpers';
 import Sortable from 'sortablejs';
 import steps from '../steps';
 import { runSearch } from '../ez-search-run';
@@ -78,9 +78,9 @@ export const then = function () {
                 [document.querySelector('#ember-testing'), document.querySelector('#ember-testing-container')].forEach((root) => {
                     Object.assign(root.style, { transform: 'none', zoom: '1', position: 'static', zIndex: 'auto', overflow: 'visible' });
                 });
-                // Messenger toasts live in the body and outlive the test that raised them; a success toast left over
+                // Toasts live in the body and outlive the test that raised them; a success toast left over
                 // from an earlier scenario can sit over the dialog centre and is not what this check is about.
-                document.querySelectorAll('.messenger-message').forEach((toast) => toast.remove());
+                getContext().owner.lookup('service:toasts').clear();
                 let dialog = document.querySelector('dialog.app-modal .modal-dialog');
                 let rect = dialog.getBoundingClientRect();
                 let top = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2);

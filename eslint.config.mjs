@@ -49,7 +49,6 @@ export default [
         ...globals.browser,
         // Loaded as vendor scripts by ember-cli-build.js (app.import).
         Logger: 'readonly',
-        Messenger: 'readonly',
         Pace: 'readonly',
         Chart: 'readonly',
         ColorHash: 'readonly',

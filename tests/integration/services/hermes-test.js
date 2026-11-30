@@ -355,23 +355,6 @@ module("Integration | Service | hermes reconnect", function (hooks) {
   setupTest(hooks);
   installFakeHermes(hooks);
 
-  hooks.beforeEach(function () {
-    this.originalMessenger = window.Messenger;
-    this.messengerPosts = 0;
-    let posts = { count: 0 };
-    this._posts = posts;
-    window.Messenger = class {
-      post() {
-        posts.count++;
-        return { update() {}, cancel() {} };
-      }
-    };
-  });
-
-  hooks.afterEach(function () {
-    window.Messenger = this.originalMessenger;
-  });
-
   test("R1: connect handler forces intents:set after reconnect", function (assert) {
     let hermes = this.owner.lookup("service:hermes");
     hermes.connect();
@@ -427,16 +410,16 @@ module("Integration | Service | hermes reconnect", function (hooks) {
     assert.strictEqual(hermes.registrations.size, 1);
   });
 
-  test("R4: connect_error sets lastError without Messenger UI", function (assert) {
+  test("R4: connect_error sets lastError without a toast", function (assert) {
     let hermes = this.owner.lookup("service:hermes");
     hermes.connect();
     hermes.socket.simulateConnectError(new Error("Hermes down"));
 
     assert.ok(hermes.lastError);
     assert.strictEqual(
-      this._posts.count,
+      this.owner.lookup("service:toasts").items.length,
       0,
-      "no Messenger toast on connect_error"
+      "no toast on connect_error"
     );
   });
 

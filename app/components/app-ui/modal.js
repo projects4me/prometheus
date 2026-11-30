@@ -9,12 +9,10 @@ import { guidFor } from '@ember/object/internals';
 import { isDestroying, isDestroyed } from '@ember/destroyable';
 import { modifier } from 'ember-modifier';
 import { cancelOpen, openInOrder, pushModal, removeModal, topmostModal } from 'prometheus/utils/ui/modal-stack';
-import { placeMessenger } from 'prometheus/utils/ui/messenger-host';
 import { placeToastLayer } from 'prometheus/utils/ui/toast-layer';
 
 /**
  * Keep the toasts above the topmost open dialog (in the top layer with it), or back in `body` when none is open.
- * Messenger's list follows too, for the callers that still post to it directly, until Messenger is removed.
  *
  * @method placeFloatingFeedback
  * @private
@@ -22,7 +20,6 @@ import { placeToastLayer } from 'prometheus/utils/ui/toast-layer';
 function placeFloatingFeedback() {
     let host = topmostModal();
     placeToastLayer(host);
-    placeMessenger(host);
 }
 
 /**

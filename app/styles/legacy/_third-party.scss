@@ -5,7 +5,7 @@
 // from the Bootstrap/AdminLTE base and the base styles (base/_reset.scss, base/_typography.scss) don't already give it.
 //
 // Per widget:
-// - Toast UI editor / viewer, tippy, Messenger, Pace, twemoji, Chart.js canvases: nothing. They rely on the global
+// - Toast UI editor / viewer, tippy, Pace, twemoji, Chart.js canvases: nothing. They rely on the global
 //   border-box sizing, the normalize button/input resets, the body font, colour and size, the heading font and the
 //   link colour, all in base/; Chart.js canvases size to .box-body (components/_box.scss).
 // - ember-power-select: its search input is an input[type=search], which Bootstrap gives appearance: none.
