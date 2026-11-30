@@ -2809,6 +2809,8 @@
         }
       },
       "gantt": {
+        "title": "Gantt",
+        "newIssue": "New issue",
         "timeScale": {
           "days": "Days",
           "weeks": "Weeks"

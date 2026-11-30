@@ -115,7 +115,7 @@ module('Integration | Component | app-ui/gantt-chart', function (hooks) {
 
     test('is one panel with the search in the toolbar row, the grid beside the timeline in one scroll container', async function (assert) {
         await renderChart();
-        assert.dom('.gantt-chart.box.box-primary').exists({ count: 1 });
+        assert.dom('.gantt-chart').exists({ count: 1 });
         assert.dom('.gantt-chart > .gantt-toolbar > .gantt-search [data-test-search]').exists('the search is in the one toolbar row');
         assert.dom('.gantt-chart > .gantt-search').doesNotExist('no separate search band on desktop');
         assert.dom('[data-test-gantt-issue-list]').doesNotExist('the issue list is the phone List tab only');
@@ -188,10 +188,10 @@ module('Integration | Component | app-ui/gantt-chart', function (hooks) {
             { id: 'm5', name: 'Later', startDate: '2099-01-01', endDate: '2099-01-31', issues: [{ ...late, id: '10', startDate: '2099-01-02', endDate: '2099-01-03' }] }
         ];
         await renderChart();
-        assert.dom(`${GRID} [data-milestone-id="m3"] .label.label-danger`).hasText('Overdue');
+        assert.dom(`${GRID} [data-milestone-id="m3"] [data-test-gantt-milestone-state="overdue"]`).hasText('Overdue');
         assert.dom(`${GRID} [data-milestone-id="m3"] [data-test-gantt-milestone-count]`).hasText('1 / 2');
-        assert.dom(`${GRID} [data-milestone-id="m4"] .label.label-success`).hasText('Done');
-        assert.dom(`${GRID} [data-milestone-id="m4"] .label-danger`).doesNotExist();
+        assert.dom(`${GRID} [data-milestone-id="m4"] [data-test-gantt-milestone-state="done"]`).hasText('Done');
+        assert.dom(`${GRID} [data-milestone-id="m4"] [data-test-gantt-milestone-state="overdue"]`).doesNotExist();
         assert.dom(`${GRID} [data-milestone-id="m5"] [data-test-gantt-milestone-state]`).doesNotExist();
     });
 
@@ -290,7 +290,7 @@ module('Integration | Component | app-ui/gantt-chart', function (hooks) {
         await click('[data-test-gantt-scale-button="hours"]');
         const texts = (selector) => [...document.querySelectorAll(selector)].map((cell) => cell.textContent.trim());
 
-        assert.dom('[data-test-gantt-scale-button="hours"]').hasClass('btn-primary');
+        assert.dom('[data-test-gantt-scale-button="hours"]').hasClass('is-selected');
         assert.dom('.gantt-header-row').exists({ count: 2 }, 'two rows');
         assert.deepEqual(texts('[data-test-gantt-header-top] .gantt-header-cell'), ['Thu 26 Nov', 'Fri 27 Nov', 'Mon 30 Nov', 'Tue 1 Dec']);
         assert.dom('[data-test-gantt-header-bottom] .hour-cell').exists({ count: 4 * 9 }, 'nine hour columns a day');
@@ -461,7 +461,7 @@ module('Integration | Component | app-ui/gantt-chart', function (hooks) {
         this.viewport.isPhone = true;
         await renderChart();
         assert.dom('[data-test-gantt-phone-tabs]').exists();
-        assert.dom('[data-test-gantt-phone-tabs] li:first-child [data-test-gantt-tab="timeline"]').hasText('Timeline');
+        assert.dom('[data-test-gantt-phone-tabs] [data-test-gantt-tab="timeline"]').hasText('Timeline');
         assert.dom('[data-test-gantt-tab="list"]').hasText('List');
         assert.dom('.gantt-container').hasClass('gantt-phone-timeline');
         assert.dom('[data-test-gantt-toolbar]').exists();
@@ -500,8 +500,8 @@ module('Integration | Component | app-ui/gantt-chart', function (hooks) {
         store.createRecord('issuestatus', { name: 'new', color: '#3c8dbc' });
         store.createRecord('issuestatus', { name: 'done', color: '#00a65a' });
         await renderChart();
-        assert.dom('[data-test-gantt-scale-button="weeks"]').hasClass('btn-primary');
-        assert.dom('[data-test-gantt-scale-button="days"]').doesNotHaveClass('btn-primary');
+        assert.dom('[data-test-gantt-scale-button="weeks"]').hasClass('is-selected');
+        assert.dom('[data-test-gantt-scale-button="days"]').doesNotHaveClass('is-selected');
         assert.deepEqual(selectedOptionTexts('[data-test-gantt-links]'), ['Blocks', 'Splits']);
         assert.dom('[data-test-gantt-links] [data-field="gantt-links"]').exists('the Links form field');
         assert.dom('.gantt-toolbar .field-checkbox--sm').exists({ count: 2 }, 'Other projects and Weekends use the small checkbox');
@@ -679,7 +679,7 @@ module('Integration | Component | app-ui/gantt-chart', function (hooks) {
     test('the saved scale and toggles are restored on the next render', async function (assert) {
         window.localStorage.setItem('gantt-toolbar', JSON.stringify({ scale: 'months', links: ['relates'], otherProjects: false, weekends: false }));
         await renderChart();
-        assert.dom('[data-test-gantt-scale-button="months"]').hasClass('btn-primary');
+        assert.dom('[data-test-gantt-scale-button="months"]').hasClass('is-selected');
         assert.deepEqual(selectedOptionTexts('[data-test-gantt-links]'), ['Relates']);
         assert.dom('[data-select="gantt-other-projects"]').isNotChecked();
     });
@@ -733,7 +733,7 @@ module('Integration | Component | app-ui/gantt-chart', function (hooks) {
         test('opens on Days with today in view, and a scale change does not replace the desktop preference', async function (assert) {
             await renderChart();
             await settleFrames();
-            assert.dom('[data-test-gantt-scale-button="days"]').hasClass('btn-primary');
+            assert.dom('[data-test-gantt-scale-button="days"]').hasClass('is-selected');
             assert.dom('.gantt-chart').hasAttribute('style', /--gantt-day-width: 80px/);
             const container = document.querySelector('.gantt-timeline-container').getBoundingClientRect();
             const line = document.querySelector('[data-test-gantt-today-line]').getBoundingClientRect();

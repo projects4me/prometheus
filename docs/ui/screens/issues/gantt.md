@@ -145,6 +145,7 @@ and below the link handles.
 - **Long milestone name:** "…" in the grid; the milestone bar's label behaves like any bar's.
 
 ## Change from today
+- **Done (aprom-5153):** the page head (title and New issue; New milestone has no create route yet), `AppUi::Button` for the toolbar, tabs and row actions, `AppUi::Tag` for milestone state and conflict flags, `AppUi::Box` in the edit modal and the link modal, no legacy `btn`, `box`, `label`, `text-*` or `nav-tabs` class in the gantt templates, tokens for borders and shadows. Still to do: the toolbar rebuild (View dropdown, Zoom, Link issues), the legend row and the left-grid reduction.
 - The quick view (`IssueDetailsPanel` wrapping `Issue::IssueDetails` with a collapse divider) becomes the floating
   `Issue::QuickView`.
 - The link-type filter (`FormFields::FieldRelateMulti` "Links") and the legend info button become a plain legend row.

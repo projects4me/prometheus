@@ -47,11 +47,15 @@
     gap: 5px;
     margin: 10px 0 5px;
 
-    .btn {
+    .app-ui-button {
       flex: 1;
       padding-right: 4px;
       padding-left: 4px;
     }
+  }
+
+  .gantt-edit-sheet-muted {
+    color: var(--p4m-color-text-muted);
   }
 
   .gantt-edit-sheet-link {

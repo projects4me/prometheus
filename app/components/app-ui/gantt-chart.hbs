@@ -1,19 +1,15 @@
-<div class="gantt-chart box box-primary {{this.gridColumnsClass}}" style={{this.rootStyle}}>
+<div class="gantt-chart {{this.gridColumnsClass}}" style={{this.rootStyle}}>
   {{#if (and (has-block "search") this.viewport.isPhone)}}
     <div class="gantt-search" data-gantt-search>
       {{yield to="search"}}
     </div>
   {{/if}}
   {{#if this.viewport.isPhone}}
-    <div class="nav-tabs-custom gantt-phone-tabs" data-test-gantt-phone-tabs>
-      <ul class="nav nav-tabs">
-        <li class={{if (eq this.phoneTab "timeline") "active"}}>
-          <a href="#gantt-tab-timeline" data-test-gantt-tab="timeline" {{on "click" (fn this.setPhoneTab "timeline")}}>{{t "components.gantt.tabs.timeline"}}</a>
-        </li>
-        <li class={{if (eq this.phoneTab "list") "active"}}>
-          <a href="#gantt-tab-list" data-test-gantt-tab="list" {{on "click" (fn this.setPhoneTab "list")}}>{{t "components.gantt.tabs.list"}}</a>
-        </li>
-      </ul>
+    <div class="gantt-phone-tabs" data-test-gantt-phone-tabs>
+      <div class="app-ui-button-group app-ui-button-group--segmented" role="group">
+        <AppUi::Button @variant="default" class={{if (eq this.phoneTab "timeline") "is-selected"}} @size="sm" aria-pressed={{if (eq this.phoneTab "timeline") "true" "false"}} data-test-gantt-tab="timeline" @onClick={{fn this.setPhoneTab "timeline"}}>{{t "components.gantt.tabs.timeline"}}</AppUi::Button>
+        <AppUi::Button @variant="default" class={{if (eq this.phoneTab "list") "is-selected"}} @size="sm" aria-pressed={{if (eq this.phoneTab "list") "true" "false"}} data-test-gantt-tab="list" @onClick={{fn this.setPhoneTab "list"}}>{{t "components.gantt.tabs.list"}}</AppUi::Button>
+      </div>
       <AppUi::Dropdown @align="end" @title={{t "components.gantt.options.label"}} class="gantt-options" data-test-gantt-options>
         <:button><AppUi::Icon @name="ellipsis-v" /></:button>
         <:content>
@@ -39,14 +35,14 @@
         </div>
       {{/if}}
       <div class="gantt-toolbar-group gantt-scale-group">
-        <div class="btn-group btn-group-sm" data-test-gantt-scale>
+        <div class="app-ui-button-group app-ui-button-group--segmented" role="group" data-test-gantt-scale>
           {{#each this.scales as |scale|}}
-            <button type="button" class="btn {{if (eq this.timeScale scale) 'btn-primary' 'btn-default'}}" data-test-gantt-scale-button={{scale}} {{on "click" (fn this.setTimeScale scale)}}>{{t (concat "components.gantt.scale." scale)}}</button>
+            <AppUi::Button @variant="default" class={{if (eq this.timeScale scale) "is-selected"}} @size="sm" aria-pressed={{if (eq this.timeScale scale) "true" "false"}} data-test-gantt-scale-button={{scale}} @onClick={{fn this.setTimeScale scale}}>{{t (concat "components.gantt.scale." scale)}}</AppUi::Button>
           {{/each}}
         </div>
-        <button type="button" class="btn btn-default btn-sm gantt-today-button" data-test-gantt-today {{on "click" this.scrollToToday}}>{{t "components.gantt.toolbar.today"}}</button>
+        <AppUi::Button @variant="default" @size="sm" class="gantt-today-button" data-test-gantt-today @onClick={{this.scrollToToday}}>{{t "components.gantt.toolbar.today"}}</AppUi::Button>
         {{#if this.viewport.isPhone}}
-          <span class="gantt-visible-range text-muted" data-test-gantt-visible-range>{{this.visibleRangeLabel}}</span>
+          <span class="gantt-visible-range" data-test-gantt-visible-range>{{this.visibleRangeLabel}}</span>
         {{/if}}
       </div>
       {{#unless this.viewport.isPhone}}
@@ -69,8 +65,8 @@
           <FormFields::FieldCheckbox @size="sm" @label={{t "components.gantt.toolbar.weekends"}} @checked={{this.showWeekends}} @select={{this.toggleWeekends}} @data-select="gantt-weekends" />
         </div>
         <div class="gantt-toolbar-group gantt-legend-info" data-test-gantt-legend-info>
-          <button type="button" class="btn btn-link btn-sm gantt-legend-icon" aria-label={{t "components.gantt.links.legend.title"}}><AppUi::Icon @name="info-circle" /></button>
-          <div class="gantt-line-legend text-muted" data-test-gantt-line-legend>
+          <span class="gantt-legend-icon" tabindex="0" role="note" aria-label={{t "components.gantt.links.legend.title"}} title={{t "components.gantt.links.legend.title"}}><AppUi::Icon @name="info-circle" /></span>
+          <div class="gantt-line-legend" data-test-gantt-line-legend>
             <span class="gantt-line-legend-item"><i class="gantt-line-sample is-blocks"></i>{{t "components.gantt.links.legend.blocks"}}</span>
             <span class="gantt-line-legend-item"><i class="gantt-line-sample is-splits"></i>{{t "components.gantt.links.legend.splits"}}</span>
             <span class="gantt-line-legend-item"><i class="gantt-line-sample is-relates"></i>{{t "components.gantt.links.legend.relates"}}</span>
@@ -275,7 +271,7 @@
     <AppUi::GanttChart::SelectionBar @issue={{@selectedIssue}} @links={{@links}} @schedule={{@schedule}} @onEdit={{this.editSelected}} @onLink={{this.linkSelected}} @onDetails={{this.detailsSelected}} @onClose={{this.deselect}} />
   {{/if}}
   {{#if (and this.viewport.isPhone (eq this.phoneTab "timeline"))}}
-    <div class="gantt-swipe-hint text-muted" data-test-gantt-swipe-hint>{{t "components.gantt.footer.swipeHint"}}</div>
+    <div class="gantt-swipe-hint" data-test-gantt-swipe-hint>{{t "components.gantt.footer.swipeHint"}}</div>
   {{/if}}
   {{#unless this.viewport.isPhone}}
     <div class="gantt-footer" data-test-gantt-footer>

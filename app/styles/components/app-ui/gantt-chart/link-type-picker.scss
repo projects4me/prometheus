@@ -5,13 +5,13 @@
   z-index: 1100;
   min-width: 200px;
   background: var(--p4m-color-surface);
-  border: 1px solid var(--p4m-slate-155);
+  border: 1px solid var(--p4m-color-border);
   padding: 6px 0;
 
   .gantt-link-picker-title {
     padding: 3px 12px 6px;
     font-weight: 600;
-    border-bottom: 1px solid var(--p4m-grey-45);
+    border-bottom: 1px solid var(--p4m-color-surface-muted);
   }
 
   .gantt-link-picker-option {
@@ -22,7 +22,7 @@
     cursor: pointer;
 
     &:hover {
-      background: var(--p4m-grey-45);
+      background: var(--p4m-color-surface-muted);
     }
 
     input {
