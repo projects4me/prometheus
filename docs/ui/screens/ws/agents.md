@@ -51,7 +51,7 @@ See every agent, who sponsors it, what models and projects it has, when it last 
 - Disabled agents: keep the status label so they can't be mistaken for active ones.
 
 ## Change from today
-- Edit pencil button per row moves into the row menu.
+- Edit pencil button per row moves into the row menu, with Activate / Deactivate and Delete. Built on `AppUi::PageHead`; **New agent** is in the page head; the status label is an `AppUi::Tag`, projects show the first two and "+N".
 - **Gap:** today each Agent cell shows the Active/Disabled label and the agent's purpose under the name; the canvas shows only the chip. Keep both.
 - **Gap:** today's selection column with bulk Delete, Activate, Deactivate and Export is not on the canvas. Keep it.
 - Projects: today grey labels per project; restyle as [Tags](../../components/status-tags-labels-and-priority.md).

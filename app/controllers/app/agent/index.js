@@ -2,6 +2,7 @@
  * Projects4Me Copyright (c) 2017. Licensing : http://legal.projects4.me/LICENSE.txt. Do not remove this line
  */
 
+import { action } from '@ember/object';
 import { tracked } from '@glimmer/tracking';
 import PrometheusListController from 'prometheus/controllers/prometheus/list';
 
@@ -43,10 +44,10 @@ export default class AppAgentIndexController extends PrometheusListController {
      */
     get columns() {
         return [
-            { key: 'agent', label: this.intl.t('views.app.agent.list.agent'), sortable: true, sortKey: 'Agent.name', class: 'agent-cell', role: 'main' },
+            { key: 'agent', label: this.intl.t('views.app.agent.list.agent'), sortable: true, sortKey: 'Agent.name', class: 'agents-list__agent', role: 'main' },
             { key: 'sponsor', label: this.intl.t('views.app.agent.list.sponsor'), sortable: true, sortKey: 'sponsor.name' },
             { key: 'models', label: this.intl.t('views.app.agent.list.models'), sortable: true, sortKey: 'Agent.modelConfig' },
-            { key: 'projects', label: this.intl.t('views.app.agent.list.projects'), class: 'agent-projects' },
+            { key: 'projects', label: this.intl.t('views.app.agent.list.projects'), class: 'agents-list__projects' },
             { key: 'grants', label: this.intl.t('views.app.agent.list.grants') },
             { key: 'last-active', label: this.intl.t('views.app.agent.list.lastActive'), sortable: true, sortKey: 'user.lastActivityAt', role: 'lo' }
         ];
@@ -90,5 +91,36 @@ export default class AppAgentIndexController extends PrometheusListController {
         }
         agent.user.set('accountStatus', status);
         return agent.user;
+    }
+
+    /**
+     * Activates or deactivates one agent from its row menu, saving the user the status lives on. A failed save is
+     * rolled back and reported.
+     *
+     * @method setActive
+     * @param {Prometheus.Models.Agent} agent
+     * @param {Boolean} active
+     * @return {Promise}
+     * @public
+     */
+    @action
+    async setActive(agent, active) {
+        let target = this.activationTarget(agent, active);
+        if (!target) {
+            return;
+        }
+        try {
+            await target.save();
+            if (this.isDestroying || this.isDestroyed) {
+                return;
+            }
+            this.toasts.show({ text: this.intl.t('views.app.module.list.activation.updated', { moduleName: this.intl.t('global.module.plural.agent'), updated: 1, failed: 0, htmlSafe: true }), kind: 'success', duration: 3000 });
+        } catch {
+            target.rollbackAttributes();
+            if (this.isDestroying || this.isDestroyed) {
+                return;
+            }
+            this.toasts.show({ text: this.intl.t('views.app.module.list.activation.partial', { moduleName: this.intl.t('global.module.plural.agent'), updated: 0, failed: 1, htmlSafe: true }), kind: 'error', duration: 6000 });
+        }
     }
 }

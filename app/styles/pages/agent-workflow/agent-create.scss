@@ -1,7 +1,41 @@
 // The agent create page (templates/app/agent/create.hbs). Owner: aprom-5102.
 
 .agent-form {
-  .model-limits .col-md-4 {
-    padding-left: 0;
+  &__columns {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    gap: var(--p4m-space-16);
+    align-items: start;
+  }
+
+  &__main,
+  &__side {
+    min-width: 0;
+  }
+
+  &__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));
+    column-gap: var(--p4m-space-16);
+  }
+
+  &__status {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--p4m-space-10);
+  }
+
+  &__actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--p4m-space-10);
+    margin-top: var(--p4m-space-16);
+  }
+
+  @media (max-width: 860px) {
+    &__columns {
+      grid-template-columns: minmax(0, 1fr);
+    }
   }
 }

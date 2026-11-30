@@ -3442,7 +3442,9 @@
           "projects": "Projects",
           "grants": "Grants",
           "lastActive": "Last active",
-          "noAgents": "No agents found"
+          "noAgents": "No agents found",
+          "create": "New agent",
+          "moreProjects": "+{count}"
         },
         "create": {
           "title": "Create Agent"
@@ -3466,6 +3468,7 @@
           "maxTurns": "Max turns per run",
           "maxRunsPerIssue": "Max runs per issue",
           "permissionMode": "Permission mode",
+          "agentBox": "Agent",
           "sponsorBox": "Sponsor",
           "onBehalfOf": "On behalf of",
           "selectSponsor": "Select a user",
