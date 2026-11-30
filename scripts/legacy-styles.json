@@ -5,7 +5,7 @@
   "legacy/_third-party.scss": 95,
   "legacy/components/_box.scss": 301,
   "legacy/components/_buttons.scss": 412,
-  "legacy/components/_dropdown.scss": 228,
+  "legacy/components/_dropdown.scss": 220,
   "legacy/components/_forms.scss": 465,
   "legacy/components/_labels.scss": 402,
   "legacy/components/_modal.scss": 108,

@@ -19,20 +19,6 @@
       .milestone-tabs {
         width: 70%;
         display: inline-block;
-
-        .dotted-circle-add {
-          height: 2rem;
-          width: 2rem;
-
-          .ion-md-add {
-            font-size: 1.5rem;
-          }
-
-          &:hover {
-            border-color: var(--p4m-color-brand);
-            color: var(--p4m-color-brand);
-          }
-        }
       }
 
       .milestone-filters {

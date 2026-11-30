@@ -1,18 +1,6 @@
 // Identities (app/components/user-profile/identities.hbs). Owner: aprom-5100.
 
 .user-identities-section {
-    .box-header {
-        .dotted-circle-add {
-            height: 2rem;
-            width: 2rem;
-            border-width: 0.2rem;
-
-            ion.ion-md-add {
-                font-size: 1.4rem;
-            }
-        }
-    }
-
     .user-identity-item {
         display: flex;
         align-items: flex-start;
