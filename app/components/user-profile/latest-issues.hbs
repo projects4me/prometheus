@@ -20,9 +20,7 @@
         ({{issue.projectShortCode}})
       </span>
 
-      <span class="label label-primary" data-latest-issue-field='status'>
-        {{status-label issue.status}}
-      </span>
+      <AppUi::StatusLabel @status={{issue.status}} data-latest-issue-field="status" />
 
       <div class="date" data-latest-issue-field="dateCreated">
         {{t "views.app.user.page.latestIssues.createdOn"}} {{get-humanized-date issue.dateCreated}}

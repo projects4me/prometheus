@@ -12,9 +12,8 @@
         ({{project.shortCode}})
       </span>
 
-      <span class="label label-primary" data-latest-project-field="status">
-        {{t (concat "views.app.project.lists.status." project.status)}}
-      </span>
+      <AppUi::Tag @variant="primary" data-latest-project-field="status">
+        {{t (concat "views.app.project.lists.status." project.status)}}</AppUi::Tag>
 
       <div class="description" data-latest-project-field="description">
         {{project.description}}

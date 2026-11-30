@@ -1,137 +1,135 @@
 <div class="user-page">
 
-  <section class="content-header">
-    <h1>
-      {{t "views.app.user.page.title"}}
-    </h1>
+  <AppUi::PageHead @title={{t "views.app.user.page.title"}} />
 
-  </section>
+  <section class="user-page__content">
 
-  <section class="content">
-
-    <div class="row">
-      <div class="col-md-3 col-sm-3">
-
-        <AccessControl @aclContext="user.read"> 
-          {{!-- User profile info section starts--}}
-          <div class="box box-primary">
-            <div class="box-body box-profile">
+    <AccessControl @aclContext="user.read">
+      {{!-- Profile head --}}
+      <AppUi::Box @variant="primary" class="user-page__head" data-user-profile-head>
+        <:body>
+          <div class="user-page__head-inner">
+            <div class="user-page__picture">
               <User::Edit::ProfilePicture
                 @model={{this.model}}
                 @uploadImage={{this.uploadImage}}
                 @cropImageSrc={{this.cropImageSrc}}
                 @onApplyCrop={{this.applyCrop}}
                 @onCancelCrop={{this.cancelCrop}}
-              />
+              >
+                <AppUi::Avatar @user={{this.model}} @size="l" />
+              </User::Edit::ProfilePicture>
+            </div>
 
-              <div class="user-info">
-                  <h3 class="user-name flex-row flex-ai-c">
-                    <AppUi::InlineEditable
-                      @value={{this.model.name}}
-                      @onSave={{fn this.saveModelAttribute this.model "name"}}
-                      @aclContext="user.update"
-                      @validate={{fn this.validateInlineField "userPage" "name"}}
-                      @message={{this.message.userPage.name}}
-                      @onClearMessage={{fn this.clearFieldMessage "userPage" "name"}}
-                    >
-                      <:display>{{this.model.name}}</:display>
-                      <:edit as |f|>
-                        <FormFields::FieldText
-                          @value={{f.value}}
-                          @type="text"
-                          @onInput={{f.update}}
-                          @validate={{fn this.validateField "userPage" (hash name="name" model=(hash name=f.value))}}
-                          @message={{f.message}}
-                          @data-field="user-page.name"
-                          @lengthRequired={{false}}
-                          autofocus
-                          {{on "keydown" f.onKeydown}}
-                        />
-                      </:edit>
-                    </AppUi::InlineEditable>
-                  </h3>
-                  <span class="user-designation flex-row flex-ai-c">
-                    <AppUi::InlineEditable
-                      @value={{this.model.title}}
-                      @onSave={{fn this.saveModelAttribute this.model "title"}}
-                      @aclContext="user.update"
-                      @label={{t "views.app.user.create.designation"}}
-                      @validate={{fn this.validateInlineField "userPage" "title"}}
-                      @message={{this.message.userPage.title}}
-                      @onClearMessage={{fn this.clearFieldMessage "userPage" "title"}}
-                    >
-                      <:display>{{this.model.title}}</:display>
-                      <:edit as |f|>
-                        <FormFields::FieldText
-                          @value={{f.value}}
-                          @type="text"
-                          @onInput={{f.update}}
-                          @validate={{fn this.validateField "userPage" (hash name="title" model=(hash title=f.value))}}
-                          @message={{f.message}}
-                          @data-field="user-page.title"
-                          @lengthRequired={{false}}
-                          autofocus
-                          {{on "keydown" f.onKeydown}}
-                        />
-                      </:edit>
-                    </AppUi::InlineEditable>
-                  </span>
+            <div class="user-page__identity">
+              <div class="user-page__name user-name">
+                <AppUi::InlineEditable
+                  @value={{this.model.name}}
+                  @onSave={{fn this.saveModelAttribute this.model "name"}}
+                  @aclContext="user.update"
+                  @validate={{fn this.validateInlineField "userPage" "name"}}
+                  @message={{this.message.userPage.name}}
+                  @onClearMessage={{fn this.clearFieldMessage "userPage" "name"}}
+                >
+                  <:display>{{this.model.name}}</:display>
+                  <:edit as |f|>
+                    <FormFields::FieldText
+                      @value={{f.value}}
+                      @type="text"
+                      @onInput={{f.update}}
+                      @validate={{fn this.validateField "userPage" (hash name="name" model=(hash name=f.value))}}
+                      @message={{f.message}}
+                      @data-field="user-page.name"
+                      @lengthRequired={{false}}
+                      autofocus
+                      {{on "keydown" f.onKeydown}}
+                    />
+                  </:edit>
+                </AppUi::InlineEditable>
               </div>
+              <div class="user-page__title user-designation">
+                <AppUi::InlineEditable
+                  @value={{this.model.title}}
+                  @onSave={{fn this.saveModelAttribute this.model "title"}}
+                  @aclContext="user.update"
+                  @label={{t "views.app.user.create.designation"}}
+                  @validate={{fn this.validateInlineField "userPage" "title"}}
+                  @message={{this.message.userPage.title}}
+                  @onClearMessage={{fn this.clearFieldMessage "userPage" "title"}}
+                >
+                  <:display>{{this.model.title}}</:display>
+                  <:edit as |f|>
+                    <FormFields::FieldText
+                      @value={{f.value}}
+                      @type="text"
+                      @onInput={{f.update}}
+                      @validate={{fn this.validateField "userPage" (hash name="title" model=(hash title=f.value))}}
+                      @message={{f.message}}
+                      @data-field="user-page.title"
+                      @lengthRequired={{false}}
+                      autofocus
+                      {{on "keydown" f.onKeydown}}
+                    />
+                  </:edit>
+                </AppUi::InlineEditable>
+              </div>
+            </div>
 
+            <div class="user-page__meta">
               <UserProfile::SocialLinks
                 @user={{this.model}}
                 @redirect={{fn this.redirectToSocialLink}}
               />
 
-              <div class="user-dob">    
+              <div class="user-dob user-page__meta-row">
                 <AppUi::Icon @name="birthday-cake" />
                 <span class="user-meta-label">{{t "views.app.user.create.dateofbirth"}}:</span>
                 <AccessControl @aclContext="user.dateOfBirth.read">
-                <AppUi::InlineEditable
-                  @value={{this.model.dateOfBirth}}
-                  @onSave={{fn this.saveModelAttribute this.model "dateOfBirth"}}
-                  @aclContext="user.dateOfBirth.update"
-                  @validate={{fn this.validateInlineField "userPage" "dateOfBirth"}}
-                  @message={{this.message.userPage.dateOfBirth}}
-                  @onClearMessage={{fn this.clearFieldMessage "userPage" "dateOfBirth"}}
-                  @submitOnEnter={{false}}
-                >
-                  <:display>
-                    <span class="user-meta-value">{{or this.model.dateOfBirth "-"}}</span>
-                  </:display>
-                  <:edit as |f|>
-                    <FormFields::FieldDate
-                      @placeholder={{t "views.app.user.create.dobplaceholder"}}
-                      @value="{{readonly f.value}}"
-                      @update={{f.updateDirect}}
-                      @validate={{fn this.validateField "userPage" (hash name="dateOfBirth" model=(hash dateOfBirth=f.value))}}
-                      @message={{f.message}}
-                      @mask="alphanumeric"
-                      @data-field="user-page.dateOfBirth"
-                      @format="DD-MM"
-                      @singleDatePicker={{true}}
-                      @showDropdowns={{true}}
-                      @positionX="right"
-                      @positionY="down"
-                      @autoApply={{true}}
-                      @minDate="01-01"
-                      @startDate={{if f.value f.value "01-01"}}
-                      @parentEl='[data-field="user-page.dateOfBirth"]'
-                      @endDate="31-12"
-                      @maxDate="31-12"
-                    />
-                  </:edit>
-                </AppUi::InlineEditable>
+                  <AppUi::InlineEditable
+                    @value={{this.model.dateOfBirth}}
+                    @onSave={{fn this.saveModelAttribute this.model "dateOfBirth"}}
+                    @aclContext="user.dateOfBirth.update"
+                    @validate={{fn this.validateInlineField "userPage" "dateOfBirth"}}
+                    @message={{this.message.userPage.dateOfBirth}}
+                    @onClearMessage={{fn this.clearFieldMessage "userPage" "dateOfBirth"}}
+                    @submitOnEnter={{false}}
+                  >
+                    <:display>
+                      <span class="user-meta-value">{{or this.model.dateOfBirth "-"}}</span>
+                    </:display>
+                    <:edit as |f|>
+                      <FormFields::FieldDate
+                        @placeholder={{t "views.app.user.create.dobplaceholder"}}
+                        @value="{{readonly f.value}}"
+                        @update={{f.updateDirect}}
+                        @validate={{fn this.validateField "userPage" (hash name="dateOfBirth" model=(hash dateOfBirth=f.value))}}
+                        @message={{f.message}}
+                        @mask="alphanumeric"
+                        @data-field="user-page.dateOfBirth"
+                        @format="DD-MM"
+                        @singleDatePicker={{true}}
+                        @showDropdowns={{true}}
+                        @positionX="right"
+                        @positionY="down"
+                        @autoApply={{true}}
+                        @minDate="01-01"
+                        @startDate={{if f.value f.value "01-01"}}
+                        @parentEl='[data-field="user-page.dateOfBirth"]'
+                        @endDate="31-12"
+                        @maxDate="31-12"
+                      />
+                    </:edit>
+                  </AppUi::InlineEditable>
                 </AccessControl>
               </div>
 
-              <div class="user-language">
+              <div class="user-language user-page__meta-row">
                 <AppUi::Icon @name="language" />
                 <span class="user-meta-label">{{t "views.app.user.create.language"}}:</span>
                 <span class="user-meta-value">{{or this.userLanguageLabel "-"}}</span>
               </div>
 
-              <div class="user-timezone">
+              <div class="user-timezone user-page__meta-row">
                 <AppUi::Icon @name="clock-o" />
                 <span class="user-meta-label">{{t "views.app.user.create.timezone"}}:</span>
                 <AppUi::InlineEditable
@@ -158,11 +156,32 @@
                   </:edit>
                 </AppUi::InlineEditable>
               </div>
-
             </div>
           </div>
-        </AccessControl>  
-      {{!-- User profile info section ends--}}
+        </:body>
+      </AppUi::Box>
+    </AccessControl>
+
+    <div class="user-page__layout">
+
+      <div class="user-page__main">
+        <AccessControl @aclContext="user.read">
+          <AppUi::Box @variant="primary" data-user-box="latest-issues">
+            <:header>{{t "views.app.user.page.latestIssues.title"}}</:header>
+            <:body>
+              <UserProfile::LatestIssues @issues={{this.model.latestIssues}} />
+            </:body>
+          </AppUi::Box>
+        </AccessControl>
+
+        <AccessControl @aclContext="user.read">
+          <AppUi::Box @variant="primary" data-user-box="recent-activities">
+            <:header>{{t "views.app.user.page.recentActivities.title"}}</:header>
+            <:body>
+              <UserProfile::RecentActivities @activities={{this.model.recentActivities}} />
+            </:body>
+          </AppUi::Box>
+        </AccessControl>
 
         <AccessControl>
           <UserProfile::Identities
@@ -173,6 +192,65 @@
             @message={{this.message}}
             @clearFieldMessage={{this.clearFieldMessage}}
           />
+        </AccessControl>
+      </div>
+
+      <div class="user-page__side">
+        <AccessControl @aclContext="user.read">
+          <AppUi::Box @variant="primary" data-user-box="issues-chart">
+            <:header>{{t "views.app.user.page.stats.issues"}}</:header>
+            <:body>
+              <Charts::OpenClosedChart
+                class="user-stats-card"
+                @openCount={{this.model.openClosedIssue.openIssues}}
+                @closedCount={{this.model.openClosedIssue.closedIssues}}
+                @for="issues"
+              />
+            </:body>
+          </AppUi::Box>
+
+          <AppUi::Box @variant="primary" data-user-box="projects-chart">
+            <:header>{{t "views.app.user.page.stats.projects"}}</:header>
+            <:body>
+              <Charts::OpenClosedChart
+                class="user-stats-card"
+                @openCount={{this.model.openClosedProject.openProjects}}
+                @closedCount={{this.model.openClosedProject.closedProjects}}
+                @for="projects"
+              />
+            </:body>
+          </AppUi::Box>
+
+          <AppUi::Box @variant="primary" data-user-box="time-spent">
+            <:header>
+              {{t "views.app.user.page.stats.timespent.label"}}
+              <span class="user-page__sub-label">({{t "views.app.user.page.stats.timespent.sublabel"}})</span>
+            </:header>
+            <:body>
+              <UserProfile::TimeSpent @timeSpent={{this.model.timeSpent.totalMinutes}} />
+            </:body>
+          </AppUi::Box>
+
+          <AppUi::Box @variant="primary" data-user-box="collaboration">
+            <:header>{{t "views.app.user.page.stats.collaboration"}}</:header>
+            <:body>
+              <UserProfile::Collaboration @collaboration={{this.model.collaboration.collaboration}} />
+            </:body>
+          </AppUi::Box>
+
+          <AppUi::Box @variant="primary" data-user-box="latest-projects">
+            <:header>{{t "views.app.user.page.latestProjects.title"}}</:header>
+            <:body>
+              <UserProfile::LatestProjects @projects={{this.model.latestProjects}} />
+            </:body>
+          </AppUi::Box>
+
+          <AppUi::Box @variant="warning" data-user-box="works-most-with">
+            <:header>{{t "views.app.user.page.worksMostWith"}}</:header>
+            <:body>
+              <UserProfile::CloseMembers @users={{this.model.mostWorkedMembers}} />
+            </:body>
+          </AppUi::Box>
         </AccessControl>
 
         <AccessControl>
@@ -197,150 +275,6 @@
             @clearFieldMessage={{this.clearFieldMessage}}
           />
         </AccessControl>
-        
-      </div>
-
-      <div class="col-md-9">
-
-        <AccessControl @aclContext="user.read">
-          {{!-- User Stats Section starts --}}
-          <div class="row">
-            <div class="col-md-3">
-              <div class="box box-primary">
-                <div class="box-header with-border">
-                  <h3 class="box-title">{{t "views.app.user.page.stats.projects"}}</h3>
-                </div>
-                <div class="box-body">
-                  <Charts::OpenClosedChart
-                    class="user-stats-card"
-                    @openCount={{this.model.openClosedProject.openProjects}}
-                    @closedCount={{this.model.openClosedProject.closedProjects}}
-                    @for="projects"
-                  />
-                </div>
-              </div>
-            </div>
-            <div class="col-md-3">
-              <div class="box box-primary">
-                <div class="box-header with-border">
-                  <h3 class="box-title">{{t "views.app.user.page.stats.issues"}}</h3>
-                </div>
-                <div class="box-body">
-                  <Charts::OpenClosedChart
-                    class="user-stats-card"
-                    @openCount={{this.model.openClosedIssue.openIssues}}
-                    @closedCount={{this.model.openClosedIssue.closedIssues}}
-                    @for="issues"
-                  />
-                </div>
-              </div>
-            </div>
-            <div class="col-md-3">
-              <div class="box box-primary">
-                <div class="box-header with-border">
-                  <h3 class="box-title">
-                    {{t "views.app.user.page.stats.timespent.label"}}
-                    <span class="time-spent-sub-label">
-                      ({{t "views.app.user.page.stats.timespent.sublabel"}})
-                    </span>
-                  </h3>
-                </div>
-                <div class="box-body">
-                  <UserProfile::TimeSpent
-                    @timeSpent={{this.model.timeSpent.totalMinutes}}
-                  />
-                </div>
-              </div>
-            </div>
-            <div class="col-md-3">
-              <div class="box box-primary">
-                <div class="box-header with-border">
-                  <h3 class="box-title">{{t "views.app.user.page.stats.collaboration"}}</h3>
-                </div>
-                <div class="box-body">
-                  <UserProfile::Collaboration
-                    @collaboration={{this.model.collaboration.collaboration}}
-                  />
-                </div>
-              </div>
-            </div>
-          </div>
-          {{!-- User Stats Section ends --}}
-        </AccessControl>
-
-      {{!-- User Latest Modules Sections --}}
-        <div class="row">       
-          <AccessControl @aclContext="user.read">
-            {{!-- User latest Projects Section starts --}}
-            <div class="col-md-6">
-              <div class="box box-primary">
-                <div class="box-header with-border">
-                  <h3 class="box-title"> {{t "views.app.user.page.latestProjects.title"}} </h3>               
-                </div>
-
-                <div class="box-body">
-                  <UserProfile::LatestProjects
-                    @projects={{this.model.latestProjects}}
-                  />
-                </div>
-              </div>
-            </div>
-          {{!-- User latest Projects Section ends --}}
-          </AccessControl>
-
-          <AccessControl @aclContext="user.read">
-            {{!-- User latest Issues Section starts --}}
-            <div class="col-md-6">
-              <div class="box box-primary">
-                <div class="box-header with-border">
-                  <h3 class="box-title"> {{t "views.app.user.page.latestIssues.title"}} </h3>              
-                </div>
-                <div class="box-body">
-                  <UserProfile::LatestIssues
-                    @issues={{this.model.latestIssues}}
-                  />
-                </div>
-              </div>
-            </div>
-            {{!-- User latest Issues Section ends --}}
-          </AccessControl>
-
-          <AccessControl @aclContext="user.read">
-            {{!-- User Recent Activities Section starts --}}
-            <div class="col-md-8">
-              <div class="box box-primary">
-                <div class="box-header with-border">
-                  <h3 class="box-title"> {{t "views.app.user.page.recentActivities.title"}} </h3>              
-                </div>
-                <div class="box-body">
-                  <UserProfile::RecentActivities
-                    @activities={{this.model.recentActivities}}
-                  />
-                </div>
-              </div>
-            </div>
-            {{!-- User Recent Activities Section ends --}}
-          </AccessControl>
-          
-          <AccessControl @aclContext="user.read">
-            {{!-- User Works most With Section starts --}}
-            <div class="col-md-4">
-              <div class="box box-primary">
-                <div class="box-header with-border">
-                  <h3 class="box-title"> {{t "views.app.user.page.worksMostWith"}} </h3>              
-                </div>
-                <div class="box-body">
-                  <UserProfile::CloseMembers
-                    @users={{this.model.mostWorkedMembers}}
-                  />
-                </div>
-              </div>
-            </div>
-            {{!-- User Works most With Section ends --}} 
-          </AccessControl>                 
-
-        </div>
-
       </div>
 
     </div>

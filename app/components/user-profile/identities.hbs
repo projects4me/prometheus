@@ -1,20 +1,18 @@
-<div class="box box-primary user-identities-section">
-  <div class="box-header with-border box-header-flex box-header-no-content">
-    <h3 class="box-title">{{t "views.app.user.page.identities"}}</h3>
+<AppUi::Box @variant="primary" class="user-identities-section">
+  <:header>{{t "views.app.user.page.identities"}}</:header>
+  <:tools>
     {{#if this.showAddControl}}
-      <AppUi::DottedAddButton
-        @title={{t "views.app.user.page.identity.add"}}
-        @onClick={{this.startAdding}}
-        @class="pull-right"
-        @aclContext="user.update"
-        @data-add="user.identities"
-      />
+        <AppUi::DottedAddButton
+          @title={{t "views.app.user.page.identity.add"}}
+          @onClick={{this.startAdding}}
+          @aclContext="user.update"
+          @data-add="user.identities"
+        />
     {{/if}}
-  </div>
-
-  <div class="box-body">
+  </:tools>
+  <:body>
     {{#if @user.identities.length}}
-      <ul class="user-identity-list list-unstyled">
+      <ul class="user-identity-list">
         {{#each @user.identities as |identity|}}
           <li class="user-identity-item" data-identity-item={{identity.id}}>
             <div class="user-identity-content">
@@ -22,15 +20,15 @@
                 <span class="user-identity-provider">{{or (get this.providerLabels identity.provider) identity.provider}}</span>
                 <span class="user-identity-handle">{{identity.handle}}</span>
                 {{#if identity.verified}}
-                  <span class="label label-success user-identity-verified">
+                  <AppUi::Tag @variant="success" class="user-identity-verified">
                     <AppUi::Icon @name="check" /> {{t "views.app.user.page.identity.verified"}}
-                  </span>
+                  </AppUi::Tag>
                 {{else}}
-                  <span class="label label-default user-identity-unverified">{{t "views.app.user.page.identity.unverified"}}</span>
+                  <AppUi::Tag @variant="default" class="user-identity-unverified">{{t "views.app.user.page.identity.unverified"}}</AppUi::Tag>
                 {{/if}}
               </p>
               {{#if (or identity.email identity.publicKeyFingerprint)}}
-                <p class="user-identity-meta text-muted">
+                <p class="user-identity-meta">
                   {{#if identity.email}}<span>{{identity.email}}</span>{{/if}}
                   {{#if identity.publicKeyFingerprint}}<span>{{identity.publicKeyFingerprint}}</span>{{/if}}
                 </p>
@@ -53,7 +51,7 @@
       </ul>
     {{else}}
       {{#unless this.isAdding}}
-        <p class="user-identity-empty text-muted">{{t "views.app.user.page.identity.none"}}</p>
+        <p class="user-identity-empty">{{t "views.app.user.page.identity.none"}}</p>
       {{/unless}}
     {{/if}}
 
@@ -120,7 +118,7 @@
         <div class="profile-inline-form-actions">
           <AppUi::Button
             type="button"
-            class="btn btn-primary btn-sm"
+            @variant="primary" @size="sm"
             disabled={{this.isSaving}}
             data-btn="save"
             @onClick={{this.saveDraft}}
@@ -130,7 +128,7 @@
           </AppUi::Button>
           <AppUi::Button
             type="button"
-            class="btn btn-default btn-sm"
+            @variant="default" @size="sm"
             disabled={{this.isSaving}}
             data-btn="close"
             @onClick={{this.cancelAdding}}
@@ -140,5 +138,5 @@
         </div>
       </div>
     {{/if}}
-  </div>
-</div>
+  </:body>
+</AppUi::Box>

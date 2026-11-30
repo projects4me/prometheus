@@ -188,11 +188,6 @@
       "count": 1
     }
   },
-  "app/components/user-profile/recent-activities.js": {
-    "ember/no-empty-glimmer-component-classes": {
-      "count": 1
-    }
-  },
   "app/components/user/edit/profile-picture.js": {
     "no-undef": {
       "count": 1

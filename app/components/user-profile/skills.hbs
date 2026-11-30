@@ -1,18 +1,16 @@
-<div class="box box-primary user-skills-section">
-  <div class="box-header with-border box-header-flex box-header-no-content">
-    <h3 class="box-title">{{t "views.app.user.page.skills"}}</h3>
+<AppUi::Box @variant="primary" class="user-skills-section">
+  <:header>{{t "views.app.user.page.skills"}}</:header>
+  <:tools>
     {{#if this.showAddControl}}
-      <AppUi::DottedAddButton
-        @title={{t "views.app.user.page.skill.add"}}
-        @onClick={{this.startAdding}}
-        @class="pull-right"
-        @aclContext="user.update"
-        @data-add="user.skills"
-      />
+        <AppUi::DottedAddButton
+          @title={{t "views.app.user.page.skill.add"}}
+          @onClick={{this.startAdding}}
+          @aclContext="user.update"
+          @data-add="user.skills"
+        />
     {{/if}}
-  </div>
-
-  <div class="box-body">
+  </:tools>
+  <:body>
     {{#if @user.skills.length}}
       <div class="user-skills-tags">
         {{#each @user.skills as |skill|}}
@@ -46,7 +44,7 @@
       </div>
     {{else}}
       {{#unless this.isAdding}}
-        <p class="user-skill-empty text-muted">{{t "views.app.user.page.skill.none"}}</p>
+        <p class="user-skill-empty">{{t "views.app.user.page.skill.none"}}</p>
       {{/unless}}
     {{/if}}
 
@@ -90,7 +88,7 @@
         <div class="profile-inline-form-actions user-skills-form-actions">
           <AppUi::Button
             type="button"
-            class="btn btn-primary btn-sm"
+            @variant="primary" @size="sm"
             disabled={{this.isSaving}}
             data-btn="save"
             @onClick={{this.saveDraft}}
@@ -100,7 +98,7 @@
           </AppUi::Button>
           <AppUi::Button
             type="button"
-            class="btn btn-default btn-sm"
+            @variant="default" @size="sm"
             disabled={{this.isSaving}}
             data-btn="close"
             @onClick={{this.cancelAdding}}
@@ -110,5 +108,5 @@
         </div>
       </div>
     {{/if}}
-  </div>
-</div>
+  </:body>
+</AppUi::Box>
