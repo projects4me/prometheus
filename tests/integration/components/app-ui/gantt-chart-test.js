@@ -16,6 +16,7 @@ import CurrentUserStub from '../../stub-services/current-user-stub';
 
 class ViewportStub extends Service {
     @tracked isPhone = false;
+    @tracked isTablet = false;
 }
 
 class PanelState {
@@ -790,22 +791,26 @@ module('Integration | Component | app-ui/gantt-chart', function (hooks) {
 
     module('issue quick view', function (hooks) {
         hooks.beforeEach(function () {
+            window.localStorage.removeItem('issue-quick-view-pinned');
             this.owner.register('service:acl', AclStub);
-            this.projectController = EmberObject.create({ members: [], membersList: [], issuesList: [], projectId: '1' });
+            this.owner.register('service:issue-relations', class extends Service { load = async () => ({}); });
+            this.projectController = EmberObject.create({ model: { members: [] }, projectId: '1' });
             this.panelState = new PanelState();
-            this.openPanel = (i) => { this.panelState.issue = EmberObject.create({ ...i, timelogs: [], comments: [], files: [] }); this.panelState.open = true; };
+            this.openPanel = (i) => { this.panelState.issue = EmberObject.create({ ...i }); this.panelState.open = true; };
             this.closePanel = () => { this.panelState.issue = null; this.panelState.open = false; };
         });
 
         hooks.afterEach(function () {
             getRootElement().style.width = '';
+            window.localStorage.removeItem('issue-quick-view-pinned');
         });
 
-        // The quick view mode follows the Gantt container's measured width, so the tests size the test root
+        // The tests size the test root so the chart has room next to a docked panel
         const sizeRoot = (width) => { getRootElement().style.width = `${width}px`; };
         const measured = () => waitUntil(() => document.querySelector('[data-test-gantt-container]')?.getBoundingClientRect().width > 0)
             .then(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))))
             .then(() => settled());
+        const inBody = (selector) => document.body.querySelector(selector);
 
         const renderWithPanel = () => render(hbs`<AppUi::GanttChart
             @milestones={{this.milestones}} @timelineStart={{this.timelineStart}} @timelineEnd={{this.timelineEnd}}
@@ -815,66 +820,72 @@ module('Integration | Component | app-ui/gantt-chart', function (hooks) {
             @isIssuePanelOpen={{this.panelState.open}} @panelIssue={{this.panelState.issue}}
             @projectController={{this.projectController}} @onCloseIssuePanel={{this.closePanel}} />`);
 
-        test('on phones the eye opens the bottom sheet, keeps the tab and closing clears the panel', async function (assert) {
+        test('on phones the eye opens the peek bar, which opens the full sheet; closing clears the panel', async function (assert) {
             this.viewport.isPhone = true;
+            this.viewport.isTablet = true;
             await renderWithPanel();
             await click('[data-test-gantt-tab="list"]');
             await click('[data-test-gantt-issue-list-open]');
-            assert.dom('dialog.gantt-quick-view-modal, .gantt-quick-view-modal').exists();
-            assert.dom('.gantt-issue-panel').doesNotExist();
+            assert.dom('[data-test-gantt-quick-view]').hasAttribute('data-test-issue-quick-view', 'sheet');
+            assert.dom(inBody('[data-test-issue-quick-view-peek]')).exists('the peek bar shows first');
             assert.dom('.gantt-container').hasClass('gantt-phone-list');
-            assert.strictEqual(this.selected, null);
-            assert.dom('.gantt-timeline-wrapper').doesNotHaveClass('gantt-timeline-hidden');
-            this.closePanel();
-            await settled();
-            assert.dom('.gantt-quick-view-modal').doesNotExist();
+            await click(inBody('[data-test-issue-quick-view-peek-open]'));
+            assert.dom(inBody('[data-test-issue-quick-view-panel]')).exists('tapping the bar opens the sheet');
+            await click(inBody('[data-test-issue-quick-view-panel] [data-test-issue-quick-view-close]'));
+            assert.dom(inBody('[data-test-issue-quick-view-peek]')).exists('the close button goes back to the peek bar');
+            await click(inBody('[data-test-issue-quick-view-peek] [data-test-issue-quick-view-close]'));
+            assert.false(this.panelState.open);
+            assert.dom(inBody('[data-test-issue-quick-view-surface]')).doesNotExist();
         });
 
-        test('a wide container opens the quick view as a side panel next to the chart, which stays visible', async function (assert) {
+        test('on a wide screen the quick view floats over the chart, which does not move', async function (assert) {
             sizeRoot(1400);
             await renderWithPanel();
             await measured();
             const container = document.querySelector('.gantt-timeline-container');
             container.scrollLeft = 120;
             const scrolled = container.scrollLeft;
+            const chartWidth = document.querySelector('.gantt-timeline-wrapper').getBoundingClientRect().width;
             await click(`${gridRow('1')} [data-test-gantt-grid-open]`);
             await measured();
-            assert.dom('[data-test-gantt-quick-view]').exists();
-            assert.dom('.gantt-issue-panel').exists();
-            assert.dom('.gantt-quick-view-modal').doesNotExist();
-            assert.dom(GRID).isVisible();
-            assert.dom('.gantt-timeline-body').isVisible('the timeline stays next to the panel');
+            assert.dom('[data-test-gantt-quick-view]').hasAttribute('data-test-issue-quick-view', 'floating');
+            assert.dom('[data-test-gantt-quick-view] [data-test-issue-quick-view-key]').hasText('APROM-1');
             assert.strictEqual(document.querySelector('.gantt-timeline-container'), container, 'the timeline is not re-rendered');
             assert.strictEqual(container.scrollLeft, scrolled, 'the timeline keeps its scroll position');
+            assert.strictEqual(document.querySelector('.gantt-timeline-wrapper').getBoundingClientRect().width, chartWidth, 'nothing on the page moves');
             const panel = document.querySelector('[data-test-gantt-quick-view]').getBoundingClientRect();
-            const timeline = document.querySelector('.gantt-timeline-wrapper').getBoundingClientRect();
-            assert.ok(panel.left >= timeline.right - 1, 'the panel sits to the right of the chart');
+            const chart = document.querySelector('[data-test-gantt-container]').getBoundingClientRect();
+            assert.ok(Math.abs(panel.right - chart.right) < 1, 'it sits on the right edge of the chart');
         });
 
-        test('a narrow container on a wide viewport opens the quick view as the bottom sheet', async function (assert) {
-            sizeRoot(700);
-            await renderWithPanel();
-            await measured();
-            await click(`${gridRow('1')} [data-test-gantt-grid-open]`);
-            assert.dom('.gantt-quick-view-modal').exists();
-            assert.dom('[data-test-gantt-quick-view]').doesNotExist();
-            assert.dom('.gantt-timeline-body').isVisible();
-        });
-
-        test('the divider collapses the side panel and expands it again', async function (assert) {
+        test('pin docks the quick view as a column and the chart reflows; the choice is remembered', async function (assert) {
             sizeRoot(1400);
             await renderWithPanel();
             await measured();
             await click(`${gridRow('1')} [data-test-gantt-grid-open]`);
             const chartWidth = document.querySelector('.gantt-timeline-wrapper').getBoundingClientRect().width;
-            await click('[data-test-gantt-quick-view-divider]');
-            assert.dom('[data-test-gantt-quick-view]').hasClass('gantt-quick-view-collapsed');
-            assert.dom('.gantt-issue-panel').doesNotExist();
-            assert.dom('[data-test-gantt-quick-view-divider]').hasAttribute('aria-expanded', 'false');
-            assert.ok(document.querySelector('.gantt-timeline-wrapper').getBoundingClientRect().width > chartWidth, 'the chart takes the width');
-            await click('[data-test-gantt-quick-view-divider]');
-            assert.dom('[data-test-gantt-quick-view]').doesNotHaveClass('gantt-quick-view-collapsed');
-            assert.dom('.gantt-issue-panel').exists();
+            await click('[data-test-gantt-quick-view] [data-test-issue-quick-view-pin]');
+            await measured();
+            assert.dom('[data-test-gantt-quick-view]').hasAttribute('data-test-issue-quick-view', 'pinned');
+            assert.dom('[data-test-issue-quick-view-pin]').hasAttribute('aria-pressed', 'true');
+            assert.ok(document.querySelector('.gantt-timeline-wrapper').getBoundingClientRect().width < chartWidth, 'the chart makes room');
+            assert.strictEqual(window.localStorage.getItem('issue-quick-view-pinned'), 'true');
+        });
+
+        test('previous and next walk the rows, and close returns to no panel', async function (assert) {
+            sizeRoot(1400);
+            await renderWithPanel();
+            await measured();
+            await click(`${gridRow('1')} [data-test-gantt-grid-open]`);
+            assert.dom('[data-test-issue-quick-view-previous]').isDisabled('the first row has no previous');
+            await click('[data-test-issue-quick-view-next]');
+            assert.strictEqual(this.panelState.issue.id, '2');
+            assert.dom('[data-test-issue-quick-view-key]').hasText('APROM-2');
+            await click('[data-test-issue-quick-view-previous]');
+            assert.strictEqual(this.panelState.issue.id, '1');
+            await click('[data-test-gantt-quick-view] [data-test-issue-quick-view-close]');
+            assert.false(this.panelState.open);
+            assert.dom('[data-test-gantt-quick-view]').doesNotExist();
         });
     });
 

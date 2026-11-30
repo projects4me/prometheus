@@ -26,18 +26,6 @@ import { GRID_DEFAULT_WIDTH, GRID_MIN_WIDTH, clampGridWidth, maxGridWidth, visib
 import { LINK_TYPES, DEFAULT_LINK_TYPES, loadToolbarPreferences, saveToolbarPreferences, loadPhonePreferences, savePhonePreferences } from 'prometheus/utils/gantt/toolbar-preferences';
 
 /**
- * The narrowest Gantt container (in px) that shows the issue quick view as a side column: the grid (~430px)
- * and a usable stretch of timeline next to a panel of at least 360px. Below it the quick view opens as the
- * bottom sheet. The container, not the viewport, decides: side panels (the navigation sidebar, a browser side
- * panel) squeeze the content while the viewport stays wide.
- *
- * @property QUICK_VIEW_SIDE_PANEL_MIN_WIDTH
- * @type Number
- * @final
- */
-export const QUICK_VIEW_SIDE_PANEL_MIN_WIDTH = 900;
-
-/**
  * This component renders the main Gantt chart view with timeline and milestones/issues
  *
  * @class GanttChartComponent
@@ -212,18 +200,42 @@ export default class GanttChartComponent extends AppComponent {
 	}
 
 	/**
-	 * Whether the issue quick view opens as the bottom sheet rather than the side column: on phones, and when
-	 * the Gantt container is narrower than QUICK_VIEW_SIDE_PANEL_MIN_WIDTH
+	 * The ids of the issues in row order, for the quick view's previous / next
 	 *
-	 * @property quickViewAsSheet
-	 * @type Boolean
+	 * @property quickViewOrder
+	 * @type Array<String>
 	 * @public
 	 */
-	get quickViewAsSheet() {
-		if (this.viewport.isPhone) {
-			return true;
+	get quickViewOrder() {
+		return this.allIssues.filter((issue) => issue?.id).map((issue) => String(issue.id));
+	}
+
+	/**
+	 * The estimate of the issue open in the quick view, in minutes
+	 *
+	 * @property panelEstimate
+	 * @type Number|undefined
+	 * @public
+	 */
+	get panelEstimate() {
+		let id = this.args.panelIssue?.id;
+		return id ? this.args.timeTotals?.get?.(String(id))?.estimated : undefined;
+	}
+
+	/**
+	 * The quick view's previous / next or a link: opens that issue in the panel
+	 *
+	 * @method navigateQuickView
+	 * @param {String} issueId
+	 * @public
+	 */
+	@action
+	navigateQuickView(issueId) {
+		let issue = this.issueMap[issueId];
+		if (issue) {
+			this.handleOpenIssuePanel(issue);
+			this.handleListSelect(issue);
 		}
-		return this.containerWidth > 0 && this.containerWidth < QUICK_VIEW_SIDE_PANEL_MIN_WIDTH;
 	}
 
 	/**

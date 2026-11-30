@@ -1,2 +1,275 @@
-// Issue::QuickView: Phase 4 styles (placeholder, no rules yet).
-// Owner: the Issue::QuickView component issue. Rules go under the component root class (docs/ui/scss-architecture.md).
+// Issue::QuickView (aprom-5150), docs/ui/patterns/issue-quick-view.md. The root sits in the caller's container:
+// floating over its right side (the container is position: relative), or docked as a column of its flex row when
+// pinned. On phones the root is empty and the peek bar or the full sheet renders at the end of the body.
+.issue-quick-view {
+  --issue-quick-view-width: 440px;
+
+  box-sizing: border-box;
+
+  &--floating {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 0;
+    z-index: var(--p4m-z-drawer);
+    width: min(var(--issue-quick-view-width), 100%);
+  }
+
+  &--pinned {
+    position: relative;
+    flex: 0 0 var(--issue-quick-view-width);
+    min-width: 0;
+  }
+
+  &--sheet {
+    display: none;
+  }
+
+  &__surface {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    border-inline-start: 1px solid var(--p4m-color-border);
+    background: var(--p4m-color-surface);
+    color: var(--p4m-color-text);
+
+    &--floating {
+      box-shadow: var(--p4m-shadow-2);
+    }
+
+    &--sheet {
+      position: fixed;
+      inset: 0;
+      z-index: var(--p4m-z-modal);
+      border-inline-start: 0;
+    }
+
+    &--peek {
+      inset-block-start: auto;
+      height: auto;
+      z-index: var(--p4m-z-drawer);
+      border-block-start: 1px solid var(--p4m-color-border);
+      box-shadow: var(--p4m-shadow-2);
+    }
+  }
+
+  &__peek {
+    display: flex;
+    align-items: center;
+    gap: var(--p4m-space-8);
+    padding: var(--p4m-space-8) var(--p4m-space-12);
+  }
+
+  &__peek-open {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: var(--p4m-space-8);
+    min-width: 0;
+    min-height: var(--p4m-tap);
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    text-align: start;
+  }
+
+  &__peek-subject {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__panel {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  &__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--p4m-space-8);
+    padding: var(--p4m-space-8) var(--p4m-space-12);
+    border-block-end: 1px solid var(--p4m-color-border);
+  }
+
+  &__key {
+    margin: 0;
+    font-size: var(--p4m-font-size-sm);
+    font-weight: var(--p4m-font-weight-600);
+    white-space: nowrap;
+
+    &:focus-visible {
+      outline: 2px solid var(--p4m-color-brand);
+      outline-offset: 2px;
+    }
+  }
+
+  &__type {
+    color: var(--p4m-color-text-muted);
+    font-weight: var(--p4m-font-weight-regular);
+  }
+
+  &__header-actions {
+    display: flex;
+    align-items: center;
+    gap: var(--p4m-space-2);
+  }
+
+  &__icon-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: var(--p4m-tap-sm);
+    min-height: var(--p4m-tap-sm);
+    border-radius: var(--p4m-radius-control);
+    color: var(--p4m-color-text-muted);
+
+    &:hover {
+      background: var(--p4m-color-surface-hover);
+      color: var(--p4m-color-text);
+    }
+  }
+
+  &__body {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: var(--p4m-space-12) var(--p4m-space-15);
+    overflow-wrap: anywhere;
+  }
+
+  &__skeleton {
+    display: flex;
+    flex-direction: column;
+    gap: var(--p4m-space-10);
+  }
+
+  &__subject-text {
+    margin: 0;
+    font-size: var(--p4m-font-size-lg);
+    font-weight: var(--p4m-font-weight-600);
+  }
+
+  &__summary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--p4m-space-6) var(--p4m-space-12);
+    margin: var(--p4m-space-6) 0 var(--p4m-space-12);
+    color: var(--p4m-color-text-muted);
+    font-size: var(--p4m-font-size-sm);
+  }
+
+  &__fields {
+    display: grid;
+    grid-template-columns: minmax(6rem, auto) 1fr;
+    gap: var(--p4m-space-4) var(--p4m-space-12);
+    align-items: center;
+    margin: 0 0 var(--p4m-space-15);
+  }
+
+  &__field {
+    display: contents;
+  }
+
+  &__label {
+    color: var(--p4m-color-text-muted);
+    font-size: var(--p4m-font-size-sm);
+    font-weight: var(--p4m-font-weight-regular);
+  }
+
+  &__value {
+    min-width: 0;
+    margin: 0;
+  }
+
+  &__section {
+    padding-block: var(--p4m-space-12);
+    border-block-start: 1px solid var(--p4m-color-border);
+  }
+
+  &__section-title {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin: 0 0 var(--p4m-space-8);
+    font-size: var(--p4m-font-size-sm);
+    font-weight: var(--p4m-font-weight-600);
+  }
+
+  &__links {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__link {
+    display: flex;
+    align-items: center;
+    gap: var(--p4m-space-8);
+    min-height: var(--p4m-tap-sm);
+  }
+
+  &__relation {
+    flex: 0 0 auto;
+    color: var(--p4m-color-text-muted);
+    font-size: var(--p4m-font-size-sm);
+  }
+
+  &__link-open {
+    display: flex;
+    flex: 1;
+    gap: var(--p4m-space-6);
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--p4m-color-link);
+    text-align: start;
+  }
+
+  &__link-subject {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__more {
+    font-size: var(--p4m-font-size-sm);
+    font-weight: var(--p4m-font-weight-regular);
+  }
+
+  &__none {
+    margin: 0;
+    color: var(--p4m-color-text-muted);
+  }
+
+  &__description--clamped {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+  }
+
+  &__footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--p4m-space-8);
+    padding: var(--p4m-space-8) var(--p4m-space-12);
+    border-block-start: 1px solid var(--p4m-color-border);
+  }
+
+  &__hint {
+    color: var(--p4m-color-text-muted);
+    font-size: var(--p4m-font-size-sm);
+  }
+}

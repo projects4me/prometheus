@@ -489,10 +489,6 @@
         "overdue": "Overdue",
         "done": "Done",
         "noDates": "No dates"
-      },
-      "quickView": {
-        "collapse": "Collapse issue details",
-        "expand": "Expand issue details"
       }
     },
     "quickList": {
@@ -702,7 +698,55 @@
       "show": "Show {label}",
       "width": "{width}px"
     },
-    "quickView": {},
+    "quickView": {
+      "close": "Close",
+      "previous": "Previous issue",
+      "next": "Next issue",
+      "pin": "Pin as a column",
+      "unpin": "Float over the page",
+      "openFull": "Open full issue",
+      "loadFailed": "This issue could not be loaded.",
+      "deleted": "This issue was deleted.",
+      "readOnly": "You can view this issue but not edit it. Your role does not allow changes to issues.",
+      "due": "Due {date}",
+      "subjectRequired": "The subject can't be empty.",
+      "saveFailed": "This change could not be saved. Try again.",
+      "saved": "{field} saved",
+      "undo": "Undo",
+      "undoFailed": "The change could not be undone.",
+      "duration": "{hours, plural, =0 {{minutes}m} other {#h{minutes, plural, =0 {} other { {minutes}m}}}}",
+      "links": "Links",
+      "noLinks": "No linked issues",
+      "moreLinks": "{count} more",
+      "conflict": "A blocking issue ends after this one starts. Move this issue's start, or the blocker's end.",
+      "conflictChip": "Conflict",
+      "description": "Description",
+      "showMore": "Show more",
+      "showLess": "Show less",
+      "comments": "Latest comments",
+      "allComments": "All {count}",
+      "reply": "Write a reply",
+      "savesAsYouGo": "Changes save as you make them",
+      "fields": {
+        "subject": "Subject",
+        "status": "Status",
+        "assignee": "Assignee",
+        "priority": "Priority",
+        "milestone": "Milestone",
+        "start": "Start",
+        "end": "End",
+        "estimate": "Estimate"
+      },
+      "relations": {
+        "blockedBy": "Blocked by",
+        "blocks": "Blocks",
+        "parent": "Parent",
+        "children": "Child",
+        "splitFrom": "Split from",
+        "splitInto": "Split into",
+        "relates": "Relates to"
+      }
+    },
     "toast": {
       "close": "Close message"
     },

@@ -257,36 +257,17 @@
       {{/unless}}
     </div>
 
-    {{! Issue quick view: a side column next to the chart, or the bottom sheet on phones and narrow containers }}
-    {{#if this.quickViewAsSheet}}
-      {{#if (and @isIssuePanelOpen @panelIssue)}}
-        <AppUi::Modal
-          @title="views.app.board.quickView"
-          @removeConfirmBtn={{true}}
-          @closeLabel="global.form.close"
-          @onClose={{@onCloseIssuePanel}}
-          @containerClass="gantt-quick-view-modal"
-        >
-          <Issue::IssueDetails
-            @issue={{@panelIssue}}
-            @selectStatic={{@selectStatic}}
-            @projectController={{@projectController}}
-            @issueTypes={{@issueTypes}}
-            @quickView={{true}}
-            @hideCloseButton={{true}}
-            @renderSingleColumn={{false}}
-            @closeIssueDetails={{@onCloseIssuePanel}}
-          />
-        </AppUi::Modal>
-      {{/if}}
-    {{else}}
-      <AppUi::GanttChart::IssueDetailsPanel
-        @isOpen={{@isIssuePanelOpen}}
+    {{! Issue quick view: floats over the right of the chart, or docks as a column when pinned; a peek bar and sheet on phones }}
+    {{#if (and @isIssuePanelOpen @panelIssue)}}
+      <Issue::QuickView
         @issue={{@panelIssue}}
+        @order={{this.quickViewOrder}}
+        @members={{@projectController.model.members}}
+        @milestones={{@milestones}}
+        @estimate={{this.panelEstimate}}
+        @onNavigate={{this.navigateQuickView}}
         @onClose={{@onCloseIssuePanel}}
-        @selectStatic={{@selectStatic}}
-        @projectController={{@projectController}}
-        @issueTypes={{@issueTypes}}
+        data-test-gantt-quick-view
       />
     {{/if}}
   </div>
