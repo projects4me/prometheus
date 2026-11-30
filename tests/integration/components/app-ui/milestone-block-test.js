@@ -25,14 +25,14 @@ module('Integration | Component | app-ui/milestone-block', function (hooks) {
             await render(hbs`<AppUi::MilestoneBlock @milestone={{this.milestone}} />`);
             assert.dom('[data-milestone-id="1"]').exists();
             assert.dom('[data-milestone-status]').hasAttribute('data-milestone-status', status);
-            // index block uses bg-yellow; every status block has its own colour
-            assert.dom('[data-milestone-id="1"]').doesNotHaveClass('bg-yellow');
+            // the index block is the warn tile; every status block has its own tone
+            assert.dom('[data-milestone-id="1"]').doesNotHaveClass('app-ui-stat-tile--warn');
         });
     }
 
     test('it renders the index block for an unknown status', async function (assert) {
         this.set('milestone', { id: 2, name: 'M', status: 'unknown_status', startDate: '2022-01-01', endDate: '2099-01-01', issues: [] });
         await render(hbs`<AppUi::MilestoneBlock @milestone={{this.milestone}} />`);
-        assert.dom('[data-milestone-id="2"]').hasClass('bg-yellow');
+        assert.dom('[data-milestone-id="2"]').hasClass('app-ui-stat-tile--warn');
     });
 });
