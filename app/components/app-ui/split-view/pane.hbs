@@ -1,0 +1,74 @@
+{{#if (and this.hasHandle (eq this.edge "right"))}}
+  <AppUi::SplitView::Handle @pane={{this}} @label={{@label}} />
+{{/if}}
+<section
+  id={{this.paneId}}
+  class="app-ui-split-view__pane {{if this.side 'app-ui-split-view__pane--side' 'app-ui-split-view__pane--main'}} {{if this.isStrip 'is-collapsed'}} {{if this.isExpanded 'is-expanded'}} {{if this.isPhoneActive 'is-active'}}"
+  style={{this.widthStyle}}
+  aria-label={{@label}}
+  data-test-split-pane={{@key}}
+  ...attributes
+>
+  {{#if this.isStrip}}
+    <button
+      type="button"
+      class="app-ui-split-view__strip"
+      aria-label={{t "components.splitView.show" label=@label}}
+      data-test-split-strip={{@key}}
+      {{on "click" this.show}}
+    >
+      {{#if @icon}}<AppUi::Icon @name={{@icon}} />{{/if}}
+      <span class="app-ui-split-view__strip-label">{{@label}}</span>
+      {{#if @count}}<span class="app-ui-split-view__count" data-test-split-strip-count>{{@count}}</span>{{/if}}
+    </button>
+  {{else}}
+    <header class="app-ui-split-view__head">
+      {{#if this.hasBack}}
+        <AppUi::Button
+          @variant="ghost"
+          @size="sm"
+          @icon="arrow-left"
+          @iconOnly={{true}}
+          @onClick={{this.back}}
+          class="app-ui-split-view__back"
+          aria-label={{t "components.splitView.back"}}
+          data-test-split-back={{@key}}
+        />
+      {{/if}}
+      {{#if @icon}}<AppUi::Icon @name={{@icon}} class="app-ui-split-view__icon" />{{/if}}
+      <h2 class="app-ui-split-view__title" data-test-split-title>{{@label}}</h2>
+      {{#if @count}}<span class="app-ui-split-view__count" data-test-split-count>{{@count}}</span>{{/if}}
+      <div class="app-ui-split-view__tools">{{yield to="tools"}}</div>
+      {{#if this.isExpanded}}
+        <AppUi::Button @variant="ghost" @size="sm" @icon="compress" @onClick={{this.restore}} data-test-split-restore={{@key}}>
+          {{t "components.splitView.restore"}}
+        </AppUi::Button>
+      {{else if this.expandable}}
+        <AppUi::Button
+          @variant="ghost"
+          @size="sm"
+          @icon="expand"
+          @iconOnly={{true}}
+          @onClick={{this.expand}}
+          aria-label={{t "components.splitView.expand" label=@label}}
+          data-test-split-expand={{@key}}
+        />
+      {{/if}}
+      {{#if (and this.collapsible (not this.isExpanded))}}
+        <AppUi::Button
+          @variant="ghost"
+          @size="sm"
+          @icon={{if (eq this.edge "right") "angle-right" "angle-left"}}
+          @iconOnly={{true}}
+          @onClick={{this.collapse}}
+          aria-label={{t "components.splitView.collapse" label=@label}}
+          data-test-split-collapse={{@key}}
+        />
+      {{/if}}
+    </header>
+    <div class="app-ui-split-view__body" data-test-split-body={{@key}}>{{yield to="body"}}</div>
+  {{/if}}
+</section>
+{{#if (and this.hasHandle (not-eq this.edge "right"))}}
+  <AppUi::SplitView::Handle @pane={{this}} @label={{@label}} />
+{{/if}}

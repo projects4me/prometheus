@@ -1,0 +1,21 @@
+{{! Dragging starts on pointerdown; the drag itself follows pointermove and ends on pointerup. }}
+{{! template-lint-disable no-pointer-down-event-binding }}
+<div
+  class="app-ui-split-view__handle {{if @pane.isDragging 'is-active'}}"
+  role="separator"
+  tabindex="0"
+  aria-orientation="vertical"
+  aria-controls={{@pane.paneId}}
+  aria-valuenow={{@pane.currentWidth}}
+  aria-valuemin={{@pane.limits.min}}
+  aria-valuemax={{@pane.limits.max}}
+  aria-label={{t "components.splitView.resize" label=@label}}
+  data-test-split-handle={{@pane.key}}
+  {{on "pointerdown" @pane.startDrag}}
+  {{on "keydown" @pane.onHandleKeydown}}
+  {{on "dblclick" @pane.resetWidth}}
+>
+  {{#if @pane.isDragging}}
+    <span class="app-ui-split-view__handle-width" data-test-split-handle-width>{{t "components.splitView.width" width=@pane.currentWidth}}</span>
+  {{/if}}
+</div>

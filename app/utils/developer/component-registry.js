@@ -210,6 +210,16 @@ export const ENTRIES = [
         doc: 'app-ui-page-head.md'
     },
     {
+        name: 'split-view',
+        label: 'SplitView',
+        group: 'Navigation',
+        status: 'stable',
+        summary: 'AppUi::SplitView, side-by-side panes the user sizes: side panes collapse to a strip and resize on a keyboard-accessible divider, any pane expands until Restore or Esc, the layout is kept per page in the browser, and phones show one pane at a time.',
+        usedIn: [],
+        demo: 'developer/demos/split-view',
+        doc: 'app-ui-split-view.md'
+    },
+    {
         name: 'box',
         label: 'Box',
         group: 'Display',
