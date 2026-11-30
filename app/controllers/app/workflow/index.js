@@ -2,6 +2,7 @@
  * Projects4Me Copyright (c) 2017. Licensing : http://legal.projects4.me/LICENSE.txt. Do not remove this line
  */
 
+import { action } from '@ember/object';
 import { tracked } from '@glimmer/tracking';
 import PrometheusListController from 'prometheus/controllers/prometheus/list';
 import { triggerOf, actorsOf, scopeOf, runStatsOf } from 'prometheus/utils/workflow/list-summary';
@@ -44,10 +45,10 @@ export default class AppWorkflowIndexController extends PrometheusListController
      */
     get columns() {
         return [
-            { key: 'workflow', label: this.intl.t('views.app.workflow.list.name'), sortable: true, sortKey: 'Workflow.name', class: 'workflow-cell', role: 'main' },
+            { key: 'workflow', label: this.intl.t('views.app.workflow.list.name'), sortable: true, sortKey: 'Workflow.name', role: 'main' },
             { key: 'trigger', label: this.intl.t('views.app.workflow.list.trigger') },
             { key: 'scope', label: this.intl.t('views.app.workflow.list.scope') },
-            { key: 'actors', label: this.intl.t('views.app.workflow.list.actors'), class: 'workflow-actors' },
+            { key: 'actors', label: this.intl.t('views.app.workflow.list.actors') },
             { key: 'runs', label: this.intl.t('views.app.workflow.list.runs') },
             { key: 'last-run', label: this.intl.t('views.app.workflow.list.lastRun'), role: 'lo' }
         ];
@@ -94,7 +95,7 @@ export default class AppWorkflowIndexController extends PrometheusListController
      *
      * @method _describeActor
      * @param {Object} actor an entry of actorsOf
-     * @return {Object} `{ label, isAgent }`
+     * @return {Object} `{ label, user, isAgent }`
      * @private
      */
     _describeActor(actor) {
@@ -102,6 +103,7 @@ export default class AppWorkflowIndexController extends PrometheusListController
             let agent = actor.type === 'agent' ? this.agents.find((record) => String(record.id) === actor.id) : null;
             return {
                 label: agent?.name ?? this.intl.t('views.app.workflow.list.unknownActor'),
+                user: agent?.user,
                 isAgent: actor.type === 'agent'
             };
         }
@@ -110,6 +112,62 @@ export default class AppWorkflowIndexController extends PrometheusListController
             label: actor.sponsor ? this.intl.t('views.app.workflow.list.sponsorOf', { name: actor.role }) : actor.role,
             isAgent: false
         };
+    }
+
+    /**
+     * Activates or deactivates one workflow from its row menu. A failed save is rolled back and reported.
+     *
+     * @method setActive
+     * @param {Prometheus.Models.Workflow} workflow
+     * @param {Boolean} active
+     * @return {Promise}
+     * @public
+     */
+    @action
+    async setActive(workflow, active) {
+        let target = this.activationTarget(workflow, active);
+        if (!target) {
+            return;
+        }
+        let moduleName = this.intl.t('global.module.plural.workflow');
+        try {
+            await target.save();
+            if (this.isDestroying || this.isDestroyed) {
+                return;
+            }
+            this.toasts.show({ text: this.intl.t('views.app.module.list.activation.updated', { moduleName, updated: 1, failed: 0, htmlSafe: true }), kind: 'success', duration: 3000 });
+        } catch {
+            target.rollbackAttributes();
+            if (this.isDestroying || this.isDestroyed) {
+                return;
+            }
+            this.toasts.show({ text: this.intl.t('views.app.module.list.activation.partial', { moduleName, updated: 0, failed: 1, htmlSafe: true }), kind: 'error', duration: 6000 });
+        }
+    }
+
+    /**
+     * The tag variant of a workflow status.
+     *
+     * @method statusVariant
+     * @param {String} status Draft, Active or Disabled
+     * @return {String}
+     * @public
+     */
+    statusVariant(status) {
+        return status === 'Active' ? 'success' : status === 'Disabled' ? 'danger' : 'warning';
+    }
+
+    /**
+     * The tag variant of a run status.
+     *
+     * @method runVariant
+     * @param {String} status the run's status
+     * @return {String}
+     * @public
+     */
+    runVariant(status) {
+        let value = String(status ?? '').toLowerCase();
+        return /^(complete|success)/.test(value) ? 'success' : /^(fail|error)/.test(value) ? 'danger' : 'default';
     }
 
     /**

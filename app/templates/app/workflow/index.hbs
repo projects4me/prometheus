@@ -1,100 +1,111 @@
-<section class="content-header">
-  <h1>
-    {{t "global.module.plural.workflow"}}
-    <small>{{t "views.app.workflow.list.subtitle"}}</small>
-  </h1>
-</section>
-
-<section class="content">
-  <div class="row module workflows workflows-list">
-    <div class="col-md-12">
-      <AccessControl @aclContext="workflow.read">
-        <div class="box box-primary list-view">
-          <AppUi::ListToolbar>
-            <:search>
-              {{#if this.querySchema}}
-                <EzSearch
-                  @schema={{this.querySchema}}
-                  @query={{this.query}}
-                  @savedSearches={{this.ezSavedSearches}}
-                  @activeSavedSearchId={{this.searchId}}
-                  @onSavedSearchChange={{this.selectSavedSearch}}
-                  @onApply={{this.applyQuery}}
-                  @aclContext="workflow.read"
-                />
-              {{/if}}
-            </:search>
-            <:actions>
-              <AccessControl @aclContext="workflow.create">
-                <LinkTo @route="app.workflow.create" class="btn btn-default" data-test-list-create>
-                  <AppUi::Icon @name="plus" /> {{t "views.app.workflow.list.new"}}
-                </LinkTo>
-              </AccessControl>
-            </:actions>
-            <:selection>
-              <span class="btn btn-default btn-sm checkbox-toggle" {{tooltip (t "global.list.selectAll")}}>
-                <FormFields::FieldCheckbox @select={{this.selectAll}} @data-select="all" @aclContext="workflow.read"/>
-              </span>
-              <div class="btn-group">
-                <AppUi::Button type="button" class="btn btn-default btn-sm" data-test-list-action="delete" aria-label={{t "global.form.delete"}} {{tooltip (t "global.form.delete")}} @onClick={{this.deleteSelected}} @aclContext="workflow.delete"><AppUi::Icon @name="trash-o" /></AppUi::Button>
-                <AppUi::Button type="button" class="btn btn-default btn-sm" data-test-list-action="activate" aria-label={{t "views.app.module.list.activation.activate"}} {{tooltip (t "views.app.module.list.activation.activate")}} @onClick={{fn this.setSelectedActive true}} @aclContext="workflow.update"><AppUi::Icon @name="toggle-on" /></AppUi::Button>
-                <AppUi::Button type="button" class="btn btn-default btn-sm" data-test-list-action="deactivate" aria-label={{t "views.app.module.list.activation.deactivate"}} {{tooltip (t "views.app.module.list.activation.deactivate")}} @onClick={{fn this.setSelectedActive false}} @aclContext="workflow.update"><AppUi::Icon @name="toggle-off" /></AppUi::Button>
-                <AppUi::Button type="button" class="btn btn-default btn-sm" data-test-list-action="export" aria-label={{t "views.app.module.list.export.label"}} {{tooltip (t "views.app.module.list.export.label")}} @onClick={{this.exportSelected}} @aclContext="workflow.read"><AppUi::Icon @name="download" /></AppUi::Button>
-              </div>
-            </:selection>
-            <:pager>
-              <span class="list-view-count">{{t "global.list.selectedCount" count=this.checkboxCount}}</span>
-              <AppUi::Pager @offset={{this.offset}} @limit={{this.pageSize}} @count={{this.model.length}} @hasMore={{if this.model.meta.links.next true false}} @onPageChange={{this.changeOffset}} />
-            </:pager>
-          </AppUi::ListToolbar>
-
-          <div class="box-body no-padding">
-            <AppUi::DataTable @columns={{this.columns}} @rows={{this.rows}} @sort={{this.sort}} @order={{this.order}} @selectable={{true}} @onSort={{this.sortData}} @onSelect={{this.selectRow}}>
-              <:cell as |row column|>
-                {{#if (eq column.key "workflow")}}
-                  <LinkTo @route="app.workflow.page" @model={{row.id}} data-test-workflow-name>{{row.workflow.name}}</LinkTo>
-                  <span class="label {{if (eq row.workflow.status "Active") "label-success" (if (eq row.workflow.status "Disabled") "label-danger" "label-warning")}}" data-test-workflow-status>{{t (concat "views.app.workflow.status." row.workflow.status)}}</span>
-                  <span class="workflow-description">{{row.workflow.description}}</span>
-                {{else if (eq column.key "trigger")}}
-                  {{#if row.trigger}}
-                    <strong>{{row.trigger.entity}}</strong>{{#if row.trigger.event}} &middot; {{row.trigger.event}}{{/if}}
-                  {{else}}
-                    <em>{{t "views.app.workflow.list.noTrigger"}}</em>
-                  {{/if}}
-                {{else if (eq column.key "scope")}}
-                  {{#if row.projects.length}}
-                    {{join ", " row.projects}}
-                  {{else}}
-                    {{t "views.app.workflow.list.allProjects"}}
-                  {{/if}}
-                {{else if (eq column.key "actors")}}
-                  {{#each row.actors as |actor|}}
-                    <span class="workflow-actor" data-test-workflow-actor>{{actor.label}}{{#if actor.isAgent}} <Agent::Badge />{{/if}}</span>
-                  {{/each}}
-                {{else if (eq column.key "runs")}}
-                  {{row.runStats.count}}
-                {{else if (eq column.key "last-run")}}
-                  {{#if row.runStats.last}}
-                    {{format-date-time date=row.runStats.last humanize=true}}
-                  {{else}}
-                    {{t "views.app.workflow.list.neverRun"}}
-                  {{/if}}
-                {{/if}}
-              </:cell>
-              <:rowActions as |row|>
-                <AccessControl @aclContext="workflow.update">
-                  <LinkTo @route="app.workflow.page" @model={{row.id}} class="btn btn-default btn-sm" data-test-row-action="edit" title={{t "global.form.edit"}}>
-                    <AppUi::Icon @name="pencil" />
-                  </LinkTo>
-                </AccessControl>
-              </:rowActions>
-              <:empty>
-                <Exceptions::NothingFound @description={{t "views.app.workflow.list.noWorkflows"}} />
-              </:empty>
-            </AppUi::DataTable>
-          </div>
-        </div>
+<div class="workflows-list" data-test-workflows-list>
+  <AppUi::PageHead @title={{t "global.module.plural.workflow"}}>
+    <:actions>
+      <AccessControl @aclContext="workflow.create">
+        <LinkTo @route="app.workflow.create" class="app-ui-button app-ui-button--primary" data-test-list-create>
+          <AppUi::Icon @name="plus" />
+          {{t "views.app.workflow.list.new"}}
+        </LinkTo>
       </AccessControl>
-    </div>
-  </div>
-</section>
+    </:actions>
+  </AppUi::PageHead>
+
+  <AccessControl @aclContext="workflow.read">
+    <AppUi::Box @variant="primary" @listView={{true}} @noPadding={{true}} class="module workflows">
+      <:top>
+        <AppUi::ListToolbar>
+          <:search>
+            {{#if this.querySchema}}
+              <EzSearch
+                @schema={{this.querySchema}}
+                @query={{this.query}}
+                @savedSearches={{this.ezSavedSearches}}
+                @activeSavedSearchId={{this.searchId}}
+                @onSavedSearchChange={{this.selectSavedSearch}}
+                @onApply={{this.applyQuery}}
+                @aclContext="workflow.read"
+              />
+            {{/if}}
+          </:search>
+          <:selection>
+            <AppUi::Button data-test-list-action="delete" @variant="default" @size="sm" @iconOnly={{true}} @icon="trash-o" aria-label={{t "global.form.delete"}} {{tooltip (t "global.form.delete")}} @onClick={{this.deleteSelected}} @aclContext="workflow.delete" />
+            <AppUi::Button data-test-list-action="activate" @variant="default" @size="sm" @iconOnly={{true}} @icon="toggle-on" aria-label={{t "views.app.module.list.activation.activate"}} {{tooltip (t "views.app.module.list.activation.activate")}} @onClick={{fn this.setSelectedActive true}} @aclContext="workflow.update" />
+            <AppUi::Button data-test-list-action="deactivate" @variant="default" @size="sm" @iconOnly={{true}} @icon="toggle-off" aria-label={{t "views.app.module.list.activation.deactivate"}} {{tooltip (t "views.app.module.list.activation.deactivate")}} @onClick={{fn this.setSelectedActive false}} @aclContext="workflow.update" />
+            <AppUi::Button data-test-list-action="export" @variant="default" @size="sm" @iconOnly={{true}} @icon="download" aria-label={{t "views.app.module.list.export.label"}} {{tooltip (t "views.app.module.list.export.label")}} @onClick={{this.exportSelected}} @aclContext="workflow.read" />
+          </:selection>
+          <:pager>
+            <span class="list-view-count">{{t "global.list.selectedCount" count=this.checkboxCount}}</span>
+            <AppUi::Pager @offset={{this.offset}} @limit={{this.pageSize}} @count={{this.model.length}} @hasMore={{if this.model.meta.links.next true false}} @onPageChange={{this.changeOffset}} />
+          </:pager>
+        </AppUi::ListToolbar>
+      </:top>
+      <:body>
+        <AppUi::DataTable @columns={{this.columns}} @rows={{this.rows}} @sort={{this.sort}} @order={{this.order}} @selectable={{true}} @onSort={{this.sortData}} @onSelect={{this.selectRow}}>
+          <:cell as |row column|>
+            {{#if (eq column.key "workflow")}}
+              <LinkTo @route="app.workflow.page" @model={{row.id}} data-test-workflow-name>{{row.workflow.name}}</LinkTo>
+              <AppUi::Tag @variant={{call (fn this.statusVariant row.workflow.status)}} data-test-workflow-status>{{t (concat "views.app.workflow.status." row.workflow.status)}}</AppUi::Tag>
+              <span class="workflows-list__description">{{row.workflow.description}}</span>
+            {{else if (eq column.key "trigger")}}
+              {{#if row.trigger}}
+                <strong>{{row.trigger.entity}}</strong>{{#if row.trigger.event}} &middot; {{row.trigger.event}}{{/if}}
+              {{else}}
+                <em>{{t "views.app.workflow.list.noTrigger"}}</em>
+              {{/if}}
+            {{else if (eq column.key "scope")}}
+              {{#if row.projects.length}}
+                {{join ", " row.projects}}
+              {{else}}
+                {{t "views.app.workflow.list.allProjects"}}
+              {{/if}}
+            {{else if (eq column.key "actors")}}
+              <div class="workflows-list__actors">
+                {{#each row.actors as |actor index|}}
+                  {{#if (lt index 3)}}
+                    <span class="workflows-list__actor" data-test-workflow-actor>
+                      {{#if actor.user}}<AppUi::Avatar @user={{actor.user}} @size="xs" />{{/if}}
+                      {{actor.label}}{{#if actor.isAgent}} <Agent::Badge />{{/if}}
+                    </span>
+                  {{/if}}
+                {{/each}}
+                {{#let (sub row.actors.length 3) as |more|}}
+                  {{#if (gt more 0)}}
+                    <span class="workflows-list__more">{{t "views.app.workflow.list.moreActors" count=more}}</span>
+                  {{/if}}
+                {{/let}}
+              </div>
+            {{else if (eq column.key "runs")}}
+              {{row.runStats.count}}
+            {{else if (eq column.key "last-run")}}
+              {{#if row.runStats.last}}
+                {{#if row.runStats.lastStatus}}
+                  <AppUi::Tag @variant={{call (fn this.runVariant row.runStats.lastStatus)}} data-test-workflow-last-status>{{row.runStats.lastStatus}}</AppUi::Tag>
+                {{/if}}
+                {{format-date-time date=row.runStats.last humanize=true}}
+              {{else}}
+                {{t "views.app.workflow.list.neverRun"}}
+              {{/if}}
+            {{/if}}
+          </:cell>
+          <:moreActions as |row|>
+            <AccessControl @aclContext="workflow.update">
+              <LinkTo @route="app.workflow.page" @model={{row.id}} class="app-ui-button app-ui-button--ghost app-ui-button--sm" data-test-row-action="edit">
+                <AppUi::Icon @name="pencil" />
+                {{t "global.form.edit"}}
+              </LinkTo>
+              <AppUi::Button @variant="ghost" @size="sm" @icon={{if (eq row.workflow.status "Active") "toggle-off" "toggle-on"}} @onClick={{fn this.setActive row.workflow (not (eq row.workflow.status "Active"))}} data-test-row-action="toggle-active">
+                {{t (if (eq row.workflow.status "Active") "views.app.module.list.activation.deactivate" "views.app.module.list.activation.activate")}}
+              </AppUi::Button>
+            </AccessControl>
+            <AppUi::Button @variant="ghost" @size="sm" @icon="trash" @onClick={{fn this.deleteModel row.workflow "name"}} @aclContext="workflow.delete" data-test-row-action="delete">
+              {{t "global.form.delete"}}
+            </AppUi::Button>
+          </:moreActions>
+          <:empty>
+            <AppUi::EmptyState @message={{t "views.app.workflow.list.noWorkflows"}} />
+          </:empty>
+        </AppUi::DataTable>
+      </:body>
+    </AppUi::Box>
+  </AccessControl>
+</div>

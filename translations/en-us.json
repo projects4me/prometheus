@@ -3012,6 +3012,7 @@
           "allProjects": "All projects",
           "neverRun": "never",
           "unknownActor": "Unknown",
+          "moreActors": "+{count}",
           "sponsorOf": "{name}'s sponsor"
         },
         "status": {

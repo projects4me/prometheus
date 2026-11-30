@@ -50,11 +50,14 @@ See the automations that run users and agents when something happens, how often 
 - Many actors: avatar stack shows three and "+N".
 
 ## Change from today
-- Edit pencil per row moves into the row menu; New workflow moves from the toolbar to the page head.
-- **Gap:** the Name cell today shows the status label (Draft / Active / Disabled) and the description under the name; the canvas drops both. Keep them.
-- Last run: today a relative date; the canvas shows the last run's **status** label. Show both: status label and relative time (the run record has `status` and `startedAt`).
-- Actors: today text labels with an agent badge; becomes an avatar stack ([Avatar and user chip](../../components/avatar-and-user-chip.md)) with the badge kept for agents.
-- **Gap:** bulk selection and actions are not on the canvas. Keep them.
+Built on the Phase 4 components (`AppUi::PageHead`, `AppUi::Box`, `AppUi::Tag`, `AppUi::Avatar`):
+- New workflow moved from the toolbar to the page head; the Edit pencil moved into the row menu (Edit, Activate or Deactivate, Delete).
+- The Name cell keeps the status tag (Draft / Active / Disabled) and the description under the name (the **gap** the canvas dropped).
+- Last run shows the last run's status tag and the relative time.
+- Actors: agents show their avatar, the label and the agent badge; at most three, then "+N". Placeholder actors stay text.
+- Bulk selection and the bulk Delete, Activate, Deactivate and Export stay (the second **gap**).
+- Legacy classes dropped from the template: `content-header`, `content`, `row`, `col-md-12`, `box box-primary`, `list-view`, `box-body`, `btn btn-default`, `label label-*`. Each is still used by other templates, so none loses its last use; `.workflow-description` (rule in `base/_typography.scss`) now has no use and can go with the cleanup issue (aprom-5173).
+- The workflow list rules in `pages/agent-workflow/workflows.scss` had no `!important`; they are now BEM on tokens.
 
 ## New (needs its own issue)
 - A sidebar entry for Workflows.
