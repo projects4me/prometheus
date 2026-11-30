@@ -1,4 +1,5 @@
 @setupApplicationTest
+@widescreen
 Feature: Role | edit role fields
 
   Scenario: Edit and update the role name

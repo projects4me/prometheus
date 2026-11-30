@@ -1,23 +1,22 @@
 <div class="role-details">
 
   {{!-- Role record: avatar block, name, description and facts --}}
-  <div class="box box-primary role-record" data-role="role-record">
-    <div class="box-header with-border box-header-flex box-header-no-content">
-      <h3 class="box-title">{{t "views.app.role.record.title"}}</h3>
-      <div class="box-tools pull-right">
-        <AppUi::Button
-          type="button"
-          class="btn btn-box-tool"
-          data-btn="delete-role"
-          aria-label={{t "views.app.role.tabs.permission.deleteRole"}} {{tooltip (t "views.app.role.tabs.permission.deleteRole")}}
-          @onClick={{fn this.deleteRole this.model}}
-          @aclContext="role.delete"
-        >
-          <AppUi::Icon @name="trash" />
-        </AppUi::Button>
-      </div>
-    </div>
-    <div class="box-body">
+  <AppUi::Box class="role-record" @variant="primary" data-role="role-record">
+    <:header>{{t "views.app.role.record.title"}}</:header>
+    <:tools>
+      <AppUi::Button
+        @variant="ghost"
+        @size="sm"
+        @icon="trash"
+        @iconOnly={{true}}
+        @onClick={{fn this.deleteRole this.model}}
+        @aclContext="role.delete"
+        aria-label={{t "views.app.role.tabs.permission.deleteRole"}}
+        {{tooltip (t "views.app.role.tabs.permission.deleteRole")}}
+        data-btn="delete-role"
+      />
+    </:tools>
+    <:body>
       <div class="role-record__identity">
         <span class="role-record__initials role-record__initials--{{this.facts.tier}}" aria-hidden="true" data-role-field="initials">{{this.facts.initials}}</span>
         <div class="role-record__heading">
@@ -47,7 +46,7 @@
               </:edit>
             </AppUi::InlineEditable>
           </h3>
-          <div class="role-record__caption text-muted" data-role-field="audit">
+          <div class="role-record__caption" data-role-field="audit">
             {{#if this.model.dateCreated}}
               {{t "views.app.role.record.created" date=(date-format this.model.dateCreated "DD MMM YYYY") name=this.model.createdUserName}}
             {{/if}}
@@ -85,91 +84,79 @@
         </AppUi::InlineEditable>
       </div>
 
-      <div class="role-record__facts row">
-        <div class="col-sm-4" data-role-fact="access">
-          <h4>{{t "views.app.role.record.access"}}</h4>
+      <div class="role-record__facts">
+        <div class="role-record__fact" data-role-fact="access">
+          <h4 class="role-record__fact-title">{{t "views.app.role.record.access"}}</h4>
           {{#if this.facts.known}}
-            <span class="label role-record__granted role-record__granted--{{this.facts.tier}}" data-role-field="granted">{{t "views.app.role.browser.granted" percent=this.facts.granted}}</span>
+            <span class="role-record__granted role-record__granted--{{this.facts.tier}}" data-role-field="granted">{{t "views.app.role.browser.granted" percent=this.facts.granted}}</span>
             {{#if this.facts.denied}}
-              <span class="label label-danger" data-role-field="denied">{{t "views.app.role.browser.denied" percent=this.facts.denied}}</span>
+              <span class="role-record__denied" data-role-field="denied">{{t "views.app.role.browser.denied" percent=this.facts.denied}}</span>
             {{/if}}
           {{else}}
-            <span class="text-muted">{{t "views.app.role.card.accessUnknown"}}</span>
+            <span class="role-record__muted">{{t "views.app.role.card.accessUnknown"}}</span>
           {{/if}}
         </div>
-        <div class="col-sm-4" data-role-fact="members">
-          <h4>{{t "views.app.role.record.members"}}</h4>
+        <div class="role-record__fact" data-role-fact="members">
+          <h4 class="role-record__fact-title">{{t "views.app.role.record.members"}}</h4>
           <span data-role-field="members">{{this.userroles.length}}</span>
         </div>
-        <div class="col-sm-4" data-role-fact="actions">
-          <h4>{{t "views.app.role.record.actions"}}</h4>
+        <div class="role-record__fact" data-role-fact="actions">
+          <h4 class="role-record__fact-title">{{t "views.app.role.record.actions"}}</h4>
           <span data-role-field="actions">{{t "views.app.role.record.actionsOf" allowed=this.facts.allowed total=this.facts.total}}</span>
         </div>
       </div>
-    </div>
-  </div>
+    </:body>
+  </AppUi::Box>
 
   {{!-- Role members (inline, project-members pattern) --}}
   <AccessControl @aclContext="role.read">
-    <div class="box box-warning role-members" data-role="role-members">
-      <div class="box-header with-border box-header-flex box-header-no-content">
-        <h3 class="box-title">{{t "views.app.role.tabs.user.members"}}</h3>
+    <AppUi::Box class="role-members" @variant="warning" @noPadding={{true}} data-role="role-members">
+      <:header>{{t "views.app.role.tabs.user.members"}}</:header>
+      <:tools>
         <AppUi::DottedAddButton
           @title={{t "views.app.role.tabs.user.add"}}
           @onClick={{this.showAddUserroleDialog}}
-          @class="pull-right"
           @aclContext="userrole.create"
           @data-add="userrole"
         />
-      </div>
-      <div class="box-body no-padding">
-        <ul class="users-list clearfix" data-role="user-userroles">
+      </:tools>
+      <:body>
+        <ul class="role-members__list" data-role="user-userroles">
           {{#if this.userroles.length}}
             {{#each this.previewUserroles as |userrole|}}
-              <li data-role-userrole-id={{userrole.id}} class="member-item">
+              <li data-role-userrole-id={{userrole.id}} class="role-members__item">
+                <AppUi::UserChip @user={{hash id=userrole.user.id type=userrole.user.type name=userrole.user.name profilePicture=userrole.user.profilePicture}} @size="m" @linked={{true}} />
                 <AppUi::Button
-                  data-btn="delete"
-                  data-delete-member
-                  type="button"
-                  class="btn btn-box-tool"
-                  aria-label={{t "views.app.role.tabs.user.removeMember"}} {{tooltip (t "views.app.role.tabs.user.removeMember")}}
+                  @variant="ghost"
+                  @size="sm"
+                  @icon="times"
+                  @iconOnly={{true}}
                   @onClick={{fn this.deleteUserrole userrole}}
                   @aclContext="userrole.delete"
-                >
-                  <AppUi::Icon @name="times" />
-                </AppUi::Button>
-
-                <div class="member-avatar-wrap">
-                  <AppUi::Avatar @user={{hash id=userrole.user.id type=userrole.user.type name=userrole.user.name profilePicture=userrole.user.profilePicture}} @size="ml" />
-                </div>
-                <LinkTo @route="app.user.page" @model={{userrole.user.id}} class="users-list-name">
-                  {{userrole.user.name}}
-                </LinkTo>
+                  aria-label={{t "views.app.role.tabs.user.removeMember"}}
+                  {{tooltip (t "views.app.role.tabs.user.removeMember")}}
+                  data-btn="delete"
+                  data-delete-member
+                />
               </li>
             {{/each}}
-          {{else}}
-            <Exceptions::NothingFound
-              @description={{t "views.app.role.tabs.user.noMembers"}}
-            />
           {{/if}}
         </ul>
+        {{#unless this.userroles.length}}
+          <AppUi::EmptyState @message={{t "views.app.role.tabs.user.noMembers"}} @icon="users" />
+        {{/unless}}
 
         {{#if this.showViewAllMembers}}
-          <div class="box-footer text-center">
-            <a
-              href="javascript:void(0)"
-              class="uppercase"
-              data-btn="view-all-members"
-              {{on "click" this.showViewAllMembersDialog}}
-            >
+          <div class="role-members__more">
+            <AppUi::Button @variant="ghost" @size="sm" @onClick={{this.showViewAllMembersDialog}} data-btn="view-all-members">
               {{t "views.app.role.tabs.user.viewallmembers"}}
-            </a>
+            </AppUi::Button>
           </div>
         {{/if}}
 
         {{#if this.addUserroleDialog}}
-          <AppUi::Modal @title="views.app.role.tabs.user.userrole.title" @confirmLabel="global.form.save" @closeLabel="global.form.cancel" @confirm={{this.addUserrole}} @onClose={{this.removeModal}} @disableSaveBtn={{(or this.isAddingUserroles (not this.usersList.length))}}>
-          <div class="form-group" data-role="add-userrole-form">
+          <AppUi::Modal @title="views.app.role.tabs.user.userrole.title" @confirmLabel="global.form.save" @closeLabel="global.form.cancel" @confirm={{this.addUserrole}} @onClose={{this.removeModal}} @disableSaveBtn={{or this.isAddingUserroles (not this.usersList.length)}}>
+          <div data-role="add-userrole-form">
             {{#if this.usersList.length}}
               <FormFields::FieldRelateMulti
                 @renderInPlace={{true}}
@@ -187,9 +174,7 @@
               />
             {{else}}
               <div data-role="add-userrole-empty">
-                <Exceptions::NothingFound
-                  @description={{t "views.app.role.tabs.user.userrole.noEligibleUsers"}}
-                />
+                <AppUi::EmptyState @message={{t "views.app.role.tabs.user.userrole.noEligibleUsers"}} />
               </div>
             {{/if}}
           </div>
@@ -200,19 +185,12 @@
           <AppUi::Modal @title="views.app.role.tabs.user.viewallmembers" @closeLabel="global.form.close" @onClose={{this.removeViewAllMembersModal}}>
             <div class="role-members-view-all" data-role="role-members-view-all">
               <div class="role-members-view-all__search">
-                <div class="input-group">
-                  <span class="input-group-addon">
-                    <AppUi::Icon @name="search" />
-                  </span>
-                  <Input
-                    data-field="search role members"
-                    @value={{this.membersSearchQuery}}
-                    name="membersQuery"
-                    class="form-control"
-                    autocomplete="off"
-                    placeholder={{t "views.app.role.tabs.user.search"}}
-                  />
-                </div>
+                <FormFields::FieldText
+                  @value={{this.membersSearchQuery}}
+                  @placeholder={{t "views.app.role.tabs.user.search"}}
+                  @data-field="search role members"
+                  @lengthRequired={{false}}
+                />
               </div>
               <ul class="role-members-view-all__list" data-role="role-members-view-all-list">
                 {{#if this.filteredModalUserroles.length}}
@@ -241,35 +219,31 @@
                     </li>
                   {{/each}}
                 {{else}}
-                  <Exceptions::NothingFound
-                    @description={{t "views.app.role.tabs.user.noMembersMatch"}}
-                  />
+                  <AppUi::EmptyState @message={{t "views.app.role.tabs.user.noMembersMatch"}} />
                 {{/if}}
               </ul>
             </div>
           </AppUi::Modal>
         {{/if}}
-      </div>
-    </div>
+      </:body>
+    </AppUi::Box>
   </AccessControl>
 
   {{!-- Role permissions (flat Actions / Fields) --}}
-  <div class="box box-info role-permissions-section" data-role="role-permissions">
-    <div class="box-header with-border box-header-flex box-header-no-content">
-      <h3 class="box-title">{{t "views.app.role.tabs.permission.title"}}</h3>
-    </div>
-    <div class="box-body">
+  <AppUi::Box class="role-permissions-section" @variant="info" data-role="role-permissions">
+    <:header>{{t "views.app.role.tabs.permission.title"}}</:header>
+    <:body>
       <Role::Permissions
         @permissionsByModule={{this.permissions}}
         @permissionsState={{this.permissionsState}}
         @activeTab={{this.permissionsTab}}
         @onTabChange={{this.setPermissionsTab}}
       />
-    </div>
-    <div class="box-footer">
-      <AppUi::Button type="button" data-btn="save" class="btn btn-primary" @onClick={{this.savePermissions}}>
+    </:body>
+    <:footer>
+      <AppUi::Button @variant="primary" @onClick={{this.savePermissions}} data-btn="save">
         {{t "views.app.role.tabs.permission.save"}}
       </AppUi::Button>
-    </div>
-  </div>
+    </:footer>
+  </AppUi::Box>
 </div>

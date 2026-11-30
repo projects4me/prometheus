@@ -1,4 +1,5 @@
 @setupApplicationTest
+@widescreen
 Feature: Role | role browser paging
 
   Scenario: The browser lists 20 roles a page and opens the next page from the URL

@@ -312,11 +312,6 @@ add|ember-template-lint|no-empty-headings|2|2|2|2|cc239c596a1065fda3404189c7b762
 add|ember-template-lint|no-empty-headings|2|2|2|2|cc239c596a1065fda3404189c7b76232c5b5e88a|1794614400000|||app/templates/app/projects/index-loading.hbs
 add|ember-template-lint|no-empty-headings|2|2|2|2|cc239c596a1065fda3404189c7b76232c5b5e88a|1794614400000|||app/templates/app/projects/create-loading.hbs
 add|ember-template-lint|no-curly-component-invocation|110|49|110|49|d7938c2edb14c42cb0833d249649dae240c37831|1794614400000|||app/templates/app/projects/index.hbs
-add|ember-template-lint|no-autofocus-attribute|45|18|45|18|0d2b98a9093686a223ccc82022c3db762739720f|1794614400000|||app/templates/app/role/page.hbs
-add|ember-template-lint|no-autofocus-attribute|82|14|82|14|0d2b98a9093686a223ccc82022c3db762739720f|1794614400000|||app/templates/app/role/page.hbs
-add|ember-template-lint|no-builtin-form-components|212|18|212|18|a66534de4460e20133cc069b7a87d84c3423005d|1794614400000|||app/templates/app/role/page.hbs
-add|ember-template-lint|no-unnecessary-curly-parens|176|215|176|215|2a4000eb1c6679bb74c2990e1792b9d404732acb|1794614400000|||app/templates/app/role/page.hbs
-add|ember-template-lint|require-input-label|212|18|212|18|a66534de4460e20133cc069b7a87d84c3423005d|1794614400000|||app/templates/app/role/page.hbs
 add|ember-template-lint|require-input-label|92|8|92|8|b45c2169a0cab1a138702c33f21a9fc3dec517fc|1794614400000|||app/templates/app/settings/email.hbs
 add|ember-template-lint|no-autofocus-attribute|48|26|48|26|0d2b98a9093686a223ccc82022c3db762739720f|1794614400000|||app/templates/app/user/page.hbs
 add|ember-template-lint|no-autofocus-attribute|74|26|74|26|0d2b98a9093686a223ccc82022c3db762739720f|1794614400000|||app/templates/app/user/page.hbs
@@ -415,3 +410,5 @@ remove|ember-template-lint|require-input-label|39|18|39|18|0588eb5c88f14e566addb
 remove|ember-template-lint|link-href-attributes|15|10|15|10|e0e04a7b0b3fc688cf9a9352dbb3ddc870ac4b7b|1794614400000|||app/templates/reset-password.hbs
 remove|ember-template-lint|require-input-label|49|6|49|6|687c1257956fd8a00624a32746f245197af770e3|1794614400000|||app/components/agent/credentials.hbs
 remove|ember-template-lint|require-input-label|56|6|56|6|5997be9771fb978856ee62799ea50ba92531ad03|1794614400000|||app/components/agent/credentials.hbs
+add|ember-template-lint|no-autofocus-attribute|45|18|45|18|0d2b98a9093686a223ccc82022c3db762739720f|1794614400000|||app/templates/app/role/page.hbs
+add|ember-template-lint|no-autofocus-attribute|82|14|82|14|0d2b98a9093686a223ccc82022c3db762739720f|1794614400000|||app/templates/app/role/page.hbs

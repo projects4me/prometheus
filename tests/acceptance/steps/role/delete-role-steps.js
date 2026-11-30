@@ -6,7 +6,7 @@ export const when = function () {
     return [
         {
             'User deletes role from detail page': (assert) => async function () {
-                let deleteBtn = document.querySelector('.role-details [data-role="role-record"] .box-tools [data-btn="delete-role"]');
+                let deleteBtn = document.querySelector('.role-details [data-role="role-record"] [data-test-box-tools] [data-btn="delete-role"]');
                 assert.ok(deleteBtn, 'Delete button in the Role box header exists');
                 await click(deleteBtn);
 

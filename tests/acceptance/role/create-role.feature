@@ -1,4 +1,5 @@
 @setupApplicationTest
+@widescreen
 Feature: Role | create role
 
   Scenario: Creating a role with pre-defined values

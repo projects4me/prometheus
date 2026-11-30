@@ -1,4 +1,5 @@
 @setupApplicationTest
+@widescreen
 Feature: Role | delete userrole
 
   Scenario: Delete user's role assignment

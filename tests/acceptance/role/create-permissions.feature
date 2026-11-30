@@ -1,4 +1,5 @@
 @setupApplicationTest
+@widescreen
 Feature: Role | create permissions
 
   Background:
