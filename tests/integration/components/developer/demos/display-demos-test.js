@@ -54,7 +54,7 @@ module('Integration | Component | developer/demos/display', function (hooks) {
 	test('status label shows every status', async function (assert) {
 		await render(hbs`<Developer::Demos::StatusLabel @entry={{this.entry}} />`);
 		assert.dom('[data-test-demo-status]').exists({ count: 8 });
-		assert.dom('[data-demo-status-row="in_progress"] .badge').hasClass('in_progress');
+		assert.dom('[data-demo-status-row="in_progress"] .app-ui-status-label').hasClass('in_progress');
 	});
 
 	test('tag demo shows the tags and the variants', async function (assert) {

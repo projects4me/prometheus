@@ -121,9 +121,17 @@
     gap: var(--p4m-space-2);
     align-items: center;
 
-    .btn-link {
+    .app-ui-button--link {
       padding: var(--p4m-space-2) var(--p4m-space-6);
     }
+  }
+
+  &__save-icon {
+    color: var(--p4m-color-success);
+  }
+
+  &__cancel-icon {
+    color: var(--p4m-color-text-muted);
   }
 
   &__trigger {

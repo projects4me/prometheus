@@ -67,7 +67,7 @@ module('Integration | Component | widgets/recent-issues', function (hooks) {
 					`Row ${index + 1} has correct subject`
 				);
 			assert
-				.dom(`${row} td:nth-child(3) span.badge`)
+				.dom(`${row} td:nth-child(3) span.app-ui-status-label`)
 				.hasText(
 					statusMap[issue.status],
 					`Row ${index + 1} has correct status`

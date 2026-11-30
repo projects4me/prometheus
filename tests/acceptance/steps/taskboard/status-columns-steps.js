@@ -42,7 +42,7 @@ export default function (assert) {
             assert.equal(columnHeader(name).innerText.replace(/\d+\s*$/, '').trim(), label);
         })
         .then('The issue status badge is coloured $color', function (color) {
-            let badge = document.querySelector('[data-field="issue.status"].badge');
+            let badge = document.querySelector('[data-field="issue.status"].app-ui-status-label');
             assert.equal(hexOf(getComputedStyle(badge).backgroundColor), color);
         });
 }

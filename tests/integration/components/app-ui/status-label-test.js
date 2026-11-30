@@ -15,7 +15,7 @@ module('Integration | Component | app-ui/status-label', function (hooks) {
 
         await render(hbs`<AppUi::StatusLabel @status={{this.status}} data-test-status />`);
 
-        assert.dom('[data-test-status]').hasClass('badge');
+        assert.dom('[data-test-status]').hasClass('app-ui-status-label');
         assert.dom('[data-test-status]').hasClass('inprogress');
         assert.dom('[data-test-status]').hasText(/\S/);
     });
