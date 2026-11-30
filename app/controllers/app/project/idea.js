@@ -21,6 +21,8 @@ import { toArray } from 'prometheus/utils/array/to-array';
 const SAVED_SEARCH_MESSAGES = 'views.app.issue.list.savedsearch';
 const ARCHIVED = 'archived';
 const PROGRESS_STATUSES = ['proposed', 'approved', 'creating', 'created', 'failed'];
+// The AppUi::Tag variant of each plan status label class
+const PLAN_VARIANTS = { new: 'info', in_review: 'warning', in_progress: 'primary', done: 'success', closed: 'danger', deferred: 'default' };
 
 /**
  * The controller of the idea browser. It decides which ideas of the project are listed.
@@ -958,16 +960,17 @@ export default class AppProjectIdeaController extends Controller {
         for (let idea of this.ideas) {
             let status = this.planStatuses[idea.id];
             if (idea.status === ARCHIVED) {
-                progress[idea.id] = { label: 'views.app.idea.status.archived', class: 'deferred' };
+                progress[idea.id] = { label: 'views.app.idea.status.archived', class: 'deferred', variant: 'default' };
             } else if (!status && !this.loadedIdeaIds.has(idea.id)) {
-                progress[idea.id] = { label: 'views.app.idea.progress.loading', class: 'default', loading: true };
+                progress[idea.id] = { label: 'views.app.idea.progress.loading', class: 'default', variant: 'default', loading: true };
             } else if (!status) {
-                progress[idea.id] = { label: 'views.app.idea.progress.brainstorming', class: 'new' };
+                progress[idea.id] = { label: 'views.app.idea.progress.brainstorming', class: 'new', variant: 'info' };
             } else {
                 let known = PROGRESS_STATUSES.includes(status);
                 progress[idea.id] = {
                     label: known ? `views.app.idea.progress.${status}` : `views.app.idea.plan.status.${status}`,
-                    class: planStatusClass(status)
+                    class: planStatusClass(status),
+                    variant: PLAN_VARIANTS[planStatusClass(status)] ?? 'info'
                 };
             }
         }

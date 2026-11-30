@@ -11,7 +11,7 @@ export const when = function () {
 					);
 					if (!inputEl) {
 						var textareaEl = document.querySelector(
-							`div.form-group div[data-field="project.${fieldName}"] textarea`
+							`div[data-field="project.${fieldName}"] textarea`
 						);
 					}
 

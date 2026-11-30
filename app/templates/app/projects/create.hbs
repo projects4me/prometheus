@@ -1,16 +1,15 @@
 <AppUi::PageHead @title={{t (concat "views.app.project." this.layoutName ".header")}} @meta={{this.model.name}} />
 
-<section class="content">
-  <div class="create-project">
-    <div class="row">
+<section class="create-project">
+  <div class="create-project__grid">
       <AccessControl @aclContext="project.create">
-        <div class="col-md-8">
+        <div class="create-project__main">
 
           <AppUi::Box class="issues-details">
             <:header>{{t "views.app.project.create.project"}}</:header>
             <:body>
 
-              <div class="form-group">
+              <div>
                 <div class="field-group">
                   <FormFields::FieldText
                     @placeholder={{t "views.app.project.create.nameplaceholder"}}
@@ -109,7 +108,7 @@
         </div>
       </AccessControl>
 
-      <div class="col-md-4">
+      <div class="create-project__side">
         <AccessControl @aclContext="project.create">
           <AppUi::Box @variant="warning" class="project-people">
             <:header>{{t "views.app.project.create.projectmanager"}}</:header>
@@ -165,12 +164,10 @@
 
       </div>
 
-      <div class="col-sm-12">
+      <div class="create-project__actions">
         <AppUi::Button data-btn="save" @variant="primary" @onClick={{fn this.save "projectCreate"}} @disableOnSuccess={{true}} @aclContext="project.create">{{t "global.form.save"}}</AppUi::Button>
         <AppUi::Button data-btn="cancel" @variant="default" @onClick={{this.cancel}}>{{t "global.form.cancel"}}</AppUi::Button>
       </div>
-
-    </div>
 
   </div>
 </section>

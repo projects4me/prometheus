@@ -134,7 +134,7 @@
               @confirm={{this.exportModules}}
               @onClose={{this.removeExportDialog}}>
               
-              <div class="form-group">
+              <div>
                 <FormFields::FieldRelateMulti
                   @renderInPlace={{true}}
                   @options={{get-relationships "project" this.store}}
@@ -156,7 +156,7 @@
               @confirm={{this.massUpdateProject}}
               @onClose={{this.removeMassUpdateDialog}}>
 
-              <div class="form-group">
+              <div>
                 <FormFields::FieldRelate
                   @renderInPlace={{true}}
                   @placeholder={{t "views.app.project.create.statusplaceholder"}}

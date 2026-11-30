@@ -60,7 +60,7 @@
                         {{#if progress.loading}}
                           <span class="skeleton-line skeleton-line--xs idea-status-skeleton" data-idea-status-skeleton><span class="sr-only">{{t progress.label}}</span></span>
                         {{else}}
-                          <span class="label {{progress.class}}" data-idea-status>{{t progress.label}}</span>
+                          <AppUi::Tag @variant={{progress.variant}} data-idea-status>{{t progress.label}}</AppUi::Tag>
                         {{/if}}
                       </span>
                     {{/let}}
