@@ -404,3 +404,12 @@ remove|ember-template-lint|no-empty-headings|2|2|2|2|cc239c596a1065fda3404189c7b
 remove|ember-template-lint|no-empty-headings|2|2|2|2|69a3602c1e1e951e42a2ff99fd84b14f6ff52be1|1794614400000|||app/templates/app/settings-loading.hbs
 remove|ember-template-lint|require-input-label|92|8|92|8|b45c2169a0cab1a138702c33f21a9fc3dec517fc|1794614400000|||app/templates/app/settings/email.hbs
 remove|ember-template-lint|require-input-label|237|10|237|10|04fdcaee3638c895a06c0377f19193b642c936d5|1794614400000|||app/templates/app/settings/services.hbs
+remove|ember-template-lint|link-href-attributes|16|10|16|10|7f2df6ce914b719f74333cb09315da7f780a075d|1794614400000|||app/templates/signin.hbs
+remove|ember-template-lint|link-href-attributes|69|14|69|14|657ee97d444301c3062a6a1886ea304bb7e5f62f|1794614400000|||app/templates/signin.hbs
+remove|ember-template-lint|link-href-attributes|75|10|75|10|942419ff9726fcb32d4826fac86b619caea2f884|1794614400000|||app/templates/signin.hbs
+remove|ember-template-lint|no-builtin-form-components|28|14|28|14|8aa5883201820a49d7fd81f1c7151e0bd5aa1160|1794614400000|||app/templates/signin.hbs
+remove|ember-template-lint|no-builtin-form-components|32|14|32|14|fe503d199746c4277ea60f90f809d827a2c9a6ce|1794614400000|||app/templates/signin.hbs
+remove|ember-template-lint|no-invalid-interactive|69|45|69|45|657ee97d444301c3062a6a1886ea304bb7e5f62f|1794614400000|||app/templates/signin.hbs
+remove|ember-template-lint|no-invalid-interactive|75|41|75|41|942419ff9726fcb32d4826fac86b619caea2f884|1794614400000|||app/templates/signin.hbs
+remove|ember-template-lint|require-input-label|39|18|39|18|0588eb5c88f14e566addb02132afedf73a59d516|1794614400000|||app/templates/signin.hbs
+remove|ember-template-lint|link-href-attributes|15|10|15|10|e0e04a7b0b3fc688cf9a9352dbb3ddc870ac4b7b|1794614400000|||app/templates/reset-password.hbs

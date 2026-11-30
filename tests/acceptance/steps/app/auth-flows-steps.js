@@ -31,8 +31,8 @@ export default function (assert) {
 			assert.equal(user.email, email, `User ${userId} has an active account for ${email}`);
 		})
 		.when('User signs in through the form with email $email and password $password', async function (email, password) {
-			await fillIn('input#email', email);
-			await fillIn('input#password', password);
+			await fillIn('input[data-signin-email]', email);
+			await fillIn('input[data-signin-password]', password);
 			await click('[data-signin-submit]');
 			await settled();
 			assert.ok(true, `User submitted the sign-in form as ${email}`);

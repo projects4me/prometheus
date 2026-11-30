@@ -789,6 +789,7 @@
       }
     },
     "signin": {
+      "footer": "© {year} Projects4Me",
       "message": "Please sign in to proceed",
       "workspaceTitle": "The complete workspace to manage your projects",
       "email": "Email",
@@ -805,6 +806,7 @@
       "error": "Invalid email or password",
       "sessionExpired": "Your <b>session</b> has expired. Please sign in again to continue",
       "forgetPassword": {
+        "heading": "Reset your password",
         "title": "<b>Forgot Password</b>",
         "message": "Please enter your email address",
         "email": "Email Address",
@@ -814,6 +816,7 @@
         "backToSignin": "Back to Sign in"
       },
       "resetPassword": {
+        "heading": "Choose a new password",
         "title": "<b>Reset Password</b>",
         "message": "Please enter your new password",
         "password": "New Password",

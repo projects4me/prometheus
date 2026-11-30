@@ -1,121 +1,106 @@
-<div class="row">
-  <div class="col-md-6 app-updates hidden-xs hidden-sm">
-    <div class="content">
-      <h2>
-        {{t "views.signin.workspaceTitle"}}
-      </h2>
-      <img src="/img/pm.png" alt="Project Management">
-    </div>
+<div class="auth-page">
+  <div class="auth-page__brand">
+    <img class="auth-page__logo" alt="" src="/img/app/logo-256.png">
+    <span class="auth-page__name">{{t "application"}}</span>
   </div>
 
-  <div class="col-md-6">
-    <div class="login-container">
-    <div class="login-box">
+  <AppUi::Box class="auth-page__card">
+    <:body>
       {{#if this.forgetPassword}}
-        <div class="login-logo">
-          <a data-toggle-forget-password {{on "click" this.toggleForgetPassword}}><img alt="{{t "application"}}" src="/img/forgot-password.png">
-            <div class="clearfix"></div>{{safe-html (t "views.signin.forgetPassword.title")}}
-          </a>
-        </div>
-        <div class="login-box-body">
-          <p class="title">{{t "views.signin.forgetPassword.message"}}</p>
+        <h1 class="auth-page__title">{{t "views.signin.forgetPassword.heading"}}</h1>
+        <p class="auth-page__subtitle">{{t "views.signin.forgetPassword.message"}}</p>
 
+        <FormFields::FieldText
+          @label={{t "views.signin.forgetPassword.email"}}
+          @placeholder={{t "views.app.user.create.emailplaceholder"}}
+          @type="email"
+          @required={{true}}
+          @value={{this.email}}
+          @data-field="user.email"
+          @lengthRequired={{false}}
+          @validate={{fn this.validateField "forgetPasswordSection" (hash name="email" value=this.email model=(hash email=this.email))}}
+          @message={{this.message.forgetPasswordSection.email}}
+          @mask="email"
+        />
+
+        <AppUi::Button
+          data-reset-password-btn
+          @variant="primary"
+          @fullWidth={{true}}
+          @onClick={{this.sendPasswordResetLink}}
+        >
+          {{t "views.signin.forgetPassword.sendLink"}}
+        </AppUi::Button>
+
+        <AppUi::Button
+          data-back-to-signin
+          @variant="link"
+          @fullWidth={{true}}
+          @icon="angle-left"
+          @onClick={{this.toggleForgetPassword}}
+        >
+          {{t "views.signin.forgetPassword.backToSignin"}}
+        </AppUi::Button>
+      {{else}}
+        <h1 class="auth-page__title">{{t "global.form.signin"}}</h1>
+        {{#if this.errorMessage}}
+          <AppUi::Callout @variant="danger">{{this.errorMessage}}</AppUi::Callout>
+        {{else}}
+          <p class="auth-page__subtitle">{{t "views.signin.message"}}</p>
+        {{/if}}
+
+        <form class="auth-page__form" {{on "submit" this.submitSignin}} method="post" novalidate data-signin-form>
           <FormFields::FieldText
-            @placeholder={{t "views.app.user.create.emailplaceholder" }}
-            @type="text" 
-            @value={{this.email}}
-            @data-field="user.email" 
+            @label={{t "views.signin.email"}}
+            @type="email"
+            @required={{true}}
+            @value={{this.signinEmail}}
+            @data-field="signin.email"
             @lengthRequired={{false}}
-            @validate={{fn this.validateField "forgetPasswordSection" (hash name="email" value=this.email model=(hash email=this.email))}}
-            @message={{this.message.forgetPasswordSection.email}}        
-            @mask="email"
+            autocomplete="email"
+            data-signin-email
+          />
+          <FormFields::FieldText
+            @label={{t "views.signin.password"}}
+            @type="password"
+            @required={{true}}
+            @value={{this.password}}
+            @data-field="signin.password"
+            @lengthRequired={{false}}
+            autocomplete="current-password"
+            data-signin-password
           />
 
-          <div class="text-center">
-            <AppUi::Button
-              data-reset-password-btn
-              type="button" 
-              data-btn="save" 
-              class="btn btn-primary" 
-              @onClick={{this.sendPasswordResetLink}}
-            >
-              {{t "views.signin.forgetPassword.sendLink"}}
-            </AppUi::Button>
-
-            <AppUi::Button
-              data-back-to-signin
-              type="button" 
-              data-btn="save" 
-              class="btn btn-default"
-              @onClick={{this.toggleForgetPassword}} 
-            >
-              <AppUi::Icon @name="angle-left" />
-              {{t "views.signin.forgetPassword.backToSignin"}}
-            </AppUi::Button>        
-          </div>
-        </div>
-      {{else}}
-        <div class="login-logo">
-          <a><img alt="{{t "application"}}" src="/img/app/logo-256.png"><div class="clearfix"></div>{{safe-html (t "views.signin.title")}}</a>
-        </div>
-        {{!-- /.login-logo --}}
-        <div class="login-box-body">
-          {{#if this.errorMessage}}
-            <p class="login-box-msg">{{this.errorMessage}}</p>
-          {{else}}
-            <p class="login-box-msg">{{t "views.signin.message"}}</p>
-          {{/if}}
-
-          <form {{on "submit" this.submitSignin}} method="post" data-signin-form>
-            <div class="form-group has-feedback">
-              <Input id='email' class='form-control' placeholder={{t "views.signin.email"}} @value={{this.signinEmail}}/>
-              <span class="glyphicon glyphicon-envelope form-control-feedback"></span>
-            </div>
-            <div class="form-group has-feedback">
-              <Input id='password' class='form-control' @type='password' placeholder={{t "views.signin.password"}} @value={{this.password}}/>
-              <span class="glyphicon glyphicon-lock form-control-feedback"></span>
-            </div>
-            <div class="row">
-
-              <div class="col-sm-12 text-center">
-                <div class="checkbox icheck">
-                  <input type="checkbox" {{on "change" this.setRememberMe}} checked={{this.rememberMe}}>
-                  <label>{{t "views.signin.remember"}}</label>
-                </div>
-              </div>
-
-              <div class="col-xs-12">
-                <button
-                  type="submit"
-                  class="btn btn-primary btn-block btn-flat {{unless this.canSubmitSignIn 'disabled'}}"
-                  disabled={{not this.canSubmitSignIn}}
-                  aria-disabled={{if this.canSubmitSignIn "false" "true"}}
-                  data-signin-submit
-                >
-                  {{t "global.form.signin"}}
-                </button>
-              </div>
-
-            </div>
-          </form>
-
-          <div class="row" data-signin="lang-forget">
-            <div class="col-md-4 col-xs-12">
-              <AppUi::Language
-                @placeholder={{t "views.app.user.create.languageplaceholder"}}
-                @value={{this.preferredLanguage}}
-                @onchange={{this.updateLanguage}}
-              />
+          <div class="auth-page__row">
+            <FormFields::FieldCheckbox
+              @label={{t "views.signin.remember"}}
+              @checked={{this.rememberMe}}
+              @select={{this.setRememberMe}}
+            />
+            <a class="auth-page__link" href="#" data-toggle-forget-password {{on "click" this.toggleForgetPassword}}>{{t "views.signin.forgot"}}</a>
           </div>
 
-            <div class="col-md-8 col-xs-12 text-right">
-              <a data-toggle-forget-password {{on "click" this.toggleForgetPassword}}>{{t "views.signin.forgot"}}</a><br>
-            </div>
-          </div>      
+          <button
+            type="submit"
+            class="app-ui-button app-ui-button--primary app-ui-button--block"
+            disabled={{not this.canSubmitSignIn}}
+            aria-disabled={{if this.canSubmitSignIn "false" "true"}}
+            data-signin-submit
+          >
+            {{t "global.form.signin"}}
+          </button>
+        </form>
+
+        <div class="auth-page__language" data-signin="lang-forget">
+          <AppUi::Language
+            @placeholder={{t "views.app.user.create.languageplaceholder"}}
+            @value={{this.preferredLanguage}}
+            @onchange={{this.updateLanguage}}
+          />
         </div>
       {{/if}}
-      {{!-- /.login-box-body --}}
-    </div>
-    </div>
-  </div>
+    </:body>
+  </AppUi::Box>
+
+  <p class="auth-page__footer">{{t "views.signin.footer" year=this.year}}</p>
 </div>

@@ -18,6 +18,17 @@ import ENV from "prometheus/config/environment";
  */
 export default class SignInController extends PrometheusCreateController {
     /**
+     * The current year, shown in the footer line of the card.
+     *
+     * @property year
+     * @type Number
+     * @public
+     */
+    get year() {
+        return new Date().getFullYear();
+    }
+
+    /**
      * The intl library service that is used in order to get the translations
      *
      * @property intl
@@ -287,7 +298,8 @@ export default class SignInController extends PrometheusCreateController {
      *
      * @method toggleForgetPassword
      */
-    @action toggleForgetPassword() {
+    @action toggleForgetPassword(event) {
+        event?.preventDefault?.();
         this.forgetPassword = !this.forgetPassword;
     }
 

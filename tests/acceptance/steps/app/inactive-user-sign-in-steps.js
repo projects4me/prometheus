@@ -27,8 +27,8 @@ export default function (assert) {
 			assert.equal(user.accountStatus, 'inactive', `User ${userId} is inactive`);
 		})
 		.when('User submits sign-in with inactive account credentials', async function () {
-			await fillIn('input#email', INACTIVE_SIGN_IN_EMAIL);
-			await fillIn('input#password', INACTIVE_SIGN_IN_PASSWORD);
+			await fillIn('input[data-signin-email]', INACTIVE_SIGN_IN_EMAIL);
+			await fillIn('input[data-signin-password]', INACTIVE_SIGN_IN_PASSWORD);
 			await click('[data-signin-submit]');
 			await settled();
 			assert.ok(true, 'User submitted sign-in with inactive account credentials');

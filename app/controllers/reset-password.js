@@ -17,6 +17,17 @@ import { action } from '@ember/object';
  * @author Rana Nouman <ranamnouman@gmail.com>
  */
 export default class ResetPasswordController extends PrometheusCreateController {
+    /**
+     * The current year, shown in the footer line of the card.
+     *
+     * @property year
+     * @type Number
+     * @public
+     */
+    get year() {
+        return new Date().getFullYear();
+    }
+
 	/**
 	 * This property is used to bind with password field.
 	 *
