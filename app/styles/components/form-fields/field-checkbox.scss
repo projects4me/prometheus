@@ -1,52 +1,96 @@
-/* FormFields::FieldCheckbox (labelled): crimson and square, with or without a .form-field ancestor */
-.form-checkbox {
-  input[type="checkbox"]:checked + label::before {
-    background-color: var(--p4m-color-brand);
-    border-color: var(--p4m-color-brand);
+// FormFields::FieldCheckbox (labelled): our own box, label and check mark; the native input stays in the
+// markup (visually hidden) so keyboard, form and test behaviour are the browser's.
+.field-checkbox {
+  position: relative;
+  display: inline-flex;
+  align-items: flex-start;
+  gap: var(--p4m-space-8);
+  margin: 0;
+  padding: 0;
+  font-weight: var(--p4m-font-weight-body);
+  color: var(--p4m-color-text);
+  cursor: pointer;
+
+  .field-checkbox__input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    opacity: 0;
+    overflow: hidden;
   }
 
-  input[type="checkbox"]:focus + label::before {
-    outline: 1px solid var(--p4m-color-brand);
+  // The box stays on the first line when the label wraps.
+  .field-checkbox__box {
+    position: relative;
+    flex: none;
+    box-sizing: border-box;
+    width: var(--p4m-space-17);
+    height: var(--p4m-space-17);
+    margin-top: var(--p4m-space-1);
+    background-color: var(--p4m-color-surface);
+    border: var(--p4m-border-width-1) solid var(--p4m-color-border-strong);
+    border-radius: var(--p4m-radius-none);
+    transition:
+      background-color var(--p4m-duration-fast) var(--p4m-ease-in-out),
+      border-color var(--p4m-duration-fast) var(--p4m-ease-in-out);
+
+    // The check mark, drawn with borders so no icon font is needed.
+    &::after {
+      content: "";
+      position: absolute;
+      top: 10%;
+      left: 32%;
+      width: 28%;
+      height: 55%;
+      border: solid var(--p4m-color-surface);
+      border-width: 0 var(--p4m-border-width-2) var(--p4m-border-width-2) 0;
+      transform: rotate(45deg) scale(0);
+      transition: transform var(--p4m-duration-fast) var(--p4m-ease-in-out);
+    }
+  }
+
+  .field-checkbox__label {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .field-checkbox__input:hover + .field-checkbox__box {
+    border-color: var(--p4m-color-text-faint);
+  }
+
+  .field-checkbox__input:checked + .field-checkbox__box {
+    background-color: var(--p4m-color-brand);
+    border-color: var(--p4m-color-brand);
+
+    &::after {
+      transform: rotate(45deg) scale(1);
+    }
+  }
+
+  .field-checkbox__input:focus-visible + .field-checkbox__box {
+    outline: var(--p4m-border-width-2) solid var(--p4m-color-brand);
     outline-offset: 1px;
   }
 
-  input[type="checkbox"]:disabled + label {
+  .field-checkbox__input:disabled ~ .field-checkbox__box,
+  .field-checkbox__input:disabled ~ .field-checkbox__label {
     cursor: not-allowed;
     opacity: 0.65;
   }
 
-  label::before {
-    border-radius: var(--p4m-radius-none);
-  }
+  // @size="sm": a 14px box, matching the list checkboxes
+  &.field-checkbox--sm {
+    gap: var(--p4m-space-6);
 
-  /* @size="sm": a 14px box, matching the list checkboxes (fa-square-o) */
-  &.form-checkbox-sm {
-    min-height: 14px;
-    margin-top: 0;
-    margin-bottom: 0;
-
-    label {
-      min-height: 14px;
-      line-height: 14px;
-      padding-left: 4px;
-    }
-
-    label::before {
+    .field-checkbox__box {
       width: 14px;
       height: 14px;
-      margin-left: -20px;
-      top: 0;
+      margin-top: 0;
     }
 
-    label::after {
-      width: 14px;
-      height: 14px;
-      font-size: 9px;
+    .field-checkbox__label {
       line-height: 14px;
-      padding: 0;
-      text-align: center;
-      margin-left: -20px;
-      top: 0;
     }
   }
 }

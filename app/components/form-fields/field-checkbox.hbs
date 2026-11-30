@@ -1,8 +1,9 @@
 <AccessControl @aclContext={{@aclContext}}>
   {{#if @label}}
-    <div class="checkbox checkbox-primary form-checkbox {{if this.isSmall "form-checkbox-sm"}}">
+    <label class="field-checkbox {{if this.isSmall "field-checkbox--sm"}}" for={{this.inputId}}>
       <input
         type="checkbox"
+        class="field-checkbox__input"
         id={{this.inputId}}
         {{on "input" this.onSelect}}
         data-select={{@data-select}}
@@ -10,8 +11,9 @@
         disabled={{@disabled}}
         ...attributes
       />
-      <label for={{this.inputId}}>{{@label}}</label>
-    </div>
+      <span class="field-checkbox__box" aria-hidden="true"></span>
+      <span class="field-checkbox__label">{{@label}}</span>
+    </label>
   {{else}}
     <input
       type="checkbox"

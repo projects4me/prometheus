@@ -1,8 +1,8 @@
-//++++++SWITCH CONTROL+++++++
+// FormFields::FieldSwitch: pill track with a sliding knob, brand colour when on.
 $toggle-control-speed: 0.15s;
 $toggle-control-ease: ease-in;
 
-.switch-control {
+.field-switch {
   --toggle-width: 30px;
   --toggle-height: 15px;
   --toggle-gutter: 1px;
@@ -20,7 +20,7 @@ $toggle-control-ease: ease-in;
   top: 0;
   user-select: none;
 
-  input {
+  .field-switch__input {
     position: absolute;
     opacity: 0;
     cursor: pointer;
@@ -28,15 +28,20 @@ $toggle-control-ease: ease-in;
     width: 0;
   }
 
-  input:checked ~ .control {
-    background-color: var(--p4m-color-link);
+  .field-switch__input:focus-visible ~ .field-switch__track {
+    outline: var(--p4m-border-width-2) solid var(--p4m-color-brand);
+    outline-offset: 1px;
+  }
+
+  .field-switch__input:checked ~ .field-switch__track {
+    background-color: var(--p4m-color-brand);
 
     &:after {
       transform: translateX(var(--toggle-translate-x));
     }
   }
 
-  .control {
+  .field-switch__track {
     position: absolute;
     top: 0;
     left: 0;
@@ -61,17 +66,17 @@ $toggle-control-ease: ease-in;
   }
 }
 
-.switch-control--sm {
+.field-switch--sm {
   --toggle-width: 24px;
   --toggle-height: 12px;
 }
 
-.switch-control--md {
+.field-switch--md {
   --toggle-width: 30px;
   --toggle-height: 15px;
 }
 
-.switch-control--lg {
+.field-switch--lg {
   --toggle-width: 36px;
   --toggle-height: 18px;
 }

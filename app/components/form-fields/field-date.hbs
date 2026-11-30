@@ -13,32 +13,38 @@
       @data-field={{@data-field}}
     />
   {{else}}
-    <div data-field={{@data-field}} class="form-field ember-view field-date">
-      {{! The rule takes a date input for a button and reports aria-invalid and aria-describedby twice on one node, which a todo can't record. }}
-      {{! template-lint-disable no-unsupported-role-attributes }}
-      <input type="date" placeholder={{@placeholder}} class="form-control input-sm data-input"
-        value={{@value}} min={{this.min}} max={{this.max}} disabled={{@disabled}}
-        aria-invalid="true" aria-describedBy={{@data-field}} autocomplete="off"
-        {{on "change" this.onDateChange}}
-        {{on "focusout" this.enableValidation}}
-        {{on "blur" (fn this.validate)}} />
-      {{! template-lint-enable no-unsupported-role-attributes }}
-      <span class="highlight"></span>
-      <span class="bar"></span>
+    {{#let (unique-id) as |inputId|}}
+      <div data-field={{@data-field}} class={{concat "form-field field-date ember-view" (if this.isInvalid " is-invalid")}}>
+        <div class="field-date__label-row">
+          <label class="field-date__label" for={{inputId}}>
+            {{@label}}
+            {{#if @required}}<span class="field-date__required" aria-hidden="true">*</span>{{/if}}
+          </label>
+          {{#if @info}}
+            <button type="button" class="field-date__info" aria-label={{@info}} {{tooltip @info}}>
+              <AppUi::Icon @name="info-circle" />
+            </button>
+          {{/if}}
+        </div>
 
-      <FormFields::Label
-        @label={{@label}}
-        @showFieldInfo={{@showFieldInfo}}
-        @info={{@info}}
-        @data-field={{@data-field}}
-        @required={{@required}}
-      />
+        {{! The rule takes a date input for a button and reports the aria attributes as unsupported. }}
+        {{! template-lint-disable no-unsupported-role-attributes }}
+        <input id={{inputId}} type="date" placeholder={{@placeholder}} class="field-date__input data-input"
+          value={{@value}} min={{this.min}} max={{this.max}} disabled={{@disabled}}
+          aria-required={{if @required "true"}} aria-invalid={{if this.isInvalid "true" "false"}}
+          aria-describedby={{this.messageId}} autocomplete="off"
+          {{on "change" this.onDateChange}}
+          {{on "focusout" this.enableValidation}}
+          {{on "blur" (fn this.validate)}} />
+        {{! template-lint-enable no-unsupported-role-attributes }}
 
-      {{#if (and @message this.shouldValidate)}}
-        <span class="error text-red" id={{@data-field}}>
-          {{@message}}
+        <span class="field-date__message" id={{this.messageId}} aria-live="polite" role={{if this.isInvalid "alert"}}>
+          {{#if this.isInvalid}}
+            <AppUi::Icon @name="warning" />
+            <span>{{@message}}</span>
+          {{/if}}
         </span>
-      {{/if}}
-    </div>
+      </div>
+    {{/let}}
   {{/if}}
 </AccessControl>

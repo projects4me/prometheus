@@ -21,7 +21,7 @@ module('Integration | Component | field-date', function (hooks) {
                 @minDate="2026-01-01" @maxDate="2026-12-31" />
         `);
 
-        const input = this.element.querySelector('input[type="date"].form-control');
+        const input = this.element.querySelector('input[type="date"].field-date__input');
         assert.equal(input.value, '2026-03-04');
         assert.equal(input.min, '2026-01-01');
         assert.equal(input.max, '2026-12-31');

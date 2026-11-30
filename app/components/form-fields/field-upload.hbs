@@ -1,11 +1,12 @@
 <AccessControl @aclContext={{@aclContext}}>
-  <div class="form-field ember-view">
+  <div class="form-field field-upload ember-view">
 
-    <div class="dropzone-field">
+    <div class="field-upload__zone">
+      {{#let (unique-id) as |inputId|}}
       {{#let (file-queue name="photos" onFileAdded=@uploadFile) as |queue|}}
       <FileDropzone @queue={{queue}} as |dropzone|>
         {{#if dropzone.active}}
-        <p class="dropzone-active">
+        <p class="field-upload__text is-active">
 
           {{t "global.form.upload.dash"}}
           {{t "global.form.upload.drop"}}
@@ -13,21 +14,20 @@
 
         </p>
         {{else if queue.files.length}}
-        <p class="dropzone-uploading">
+        <p class="field-upload__text is-uploading">
           {{t "global.form.upload.uploading" length=queue.files.length progress=queue.progress}}
         </p>
         {{else}}
-        <p class="dropzone-ready">
+        <p class="field-upload__text is-ready">
           {{#if dropzone.supported}}
           {{t "global.form.upload.drag"}}
           {{/if}}
-          <a href="javascript:void(0);" tabindex="0">
-            <label for="file-upload">{{@label}}</label>
-            <input type="file" id="file-upload" {{queue.selectFile}}>
-          </a>
+          <label class="field-upload__label" for={{inputId}}>{{@label}}</label>
+          <input type="file" class="field-upload__input" id={{inputId}} {{queue.selectFile}}>
         </p>
         {{/if}}
       </FileDropzone>
+      {{/let}}
       {{/let}}
     </div>
     
