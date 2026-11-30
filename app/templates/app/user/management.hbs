@@ -26,8 +26,8 @@
             />
           </:search>
           <:bulkActions>
-            <div class="btn-group">
-              <AppUi::Button data-btn="delete" type="button" class="btn btn-default btn-sm" aria-label={{t "global.form.delete"}} {{tooltip (t "global.form.delete")}} @onClick={{this.deleteSelectedUsers}} @aclContext="user.delete">
+            <div>
+              <AppUi::Button data-btn="delete" type="button" @variant="default" @size="sm" aria-label={{t "global.form.delete"}} {{tooltip (t "global.form.delete")}} @onClick={{this.deleteSelectedUsers}} @aclContext="user.delete">
                 <AppUi::Icon @name="trash-o" />
               </AppUi::Button>
             </div>

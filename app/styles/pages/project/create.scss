@@ -1,0 +1,29 @@
+// Project create and edit page (templates/app/projects/create.hbs, root class .create-project): the form card, the
+// people and issue type cards beside it, and the action row below.
+
+.create-project {
+  &__grid {
+    align-items: start;
+    display: grid;
+    gap: var(--p4m-space-16);
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+
+    @media (max-width: 860px) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  &__main,
+  &__side {
+    display: flex;
+    flex-direction: column;
+    gap: var(--p4m-space-16);
+    min-width: 0;
+  }
+
+  &__actions {
+    display: flex;
+    gap: var(--p4m-space-8);
+    grid-column: 1 / -1;
+  }
+}

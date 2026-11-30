@@ -1,0 +1,38 @@
+// Auth status page (templates/auth-status.hbs, root class .auth-status): the session facts and the event log.
+
+.auth-status {
+  &__grid {
+    align-items: start;
+    display: grid;
+    gap: var(--p4m-space-16);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+
+    @media (max-width: 860px) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  &__table {
+    border-collapse: collapse;
+    width: 100%;
+
+    th,
+    td {
+      border-bottom: 1px solid var(--p4m-color-border);
+      overflow-wrap: anywhere;
+      padding: var(--p4m-space-8) var(--p4m-space-12);
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      font-weight: 600;
+    }
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--p4m-space-8);
+  }
+}

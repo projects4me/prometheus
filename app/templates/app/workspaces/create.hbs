@@ -1,24 +1,16 @@
-<section class="content-header">
-  <h1>
-    {{t "views.app.workspace.create.header"}}
-  </h1>
-</section>
+<AppUi::PageHead @title={{t "views.app.workspace.create.header"}} />
 
-<section class="content">
-  <div class="row">
-    <AccessControl @aclContext="workspace.create">
-      <div class="col-md-8">
-        <Workspace::DetailsForm
-          @model={{this.model}}
-          @message={{this.message}}
-          @validateField={{this.validateField}}
-          @usersList={{this.usersList}}
-          @selectRelated={{fn this.selectRelated this.model 'managerId'}}
-          @aclContext="workspace.create"
-          @onSave={{fn this.save "workspaceCreate"}}
-          @onCancel={{this.cancel}}
-        />
-      </div>
-    </AccessControl>
-  </div>
+<section class="workspace-create">
+  <AccessControl @aclContext="workspace.create">
+    <Workspace::DetailsForm
+      @model={{this.model}}
+      @message={{this.message}}
+      @validateField={{this.validateField}}
+      @usersList={{this.usersList}}
+      @selectRelated={{fn this.selectRelated this.model 'managerId'}}
+      @aclContext="workspace.create"
+      @onSave={{fn this.save "workspaceCreate"}}
+      @onCancel={{this.cancel}}
+    />
+  </AccessControl>
 </section>
