@@ -20,9 +20,9 @@
     @closeOnSelect={{false}}
     @data-field="workspace.invite.people"
   />
-  <p class="text-muted" data-test-invite-hint>{{t "views.app.workspace.invite.hint" count=@workspace.projectCount}}</p>
+  <p class="workspace-settings__muted" data-test-invite-hint>{{t "views.app.workspace.invite.hint" count=@workspace.projectCount}}</p>
 
   {{#each this.errors as |message|}}
-    <div class="alert alert-danger" data-test-invite-error>{{message}}</div>
+    <AppUi::Callout @variant="danger" data-test-invite-error>{{message}}</AppUi::Callout>
   {{/each}}
 </AppUi::Modal>

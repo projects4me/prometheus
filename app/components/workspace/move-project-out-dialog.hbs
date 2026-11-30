@@ -17,12 +17,12 @@
     @renderInPlace={{true}}
     @data-field="workspace.moveOut.target"
   />
-  <p class="text-muted" data-test-move-out-hint>{{t "views.app.workspace.moveOut.hint"}}</p>
+  <p class="workspace-settings__muted" data-test-move-out-hint>{{t "views.app.workspace.moveOut.hint"}}</p>
 
   {{#if @project.runsInProgress}}
-    <div class="callout callout-warning" data-test-move-out-runs>
+    <AppUi::Callout @variant="warning" data-test-move-out-runs>
       {{t "views.app.workspace.moveOut.runs" count=@project.runsInProgress project=@project.name}}
-    </div>
+    </AppUi::Callout>
   {{/if}}
 
   <h4>{{t "views.app.workspace.moveOut.whenItMoves"}}</h4>
@@ -33,6 +33,6 @@
   </ul>
 
   {{#each this.errors as |message|}}
-    <div class="alert alert-danger" data-test-move-out-error>{{message}}</div>
+    <AppUi::Callout @variant="danger" data-test-move-out-error>{{message}}</AppUi::Callout>
   {{/each}}
 </AppUi::Modal>

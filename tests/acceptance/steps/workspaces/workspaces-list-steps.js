@@ -35,6 +35,6 @@ export default function (assert) {
 			assert.deepEqual(shown, names.split(',').map((n) => n.trim()), 'row order');
 		})
 		.then('The workspaces list says "$message"', function (message) {
-			assert.ok(document.querySelector('.content').textContent.includes(message), message);
+			assert.ok(document.querySelector('.workspaces-list').textContent.includes(message), message);
 		});
 }

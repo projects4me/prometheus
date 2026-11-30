@@ -1,14 +1,14 @@
 <AppUi::Box @variant="info" class="workspace-settings-agents" @noPadding={{true}}>
   <:header>
-    <h3 class="box-title">{{t "views.app.workspace.settings.agents.title"}}</h3>
+    <h3>{{t "views.app.workspace.settings.agents.title"}}</h3>
   </:header>
   <:body>
-    <ul class="nav nav-stacked">
+    <ul class="workspace-settings__links">
       {{#each this.links as |link|}}
         <li data-agents-link={{link.name}}>
-          <LinkTo @route={{link.route}}>
+          <LinkTo @route={{link.route}} class="workspace-settings__link">
             {{t link.label}}
-            <span class="pull-right badge bg-blue" data-count>{{link.display}}</span>
+            <span class="app-ui-tabs__count" data-count>{{link.display}}</span>
           </LinkTo>
         </li>
       {{/each}}

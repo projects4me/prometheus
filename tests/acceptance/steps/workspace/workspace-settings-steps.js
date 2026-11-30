@@ -163,7 +163,7 @@ export default function (assert) {
         })
         .then('The workspace settings Projects tab is open', function () {
             assert.dom('.workspace-settings [data-tab="projects"]').exists();
-            assert.dom('.workspace-settings .nav-tabs li.active [data-tab="projects"]').exists('Projects tab is active');
+            assert.dom('.workspace-settings [data-tab="projects"][aria-selected="true"]').exists('Projects tab is active');
             assert.dom('.workspace-details-form').exists('details form is shown');
         })
         .given('Service client "$name" of kind runtime exists with status "$status"', async function (name, status) {
@@ -209,7 +209,7 @@ export default function (assert) {
         })
         .then('The Environment tab shows runtime "$name" online and $count repositories with base branches', function (name, count) {
             assert.dom('.workspace-environment-runtime [data-test-environment-runtime]').includesText(name);
-            assert.dom('.workspace-environment-runtime [data-test-environment-dot].text-green').exists();
+            assert.dom('.workspace-environment-runtime [data-test-environment-dot].workspace-settings__dot--online').exists();
             assert.dom('.workspace-environment-repositories [data-repository-id]').exists({ count: parseInt(count, 10) });
             assert.dom('.workspace-environment-repositories [data-test-repository-branch]').exists({ count: parseInt(count, 10) });
             let projects = [...document.querySelectorAll('.workspace-environment-repositories [data-test-repository-project]')].map((cell) => cell.textContent.trim());
