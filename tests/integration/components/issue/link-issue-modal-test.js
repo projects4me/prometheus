@@ -224,7 +224,7 @@ module('Integration | Component | issue/link-issue-modal', function (hooks) {
 		await click('[data-btn="save"]');
 		assert.deepEqual(this.linkCalls, [['2:relates', '3:relates']]);
 		assert.deepEqual(rowIds(this.element), ['3']);
-		assert.dom('[data-test-link-issue-row="3"] [data-test-link-issue-error]').hasText('It would make a cycle').hasClass('text-red');
+		assert.dom('[data-test-link-issue-row="3"] [data-test-link-issue-error]').hasText('It would make a cycle').hasClass('link-issue-error');
 		assert.dom('[data-test-link-issue-modal]').exists('still open');
 		assert.strictEqual(this.changed, 1, 'the box refreshes');
 		assert.strictEqual(this.closed, 0);
@@ -254,7 +254,7 @@ module('Integration | Component | issue/link-issue-modal', function (hooks) {
 			await show();
 			assert.dom('.app-ui-modal__title').hasText('Link #1 Parent subject');
 			assert.dom('[data-test-link-issue-relations] button').exists({ count: 7 });
-			assert.dom('[data-test-link-issue-relation="relates"]').hasClass('active');
+			assert.dom('[data-test-link-issue-relation="relates"]').hasClass('app-ui-button--primary');
 			assert.dom('[data-test-link-issue-scope]').exists();
 			assert.dom('[data-test-link-issue-rows]').doesNotExist();
 			assert.dom('[data-btn="save"]').isDisabled();
@@ -265,7 +265,7 @@ module('Integration | Component | issue/link-issue-modal', function (hooks) {
 			await tick(2);
 			await tick(3);
 			await click('[data-test-link-issue-relation="blocks"]');
-			assert.dom('[data-test-link-issue-relation="blocks"]').hasClass('active');
+			assert.dom('[data-test-link-issue-relation="blocks"]').hasClass('app-ui-button--primary');
 			assert.dom('[data-btn="save"]').hasText('Link 2 issues');
 			await click('[data-btn="save"]');
 			assert.deepEqual(this.linkCalls, [['2:blocks', '3:blocks']]);

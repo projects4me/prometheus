@@ -14,13 +14,13 @@
   <div class="gantt-edit-sheet-head">
     <AppUi::StatusLabel @status={{@issue.status}} />
     {{#if this.progress}}
-      <span class="text-muted" data-test-gantt-edit-progress>{{t "views.app.gantt.editSheet.done" percent=this.progress}}</span>
+      <span class="gantt-edit-sheet-muted" data-test-gantt-edit-progress>{{t "views.app.gantt.editSheet.done" percent=this.progress}}</span>
     {{/if}}
     <div class="gantt-edit-sheet-subject" data-test-gantt-edit-subject>{{@issue.subject}}</div>
   </div>
 
   {{#if this.error}}
-    <p class="text-red" data-test-gantt-edit-error>{{this.error}}</p>
+    <AppUi::Callout @variant="danger" data-test-gantt-edit-error>{{this.error}}</AppUi::Callout>
   {{/if}}
 
   <div class="gantt-edit-sheet-dates">
@@ -29,41 +29,37 @@
   </div>
   <div class="gantt-edit-sheet-shift">
     {{#each this.shifts as |shift|}}
-      <button type="button" class="btn btn-default" data-test-gantt-edit-shift={{shift.days}} {{on "click" (fn this.shift shift.days)}}>{{t (concat "views.app.gantt.editSheet." shift.key)}}</button>
+      <AppUi::Button @variant="default" data-test-gantt-edit-shift={{shift.days}} @onClick={{fn this.shift shift.days}}>{{t (concat "views.app.gantt.editSheet." shift.key)}}</AppUi::Button>
     {{/each}}
   </div>
-  <p class="text-muted" data-test-gantt-edit-duration>{{this.duration}}</p>
+  <p class="gantt-edit-sheet-muted" data-test-gantt-edit-duration>{{this.duration}}</p>
 
-  <div class="box box-default gantt-edit-sheet-depends">
-    <div class="box-header with-border">
-      <h3 class="box-title">{{t "views.app.gantt.editSheet.dependsOn"}}</h3>
-    </div>
-    <div class="box-body">
+  <AppUi::Box class="gantt-edit-sheet-depends">
+    <:header>{{t "views.app.gantt.editSheet.dependsOn"}}</:header>
+    <:body>
       {{#each this.blockers key="link.id" as |row|}}
         <div class="gantt-edit-sheet-link" data-test-gantt-edit-blocker={{row.issue.id}}>
           <span><strong>{{call this.label row.issue}}</strong> {{row.issue.subject}}</span>
-          <button type="button" class="btn btn-box-tool" aria-label={{t "views.app.gantt.editSheet.removeDependency"}} data-test-gantt-edit-remove={{row.issue.id}} {{on "click" (fn this.remove row.link)}}><AppUi::Icon @name="times" /></button>
+          <AppUi::Button @variant="ghost" @size="xs" @iconOnly={{true}} aria-label={{t "views.app.gantt.editSheet.removeDependency"}} data-test-gantt-edit-remove={{row.issue.id}} @onClick={{fn this.remove row.link}}><AppUi::Icon @name="times" /></AppUi::Button>
         </div>
       {{else}}
-        <p class="text-muted" data-test-gantt-edit-no-blockers>{{t "views.app.gantt.editSheet.noBlockers"}}</p>
+        <p class="gantt-edit-sheet-muted" data-test-gantt-edit-no-blockers>{{t "views.app.gantt.editSheet.noBlockers"}}</p>
       {{/each}}
-      <button type="button" class="btn btn-default" data-test-gantt-edit-add {{on "click" this.openLink}}>{{t "views.app.gantt.editSheet.addDependency"}}</button>
-    </div>
-  </div>
+      <AppUi::Button @variant="default" data-test-gantt-edit-add @onClick={{this.openLink}}>{{t "views.app.gantt.editSheet.addDependency"}}</AppUi::Button>
+    </:body>
+  </AppUi::Box>
 
   {{#if this.blocked.length}}
-    <div class="box box-default gantt-edit-sheet-blocks">
-      <div class="box-header with-border">
-        <h3 class="box-title">{{t "views.app.gantt.editSheet.blocks"}}</h3>
-      </div>
-      <div class="box-body">
+    <AppUi::Box class="gantt-edit-sheet-blocks">
+      <:header>{{t "views.app.gantt.editSheet.blocks"}}</:header>
+      <:body>
         {{#each this.blocked as |issue|}}
           <div class="gantt-edit-sheet-link" data-test-gantt-edit-blocked={{issue.id}}>
             <span><strong>{{call this.label issue}}</strong> {{issue.subject}}</span>
           </div>
         {{/each}}
-      </div>
-    </div>
+      </:body>
+    </AppUi::Box>
   {{/if}}
 </AppUi::Modal>
 

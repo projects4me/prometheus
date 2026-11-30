@@ -9,10 +9,10 @@
 .gantt-grid-row.gantt-ghost-row {
   color: var(--p4m-color-text-muted);
   cursor: default;
-  background: repeating-linear-gradient(45deg, var(--p4m-grey-45), var(--p4m-grey-45) 3px, var(--p4m-color-surface) 3px, var(--p4m-color-surface) 6px);
+  background: repeating-linear-gradient(45deg, var(--p4m-color-surface-muted), var(--p4m-color-surface-muted) 3px, var(--p4m-color-surface) 3px, var(--p4m-color-surface) 6px);
 
   &:hover {
-    background: repeating-linear-gradient(45deg, var(--p4m-grey-45), var(--p4m-grey-45) 3px, var(--p4m-color-surface) 3px, var(--p4m-color-surface) 6px);
+    background: repeating-linear-gradient(45deg, var(--p4m-color-surface-muted), var(--p4m-color-surface-muted) 3px, var(--p4m-color-surface) 3px, var(--p4m-color-surface) 6px);
   }
 
   .gantt-ghost-code {
@@ -27,7 +27,7 @@
   min-width: 20px;
   border: 1px dashed var(--p4m-color-brand);
   border-radius: var(--p4m-radius-none);
-  background: var(--p4m-grey-45);
+  background: var(--p4m-color-surface-muted);
   box-shadow: none;
   box-sizing: border-box;
   cursor: default;

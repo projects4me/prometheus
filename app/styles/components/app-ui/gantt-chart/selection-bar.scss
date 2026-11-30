@@ -7,7 +7,7 @@
   z-index: 5;
   padding: 8px 10px;
   background: var(--p4m-color-surface);
-  border-top: 1px solid var(--p4m-slate-155);
+  border-top: 1px solid var(--p4m-color-border);
 
   .gantt-selection-bar-head {
     display: flex;
@@ -21,18 +21,24 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+    font-weight: var(--p4m-font-weight-600);
   }
 
   .gantt-selection-bar-summary {
     font-size: 12px;
     margin: 2px 0 8px;
+    color: var(--p4m-color-text-muted);
+  }
+
+  .gantt-selection-bar-conflict {
+    color: var(--p4m-color-danger);
   }
 
   .gantt-selection-bar-actions {
     display: flex;
     gap: 6px;
 
-    .btn {
+    .app-ui-button {
       flex: 1;
     }
   }

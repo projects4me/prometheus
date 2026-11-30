@@ -88,3 +88,23 @@
     }
   }
 }
+
+// Notes and errors inside Issue::LinkIssueModal (they replace the legacy text-muted / text-red / small utilities).
+.link-issue-modal {
+  .link-issue-note {
+    margin: 0;
+    color: var(--p4m-color-text-muted);
+    font-size: var(--p4m-font-size-sm);
+  }
+
+  .link-issue-error {
+    color: var(--p4m-color-danger);
+    font-size: var(--p4m-font-size-sm);
+  }
+
+  .link-issue-phone-results {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+}
