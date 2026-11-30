@@ -72,7 +72,6 @@
     "components/app-ui/loader.scss": 1,
     "components/form-fields/field-switch.scss": 2,
     "components/form-fields/form-field.scss": 1,
-    "components/issue/issue-details.scss": 1,
     "components/issue/issue-planning.scss": 1,
     "components/role/permissions.scss": 2,
     "components/user-profile/skills.scss": 2,
