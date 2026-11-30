@@ -199,7 +199,7 @@ span[id="#"]{
   }
 }
 
-// .search .app-dropdown-btn (height and width) moved to modules/document-wiki/app-wide-overrides.scss (aprom-5097).
+// .search .app-ui-dropdown__trigger (height and width) moved to modules/document-wiki/app-wide-overrides.scss (aprom-5097).
 .search {
   display: inline-flex;
   align-items: baseline;
@@ -247,30 +247,6 @@ span[id="#"]{
     color: var(--p4m-color-text-disabled);
   }
 
-}
-
-.dotted-circle-add {
-  background: transparent;
-  border: 0.3rem dashed var(--p4m-slate-355);
-  color: var(--p4m-slate-355);
-  height: 3rem;
-  width: 3rem;
-  border-radius: var(--p4m-radius-round);
-  -moz-border-radius: var(--p4m-radius-round);
-  -webkit-border-radius: var(--p4m-radius-round);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-
-  &:hover {
-    border-color: var(--p4m-color-brand);
-    color: var(--p4m-color-brand);
-  }
-
-  ion.ion-md-add {
-    font-size: 2.5rem;
-    color: inherit;
-  }
 }
 
 .box-header-no-content:before,

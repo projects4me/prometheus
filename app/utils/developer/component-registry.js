@@ -41,6 +41,16 @@ export const ENTRIES = [
         variants: ['default', 'primary', 'success', 'danger', 'danger-solid', 'link', 'ghost']
     },
     {
+        name: 'dotted-add-button',
+        label: 'Dotted add button',
+        group: 'Actions',
+        status: 'stable',
+        summary: 'AppUi::DottedAddButton, the small round "+" next to lists of people, tags and watchers.',
+        usedIn: [],
+        demo: 'developer/demos/dotted-add-button',
+        doc: 'app-ui-dotted-add-button.md'
+    },
+    {
         name: 'quick-list',
         label: 'QuickList',
         group: 'Lists',
@@ -174,7 +184,7 @@ export const ENTRIES = [
         label: 'Dropdown',
         group: 'Menus',
         status: 'stable',
-        summary: 'A button that opens a floating menu, used for saved searches and board filters.',
+        summary: 'AppUi::Dropdown, a button that opens a menu of actions: an anchored popover that flips at the window edges and is never clipped by a scrolling parent.',
         usedIn: [{ label: 'ezSearch saved searches', route: 'app.projects' }],
         demo: 'developer/demos/dropdown',
         doc: 'dropdown.md'

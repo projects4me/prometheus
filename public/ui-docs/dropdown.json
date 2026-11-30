@@ -2,16 +2,16 @@
   "name": "Dropdown",
   "component": "app-ui/dropdown",
   "doc": "dropdown.md",
-  "description": "A button that opens a floating menu. The menu aligns to the button's start or end edge, chosen by measuring on open, and opens upward when there is no room below.",
+  "description": "A button that opens a menu of actions. The menu is an anchored popover: fixed to the window and placed against the button, it flips to the other edge or above the button when there is no room, is clamped into the window and is never clipped by a scrolling parent.",
   "arguments": {
-    "align": { "type": "string", "required": false, "default": "auto", "description": "auto, start or end: where the menu lines up with the button" },
-    "isPrimary": { "type": "boolean", "required": false, "default": false, "description": "Renders the button as btn-primary instead of btn-default" },
+    "align": { "type": "string", "required": false, "default": "auto", "description": "auto, start or end: the preferred edge the menu lines up with; it flips when it does not fit" },
+    "isPrimary": { "type": "boolean", "required": false, "default": false, "description": "Renders the button in the primary variant instead of the default one" },
     "title": { "type": "string", "required": false, "default": "", "description": "Title and accessible label of the button, for icon-only buttons" }
   },
   "events": {},
   "blocks": {
     "button": { "description": "The content of the button; the caret icon is added after it", "yields": [] },
-    "content": { "description": "The menu items; each direct child is styled as a menu row", "yields": [] }
+    "content": { "description": "The menu items; each direct child is styled as a menu row and an hr is a divider", "yields": [] }
   },
   "variants": [
     { "name": "basic", "description": "A button with a menu of items", "arguments": ["align", "isPrimary", "title"], "blocks": ["button", "content"] }

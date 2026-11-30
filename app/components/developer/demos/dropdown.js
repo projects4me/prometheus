@@ -7,11 +7,11 @@ import { tracked } from '@glimmer/tracking';
 import { action } from '@ember/object';
 
 const LONG_LABEL =
-	'A saved search with a very long name that has to wrap instead of running off the screen';
+	'A saved search with a very long name that cuts off with an ellipsis and shows in full in a tooltip';
 
 /**
- * The AppUi::Dropdown demo of the Component Library. It holds the demo's controls (placement, align, scoped
- * alignment, item count) and logs open, close and item-chosen events to the entry's event log.
+ * The AppUi::Dropdown demo of the Component Library. It holds the demo's controls (placement, align, a scrolling
+ * box, item count) and logs open, close and item-chosen events to the entry's event log.
  *
  * @class DeveloperDemosDropdownComponent
  * @namespace Prometheus.Components.Developer.Demos
@@ -20,7 +20,7 @@ const LONG_LABEL =
 export default class DeveloperDemosDropdownComponent extends Component {
 	@tracked placement = 'left';
 	@tracked align = 'auto';
-	@tracked scoped = false;
+	@tracked clipped = false;
 	@tracked many = false;
 	@tracked selected = 'recent';
 
@@ -52,7 +52,7 @@ export default class DeveloperDemosDropdownComponent extends Component {
 	}
 
 	/**
-	 * The classes of the demo box: placement, scoped alignment and scrolling.
+	 * The classes of the demo box: placement, a scrolling box and many items.
 	 *
 	 * @property boxClass
 	 * @type String
@@ -61,8 +61,7 @@ export default class DeveloperDemosDropdownComponent extends Component {
 		return [
 			'dropdown-demo-box',
 			`is-${this.placement}`,
-			this.scoped ? 'is-scoped' : '',
-			this.many ? 'is-scroll' : '',
+			this.clipped ? 'is-clipped' : '',
 		]
 			.filter(Boolean)
 			.join(' ');
@@ -79,8 +78,8 @@ export default class DeveloperDemosDropdownComponent extends Component {
 	}
 
 	@action
-	setScoped(event) {
-		this.scoped = event.target.checked;
+	setClipped(event) {
+		this.clipped = event.target.checked;
 	}
 
 	@action
@@ -89,7 +88,7 @@ export default class DeveloperDemosDropdownComponent extends Component {
 	}
 
 	/**
-	 * Watches the dropdown's content for the `show` class and logs open and close. The dropdown has no
+	 * Watches the dropdown's content for the `is-open` class and logs open and close. The dropdown has no
 	 * callbacks, so the demo observes the DOM; this also catches closes from a click outside.
 	 *
 	 * @method watch
@@ -98,16 +97,16 @@ export default class DeveloperDemosDropdownComponent extends Component {
 	 */
 	@action
 	watch(log, element) {
-		let content = element.querySelector('.app-dropdown-content');
+		let content = element.querySelector('.app-ui-dropdown__menu');
 		if (!content) {
 			return;
 		}
 		if (this.observer) {
 			this.observer.disconnect();
 		}
-		let wasOpen = content.classList.contains('show');
+		let wasOpen = content.classList.contains('is-open');
 		this.observer = new MutationObserver(() => {
-			let open = content.classList.contains('show');
+			let open = content.classList.contains('is-open');
 			if (open !== wasOpen) {
 				wasOpen = open;
 				log.log(open ? 'open' : 'close');
@@ -133,7 +132,7 @@ export default class DeveloperDemosDropdownComponent extends Component {
 	reset() {
 		this.placement = 'left';
 		this.align = 'auto';
-		this.scoped = false;
+		this.clipped = false;
 		this.many = false;
 		this.selected = 'recent';
 	}

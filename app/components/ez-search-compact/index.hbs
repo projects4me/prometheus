@@ -1,7 +1,7 @@
 {{! Projects4Me Copyright (c) 2017. Licensing : http://legal.projects4.me/LICENSE.txt. Do not remove this line }}
 <div class="ez-search-compact {{if @linear 'ez-search-compact-linear'}}" data-ez-search-compact {{did-update this.onActiveChange @activeSavedSearchId @savedSearches}} ...attributes>
   <div class="ez-search-compact-saved ez-search-saved" data-ez-saved>
-    <AppUi::Dropdown @isPrimary={{if this.pickedSearch true false}}>
+    <AppUi::Dropdown @align="start" @isPrimary={{if this.pickedSearch true false}}>
       <:button>
         <AppUi::Icon @name={{if this.pickedSearch "bookmark" "bookmark-o"}} />
         {{#if this.pickedSearch}}

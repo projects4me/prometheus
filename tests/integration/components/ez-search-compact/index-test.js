@@ -10,6 +10,16 @@ import AclStub from '../../stub-services/acl-stub';
 import { issueQuerySchema } from '../../../helpers/query-schema';
 import { chooseOption, chooseOptionAt, openSelect, selectOptions } from 'prometheus/tests/helpers/select';
 
+// The computed colour of a token, read from a probe element (the menus take their colours from tokens).
+function tokenColor(property, token) {
+    const probe = document.createElement('div');
+    probe.style[property] = `var(${token})`;
+    document.body.appendChild(probe);
+    const value = getComputedStyle(probe)[property];
+    probe.remove();
+    return value;
+}
+
 const INPUT = '[data-field="ez-search-input"] input, input[data-field="ez-search-input"]';
 const DONE = '((Issue.status : done))';
 const TWO = '((Issue.status : done) AND (Issue.priority : high))';
@@ -52,17 +62,17 @@ module('Integration | Component | ez-search-compact', function (hooks) {
         context.changes = [];
         await show(full);
         await click('[data-ez-search-apply]');
-        await click('.app-dropdown-btn');
+        await click('.app-ui-dropdown__trigger');
         await click('[data-ez-saved-item]');
         await focus(INPUT);
         await fillIn(INPUT, TWO);
         await blur(INPUT);
-        await click('.app-dropdown-btn');
+        await click('.app-ui-dropdown__trigger');
         await click('[data-ez-saved-update]');
         await focus(INPUT);
         await fillIn(INPUT, DONE);
         await blur(INPUT);
-        await click('.app-dropdown-btn');
+        await click('.app-ui-dropdown__trigger');
         await click('[data-ez-saved-save-new]');
         await click('[data-ez-search-clear]');
 
@@ -88,12 +98,12 @@ module('Integration | Component | ez-search-compact', function (hooks) {
 
     test(`a focused saved item is highlighted (${full ? 'EzSearch' : 'EzSearchCompact'})`, async function (assert) {
             await show(full);
-            await click('.app-dropdown-btn');
+            await click('.app-ui-dropdown__trigger');
             const item = this.element.querySelector('[data-ez-saved-item]');
             item.focus();
             const style = getComputedStyle(item);
             // The compact bar keeps its own crimson row; the full bar uses the shared standard menu.
-            const expected = full ? { background: 'rgb(244, 244, 244)', color: 'rgb(68, 68, 68)' } : { background: style.backgroundColor, color: 'rgb(255, 255, 255)' };
+            const expected = full ? { background: tokenColor('backgroundColor', '--p4m-color-surface-hover'), color: tokenColor('color', '--p4m-color-text') } : { background: style.backgroundColor, color: 'rgb(255, 255, 255)' };
             assert.notEqual(style.backgroundColor, 'rgba(0, 0, 0, 0)', 'has a background');
             assert.strictEqual(style.backgroundColor, expected.background, 'background');
             assert.strictEqual(style.color, expected.color, 'text colour');
@@ -152,7 +162,7 @@ module('Integration | Component | ez-search-compact', function (hooks) {
 
     test('the active saved search shows its name', async function (assert) {
         await show();
-        await click('.app-dropdown-btn');
+        await click('.app-ui-dropdown__trigger');
         await click('[data-ez-saved-item]');
 
         assert.dom('[data-ez-saved] .fa-bookmark').exists();
@@ -163,7 +173,7 @@ module('Integration | Component | ez-search-compact', function (hooks) {
     test('Save current search hands the query to @onSave', async function (assert) {
         this.query = DONE;
         await show();
-        await click('.app-dropdown-btn');
+        await click('.app-ui-dropdown__trigger');
         await click('[data-ez-save]');
 
         assert.deepEqual(this.saves, [DONE]);
