@@ -116,6 +116,24 @@ export default class AppSettingsIssueStatusesController extends PrometheusCreate
     }
 
     /**
+     * The columns of the list's `<AppUi::DataTable>`; the template's cell block draws them.
+     *
+     * @property columns
+     * @type Array
+     * @public
+     */
+    get columns() {
+        let t = (key) => this.intl.t(`views.app.settings.issueStatuses.${key}`);
+
+        return [
+            { key: 'label', label: t('status'), role: 'main' },
+            { key: 'value', label: t('value'), role: 'lo' },
+            { key: 'done', label: t('countsAsDone') },
+            { key: 'issueCount', label: t('issues') }
+        ];
+    }
+
+    /**
      * The statuses with the label to display: the label saved with the status in the
      * current language, else its translated name, else its name.
      *
@@ -126,6 +144,7 @@ export default class AppSettingsIssueStatusesController extends PrometheusCreate
     get rows() {
         return this.issueStatuses.map((status) => {
             return {
+                id: status.id,
                 status,
                 // Only a hex colour becomes a style, so the server's value can't inject CSS.
                 style: htmlSafe(labelStyle(status.color, { textColor: status.textColor })),

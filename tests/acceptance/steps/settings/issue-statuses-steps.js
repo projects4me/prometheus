@@ -10,12 +10,12 @@ const TABLE = '[data-issue-statuses-table]';
  * Finds the table row of the global issue status with the given value.
  */
 function findRow(name) {
-    return [...document.querySelectorAll(`${TABLE} tbody tr[data-issue-status]`)]
+    return [...document.querySelectorAll(`${TABLE} tbody tr[data-test-data-table-row]`)]
         .find(row => row.querySelector('[data-column="value"]').textContent.trim() === name);
 }
 
 function listedValues() {
-    return [...document.querySelectorAll(`${TABLE} tbody tr[data-issue-status] [data-column="value"]`)]
+    return [...document.querySelectorAll(`${TABLE} tbody tr[data-test-data-table-row] [data-column="value"]`)]
         .map(cell => cell.textContent.trim());
 }
 
@@ -37,7 +37,7 @@ function labelInput(locale) {
 const VALUE_INPUT = 'dialog.app-ui-modal [data-field="issuestatus.name"] input';
 const PICKER_INPUT = 'dialog.app-ui-modal [data-field="issuestatus.color.picker"] input';
 const TEXT_COLOR_FIELD = 'dialog.app-ui-modal [data-field="issuestatus.textColor"]';
-const PREVIEW_LABEL = 'dialog.app-ui-modal [data-field="issuestatus.color.preview"] .label';
+const PREVIEW_LABEL = 'dialog.app-ui-modal [data-field="issuestatus.color.preview"] .settings-status-label';
 
 /**
  * The colour of a text, rgb() as browsers report it, for a tone: dark or light.
@@ -250,14 +250,14 @@ export const then = function () {
             "The issue status $name is listed with colour $color, counting as done $done and $count issues": (assert) => async function (name, color, done, count) {
                 let row = findRow(name);
                 assert.ok(row, `${name} is listed`);
-                assert.equal(hexOf(row.querySelector('[data-column="label"] .label')), color);
+                assert.equal(hexOf(row.querySelector('[data-column="label"] .settings-status-label')), color);
                 assert.equal(row.querySelector('[data-column="done"]').textContent.trim(), done);
                 assert.equal(row.querySelector('[data-column="issueCount"]').textContent.trim(), count);
             }
         },
         {
             "The issue status $name is listed with $tone label text": (assert) => async function (name, tone) {
-                let label = findRow(name).querySelector('[data-column="label"] .label');
+                let label = findRow(name).querySelector('[data-column="label"] .settings-status-label');
                 assert.equal(getComputedStyle(label).color, toneColor(tone), `${name} has ${tone} label text`);
             }
         },

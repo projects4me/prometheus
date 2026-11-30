@@ -401,3 +401,6 @@ remove|ember-template-lint|require-presentational-children|63|274|63|274|63c4436
 remove|ember-template-lint|no-empty-headings|2|2|2|2|cc239c596a1065fda3404189c7b76232c5b5e88a|1794614400000|||app/templates/app/projects/create-loading.hbs
 remove|ember-template-lint|no-empty-headings|2|2|2|2|cc239c596a1065fda3404189c7b76232c5b5e88a|1794614400000|||app/templates/app/projects/edit-loading.hbs
 remove|ember-template-lint|no-empty-headings|2|2|2|2|cc239c596a1065fda3404189c7b76232c5b5e88a|1794614400000|||app/templates/app/projects/index-loading.hbs
+remove|ember-template-lint|no-empty-headings|2|2|2|2|69a3602c1e1e951e42a2ff99fd84b14f6ff52be1|1794614400000|||app/templates/app/settings-loading.hbs
+remove|ember-template-lint|require-input-label|92|8|92|8|b45c2169a0cab1a138702c33f21a9fc3dec517fc|1794614400000|||app/templates/app/settings/email.hbs
+remove|ember-template-lint|require-input-label|237|10|237|10|04fdcaee3638c895a06c0377f19193b642c936d5|1794614400000|||app/templates/app/settings/services.hbs

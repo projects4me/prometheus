@@ -1,0 +1,100 @@
+/*
+  Services and email settings pages (app/templates/app/settings/services.hbs and email.hbs), under their root
+  classes .settings-services and .settings-email.
+*/
+.settings-services,
+.settings-email {
+  display: flex;
+  flex-direction: column;
+  gap: var(--p4m-space-20);
+}
+
+.settings-services {
+  .settings-rows {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .settings-rows__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--p4m-space-10) var(--p4m-space-20);
+    padding: var(--p4m-space-10) var(--p4m-space-15);
+    border-bottom: var(--p4m-border-width-1) solid var(--p4m-color-border);
+  }
+
+  .settings-rows__main {
+    flex: 1 1 12rem;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .settings-rows__meta {
+    overflow-wrap: anywhere;
+  }
+
+  .settings-rows__actions {
+    display: flex;
+    gap: var(--p4m-space-10);
+    margin-left: auto;
+  }
+
+  .settings-token-form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--p4m-space-20);
+    padding: var(--p4m-space-15);
+    border-bottom: var(--p4m-border-width-1) solid var(--p4m-color-border);
+
+    .form-field {
+      flex: 1 1 14rem;
+      min-width: 0;
+    }
+  }
+
+  .settings-request-code {
+    margin: var(--p4m-space-20) 0 0;
+    text-align: center;
+    font-size: var(--p4m-font-size-title);
+  }
+
+  .settings-token-value {
+    display: flex;
+    gap: var(--p4m-space-10);
+    margin-top: var(--p4m-space-10);
+  }
+
+  .settings-token-value__input {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+}
+
+.settings-email {
+  .settings-email__note {
+    color: var(--p4m-color-text-muted);
+  }
+
+  .settings-email__footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--p4m-space-10);
+  }
+
+  .settings-email__footer-end {
+    display: flex;
+    gap: var(--p4m-space-10);
+  }
+
+  @include respond-below($p4m-bp-phone) {
+    .settings-email__footer,
+    .settings-email__footer-end {
+      flex-direction: column;
+      align-items: stretch;
+    }
+  }
+}

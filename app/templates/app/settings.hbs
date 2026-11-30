@@ -1,32 +1,24 @@
-<section class="content-header">
-  <h1>{{t "views.nav.menu.settings.label"}}</h1>
-</section>
+<AppUi::PageHead @title={{t "views.nav.menu.settings.label"}} />
 
-<section class="content settings">
-  <div class="row">
-    <div class="col-md-3">
-      <div class="box box-primary settings-nav" data-settings-nav>
-        <div class="box-header with-border">
-          <h3 class="box-title">{{t "views.nav.menu.settings.label"}}</h3>
-        </div>
-        <div class="box-body">
-          {{#each this.model as |group|}}
-            <div class="settings-nav__group" data-settings-group={{group.key}}>{{t group.label}}</div>
-            <ul class="nav nav-pills nav-stacked">
-              {{#each group.items as |item|}}
-                <li class={{if (is-active-route item.route) "active"}} data-settings-item={{item.name}}>
-                  <LinkTo @route={{item.route}}>
-                    <AppUi::Icon @name={{item.icon}} /> {{t item.label}}
-                  </LinkTo>
-                </li>
-              {{/each}}
-            </ul>
+<div class="settings-frame" data-settings-frame>
+  <nav class="settings-nav" aria-label={{t "views.nav.menu.settings.label"}} data-settings-nav>
+    {{#each this.model as |group|}}
+      <div class="settings-nav__group" data-settings-group={{group.key}}>
+        <span class="settings-nav__heading">{{t group.label}}</span>
+        <ul class="settings-nav__list">
+          {{#each group.items as |item|}}
+            <li class="settings-nav__item {{if (is-active-route item.route) "settings-nav__item--active"}}" data-settings-item={{item.name}}>
+              <LinkTo @route={{item.route}} class="settings-nav__link" aria-current={{if (is-active-route item.route) "page"}}>
+                <AppUi::Icon @name={{item.icon}} />
+                <span class="settings-nav__label">{{t item.label}}</span>
+              </LinkTo>
+            </li>
           {{/each}}
-        </div>
+        </ul>
       </div>
-    </div>
-    <div class="col-md-9 settings-content">
-      {{outlet}}
-    </div>
+    {{/each}}
+  </nav>
+  <div class="settings-frame__content">
+    {{outlet}}
   </div>
-</section>
+</div>

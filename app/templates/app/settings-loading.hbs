@@ -1,24 +1,18 @@
-<section class="content-header">
-  <h1><span class="skeleton-line skeleton-line--heading"></span></h1>
-</section>
+<AppUi::PageHead @title={{t "views.nav.menu.settings.label"}} />
 
-<section class="content settings" data-test-skeleton-settings>
-  <div class="row">
-    <div class="col-md-3">
-      <div class="box box-primary settings-nav">
-        <div class="box-body">
-          <span class="skeleton-line skeleton-line--medium"></span>
-          <span class="skeleton-line skeleton-line--medium"></span>
-          <span class="skeleton-line skeleton-line--medium"></span>
-        </div>
-      </div>
+<div class="settings-frame" data-test-skeleton-settings>
+  <nav class="settings-nav" aria-hidden="true">
+    <div class="settings-nav__group">
+      <span class="skeleton-line skeleton-line--medium"></span>
+      <span class="skeleton-line skeleton-line--medium"></span>
+      <span class="skeleton-line skeleton-line--medium"></span>
     </div>
-    <div class="col-md-9">
-      <div class="box box-primary">
-        <div class="box-body">
-          <span class="skeleton-line skeleton-line--medium"></span>
-        </div>
-      </div>
-    </div>
+  </nav>
+  <div class="settings-frame__content">
+    <AppUi::Box @variant="primary" @loading={{true}}>
+      <:body>
+        <span class="skeleton-line skeleton-line--medium"></span>
+      </:body>
+    </AppUi::Box>
   </div>
-</section>
+</div>

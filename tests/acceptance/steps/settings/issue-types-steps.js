@@ -9,7 +9,7 @@ const VALUE_INPUT = 'dialog.app-ui-modal [data-field="issuetype.name"] input';
  * Finds the table row of the default issue type with the given value.
  */
 function findRow(name) {
-    return [...document.querySelectorAll(`${TABLE} tbody tr[data-issue-type]`)]
+    return [...document.querySelectorAll(`${TABLE} tbody tr[data-test-data-table-row]`)]
         .find(row => row.querySelector('[data-column="value"]').textContent.trim() === name);
 }
 
@@ -164,7 +164,7 @@ export const then = function () {
         {
             "The issue types table lists $count types": (assert) => async function (count) {
                 assert.equal(
-                    document.querySelectorAll(`${TABLE} tbody tr[data-issue-type]`).length,
+                    document.querySelectorAll(`${TABLE} tbody tr[data-test-data-table-row]`).length,
                     parseInt(count)
                 );
             }

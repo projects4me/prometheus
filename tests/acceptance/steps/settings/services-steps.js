@@ -4,7 +4,7 @@ import steps from '../steps';
 const TABLE = '[data-services-table]';
 
 function findRow(name) {
-    return [...document.querySelectorAll(`${TABLE} tbody tr[data-service-client]`)]
+    return [...document.querySelectorAll(`${TABLE} tbody tr[data-test-data-table-row]`)]
         .find(row => row.querySelector('[data-column="name"]').textContent.trim() === name);
 }
 
@@ -197,7 +197,7 @@ export const then = function () {
         },
         {
             "The services are listed in the order $names": (assert) => async function (names) {
-                let listed = [...document.querySelectorAll(`${TABLE} tbody tr[data-service-client] [data-column="name"]`)]
+                let listed = [...document.querySelectorAll(`${TABLE} tbody tr[data-test-data-table-row] [data-column="name"]`)]
                     .map(c => c.textContent.trim());
                 assert.deepEqual(listed, names.split(',').map(n => n.trim()), 'listed order');
             }
