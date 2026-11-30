@@ -28,7 +28,7 @@ export default function (assert) {
             await click('[data-btn="delete"]');
         })
         .then('Conversation has $count comments', function (count) {
-            assert.dom('.comment-item-wrapper').exists({ count: parseInt(count, 10) });
+            assert.dom('.conversation-ui-comment-item').exists({ count: parseInt(count, 10) });
         })
         .then('User shouldn\'t see delete button of comment', function () {
             assert.dom('[data-btn="delete"]').doesNotExist();

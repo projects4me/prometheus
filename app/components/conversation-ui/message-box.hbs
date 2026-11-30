@@ -1,3 +1,4 @@
+<div class="conversation-ui-message-box">
 <AppUi::Editor
     @usersList={{@usersList}}
     @issueSearch={{@issueSearch}}
@@ -6,7 +7,7 @@
     @placeholder={{@placeholder}}
     @clearEvent={{@clearEvent}}
 />
-<div class="pull-right">
+<div class="conversation-ui-message-box__actions">
   <AppUi::Button 
     type="button" 
     class="btn btn-primary" 
@@ -15,4 +16,5 @@
     @disableOnEmpty={{true}}>
     {{t "views.app.conversation.post"}}
   </AppUi::Button>
+</div>
 </div>

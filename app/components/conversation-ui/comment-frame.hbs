@@ -1,19 +1,21 @@
-<div class="box-comment" data-comment-id={{@commentId}} ...attributes>
+<div class="conversation-ui-comment-frame" data-comment-id={{@commentId}} ...attributes>
   {{#if @userId}}
     <AppUi::Avatar @user={{hash id=@userId name=@userName}} @size="s" />
   {{/if}}
 
-  <div class="comment-text" {{modify-links}}>
-    <span class="username">
+  <div class="conversation-ui-comment-frame__body" {{modify-links}}>
+    <div class="conversation-ui-comment-frame__header">
       {{#if @userId}}
-        <a href="/app/user/{{@userId}}">{{@userName}}</a>
-        <Agent::UserTag @userId={{@userId}} @showSponsor={{true}} />
+        <span class="conversation-ui-comment-frame__author">
+          <a class="conversation-ui-comment-frame__name" href="/app/user/{{@userId}}" {{tooltip @userName}}>{{@userName}}</a>
+          <Agent::UserTag @userId={{@userId}} @showSponsor={{true}} />
+        </span>
       {{/if}}
-      <span class="text-muted pull-right">
+      <span class="conversation-ui-comment-frame__meta">
         {{#if @date}}{{format-date-time date=@date}}{{/if}}
         {{yield to="tools"}}
       </span>
-    </span>
+    </div>
     {{yield to="body"}}
   </div>
 </div>

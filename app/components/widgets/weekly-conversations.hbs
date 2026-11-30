@@ -53,23 +53,18 @@
             </:title>
             <:content as |comment|>
               <div class="conversations">
-                <div class="box-comments">
+                <div class="conversation-ui-comment-list">
                   {{#each (call (fn this.getComments comment)) as |comment|}}
-                    <div class="box-comment" data-comment-id="{{comment.id}}">
-                      <AppUi::Avatar @user={{hash id=comment.createdUser name=comment.createdUserName}} @size="s" />
-
-                      <div class="comment-text">
-                        <span class="username">
-                          <a
-                            href="/app/user/{{comment.createdUser}}"
-                          >{{comment.createdUserName}}</a>
-                          <span class="text-muted pull-right">{{format-date-time
-                              date=comment.dateModified
-                            }}</span>
-                        </span>
+                    <ConversationUi::CommentFrame
+                      @commentId={{comment.id}}
+                      @userId={{comment.createdUser}}
+                      @userName={{comment.createdUserName}}
+                      @date={{comment.dateModified}}
+                    >
+                      <:body>
                         {{translate-comment comment.comment}}
-                      </div>
-                    </div>
+                      </:body>
+                    </ConversationUi::CommentFrame>
                   {{/each}}
                 </div>
               </div>

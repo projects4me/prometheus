@@ -5,8 +5,8 @@ export const when = function () {
     return [
         {
             "User add a comment having description $commentDescription": (assert) => async function (commentDescription) {
-                let contentEditableDiv = document.querySelector('div.message-box div[contenteditable="true"]');
-                let postBtn = document.querySelector('div.message-box button.btn.btn-primary');
+                let contentEditableDiv = document.querySelector('div.conversation-ui-comment-composer__field div[contenteditable="true"]');
+                let postBtn = document.querySelector('div.conversation-ui-comment-composer__field button.btn.btn-primary');
                 await fillIn(contentEditableDiv, commentDescription);
                 await click(postBtn);
                 assert.ok(true, "User clicks on add button");
@@ -19,12 +19,12 @@ export const then = function () {
     return [
         {
             "$userName has created a comment": (assert, ctx) => async function (userName) {
-                assert.dom(document.querySelector('div.box-comment span.username > a')).hasText(userName);
+                assert.dom(document.querySelector('div.conversation-ui-comment-frame a.conversation-ui-comment-frame__name')).hasText(userName);
             }
         },
         {
             "Comment having description $commentDescription is created": (assert) => async function (commentDescription) {
-                assert.dom(document.querySelector('div.comment-text p')).hasText(commentDescription)
+                assert.dom(document.querySelector('div.conversation-ui-comment-frame__body p')).hasText(commentDescription)
             }
         },
     ];

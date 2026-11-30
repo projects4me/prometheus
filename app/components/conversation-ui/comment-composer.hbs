@@ -7,21 +7,18 @@
     @onDiscard={{fn this.discard pending}}
   />
 {{/each}}
-<div class="box-footer" ...attributes>
-  <form action="#" method="post">
+<div class="conversation-ui-comment-composer" ...attributes>
+  <form class="conversation-ui-comment-composer__form" action="#" method="post">
     <AppUi::Avatar @user={{this.currentUser.user}} @size="s" />
-    {{!-- .img-push is used to add margin to elements next to floating images --}}
-    <div class="img-push">
-      <div class="message-box" data-field={{@dataField}}>
-        <ConversationUi::MessageBox
-          @usersList={{@usersList}}
-          @issueSearch={{@issueSearch}}
-          @entity={{@entity}}
-          @placeholder={{@placeholder}}
-          @clearEvent={{this.clearEvent}}
-          @save={{this.post}}
-        />
-      </div>
+    <div class="conversation-ui-comment-composer__field" data-field={{@dataField}}>
+      <ConversationUi::MessageBox
+        @usersList={{@usersList}}
+        @issueSearch={{@issueSearch}}
+        @entity={{@entity}}
+        @placeholder={{@placeholder}}
+        @clearEvent={{this.clearEvent}}
+        @save={{this.post}}
+      />
     </div>
   </form>
 </div>

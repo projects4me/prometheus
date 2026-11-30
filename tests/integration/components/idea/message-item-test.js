@@ -19,7 +19,7 @@ module('Integration | Component | idea/message-item', function (hooks) {
         this.set('message', { id: '1', kind: 'user', body: '**bold** text', createdUser: '1', createdUserName: 'User 1', dateCreated: '2026-01-01 10:00:00' });
         await render(hbs`<Idea::MessageItem @message={{this.message}} />`);
 
-        assert.dom('.box-comment[data-idea-message="1"]').exists();
+        assert.dom('.conversation-ui-comment-frame[data-idea-message="1"]').exists();
         assert.dom('[data-idea-message-body] strong').hasText('bold');
     });
 
@@ -56,7 +56,7 @@ module('Integration | Component | idea/message-item', function (hooks) {
         await render(hbs`<Idea::MessageItem @message={{this.message}} />`);
 
         assert.dom('.idea-message-notice[data-kind="error"]').exists();
-        assert.dom('.box-comment').doesNotExist();
+        assert.dom('.conversation-ui-comment-frame').doesNotExist();
     });
 
     test('steps are collapsed until toggled', async function (assert) {

@@ -28,3 +28,19 @@ The image shows, top to bottom: Person and agent.
 | Case | Rule |
 |---|---|
 | Long name and pasted URL | The body wraps anywhere; the name cuts off with a tooltip. |
+
+## Classes (aprom-5147)
+
+| Component | Root and parts |
+|---|---|
+| `ConversationUi::CommentFrame` | `.conversation-ui-comment-frame`, `__body`, `__header`, `__author`, `__name` (cuts off, tooltip shows it whole), `__meta` (time and tools). Shared by issue comments, thread comments, idea messages and the dashboard's weekly conversations |
+| Comment list | `.conversation-ui-comment-list`: the container that stripes the frames and keeps a divider under each; it replaces `.box-comments` |
+| `ConversationUi::CommentItem` | `.conversation-ui-comment-item`, `__tool` (`--delete`), `__delete-confirmation` |
+| `ConversationUi::PendingComment` | `.conversation-ui-pending-comment` (`--failed`), `__status`, `__dots` |
+| `ConversationUi::CommentComposer` | `.conversation-ui-comment-composer`, `__form`, `__field`; `ConversationUi::MessageBox` is `.conversation-ui-message-box`, `__actions` |
+
+Legacy: `.box-comment`, `.box-comments` and `.comment-text` are moved to `error` in `lib/template-lint/compat-classes.mjs`
+and deleted from `legacy/components/_widgets.scss` (and the `.box-comments .text-muted` rule from `_utilities.scss`).
+Still used by templates, so they stay: `.timeline`, `.time-label`, `.timeline-item`, `.timeline-header`,
+`.timeline-body` (the activity blocks), `.user-block` (project overview), `.users-list*`, `.products-list`,
+`.product-list-in-box`; `.login-box*`, `.login-logo` and `.error-*` stay for the screens in step 7.

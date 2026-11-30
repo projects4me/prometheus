@@ -39,7 +39,7 @@ export default function (assert) {
             assert.dom('[data-btn="edit"]').doesNotExist();
         })
         .then('Comment having description $commentDescription is updated', function (commentDescription) {
-            assert.dom('.comment-text').includesText(commentDescription, 'Comment is updated with new description');
+            assert.dom('.conversation-ui-comment-frame__body').includesText(commentDescription, 'Comment is updated with new description');
         })
 }
 

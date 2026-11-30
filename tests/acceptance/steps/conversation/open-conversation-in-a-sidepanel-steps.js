@@ -99,10 +99,10 @@ export default function (assert) {
  * @returns {Array<String>}
  */
 function shownComments() {
-    return [...document.querySelectorAll('[data-thread-comments] .comment-item-wrapper .comment-text')].map(node => {
+    return [...document.querySelectorAll('[data-thread-comments] .conversation-ui-comment-item .conversation-ui-comment-frame__body')].map(node => {
         // The comment's text follows the name, date and tools line
         let body = node.cloneNode(true);
-        body.querySelector('.username')?.remove();
+        body.querySelector('.conversation-ui-comment-frame__header')?.remove();
         return body.textContent.trim();
     });
 }
