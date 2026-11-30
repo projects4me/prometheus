@@ -1,6 +1,7 @@
 import { currentURL, fillIn, focus, settled, visit } from '@ember/test-helpers';
 import steps from '../steps';
 import { runSearch } from '../ez-search-run';
+import { openList } from './open-details';
 
 const BROWSER = '[data-conversation-browser]';
 const INPUT = `${BROWSER} [data-field="ez-search-input"] input, ${BROWSER} input[data-field="ez-search-input"]`;
@@ -70,6 +71,7 @@ export const when = function () {
             "User opens the threads of the project": (assert, ctx) => async function () {
                 let project = ctx.get('currentProject');
                 await visit(`/app/project/${project.shortCode}/conversations`);
+                await openList();
                 assert.ok(true, 'User opens the threads of the project');
             }
         },
@@ -78,6 +80,7 @@ export const when = function () {
                 let project = ctx.get('currentProject');
                 let room = server.schema.conversationrooms.findBy({ subject });
                 await visit(`/app/project/${project.shortCode}/conversations?c_id=${room.id}`);
+                await openList();
                 assert.ok(true, 'User opens the old link');
             }
         },

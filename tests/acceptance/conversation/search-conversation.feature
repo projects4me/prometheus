@@ -1,4 +1,5 @@
 @setupApplicationTest
+@widescreen
 Feature: Conversation | search conversation
 
   Scenario: Conversation linked with issue shows issue badge

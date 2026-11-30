@@ -1,8 +1,6 @@
-<div class="box box-info" data-linked-issue-box>
-  <div class="box-header with-border">
-    <h3 class="box-title">{{t "views.app.conversation.thread.linkedIssue"}}</h3>
-  </div>
-  <div class="box-body">
+<AppUi::Box @variant="info" data-linked-issue-box>
+  <:header>{{t "views.app.conversation.thread.linkedIssue"}}</:header>
+  <:body>
     {{#if @issue.issueNumber}}
       <p>
         <a href="/app/project/{{@issue.projectShortcode}}/issue/{{@issue.issueNumber}}" data-linked-issue-key>#{{@issue.issueNumber}}</a>
@@ -11,20 +9,20 @@
       <p>
         <AppUi::StatusLabel @status={{@issue.status}} data-linked-issue-status />
         {{#if @issue.issuemilestone.name}}
-          <span class="text-muted" data-linked-issue-milestone><AppUi::Icon @name="flag-o" /> {{@issue.issuemilestone.name}}</span>
+          <span class="thread-box__muted" data-linked-issue-milestone><AppUi::Icon @name="flag-o" /> {{@issue.issuemilestone.name}}</span>
         {{/if}}
       </p>
     {{else}}
-      <p class="text-muted" data-linked-issue-empty>{{t "views.app.conversation.thread.noLinkedIssue"}}</p>
+      <p class="thread-box__muted" data-linked-issue-empty>{{t "views.app.conversation.thread.noLinkedIssue"}}</p>
     {{/if}}
-  </div>
-  {{#if this.canCreateIssue}}
-    <AccessControl @aclContext="issue.create">
-      <div class="box-footer">
-        <LinkTo @route="app.project.issue.create" @query={{hash fromThread=@thread.id}} class="btn btn-default btn-sm" data-btn="create-issue-from-thread">
+  </:body>
+  <:footer>
+    {{#if this.canCreateIssue}}
+      <AccessControl @aclContext="issue.create">
+        <LinkTo @route="app.project.issue.create" @query={{hash fromThread=@thread.id}} class="app-ui-button app-ui-button--default app-ui-button--sm" data-btn="create-issue-from-thread">
           <AppUi::Icon @name="plus" /> {{t "views.app.conversation.thread.createIssue"}}
         </LinkTo>
-      </div>
-    </AccessControl>
-  {{/if}}
-</div>
+      </AccessControl>
+    {{/if}}
+  </:footer>
+</AppUi::Box>

@@ -33,6 +33,6 @@ export default function (assert) {
             assert.dom('.conversation-item .subject').includesText(subject, 'Conversation subject is updated');
         })
         .then('Conversation description is updated to $description', function (description) {
-            assert.dom('.conversation-item .box-body p').includesText(description, 'Conversation description is updated');
+            assert.dom('.conversation-item .thread-box__description').includesText(description, 'Conversation description is updated');
         })
 }

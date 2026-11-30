@@ -1,30 +1,18 @@
 {{#if this.model}}
-  <div class="conversation-opened-container row" data-conversation-opened>
-    <div class="col-md-8">
-      <Conversation::ThreadBox
-        @entity={{this.model}}
-        @membersList={{this.layout.membersList}}
-        @currentUser={{this.layout.currentUser}}
-        @toggleVote={{this.layout.toggleVote}}
-        @comments={{this.threadComments}}
-        @votes={{this.threadVotes}}
-        @onVote={{this.castVote}}
-        @onLoadOlderComments={{this.loadOlderComments}}
-        @onReply={{this.postComment}}
-        @search={{this.layout.search}}
-        @linkIssueSearch={{this.layout.linkIssueSearch}}
-        @onUpdateConversation={{this.updateThread}}
-      />
-    </div>
-    <div class="col-md-4">
-      {{#if (eq this.model.roomType "vote")}}
-        <Conversation::ResultBox @votes={{this.threadVotes}} @members={{this.layout.membersList}} />
-      {{else}}
-        <Conversation::LinkedIssueBox @issue={{this.model.issue}} @thread={{this.model}} />
-      {{/if}}
-      <Conversation::TagsBox @tags={{this.threadTags.records}} @projectId={{this.threadTags.projectId}} @threadId={{this.model.id}} @threadTitle={{this.model.subject}} @onSaved={{this.reloadTags}} />
-      <Conversation::ParticipantsBox @participants={{this.participants}} />
-      <Conversation::ActivityBox @activities={{this.threadActivities}} @roomType={{this.model.roomType}} />
-    </div>
+  <div class="conversation-opened" data-conversation-opened>
+    <Conversation::ThreadBox
+      @entity={{this.model}}
+      @membersList={{this.layout.membersList}}
+      @currentUser={{this.layout.currentUser}}
+      @toggleVote={{this.layout.toggleVote}}
+      @comments={{this.threadComments}}
+      @votes={{this.threadVotes}}
+      @onVote={{this.castVote}}
+      @onLoadOlderComments={{this.loadOlderComments}}
+      @onReply={{this.postComment}}
+      @search={{this.layout.search}}
+      @linkIssueSearch={{this.layout.linkIssueSearch}}
+      @onUpdateConversation={{this.updateThread}}
+    />
   </div>
 {{/if}}

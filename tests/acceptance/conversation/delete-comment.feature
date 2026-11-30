@@ -1,4 +1,5 @@
 @setupApplicationTest
+@widescreen
 Feature: Conversation | delete comment
 
   Scenario: Delete comment created by the logged in user

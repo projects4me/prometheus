@@ -1,4 +1,5 @@
 @setupApplicationTest
+@widescreen
 Feature: Threads | thread browser
 
   Background:

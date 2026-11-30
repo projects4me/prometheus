@@ -10,13 +10,13 @@
       data-voter={{vote.id}}
     >
       <:tools>
-        <span class="label {{if (eq vote.text "I agree") "label-success" "label-danger"}}" data-voter-label>{{vote.text}}</span>
+        <AppUi::Tag @variant={{if (eq vote.text "I agree") "success" "danger"}} data-voter-label>{{vote.text}}</AppUi::Tag>
       </:tools>
     </ConversationUi::CommentFrame>
   {{/each}}
   {{#if this.hasHidden}}
-    <button type="button" class="btn btn-link" data-btn="show-all-votes" {{on "click" this.showAll}}>
+    <AppUi::Button @variant="link" @onClick={{this.showAll}} data-btn="show-all-votes">
       {{t "views.app.conversation.vote.showAll" count=@votes.total}}
-    </button>
+    </AppUi::Button>
   {{/if}}
 </div>

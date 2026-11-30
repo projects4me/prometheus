@@ -1149,10 +1149,13 @@
         "browser": {
           "title": "Threads",
           "new": "New thread",
+          "newShort": "New",
           "empty": "No threads match",
           "noMilestone": "No milestone",
           "noneOpen": "No thread is open",
           "noneOpenHint": "Pick a thread from the list, or start a new one.",
+          "threadPane": "Thread",
+          "detailsPane": "Details",
           "savedSearchAdded": "The search {name} was saved",
           "sort": {
             "dateModified": "Last updated",

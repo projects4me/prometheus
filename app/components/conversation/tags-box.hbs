@@ -1,24 +1,21 @@
 {{!-- The tags of a thread: chips that filter the thread list, and the + that opens the tags modal when the user may tag --}}
-<div class="box box-primary" data-tags-box>
-  <div class="box-header with-border">
-    <h3 class="box-title">{{t "views.app.conversation.thread.tags"}}</h3>
+<AppUi::Box @variant="primary" data-tags-box>
+  <:header>{{t "views.app.conversation.thread.tags"}}</:header>
+  <:tools>
     {{#if this.canEdit}}
-      <div class="box-tools">
-        <AppUi::Button
-          type="button"
-          class="btn btn-box-tool"
-          data-btn="edit-tags"
-          @onClick={{this.openModal}}
-          {{tooltip (t "views.app.conversation.thread.editTags")}}
-          title={{t "views.app.conversation.thread.editTags"}}
-          aria-label={{t "views.app.conversation.thread.editTags"}}
-        >
-          <i class="fa fa-plus"></i>
-        </AppUi::Button>
-      </div>
+      <AppUi::Button
+        @variant="ghost"
+        @size="sm"
+        @icon="plus"
+        @iconOnly={{true}}
+        @onClick={{this.openModal}}
+        data-btn="edit-tags"
+        {{tooltip (t "views.app.conversation.thread.editTags")}}
+        aria-label={{t "views.app.conversation.thread.editTags"}}
+      />
     {{/if}}
-  </div>
-  <div class="box-body">
+  </:tools>
+  <:body>
     {{#if this.items.length}}
       <div data-tags-list>
         {{#each this.items as |item|}}
@@ -28,10 +25,10 @@
         {{/each}}
       </div>
     {{else}}
-      <p class="text-muted" data-tags-empty>{{t "views.app.conversation.thread.noTags"}}</p>
+      <p class="thread-box__muted" data-tags-empty>{{t "views.app.conversation.thread.noTags"}}</p>
     {{/if}}
-  </div>
-</div>
+  </:body>
+</AppUi::Box>
 {{#if this.showModal}}
   <Tags::EditModal
     @projectId={{@projectId}}

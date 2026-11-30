@@ -59,6 +59,7 @@ export default class AppProjectConversationPageRoute extends App {
         let layout = this.controllerFor('app.project.conversation');
         layout.selectedConversationId = model?.id ?? null;
         layout.selectedConversation = model ?? null;
+        layout.pageController = controller;
         this.breadcrumb.setTitle(this.routeName, model?.subject);
         this.breadcrumb.setIcon(this.routeName, 'comments');
         controller.model = model;
@@ -76,6 +77,7 @@ export default class AppProjectConversationPageRoute extends App {
      */
     resetController(controller, isExiting) {
         if (isExiting) {
+            this.controllerFor('app.project.conversation').pageController = null;
             controller.closeThread();
         }
     }

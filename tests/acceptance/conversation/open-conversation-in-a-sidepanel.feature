@@ -1,4 +1,5 @@
 @setupApplicationTest
+@widescreen
 Feature: open conversation in a sidepanel
 
   Scenario: Adding a comment of existing conversations

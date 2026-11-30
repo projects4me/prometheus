@@ -4,14 +4,14 @@
     {{@comments.length}}{{if @hasOlder "+"}} {{t "views.app.conversation.comments"}}
   </h5>
   {{#if @hasOlder}}
-    <button type="button" class="btn btn-link" data-btn="load-older-comments" disabled={{@isLoading}} {{on "click" @onLoadOlder}}>
+    <AppUi::Button @variant="link" @onClick={{@onLoadOlder}} disabled={{@isLoading}} data-btn="load-older-comments">
       {{t "views.app.conversation.thread.loadOlder"}}
-    </button>
+    </AppUi::Button>
   {{/if}}
   {{#if @failed}}
-    <p class="text-danger" data-thread-comments-failed>
+    <p class="thread-box__error" data-thread-comments-failed>
       <AppUi::Icon @name="exclamation-triangle" /> {{t "views.app.conversation.thread.commentsFailed"}}
-      <button type="button" class="btn btn-link" data-btn="retry-comments" {{on "click" @onLoadOlder}}>{{t "views.app.conversation.thread.retry"}}</button>
+      <AppUi::Button @variant="link" @onClick={{@onLoadOlder}} data-btn="retry-comments">{{t "views.app.conversation.thread.retry"}}</AppUi::Button>
     </p>
   {{/if}}
   {{#each @comments key="id" as |comment|}}

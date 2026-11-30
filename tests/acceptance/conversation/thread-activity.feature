@@ -1,4 +1,5 @@
 @setupApplicationTest
+@widescreen
 Feature: Threads | activity box
 
   Background:

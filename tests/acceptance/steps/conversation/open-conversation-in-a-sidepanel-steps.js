@@ -1,3 +1,4 @@
+import openDetails, { openList } from './open-details';
 import steps from '../steps';
 import { click, currentURL } from '@ember/test-helpers';
 
@@ -10,12 +11,13 @@ export default function (assert) {
     }).
     then('User should see the conversation $conversationIndex in the sidepanel', function (conversationIndex) {
         let conversation = server.schema.conversationrooms.find(parseInt(conversationIndex));
-        assert.dom(`div.conversation-opened-container .conversation-item .subject`).hasText(conversation.subject);
+        assert.dom(`div.conversation-opened .conversation-item .subject`).hasText(conversation.subject);
     }).
-    then('User should see the thread box and the linked issue box of conversation $conversationIndex', function () {
-        assert.dom('[data-thread-box] .box-primary').exists('The thread box is shown');
+    then('User should see the thread box and the linked issue box of conversation $conversationIndex', async function () {
+        await openDetails();
+        assert.dom('[data-thread-box]').exists('The thread box is shown');
         assert.dom('[data-thread-box] [data-thread-started]').exists('The started by line is shown');
-        assert.dom('[data-linked-issue-box].box-info').exists('The linked issue box is shown');
+        assert.dom('[data-linked-issue-box].app-ui-box--info').exists('The linked issue box is shown');
     }).
     given('Conversation $conversationIndex is a discussion with $count comments', function (conversationIndex, count) {
         let conversation = server.schema.conversationrooms.find(parseInt(conversationIndex));
@@ -53,17 +55,20 @@ export default function (assert) {
         assert.strictEqual(comments.length, parseInt(count), 'The reply is added to the comments');
         assert.strictEqual(comments[comments.length - 1], reply, 'The reply is the newest comment');
     }).
-    then('The linked issue box shows issue $issueNumber with subject $subject', function (issueNumber, subject) {
+    then('The linked issue box shows issue $issueNumber with subject $subject', async function (issueNumber, subject) {
+        await openDetails();
         assert.dom('[data-linked-issue-box] [data-linked-issue-key]').hasText(`#${issueNumber}`);
         assert.dom('[data-linked-issue-box] [data-linked-issue-subject]').hasText(subject);
         assert.dom('[data-linked-issue-box] [data-linked-issue-status]').exists('The status label is shown');
         assert.dom('[data-linked-issue-box] [data-linked-issue-empty]').doesNotExist();
     }).
-    then('The linked issue box says there is no linked issue', function () {
+    then('The linked issue box says there is no linked issue', async function () {
+        await openDetails();
         assert.dom('[data-linked-issue-box] [data-linked-issue-empty]').exists('The box says there is no linked issue');
         assert.dom('[data-linked-issue-box] [data-linked-issue-key]').doesNotExist();
     }).
     when('User clicks on create issue from thread', async function () {
+        await openDetails();
         await click('[data-linked-issue-box] [data-btn="create-issue-from-thread"]');
         assert.ok(currentURL().includes('/issue/create?fromThread='), 'User is on the issue create page from the thread');
     }).
@@ -73,7 +78,8 @@ export default function (assert) {
         let description = document.querySelector('div[data-field="issue.description"]').textContent;
         assert.ok(description.includes('Created from the thread'), 'The description links back to the thread');
     }).
-    then('User is back on conversation $conversationIndex which shows the new issue in the linked issue box', function (conversationIndex) {
+    then('User is back on conversation $conversationIndex which shows the new issue in the linked issue box', async function (conversationIndex) {
+        await openDetails();
         let conversation = server.schema.conversationrooms.find(parseInt(conversationIndex));
         let issue = server.schema.issues.all().models.at(-1);
         assert.ok(currentURL().split('?')[0].endsWith(`/conversations/${conversation.id}`), `User is back on the thread (${currentURL()})`);
@@ -82,12 +88,14 @@ export default function (assert) {
         assert.dom('[data-linked-issue-box] [data-linked-issue-key]').hasText(`#${issue.issueNumber}`);
         assert.dom('[data-linked-issue-box] [data-btn="create-issue-from-thread"]').doesNotExist('The button is gone once linked');
     }).
-    then('The thread list row of conversation $conversationIndex shows the new issue key', function (conversationIndex) {
+    then('The thread list row of conversation $conversationIndex shows the new issue key', async function (conversationIndex) {
+        await openList();
         let conversation = server.schema.conversationrooms.find(parseInt(conversationIndex));
         let issue = server.schema.issues.all().models.at(-1);
         assert.dom(`[data-conversation="${conversation.id}"] [data-conversation-issue]`).includesText(`#${issue.issueNumber}`);
     }).
-    then('The linked issue box offers no create issue button', function () {
+    then('The linked issue box offers no create issue button', async function () {
+        await openDetails();
         assert.dom('[data-linked-issue-box] [data-linked-issue-key]').exists('The thread has a linked issue');
         assert.dom('[data-linked-issue-box] [data-btn="create-issue-from-thread"]').doesNotExist();
     });

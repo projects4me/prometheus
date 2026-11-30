@@ -68,6 +68,27 @@ function setupYaddaTest(annotations) {
         setupApplicationTest(hooks);
         setupMirage(hooks);
         setupWindowMock(hooks);
+        // Split view layouts are kept in localStorage: don't leak one scenario's pane layout into the next
+        hooks.beforeEach(function () {
+          Object.keys(window.localStorage)
+            .filter((key) => key.startsWith('split-view'))
+            .forEach((key) => window.localStorage.removeItem(key));
+        });
+        // @widescreen — the split view collapses panes that don't fit: give the screen a desktop width (the test container is narrower and varies with the report's scrollbar)
+        if (annotations.widescreen) {
+          hooks.beforeEach(function () {
+            let root = document.getElementById('ember-testing');
+            if (root) {
+              root.style.width = '2400px';
+            }
+          });
+          hooks.afterEach(function () {
+            let root = document.getElementById('ember-testing');
+            if (root) {
+              root.style.width = '';
+            }
+          });
+        }
         // @setupHermesFake — FakeSocket so live features never open real io()
         if (annotations.setuphermesfake) {
           installFakeHermes(hooks);

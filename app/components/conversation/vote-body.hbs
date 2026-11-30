@@ -1,51 +1,43 @@
 {{!-- The body of a vote thread: the agree/disagree tallies, the user's vote and the voters --}}
-<div class="box-footer thread-vote" data-thread-vote>
-  <div class="row thread-vote-boxes">
-    <div class="col-sm-6 agree" data-vote-side="agree">
-      <div class="info-box">
-        {{#if this.hasVoted}}
-          <span class="info-box-icon bg-green" title={{t "views.app.conversation.vote.voted"}}><AppUi::Icon @name={{if this.votedAgree "thumbs-up" "thumbs-o-up"}} /></span>
-        {{else}}
-          <a href="javascript:void(0);" data-btn="vote-agree" {{on "click" this.voteAgree}}>
-            <span class="info-box-icon bg-green" title={{t "views.app.conversation.vote.clickup"}}><AppUi::Icon @name="thumbs-o-up" /></span>
-          </a>
-        {{/if}}
-        <div class="info-box-content">
-          <span class="info-box-text">{{t "views.app.conversation.vote.upvote"}}</span>
-          <span class="info-box-number" data-vote-count="agree">{{@votes.agreeCount}}</span>
-          <div class="progress">
-            <div class="progress-bar bg-green" style={{progress-width @votes.agreePercent}}></div>
-          </div>
-          <span class="progress-description">{{@votes.agreePercent}}% {{t "views.app.conversation.vote.agree"}}</span>
-        </div>
+<div class="thread-vote" data-thread-vote>
+  <div class="thread-vote__sides">
+    <div class="thread-vote__side thread-vote__side--agree" data-vote-side="agree">
+      {{#if this.hasVoted}}
+        <span class="thread-vote__icon" title={{t "views.app.conversation.vote.voted"}}><AppUi::Icon @name={{if this.votedAgree "thumbs-up" "thumbs-o-up"}} /></span>
+      {{else}}
+        <button type="button" class="thread-vote__icon thread-vote__icon--action" data-btn="vote-agree" title={{t "views.app.conversation.vote.clickup"}} aria-label={{t "views.app.conversation.vote.clickup"}} {{on "click" this.voteAgree}}>
+          <AppUi::Icon @name="thumbs-o-up" />
+        </button>
+      {{/if}}
+      <div class="thread-vote__content">
+        <span class="thread-vote__label">{{t "views.app.conversation.vote.upvote"}}</span>
+        <span class="thread-vote__number" data-vote-count="agree">{{@votes.agreeCount}}</span>
+        <div class="thread-vote__bar"><div class="thread-vote__fill" style={{progress-width @votes.agreePercent}}></div></div>
+        <span class="thread-vote__percent">{{@votes.agreePercent}}% {{t "views.app.conversation.vote.agree"}}</span>
       </div>
     </div>
-    <div class="col-sm-6 disagree" data-vote-side="disagree">
-      <div class="info-box">
-        {{#if this.hasVoted}}
-          <span class="info-box-icon bg-red" title={{t "views.app.conversation.vote.voted"}}><AppUi::Icon @name={{if this.votedDisagree "thumbs-down" "thumbs-o-down"}} /></span>
-        {{else}}
-          <a href="javascript:void(0);" data-btn="vote-disagree" {{on "click" this.voteDisagree}}>
-            <span class="info-box-icon bg-red" title={{t "views.app.conversation.vote.clickdown"}}><AppUi::Icon @name="thumbs-o-down" /></span>
-          </a>
-        {{/if}}
-        <div class="info-box-content">
-          <span class="info-box-text">{{t "views.app.conversation.vote.downvote"}}</span>
-          <span class="info-box-number" data-vote-count="disagree">{{@votes.disagreeCount}}</span>
-          <div class="progress">
-            <div class="progress-bar bg-red" style={{progress-width @votes.disagreePercent}}></div>
-          </div>
-          <span class="progress-description">{{@votes.disagreePercent}}% {{t "views.app.conversation.vote.disagree"}}</span>
-        </div>
+    <div class="thread-vote__side thread-vote__side--disagree" data-vote-side="disagree">
+      {{#if this.hasVoted}}
+        <span class="thread-vote__icon" title={{t "views.app.conversation.vote.voted"}}><AppUi::Icon @name={{if this.votedDisagree "thumbs-down" "thumbs-o-down"}} /></span>
+      {{else}}
+        <button type="button" class="thread-vote__icon thread-vote__icon--action" data-btn="vote-disagree" title={{t "views.app.conversation.vote.clickdown"}} aria-label={{t "views.app.conversation.vote.clickdown"}} {{on "click" this.voteDisagree}}>
+          <AppUi::Icon @name="thumbs-o-down" />
+        </button>
+      {{/if}}
+      <div class="thread-vote__content">
+        <span class="thread-vote__label">{{t "views.app.conversation.vote.downvote"}}</span>
+        <span class="thread-vote__number" data-vote-count="disagree">{{@votes.disagreeCount}}</span>
+        <div class="thread-vote__bar"><div class="thread-vote__fill" style={{progress-width @votes.disagreePercent}}></div></div>
+        <span class="thread-vote__percent">{{@votes.disagreePercent}}% {{t "views.app.conversation.vote.disagree"}}</span>
       </div>
     </div>
   </div>
   {{#if @votes.failed}}
-    <p class="text-danger" data-vote-failed><AppUi::Icon @name="exclamation-triangle" /> {{t "views.app.conversation.vote.failed"}}</p>
+    <p class="thread-box__error" data-vote-failed><AppUi::Icon @name="exclamation-triangle" /> {{t "views.app.conversation.vote.failed"}}</p>
   {{else if this.hasVoted}}
-    <p class="text-muted" data-vote-status="voted">{{t "views.app.conversation.vote.youVoted" vote=this.myVote}}</p>
+    <p class="thread-box__muted" data-vote-status="voted">{{t "views.app.conversation.vote.youVoted" vote=this.myVote}}</p>
   {{else}}
-    <p class="text-muted" data-vote-status="hint">{{t "views.app.conversation.vote.hint"}}</p>
+    <p class="thread-box__muted" data-vote-status="hint">{{t "views.app.conversation.vote.hint"}}</p>
   {{/if}}
   <Conversation::VoterList @votes={{@votes}} />
 </div>

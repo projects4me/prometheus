@@ -1,9 +1,7 @@
 {{!-- Who takes part in a thread: its creator, then the people who commented or voted --}}
-<div class="box box-success" data-participants-box>
-  <div class="box-header with-border">
-    <h3 class="box-title">{{t "views.app.conversation.thread.participants"}}</h3>
-  </div>
-  <div class="box-body">
-    <Project::MemberAvatars @members={{@participants}} @maxVisible={{8}} @linkToUser={{true}} />
-  </div>
-</div>
+<AppUi::Box @variant="warning" data-participants-box>
+  <:header>{{t "views.app.conversation.thread.participants"}}</:header>
+  <:body>
+    <Project::MemberAvatars @members={{@participants}} @maxVisible={{5}} @linkToUser={{true}} />
+  </:body>
+</AppUi::Box>
