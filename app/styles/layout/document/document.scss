@@ -343,13 +343,3 @@ span[id="#"]{
 .content-header h1 small {
   font-weight: 500;
 }
-
-/* Timeline */
-.timeline {
-  li {
-    .timeline-item {
-      box-shadow: rgba(14, 30, 37, .12) 0 .2rem .4rem 0, rgba(14, 30, 37, .32) 0 .2rem 1.6rem 0;
-      background: var(--p4m-grey-30);
-    }
-  }
-}
