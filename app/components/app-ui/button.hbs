@@ -1,5 +1,6 @@
 <AccessControl @aclContext={{@aclContext}}>
-  <button type="button" {{on "click" this.handleClick}} disabled={{this.handleDisabled}} ...attributes>
+  <button type="button" class={{this.classes}} {{on "click" this.handleClick}} disabled={{this.handleDisabled}} aria-busy={{if this.busy "true"}} ...attributes>
+    {{#if @icon}}<AppUi::Icon @name={{@icon}} />{{/if}}
     {{yield}}
   </button>
 </AccessControl>

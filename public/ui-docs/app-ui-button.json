@@ -1,0 +1,26 @@
+{
+  "name": "AppUi::Button",
+  "component": "app-ui/button",
+  "doc": "app-ui-button.md",
+  "description": "Every clickable action: variants, sizes, an optional icon, full width and a busy state while the async click runs. Wraps the ACL check and blocks a double click.",
+  "arguments": {
+    "variant": { "type": "string", "required": false, "description": "default, primary, success, danger, danger-solid, link or ghost" },
+    "size": { "type": "string", "required": false, "description": "md, sm or xs" },
+    "icon": { "type": "string", "required": false, "description": "An AppUi::Icon name shown before the label" },
+    "iconOnly": { "type": "boolean", "required": false, "default": false, "description": "No label; needs an aria-label" },
+    "fullWidth": { "type": "boolean", "required": false, "default": false, "description": "Full width" },
+    "onClick": { "type": "function", "required": true, "description": "Action, may be async" },
+    "aclContext": { "type": "string", "required": false, "description": "module.action; hides the button when not allowed" },
+    "disableOnEmpty": { "type": "boolean", "required": false, "default": false, "description": "Disabled while content is empty" },
+    "content": { "type": "any", "required": false, "description": "The value disableOnEmpty checks" },
+    "disableOnSuccess": { "type": "boolean", "required": false, "default": false, "description": "Stays disabled after the action succeeds" },
+    "eventRequired": { "type": "boolean", "required": false, "default": false, "description": "Pass the click event to onClick" }
+  },
+  "events": {},
+  "blocks": { "default": { "description": "The label", "yields": [] } },
+  "variants": [
+    { "name": "primary", "description": "The one main action of a region", "arguments": ["variant", "onClick"] },
+    { "name": "default", "description": "A secondary action", "arguments": ["variant", "onClick"] },
+    { "name": "danger", "description": "A destructive action", "arguments": ["variant", "onClick"] }
+  ]
+}

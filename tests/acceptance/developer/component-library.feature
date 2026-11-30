@@ -10,12 +10,12 @@ Feature: Developer | Component Library
     When User opens app
     Then The sidebar shows the Developer item
     When User opens app/developer
-    Then User lands on app/developer/components/quick-list
-    And The Developer Components box shows the quick-list entry under Lists
-    And The Developer Components box marks the quick-list entry active
-    And The Developer page shows the quick-list entry
+    Then User lands on app/developer/components/button
+    And The Developer Components box shows the button entry under Actions
+    And The Developer Components box marks the button entry active
+    And The Developer page shows the button entry
     When User opens app/developer/components
-    Then User lands on app/developer/components/quick-list
+    Then User lands on app/developer/components/button
 
   Scenario: The search filters the Components box
 
@@ -38,7 +38,7 @@ Feature: Developer | Component Library
     When User opens app/developer/components/no-such-component
     Then The Developer page says the component is not found
     When User follows the Developer link back to the first component
-    Then User lands on app/developer/components/quick-list
+    Then User lands on app/developer/components/button
 
   Scenario: A user without the setting permission cannot reach the Component Library
 

@@ -10,7 +10,7 @@
  * @type {Array<string>}
  * @public
  */
-export const GROUPS = ['Lists', 'Search', 'Forms', 'Overlays', 'Feedback', 'Menus', 'Navigation', 'Display'];
+export const GROUPS = ['Actions', 'Lists', 'Search', 'Forms', 'Overlays', 'Feedback', 'Menus', 'Navigation', 'Display'];
 
 /**
  * The registered library entries, in display order. Each entry is
@@ -29,6 +29,17 @@ export const GROUPS = ['Lists', 'Search', 'Forms', 'Overlays', 'Feedback', 'Menu
  * @public
  */
 export const ENTRIES = [
+    {
+        name: 'button',
+        label: 'Button',
+        group: 'Actions',
+        status: 'stable',
+        summary: 'AppUi::Button, every clickable action: seven variants, three sizes, icons, full width, and a busy state while an async action runs. Related buttons join in a button group or segmented control.',
+        usedIn: [],
+        demo: 'developer/demos/button',
+        doc: 'app-ui-button.md',
+        variants: ['default', 'primary', 'success', 'danger', 'danger-solid', 'link', 'ghost']
+    },
     {
         name: 'quick-list',
         label: 'QuickList',

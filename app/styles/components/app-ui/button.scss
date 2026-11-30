@@ -1,2 +1,204 @@
-// AppUi::Button: Phase 4 styles (placeholder, no rules yet).
-// Owner: the AppUi::Button component issue. Rules go under the component root class (docs/ui/scss-architecture.md).
+// AppUi::Button (aprom-5127): every clickable action. Variant, size, icon-only, block and busy are modifiers on the
+// root class. A button without @variant or @size gets no modifier, so one that still carries legacy btn classes
+// looks as before until its template moves over.
+.app-ui-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--p4m-space-6);
+  box-sizing: border-box;
+  position: relative;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  touch-action: manipulation;
+
+  &:focus-visible {
+    outline: 2px solid var(--p4m-color-brand);
+    outline-offset: var(--p4m-space-2);
+  }
+
+  &[disabled] {
+    cursor: not-allowed;
+    color: var(--p4m-color-text-disabled);
+    opacity: 0.65;
+  }
+
+  &.is-busy {
+    cursor: progress;
+    color: transparent;
+    pointer-events: none;
+
+    &::after {
+      content: '';
+      position: absolute;
+      width: var(--p4m-font-size-md);
+      height: var(--p4m-font-size-md);
+      border: 2px solid var(--p4m-color-text-muted);
+      border-top-color: transparent;
+      border-radius: var(--p4m-radius-round);
+      animation: app-ui-button-spin 0.8s linear infinite;
+    }
+  }
+
+  // Sizes
+  &--md,
+  &--sm,
+  &--xs {
+    border: 1px solid var(--p4m-color-border);
+    border-radius: var(--p4m-radius-control);
+  }
+
+  // Variants
+  &--default,
+  &--primary,
+  &--success,
+  &--danger,
+  &--danger-solid,
+  &--link,
+  &--ghost {
+    border: 1px solid var(--p4m-color-border);
+    border-radius: var(--p4m-radius-control);
+    background: var(--p4m-color-surface);
+    color: var(--p4m-color-text);
+    font-size: var(--p4m-font-size-md);
+    padding: var(--p4m-space-6) var(--p4m-space-12);
+  }
+
+  // Sizes set padding and type after the variants so a variant plus a size is sized by the size
+  &--md {
+    min-height: var(--p4m-space-36);
+    padding: var(--p4m-space-6) var(--p4m-space-12);
+    font-size: var(--p4m-font-size-md);
+  }
+
+  &--sm {
+    min-height: var(--p4m-space-30);
+    padding: var(--p4m-space-4) var(--p4m-space-10);
+    font-size: var(--p4m-font-size-sm);
+  }
+
+  &--xs {
+    min-height: var(--p4m-space-20);
+    padding: var(--p4m-space-2) var(--p4m-space-8);
+    font-size: var(--p4m-font-size-xs);
+  }
+
+  &--default:hover:not([disabled]) {
+    background: var(--p4m-color-surface-hover);
+  }
+
+  &--primary {
+    border-color: var(--p4m-color-brand);
+    background: var(--p4m-color-brand);
+    color: var(--p4m-color-brand-text);
+
+    &:hover:not([disabled]) {
+      border-color: var(--p4m-color-brand-hover);
+      background: var(--p4m-color-brand-hover);
+    }
+
+    &:active:not([disabled]) {
+      background: var(--p4m-color-brand-pressed);
+    }
+  }
+
+  &--success {
+    border-color: var(--p4m-color-success);
+    background: var(--p4m-color-success-bg);
+    color: var(--p4m-color-success);
+  }
+
+  &--danger {
+    border-color: var(--p4m-color-danger);
+    background: var(--p4m-color-surface);
+    color: var(--p4m-color-danger);
+
+    &:hover:not([disabled]) {
+      background: var(--p4m-color-danger-bg);
+    }
+  }
+
+  &--danger-solid {
+    border-color: var(--p4m-color-danger);
+    background: var(--p4m-color-danger);
+    color: var(--p4m-color-brand-text);
+  }
+
+  &--link,
+  &--ghost {
+    border-color: transparent;
+    background: transparent;
+  }
+
+  &--link {
+    color: var(--p4m-color-link);
+  }
+
+  &--ghost:hover:not([disabled]) {
+    background: var(--p4m-color-surface-hover);
+  }
+
+  &--block {
+    display: flex;
+    width: 100%;
+  }
+
+  &--icon-only {
+    padding-right: var(--p4m-space-8);
+    padding-left: var(--p4m-space-8);
+  }
+
+  // Phones: 44px tall, 36px for small buttons
+  @include respond-below($p4m-bp-phone) {
+    &--md {
+      min-height: var(--p4m-space-44);
+    }
+
+    &--sm,
+    &--xs {
+      min-height: var(--p4m-space-36);
+    }
+  }
+}
+
+// Button group and segmented control: related buttons joined edge to edge; the segmented one marks the chosen view
+// with is-selected (aria-pressed on the button).
+.app-ui-button-group {
+  display: inline-flex;
+  flex-wrap: wrap;
+
+  > .app-ui-button {
+    border-radius: var(--p4m-radius-none);
+
+    &:first-child {
+      border-top-left-radius: var(--p4m-radius-control);
+      border-bottom-left-radius: var(--p4m-radius-control);
+    }
+
+    &:last-child {
+      border-top-right-radius: var(--p4m-radius-control);
+      border-bottom-right-radius: var(--p4m-radius-control);
+    }
+
+    & + .app-ui-button {
+      margin-left: -1px;
+    }
+
+    &:focus-visible {
+      z-index: var(--p4m-z-local);
+    }
+  }
+
+  &--segmented > .app-ui-button.is-selected {
+    background: var(--p4m-color-brand-subtle);
+    border-color: var(--p4m-color-brand);
+    color: var(--p4m-color-brand-strong);
+  }
+}
+
+@keyframes app-ui-button-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
