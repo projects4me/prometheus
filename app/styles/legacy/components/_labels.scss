@@ -63,7 +63,6 @@ a.label:focus {
   }
 }
 
-// D7 (aprom-5131): the label colours are text on a light tint, never white on a solid fill.
 .label-default {
   color: var(--p4m-color-text);
   background-color: var(--p4m-color-status-deferred-bg);

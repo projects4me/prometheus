@@ -2,7 +2,7 @@
   "important": {
     "legacy/_grid.scss": 6,
     "legacy/components/_buttons.scss": 1,
-    "legacy/components/_labels.scss": 21,
+    "legacy/components/_labels.scss": 12,
     "legacy/components/_nav.scss": 1,
     "legacy/components/_tables.scss": 4,
     "legacy/components/_utilities.scss": 27,
