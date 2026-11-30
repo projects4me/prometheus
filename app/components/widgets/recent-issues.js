@@ -18,6 +18,15 @@ import { toArray } from 'prometheus/utils/array/to-array';
  * @author Rana Nouman <ranamnouman@gmail.com>
  */
 export default class WidgetsRecentIssuesComponent extends WidgetsComponent {
+	/**
+	 * The role of each column in the table (see AppUi::DataTable), by column key.
+	 *
+	 * @property columnRoles
+	 * @type {Object}
+	 * @public
+	 */
+	columnRoles = { issueNumber: 'opt', subject: 'main', 'project.name': 'opt', startDate: 'opt', endDate: 'end' };
+
 	
 	/**
 	 * The filtered data based on search criteria

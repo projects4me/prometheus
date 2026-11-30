@@ -1,4 +1,8 @@
 <AppUi::Table
+  @variant="danger"
+  @emptyStateMessage={{this.timelogEmptyStateMessage}}
+  @columnRoles={{this.columnRoles}}
+  @rows={{this.timelogsByIssueNumber}}
   @header={{t "views.app.widgets.weeklyIssueTimelogs.title"}}
   @columns={{this.fields}}
   @data={{this.data}}
@@ -21,84 +25,55 @@
   data-weekly-timelogs
 >
   <:center>
-    <h6><b>{{format-date date=this.startWeek}}
-        -
-        {{format-date date=this.endWeek}}</b></h6>
+    <b>{{format-date date=this.startWeek}} - {{format-date date=this.endWeek}}</b>
   </:center>
 
-  <:body>
-    {{#if this.timelogsByIssueNumber.length}}
-      {{#each this.timelogsByIssueNumber as |timelog|}}
-        <tr data-issue-number="{{timelog.issueNumber}}">
-          {{! Issue Number }}
-          <td>
-            <LinkTo
-              @route="app.project.issue.page"
-              @models={{array
-                (lowercase timelog.projectShortcode)
-                timelog.issueNumber
-              }}
-            >
-              #{{timelog.issueNumber}}
-            </LinkTo>
-          </td>
-          {{! Issue Subject }}
-          <td>
-            {{timelog.issueSubject}}
-          </td>
-          {{! Spent Time }}
-          <td data-spent-time>
-            {{#if timelog.timelogContext.spent}}
-              <b>{{timelog.timelogContext.spent.hours}}
-                {{t "views.app.widgets.weeklyIssueTimelogs.hours"}}</b>
-              {{#if (gt timelog.timelogContext.spent.minutes 0)}}
-                <b>{{timelog.timelogContext.spent.minutes}}
-                  {{t "views.app.widgets.weeklyIssueTimelogs.minutes"}}</b>
-              {{/if}}
-            {{else}}
-              <b>0 {{t "views.app.widgets.weeklyIssueTimelogs.hours"}}</b>
-            {{/if}}
-          </td>
-          {{! Estimated Time }}
-          <td data-estimated-time>
-            {{#if timelog.timelogContext.est}}
-              <b>{{timelog.timelogContext.est.hours}}
-                {{t "views.app.widgets.weeklyIssueTimelogs.hours"}}</b>
-              {{#if (gt timelog.timelogContext.est.minutes 0)}}
-                <b>{{timelog.timelogContext.est.minutes}}
-                  {{t "views.app.widgets.weeklyIssueTimelogs.minutes"}}</b>
-              {{/if}}
-            {{else}}
-              <b>0 {{t "views.app.widgets.weeklyIssueTimelogs.hours"}}</b>
-            {{/if}}
-          </td>
-          {{! Issue Status }}
-          <td>
-            <span class="badge {{timelog.issueStatus}}" style={{status-style timelog.issueStatus}}>{{status-label timelog.issueStatus}}</span>
-          </td>
-          {{! Project }}
-          <td>
-            <LinkTo
-              @route="app.project.index"
-              @model={{timelog.projectShortcode}}
-            >
-              {{timelog.projectShortcode}}
-            </LinkTo>
-          </td>
-        </tr>
-      {{/each}}
-    {{else}}
-      <tr>
-        <td colspan="6">
-          <Exceptions::NothingFound
-            @description={{this.timelogEmptyStateMessage}}
-          />
-        </td>
-      </tr>
+  <:cell as |timelog column|>
+    {{#if (eq column.key "issueNumber")}}
+      #{{timelog.issueNumber}}
+    {{else if (eq column.key "subject")}}
+      <LinkTo
+        @route="app.project.issue.page"
+        @models={{array (lowercase timelog.projectShortcode) timelog.issueNumber}}
+      >
+        {{timelog.issueSubject}}
+      </LinkTo>
+    {{else if (eq column.key "spent")}}
+      <span data-spent-time>
+      {{#if timelog.timelogContext.spent}}
+        <b>{{timelog.timelogContext.spent.hours}}
+          {{t "views.app.widgets.weeklyIssueTimelogs.hours"}}</b>
+        {{#if (gt timelog.timelogContext.spent.minutes 0)}}
+          <b>{{timelog.timelogContext.spent.minutes}}
+            {{t "views.app.widgets.weeklyIssueTimelogs.minutes"}}</b>
+        {{/if}}
+      {{else}}
+        <b>0 {{t "views.app.widgets.weeklyIssueTimelogs.hours"}}</b>
+      {{/if}}
+      </span>
+    {{else if (eq column.key "estimated")}}
+      <span data-estimated-time>
+      {{#if timelog.timelogContext.est}}
+        <b>{{timelog.timelogContext.est.hours}}
+          {{t "views.app.widgets.weeklyIssueTimelogs.hours"}}</b>
+        {{#if (gt timelog.timelogContext.est.minutes 0)}}
+          <b>{{timelog.timelogContext.est.minutes}}
+            {{t "views.app.widgets.weeklyIssueTimelogs.minutes"}}</b>
+        {{/if}}
+      {{else}}
+        <b>0 {{t "views.app.widgets.weeklyIssueTimelogs.hours"}}</b>
+      {{/if}}
+      </span>
+    {{else if (eq column.key "status")}}
+      <AppUi::StatusLabel @status={{timelog.issueStatus}} />
+    {{else if (eq column.key "project")}}
+      <LinkTo @route="app.project.index" @model={{timelog.projectShortcode}}>
+        {{timelog.projectShortcode}}
+      </LinkTo>
     {{/if}}
-  </:body>
+  </:cell>
   <:secondary-footer>
-    <div class="timelogs-summary">
+    <div class="widgets__timelogs-summary">
       <b>{{t "views.app.widgets.weeklyIssueTimelogs.totalSpentTime"}}:
         {{this.totalSpentTime.hours}}
         {{t "views.app.widgets.weeklyIssueTimelogs.hours"}}

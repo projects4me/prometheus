@@ -63,6 +63,6 @@ module('Integration | Component | widgets/weekly-issue-timelogs', function (hook
 		assert.dom('.weekly-timelogs').exists('Table container is rendered');
 		assert.dom('tr').exists('A table row is rendered');
 		assert.dom('td').exists('A table cell is rendered');
-		assert.dom('.timelogs-summary').exists('Summary row is rendered');
+		assert.dom('.widgets__timelogs-summary').exists('Summary row is rendered');
 	});
 });

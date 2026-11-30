@@ -100,7 +100,7 @@ export const then = function () {
 
 						issueRows.forEach((row) => {
 							const issueNumber = row
-								.querySelector('td:first-child a')
+								.querySelector('td:first-child')
 								.textContent.trim();
 							const issue = server.schema.issues.find(
 								(i) => `#${i.issueNumber}` === issueNumber
@@ -130,7 +130,7 @@ export const then = function () {
 
 						issueRows.forEach((row) => {
 							const issueNumber = row
-								.querySelector('td:first-child a')
+								.querySelector('td:first-child')
 								.textContent.trim();
 							const issue = server.schema.issues.find(
 								(i) => `#${i.issueNumber}` === issueNumber
@@ -166,7 +166,7 @@ export const then = function () {
 
 						issueRows.forEach((row) => {
 							const issueNumber = row
-								.querySelector('td:first-child a')
+								.querySelector('td:first-child')
 								.textContent.trim();
 							const issue = server.schema.issues.find(
 								(i) => `#${i.issueNumber}` === issueNumber

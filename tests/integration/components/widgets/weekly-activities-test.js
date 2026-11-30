@@ -15,16 +15,15 @@ module('Integration | Component | widgets/weekly-activities', function (hooks) {
 	test('it renders with basic structure', async function (assert) {
 		await render(hbs`<Widgets::WeeklyActivities />`);
 
-		assert.dom('.box').exists('Component renders with box container');
-		assert.dom('.box-primary').exists('Component has primary box styling');
-		assert.dom('.box-header').exists('Component has header section');
-		assert.dom('.box-title').exists('Component has title section');
-		assert.dom('.box-body').exists('Component has body section');
+		assert.dom('.app-ui-box').exists('Component renders with box container');
+		assert.dom('[data-test-box-header]').exists('Component has header section');
+		assert.dom('[data-test-box-header] h3').exists('Component has title section');
+		assert.dom('[data-test-box-body]').exists('Component has body section');
 	});
 
 	test('it renders the title correctly', async function (assert) {
 		await render(hbs`<Widgets::WeeklyActivities />`);
-		assert.dom('.box-title').exists('Title section is rendered');
+		assert.dom('[data-test-box-header] h3').exists('Title section is rendered');
 		assert.dom('h3').exists('Title is wrapped in h3 element');
 	});
 
@@ -39,8 +38,8 @@ module('Integration | Component | widgets/weekly-activities', function (hooks) {
 	test('it renders date range display', async function (assert) {
 		await render(hbs`<Widgets::WeeklyActivities />`);
 
-		assert.dom('h6').exists('Date range heading is rendered');
-		assert.dom('h6 b').exists('Date range is wrapped in bold element');
+		assert.dom('[data-pagination-info]').exists('Date range heading is rendered');
+		assert.dom('[data-pagination-info] b').exists('Date range is wrapped in bold element');
 	});
 
 	test('it renders timeline component', async function (assert) {
@@ -64,9 +63,9 @@ module('Integration | Component | widgets/weekly-activities', function (hooks) {
 			hbs`<Widgets::WeeklyActivities @data={{this.activities}} />`
 		);
 
-		assert.dom('.box').exists('Component renders with activities data');
-		assert.dom('.box-header').exists('Header renders with activities data');
-		assert.dom('.box-body').exists('Body renders with activities data');
+		assert.dom('.app-ui-box').exists('Component renders with activities data');
+		assert.dom('[data-test-box-header]').exists('Header renders with activities data');
+		assert.dom('[data-test-box-body]').exists('Body renders with activities data');
 	});
 
 	test('it renders with widget settings', async function (assert) {
@@ -82,8 +81,8 @@ module('Integration | Component | widgets/weekly-activities', function (hooks) {
 			hbs`<Widgets::WeeklyActivities @widgetSettings={{this.widgetSettings}} />`
 		);
 
-		assert.dom('.box').exists('Component renders with widget settings');
-		assert.dom('.box-header').exists('Header renders with widget settings');
-		assert.dom('.box-body').exists('Body renders with widget settings');
+		assert.dom('.app-ui-box').exists('Component renders with widget settings');
+		assert.dom('[data-test-box-header]').exists('Header renders with widget settings');
+		assert.dom('[data-test-box-body]').exists('Body renders with widget settings');
 	});
 });

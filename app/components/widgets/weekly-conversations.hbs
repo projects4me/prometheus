@@ -1,18 +1,20 @@
-<div class="box box-primary" data-recent-conversations>
-  <div class="box-header with-border">
-    <h3 class="box-title">
-      {{t "views.app.widgets.weeklyConversations.title"}}
-    </h3>
-      <button
-        type="button"
-        class="btn btn-default btn-sm btn-no-outline"
-        title={{t "global.form.refresh"}}
-        {{on "click" this.refresh}}
-        data-refresh-button
-      >
-        <AppUi::Icon @name={{if this.isRefreshing "spinner" "refresh"}} @spin={{this.isRefreshing}} />
-      </button>
-  </div>
+<AppUi::Box @variant="info" data-recent-conversations>
+  <:header>
+    <h3 class="widgets__title">{{t "views.app.widgets.weeklyConversations.title"}}</h3>
+  </:header>
+  <:tools>
+    <AppUi::Button
+      @variant="ghost"
+      @size="sm"
+      @iconOnly={{true}}
+      @icon={{if this.isRefreshing "spinner" "refresh"}}
+      @onClick={{this.refresh}}
+      title={{t "global.form.refresh"}}
+      aria-label={{t "global.form.refresh"}}
+      data-refresh-button
+    />
+  </:tools>
+  <:body>
   <Pagination
     @onPageChange={{this.onPageChange}}
     @containerClass="conversations-scroll-container"
@@ -21,12 +23,10 @@
     @reverseNavigation={{true}}
   >
     <:center>
-      <h6><b>{{format-date date=this.startWeek}}
-          -
-          {{format-date date=this.endWeek}}</b></h6>
+      <b>{{format-date date=this.startWeek}} - {{format-date date=this.endWeek}}</b>
     </:center>
     <:default>
-      <div class="box-body">
+      <div>
         {{#if this.hasConversations}}
           <AppUi::Accordion
             @sections={{this.data}}
@@ -71,13 +71,10 @@
             </:content>
           </AppUi::Accordion>
         {{else}}
-          <Exceptions::NothingFound
-            @description={{t
-              "views.app.widgets.weeklyConversations.noConversationsFound"
-            }}
-          />
+          <AppUi::EmptyState @message={{t "views.app.widgets.weeklyConversations.noConversationsFound"}} />
         {{/if}}
       </div>
     </:default>
   </Pagination>
-</div>
+  </:body>
+</AppUi::Box>

@@ -61,11 +61,11 @@ export default function (assert) {
 			assert.deepEqual(separate.map((request) => request.path), [], 'no separate first-load requests');
 		})
 		.then('The dashboard shows $count widgets', async function (count) {
-			assert.strictEqual(document.querySelectorAll('[data-widgets] .widget').length, parseInt(count, 10), `${count} widgets are shown`);
+			assert.strictEqual(document.querySelectorAll('[data-widgets] .widgets__item').length, parseInt(count, 10), `${count} widgets are shown`);
 			assert.ok(document.querySelector('[data-weekly-activities]'), 'the widget whose load failed is still shown');
 		})
 		.then('Dashboard should render its widgets', async function () {
 			assert.equal(currentURL(), '/app', 'User is on the dashboard');
-			assert.ok(document.querySelector('section.content .box'), 'Dashboard widgets are rendered');
+			assert.ok(document.querySelector('[data-widgets] .app-ui-box'), 'Dashboard widgets are rendered');
 		});
 }

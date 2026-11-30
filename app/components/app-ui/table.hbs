@@ -1,68 +1,56 @@
-<div class="box box-primary list-view table-container" ...attributes>
-  <div class="box-header with-border">
-    {{#if @header}}
-      <div class="box-title-container">
-      <h3 class="box-title">{{@header}}</h3>
-      {{#if @onRefresh}}
-        <AppUi::Button
-          class="btn btn-default btn-sm btn-no-outline"
-          title={{t "global.form.refresh"}}
-          @onClick={{this.handleRefresh}}
-          data-refresh-button
-        >
-          <AppUi::Icon @name={{if this.isRefreshing "spinner" "refresh"}} @spin={{this.isRefreshing}} />
-        </AppUi::Button>
-      {{/if}}      
-      </div>
+<AppUi::Box @variant={{@variant}} @noPadding={{true}} class="app-ui-table" ...attributes>
+  <:header>
+    {{#if @header}}<h3 class="app-ui-table__title">{{@header}}</h3>{{/if}}
+  </:header>
+  <:tools>
+    {{#if this.filters}}
+      <AppUi::Dropdown @isPrimary={{true}}>
+        <:button>
+          <AppUi::Icon @name="filter" />
+          <span>{{t "views.app.components.table.filters"}}</span>
+          {{#if this.activeFilters.length}}
+            <span class="app-ui-table__count" data-active-filters-count>{{this.activeFilters.length}}</span>
+          {{/if}}
+        </:button>
+        <:content>
+          {{#each this.filters as |filter|}}
+            <a href="#" {{on "click" (fn this.handleFilterToggle filter.value)}} data-filter-name="{{filter.value}}">
+              {{filter.label}}
+              {{#if filter.isActive}}
+                <AppUi::Icon @name="check" class="pull-right" />
+              {{/if}}
+            </a>
+          {{/each}}
+        </:content>
+      </AppUi::Dropdown>
     {{/if}}
-    <div class="box-tools pull-right filters">
-      {{#if this.filters}}
-        <AppUi::Dropdown @isPrimary={{true}}>
-          <:button>
-            <AppUi::Icon @name="filter" />
-            <span>{{t "views.app.components.table.filters"}}</span>
-            {{#if this.activeFilters.length}}
-              <span class="badge" data-active-filters-count>{{this.activeFilters.length}}</span>
-            {{/if}}
-          </:button>
-          <:content>
-            {{#each this.filters as |filter|}}
-              <a href="#" {{on "click" (fn this.handleFilterToggle filter.value)}} data-filter-name="{{filter.value}}">
-                {{filter.label}}
-                {{#if filter.isActive}}
-                  <AppUi::Icon @name="check" class="pull-right" />
-                {{/if}}
-              </a>
-            {{/each}}
-          </:content>
-        </AppUi::Dropdown>
-      {{/if}}
-      {{#if this.showSearch}}
-      <div class="search-container">
-        <label for="table-search" class="sr-only">
-          {{t "views.app.components.table.searchPlaceholder"}}
-        </label>
-        <div class="input-group">
-          <span class="input-group-addon">
-            <AppUi::Icon @name="search" />
-          </span>
-          <Input
+    {{#if @onRefresh}}
+      <AppUi::Button
+        @variant="ghost"
+        @size="sm"
+        @iconOnly={{true}}
+        @icon={{if this.isRefreshing "spinner" "refresh"}}
+        @onClick={{this.handleRefresh}}
+        title={{t "global.form.refresh"}}
+        aria-label={{t "global.form.refresh"}}
+        data-refresh-button
+      />
+    {{/if}}
+  </:tools>
+  <:top>
+    {{#if this.showSearch}}
+      <AppUi::ListToolbar>
+        <:search>
+          <FormFields::FieldSearch
             @value={{this.query}}
-            {{on "keyup" this.handleSearch}}
-            name="query"
-            id="table-search"
-            autocomplete="off"
-            placeholder={{this.searchPlaceholder}}
-            class="form-control"
+            @placeholder={{this.searchPlaceholder}}
+            @onInput={{this.handleQuery}}
           />
-          </div>
-        </div>
-      {{/if}}
-    </div>
-  </div>
-
-  <div class="box-body no-padding">
-    {{!-- Pagination Component Starts --}}
+        </:search>
+      </AppUi::ListToolbar>
+    {{/if}}
+  </:top>
+  <:body>
     {{#if @usePagination}}
       <Pagination
         @onPageChange={{this.handlePaginate}}
@@ -75,89 +63,46 @@
         <:center>
           {{yield to="center"}}
         </:center>
-
-       <:secondary-footer>
-        {{yield to="secondary-footer"}}
-       </:secondary-footer>
-
+        <:secondary-footer>
+          {{yield to="secondary-footer"}}
+        </:secondary-footer>
         <:default>
-          {{#if (has-block "body")}}
-            <AppUi::Table::TableContent
-              @columns={{this.columns}}
-              @data={{this.data}}
-              @emptyStateMessage={{@emptyStateMessage}}
-            >
-              <:body>
-                {{yield to="body"}}
-              </:body>
-            </AppUi::Table::TableContent>
-          {{else}}
-            <AppUi::Table::TableContent
-              @columns={{this.columns}}
-              @data={{this.data}}
-              @emptyStateMessage={{@emptyStateMessage}}
-            />
-          {{/if}}
+          <AppUi::Table::TableContent
+            @columns={{this.columns}}
+            @data={{this.rows}}
+            @emptyStateMessage={{@emptyStateMessage}}
+          >
+            <:cell as |record column|>{{#if (has-block "cell")}}{{yield record column to="cell"}}{{else}}{{get record column.valueKey}}{{/if}}</:cell>
+          </AppUi::Table::TableContent>
         </:default>
       </Pagination>
-      {{!-- Pagination Component Ends --}}
-
-    {{else}}
-      {{!-- Lazy Loading Starts --}}
-      {{#if @useLazyLoading}}
-        <InfiniteScroll
-          @onLoadMore={{this.loadMore}}
-          @onRegisterReset={{this.registerPaginationReset}}
-          @threshold={{150}}
-          @containerClass="table-responsive list-view"
-          @loadingText={{t "views.app.components.table.loadingText"}}
-          @useLoadMoreButton={{true}}
-          @useScrollLoading={{false}}
-          @pageSize={{@pageSize}}
+    {{else if @useLazyLoading}}
+      <InfiniteScroll
+        @onLoadMore={{this.loadMore}}
+        @onRegisterReset={{this.registerPaginationReset}}
+        @threshold={{150}}
+        @containerClass="app-ui-table__scroll"
+        @loadingText={{t "views.app.components.table.loadingText"}}
+        @useLoadMoreButton={{true}}
+        @useScrollLoading={{false}}
+        @pageSize={{@pageSize}}
+      >
+        <AppUi::Table::TableContent
+          @columns={{this.columns}}
+          @data={{this.rows}}
+          @emptyStateMessage={{@emptyStateMessage}}
         >
-          {{#if (has-block "body")}}
-            <AppUi::Table::TableContent
-              @columns={{this.columns}}
-              @data={{this.data}}
-              @emptyStateMessage={{@emptyStateMessage}}
-            >
-              <:body>
-                {{yield to="body"}}
-              </:body>
-            </AppUi::Table::TableContent>
-          {{else}}
-            <AppUi::Table::TableContent
-              @columns={{this.columns}}
-              @data={{this.data}}
-              @emptyStateMessage={{@emptyStateMessage}}
-            />
-          {{/if}}
-        </InfiniteScroll>
-        {{!-- Lazy Loading Ends --}}
-
-      {{else}}
-        <div class="table-responsive list-view">
-          {{#if (has-block "body")}}
-            <AppUi::Table::TableContent
-              @columns={{this.columns}}
-              @data={{this.data}}
-              @emptyStateMessage={{@emptyStateMessage}}
-            >
-              <:body>
-                {{yield to="body"}}
-              </:body>
-            </AppUi::Table::TableContent>
-          {{else}}
-            <AppUi::Table::TableContent
-              @columns={{this.columns}}
-              @data={{this.data}}
-              @emptyStateMessage={{@emptyStateMessage}}
-            />
-          {{/if}}
-        </div>
-        {{!-- Lazy Loading Ends --}}
-
-      {{/if}}
+          <:cell as |record column|>{{#if (has-block "cell")}}{{yield record column to="cell"}}{{else}}{{get record column.valueKey}}{{/if}}</:cell>
+        </AppUi::Table::TableContent>
+      </InfiniteScroll>
+    {{else}}
+      <AppUi::Table::TableContent
+        @columns={{this.columns}}
+        @data={{this.rows}}
+        @emptyStateMessage={{@emptyStateMessage}}
+      >
+        <:cell as |record column|>{{#if (has-block "cell")}}{{yield record column to="cell"}}{{else}}{{get record column.valueKey}}{{/if}}</:cell>
+      </AppUi::Table::TableContent>
     {{/if}}
-  </div>
-</div>
+  </:body>
+</AppUi::Box>

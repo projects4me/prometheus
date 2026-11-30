@@ -9,29 +9,29 @@ module('Integration | Component | app-ui/table', function (hooks) {
 	test('it renders with basic structure', async function (assert) {
 		await render(hbs`<AppUi::Table />`);
 		
-		assert.dom('.box').exists('Box container is rendered');
-		assert.dom('.box-header').exists('Header section is rendered');
-		assert.dom('.box-body').exists('Body section is rendered');
+		assert.dom('.app-ui-box').exists('Box container is rendered');
+		assert.dom('[data-test-box-header]').exists('Header section is rendered');
+		assert.dom('[data-test-box-body]').exists('Body section is rendered');
 		assert.dom('table').exists('Table is rendered');
 	});
 
 	test('it renders header when provided', async function (assert) {
 		await render(hbs`<AppUi::Table @header="Test Header" />`);
 		
-		assert.dom('.box-title').hasText('Test Header', 'Header text is rendered correctly');
+		assert.dom('[data-test-box-header] h3').hasText('Test Header', 'Header text is rendered correctly');
 	});
 
 	test('it renders search input when showSearch is true', async function (assert) {
 		await render(hbs`<AppUi::Table @showSearch={{true}} />`);
 		
-		assert.dom('#table-search').exists('Search input is rendered');
-		assert.dom('#table-search').hasAttribute('placeholder', 'Search...', 'Default placeholder is set');
+		assert.dom('.field-search__input').exists('Search input is rendered');
+		assert.dom('.field-search__input').hasAttribute('placeholder', 'Search...', 'Default placeholder is set');
 	});
 
 	test('it renders custom search placeholder', async function (assert) {
 		await render(hbs`<AppUi::Table @searchPlaceholder="Custom Search..." />`);
 		
-		assert.dom('#table-search').hasAttribute('placeholder', 'Custom Search...', 'Custom placeholder is set');
+		assert.dom('.field-search__input').hasAttribute('placeholder', 'Custom Search...', 'Custom placeholder is set');
 	});
 
 	test('it renders columns correctly', async function (assert) {
@@ -63,7 +63,7 @@ module('Integration | Component | app-ui/table', function (hooks) {
 
 	test('it shows empty state when no data is provided', async function (assert) {
 		await render(hbs`<AppUi::Table @emptyStateMessage="No items found" />`);
-		assert.dom('.no-content').exists('Empty state component is rendered');
+		assert.dom('[data-test-empty-state]').exists('Empty state component is rendered');
 	});
 
 	test('it handles custom search implementation', async function (assert) {
@@ -79,8 +79,8 @@ module('Integration | Component | app-ui/table', function (hooks) {
 			/>
 		`);
 
-		await fillIn('#table-search', 'test');
-		await triggerEvent('#table-search', 'keyup');
+		await fillIn('.field-search__input', 'test');
+		await triggerEvent('.field-search__input', 'keyup');
 
 		assert.ok(searchCalled, 'Custom search handler is called');
 	});

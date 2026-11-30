@@ -73,11 +73,6 @@
       "count": 1
     }
   },
-  "app/components/app-ui/table/table-content.js": {
-    "ember/no-empty-glimmer-component-classes": {
-      "count": 1
-    }
-  },
   "app/components/app-ui/tag-parser.js": {
     "no-unused-vars": {
       "count": 1

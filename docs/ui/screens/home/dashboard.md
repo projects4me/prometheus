@@ -119,6 +119,21 @@ are added.
   is not in the segmented control. Keep it as a fourth segment, or as a status filter in the toolbar.
 - **Gap**: the canvas draws no "no projects" welcome state. Keep today's (see States).
 
+**Done in aprom-5158** (the rebuild of the screen on the Phase 4 components):
+- `app/templates/app/index.hbs` has `AppUi::PageHead` with the greeting and subtitle, then `Widgets`, a CSS grid
+  (two columns, one up to 1180px) with the boxes in the order Recent issues, Time, Conversations, Milestones and
+  the full-width Activity. The no-projects welcome block stays.
+- Every widget is an `AppUi::Box` (variants primary, danger, info, success, default). `AppUi::Table` is now a Box with
+  an `AppUi::ListToolbar` search (`FormFields::FieldSearch`) and an `AppUi::DataTable`, and keeps its filter menu,
+  refresh, lazy loading and paging. Recent issues keeps the In Progress filter in the filter menu.
+- Styles: the `!important` in `styles/components/widgets.scss` is gone, and so are the `.widgets-container`,
+  `.table-container` and `.search-container` styles.
+- Last uses removed by this change (the classes themselves stay in `compat-classes.mjs` / `legacy/`):
+  `.widgets-container`, `.widget`, `.table-container`, `.search-container`, and the `.box.box-primary` markup of the
+  five widgets.
+- Not done (needs the New items below): the tiles, the Created / Watching segments and Customize; sortable
+  Subject and End; the per-box error state with Retry; the skeleton keeps `AppUi::Skeleton::WidgetGrid`.
+
 ## New (needs its own issue)
 - **Greeting and subtitle**: new copy only; no data.
 - **Stat tiles** (Assigned to me with due this week, Spent this week of target, Overdue, Reviews waiting): not in

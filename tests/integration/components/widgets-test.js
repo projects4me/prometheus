@@ -29,6 +29,6 @@ module('Integration | Component | widgets', function (hooks) {
 			<Widgets @widgets={{this.widgets}} @widgetSettings={{this.widgetSettings}} @currentUser={{this.currentUser}} />
 		`);
 
-		assert.dom('.col-md-6 .widget [data-test-widget]').hasText('Data Settings Ada');
+		assert.dom('.widgets__item [data-test-widget]').hasText('Data Settings Ada');
 	});
 });

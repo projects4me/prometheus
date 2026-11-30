@@ -1,58 +1,50 @@
-<div class="box box-primary">
-  <div class="box-header with-border">
-    <h3 class="box-title">
-      {{t "views.app.widgets.weeklyActivities.title"}}
-    </h3>
-      <button
-        type="button"
-        class="btn btn-default btn-sm btn-no-outline"
-        title={{t "global.form.refresh"}}
-        {{on "click" this.refresh}}
-        data-refresh-button
+<AppUi::Box @variant="default" data-weekly-activities-box>
+  <:header>
+    <h3 class="widgets__title">{{t "views.app.widgets.weeklyActivities.title"}}</h3>
+  </:header>
+  <:tools>
+    <AppUi::Button
+      @variant="ghost"
+      @size="sm"
+      @iconOnly={{true}}
+      @icon={{if this.isRefreshing "spinner" "refresh"}}
+      @onClick={{this.refresh}}
+      title={{t "global.form.refresh"}}
+      aria-label={{t "global.form.refresh"}}
+      data-refresh-button
+    />
+  </:tools>
+  <:body>
+    <div data-weekly-activities>
+      <Pagination
+        @onPageChange={{this.onPageChange}}
+        @containerClass="weekly-activities"
+        @previousButtonTitle="views.app.widgets.weeklyWidgets.previousPage"
+        @nextButtonTitle="views.app.widgets.weeklyWidgets.nextPage"
+        @reverseNavigation={{true}}
       >
-        <AppUi::Icon @name={{if this.isRefreshing "spinner" "refresh"}} @spin={{this.isRefreshing}} />
-      </button>
-  </div>
-  <div class="box-body" data-weekly-activities>
-    <Pagination
-      @onPageChange={{this.onPageChange}}
-      @containerClass="weekly-activities"
-      @previousButtonTitle="views.app.widgets.weeklyWidgets.previousPage"
-      @nextButtonTitle="views.app.widgets.weeklyWidgets.nextPage"
-      @reverseNavigation={{true}}
-    >
-      <:center>
-        <h6><b>{{format-date date=this.startWeek}}
-            -
-            {{format-date date=this.endWeek}}</b></h6>
-      </:center>
-      <:default>
-        <AppUi::Timeline
-          @activities={{this.activitiesList}}
-          as |key activityArray|
-        >
-          {{#let (get activityArray 0) as |activity|}}
-            {{#if (eq activity.relatedTo "issue")}}
-              <LinkTo
-                @route="app.project.issue.page"
-                @models={{array
-                  activity.issue.projectShortcode
-                  activity.issue.issueNumber
-                }}
-              >
-                {{key}}
-              </LinkTo>
-            {{else}}
-              <LinkTo
-                @route="app.project.index"
-                @model={{activity.project.shortCode}}
-              >
-                {{key}}
-              </LinkTo>
-            {{/if}}
-          {{/let}}
-        </AppUi::Timeline>
-      </:default>
-    </Pagination>
-  </div>
-</div>
+        <:center>
+          <b>{{format-date date=this.startWeek}} - {{format-date date=this.endWeek}}</b>
+        </:center>
+        <:default>
+          <AppUi::Timeline @activities={{this.activitiesList}} as |key activityArray|>
+            {{#let (get activityArray 0) as |activity|}}
+              {{#if (eq activity.relatedTo "issue")}}
+                <LinkTo
+                  @route="app.project.issue.page"
+                  @models={{array activity.issue.projectShortcode activity.issue.issueNumber}}
+                >
+                  {{key}}
+                </LinkTo>
+              {{else}}
+                <LinkTo @route="app.project.index" @model={{activity.project.shortCode}}>
+                  {{key}}
+                </LinkTo>
+              {{/if}}
+            {{/let}}
+          </AppUi::Timeline>
+        </:default>
+      </Pagination>
+    </div>
+  </:body>
+</AppUi::Box>

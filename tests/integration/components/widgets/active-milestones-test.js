@@ -17,7 +17,7 @@ module('Integration | Component | widgets/active-milestones', function (hooks) {
         let milestones = this.server.createList('milestone', 3);
         let project = this.server.create('project');
         let metadata = {
-            fields: ['name', 'project', 'status', 'overview'],
+            fields: ['name', { label: 'project', valueKey: 'project.name' }, 'status', 'overview'],
             translationKey: 'views.app.milestone.fields',
             searchFields: ['name', 'project.name']
         }   

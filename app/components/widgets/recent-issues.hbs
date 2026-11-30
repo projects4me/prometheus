@@ -1,6 +1,9 @@
 <AppUi::Table
+  @variant="primary"
   @header={{t "views.app.widgets.recentIssues.title"}}
   @columns={{this.fields}}
+  @columnRoles={{this.columnRoles}}
+  @rows={{this.filteredData}}
   @data={{this.originalData}}
   @showSearch={{true}}
   @searchPlaceholder={{t "views.app.widgets.recentIssues.searchPlaceholder"}}
@@ -17,41 +20,26 @@
   @pageSize={{@widgetSettings.pageSize}}
   data-recent-issues-table
 >
-  <:body>
-    {{#each this.filteredData as |item|}}
-      <tr>
-        <td>
-          <LinkTo
-            @route="app.project.issue.page"
-            @models={{array
-              (lowercase item.project.shortCode)
-              item.issueNumber
-            }}
-          >
-            #{{item.issueNumber}}
-          </LinkTo>
-        </td>
-        <td>
-          {{item.subject}}
-        </td>
-        <td>
-          <AppUi::StatusLabel @status={{item.status}} />
-        </td>
-        <td>
-          <LinkTo
-            @route="app.project.index"
-            @model={{lowercase item.project.shortCode}}
-          >
-            {{item.project.name}}
-          </LinkTo>
-        </td>
-        <td>
-          {{format-date date=item.startDate}}
-        </td>
-        <td>
-          {{format-date date=item.endDate}}
-        </td>
-      </tr>
-    {{/each}}
-  </:body>
+  <:cell as |item column|>
+    {{#if (eq column.key "issueNumber")}}
+      #{{item.issueNumber}}
+    {{else if (eq column.key "subject")}}
+      <LinkTo
+        @route="app.project.issue.page"
+        @models={{array (lowercase item.project.shortCode) item.issueNumber}}
+      >
+        {{item.subject}}
+      </LinkTo>
+    {{else if (eq column.key "status")}}
+      <AppUi::StatusLabel @status={{item.status}} />
+    {{else if (eq column.key "project.name")}}
+      <LinkTo @route="app.project.index" @model={{lowercase item.project.shortCode}}>
+        {{item.project.name}}
+      </LinkTo>
+    {{else if (eq column.key "startDate")}}
+      {{format-date date=item.startDate}}
+    {{else if (eq column.key "endDate")}}
+      {{format-date date=item.endDate}}
+    {{/if}}
+  </:cell>
 </AppUi::Table>

@@ -122,7 +122,21 @@ export default class AppUiTableComponent extends Component {
 	 * @default []
 	 */
 	get columns() {
-		return this.args.columns || [];
+		let roles = this.args.columnRoles || {};
+		return (this.args.columns || []).map((column) => ({
+			...column,
+			role: column.role ?? roles[column.valueKey],
+		}));
+	}
+
+	/**
+	 * The records to draw: `@rows` when the owner keeps its own filtered list, else the data after the active filters
+	 * @property rows
+	 * @type {Array}
+	 * @public
+	 */
+	get rows() {
+		return this.args.rows ?? this.data;
 	}
 
 	/**
@@ -216,7 +230,7 @@ export default class AppUiTableComponent extends Component {
 				duration: 3000
 			});
 		} finally {
-			this.isRefreshing = false;
+			if (!this.isDestroying && !this.isDestroyed) this.isRefreshing = false;
 		}
 	}
 
@@ -267,6 +281,19 @@ export default class AppUiTableComponent extends Component {
 		});
 
 		return filteredData;
+	}
+
+	/**
+	 * Searches for the text a search field reports
+	 *
+	 * @method handleQuery
+	 * @param {String} value - The text in the search field
+	 * @public
+	 */
+	@action
+	handleQuery(value) {
+		if (this.isDestroying || this.isDestroyed) return;
+		this.handleSearch({ target: { value } });
 	}
 
 	/**

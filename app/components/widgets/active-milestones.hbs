@@ -1,6 +1,9 @@
 <AppUi::Table
+  @variant="success"
   @header={{t "views.app.widgets.activeMilestones.title"}}
   @columns={{this.fields}}
+  @columnRoles={{this.columnRoles}}
+  @rows={{this.filteredData}}
   @data={{this.originalData}}
   @showSearch={{true}}
   @searchPlaceholder={{t "views.app.widgets.activeMilestones.searchPlaceholder"}}
@@ -13,40 +16,24 @@
   @onRefresh={{this.refresh}}
   data-active-milestones-table
 >
-  <:body>
-    {{#each this.filteredData as |item|}}
-      <tr>
-        <td>
-          <LinkTo
-            @route="app.project.index"
-            @model={{item.project.shortCode}}
-            @query={{hash s_id=item.id}}
-          >
-            {{item.name}}
-          </LinkTo>
-        </td>
-        <td>
-          <LinkTo
-            @route="app.project.index"
-            @model={{item.project.shortCode}}
-          >
-            {{item.project.name}}
-          </LinkTo>
-        </td>
-        <td>
-          <span class="badge {{item.status}}">{{t
-              (concat "views.app.milestone.lists.status." item.status)
-            }}</span>
-        </td>
-        <td class="active-milestone-overview-cell">
-          <AppUi::MilestoneOverview
-            @payload={{get this.milestoneOverviews item.id}}
-            @milestone={{item}}
-            @compact={{true}}
-            data-active-milestone-overview={{item.id}}
-          />
-        </td>
-      </tr>
-    {{/each}}
-  </:body>
+  <:cell as |item column|>
+    {{#if (eq column.key "name")}}
+      <LinkTo @route="app.project.index" @model={{item.project.shortCode}} @query={{hash s_id=item.id}}>
+        {{item.name}}
+      </LinkTo>
+    {{else if (eq column.key "project.name")}}
+      <LinkTo @route="app.project.index" @model={{item.project.shortCode}}>
+        {{item.project.name}}
+      </LinkTo>
+    {{else if (eq column.key "status")}}
+      <span class="badge {{item.status}}">{{t (concat "views.app.milestone.lists.status." item.status)}}</span>
+    {{else if (eq column.key "overview")}}
+      <AppUi::MilestoneOverview
+        @payload={{get this.milestoneOverviews item.id}}
+        @milestone={{item}}
+        @compact={{true}}
+        data-active-milestone-overview={{item.id}}
+      />
+    {{/if}}
+  </:cell>
 </AppUi::Table>

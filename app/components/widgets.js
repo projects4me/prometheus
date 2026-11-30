@@ -7,6 +7,22 @@ import _ from 'lodash';
 import { service } from '@ember/service';
 
 /**
+ * The order the dashboard boxes show in; a widget not listed follows them.
+ *
+ * @property ORDER
+ * @type Array
+ */
+const ORDER = ['recentIssues', 'weeklyIssueTimelogs', 'weeklyConversations', 'activeMilestones', 'weeklyActivities'];
+
+/**
+ * The widgets that span the full width of the dashboard grid.
+ *
+ * @property FULL_WIDTH
+ * @type Array
+ */
+const FULL_WIDTH = ['weeklyActivities'];
+
+/**
  * Base component for all widget components in the application.
  * Provides common functionality for widget components, such as field translation.
  *
@@ -41,6 +57,23 @@ export default class WidgetsComponent extends Component {
 	 * @protected
 	 */
 	@service currentUser;
+
+	/**
+	 * The widgets of the dashboard grid (`<Widgets>`), in the order of the screen spec
+	 * (docs/ui/screens/home/dashboard.md).
+	 *
+	 * @property items
+	 * @type {Array}
+	 * @public
+	 */
+	get items() {
+		let keys = Object.keys(this.args.widgets ?? {});
+		let rank = (key) => (ORDER.includes(key) ? ORDER.indexOf(key) : ORDER.length);
+		return keys
+			.map((key, index) => ({ key, index }))
+			.sort((a, b) => rank(a.key) - rank(b.key) || a.index - b.index)
+			.map(({ key }) => ({ key, isFullWidth: FULL_WIDTH.includes(key) }));
+	}
 
 	/**
 	 * Returns a deep clone of the widget's options from widgetSettings.
