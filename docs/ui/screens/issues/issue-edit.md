@@ -70,6 +70,7 @@ Components are the same as on [New issue](issue-create.md): `FormFields::FieldTe
 ## Change from today
 - Today the box title reads "Edit #N – subject" (`views.app.issue.edit.page`); it moves to the page title "Edit #N".
 - Layout, field order and button changes as on [New issue](issue-create.md); the button reads Save changes.
+- **Built (aprom-5155):** page title "Edit #N" in `AppUi::PageHead`; the button reads Save changes; the layout is shared with New issue.
 - Nothing is removed.
 
 ## New (needs its own issue)

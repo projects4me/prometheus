@@ -1,230 +1,205 @@
+{{!-- Issue create and edit, docs/ui/screens/issues/issue-create.md and issue-edit.md. Form page pattern. --}}
 <div class="create-issue">
+  <AppUi::PageHead @title={{if (eq this.layoutName "edit") (t "views.app.issue.edit.title" issueNumber=this.model.issueNumber) (t "views.app.issue.create.title")}} />
 
-  <div class="row">
-    <AccessControl @aclContext="issue.create">
-      <div class="col-md-8">
-
-        <div class="box box-primary issues-details">
-          <div class="box-header with-border">
-            <h3 class="box-title">
-              {{#if (eq this.layoutName 'edit')}}
-                {{safe-html (t "views.app.issue.edit.page" issueNumber=this.model.issueNumber name=this.model.subject)}}
-              {{else}}
-                {{t "views.app.issue.create.title"}}
-              {{/if}}
-            </h3>
-
-          </div>
-          {{!-- /.box-header --}}
-          <div class="box-body no-padding">
-
-            <div class="form-group">
-
-              <FormFields::FieldText
-                  @placeholder={{t  "views.app.issue.create.placeholder.subject"}}
-                  @label={{t "views.app.issue.create.subject"}}
-                  @type="text"
-                  @value={{this.model.subject}}
-                  @data-field="issue.subject"
-                  @length="255"
-                  @validate={{fn this.validateField "issueCreate" (hash name="subject" value=this.model.subject)}}
-                  @message={{this.message.issueCreate.subject}}
-                  {{autofocus}}
-              />
-              <AppUi::Editor
-                @label={{t "views.app.issue.create.description"}}
-                @data-field="issue.description"
-                data-field="issue.description"
-                @usersList={{this.membersList}}
-                @issueSearch={{perform this.search}}
-                @value={{this.issueDescription}}
-                @onChange={{fn this.selectStatic this.model 'description'}}
-              />
-
+    <div class="create-issue__layout">
+      <div class="create-issue__main">
+        <AccessControl @aclContext="issue.create">
+        <AppUi::Box @variant="primary">
+          <:header>{{t "views.app.issue.create.issueBox"}}</:header>
+          <:body>
+            <div class="create-issue__grid">
+              <div class="create-issue__wide">
+                <FormFields::FieldText
+                      @placeholder={{t  "views.app.issue.create.placeholder.subject"}}
+                      @label={{t "views.app.issue.create.subject"}}
+                      @type="text"
+                      @value={{this.model.subject}}
+                      @data-field="issue.subject"
+                      @length="255"
+                      @validate={{fn this.validateField "issueCreate" (hash name="subject" value=this.model.subject)}}
+                      @message={{this.message.issueCreate.subject}}
+                      {{autofocus}}
+                />
+              </div>
               <FormFields::FieldRelate
-                  @placeholder={{t "views.app.issue.create.type"}}
-                  @label={{t "views.app.issue.create.type"}}
-                  @value={{this.model.typeId}}
-                  @options={{this.typeList}}
-                  @selected={{find-by "value" this.model.typeId this.typeList}}
+                    @placeholder={{t "views.app.issue.create.type"}}
+                    @label={{t "views.app.issue.create.type"}}
+                    @value={{this.model.typeId}}
+                    @options={{this.typeList}}
+                    @selected={{find-by "value" this.model.typeId this.typeList}}
+                    @searchField="label"
+                    @onchange={{fn this.selectRelated this.model 'typeId'}}
+                    @relateType="relate-simple"
+                    @data-field="issue.type"
+                    @validate={{fn this.validateField "issueCreate" (hash name="typeId" value=this.model.typeId)}}
+                    @message={{this.message.issueCreate.typeId}}
+              />
+              <FormFields::FieldRelate
+                    @placeholder={{t "views.app.issue.create.priority"}}
+                    @label={{t "views.app.issue.create.priority"}}
+                    @value={{this.model.priority}}
+                    @options={{this.priority}}
+                    @selected={{find-by "value" this.model.priority this.priority}}
+                    @searchField="label"
+                    @onchange={{fn this.selectRelated this.model 'priority'}}
+                    @relateType="relate-issuepriority"
+                    @data-field="issue.priority"
+                    @validate={{fn this.validateField "issueCreate" (hash name="priority" value=this.model.priority)}}
+                    @message={{this.message.issueCreate.priority}}
+              />
+              <FormFields::FieldRelate
+                    @placeholder={{t "views.app.issue.create.status"}}
+                    @label={{t "views.app.issue.create.status"}}
+                    @value={{this.model.statusId}}
+                    @options={{this.issueStatusList}}
+                    @selected={{find-by "value" this.model.statusId this.issueStatusList}}
+                    @searchField="label"
+                    @onchange={{fn this.selectRelated this.model 'statusId'}}
+                    @relateType="relate-simple"
+                    @data-field="issue.status"
+                    @validate={{fn this.validateField "issueCreate" (hash name="statusId" value=this.model.statusId)}}
+                    @message={{this.message.issueCreate.statusId}}
+              />
+              <FormFields::FieldRelate
+                  @placeholder={{t "views.app.issue.create.selectmilestone"}}
+                  @label={{t "views.app.issue.create.milestone"}}
+                  @value={{this.model.milestoneId}}
+                  @options={{this.milestoneList}}
+                  @selected={{find-by "value" this.model.milestoneId this.milestoneList}}
                   @searchField="label"
-                  @onchange={{fn this.selectRelated this.model 'typeId'}}
+                  @onchange={{fn this.selectMilestone this.model 'milestoneId'}}
                   @relateType="relate-simple"
-                  @data-field="issue.type"
-                  @validate={{fn this.validateField "issueCreate" (hash name="typeId" value=this.model.typeId)}}
-                  @message={{this.message.issueCreate.typeId}}
+                  @data-field="issue.milestone"
+                  @validate={{fn this.validateField "issueCreate" (hash name="milestoneId" value=this.model.milestoneId)}}
+                  @message={{this.message.issueCreate.milestoneId}}
+                  @aclContext="issue.create"
               />
-
-              <FormFields::FieldRelate
-                @placeholder={{t "views.app.issue.create.selectmilestone"}}
-                @label={{t "views.app.issue.create.milestone"}}
-                @value={{this.model.milestoneId}}
-                @options={{this.milestoneList}}
-                @selected={{find-by "value" this.model.milestoneId this.milestoneList}}
-                @searchField="label"
-                @onchange={{fn this.selectMilestone this.model 'milestoneId'}}
-                @relateType="relate-simple"
-                @data-field="issue.milestone"
-                @validate={{fn this.validateField "issueCreate" (hash name="milestoneId" value=this.model.milestoneId)}}
-                @message={{this.message.issueCreate.milestoneId}}
-                @aclContext="issue.create"
-              />              
-
               <FormFields::FieldDate
-                  @placeholder={{t "views.app.issue.create.placeholder.startDate"}}
-                  @label={{t "views.app.issue.create.startDate"}}
-                  @value="{{readonly this.model.startDate}}"
-                  @update={{fn this.selectStatic this.model 'startDate'}}
-                  @data-field="issue.startDate"
-                  @format="YYYY-MM-DD"
-                  @singleDatePicker={{true}}
-                  @showDropdowns={{true}}
-                  @positionX="right"
-                  @positionY="down"
-                  @autoApply={{true}}
-                  @minDate='1990'
-                  @validate={{fn this.validateField "issueCreate" (hash name="startDate" value=this.model.startDate)}}                
-                  @message={{this.message.issueCreate.startDate}}
+                    @placeholder={{t "views.app.issue.create.placeholder.startDate"}}
+                    @label={{t "views.app.issue.create.startDate"}}
+                    @value="{{readonly this.model.startDate}}"
+                    @update={{fn this.selectStatic this.model 'startDate'}}
+                    @data-field="issue.startDate"
+                    @format="YYYY-MM-DD"
+                    @singleDatePicker={{true}}
+                    @showDropdowns={{true}}
+                    @positionX="right"
+                    @positionY="down"
+                    @autoApply={{true}}
+                    @minDate='1990'
+                    @validate={{fn this.validateField "issueCreate" (hash name="startDate" value=this.model.startDate)}}
+                    @message={{this.message.issueCreate.startDate}}
               />
-
               <FormFields::FieldDate
-                  @placeholder={{t "views.app.issue.create.placeholder.endDate"}}
-                  @label={{t "views.app.issue.create.endDate"}}
-                  @value={{readonly this.model.endDate}}
-                  @update={{fn this.selectStatic this.model 'endDate'}}
-                  @data-field="issue.endDate"
-                  @format="YYYY-MM-DD"
-                  @singleDatePicker={{true}}
-                  @showDropdowns={{true}}
-                  @positionX="right"
-                  @positionY="down"
-                  @autoApply={{true}}
-                  @minDate='1990'
-                  @validate={{fn this.validateField "issueCreate" (hash name="endDate" value=this.model.endDate)}}                
-                  @message={{this.message.issueCreate.endDate}}
+                    @placeholder={{t "views.app.issue.create.placeholder.endDate"}}
+                    @label={{t "views.app.issue.create.endDate"}}
+                    @value={{readonly this.model.endDate}}
+                    @update={{fn this.selectStatic this.model 'endDate'}}
+                    @data-field="issue.endDate"
+                    @format="YYYY-MM-DD"
+                    @singleDatePicker={{true}}
+                    @showDropdowns={{true}}
+                    @positionX="right"
+                    @positionY="down"
+                    @autoApply={{true}}
+                    @minDate='1990'
+                    @validate={{fn this.validateField "issueCreate" (hash name="endDate" value=this.model.endDate)}}
+                    @message={{this.message.issueCreate.endDate}}
               />
-
-              <FormFields::FieldRelate
-                  @placeholder={{t "views.app.issue.create.status"}}
-                  @label={{t "views.app.issue.create.status"}}
-                  @value={{this.model.statusId}}
-                  @options={{this.issueStatusList}}
-                  @selected={{find-by "value" this.model.statusId this.issueStatusList}}
-                  @searchField="label"
-                  @onchange={{fn this.selectRelated this.model 'statusId'}}
-                  @relateType="relate-simple"
-                  @data-field="issue.status"
-                  @validate={{fn this.validateField "issueCreate" (hash name="statusId" value=this.model.statusId)}}                
-                  @message={{this.message.issueCreate.statusId}}
-              />
-
-              <FormFields::FieldRelate
-                  @placeholder={{t "views.app.issue.create.priority"}}
-                  @label={{t "views.app.issue.create.priority"}}
-                  @value={{this.model.priority}}
-                  @options={{this.priority}}
-                  @selected={{find-by "value" this.model.priority this.priority}}
-                  @searchField="label"
-                  @onchange={{fn this.selectRelated this.model 'priority'}}
-                  @relateType="relate-issuepriority"
-                  @data-field="issue.priority"
-                  @validate={{fn this.validateField "issueCreate" (hash name="priority" value=this.model.priority)}}
-                  @message={{this.message.issueCreate.priority}}
-              />
-
-              <FormFields::FieldRelateMulti
-                  @label={{t "views.app.issue.create.tags"}}
-                  @placeholder={{t "views.app.issue.create.selecttags"}}
-                  @selected={{this.pendingTags}}
-                  @search={{this.searchTags}}
-                  @searchEnabled={{true}}
-                  @searchField="label"
-                  @onchange={{this.setPendingTags}}
-                  @onCreate={{this.addPendingTag}}
-                  @relateType="relate-simple"
-                  @data-field="issue.tags"
-                  @aclContext="tagged.create"
-              />
+              <div class="create-issue__wide">
+                <FormFields::FieldRelateMulti
+                      @label={{t "views.app.issue.create.tags"}}
+                      @placeholder={{t "views.app.issue.create.selecttags"}}
+                      @selected={{this.pendingTags}}
+                      @search={{this.searchTags}}
+                      @searchEnabled={{true}}
+                      @searchField="label"
+                      @onchange={{this.setPendingTags}}
+                      @onCreate={{this.addPendingTag}}
+                      @relateType="relate-simple"
+                      @data-field="issue.tags"
+                      @aclContext="tagged.create"
+                />
+              </div>
+              <div class="create-issue__wide">
+                <AppUi::Editor
+                    @label={{t "views.app.issue.create.description"}}
+                    @data-field="issue.description"
+                    data-field="issue.description"
+                    @usersList={{this.membersList}}
+                    @issueSearch={{perform this.search}}
+                    @value={{this.issueDescription}}
+                    @onChange={{fn this.selectStatic this.model 'description'}}
+                />
+              </div>
             </div>
-
-          </div>
-        </div>
-
+          </:body>
+        </AppUi::Box>
+        </AccessControl>
       </div>
-    </AccessControl>
 
+      <div class="create-issue__side">
+        <AccessControl>
+          <AppUi::Box @variant="warning">
+            <:header>{{t "views.app.issue.create.people"}}</:header>
+            <:body>
+              <FormFields::FieldRelate
+                    @placeholder={{t "views.app.issue.create.selectassignee"}}
+                    @label={{t "views.app.issue.create.assignedTo"}}
+                    @value={{this.model.assignee}}
+                    @options={{this.assigneeGroups}}
+                    @selected={{find-by "value" this.model.assignee this.assigneeOptions}}
+                    @searchField="label"
+                    @onchange={{fn this.selectRelated this.model 'assignee'}}
+                    @relateType="relate-user"
+                    @data-field="issue.assignee"
+                    @validate={{fn this.validateField "issueCreate" (hash name="assignee" value=this.model.assignee)}}
+                    @message={{this.message.issueCreate.assignee}}
+              />
+              <FormFields::FieldRelate
+                    @placeholder={{t "views.app.issue.create.selectowner"}}
+                    @label={{t "views.app.issue.create.ownedBy"}}
+                    @value={{this.model.owner}}
+                    @options={{this.activeMembersList}}
+                    @selected={{find-by "value" this.model.owner this.activeMembersList}}
+                    @searchField="label"
+                    @onchange={{fn this.selectRelated this.model 'owner'}}
+                    @relateType="relate-user"
+                    @data-field="issue.owner"
+                    @validate={{fn this.validateField "issueCreate" (hash name="owner" value=this.model.owner)}}
+                    @message={{this.message.issueCreate.owner}}
+              />
+            </:body>
+          </AppUi::Box>
+        </AccessControl>
 
-    <div class="col-md-4">
-      <AccessControl>
-        <div class="box box-warning issues-details">
-          <div class="box-header with-border">
-            <h3 class="box-title">{{t "views.app.issue.create.people"}}</h3>
-          </div>
-          {{!-- /.box-header --}}
-          <div class="box-body no-padding">
-
-            <FormFields::FieldRelate
-                @placeholder={{t "views.app.issue.create.selectassignee"}}
-                @label={{t "views.app.issue.create.assignedTo"}}
-                @value={{this.model.assignee}}
-                @options={{this.assigneeGroups}}
-                @selected={{find-by "value" this.model.assignee this.assigneeOptions}}
-                @searchField="label"
-                @onchange={{fn this.selectRelated this.model 'assignee'}}
-                @relateType="relate-user"
-                @data-field="issue.assignee"
-                @validate={{fn this.validateField "issueCreate" (hash name="assignee" value=this.model.assignee)}}
-                @message={{this.message.issueCreate.assignee}}
-            />
-
-            <FormFields::FieldRelate
-                @placeholder={{t "views.app.issue.create.selectowner"}}
-                @label={{t "views.app.issue.create.ownedBy"}}
-                @value={{this.model.owner}}
-                @options={{this.activeMembersList}}
-                @selected={{find-by "value" this.model.owner this.activeMembersList}}
-                @searchField="label"
-                @onchange={{fn this.selectRelated this.model 'owner'}}
-                @relateType="relate-user"
-                @data-field="issue.owner"
-                @validate={{fn this.validateField "issueCreate" (hash name="owner" value=this.model.owner)}}
-                @message={{this.message.issueCreate.owner}}
-            />
-
-          </div>
-        </div>
-      </AccessControl>
-
-      <AccessControl>
-        <div class="box box-info issues-details">
-          <div class="box-header with-border">
-            <h3 class="box-title">{{t "views.app.issue.create.parent"}}</h3>
-          </div>
-          {{!-- /.box-header --}}
-          <div class="box-body no-padding" {{did-insert this.setParentIssueAsSelected}}>
-            <FormFields::FieldRelate
-              @placeholder={{t "views.app.issue.create.selectparent"}}
-              @label={{t "views.app.issue.create.parentId"}}
-              @search={{perform this.parentIssueSearch}}
-              @searchEnabled={{true}}
-              @selected={{this.selectedParentIssue}}
-              @onchange={{this.setParentIssue}}
-              @allowClear={{true}}
-              @relateType="relate-issue"
-              @data-field="issue.parentId"
-              @message={{this.message.issueCreate.parentId}}
-            />
-          </div>
-        </div>
-      </AccessControl>
-
+        <AccessControl>
+          <AppUi::Box @variant="info">
+            <:header>{{t "views.app.issue.create.parent"}}</:header>
+            <:body>
+              <div {{did-insert this.setParentIssueAsSelected}}>
+                <FormFields::FieldRelate
+                    @placeholder={{t "views.app.issue.create.selectparent"}}
+                    @label={{t "views.app.issue.create.parentId"}}
+                    @search={{perform this.parentIssueSearch}}
+                    @searchEnabled={{true}}
+                    @selected={{this.selectedParentIssue}}
+                    @onchange={{this.setParentIssue}}
+                    @allowClear={{true}}
+                    @relateType="relate-issue"
+                    @data-field="issue.parentId"
+                    @message={{this.message.issueCreate.parentId}}
+                />
+              </div>
+            </:body>
+          </AppUi::Box>
+        </AccessControl>
+      </div>
     </div>
 
-    <div class="col-sm-12">
-      <AppUi::Button type="button" data-btn="save" class="btn btn-primary" @onClick={{fn this.save "issueCreate"}} @disableOnSuccess={{true}} @aclContext="issue.create">{{t "global.form.save"}}</AppUi::Button>
-      <AppUi::Button type="button" data-btn="cancel" class="btn btn-default" @onClick={{this.cancel}}>{{t "global.form.cancel"}}</AppUi::Button>
+    <div class="create-issue__actions">
+      <AppUi::Button data-btn="cancel" @variant="default" @onClick={{this.cancel}}>{{t "global.form.cancel"}}</AppUi::Button>
+      <AppUi::Button data-btn="save" @variant="primary" @onClick={{fn this.save "issueCreate"}} @disableOnSuccess={{true}} @aclContext="issue.create">{{if (eq this.layoutName "edit") (t "views.app.issue.edit.save") (t "views.app.issue.create.save")}}</AppUi::Button>
     </div>
-
-  </div>
-
 </div>
