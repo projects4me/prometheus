@@ -11,6 +11,7 @@ What a region shows when it has nothing, failed, or is still loading. Skeletons 
 | Component | Where it is | Current docs |
 |---|---|---|
 | `AppUi::EmptyState` | `app/components/app-ui/empty-state.hbs` ✓ | [`public/ui-docs/app-ui-empty-state.md`](../../../public/ui-docs/app-ui-empty-state.md) |
+| `AppUi::ErrorState` | `app/components/app-ui/error-state.hbs` ✓ | — |
 | `QuickList @error` | `app/components/quick-list/index.hbs` ✓ | [`public/ui-docs/quick-list.md`](../../../public/ui-docs/quick-list.md) |
 | `AppUi::Loader` | `app/components/app-ui/loader.hbs` ✓ | — |
 | `AppUi::Skeleton::*` | `app/components/app-ui/skeleton/` ✓ | — |
@@ -27,6 +28,7 @@ The image shows, top to bottom: Empty with next step; Error with retry; Loader; 
 |---|---|---|
 | `EmptyState @icon / @message` | — | `info-circle` |
 | `EmptyState <:action>` | next step | — |
+| `ErrorState @message / @onRetry` | message (default "Something went wrong."); the Try again button shows only with `@onRetry` | — |
 | `Loader @variant` | inline \| overlay | `inline` |
 | `Skeleton kind` | list \| table \| form \| detail \| cards \| board, plus the 15 route skeletons | — |
 

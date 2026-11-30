@@ -1,2 +1,30 @@
-// AppUi::EmptyState: Phase 4 styles (placeholder, no rules yet).
-// Owner: the AppUi::EmptyState component issue. Rules go under the component root class (docs/ui/scss-architecture.md).
+// AppUi::EmptyState and AppUi::ErrorState (aprom-5145): what a region shows when it has nothing or failed.
+// Both say what happened and offer the next step; the error one uses the danger colour.
+.app-ui-empty-state,
+.app-ui-error-state {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--p4m-space-6) var(--p4m-space-8);
+  box-sizing: border-box;
+  margin: var(--p4m-space-0);
+  padding: var(--p4m-space-20) var(--p4m-space-15);
+  color: var(--p4m-color-text-muted);
+  font-size: var(--p4m-font-size-md);
+  text-align: center;
+  overflow-wrap: anywhere;
+
+  &__message {
+    min-width: 0;
+  }
+
+  &__action {
+    display: inline-flex;
+    align-items: center;
+  }
+}
+
+.app-ui-error-state {
+  color: var(--p4m-color-danger);
+}

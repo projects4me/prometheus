@@ -134,12 +134,12 @@ module('Integration | Component | quick-list', function (hooks) {
         assert.dom('[data-test-quick-list-error]').includesText('The list could not be loaded.');
         assert.dom('[data-test-quick-list-error] .fa-exclamation-triangle').exists();
         assert.dom('[data-test-quick-list-item]').doesNotExist();
-        assert.dom('[data-test-quick-list-retry]').doesNotExist('no action without @onRetry');
+        assert.dom('[data-test-error-state-retry]').doesNotExist('no action without @onRetry');
 
         let retried = 0;
         this.set('onRetry', () => retried++);
-        assert.dom('[data-test-quick-list-retry]').hasText('Try again');
-        await click('[data-test-quick-list-retry]');
+        assert.dom('[data-test-error-state-retry]').hasText('Try again');
+        await click('[data-test-error-state-retry]');
         assert.strictEqual(retried, 1, '@onRetry is called');
     });
 

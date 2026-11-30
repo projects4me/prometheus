@@ -1,9 +1,9 @@
-<p class="quick-list__state quick-list__state--empty" data-test-empty-state ...attributes>
-  <AppUi::Icon @name={{if @icon @icon "info-circle"}} data-test-empty-state-icon />
-  <span data-test-empty-state-message>{{@message}}</span>
+<div class="app-ui-empty-state" role="status" data-test-empty-state ...attributes>
+  <AppUi::Icon @name={{if @icon @icon "info-circle"}} class="app-ui-empty-state__icon" data-test-empty-state-icon />
+  <span class="app-ui-empty-state__message" data-test-empty-state-message>{{@message}}</span>
   {{#if (has-block "action")}}
-    <span data-test-empty-state-action>
+    <span class="app-ui-empty-state__action" data-test-empty-state-action>
       {{yield to="action"}}
     </span>
   {{/if}}
-</p>
+</div>
