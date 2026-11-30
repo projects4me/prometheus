@@ -45,7 +45,7 @@
     <p class="margin-top"><strong>Value:</strong> <code data-demo-value>{{this.valueText}}</code></p>
   </:demo>
   <:controls>
-    <div class="form-group">
+    <div class="developer-field">
       <Developer::StateSwitch @states={{this.fields}} @value={{this.field}} @onChange={{this.pick}} />
     </div>
     {{#if (eq this.field "FieldCheckbox")}}
@@ -57,9 +57,9 @@
     {{#if this.hasSearchOption}}
       <FormFields::FieldCheckbox @label="Search enabled" @checked={{this.searchEnabled}} @select={{fn this.toggle "searchEnabled"}} data-control="search" />
     {{/if}}
-    <div class="form-group">
+    <div class="developer-field">
       <label for="demo-placeholder">Placeholder</label>
-      <input id="demo-placeholder" class="form-control input-sm" data-control="placeholder" value={{this.placeholder}} {{on "input" this.setPlaceholder}}>
+      <input id="demo-placeholder" class="developer-control" data-control="placeholder" value={{this.placeholder}} {{on "input" this.setPlaceholder}}>
     </div>
   </:controls>
   <:docs>

@@ -1,9 +1,9 @@
 <Developer::EntryHeader @entry={{@entry}} />
 <Developer::Entry>
   <:demo>
-    <div class="form-inline form-group">
+    <div class="developer-field developer-field--inline">
       <label>Size
-        <select class="form-control input-sm" data-demo-avatar-size {{on "change" this.setSize}}>
+        <select class="developer-control" data-demo-avatar-size {{on "change" this.setSize}}>
           {{#each this.sizes as |size|}}
             <option value={{size.value}} selected={{eq size.value this.size}}>{{size.label}}</option>
           {{/each}}
@@ -11,7 +11,7 @@
       </label>
       <FormFields::FieldCheckbox @label="Image fails" @checked={{this.imageFails}} @select={{this.toggleImageFails}} data-demo-avatar-fails />
     </div>
-    <table class="table table-condensed" data-demo-avatar>
+    <table class="developer-demo-table" data-demo-avatar>
       <thead>
         <tr><th></th>{{#each this.sizes as |size|}}<th>{{size.label}}</th>{{/each}}</tr>
       </thead>
@@ -29,7 +29,7 @@
     <p data-demo-avatar-selected>Selected size:
       <AppUi::Avatar @user={{this.selectedUser}} @size={{this.size}} />
     </p>
-    <div class="form-inline form-group">
+    <div class="developer-field developer-field--inline">
       <label>Container width ({{this.boxWidth}}px)
         <input type="range" min="30" max="160" step="2" value={{this.boxWidth}} data-demo-avatar-box-width {{on "input" this.setBoxWidth}}>
       </label>

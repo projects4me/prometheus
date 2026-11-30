@@ -41,7 +41,7 @@ module('Integration | Component | developer/demos/display', function (hooks) {
 		assert.dom('[data-test-demo-icon-spin]').hasClass('fa-spin');
 		assert.dom('[data-test-demo-icon-labelled] .sr-only').hasText('Delete');
 		assert.dom('[data-test-demo-icon-passthrough]').hasClass('fa-times');
-		assert.dom('[data-test-demo-icon-passthrough]').hasClass('text-danger');
+		assert.dom('[data-test-demo-icon-passthrough]').hasClass('developer-danger');
 
 		await click('[data-control-icon-size] [data-size="2x"]');
 		await click('[data-control-icon-fixed-width]');

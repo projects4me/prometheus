@@ -16,7 +16,7 @@
           @onToggle={{fn this.toggleRow log}}
         >
           <:rowActions as |record|>
-            <button type="button" class="btn btn-box-tool" title="Edit" aria-label="Edit" data-test-demo-edit {{on "click" (fn this.act log "edit" record)}}><AppUi::Icon @name="pencil" /></button>
+            <button type="button" class="app-ui-button app-ui-button--ghost app-ui-button--xs" title="Edit" aria-label="Edit" data-test-demo-edit {{on "click" (fn this.act log "edit" record)}}><AppUi::Icon @name="pencil" /></button>
           </:rowActions>
         </AppUi::DataTable>
       {{else if this.showActions}}
@@ -34,7 +34,7 @@
           @isLoading={{this.loading}}
         >
           <:rowActions as |record|>
-            <button type="button" class="btn btn-box-tool" title="Edit" aria-label="Edit" data-test-demo-edit {{on "click" (fn this.act log "edit" record)}}><AppUi::Icon @name="pencil" /></button>
+            <button type="button" class="app-ui-button app-ui-button--ghost app-ui-button--xs" title="Edit" aria-label="Edit" data-test-demo-edit {{on "click" (fn this.act log "edit" record)}}><AppUi::Icon @name="pencil" /></button>
           </:rowActions>
           <:moreActions as |record|>
               <button type="button" data-test-demo-more-item {{on "click" (fn this.act log "delete" record)}}><span>Delete</span></button>
@@ -58,31 +58,31 @@
           <:empty><AppUi::EmptyState @message="No agents" /></:empty>
         </AppUi::DataTable>
       {{/if}}
-      <div class="btn-group" data-test-demo-pages>
+      <div class="app-ui-button-group app-ui-button-group--segmented" data-test-demo-pages>
         {{#each this.pages as |page|}}
-          <button type="button" class="btn btn-default btn-sm {{if (eq page this.page) 'active'}}" data-page={{page}} {{on "click" (fn this.setPage page)}}>{{page}}</button>
+          <button type="button" class="app-ui-button app-ui-button--default app-ui-button--sm {{if (eq page this.page) "is-selected"}}" data-page={{page}} {{on "click" (fn this.setPage page)}}>{{page}}</button>
         {{/each}}
         <span class="list-view-count">(Selected : {{this.selectedCount}})</span>
       </div>
     </div>
   </:demo>
   <:controls>
-    <div class="form-group">
+    <div class="developer-field">
       <FormFields::FieldCheckbox @label="Selectable" @checked={{this.selectable}} @select={{fn this.flip "selectable"}} />
     </div>
-    <div class="form-group">
+    <div class="developer-field">
       <FormFields::FieldCheckbox @label="Grouped by status" @checked={{this.grouped}} @select={{fn this.flip "grouped"}} />
     </div>
-    <div class="form-group">
+    <div class="developer-field">
       <FormFields::FieldCheckbox @label="Row actions and more menu" @checked={{this.showActions}} @select={{fn this.flip "showActions"}} />
     </div>
-    <div class="form-group">
+    <div class="developer-field">
       <FormFields::FieldCheckbox @label="Tree rows" @checked={{this.tree}} @select={{fn this.flip "tree"}} data-test-demo-tree />
     </div>
-    <div class="form-group">
+    <div class="developer-field">
       <FormFields::FieldCheckbox @label="Empty" @checked={{this.empty}} @select={{fn this.flip "empty"}} />
     </div>
-    <div class="form-group">
+    <div class="developer-field">
       <FormFields::FieldCheckbox @label="Loading" @checked={{this.loading}} @select={{fn this.flip "loading"}} data-test-demo-loading />
     </div>
   </:controls>

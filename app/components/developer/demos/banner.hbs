@@ -11,18 +11,18 @@
     <AppUi::Banner @kind="warn" @text={{this.longText}} @onClose={{fn this.logged log "close"}} data-test-demo-banner="long" />
     <h4>Posted through the banners service</h4>
     <p>Floats under the header (bottom on phones), one at a time; the most serious shows first.</p>
-    <button type="button" class="btn btn-primary" data-test-demo-banner-post {{on "click" (fn this.post log)}}>Post banner</button>
+    <button type="button" class="app-ui-button app-ui-button--primary" data-test-demo-banner-post {{on "click" (fn this.post log)}}>Post banner</button>
   </:demo>
   <:controls>
-    <div class="form-group">
+    <div class="developer-field">
       <label>kind</label>
       <Developer::StateSwitch @states={{this.kinds}} @value={{this.kind}} @onChange={{fn this.setField "kind"}} />
     </div>
-    <div class="form-group">
+    <div class="developer-field">
       <label>text</label>
       <Developer::StateSwitch @states={{this.texts}} @value={{this.text}} @onChange={{fn this.setField "text"}} />
     </div>
-    <div class="form-group">
+    <div class="developer-field">
       <label>actions</label>
       <Developer::StateSwitch @states={{this.actionChoices}} @value={{this.actionChoice}} @onChange={{fn this.setField "actionChoice"}} />
     </div>

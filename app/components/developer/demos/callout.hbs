@@ -18,7 +18,7 @@
       >
         <:default>{{this.text}}</:default>
         <:actions>
-          <button type="button" class="btn btn-default" data-test-demo-callout-action {{on "click" (fn this.logged log "action")}}>Review</button>
+          <button type="button" class="app-ui-button app-ui-button--default" data-test-demo-callout-action {{on "click" (fn this.logged log "action")}}>Review</button>
         </:actions>
       </AppUi::Callout>
     {{else}}
@@ -31,11 +31,11 @@
     {{/if}}
   </:demo>
   <:controls>
-    <div class="form-group">
+    <div class="developer-field">
       <label>variant</label>
       <Developer::StateSwitch @states={{this.variants}} @value={{this.variant}} @onChange={{fn this.setField "variant"}} />
     </div>
-    <div class="form-group">
+    <div class="developer-field">
       <label>text</label>
       <Developer::StateSwitch @states={{this.texts}} @value={{this.textKey}} @onChange={{fn this.setField "textKey"}} />
     </div>

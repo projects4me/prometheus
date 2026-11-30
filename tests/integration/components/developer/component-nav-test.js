@@ -27,13 +27,13 @@ module('Integration | Component | developer/component-nav', function (hooks) {
     test('it lists the entries by group with a count and marks the active one', async function (assert) {
         await render(hbs`<Developer::ComponentNav @registry={{this.registry}} @active="tree"/>`);
 
-        assert.dom(`${NAV} .box-title`).hasText('Components');
+        assert.dom(`${NAV} .app-ui-box__title`).hasText('Components');
         assert.dom(`${NAV} [data-developer-nav-count]`).hasText('3');
         let groups = [...this.element.querySelectorAll('[data-developer-group]')].map(el => el.textContent.trim());
         assert.deepEqual(groups, ['Lists', 'Menus']);
         assert.dom(`${NAV} li.active`).exists({ count: 1 });
         assert.dom(`${NAV} [data-developer-item="tree"]`).hasClass('active');
-        assert.dom(`${NAV} [data-developer-item="list"] .label-warning`).hasText('experimental');
+        assert.dom(`${NAV} [data-developer-item="list"] .developer-nav__badge`).hasText('experimental');
     });
 
     test('the search filters the entries by label or summary', async function (assert) {
