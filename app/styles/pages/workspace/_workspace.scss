@@ -1,0 +1,202 @@
+// Workspace pages (templates/app/workspace/index.hbs, root class .workspace-overview, and settings.hbs, root class
+// .workspace-settings): the two-column overview, its facts, members, environment and milestones.
+
+.workspace-overview {
+  align-items: start;
+  display: grid;
+  gap: var(--p4m-space-16);
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+
+  &__main,
+  &__side {
+    display: flex;
+    flex-direction: column;
+    gap: var(--p4m-space-16);
+    min-width: 0;
+  }
+
+  &__muted {
+    color: var(--p4m-color-text-muted);
+  }
+
+  &__label {
+    margin: var(--p4m-space-12) 0 var(--p4m-space-4);
+  }
+
+  &__manager {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--p4m-space-8);
+  }
+
+  &__facts {
+    display: grid;
+    gap: var(--p4m-space-12);
+    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+    margin: var(--p4m-space-12) 0 0;
+
+    dt {
+      color: var(--p4m-color-text-muted);
+    }
+
+    dd {
+      margin: 0;
+    }
+  }
+
+  &__env {
+    display: grid;
+    gap: var(--p4m-space-8) var(--p4m-space-12);
+    grid-template-columns: auto minmax(0, 1fr);
+    margin: 0;
+    padding: var(--p4m-space-12);
+
+    dt {
+      color: var(--p4m-color-text-muted);
+    }
+
+    dd {
+      margin: 0;
+      overflow-wrap: anywhere;
+      text-align: right;
+    }
+  }
+
+  &__dot {
+    color: var(--p4m-color-text-muted);
+
+    &--online {
+      color: var(--p4m-color-success);
+    }
+  }
+
+  &__members {
+    display: flex;
+    flex-direction: column;
+    gap: var(--p4m-space-8);
+    list-style: none;
+    margin: 0;
+    padding: var(--p4m-space-12);
+  }
+
+  &__more {
+    padding: var(--p4m-space-8) var(--p4m-space-12);
+    text-align: center;
+  }
+
+  &__footer {
+    border-top: 0.1rem solid var(--p4m-color-border);
+  }
+
+  &__milestone {
+    border-bottom: 0.1rem solid var(--p4m-color-border);
+    padding: var(--p4m-space-8) 0;
+
+    &:last-child {
+      border-bottom: 0;
+    }
+  }
+
+  &__milestone-name {
+    display: block;
+    overflow-wrap: anywhere;
+  }
+
+  &__milestone-meta {
+    color: var(--p4m-color-text-muted);
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--p4m-space-8);
+    justify-content: space-between;
+  }
+
+  &__progress {
+    background: var(--p4m-color-border);
+    border-radius: var(--p4m-radius-2);
+    height: 0.8rem;
+    margin: var(--p4m-space-4) 0;
+    overflow: hidden;
+  }
+
+  &__progress-bar {
+    background: var(--p4m-color-success);
+    height: 100%;
+  }
+}
+
+@media (max-width: 860px) {
+  .workspace-overview {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.workspace-settings {
+  &__split {
+    align-items: start;
+    display: grid;
+    gap: var(--p4m-space-16);
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  }
+
+  &__column {
+    display: flex;
+    flex-direction: column;
+    gap: var(--p4m-space-16);
+    min-width: 0;
+  }
+
+  &__muted {
+    color: var(--p4m-color-text-muted);
+  }
+
+  &__links {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  &__link {
+    align-items: center;
+    display: flex;
+    justify-content: space-between;
+    padding: var(--p4m-space-12);
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--p4m-space-8);
+    margin-top: var(--p4m-space-12);
+  }
+
+  &__dot {
+    color: var(--p4m-color-text-muted);
+
+    &--online {
+      color: var(--p4m-color-success);
+    }
+  }
+}
+
+@media (max-width: 860px) {
+  .workspace-settings__split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+// The tables of the Workspace::* dialogs
+.workspace-dialog__table {
+  border-collapse: collapse;
+  margin-bottom: var(--p4m-space-12);
+  width: 100%;
+
+  th,
+  td {
+    border: 0.1rem solid var(--p4m-color-border);
+    overflow-wrap: anywhere;
+    padding: var(--p4m-space-8);
+    text-align: left;
+    vertical-align: top;
+  }
+}

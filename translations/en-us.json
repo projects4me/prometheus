@@ -3334,6 +3334,8 @@
           }
         },
         "detail": {
+          "details": "Details",
+          "label": "Workspace",
           "description": "Description",
           "createdBy": "Created the workspace",
           "manager": "Workspace Manager",

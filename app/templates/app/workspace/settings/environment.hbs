@@ -1,13 +1,13 @@
 <AppUi::Box @variant="info" class="workspace-environment-runtime">
   <:header>
-    <h3 class="box-title">{{t "views.app.workspace.settings.environment.runtimeTitle"}}</h3>
+    <h3>{{t "views.app.workspace.settings.environment.runtimeTitle"}}</h3>
   </:header>
   <:body>
     <p data-test-environment-runtime>
       {{#if this.runtimeName}}
-        <AppUi::Icon @name="circle" class="{{if this.model.runtimeOnline "text-green" "text-muted"}}" data-test-environment-dot />
+        <AppUi::Icon @name="circle" class="workspace-settings__dot {{if this.model.runtimeOnline "workspace-settings__dot--online"}}" data-test-environment-dot />
         <strong>{{this.runtimeName}}</strong>
-        <span class="text-muted">({{this.runtimeKind}}, {{if this.model.runtimeOnline (t "views.app.workspace.settings.environment.online") (t "views.app.workspace.settings.environment.offline")}})</span>
+        <span class="workspace-settings__muted">({{this.runtimeKind}}, {{if this.model.runtimeOnline (t "views.app.workspace.settings.environment.online") (t "views.app.workspace.settings.environment.offline")}})</span>
       {{else}}
         {{t "views.app.workspace.detail.noRuntime"}}
       {{/if}}
@@ -29,17 +29,19 @@
         />
 
         {{#each this.runtimeErrors as |message|}}
-          <div class="alert alert-danger" data-test-environment-error>{{message}}</div>
+          <AppUi::Callout @variant="danger" data-test-environment-error>{{message}}</AppUi::Callout>
         {{/each}}
 
-        <button type="button" class="btn btn-primary" data-btn="save-runtime" disabled={{this.saveDisabled}} {{on "click" this.bind}}>
-          {{t "views.app.workspace.settings.environment.save"}}
-        </button>
-        {{#if this.isBound}}
-          <button type="button" class="btn btn-default" data-btn="unbind-runtime" disabled={{this.saving}} {{on "click" this.unbind}}>
-            {{t "views.app.workspace.settings.environment.unbind"}}
-          </button>
-        {{/if}}
+        <div class="workspace-settings__actions">
+          <AppUi::Button @variant="primary" disabled={{this.saveDisabled}} @onClick={{this.bind}} data-btn="save-runtime">
+            {{t "views.app.workspace.settings.environment.save"}}
+          </AppUi::Button>
+          {{#if this.isBound}}
+            <AppUi::Button disabled={{this.saving}} @onClick={{this.unbind}} data-btn="unbind-runtime">
+              {{t "views.app.workspace.settings.environment.unbind"}}
+            </AppUi::Button>
+          {{/if}}
+        </div>
       </div>
     {{/if}}
   </:body>
@@ -47,7 +49,7 @@
 
 <AppUi::Box @variant="warning" class="workspace-environment-repositories" @noPadding={{true}}>
   <:header>
-    <h3 class="box-title">{{t "views.app.workspace.settings.environment.repositoriesTitle"}}</h3>
+    <h3>{{t "views.app.workspace.settings.environment.repositoriesTitle"}}</h3>
   </:header>
   <:body>
     <AppUi::DataTable @columns={{this.columns}} @rows={{this.rows}}>

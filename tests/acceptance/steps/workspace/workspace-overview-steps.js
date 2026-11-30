@@ -151,9 +151,9 @@ export default function (assert) {
         .then(
             'The workspace page header links to workspace $code',
             async function (code) {
-                assert.dom('.content-header h1 small a').exists('The workspace name is the header link');
+                assert.dom('[data-test-page-head-back]').exists('The page head links back to the workspaces');
                 assert.dom('.app-header-breadcrumb .bread-crumb__list').exists('The breadcrumb is shown');
-                assert.dom('.workspace-details .workspace-shortcode').hasText(`(${code})`, 'The header box shows the code');
+                assert.dom('[data-test-page-head-meta] .workspace-shortcode').hasText(`(${code})`, 'The page head shows the code');
             }
         )
         .then(
@@ -173,7 +173,7 @@ export default function (assert) {
         .then(
             'The workspace has a Settings button and no delete button',
             async function () {
-                assert.dom('.workspace-details [data-btn="settings"]').hasText('Settings', 'Settings is translated');
+                assert.dom('[data-test-page-head-actions] [data-btn="settings"]').hasText('Settings', 'Settings is translated');
                 assert.dom('[data-btn="delete"]').doesNotExist('Delete moved to Settings');
             }
         )
@@ -233,8 +233,8 @@ export default function (assert) {
         .then(
             'The workspace header shows $code',
             async function (code) {
-                assert.dom('.workspace-details .workspace-shortcode').hasText(`(${code})`, `The header shows ${code}`);
-                assert.dom('.workspace-details .workspace-manager .users-list-name').exists('The manager is shown');
+                assert.dom('[data-test-page-head-meta] .workspace-shortcode').hasText(`(${code})`, `The header shows ${code}`);
+                assert.dom('.workspace-details .workspace-manager [data-test-user-chip-name]').exists('The manager is shown');
             }
         )
         .then(
@@ -373,14 +373,14 @@ export default function (assert) {
                 assert.dom('[data-test-cross-project-links]').hasText(links, 'The link count is shown');
                 assert.dom('[data-test-cross-project-blocking]').hasText(`(${blocking} blocking)`, 'The blocking count is shown');
                 assert.dom('[data-test-environment-fact]').includesText(text, 'The runtime status is shown');
-                assert.dom('[data-test-environment-dot]').hasClass('text-green', 'The dot is green');
+                assert.dom('[data-test-environment-dot]').hasClass('workspace-overview__dot--online', 'The dot is green');
             }
         )
         .then(
             'The workspace header shows "$text" with a grey dot',
             async function (text) {
                 assert.dom('[data-test-environment-fact]').includesText(text, 'The runtime status is shown');
-                assert.dom('[data-test-environment-dot]').hasClass('text-muted', 'The dot is grey');
+                assert.dom('[data-test-environment-dot]').doesNotHaveClass('workspace-overview__dot--online', 'The dot is grey');
             }
         )
         .then(
@@ -395,7 +395,7 @@ export default function (assert) {
             'The Environment box shows runtime "$name" with a green dot, $runs runs, "$repos" repositories, $agents agents, $tools tool servers and $skills skills',
             async function (name, runs, repos, agents, tools, skills) {
                 assert.dom('[data-test-env-runtime]').includesText(name, 'The runtime name is shown');
-                assert.dom('[data-test-env-dot]').hasClass('text-green', 'The dot is green');
+                assert.dom('[data-test-env-dot]').hasClass('workspace-overview__dot--online', 'The dot is green');
                 assert.dom('[data-test-env-runs]').hasText(runs, 'Runs in progress');
                 assert.dom('[data-test-env-repositories]').hasText(repos, 'Repositories');
                 assert.dom('[data-test-env-agents]').hasText(agents, 'Agents');
@@ -407,7 +407,7 @@ export default function (assert) {
             'The Environment box shows runtime "$name" with a grey dot',
             async function (name) {
                 assert.dom('[data-test-env-runtime]').includesText(name, 'The runtime name is shown');
-                assert.dom('[data-test-env-dot]').hasClass('text-muted', 'The dot is grey');
+                assert.dom('[data-test-env-dot]').doesNotHaveClass('workspace-overview__dot--online', 'The dot is grey');
             }
         )
         .then(

@@ -3,68 +3,54 @@
 {{else if this.model.failed}}
   <Errors::500/>
 {{else}}
-  <section class="content-header">
-    <h1>
-      <small><LinkTo @route="app.workspace" @model={{this.model.workspace.shortCode}}>{{this.model.workspace.name}}</LinkTo></small>
-    </h1>
-  </section>
+  <AppUi::PageHead @title={{this.model.workspace.name}} @backRoute="app.workspaces.index">
+    <:meta>
+      {{t "views.app.workspace.detail.label"}} &middot; <span class="workspace-shortcode">({{this.model.workspace.shortCode}})</span>
+    </:meta>
+    <:actions>
+      <AccessControl @aclContext="workspace.update">
+        <LinkTo @route="app.workspace.settings" @model={{this.model.workspace.shortCode}} data-btn="settings" class="app-ui-button">{{t "views.app.workspace.detail.settings"}}</LinkTo>
+      </AccessControl>
+    </:actions>
+  </AppUi::PageHead>
 
-  <section class="content">
-  <div class="workspace">
-    <div class="row">
-
-      <div class="col-md-8">
+  <div class="workspace workspace-overview">
+      <div class="workspace-overview__main">
 
         {{!-- The workspace details --}}
         <AccessControl @aclContext="workspace.read">
           <AppUi::Box @variant="primary" class="workspace-details">
             <:header>
-              <h2 class="box-title">
-                <span class="workspace-name">{{this.model.workspace.name}}</span>
-                -
-                <span class="workspace-shortcode">({{this.model.workspace.shortCode}})</span>
-              </h2>
+              <h2>{{t "views.app.workspace.detail.details"}}</h2>
             </:header>
-            <:tools>
-              <AccessControl @aclContext="workspace.update">
-                <LinkTo @route="app.workspace.settings" @model={{this.model.workspace.shortCode}} data-btn="settings" class="btn btn-default btn-sm">{{t "views.app.workspace.detail.settings"}}</LinkTo>
-              </AccessControl>
-            </:tools>
             <:body>
-              <div class="row project-manager-row">
-                <div class="project-manager-col">
-                  <div class="project-manager workspace-manager">
-                    <AppUi::Avatar @user={{this.model.workspace.manager}} @size="l" @minSize="m" />
-                    <LinkTo @route="app.user.page" @model={{this.model.workspace.manager.id}} class="users-list-name">{{this.model.workspace.manager.name}}</LinkTo>
-                    <span class="users-list-date">{{t "views.app.workspace.detail.manager"}}</span>
-                  </div>
-                </div>
-                <div class="project-manager-details">
-                  <h4>{{t "views.app.workspace.detail.description"}}</h4>
-                  <p class="workspace-description">{{this.model.workspace.description}}</p>
-                </div>
+              <div class="workspace-overview__manager workspace-manager">
+                <AppUi::UserChip @user={{this.model.workspace.manager}} @size="l" @linked={{true}} />
+                <span class="workspace-overview__muted">{{t "views.app.workspace.detail.manager"}}</span>
               </div>
-              <div class="row workspace-facts">
-                <div class="col-xs-6">
-                  <h4>{{t "views.app.workspace.detail.projects"}}</h4>
-                  <p class="workspace-project-count">{{this.model.workspace.projectCount}}</p>
+              <h4 class="workspace-overview__label">{{t "views.app.workspace.detail.description"}}</h4>
+              <p class="workspace-description">{{this.model.workspace.description}}</p>
+              <dl class="workspace-overview__facts workspace-facts">
+                <div>
+                  <dt>{{t "views.app.workspace.detail.projects"}}</dt>
+                  <dd class="workspace-project-count">{{this.model.workspace.projectCount}}</dd>
                 </div>
-                <div class="col-xs-6">
-                  <h4>{{t "views.app.workspace.detail.members"}}</h4>
-                  <p class="workspace-member-count">{{this.model.workspace.memberCount}}</p>
+                <div>
+                  <dt>{{t "views.app.workspace.detail.members"}}</dt>
+                  <dd class="workspace-member-count">{{this.model.workspace.memberCount}}</dd>
                 </div>
-                <div class="col-xs-6">
-                  <h4>{{t "views.app.workspace.detail.crossProjectLinks"}}</h4>
-                  <p class="workspace-cross-project-links">
+                <div>
+                  <dt>{{t "views.app.workspace.detail.crossProjectLinks"}}</dt>
+                  <dd class="workspace-cross-project-links">
                     <span data-test-cross-project-links>{{this.model.workspace.crossProjectLinkCount}}</span>
-                    <span class="text-muted" data-test-cross-project-blocking>{{t "views.app.workspace.detail.blocking" count=this.model.workspace.crossProjectBlockingCount}}</span>
-                  </p>
+                    <span class="workspace-overview__muted" data-test-cross-project-blocking>{{t "views.app.workspace.detail.blocking" count=this.model.workspace.crossProjectBlockingCount}}</span>
+                  </dd>
                 </div>
-                <div class="col-xs-6">
-                  <h4>{{t "views.app.workspace.detail.environment"}}</h4>
-                  <p class="workspace-environment-fact" data-test-environment-fact>
+                <div>
+                  <dt>{{t "views.app.workspace.detail.environment"}}</dt>
+                  <dd class="workspace-environment-fact" data-test-environment-fact>
                     {{#if this.runtimeName}}
-                      <AppUi::Icon @name="circle" class="{{if this.model.workspace.runtimeOnline "text-green" "text-muted"}}" data-test-environment-dot />
+                      <AppUi::Icon @name="circle" class="workspace-overview__dot {{if this.model.workspace.runtimeOnline "workspace-overview__dot--online"}}" data-test-environment-dot />
                       {{#if this.model.workspace.runtimeOnline}}
                         {{t "views.app.workspace.detail.runtimeOnline" name=this.runtimeName}}
                       {{else}}
@@ -73,9 +59,9 @@
                     {{else}}
                       {{t "views.app.workspace.detail.noRuntime"}}
                     {{/if}}
-                  </p>
+                  </dd>
                 </div>
-              </div>
+              </dl>
             </:body>
           </AppUi::Box>
         </AccessControl>
@@ -84,11 +70,11 @@
         <AccessControl @aclContext="project.read">
           <AppUi::Box @variant="info" @noPadding={{true}} class="workspace-projects">
             <:header>
-              <h3 class="box-title">{{t "views.app.workspace.detail.projects"}}</h3>
+              <h3>{{t "views.app.workspace.detail.projects"}}</h3>
             </:header>
             <:tools>
               <AccessControl @aclContext="project.update">
-                <button type="button" class="btn btn-sm btn-primary" data-btn="add-project" {{on "click" this.openAddProject}}>{{t "views.app.workspace.settings.projects.add"}}</button>
+                <button type="button" class="app-ui-button app-ui-button--primary app-ui-button--sm" data-btn="add-project" {{on "click" this.openAddProject}}>{{t "views.app.workspace.settings.projects.add"}}</button>
               </AccessControl>
             </:tools>
             <:body>
@@ -97,7 +83,7 @@
                   {{#if (eq column.key "name")}}
                     <span data-project-id={{project.id}}>
                       <LinkTo @route="app.project.index" @model={{project.shortCode}} data-test-project-name>{{project.name}}</LinkTo>
-                      <span class="text-muted">({{project.shortCode}})</span>
+                      <span class="workspace-overview__muted">({{project.shortCode}})</span>
                     </span>
                   {{else if (eq column.key "openIssueCount")}}
                     <span data-test-project-open-issues>{{project.openIssueCount}}</span>
@@ -112,8 +98,7 @@
                   {{else if (eq column.key "manager")}}
                     {{#if project.manager.id}}
                       <span data-test-project-manager>
-                        <AppUi::Avatar @user={{project.manager}} @size="s" />
-                        <LinkTo @route="app.user.page" @model={{project.manager.id}}>{{project.manager.name}}</LinkTo>
+                        <AppUi::UserChip @user={{project.manager}} @size="s" @linked={{true}} />
                       </span>
                     {{else}}
                       <span data-test-project-manager>&ndash;</span>
@@ -127,7 +112,7 @@
             </:body>
             <:bottom>
               {{#if (or (gt this.offset 0) this.model.hasNextProjects)}}
-                <div class="box-footer no-padding" data-workspace-projects-pagination>
+                <div class="workspace-overview__footer" data-workspace-projects-pagination>
                   <AppUi::Pager
                     @offset={{this.offset}}
                     @limit={{this.pageSize}}
@@ -145,7 +130,7 @@
         <AccessControl @aclContext="workspace.read">
           <AppUi::Box @variant="primary" class="workspace-activities">
             <:header>
-              <h3 class="box-title">{{t "views.app.workspace.detail.activities"}}</h3>
+              <h3>{{t "views.app.workspace.detail.activities"}}</h3>
             </:header>
             <:body>
               {{#if this.hasActivities}}
@@ -153,8 +138,8 @@
                   {{date-format key "Do MMM. YYYY"}}
                 </AppUi::Timeline>
                 {{#if this.hasMoreActivities}}
-                  <div class="text-center" data-test-activities-more>
-                    <button type="button" class="btn btn-default btn-sm" disabled={{this.isActivitiesLoading}} {{on "click" this.loadMoreActivities}}>{{t "views.app.workspace.detail.loadMore"}}</button>
+                  <div class="workspace-overview__more" data-test-activities-more>
+                    <button type="button" class="app-ui-button app-ui-button--sm" disabled={{this.isActivitiesLoading}} {{on "click" this.loadMoreActivities}}>{{t "views.app.workspace.detail.loadMore"}}</button>
                   </div>
                 {{/if}}
               {{else if this.isActivitiesLoading}}
@@ -168,34 +153,31 @@
 
       </div>
 
-      <div class="col-md-4">
+      <div class="workspace-overview__side">
 
         {{!-- The members of the workspace's projects, read-only --}}
         <AccessControl @aclContext="workspace.read">
           <AppUi::Box @variant="warning" @noPadding={{true}} class="workspace-members">
             <:header>
-              <h3 class="box-title">{{t "views.app.workspace.detail.members"}} ({{this.model.workspace.memberCount}})</h3>
+              <h3>{{t "views.app.workspace.detail.members"}} ({{this.model.workspace.memberCount}})</h3>
             </:header>
             <:body>
-              <ul class="users-list clearfix">
+              <ul class="workspace-overview__members">
                 {{#if this.members.length}}
                   {{#each this.members as |member|}}
                     <li data-member-id={{member.id}} class="member-item">
-                      <div class="member-avatar-wrap">
-                        <AppUi::Avatar @user={{member}} @size="ml" />
-                      </div>
-                      <LinkTo @route="app.user.page" @model={{member.id}} class="users-list-name">{{member.name}}</LinkTo>
+                      <AppUi::UserChip @user={{member}} @size="ml" @linked={{true}} />
                     </li>
                   {{/each}}
                 {{else}}
                   <Exceptions::NothingFound @description={{t "views.app.workspace.detail.noMembers"}} />
                 {{/if}}
               </ul>
-              <div class="box-footer text-center" data-members-manage>
+              <div class="workspace-overview__more" data-members-manage>
                 <LinkTo @route="app.workspaces.edit" @model={{this.model.workspace.shortCode}} data-test-manage-members>{{t "views.app.workspace.detail.manageMembers"}}</LinkTo>
               </div>
               {{#if this.hasMembersPages}}
-                <div class="box-footer no-padding" data-members-pagination>
+                <div class="workspace-overview__footer" data-members-pagination>
                   <AppUi::Pager
                     @offset={{this.membersOffset}}
                     @limit={{this.membersPageSize}}
@@ -214,47 +196,33 @@
         <AccessControl @aclContext="workspace.read">
           <AppUi::Box @variant="info" @noPadding={{true}} class="workspace-environment">
             <:header>
-              <h3 class="box-title">{{t "views.app.workspace.detail.environment"}}</h3>
+              <h3>{{t "views.app.workspace.detail.environment"}}</h3>
             </:header>
             <:body>
-              <table class="table">
-                <tbody>
-                  <tr>
-                    <td>{{t "views.app.workspace.detail.runtime"}}</td>
-                    <td class="text-right" data-test-env-runtime>
-                      {{#if this.runtimeName}}
-                        <AppUi::Icon @name="circle" class="{{if this.model.workspace.runtimeOnline "text-green" "text-muted"}}" data-test-env-dot />
-                        {{this.runtimeName}}
-                      {{else}}
-                        {{t "views.app.workspace.detail.noRuntime"}}
-                      {{/if}}
-                    </td>
-                  </tr>
-                  <tr>
-                    <td>{{t "views.app.workspace.detail.runsInProgress"}}</td>
-                    <td class="text-right" data-test-env-runs>{{this.model.workspace.runsInProgress}}</td>
-                  </tr>
-                  <tr>
-                    <td>{{t "views.app.workspace.detail.repositories"}}</td>
-                    <td class="text-right" data-test-env-repositories>{{t "views.app.workspace.detail.repositoriesValue" total=this.model.workspace.repositoryCount project=this.model.workspace.projectRepositoryCount rest=this.workspaceRepositoryCount}}</td>
-                  </tr>
-                  <tr>
-                    <td>{{t "views.app.workspace.detail.agents"}}</td>
-                    <td class="text-right" data-test-env-agents>{{this.model.workspace.agentCount}}</td>
-                  </tr>
-                  <tr>
-                    <td>{{t "views.app.workspace.detail.toolServers"}}</td>
-                    <td class="text-right" data-test-env-toolservers>{{this.model.workspace.toolserverCount}}</td>
-                  </tr>
-                  <tr>
-                    <td>{{t "views.app.workspace.detail.skills"}}</td>
-                    <td class="text-right" data-test-env-skills>{{this.model.workspace.skillCount}}</td>
-                  </tr>
-                </tbody>
-              </table>
+              <dl class="workspace-overview__env">
+                <dt>{{t "views.app.workspace.detail.runtime"}}</dt>
+                <dd data-test-env-runtime>
+                  {{#if this.runtimeName}}
+                    <AppUi::Icon @name="circle" class="workspace-overview__dot {{if this.model.workspace.runtimeOnline "workspace-overview__dot--online"}}" data-test-env-dot />
+                    {{this.runtimeName}}
+                  {{else}}
+                    {{t "views.app.workspace.detail.noRuntime"}}
+                  {{/if}}
+                </dd>
+                <dt>{{t "views.app.workspace.detail.runsInProgress"}}</dt>
+                <dd data-test-env-runs>{{this.model.workspace.runsInProgress}}</dd>
+                <dt>{{t "views.app.workspace.detail.repositories"}}</dt>
+                <dd data-test-env-repositories>{{t "views.app.workspace.detail.repositoriesValue" total=this.model.workspace.repositoryCount project=this.model.workspace.projectRepositoryCount rest=this.workspaceRepositoryCount}}</dd>
+                <dt>{{t "views.app.workspace.detail.agents"}}</dt>
+                <dd data-test-env-agents>{{this.model.workspace.agentCount}}</dd>
+                <dt>{{t "views.app.workspace.detail.toolServers"}}</dt>
+                <dd data-test-env-toolservers>{{this.model.workspace.toolserverCount}}</dd>
+                <dt>{{t "views.app.workspace.detail.skills"}}</dt>
+                <dd data-test-env-skills>{{this.model.workspace.skillCount}}</dd>
+              </dl>
             </:body>
             <:bottom>
-              <div class="box-footer text-center" data-test-env-links>
+              <div class="workspace-overview__more" data-test-env-links>
                 <LinkTo @route="app.workspaces.edit" @model={{this.model.workspace.shortCode}} data-test-env-link-environment>{{t "views.app.workspace.detail.environmentLink"}}</LinkTo>
                 |
                 <LinkTo @route="app.agent" data-test-env-link-agents>{{t "views.app.workspace.detail.agentsLink"}}</LinkTo>
@@ -268,26 +236,25 @@
         <AccessControl @aclContext="workspace.read">
           <AppUi::Box @variant="success" class="workspace-milestones">
             <:header>
-              <h3 class="box-title">{{t "views.app.workspace.detail.milestones"}}</h3>
+              <h3>{{t "views.app.workspace.detail.milestones"}}</h3>
             </:header>
             <:body>
               {{#each this.milestones as |milestone|}}
-                <div class="info-box {{if (eq milestone.status "in_progress") "bg-yellow" "bg-gray"}}" data-milestone-id={{milestone.id}} data-test-workspace-milestone>
-                  <span class="info-box-icon"><AppUi::Icon @name={{if (eq milestone.status "in_progress") "bullseye" "clock-o"}} /></span>
-                  <div class="info-box-content" data-milestone-status={{milestone.status}}>
-                    <span class="info-box-text" data-test-milestone-status>{{t (concat "views.app.milestone.lists.status." milestone.status)}}</span>
-                    <span class="info-box-number" data-test-milestone-name>{{milestone.name}}</span>
-                    <span class="progress-description" data-test-milestone-spans>{{t "views.app.workspace.detail.spansProjects" count=milestone.projectCount}}</span>
-                    <div class="progress">
-                      <div class="progress-bar" style={{progress-width milestone.progress}}></div>
+                <div class="workspace-overview__milestone" data-milestone-id={{milestone.id}} data-test-workspace-milestone>
+                  <div data-milestone-status={{milestone.status}}>
+                    <span class="workspace-overview__muted" data-test-milestone-status>{{t (concat "views.app.milestone.lists.status." milestone.status)}}</span>
+                    <strong class="workspace-overview__milestone-name" data-test-milestone-name>{{milestone.name}}</strong>
+                    <span class="workspace-overview__muted" data-test-milestone-spans>{{t "views.app.workspace.detail.spansProjects" count=milestone.projectCount}}</span>
+                    <div class="workspace-overview__progress">
+                      <div class="workspace-overview__progress-bar" style={{progress-width milestone.progress}}></div>
                     </div>
-                    <span class="progress-description">
+                    <span class="workspace-overview__milestone-meta">
                       <span data-test-milestone-dates>{{date-format milestone.startDate 'Do MMM. YYYY'}} - {{date-format milestone.endDate 'Do MMM. YYYY'}}</span>
-                      <span class="pull-right" data-test-milestone-issues>({{milestone.doneIssueCount}}/{{milestone.issueCount}} {{t "global.module.plural.issue"}})</span>
+                      <span data-test-milestone-issues>({{milestone.doneIssueCount}}/{{milestone.issueCount}} {{t "global.module.plural.issue"}})</span>
                     </span>
                   </div>
                 </div>
-              {{else}}
+                {{else}}
                 {{#unless this.isMilestonesLoading}}
                   <AppUi::EmptyState @icon="fa-flag" @message={{t "views.app.workspace.detail.noMilestones"}} />
                 {{/unless}}
@@ -295,7 +262,7 @@
             </:body>
             <:bottom>
               {{#if this.hasMilestonesPages}}
-                <div class="box-footer no-padding" data-workspace-milestones-pagination>
+                <div class="workspace-overview__footer" data-workspace-milestones-pagination>
                   <AppUi::Pager
                     @offset={{this.milestonesOffset}}
                     @limit={{this.milestonesPageSize}}
@@ -311,9 +278,7 @@
         </AccessControl>
 
       </div>
-    </div>
   </div>
-  </section>
 {{/if}}
 
 {{#if this.addingProject}}

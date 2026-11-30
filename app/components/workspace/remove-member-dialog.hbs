@@ -15,7 +15,7 @@
     </p>
     <p data-test-remove-projects>
       {{#each this.projects as |project|}}
-        <span class="label label-default">{{project.name}}</span>
+        <AppUi::Tag>{{project.name}}</AppUi::Tag>
       {{/each}}
     </p>
   {{/if}}
@@ -32,9 +32,9 @@
       @renderInPlace={{true}}
       @data-field="workspace.remove.setAll"
     />
-    <button type="button" class="btn btn-default" data-btn="apply-set-all" disabled={{not this.setAll}} {{on "click" this.apply}}>{{t "views.app.workspace.remove.apply"}}</button>
+    <AppUi::Button disabled={{not this.setAll}} @onClick={{this.apply}} data-btn="apply-set-all">{{t "views.app.workspace.remove.apply"}}</AppUi::Button>
 
-    <table class="table table-bordered">
+    <table class="workspace-dialog__table">
       <thead>
         <tr>
           <th>{{t "views.app.workspace.remove.issue"}}</th>
@@ -61,10 +61,10 @@
         {{/each}}
       </tbody>
     </table>
-    <p class="text-muted">{{t "views.app.workspace.remove.hint"}}</p>
+    <p class="workspace-settings__muted">{{t "views.app.workspace.remove.hint"}}</p>
   {{/if}}
 
   {{#each this.errors as |message|}}
-    <div class="alert alert-danger" data-test-remove-error>{{message}}</div>
+    <AppUi::Callout @variant="danger" data-test-remove-error>{{message}}</AppUi::Callout>
   {{/each}}
 </AppUi::Modal>

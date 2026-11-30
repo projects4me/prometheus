@@ -49,7 +49,7 @@
   </AppUi::Box>
 
   <div class="workspace-details-form-actions">
-    <AppUi::Button type="button" data-btn="save" class="btn btn-primary" @onClick={{@onSave}} @aclContext={{@aclContext}}>{{t "global.form.save"}}</AppUi::Button>
-    <AppUi::Button type="button" data-btn="cancel" class="btn btn-default" @onClick={{@onCancel}}>{{t "global.form.cancel"}}</AppUi::Button>
+    <AppUi::Button @variant="primary" data-btn="save" @onClick={{@onSave}} @aclContext={{@aclContext}}>{{t "global.form.save"}}</AppUi::Button>
+    <AppUi::Button data-btn="cancel" @onClick={{@onCancel}}>{{t "global.form.cancel"}}</AppUi::Button>
   </div>
 </div>

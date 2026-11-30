@@ -1,12 +1,12 @@
-<div class="row">
-  <div class="col-md-8">
+<div class="workspace-settings__split">
+  <div class="workspace-settings__column">
     <AppUi::Box @variant="info" class="workspace-member-projects" @noPadding={{true}}>
       <:header>
-        <h3 class="box-title">{{t "views.app.workspace.settings.projects.title"}}</h3>
+        <h3>{{t "views.app.workspace.settings.projects.title"}}</h3>
       </:header>
       <:tools>
         <AccessControl @aclContext="project.update">
-          <button type="button" class="btn btn-sm btn-primary" data-btn="add-project" {{on "click" this.openAddProject}}>{{t "views.app.workspace.settings.projects.add"}}</button>
+          <button type="button" class="app-ui-button app-ui-button--primary app-ui-button--sm" data-btn="add-project" {{on "click" this.openAddProject}}>{{t "views.app.workspace.settings.projects.add"}}</button>
         </AccessControl>
       </:tools>
       <:body>
@@ -18,7 +18,7 @@
             {{#if (eq column.key "name")}}
               <span data-project-id={{project.id}}>
                 <LinkTo @route="app.project.index" @model={{project.shortCode}}>{{project.name}}</LinkTo>
-                <span class="text-muted">({{project.shortCode}})</span>
+                <span class="workspace-settings__muted">({{project.shortCode}})</span>
               </span>
             {{else if (eq column.key "workspaceJoinedAt")}}
               <span data-test-project-joined>{{#let (format-date-time date=project.workspaceJoinedAt humanize=true) as |joined|}}{{joined}}{{/let}}</span>
@@ -28,11 +28,11 @@
               {{#if project.runsInProgress}}
                 <span data-test-project-runs>{{t "views.app.workspace.settings.projects.runs" count=project.runsInProgress}}</span>
               {{else}}
-                <span class="text-muted" data-test-project-runs>{{t "views.app.workspace.settings.projects.none"}}</span>
+                <span class="workspace-settings__muted" data-test-project-runs>{{t "views.app.workspace.settings.projects.none"}}</span>
               {{/if}}
             {{else if (eq column.key "actions")}}
               <AccessControl @aclContext="project.update">
-                <button type="button" class="btn btn-xs btn-default" data-btn="move-project" {{on "click" (fn this.openMoveOut project)}}>{{t "views.app.workspace.settings.projects.move"}}</button>
+                <button type="button" class="app-ui-button app-ui-button--sm" data-btn="move-project" {{on "click" (fn this.openMoveOut project)}}>{{t "views.app.workspace.settings.projects.move"}}</button>
               </AccessControl>
             {{/if}}
           </:cell>
@@ -44,7 +44,7 @@
       </:body>
       <:bottom>
         {{#if (or (gt this.offset 0) this.hasNextProjects)}}
-          <div class="box-footer no-padding" data-member-projects-pagination>
+          <div class="workspace-overview__footer" data-member-projects-pagination>
             <AppUi::Pager @offset={{this.offset}} @limit={{this.pageSize}} @hasMore={{this.hasNextProjects}} @count={{this.projects.length}} @onPageChange={{this.changeOffset}} />
           </div>
         {{/if}}
@@ -52,17 +52,17 @@
     </AppUi::Box>
     <AppUi::Box @variant="warning" class="workspace-members" @noPadding={{true}}>
       <:header>
-        <h3 class="box-title">{{t "views.app.workspace.settings.members.title"}}</h3>
+        <h3>{{t "views.app.workspace.settings.members.title"}}</h3>
       </:header>
       <:tools>
         <AccessControl @aclContext="membership.create">
-          <button type="button" class="btn btn-sm btn-primary" data-btn="invite-member" {{on "click" this.openInvite}}>{{t "views.app.workspace.settings.members.invite"}}</button>
+          <button type="button" class="app-ui-button app-ui-button--primary app-ui-button--sm" data-btn="invite-member" {{on "click" this.openInvite}}>{{t "views.app.workspace.settings.members.invite"}}</button>
         </AccessControl>
       </:tools>
       <:body>
-        <div class="callout callout-info" data-members-callout>
+        <AppUi::Callout @variant="info" data-members-callout>
           {{t "views.app.workspace.settings.members.sharing" count=this.model.projectCount}}
-        </div>
+        </AppUi::Callout>
         {{#if this.membersError}}
           <AppUi::EmptyState @icon="fa-exclamation-triangle" @message={{this.membersError}} data-test-box-error />
         {{else}}
@@ -70,8 +70,7 @@
           <:cell as |member column|>
             {{#if (eq column.key "member")}}
               <span data-member-id={{member.user.id}}>
-                <AppUi::Avatar @user={{member.user}} @size="s" />
-                <LinkTo @route="app.user.page" @model={{member.user.id}}>{{member.user.name}}</LinkTo>
+                <AppUi::UserChip @user={{member.user}} @size="s" @linked={{true}} />
               </span>
             {{else if (eq column.key "type")}}
               <span data-test-member-type>{{if (eq member.type "agent") (t "views.app.workspace.settings.members.agent") (t "views.app.workspace.settings.members.person")}}</span>
@@ -81,7 +80,7 @@
               <span data-test-member-open-issues>{{member.openIssues}}</span>
             {{else if (eq column.key "actions")}}
               <AccessControl @aclContext="membership.delete">
-                <button type="button" class="btn btn-xs btn-default" data-btn="remove-member" {{on "click" (fn this.openRemove member)}}>{{t "views.app.workspace.settings.members.remove"}}</button>
+                <button type="button" class="app-ui-button app-ui-button--sm" data-btn="remove-member" {{on "click" (fn this.openRemove member)}}>{{t "views.app.workspace.settings.members.remove"}}</button>
               </AccessControl>
             {{/if}}
           </:cell>
@@ -93,7 +92,7 @@
       </:body>
       <:bottom>
         {{#if (or (gt this.memberOffset 0) this.hasNextMembers)}}
-          <div class="box-footer no-padding" data-members-pagination>
+          <div class="workspace-overview__footer" data-members-pagination>
             <AppUi::Pager @offset={{this.memberOffset}} @limit={{this.memberPageSize}} @hasMore={{this.hasNextMembers}} @count={{this.members.length}} @onPageChange={{this.changeMemberOffset}} />
           </div>
         {{/if}}
@@ -101,7 +100,7 @@
     </AppUi::Box>
   </div>
 
-  <div class="col-md-4">
+  <div class="workspace-settings__column">
     <AccessControl @aclContext="workspace.update">
       <Workspace::DetailsForm
         @model={{this.model}}

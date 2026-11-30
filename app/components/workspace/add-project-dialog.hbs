@@ -19,7 +19,7 @@
     @renderInPlace={{true}}
     @data-field="workspace.addProject.project"
   />
-  <p class="text-muted" data-test-add-project-hint>
+  <p class="workspace-settings__muted" data-test-add-project-hint>
     {{t "views.app.workspace.addProject.hint"}}
     {{#if this.alone}}
       <span data-test-add-project-alone>{{t "views.app.workspace.addProject.aloneHint" project=this.project.name}}</span>
@@ -28,7 +28,7 @@
 
   {{#if this.project}}
     <h4>{{t "views.app.workspace.addProject.sharedBoth"}}</h4>
-    <table class="table table-bordered" data-test-add-project-sharing>
+    <table class="workspace-dialog__table" data-test-add-project-sharing>
       <thead>
         <tr>
           <th>{{t "views.app.workspace.addProject.willBeAddedTo"}}</th>
@@ -42,7 +42,7 @@
             {{#each this.sharing.toProject as |user|}}
               <AppUi::UserChip @user={{user}} @size="s" />
             {{else}}
-              <span class="text-muted">{{t "views.app.workspace.addProject.nobody"}}</span>
+              <span class="workspace-settings__muted">{{t "views.app.workspace.addProject.nobody"}}</span>
             {{/each}}
           </td>
         </tr>
@@ -52,27 +52,27 @@
             {{#each this.sharing.toOthers as |user|}}
               <AppUi::UserChip @user={{user}} @size="s" />
             {{else}}
-              <span class="text-muted">{{t "views.app.workspace.addProject.nobody"}}</span>
+              <span class="workspace-settings__muted">{{t "views.app.workspace.addProject.nobody"}}</span>
             {{/each}}
           </td>
         </tr>
       </tbody>
     </table>
-    <p class="text-muted">{{t "views.app.workspace.addProject.readOnly"}}</p>
+    <p class="workspace-settings__muted">{{t "views.app.workspace.addProject.readOnly"}}</p>
 
     <h4>{{t "views.app.workspace.addProject.environment"}}</h4>
-    <table class="table" data-test-add-project-environment>
+    <table class="workspace-dialog__table" data-test-add-project-environment>
       <tbody>
         <tr>
           <td>{{t "views.app.workspace.addProject.repository"}}</td>
           <td data-test-add-project-repository>
-            {{#if this.repository}}<code>{{this.repository}}</code>{{else}}<span class="text-muted">{{t "views.app.workspace.addProject.noRepository"}}</span>{{/if}}
+            {{#if this.repository}}<code>{{this.repository}}</code>{{else}}<span class="workspace-settings__muted">{{t "views.app.workspace.addProject.noRepository"}}</span>{{/if}}
           </td>
         </tr>
         <tr>
           <td>{{t "views.app.workspace.addProject.runtime"}}</td>
           <td data-test-add-project-runtime>
-            {{#if @workspace.runtime.name}}{{@workspace.runtime.name}}{{else}}<span class="text-muted">{{t "views.app.workspace.addProject.noRuntime"}}</span>{{/if}}
+            {{#if @workspace.runtime.name}}{{@workspace.runtime.name}}{{else}}<span class="workspace-settings__muted">{{t "views.app.workspace.addProject.noRuntime"}}</span>{{/if}}
           </td>
         </tr>
       </tbody>
@@ -80,6 +80,6 @@
   {{/if}}
 
   {{#each this.errors as |message|}}
-    <div class="alert alert-danger" data-test-add-project-error>{{message}}</div>
+    <AppUi::Callout @variant="danger" data-test-add-project-error>{{message}}</AppUi::Callout>
   {{/each}}
 </AppUi::Modal>
