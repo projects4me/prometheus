@@ -9,9 +9,19 @@
         border-bottom: 1px solid var(--p4m-grey-45);
     }
 
+    .user-identity-list {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+    }
+
     .user-identity-title,
     .user-identity-meta {
         margin: 0;
+    }
+
+    .user-identity-meta {
+        color: var(--p4m-color-text-muted);
     }
 
     .user-identity-provider {

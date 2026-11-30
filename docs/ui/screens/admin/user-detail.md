@@ -63,11 +63,11 @@ See who a person is, what they work on and with whom; the person themselves (or 
 - Very large counts in the chart use thousands separators.
 
 ## Change from today
-- Today: `col-md-3` profile card (picture, inline-editable name and title, social links, DOB, language, timezone) + identities, skills, qualification stacked under it; `col-md-9` with four stat boxes, then latest projects / latest issues / recent activity / works most with. Canvas: a full-width head, then a main column and a side column.
-- Latest issues becomes a table with status labels.
-- **Gap:** inline editing of name, title, date of birth and timezone (`AppUi::InlineEditable`) is replaced by an "Edit profile" button, but no user edit route exists (`app.admin.edit` is in the router with no route or template). Decision needed: keep the inline editors in the head (recommended, no new route), or add an edit route (new).
-- **Gap:** social links (`UserProfile::SocialLinks`), date of birth and language are not on the canvas. Keep them in the head meta line or a small "About" `.kv` box.
-- **Gap:** the Projects open/closed chart, Time spent (`UserProfile::TimeSpent`) and Collaboration (`UserProfile::Collaboration`) boxes are dropped. Keep them as stat tiles in the side column, or decide to remove them.
+- Built (aprom-5164): `PageHead`, a full-width profile head `AppUi::Box` (avatar, inline-editable name and title, social links, date of birth, language, timezone), then a main column (Latest issues, Recent activity, Identities) and a side column (open/closed charts, time spent, collaboration, latest projects, works most with, skills, qualifications). Every box is an `AppUi::Box`; one column at 860px and below.
+- Recent activity is grouped by day on `AppUi::Timeline`; status shows as `AppUi::StatusLabel`, tags as `AppUi::Tag`.
+- **Kept gap:** inline editing of name, title, date of birth and timezone stays in the head (`AppUi::InlineEditable`); there is no "Edit profile" button because no user edit route exists.
+- **Kept gap:** social links, date of birth and language stay in the head; the projects chart, time spent and collaboration stay as boxes in the side column.
+- **Not done yet:** Latest issues and Identities keep their list markup (the `data-*` selectors and tests rely on it) instead of `AppUi::DataTable`; skills keep their own chip markup instead of `AppUi::Tag`; the data loading (hasMany `rels`) is unchanged.
 
 ## New (needs its own issue)
 - Presence ("Online" dot) on the profile: not in the app today; it would need Hermes presence data.

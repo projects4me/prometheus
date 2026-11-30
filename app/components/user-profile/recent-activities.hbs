@@ -1,18 +1,9 @@
 <div class="recent-activities slim-scroll">
 {{#if @activities.length}}
 
-  <ul class="timeline">
-    {{#each @activities as |activity|}}
-      <AppUi::ActivityBlock
-        @activity={{activity}}
-      />
-    {{/each}}
-
-    <li>
-      <AppUi::Icon @name="clock-o" class="bg-gray" />
-    </li>
-
-  </ul>
+  <AppUi::Timeline @activities={{this.groupedActivities}} as |day|>
+    {{date-format day "Do MMM. YYYY"}}
+  </AppUi::Timeline>
 
 {{else}}
   <Exceptions::NothingFound

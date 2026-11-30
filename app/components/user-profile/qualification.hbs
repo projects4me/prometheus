@@ -1,18 +1,16 @@
-<div class="box box-primary user-qualification-section">
-  <div class="box-header with-border box-header-flex box-header-no-content">
-    <h3 class="box-title">{{t "views.app.user.page.qualifications"}}</h3>
+<AppUi::Box @variant="primary" class="user-qualification-section">
+  <:header>{{t "views.app.user.page.qualifications"}}</:header>
+  <:tools>
     {{#if this.showAddControl}}
-      <AppUi::DottedAddButton
-        @title={{t "views.app.user.page.qualification.add"}}
-        @onClick={{this.startAdding}}
-        @class="pull-right"
-        @aclContext="user.update"
-        @data-add="user.qualification"
-      />
+        <AppUi::DottedAddButton
+          @title={{t "views.app.user.page.qualification.add"}}
+          @onClick={{this.startAdding}}
+          @aclContext="user.update"
+          @data-add="user.qualification"
+        />
     {{/if}}
-  </div>
-
-  <div class="box-body">
+  </:tools>
+  <:body>
     {{#if this.sortedQualifications.length}}
       <ul class="user-qualification-list">
         {{#each this.sortedQualifications as |entry|}}
@@ -57,7 +55,7 @@
       </ul>
     {{else}}
       {{#unless this.isAdding}}
-        <p class="user-qualification-empty text-muted">{{t "views.app.user.page.qualification.none"}}</p>
+        <p class="user-qualification-empty">{{t "views.app.user.page.qualification.none"}}</p>
       {{/unless}}
     {{/if}}
 
@@ -130,7 +128,7 @@
         <div class="profile-inline-form-actions user-qualification-form-actions">
           <AppUi::Button
             type="button"
-            class="btn btn-primary btn-sm"
+            @variant="primary" @size="sm"
             disabled={{this.isSaving}}
             data-btn="save"
             @onClick={{this.saveDraft}}
@@ -140,7 +138,7 @@
           </AppUi::Button>
           <AppUi::Button
             type="button"
-            class="btn btn-default btn-sm"
+            @variant="default" @size="sm"
             disabled={{this.isSaving}}
             data-btn="close"
             @onClick={{this.cancelAdding}}
@@ -150,5 +148,5 @@
         </div>
       </div>
     {{/if}}
-  </div>
-</div>
+  </:body>
+</AppUi::Box>

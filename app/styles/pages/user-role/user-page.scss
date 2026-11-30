@@ -1,48 +1,73 @@
-// User profile page (templates/app/user/page.hbs). Owner: aprom-5100.
+// User profile page (templates/app/user/page.hbs). Owner: aprom-5100, rebuilt on the Phase 4 components by aprom-5164.
 
 .user-page {
-    .profile-picture {
-        text-align: center;
+    &__content {
+        display: flex;
+        flex-direction: column;
+        gap: var(--p4m-space-15);
+        min-width: 0;
     }
-    
-    .user-dob,
-    .user-language,
-    .user-timezone {
-        margin-top: 1rem;
-        font-size: 1.2rem;
-        color: var(--p4m-grey-665);
 
-        .fa-birthday-cake,
-        .fa-language,
-        .fa-clock-o {
-            margin-right: 6px;
-            color: var(--p4m-grey-335);
-        }
+    &__head-inner {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr) minmax(0, 20rem);
+        gap: var(--p4m-space-15);
+        align-items: start;
+    }
+
+    &__identity {
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+
+    &__name {
+        font-size: var(--p4m-font-size-20);
+        font-weight: 600;
+    }
+
+    &__title {
+        color: var(--p4m-color-text-muted);
+    }
+
+    &__meta {
+        display: flex;
+        flex-direction: column;
+        gap: var(--p4m-space-8);
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+
+    &__meta-row {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: var(--p4m-space-5);
+        color: var(--p4m-color-text-muted);
 
         .user-meta-label {
-            margin-right: 4px;
             font-weight: 600;
         }
     }
 
-    // DOB and timezone are flex rows: icon + label + inline-editable side by side.
-    .user-dob,
-    .user-timezone {
+    &__layout {
+        display: grid;
+        grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+        gap: var(--p4m-space-15);
+        align-items: start;
+    }
+
+    &__main,
+    &__side {
         display: flex;
-        align-items: center;
-        flex-wrap: wrap;
+        flex-direction: column;
+        gap: var(--p4m-space-15);
+        min-width: 0;
     }
 
-    .user-info {
-        height: auto;
-        min-height: 5.7rem;
-    }
-}
-
-.user-page {
-    .form-field {
-        margin: 0;
-        margin-bottom: 3rem;
+    &__sub-label {
+        font-weight: 400;
+        font-style: italic;
+        color: var(--p4m-color-text-muted);
     }
 
     .user-stats-card {
@@ -55,47 +80,45 @@
 
     .time-spent-card {
         display: flex;
-        padding: 2rem;
         justify-content: space-around;
 
         .time-container {
             display: flex;
             flex-direction: column;
             align-items: center;
+
             .time-value {
-                font-size: 3rem;
+                font-size: var(--p4m-font-size-20);
                 font-weight: 600;
             }
         }
-    }
-
-    .time-spent-sub-label {
-        font-size: 1rem;
-        font-style: italic;
-        font-weight: 400;
     }
 
     .collaboration-card {
         display: flex;
         align-items: center;
         justify-content: center;
+        gap: var(--p4m-space-8);
 
-        .shape {
-            i {
-                font-size: 2.5rem;
-            }
-            .up {
-                color: var(--p4m-green-450);
-            }
-            .down {
-                color: var(--p4m-red-500);
-            }
+        .up {
+            color: var(--p4m-color-success);
+        }
+
+        .down {
+            color: var(--p4m-color-danger);
         }
 
         .value {
-            margin-left: 0.5rem;
-            font-size: 2rem;
+            font-size: var(--p4m-font-size-20);
             font-weight: 600;
         }
+    }
+}
+
+// Tablet and phone: one column, the head stacks.
+@media (max-width: 860px) {
+    .user-page__layout,
+    .user-page__head-inner {
+        grid-template-columns: minmax(0, 1fr);
     }
 }

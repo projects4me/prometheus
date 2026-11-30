@@ -24,8 +24,8 @@ export const then = function () {
         {
             "User $userField is $expectedResult": (assert) => async function (userField, expectedResult) {
                 let selectors = {
-                    name: "div.user-info .user-name",
-                    designation: "div.user-info .user-designation",
+                    name: "[data-user-profile-head] .user-name",
+                    designation: "[data-user-profile-head] .user-designation",
                     qualification: "div.user-qualification-section .qualification-title",
                     githubUrl: 'div[data-social-name="github"] a',
                     gitlabUrl: 'div[data-social-name="gitlab"] a',
