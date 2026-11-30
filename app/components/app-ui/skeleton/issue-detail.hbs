@@ -1,114 +1,91 @@
 <div class="issue">
-  <div class="row">
-    <div class="col-md-8">
-      <div class="box box-primary issue-details">
-        <div class="box-header with-border box-header-no-content flex-row flex-jc-sb flex-ai-c">
-          <div>
-            <span class="skeleton-line skeleton-line--heading"></span>
-            <span class="skeleton-line skeleton-line--subtitle" style="width: 55%;"></span>
-          </div>
-          <div class="flex-row" style="gap: 0.75rem; align-items: center;">
-            <span class="skeleton-line skeleton-line--xs" style="width: 7.5rem;"></span>
-            <span class="skeleton-line skeleton-line--xs" style="width: 6rem;"></span>
-            <span class="skeleton-circle skeleton-circle--sm" style="height: 2.8rem; width: 2.8rem;"></span>
-          </div>
-        </div>
-
-        <div class="box-body">
-          <div class="row">
-            <div class="col-xs-3 col-md-2">
-              <div class="project-manager">
-                <span class="skeleton-circle skeleton-circle--sm"></span>
-                <span class="skeleton-line skeleton-line--short" style="width: 10rem;"></span>
-              </div>
+  <div class="skeleton-cols skeleton-cols--main-side">
+    <div>
+      <AppUi::Box class="issue-details">
+        <:header>
+          <div class="skeleton-box-header-row">
+            <div>
+              <span class="skeleton-line skeleton-line--heading"></span>
+              <span class="skeleton-line skeleton-line--subtitle" style="width: 55%;"></span>
             </div>
-            <div class="col-xs-9 col-md-10 issue-description">
+            <div class="flex-row" style="gap: 0.75rem; align-items: center;">
+              <span class="skeleton-line skeleton-line--xs" style="width: 7.5rem;"></span>
+              <span class="skeleton-line skeleton-line--xs" style="width: 6rem;"></span>
+              <span class="skeleton-circle skeleton-circle--sm" style="height: 2.8rem; width: 2.8rem;"></span>
+            </div>
+          </div>
+        </:header>
+        <:body>
+          <div class="skeleton-cols skeleton-cols--avatar-text">
+            <div class="project-manager">
+              <span class="skeleton-circle skeleton-circle--sm"></span>
+              <span class="skeleton-line skeleton-line--short" style="width: 10rem;"></span>
+            </div>
+            <div class="issue-description">
               <span class="skeleton-line skeleton-line--subtitle"></span>
               <span class="skeleton-line skeleton-line--medium"></span>
               <span class="skeleton-line skeleton-line--short"></span>
             </div>
           </div>
 
-          <div class="row">
-            <div class="col-xs-6 col-md-4">
-              <span class="skeleton-line skeleton-line--subtitle"></span>
-              <span class="skeleton-line skeleton-line--short" style="width: 80%;"></span>
-            </div>
-            <div class="col-xs-6 col-md-4">
-              <span class="skeleton-line skeleton-line--subtitle"></span>
-              <span class="skeleton-line skeleton-line--short" style="width: 70%;"></span>
-            </div>
-            <div class="col-xs-6 col-md-4">
-              <span class="skeleton-line skeleton-line--subtitle"></span>
-              <span class="skeleton-line skeleton-line--short" style="width: 65%;"></span>
-            </div>
-            <div class="col-xs-6 col-md-4">
-              <span class="skeleton-line skeleton-line--subtitle"></span>
-              <span class="skeleton-line skeleton-line--short" style="width: 75%;"></span>
-            </div>
-            <div class="col-xs-6 col-md-4">
-              <span class="skeleton-line skeleton-line--subtitle"></span>
-              <span class="skeleton-line skeleton-line--short" style="width: 60%;"></span>
-            </div>
+          <div class="skeleton-cols skeleton-cols--facts">
+            {{#each (array 1 2 3 4 5)}}
+              <div>
+                <span class="skeleton-line skeleton-line--subtitle"></span>
+                <span class="skeleton-line skeleton-line--short"></span>
+              </div>
+            {{/each}}
           </div>
-        </div>
+        </:body>
+      </AppUi::Box>
 
-        <div class="box-footer no-padding"></div>
-      </div>
-
-      {{!-- Conversations --}}
-      <div class="row">
-        <div class="col-md-12">
-          <div class="box box-info conversations issue-conversation-section">
-            <div class="box-header with-border">
-              <span class="skeleton-line skeleton-line--subtitle"></span>
-            </div>
-            <div class="box-body conversation-ui-comment-list">
-              {{#each (array 1 2 3 4)}}
-                <div class="skeleton-list-row">
-                  <span class="skeleton-circle skeleton-circle--sm"></span>
-                  <div class="skeleton-list-row__content">
-                    <span class="skeleton-line skeleton-line--short"></span>
-                    <span class="skeleton-line skeleton-line--medium"></span>
-                  </div>
+      {{! Conversations }}
+      <AppUi::Box @variant="info" class="conversations issue-conversation-section">
+        <:header>
+          <span class="skeleton-line skeleton-line--subtitle"></span>
+        </:header>
+        <:body>
+          <div class="conversation-ui-comment-list">
+            {{#each (array 1 2 3 4)}}
+              <div class="skeleton-list-row">
+                <span class="skeleton-circle skeleton-circle--sm"></span>
+                <div class="skeleton-list-row__content">
+                  <span class="skeleton-line skeleton-line--short"></span>
+                  <span class="skeleton-line skeleton-line--medium"></span>
                 </div>
-              {{/each}}
-            </div>
+              </div>
+            {{/each}}
           </div>
-        </div>
-      </div>
+        </:body>
+      </AppUi::Box>
 
-      {{!-- Activities --}}
-      <div class="row">
-        <div class="col-md-12">
-          <div class="box box-primary issue-activities-section">
-            <div class="box-header with-border">
-              <span class="skeleton-line skeleton-line--subtitle"></span>
+      {{! Activities }}
+      <AppUi::Box @noPadding={{true}} class="issue-activities-section">
+        <:header>
+          <span class="skeleton-line skeleton-line--subtitle"></span>
+        </:header>
+        <:body>
+          {{#each (array 1 2 3 4 5)}}
+            <div class="skeleton-list-row">
+              <span class="skeleton-circle skeleton-circle--sm" style="height: 1.8rem; width: 1.8rem;"></span>
+              <div class="skeleton-list-row__content">
+                <span class="skeleton-line skeleton-line--short"></span>
+                <span class="skeleton-line skeleton-line--xs" style="width: 11rem;"></span>
+              </div>
             </div>
-            <div class="box-body no-padding">
-              {{#each (array 1 2 3 4 5)}}
-                <div class="skeleton-list-row">
-                  <span class="skeleton-circle skeleton-circle--sm" style="height: 1.8rem; width: 1.8rem;"></span>
-                  <div class="skeleton-list-row__content">
-                    <span class="skeleton-line skeleton-line--short"></span>
-                    <span class="skeleton-line skeleton-line--xs" style="width: 11rem;"></span>
-                  </div>
-                </div>
-              {{/each}}
-            </div>
-          </div>
-        </div>
-      </div>
+          {{/each}}
+        </:body>
+      </AppUi::Box>
     </div>
 
-    {{!-- Right rail: members, files, estimates, timelogs, hierarchy --}}
-    <div class="col-md-4">
-      {{!-- Members --}}
-      <div class="box box-warning project-members-list">
-        <div class="box-header with-border">
+    {{! Right rail: members, files, estimates, timelogs, hierarchy }}
+    <div>
+      {{! Members }}
+      <AppUi::Box @variant="warning" @noPadding={{true}} class="project-members-list">
+        <:header>
           <span class="skeleton-line skeleton-line--subtitle"></span>
-        </div>
-        <div class="box-body no-padding">
+        </:header>
+        <:body>
           {{#each (array 1 2 3 4 5)}}
             <div class="skeleton-list-row">
               <span class="skeleton-circle skeleton-circle--sm"></span>
@@ -118,15 +95,15 @@
               </div>
             </div>
           {{/each}}
-        </div>
-      </div>
+        </:body>
+      </AppUi::Box>
 
-      {{!-- Files --}}
-      <div class="box box-info issue-files-section">
-        <div class="box-header with-border">
+      {{! Files }}
+      <AppUi::Box @variant="info" @noPadding={{true}} class="issue-files-section">
+        <:header>
           <span class="skeleton-line skeleton-line--subtitle"></span>
-        </div>
-        <div class="box-body no-padding">
+        </:header>
+        <:body>
           {{#each (array 1 2 3 4)}}
             <div class="skeleton-list-row">
               <span class="skeleton-circle skeleton-circle--sm" style="border-radius: 0.4rem;"></span>
@@ -136,15 +113,15 @@
               </div>
             </div>
           {{/each}}
-        </div>
-      </div>
+        </:body>
+      </AppUi::Box>
 
-      {{!-- Estimates --}}
-      <div class="box box-info issue-estimates-section">
-        <div class="box-header with-border">
+      {{! Estimates }}
+      <AppUi::Box @variant="info" @noPadding={{true}} class="issue-estimates-section">
+        <:header>
           <span class="skeleton-line skeleton-line--subtitle"></span>
-        </div>
-        <div class="box-body no-padding">
+        </:header>
+        <:body>
           {{#each (array 1 2 3)}}
             <div class="skeleton-list-row">
               <span class="skeleton-circle skeleton-circle--sm"></span>
@@ -155,15 +132,15 @@
               <span class="skeleton-line skeleton-line--xs" style="width: 5rem; margin-top: 0.5rem;"></span>
             </div>
           {{/each}}
-        </div>
-      </div>
+        </:body>
+      </AppUi::Box>
 
-      {{!-- Timelogs --}}
-      <div class="box box-info issue-timelog-section">
-        <div class="box-header with-border">
+      {{! Timelogs }}
+      <AppUi::Box @variant="info" @noPadding={{true}} class="issue-timelog-section">
+        <:header>
           <span class="skeleton-line skeleton-line--subtitle"></span>
-        </div>
-        <div class="box-body no-padding">
+        </:header>
+        <:body>
           {{#each (array 1 2 3)}}
             <div class="skeleton-list-row">
               <span class="skeleton-circle skeleton-circle--sm"></span>
@@ -174,15 +151,15 @@
               <span class="skeleton-line skeleton-line--xs" style="width: 5rem; margin-top: 0.5rem;"></span>
             </div>
           {{/each}}
-        </div>
-      </div>
+        </:body>
+      </AppUi::Box>
 
-      {{!-- Issue hierarchy --}}
-      <div class="box box-info issue-hierarchy">
-        <div class="box-header with-border">
+      {{! Issue hierarchy }}
+      <AppUi::Box @variant="info" class="issue-hierarchy">
+        <:header>
           <span class="skeleton-line skeleton-line--subtitle"></span>
-        </div>
-        <div class="box-body">
+        </:header>
+        <:body>
           <div style="display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.8rem;">
             <span class="skeleton-circle skeleton-circle--sm" style="height: 1.2rem; width: 1.2rem; border-radius: 0.2rem;"></span>
             <span class="skeleton-line skeleton-line--short" style="width: 65%; margin-bottom: 0;"></span>
@@ -193,8 +170,8 @@
               <span class="skeleton-line skeleton-line--xs" style="width: 70%; margin-bottom: 0;"></span>
             </div>
           {{/each}}
-        </div>
-      </div>
+        </:body>
+      </AppUi::Box>
     </div>
   </div>
 </div>
