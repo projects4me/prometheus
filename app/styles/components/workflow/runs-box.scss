@@ -1,0 +1,40 @@
+// Runs box and test run box (app/components/workflow/runs-box.hbs, test-run-box.hbs). Owner: aprom-5171.
+
+.workflow-runs {
+  &__list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__row {
+    border-bottom: 1px solid var(--p4m-color-border);
+
+    &--selected {
+      background-color: var(--p4m-color-brand-subtle);
+    }
+  }
+
+  &__open {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 2fr) minmax(0, 1fr);
+    gap: var(--p4m-space-8);
+    width: 100%;
+    padding: var(--p4m-space-8) var(--p4m-space-12);
+    border: 0;
+    background: transparent;
+    color: var(--p4m-color-text);
+    font: inherit;
+    text-align: left;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+
+    &:hover {
+      background-color: var(--p4m-color-surface-hover);
+    }
+  }
+}
+
+.workflow-test-run__hint {
+  color: var(--p4m-color-text-muted);
+}

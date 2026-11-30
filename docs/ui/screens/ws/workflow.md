@@ -66,6 +66,15 @@ Build a workflow as a graph of steps (trigger, conditions, actors, actions), set
 - **Gap:** the canvas draws one linear chain without ports; today's canvas has output ports, free node positions, edge removal and zoom controls. Keep them.
 - The runs list and the selected run's steps no longer open under the editor; they move to the run page.
 
+### Built (aprom-5171)
+The editor is on `AppUi::PageHead`, `AppUi::Box`, `AppUi::Button`, `AppUi::Tag` and `AppUi::EmptyState`; every `Workflow::*` part is BEM on tokens ([workflow canvas](../../components/workflow-canvas.md)).
+- Title, version, back link and the buttons (Runs, Test run, Save) are in the page head. Name, Status and Scope stay as fields in a "details" box under it (the **gaps**; inline-editing the name and a Save draft / Publish split are not built).
+- The real node catalog, ports, branches, edge removal and zoom are kept as they were.
+- Runs and Test run still open as boxes under the editor (the recent-runs box and the run page are in "New").
+- Below 1180px the palette takes its own row above the canvas instead of a dropdown.
+- Legacy classes dropped from the editor templates: `box box-*`, `box-header with-border`, `box-title`, `box-tools pull-right`, `box-body no-padding`, `btn btn-*`, `btn-box-tool`, `nav nav-stacked`, `list-unstyled`, `table table-hover`, `label label-default`, `text-muted`, `text-red`, `row`, `col-md-*`. Each is still used by other templates, so none loses its last use.
+- The editor rules had no `!important`. The `.workflow-editor` nesting is gone: the rules are BEM blocks (`workflow-node`, `workflow-edge`, `workflow-palette` and the others) and state classes are modifiers (`workflow-node--selected`; the old bare `.selected`, `.ran`, `.has-errors`, `.connecting` are gone).
+
 ## New (needs its own issue)
 - A "Wait" step and a "Skill" field on the agent task: not in `node-catalog.js` / `node-config.js` today.
 - Recent runs loaded with the page (today on demand).

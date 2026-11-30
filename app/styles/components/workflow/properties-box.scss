@@ -1,0 +1,13 @@
+// Properties box (app/components/workflow/properties-box.hbs). Owner: aprom-5171.
+
+.workflow-properties {
+  &__category,
+  &__empty {
+    color: var(--p4m-color-text-muted);
+  }
+
+  &__empty {
+    margin: 0;
+    text-align: center;
+  }
+}

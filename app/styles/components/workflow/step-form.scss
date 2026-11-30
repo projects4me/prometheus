@@ -1,7 +1,38 @@
-// Step form actions (app/components/workflow/step-form.hbs), under the workflow editor page. Owner: aprom-5102.
+// Step form (app/components/workflow/step-form.hbs, config-field.hbs). Owner: aprom-5102, Phase 4 in aprom-5171.
 
-.workflow-editor {
-  .workflow-step-actions {
-    margin-top: 10px;
+.workflow-step-form {
+  &__heading {
+    margin: var(--p4m-space-10) 0 var(--p4m-space-4);
+    font-size: var(--p4m-font-size-body);
+    font-weight: var(--p4m-font-weight-section);
   }
+
+  &__hint {
+    color: var(--p4m-color-text-muted);
+  }
+
+  &__outputs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--p4m-space-4);
+  }
+
+  &__errors {
+    margin: 0 0 var(--p4m-space-10);
+    padding: 0;
+    list-style: none;
+    color: var(--p4m-color-danger);
+  }
+
+  &__actions {
+    display: flex;
+    gap: var(--p4m-space-8);
+    margin-top: var(--p4m-space-10);
+  }
+}
+
+.workflow-config-field__heading {
+  margin: var(--p4m-space-10) 0 var(--p4m-space-4);
+  font-size: var(--p4m-font-size-body);
+  font-weight: var(--p4m-font-weight-section);
 }

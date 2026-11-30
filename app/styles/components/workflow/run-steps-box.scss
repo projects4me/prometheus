@@ -1,13 +1,25 @@
-// Run steps box (app/components/workflow/run-steps-box.hbs), under the workflow editor page. Owner: aprom-5102.
+// Run steps box (app/components/workflow/run-steps-box.hbs). Owner: aprom-5102, Phase 4 in aprom-5171.
 
-.workflow-editor {
-  [data-step-outputs] .label {
-    display: inline-block;
-    margin: 0 4px 4px 0;
+.workflow-run-steps__error {
+  color: var(--p4m-color-danger);
+}
+
+.workflow-run-step {
+  &__title {
+    font-size: var(--p4m-font-size-body);
+    font-weight: var(--p4m-font-weight-section);
   }
 
-  .workflow-run-step pre {
+  &__heading {
+    margin: var(--p4m-space-8) 0 var(--p4m-space-4);
+    font-size: var(--p4m-font-size-small);
+    color: var(--p4m-color-text-muted);
+  }
+
+  &__data {
     max-height: 160px;
     overflow: auto;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
   }
 }

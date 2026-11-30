@@ -1,35 +1,47 @@
-// Flow canvas and its edges (app/components/workflow/flow-canvas.hbs); the taken edge follows the selected one, as before. Owner: aprom-5102.
+// Flow canvas and its edges (app/components/workflow/flow-canvas.hbs); the taken edge follows the selected one, as before.
+// Owner: aprom-5102, Phase 4 in aprom-5171. Component page: docs/ui/components/workflow-canvas.md.
 
-.workflow-editor {
-  .workflow-canvas {
-    position: relative;
-    height: 560px;
-    overflow: hidden;
-    background-color: var(--p4m-color-surface);
-    cursor: grab;
-    touch-action: none;
-    user-select: none;
+.workflow-canvas-box {
+  &__zoom,
+  &__locked {
+    font-size: var(--p4m-font-size-small);
+    color: var(--p4m-color-text-muted);
+  }
+}
 
-    &.connecting {
-      cursor: crosshair;
-    }
+.workflow-canvas {
+  position: relative;
+  height: 560px;
+  overflow: hidden;
+  // dotted background
+  background-color: var(--p4m-color-surface);
+  background-image: radial-gradient(var(--p4m-color-border) 1px, transparent 1px);
+  background-size: var(--p4m-space-20) var(--p4m-space-20);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+
+  &--connecting {
+    cursor: crosshair;
   }
 
-  .workflow-canvas-empty {
+  &__empty {
     position: absolute;
     top: 45%;
     width: 100%;
+    margin: 0;
     text-align: center;
+    color: var(--p4m-color-text-muted);
   }
 
-  .workflow-canvas-layer {
+  &__layer {
     position: absolute;
     top: 0;
     left: 0;
     transform-origin: 0 0;
   }
 
-  .workflow-edges {
+  &__edges {
     position: absolute;
     top: 0;
     left: 0;
@@ -38,43 +50,40 @@
     overflow: visible;
     pointer-events: none;
   }
+}
 
-  .workflow-edge {
-    pointer-events: stroke;
-    cursor: pointer;
-  }
+.workflow-edge {
+  pointer-events: stroke;
+  cursor: pointer;
 
-  .workflow-edge-hit {
+  &__hit {
     fill: none;
     stroke: transparent;
     stroke-width: 12px;
   }
 
-  .workflow-edge-line {
+  &__line {
     fill: none;
     stroke: var(--p4m-color-text-muted);
     stroke-width: 2px;
+
+    &--pending {
+      stroke: var(--p4m-color-brand);
+      stroke-dasharray: 6 4;
+      pointer-events: none;
+    }
   }
 
-  .workflow-edge.selected .workflow-edge-line {
+  &--selected &__line {
     stroke: var(--p4m-color-brand);
   }
 
-  .workflow-edge.invalid .workflow-edge-line,
-  .workflow-edge-pending {
+  &--invalid &__line {
+    stroke: var(--p4m-color-danger);
     stroke-dasharray: 6 4;
   }
 
-  .workflow-edge.invalid .workflow-edge-line {
-    stroke: var(--p4m-color-danger);
-  }
-
-  .workflow-edge-pending {
-    stroke: var(--p4m-color-brand);
-    pointer-events: none;
-  }
-
-  .workflow-edge.taken .workflow-edge-line {
+  &--taken &__line {
     stroke: var(--p4m-color-brand);
     stroke-width: 3px;
   }

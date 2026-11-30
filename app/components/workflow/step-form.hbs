@@ -19,32 +19,32 @@
       @onChange={{this.changeSetting}}
     />
   {{else}}
-    <p class="text-muted" data-step-no-settings>
+    <p class="workflow-step-form__hint" data-step-no-settings>
       <AppUi::Icon @name="info-circle" />
       {{t "views.app.workflow.properties.noSettings"}}
     </p>
   {{/each}}
   {{#if this.ports.length}}
-    <h4>{{t "views.app.workflow.properties.outputs"}}</h4>
-    <p data-step-outputs>
+    <h4 class="workflow-step-form__heading">{{t "views.app.workflow.properties.outputs"}}</h4>
+    <p class="workflow-step-form__outputs" data-step-outputs>
       {{#each this.ports as |port|}}
-        <span class="label label-default" data-step-output={{port}}>{{port}}</span>
+        <AppUi::Tag data-step-output={{port}}>{{port}}</AppUi::Tag>
       {{/each}}
     </p>
   {{/if}}
   {{#if @node.errors.length}}
-    <ul class="list-unstyled text-red" data-node-errors>
+    <ul class="workflow-step-form__errors" data-node-errors>
       {{#each @node.errors as |message|}}
         <li><AppUi::Icon @name="exclamation-circle" /> {{message}}</li>
       {{/each}}
     </ul>
   {{/if}}
-  <div class="workflow-step-actions">
-    <button type="button" class="btn btn-primary btn-sm" disabled={{@locked}} data-apply-step {{on "click" this.apply}}>
+  <div class="workflow-step-form__actions">
+    <AppUi::Button @variant="primary" @size="sm" disabled={{@locked}} data-apply-step @onClick={{this.apply}}>
       {{t "views.app.workflow.properties.apply"}}
-    </button>
-    <button type="button" class="btn btn-default btn-sm" disabled={{@locked}} data-remove-node {{on "click" (fn @onRemove @node)}}>
+    </AppUi::Button>
+    <AppUi::Button @variant="default" @size="sm" disabled={{@locked}} data-remove-node @onClick={{fn @onRemove @node}}>
       {{t "views.app.workflow.properties.remove"}}
-    </button>
+    </AppUi::Button>
   </div>
 </div>

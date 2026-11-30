@@ -1,13 +1,9 @@
-<div class="box box-info workflow-test-run-section" data-workflow-test-run-box>
-  <div class="box-header with-border">
-    <h3 class="box-title">{{t "views.app.workflow.testRun.title"}}</h3>
-    <div class="box-tools pull-right">
-      <button type="button" class="btn btn-box-tool" title={{t "views.app.workflow.runs.close"}} data-close-test-run {{on "click" @onClose}}>
-        <AppUi::Icon @name="times" />
-      </button>
-    </div>
-  </div>
-  <div class="box-body">
+<AppUi::Box @variant="info" class="workflow-test-run" data-workflow-test-run-box>
+  <:header>{{t "views.app.workflow.testRun.title"}}</:header>
+  <:tools>
+    <AppUi::Button @variant="ghost" @size="sm" @iconOnly={{true}} @icon="times" title={{t "views.app.workflow.runs.close"}} aria-label={{t "views.app.workflow.runs.close"}} data-close-test-run @onClick={{@onClose}} />
+  </:tools>
+  <:body>
     {{#if this.isMilestone}}
       <FormFields::FieldRelate
         @label={{t "views.app.workflow.testRun.milestone"}}
@@ -28,10 +24,9 @@
         @data-field="workflowrun.entityId"
       />
     {{/if}}
-    <p class="text-muted">{{t "views.app.workflow.testRun.hint"}}</p>
-    <button type="button" class="btn btn-primary btn-sm" disabled={{this.cannotRun}} data-run-test {{on "click" this.run}}>
-      <AppUi::Icon @name="play" />
+    <p class="workflow-test-run__hint">{{t "views.app.workflow.testRun.hint"}}</p>
+    <AppUi::Button @variant="primary" @icon="play" disabled={{this.cannotRun}} data-run-test @onClick={{this.run}}>
       {{t "views.app.workflow.testRun.run"}}
-    </button>
-  </div>
-</div>
+    </AppUi::Button>
+  </:body>
+</AppUi::Box>

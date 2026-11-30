@@ -79,7 +79,7 @@
       @onChange={{this.change}}
     />
   {{else if (eq this.type "conditions")}}
-    <h4>{{t this.labelKey}}</h4>
+    <h4 class="workflow-config-field__heading">{{t this.labelKey}}</h4>
     <Workflow::ConditionList
       @conditions={{@value}}
       @payloadFields={{@payloadFields}}
@@ -87,7 +87,7 @@
       @onChange={{this.change}}
     />
   {{else if (eq this.type "cases")}}
-    <h4>{{t this.labelKey}}</h4>
+    <h4 class="workflow-config-field__heading">{{t this.labelKey}}</h4>
     <Workflow::CaseList
       @cases={{@value}}
       @payloadFields={{@payloadFields}}
