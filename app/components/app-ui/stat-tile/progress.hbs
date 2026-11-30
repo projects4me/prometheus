@@ -1,0 +1,12 @@
+<div
+  class="app-ui-progress app-ui-progress--{{this.variant}}"
+  role="progressbar"
+  aria-valuemin="0"
+  aria-valuemax="100"
+  aria-valuenow={{this.percent}}
+  aria-label={{@label}}
+  data-test-progress={{this.variant}}
+  ...attributes
+>
+  <span class="app-ui-progress__bar" style={{this.barStyle}}></span>
+</div>

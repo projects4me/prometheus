@@ -1,2 +1,100 @@
-// AppUi::StatTile: Phase 4 styles (placeholder, no rules yet).
-// Owner: the AppUi::StatTile component issue. Rules go under the component root class (docs/ui/scss-architecture.md).
+// AppUi::StatTile and its progress bar (aprom-5130): a number at a glance, replacing .info-box. The tone colours
+// the icon; the surface stays the card surface. Long labels cut off (the label is also the tooltip) and numbers
+// wrap rather than overflow.
+.app-ui-stat-tile {
+  --app-ui-stat-tile-tone: var(--p4m-color-brand);
+
+  display: flex;
+  align-items: stretch;
+  gap: var(--p4m-space-12);
+  box-sizing: border-box;
+  min-width: 0;
+  padding: var(--p4m-space-12);
+  border: 1px solid var(--p4m-color-border);
+  border-radius: var(--p4m-radius-card);
+  background: var(--p4m-color-surface);
+  color: var(--p4m-color-text);
+
+  & + & {
+    margin-top: var(--p4m-space-8);
+  }
+
+  &--ok {
+    --app-ui-stat-tile-tone: var(--p4m-color-success);
+  }
+
+  &--warn {
+    --app-ui-stat-tile-tone: var(--p4m-color-warning);
+  }
+
+  &--danger {
+    --app-ui-stat-tile-tone: var(--p4m-color-danger);
+  }
+
+  &--info {
+    --app-ui-stat-tile-tone: var(--p4m-color-info);
+  }
+
+  &__icon {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: var(--p4m-space-40);
+    height: var(--p4m-space-40);
+    border-radius: var(--p4m-radius-card);
+    background: color-mix(in srgb, var(--app-ui-stat-tile-tone) 16%, transparent);
+    color: var(--app-ui-stat-tile-tone);
+  }
+
+  &__body {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    gap: var(--p4m-space-4);
+    min-width: 0;
+  }
+
+  &__label {
+    overflow: hidden;
+    color: var(--p4m-color-text-muted);
+    font-size: var(--p4m-font-size-sm);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__value {
+    overflow-wrap: anywhere;
+    font-size: var(--p4m-font-size-xl);
+    font-weight: var(--p4m-font-weight-bold);
+  }
+}
+
+.app-ui-progress {
+  --app-ui-progress-color: var(--p4m-color-brand);
+
+  overflow: hidden;
+  height: var(--p4m-space-6);
+  border-radius: var(--p4m-radius-pill);
+  background: var(--p4m-color-surface-muted);
+
+  &--done {
+    --app-ui-progress-color: var(--p4m-color-success);
+  }
+
+  &--danger {
+    --app-ui-progress-color: var(--p4m-color-danger);
+  }
+
+  &--info {
+    --app-ui-progress-color: var(--p4m-color-info);
+  }
+
+  &__bar {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--app-ui-progress-color);
+    transition: width var(--p4m-duration-200) var(--p4m-ease);
+  }
+}

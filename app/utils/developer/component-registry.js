@@ -211,6 +211,17 @@ export const ENTRIES = [
         variants: ['primary', 'default', 'info', 'success', 'warning', 'danger']
     },
     {
+        name: 'stat-tile',
+        label: 'StatTile',
+        group: 'Display',
+        status: 'experimental',
+        summary: 'AppUi::StatTile, a number at a glance with an icon, a tone and an optional progress bar; replaces .info-box.',
+        usedIn: [{ label: 'Project overview summary' }],
+        demo: 'developer/demos/stat-tile',
+        doc: 'app-ui-stat-tile.md',
+        variants: ['accent', 'ok', 'warn', 'danger', 'info']
+    },
+    {
         name: 'empty-state',
         label: 'EmptyState',
         group: 'Display',

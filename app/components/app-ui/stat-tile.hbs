@@ -1,0 +1,13 @@
+<div class="app-ui-stat-tile app-ui-stat-tile--{{this.tone}}" data-test-stat-tile={{this.tone}} ...attributes>
+  {{#if @icon}}
+    <span class="app-ui-stat-tile__icon"><AppUi::Icon @name={{@icon}} /></span>
+  {{/if}}
+  <div class="app-ui-stat-tile__body">
+    <span class="app-ui-stat-tile__label" title={{@label}} data-test-stat-tile-label>{{@label}}</span>
+    <span class="app-ui-stat-tile__value" data-test-stat-tile-value>{{@value}}</span>
+    {{#if this.hasProgress}}
+      <AppUi::StatTile::Progress @value={{@progress}} @variant={{@progressVariant}} @label={{@label}} />
+    {{/if}}
+    {{yield}}
+  </div>
+</div>

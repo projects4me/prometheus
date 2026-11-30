@@ -533,45 +533,15 @@
         </div>
         <div class="box-body no-padding">
 
-          <div class="info-box">
-            <span class="info-box-icon bg-aqua"><AppUi::Icon @name="users" /></span>
-            <div class="info-box-content">
-              <span class="info-box-text">{{t "views.app.project.detail.teamsize"}}</span>
-              <span class="info-box-number">{{this.model.members.length}}</span>
-            </div>
-          </div>
+          <AppUi::StatTile @icon="users" @label={{t "views.app.project.detail.teamsize"}} @value={{this.model.members.length}} />
 
-          <div class="info-box">
-            <span class="info-box-icon bg-aqua"><AppUi::Icon @name="tasks" /></span>
-            <div class="info-box-content">
-              <span class="info-box-text">{{t "views.app.project.detail.openissues"}}</span>
-              <span class="info-box-number">{{get-issuecount this.issuetime "open"}}</span>
-            </div>
-          </div>
+          <AppUi::StatTile @icon="tasks" @label={{t "views.app.project.detail.openissues"}} @value={{get-issuecount this.issuetime "open"}} />
 
-          <div class="info-box">
-            <span class="info-box-icon bg-aqua"><AppUi::Icon @name="tasks" /></span>
-            <div class="info-box-content">
-              <span class="info-box-text">{{t "views.app.project.detail.closedissues"}}</span>
-              <span class="info-box-number">{{get-issuecount this.issuetime "closed"}}</span>
-            </div>
-          </div>
+          <AppUi::StatTile @icon="tasks" @label={{t "views.app.project.detail.closedissues"}} @value={{get-issuecount this.issuetime "closed"}} />
 
-          <div class="info-box">
-            <span class="info-box-icon bg-aqua"><i class="ion ion-ios-timer"></i></span>
-            <div class="info-box-content">
-              <span class="info-box-text">{{t "views.app.project.detail.estimatedtime"}}</span>
-              <span class="info-box-number">{{get-timelog this.issuetime "estimated"}}</span>
-            </div>
-          </div>
+          <AppUi::StatTile @icon="clock-o" @label={{t "views.app.project.detail.estimatedtime"}} @value={{get-timelog this.issuetime "estimated"}} />
 
-          <div class="info-box">
-            <span class="info-box-icon bg-aqua"><i class="ion ion-ios-timer"></i></span>
-            <div class="info-box-content">
-              <span class="info-box-text">{{t "views.app.project.detail.spenttime"}}</span>
-              <span class="info-box-number">{{get-timelog this.issuetime "spent"}}</span>
-            </div>
-          </div>
+          <AppUi::StatTile @icon="clock-o" @label={{t "views.app.project.detail.spenttime"}} @value={{get-timelog this.issuetime "spent"}} />
 
         </div>
       </div>
