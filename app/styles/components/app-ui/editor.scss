@@ -1,2 +1,39 @@
-// AppUi::Editor: Phase 4 styles (placeholder, no rules yet).
-// Owner: the AppUi::Editor component issue. Rules go under the component root class (docs/ui/scss-architecture.md).
+// AppUi::Editor (docs/ui/components/rich-text-editor.md). Rules sit under the component root class.
+// The Toast UI colours are re-pointed at the tokens in vendor/editor.scss; the read-only viewer is our own markup, styled here.
+.app-ui-editor {
+  .app-ui-editor-viewer {
+    background-color: var(--p4m-color-surface);
+    color: var(--p4m-color-text);
+    font-family: var(--p4m-font-family);
+    overflow-wrap: anywhere;
+
+    a {
+      color: var(--p4m-color-link);
+    }
+
+    pre {
+      overflow-x: auto;
+      background-color: var(--p4m-color-surface-muted);
+      border: 1px solid var(--p4m-color-border);
+    }
+
+    blockquote {
+      color: var(--p4m-color-text-muted);
+      border-left-color: var(--p4m-color-border-strong);
+    }
+
+    th,
+    td {
+      border-color: var(--p4m-color-border);
+    }
+  }
+
+  &.app-ui-editor-invalid .app-ui-editor-viewer {
+    border-color: var(--p4m-color-danger);
+  }
+
+  [data-app-ui-editor-message] {
+    display: block;
+    margin-top: var(--p4m-space-4);
+  }
+}

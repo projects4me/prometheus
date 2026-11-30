@@ -36,6 +36,92 @@
   }
 }
 
+// Toast UI 2.5 paints its own colours (white toolbar, #222 text, grey borders). Re-point them at the tokens so the
+// toolbar, the editing area and the viewer follow light and dark. The .app-ui-editor prefix out-ranks the library's
+// selectors, so no !important is needed.
+.app-ui-editor {
+  .tui-editor {
+    color: var(--p4m-color-text);
+  }
+
+  .tui-editor-defaultUI {
+    background-color: var(--p4m-color-surface);
+  }
+
+  .te-toolbar-section {
+    border-bottom: 1px solid var(--p4m-color-border);
+  }
+
+  .tui-editor-defaultUI-toolbar,
+  .tui-editor-defaultUI-toolbar button {
+    background-color: var(--p4m-color-surface-muted);
+  }
+
+  .tui-editor-defaultUI-toolbar button {
+    border-color: transparent;
+    color: var(--p4m-color-text-muted);
+    transition: background-color var(--p4m-duration-150);
+  }
+
+  .tui-editor-defaultUI-toolbar button:hover,
+  .tui-editor-defaultUI-toolbar button:active,
+  .tui-editor-defaultUI-toolbar button.active {
+    border-color: var(--p4m-color-border-strong);
+    background-color: var(--p4m-color-surface-hover);
+  }
+
+  .tui-editor-defaultUI-toolbar button:focus-visible {
+    outline: 2px solid var(--p4m-color-brand);
+    outline-offset: 1px;
+  }
+
+  .tui-toolbar-divider {
+    background-color: var(--p4m-color-border);
+  }
+
+  .tui-toolbar-button-group {
+    border-right-color: var(--p4m-color-border);
+  }
+
+  .te-mode-switch-section,
+  .te-markdown-tab-section {
+    background-color: var(--p4m-color-surface-muted);
+    border-color: var(--p4m-color-border);
+  }
+
+  .te-ww-container,
+  .te-md-container .te-editor,
+  .te-md-container .CodeMirror {
+    background-color: var(--p4m-color-surface);
+    color: var(--p4m-color-text);
+  }
+
+  .tui-editor-contents {
+    color: var(--p4m-color-text);
+    font-family: var(--p4m-font-family);
+  }
+
+  .tui-editor-contents a {
+    color: var(--p4m-color-link);
+  }
+
+  .tui-editor-contents pre {
+    overflow-x: auto;
+    background-color: var(--p4m-color-surface-muted);
+    border: 1px solid var(--p4m-color-border);
+  }
+
+  .tui-editor-contents blockquote {
+    color: var(--p4m-color-text-muted);
+    border-left-color: var(--p4m-color-border-strong);
+  }
+
+  .tui-editor-contents th,
+  .tui-editor-contents td {
+    border-color: var(--p4m-color-border);
+  }
+}
+
 // The reply box in an issue's comment list (ConversationUi::CommentComposer) is 120px tall with no minimum. Toast UI
 // writes height (option height, 300px) on the editor element and min-height (option minHeight) on the wysiwyg body
 // as inline styles, and only !important beats an inline style: that makes these overrides of the library, which
