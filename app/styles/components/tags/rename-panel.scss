@@ -1,2 +1,35 @@
-// Tags::RenamePanel: Phase 4 styles (placeholder, no rules yet).
-// Owner: the Tags::RenamePanel component issue. Rules go under the component root class (docs/ui/scss-architecture.md).
+// Tags::RenamePanel: rename, merge or delete one tag for the whole project, inside the edit modal.
+.tags-rename-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--p4m-space-8);
+}
+
+.tags-rename-panel__title {
+  margin: 0;
+  font-size: var(--p4m-font-size-md);
+  font-weight: var(--p4m-font-weight-bold);
+  overflow-wrap: anywhere;
+}
+
+.tags-rename-panel__usage {
+  margin: 0;
+  color: var(--p4m-color-text-muted);
+  font-size: var(--p4m-font-size-sm);
+}
+
+.tags-rename-panel__message {
+  margin: 0;
+}
+
+.tags-rename-panel__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--p4m-space-8);
+}
+
+.tags-rename-panel__delete {
+  margin-left: auto;
+  color: var(--p4m-color-danger);
+}

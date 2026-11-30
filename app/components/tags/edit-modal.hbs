@@ -11,19 +11,19 @@
 >
   <div {{on-insert this.setup}}>
     {{#if this.error}}
-      <div class="alert alert-danger" role="alert" data-test-tags-edit-error>{{this.error}}</div>
+      <AppUi::Callout @variant="danger" class="tags-edit-modal__error" data-test-tags-edit-error>{{this.error}}</AppUi::Callout>
     {{/if}}
-    <div class="tags-edit-modal-chips" data-test-tags-edit-chips>
+    <div class="tags-edit-modal__chips" data-test-tags-edit-chips>
       {{#each this.chips as |chip|}}
-        <span class="tags-edit-modal-chip" data-test-tags-edit-chip>
+        <span class="tags-edit-modal__chip" data-test-tags-edit-chip>
           <AppUi::Tag @colorKey={{chip.name}} @onRemove={{if this.canRemove (fn this.remove chip)}} data-test-tag-chip>{{chip.name}}</AppUi::Tag>
           {{#if (and this.canManage chip.tagged)}}
-            <button type="button" class="btn btn-box-tool" disabled={{this.renamingTag}} title={{t "components.tags.editModal.rename"}} aria-label={{t "components.tags.editModal.rename"}} data-test-tags-edit-rename {{on "click" (fn this.openRename chip)}}><AppUi::Icon @name="pencil" /></button>
+            <AppUi::Button @variant="ghost" @size="sm" @iconOnly={{true}} @icon="pencil" class="tags-edit-modal__rename" disabled={{this.renamingTag}} title={{t "components.tags.editModal.rename"}} aria-label={{t "components.tags.editModal.rename"}} @onClick={{fn this.openRename chip}} data-test-tags-edit-rename />
           {{/if}}
         </span>
       {{else}}
         {{#unless this.loading}}
-          <p class="text-muted" data-test-tags-edit-empty>{{t "components.tags.editModal.empty"}}</p>
+          <p class="tags-edit-modal__empty" data-test-tags-edit-empty>{{t "components.tags.editModal.empty"}}</p>
         {{/unless}}
       {{/each}}
     </div>
