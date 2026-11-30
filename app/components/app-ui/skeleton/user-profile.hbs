@@ -10,10 +10,10 @@
   </section>
 
   <section class="content">
-    <div class="row">
-      <div class="col-md-3 col-sm-3">
-        <div class="box box-primary">
-          <div class="box-body box-profile">
+    <div class="skeleton-cols skeleton-cols--side-main">
+      <AppUi::Box>
+        <:body>
+          <div class="box-profile">
             <div class="user-info">
               <span class="skeleton-circle skeleton-circle--sm" style="margin-bottom: 1rem;"></span>
               <span class="skeleton-line skeleton-line--title" style="margin-bottom: 0.5rem;"></span>
@@ -22,12 +22,12 @@
               <span class="skeleton-line skeleton-line--xs" style="width: 9rem;"></span>
             </div>
 
-            {{!-- Social links row placeholder --}}
+            {{! Social links row placeholder }}
             <div style="margin-top: 1.25rem;">
               <span class="skeleton-line skeleton-line--short" style="width: 85%;"></span>
             </div>
 
-            {{!-- Meta fields --}}
+            {{! Meta fields }}
             <div style="margin-top: 1rem;">
               {{#each (array 1 2 3 4)}}
                 <div class="skeleton-list-row" style="padding: 0.8rem 0;">
@@ -40,32 +40,30 @@
               {{/each}}
             </div>
           </div>
-        </div>
-      </div>
+        </:body>
+      </AppUi::Box>
 
-      <div class="col-md-9">
-        <div class="row">
+      <div>
+        <div class="skeleton-cols skeleton-cols--quarters">
           {{#each (array 1 2 3 4)}}
-            <div class="col-md-3">
-              <div class="box box-primary">
-                <div class="box-header with-border">
-                  <span class="skeleton-line skeleton-line--subtitle"></span>
-                </div>
-                <div class="box-body">
-                  <span class="skeleton-rect skeleton-rect--content" style="height: 4.5rem;"></span>
-                </div>
-              </div>
-            </div>
+            <AppUi::Box>
+              <:header>
+                <span class="skeleton-line skeleton-line--subtitle"></span>
+              </:header>
+              <:body>
+                <span class="skeleton-rect skeleton-rect--content" style="height: 4.5rem;"></span>
+              </:body>
+            </AppUi::Box>
           {{/each}}
         </div>
 
-        <div class="row">
-          <div class="col-md-6">
-            <div class="box box-primary">
-              <div class="box-header with-border">
+        <div class="skeleton-cols skeleton-cols--halves">
+          {{#each (array 1 2)}}
+            <AppUi::Box>
+              <:header>
                 <span class="skeleton-line skeleton-line--subtitle"></span>
-              </div>
-              <div class="box-body">
+              </:header>
+              <:body>
                 {{#each (array 1 2 3 4)}}
                   <div class="skeleton-list-row">
                     <span class="skeleton-circle skeleton-circle--sm"></span>
@@ -75,67 +73,44 @@
                     </div>
                   </div>
                 {{/each}}
-              </div>
-            </div>
-          </div>
-
-          <div class="col-md-6">
-            <div class="box box-primary">
-              <div class="box-header with-border">
-                <span class="skeleton-line skeleton-line--subtitle"></span>
-              </div>
-              <div class="box-body">
-                {{#each (array 1 2 3 4)}}
-                  <div class="skeleton-list-row">
-                    <span class="skeleton-circle skeleton-circle--sm"></span>
-                    <div class="skeleton-list-row__content">
-                      <span class="skeleton-line skeleton-line--short"></span>
-                      <span class="skeleton-line skeleton-line--xs" style="width: 9rem;"></span>
-                    </div>
-                  </div>
-                {{/each}}
-              </div>
-            </div>
-          </div>
+              </:body>
+            </AppUi::Box>
+          {{/each}}
         </div>
 
-        <div class="row" style="margin-top: 1.25rem;">
-          <div class="col-md-8">
-            <div class="box box-primary">
-              <div class="box-header with-border">
-                <span class="skeleton-line skeleton-line--subtitle"></span>
-              </div>
-              <div class="box-body">
-                {{#each (array 1 2 3 4 5)}}
-                  <div class="skeleton-list-row">
-                    <span class="skeleton-circle skeleton-circle--sm"></span>
-                    <div class="skeleton-list-row__content">
-                      <span class="skeleton-line skeleton-line--short"></span>
-                      <span class="skeleton-line skeleton-line--xs" style="width: 12rem;"></span>
-                    </div>
+        <div class="skeleton-cols skeleton-cols--main-side" style="margin-top: 1.25rem;">
+          <AppUi::Box>
+            <:header>
+              <span class="skeleton-line skeleton-line--subtitle"></span>
+            </:header>
+            <:body>
+              {{#each (array 1 2 3 4 5)}}
+                <div class="skeleton-list-row">
+                  <span class="skeleton-circle skeleton-circle--sm"></span>
+                  <div class="skeleton-list-row__content">
+                    <span class="skeleton-line skeleton-line--short"></span>
+                    <span class="skeleton-line skeleton-line--xs" style="width: 12rem;"></span>
                   </div>
-                {{/each}}
-              </div>
-            </div>
-          </div>
+                </div>
+              {{/each}}
+            </:body>
+          </AppUi::Box>
 
-          <div class="col-md-4">
-            <div class="box box-primary">
-              <div class="box-header with-border">
-                <span class="skeleton-line skeleton-line--subtitle"></span>
-              </div>
-              <div class="box-body">
-                {{#each (array 1 2 3 4)}}
-                  <div class="skeleton-list-row">
-                    <span class="skeleton-circle skeleton-circle--sm"></span>
-                    <div class="skeleton-list-row__content">
-                      <span class="skeleton-line skeleton-line--short"></span>
-                    </div>
+          <AppUi::Box>
+            <:header>
+              <span class="skeleton-line skeleton-line--subtitle"></span>
+            </:header>
+            <:body>
+              {{#each (array 1 2 3 4)}}
+                <div class="skeleton-list-row">
+                  <span class="skeleton-circle skeleton-circle--sm"></span>
+                  <div class="skeleton-list-row__content">
+                    <span class="skeleton-line skeleton-line--short"></span>
                   </div>
-                {{/each}}
-              </div>
-            </div>
-          </div>
+                </div>
+              {{/each}}
+            </:body>
+          </AppUi::Box>
         </div>
       </div>
     </div>

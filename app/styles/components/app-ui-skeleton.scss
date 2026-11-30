@@ -122,7 +122,7 @@ $skeleton-highlight: var(--p4m-slate-35);
 }
 
 .page-skeleton {
-  .box {
+  .app-ui-box {
     margin-bottom: 2rem;
   }
 
@@ -148,7 +148,7 @@ $skeleton-highlight: var(--p4m-slate-35);
 
 // ── Gantt skeleton ────────────────────────────────────────────────────────────
 .gantt-skeleton {
-  .box {
+  .app-ui-box {
     background: var(--p4m-color-surface);
     border: 1px solid var(--p4m-grey-45);
     border-radius: 0.4rem;
@@ -210,8 +210,118 @@ $skeleton-highlight: var(--p4m-slate-35);
 }
 
 // ── Kanban skeleton ───────────────────────────────────────────────────────────
+.skeleton-kanban-column__header {
+  border-bottom: 1px solid var(--p4m-grey-45);
+  padding: 1rem 1.5rem;
+}
+
 .skeleton-kanban-column {
   border: 1px solid var(--p4m-grey-45);
   border-radius: 0.4rem;
   margin-bottom: 1rem;
+}
+
+
+// -- Skeleton page layout (replaces the legacy grid columns) -------------------
+.skeleton-cols {
+  display: grid;
+  gap: var(--p4m-space-15);
+  grid-template-columns: minmax(0, 1fr);
+
+  &--tight {
+    gap: var(--p4m-space-6);
+    margin-bottom: var(--p4m-space-6);
+  }
+
+  &--week {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+  }
+
+  @media (min-width: 992px) {
+    &--main-side {
+      grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    }
+
+    &--side-main {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
+    }
+
+    &--halves {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    &--thirds {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    &--quarters {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    &--avatar-text {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 5fr);
+    }
+
+    &--facts {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+}
+
+.skeleton-calendar__day-name {
+  width: 100%;
+}
+
+.skeleton-calendar__day {
+  border-radius: var(--p4m-radius-4);
+  display: block;
+  height: 5rem;
+}
+
+.skeleton-centered {
+  margin: 0 auto;
+  max-width: 60rem;
+
+  &--wide {
+    max-width: 90rem;
+  }
+}
+
+.skeleton-conversation-card__row {
+  align-items: flex-start;
+  display: flex;
+  gap: 1rem;
+}
+
+.skeleton-box-header-row {
+  align-items: center;
+  display: flex;
+  gap: 1rem;
+  justify-content: space-between;
+}
+
+.skeleton-tab-strip {
+  border-bottom: 1px solid var(--p4m-grey-45);
+  display: flex;
+  gap: 2.5rem;
+  margin-bottom: 0.75rem;
+  padding: 0.75rem 0;
+}
+
+.skeleton-widget-grid__tiles {
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.skeleton-widget-grid__tile {
+  border: 1px solid var(--p4m-grey-45);
+  border-radius: var(--p4m-radius-4);
+  padding: 0.75rem;
+}
+
+.skeleton-avatar-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
 }

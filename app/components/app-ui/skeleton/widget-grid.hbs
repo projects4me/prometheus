@@ -9,17 +9,17 @@
 </section>
 
 <section class="content" data-test-skeleton-widget-grid>
-  <div class="row">
-    <div class="col-md-6">
+  <div class="skeleton-cols skeleton-cols--halves">
+    <div>
       {{#each (array 1 2 3)}}
-        <div class="box box-primary">
-          <div class="skeleton-box-header with-border">
+        <AppUi::Box>
+          <:header>
             <span class="skeleton-line skeleton-line--subtitle"></span>
-          </div>
-          <div class="skeleton-box-body">
-            <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem;">
+          </:header>
+          <:body>
+            <div class="skeleton-widget-grid__tiles">
               {{#each (array 1 2 3 4 5)}}
-                <div style="padding: 0.75rem; border: 1px solid #f4f4f4; border-radius: 0.4rem;">
+                <div class="skeleton-widget-grid__tile">
                   <span class="skeleton-line skeleton-line--xs" style="width: 60%;"></span>
                   <div style="display: flex; gap: 0.4rem; margin-top: 0.4rem;">
                     <span class="skeleton-rect" style="height: 1.6rem; flex: 1; margin-top: 0;"></span>
@@ -28,21 +28,20 @@
                 </div>
               {{/each}}
             </div>
-          </div>
-        </div>
+          </:body>
+        </AppUi::Box>
       {{/each}}
     </div>
-
-    <div class="col-md-6">
+    <div>
       {{#each (array 1 2)}}
-        <div class="box box-primary">
-          <div class="skeleton-box-header with-border">
+        <AppUi::Box>
+          <:header>
             <span class="skeleton-line skeleton-line--subtitle"></span>
-          </div>
-          <div class="skeleton-box-body">
-            <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem;">
+          </:header>
+          <:body>
+            <div class="skeleton-widget-grid__tiles">
               {{#each (array 1 2 3 4 5)}}
-                <div style="padding: 0.75rem; border: 1px solid #f4f4f4; border-radius: 0.4rem;">
+                <div class="skeleton-widget-grid__tile">
                   <span class="skeleton-line skeleton-line--xs" style="width: 60%;"></span>
                   <div style="display: flex; gap: 0.4rem; margin-top: 0.4rem;">
                     <span class="skeleton-rect" style="height: 1.6rem; flex: 1; margin-top: 0;"></span>
@@ -51,8 +50,8 @@
                 </div>
               {{/each}}
             </div>
-          </div>
-        </div>
+          </:body>
+        </AppUi::Box>
       {{/each}}
     </div>
   </div>
