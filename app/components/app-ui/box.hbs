@@ -1,24 +1,30 @@
-<div class="box box-{{this.variant}} {{if @listView "list-view"}} {{if @collapsed "collapsed-box"}}" data-test-box ...attributes>
+<div class="app-ui-box app-ui-box--{{this.variant}} {{if @listView "list-view"}} {{if @collapsed "app-ui-box--collapsed"}} {{if @loading "app-ui-box--loading"}}" aria-busy={{if @loading "true"}} data-test-box ...attributes>
   {{#if (or (has-block "header") (has-block "tools"))}}
-    <div class="box-header with-border" data-test-box-header>
-      {{yield to="header"}}
+    <div class="app-ui-box__header" data-test-box-header>
+      <div class="app-ui-box__title">{{yield to="header"}}</div>
       {{#if (has-block "tools")}}
-        <div class="box-tools pull-right" data-test-box-tools>
+        <div class="app-ui-box__tools" data-test-box-tools>
           {{yield to="tools"}}
         </div>
       {{/if}}
     </div>
   {{/if}}
+  {{#if @error}}
+    <p class="app-ui-box__error" role="alert" data-test-box-error>{{@error}}</p>
+  {{/if}}
   {{yield to="top"}}
   {{#if (has-block "body")}}
-    <div class="box-body {{if @noPadding "no-padding"}}" data-test-box-body>
+    <div class="app-ui-box__body {{if @noPadding "app-ui-box__body--flush"}}" data-test-box-body>
       {{yield to="body"}}
     </div>
   {{/if}}
   {{yield to="bottom"}}
   {{#if (has-block "footer")}}
-    <div class="box-footer" data-test-box-footer>
+    <div class="app-ui-box__footer" data-test-box-footer>
       {{yield to="footer"}}
     </div>
+  {{/if}}
+  {{#if @loading}}
+    <div class="app-ui-box__overlay" data-test-box-loading><AppUi::Icon @name="spinner" @spin={{true}} /></div>
   {{/if}}
 </div>

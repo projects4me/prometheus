@@ -13,12 +13,12 @@ module('Integration | Component | developer/demos/display', function (hooks) {
 
 	test('box applies the variant and toggles the parts', async function (assert) {
 		await render(hbs`<Developer::Demos::Box @entry={{this.entry}} />`);
-		assert.dom('[data-test-demo-box]').hasClass('box-primary');
-		assert.dom('[data-test-demo-box] .box-footer').hasText('The footer of the box.');
+		assert.dom('[data-test-demo-box]').hasClass('app-ui-box--primary');
+		assert.dom('[data-test-box-footer]').hasText('The footer of the box.');
 		await click('[data-variant="danger"]');
-		assert.dom('[data-test-demo-box]').hasClass('box-danger');
+		assert.dom('[data-test-demo-box]').hasClass('app-ui-box--danger');
 		await click('[data-control-footer]');
-		assert.dom('[data-test-demo-box] .box-footer').hasText('');
+		assert.dom('[data-test-box-footer]').hasText('');
 	});
 
 	test('avatar shows people and agents in each size, with size and failing image controls', async function (assert) {

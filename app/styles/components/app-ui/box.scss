@@ -1,2 +1,108 @@
-// AppUi::Box: Phase 4 styles (placeholder, no rules yet).
-// Owner: the AppUi::Box component issue. Rules go under the component root class (docs/ui/scss-architecture.md).
+// AppUi::Box (aprom-5128): the container of a page section. A 1px bordered card with a 2px line on top in the
+// colour of its variant (design-system D5). Parts: header (title + tools), body, footer; states: collapsed,
+// loading (overlay) and error (a line under the header).
+.app-ui-box {
+  --app-ui-box-accent: var(--p4m-color-brand);
+
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  margin-bottom: var(--p4m-space-20);
+  border: 1px solid var(--p4m-color-border);
+  border-top: 2px solid var(--app-ui-box-accent);
+  border-radius: var(--p4m-radius-card);
+  background: var(--p4m-color-surface);
+  color: var(--p4m-color-text);
+
+  &--default {
+    --app-ui-box-accent: var(--p4m-color-border-strong);
+  }
+
+  &--info {
+    --app-ui-box-accent: var(--p4m-color-info);
+  }
+
+  &--success {
+    --app-ui-box-accent: var(--p4m-color-success);
+  }
+
+  &--warning {
+    --app-ui-box-accent: var(--p4m-color-warning);
+  }
+
+  &--danger {
+    --app-ui-box-accent: var(--p4m-color-danger);
+  }
+
+  &__header {
+    display: flex;
+    align-items: center;
+    gap: var(--p4m-space-10);
+    padding: var(--p4m-space-10) var(--p4m-space-15);
+    border-bottom: 1px solid var(--p4m-color-border);
+  }
+
+  // User text wraps anywhere (design-system §3); the tools keep their width on the right.
+  &__title {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow-wrap: anywhere;
+
+    .box-title {
+      display: inline;
+      margin: 0;
+      font-size: var(--p4m-font-size-section);
+    }
+  }
+
+  &__tools {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: var(--p4m-space-4);
+  }
+
+  &__body,
+  &__footer {
+    padding: var(--p4m-space-15);
+  }
+
+  &__body--flush {
+    padding: 0;
+  }
+
+  &__footer {
+    border-top: 1px solid var(--p4m-color-border);
+  }
+
+  &__error {
+    margin: 0;
+    padding: var(--p4m-space-8) var(--p4m-space-15);
+    background: var(--p4m-color-danger-bg);
+    color: var(--p4m-color-danger);
+    font-size: var(--p4m-font-size-md);
+    overflow-wrap: anywhere;
+  }
+
+  &--collapsed &__header {
+    border-bottom: 0;
+  }
+
+  &--collapsed &__body,
+  &--collapsed &__footer {
+    display: none;
+  }
+
+  &__overlay {
+    position: absolute;
+    inset: 0;
+    z-index: var(--p4m-z-overlay);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: inherit;
+    background: color-mix(in srgb, var(--p4m-color-surface) 70%, transparent);
+    color: var(--p4m-color-text-muted);
+    font-size: var(--p4m-font-size-24);
+  }
+}

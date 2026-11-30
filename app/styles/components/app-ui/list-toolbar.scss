@@ -2,7 +2,7 @@
   AppUi::ListToolbar: the search takes the width the actions leave in the box header, and the bottom
   toolbar closes the list with a top border.
 */
-.list-view .box-header .search {
+.list-view :is(.box-header, .app-ui-box__header) .search {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -10,7 +10,7 @@
 }
 
 /* The search flexes first and keeps a minimum width; when the actions would push it below that they wrap under it. */
-.list-view .box-header .search .list-toolbar-search {
+.list-view :is(.box-header, .app-ui-box__header) .search .list-toolbar-search {
   flex: 1 1 220px;
   min-width: 220px;
 }
