@@ -141,7 +141,7 @@ export const when = function () {
         },
         {
             "User groups the role browser by $key": (assert) => async function (key) {
-                await click(`${BROWSER} .quick-list-toolbar-group .app-ui-dropdown__trigger`);
+                await click(`${BROWSER} .quick-list__toolbar-group .app-ui-dropdown__trigger`);
                 await click(`${BROWSER} [data-test-group-option="${key}"]`);
                 assert.ok(true, `User groups the role browser by ${key}`);
             }
@@ -155,7 +155,7 @@ export const then = function () {
             "The role $name is open": (assert) => async function (name) {
                 let id = roleNamed(name).id;
                 assert.ok(currentURL().startsWith(`/app/role/${id}`), `${currentURL()} opens ${name}`);
-                assert.dom(`${rowOf(name)}.quick-list-item--active`).exists(`${name} is the active row`);
+                assert.dom(`${rowOf(name)}.quick-list-item.is-active`).exists(`${name} is the active row`);
             }
         },
         {

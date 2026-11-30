@@ -21,10 +21,10 @@ import Component from '@glimmer/component';
  *   text. Without the block the row is exactly as before.
  * - `<:primary>`: the first line: a bold title that wraps, with anything after it (a status label)
  *   pushed to the right.
- * - `<:secondary>`: the second line: small grey text on one line, cut off with an ellipsis, with
+ * - `<:secondary>`: the second line: small grey text clamped to two lines with an ellipsis, with
  *   optional tags.
  * - `<:trailing>`: optional row actions (an icon button) at the right of the row, vertically centred.
- *   The row element and the block then sit side by side in a `quick-list-item-wrap`: the block is a
+ *   The row element and the block then sit side by side in a `quick-list-item__wrap`: the block is a
  *   sibling of the link, never inside it, so a click in it never follows the link nor reaches a click
  *   handler the host put on the item (`...attributes` stay on the row element). Without the block the
  *   row is exactly as before.

@@ -35,7 +35,7 @@ Used in the Roles, Ideas and Threads browsers. The page layout around it is in t
 
 ## Blocks
 
-- actions: header tools, in the box tools of the header; the create button goes here (`btn btn-primary btn-sm`, with ACL). Not rendered with @embedded (there is no header): put the tools in the surrounding panel.
+- actions: header tools, in the header tools; the create button goes here (`btn btn-primary btn-sm`, with ACL). Not rendered with @embedded (there is no header): put the tools in the surrounding panel.
 - search: a slot under the header (at the top when embedded), for EzSearchCompact; rendered as is.
 - item: one row per record; yields the record and the Item component, whose primary and secondary blocks hold the first and second line. An optional leading block on the Item puts a visual (an initials square, an icon, an avatar) in a column on the left, as wide as its content and top-aligned, with the two lines lined up beside it; with selection the row reads checkbox, leading, text. An optional trailing block on the Item puts row actions (an icon button such as a quick view) at the right of the row, vertically centred. The block sits beside the row element in a wrapper, never inside it: a route row has no button inside its link, and a click in the block runs only its own action; it never follows the link or reaches a click handler put on the Item.
 - group: replaces the label of a group heading; yields the group with key, label, items and count.

@@ -170,14 +170,14 @@ export const when = function () {
         },
         {
             "User sorts the idea browser by $key": (assert) => async function (key) {
-                await click(`${BROWSER} .quick-list-toolbar-sort .app-ui-dropdown__trigger`);
+                await click(`${BROWSER} .quick-list__toolbar-sort .app-ui-dropdown__trigger`);
                 await click(`${BROWSER} [data-test-sort-option="${key}"]`);
                 assert.ok(true, `User sorts the idea browser by ${key}`);
             }
         },
         {
             "User groups the idea browser by $key": (assert) => async function (key) {
-                await click(`${BROWSER} .quick-list-toolbar-group .app-ui-dropdown__trigger`);
+                await click(`${BROWSER} .quick-list__toolbar-group .app-ui-dropdown__trigger`);
                 await click(`${BROWSER} [data-test-group-option="${key}"]`);
                 assert.ok(true, `User groups the idea browser by ${key}`);
             }
@@ -289,8 +289,8 @@ export const then = function () {
         },
         {
             "The idea $title is highlighted in the browser": (assert) => async function (title) {
-                assert.dom(`${BROWSER} .quick-list-item--active`).exists({ count: 1 });
-                assert.ok(findIdea(title).classList.contains('quick-list-item--active'), `${title} is highlighted`);
+                assert.dom(`${BROWSER} .quick-list-item.is-active`).exists({ count: 1 });
+                assert.ok(findIdea(title).classList.contains('is-active'), `${title} is highlighted`);
             }
         },
         {
