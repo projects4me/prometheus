@@ -3,17 +3,15 @@
     {{component this.model.entry.demo entry=this.model.entry}}
   </div>
 {{else}}
-  <div class="box box-danger" data-developer-unknown>
-    <div class="box-header with-border">
-      <h3 class="box-title">Component not found</h3>
-    </div>
-    <div class="box-body">
+  <AppUi::Box @variant="danger" data-developer-unknown>
+    <:header>Component not found</:header>
+    <:body>
       <p>No component named <code>{{this.model.name}}</code> is registered.</p>
       {{#if this.model.first}}
         <LinkTo @route="app.developer.component" @model={{this.model.first.name}} data-developer-back>
           <AppUi::Icon @name="arrow-left" /> Back to {{this.model.first.label}}
         </LinkTo>
       {{/if}}
-    </div>
-  </div>
+    </:body>
+  </AppUi::Box>
 {{/if}}
