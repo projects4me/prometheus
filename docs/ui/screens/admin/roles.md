@@ -89,3 +89,11 @@ So the canvas changes three things:
 - "Copy permissions from" when creating a role: not in the app today (the modal has Name and Description only).
 - "Own" and per-action "Project" permission levels, and field-level Read/Create/Edit split: Gaia ACL contract change, not in the app today.
 - Discard (reload the saved permissions) and an unsaved-changes guard.
+
+## Built in aprom-5165 (split view, restyle only)
+- `app/templates/app/role.hbs` is a page head over `AppUi::SplitView`: the list pane holds the `QuickList` role browser (search, saved searches, sort, group, coverage %, paging) with **New role** in the pane tools; the detail pane holds the outlet. `role/index.hbs` is an `AppUi::EmptyState`.
+- `role/page.hbs` has three `AppUi::Box` sections (record, members, permissions) on tokens. Members are `AppUi::UserChip` rows with a ghost remove button; "View all members" is a ghost button in the box. The controller no longer uses jQuery.
+- Kept as gaps: the role browser, the record box (description, audit line, coverage facts), the Fields tab and the scope sections. Today's permission values are unchanged.
+- Not built (own issues): the role picker select, Copy permissions from, Discard, the four-level model.
+- Last uses removed by this change (legacy classes): `.col-md-3`, `.col-md-9`, `.content-header`, `.content`, `.row`, `.col-sm-4`, `.box`, `.box-primary`, `.box-warning`, `.box-info`, `.box-header`, `.box-body`, `.box-footer`, `.box-tools`, `.btn-box-tool`, `.users-list`, `.member-item`, `.label`, `.label-danger`, `.form-group`, `.input-group`, `.input-group-addon`, `.form-control`, `.text-muted`, `.text-center`, `.pull-right`, `.uppercase`, `.clearfix`. Other screens may still use some of them; whether the compat table can drop them is for aprom-5173.
+

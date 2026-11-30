@@ -2,7 +2,6 @@
  * Projects4Me Copyright (c) 2017. Licensing : http://legal.projects4.me/LICENSE.txt. Do not remove this line
  */
 
-import $ from 'jquery';
 import PrometheusCreateController from 'prometheus/controllers/prometheus/create';
 import { action, computed } from '@ember/object';
 import { inject as controller } from '@ember/controller';
@@ -606,17 +605,7 @@ export default class AppRolePageController extends PrometheusCreateController {
             return;
         }
 
-        let $el = $(permissionEl);
-        let offset = $el.offset();
-        if (!offset) {
-            return;
-        }
-
-        let topClearance = 120;
-        let position = Math.max(offset.top - ($el.outerHeight() || 0) - topClearance, 0);
-        $("html, body").animate({
-            scrollTop: position
-        }, 500);
+        permissionEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 
     /**

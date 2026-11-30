@@ -50,7 +50,7 @@ export const then = function () {
         },
         {
             "The role record box shows the initials, access, members and actions facts": (assert) => async function () {
-                let box = document.querySelector('.box.box-primary.role-record');
+                let box = document.querySelector('.app-ui-box.role-record');
                 assert.ok(box, 'role record box is rendered');
                 assert.ok(box.querySelector('[data-role-field="initials"]').textContent.trim().length > 0, 'initials shown');
                 assert.ok(box.querySelector('[data-role-fact="access"]'), 'access fact shown');

@@ -1,4 +1,5 @@
 @setupApplicationTest
+@widescreen
 Feature: Role | render permissions
 
   Scenario: Render and check all of the permissions against the given role

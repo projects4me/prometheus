@@ -1,4 +1,5 @@
 @setupApplicationTest
+@widescreen
 Feature: Role | delete role
 
   Scenario: Delete a role from the role detail page
