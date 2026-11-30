@@ -19,7 +19,7 @@ function querySkillFormButton(selector) {
 
 async function selectSkillProficiency(level) {
 	const selectEl = document.querySelector(
-		'[data-field="user-skill.proficiencyLevel"] > div.input-group'
+		'[data-field="user-skill.proficiencyLevel"] > div.field-select__control'
 	);
 	await chooseOptionAt(selectEl.querySelector('div'), PROFICIENCY_INDEX[level]);
 }

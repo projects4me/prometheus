@@ -31,7 +31,7 @@ export default function (assert) {
                 let invitedUser = server.schema.users.find(parseInt(invitedUserId, 10));
                 let inactiveUser = server.schema.users.find(parseInt(inactiveUserId, 10));
 
-                await openSelect('div[data-field="issue.assignee"] > div.input-group.select-input');
+                await openSelect('div[data-field="issue.assignee"] > div.field-select__control.select-input');
                 let assigneeOptions = getOptionTexts();
 
                 assert.notOk(
@@ -52,7 +52,7 @@ export default function (assert) {
                 let invitedUser = server.schema.users.find(parseInt(invitedUserId, 10));
                 let inactiveUser = server.schema.users.find(parseInt(inactiveUserId, 10));
 
-                await openSelect('div[data-field="issue.owner"] > div.input-group.select-input');
+                await openSelect('div[data-field="issue.owner"] > div.field-select__control.select-input');
                 let ownerOptions = getOptionTexts();
 
                 assert.notOk(

@@ -1,46 +1,52 @@
 <AccessControl @aclContext={{@aclContext}}>
-  <div data-field={{@data-field}} class="form-field ember-view">
-    <div class="input-group multiselect-input">
-      <AppUi::Select
-        @renderInPlace={{@renderInPlace}}
-        @multiple={{true}}
-        @options={{this.options}}
-        @placeholder={{@placeholder}}
-        @selected={{@selected}}
-        @searchField={{@searchField}}
-        @searchEnabled={{@searchEnabled}}
-        @search={{this.search}}
-        @onChange={{this.handleChange}}
-        @onInput={{this.handleInput}}
-        @onKeydown={{this.handleSelectKeydown}}
-        @matcher={{this.matcher}}
-        @closeOnSelect={{@closeOnSelect}}
-        @initiallyOpened={{@initiallyOpened}}
-        @onFocus={{this.enableValidation}}
-        @onBlur={{this.validate}}
-        @onClose={{this.handleClose}} as |data|>
-        {{#if data.__create}}
-          <span class="field-relate-multi-add" data-field-relate-multi-add>{{t "global.form.addText" text=data.text}}</span>
-        {{else}}
-          {{component (concat 'related-fields/'@relateType) data=data}}
+  {{#let (unique-id) as |labelId|}}
+    <div data-field={{@data-field}} class={{concat "form-field field-select ember-view" (if this.isInvalid " is-invalid")}}>
+      <div class="field-select__label-row">
+        <span class="field-select__label" id={{labelId}}>
+          {{@label}}
+          {{#if @required}}<span class="field-select__required" aria-hidden="true">*</span>{{/if}}
+        </span>
+        {{#if (and @showFieldInfo @info)}}
+          <button type="button" class="field-select__info" aria-label={{@info}} {{tooltip @info}}>
+            <AppUi::Icon @name="info-circle" />
+          </button>
         {{/if}}
-      </AppUi::Select>
-    </div>
-    <span class="highlight"></span>
-    <span class="bar"></span>
-
-    <FormFields::Label
-      @label={{@label}}
-      @showFieldInfo={{@showFieldInfo}}
-      @info={{@info}}
-      @data-field={{@data-field}}
-      @required={{@required}}
-    />
-
-    {{#if (and @message this.shouldValidate)}}
-      <span class="error text-red" id={{@data-field}}>
-        {{@message}}
+      </div>
+      <div class="field-select__control multiselect-input">
+        <AppUi::Select
+          aria-labelledby={{labelId}}
+          aria-invalid={{if this.isInvalid "true" "false"}}
+          aria-describedby={{this.messageId}}
+          @renderInPlace={{@renderInPlace}}
+          @multiple={{true}}
+          @options={{this.options}}
+          @placeholder={{@placeholder}}
+          @selected={{@selected}}
+          @searchField={{@searchField}}
+          @searchEnabled={{@searchEnabled}}
+          @search={{this.search}}
+          @onChange={{this.handleChange}}
+          @onInput={{this.handleInput}}
+          @onKeydown={{this.handleSelectKeydown}}
+          @matcher={{this.matcher}}
+          @closeOnSelect={{@closeOnSelect}}
+          @initiallyOpened={{@initiallyOpened}}
+          @onFocus={{this.enableValidation}}
+          @onBlur={{this.validate}}
+          @onClose={{this.handleClose}} as |data|>
+          {{#if data.__create}}
+            <span class="field-relate-multi-add" data-field-relate-multi-add>{{t "global.form.addText" text=data.text}}</span>
+          {{else}}
+            {{component (concat 'related-fields/'@relateType) data=data}}
+          {{/if}}
+        </AppUi::Select>
+      </div>
+      <span class="field-select__message" id={{this.messageId}} role={{if this.isInvalid "alert"}} data-field-select="message">
+        {{#if this.isInvalid}}
+          <AppUi::Icon @name="warning" />
+          <span class="error">{{@message}}</span>
+        {{/if}}
       </span>
-    {{/if}}
-  </div>
+    </div>
+  {{/let}}
 </AccessControl>

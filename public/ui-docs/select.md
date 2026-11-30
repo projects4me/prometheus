@@ -35,6 +35,10 @@ When the list opens, `AppUi::Select` looks for the open `<dialog>` its trigger s
 
 Callers pass nothing for this: the FormFields relate and multi-select fields and the ezSearch builder's Field, Operator and value lists all get it through `AppUi::Select`. `@renderInPlace={{true}}` still wins when it is set.
 
+## Look
+
+The trigger is the bordered input of the Phase 4 field frame: same height, border, radius and focus ring as `FieldText`, with a danger border when the field is invalid. The theme lives in `app/styles/vendor/power-select.scss`; the field frame (label, info icon, reserved message line) in `components/form-fields/select-input.scss` under `.field-select`. A long value or option is cut off with "..."; many chips wrap and the field grows taller, never wider.
+
 ## Blocks
 
 | Block | Yields | Meaning |

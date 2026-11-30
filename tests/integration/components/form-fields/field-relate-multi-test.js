@@ -74,7 +74,7 @@ module('Integration | Component | form-fields/field-relate-multi', function (hoo
 
         //checking placeholder and label
         assert.dom(placeholderSelector()).hasText('Select Issue types');
-        assert.dom('label').hasText('Issue Types');
+        assert.dom('.field-select__label').hasText('Issue Types');
     });
     module('@onCreate', function (hooks) {
         hooks.beforeEach(async function () {

@@ -46,7 +46,7 @@ export const when = function () {
         },
         {
             "User selects $userName as a member of project": (assert, ctx) => async function (userName) {
-                await chooseOption('div[data-field="select-member"] div.input-group', `${userName}`);
+                await chooseOption('div[data-field="select-member"] div.field-select__control', `${userName}`);
                 assert.ok(true, `${userName} selected`);
             }
         }

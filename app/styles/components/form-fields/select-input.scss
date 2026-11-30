@@ -1,3 +1,67 @@
+// FieldRelate, FieldRelateMulti and FieldMultiSelect: the shared field frame (D6: label in text colour above the
+// control, info icon with tooltip, reserved message line). The control is the power-select trigger, themed in
+// vendor/power-select.scss. Every frame rule sits under the root class .field-select.
+.field-select {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  margin: 0;
+  min-width: 0;
+
+  .field-select__label-row {
+    display: flex;
+    align-items: baseline;
+    gap: var(--p4m-space-6);
+    margin-bottom: var(--p4m-space-4);
+    font-size: var(--p4m-font-size-small);
+    font-weight: var(--p4m-font-weight-medium);
+    color: var(--p4m-color-text);
+  }
+
+  .field-select__label {
+    margin: 0;
+    font-weight: inherit;
+    color: var(--p4m-color-text);
+    overflow-wrap: anywhere;
+  }
+
+  .field-select__required {
+    margin-left: var(--p4m-space-2);
+    color: var(--p4m-color-danger);
+  }
+
+  .field-select__info {
+    display: inline-flex;
+    padding: 0;
+    color: var(--p4m-color-text-muted);
+    background: none;
+    border: 0;
+    cursor: help;
+  }
+
+  .field-select__control {
+    min-width: 0;
+    width: 100%;
+  }
+
+  // The reserved message line: always there, so a message never moves the fields below.
+  .field-select__message {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--p4m-space-4);
+    min-height: var(--p4m-space-16);
+    margin-top: var(--p4m-space-3);
+    font-size: var(--p4m-font-size-caption);
+    line-height: var(--p4m-space-16);
+    color: var(--p4m-color-danger);
+    overflow-wrap: anywhere;
+  }
+
+  &.is-invalid .ember-power-select-trigger {
+    border-color: var(--p4m-color-danger);
+  }
+}
+
 // The select inputs' option icons.
 .select-input {
   .fa {

@@ -1,40 +1,46 @@
 <AccessControl @aclContext={{@aclContext}}>
-  <div data-field={{@data-field}} class="form-field ember-view">
-    <div class="input-group select-input">
-      <AppUi::Select
-        @renderInPlace={{@renderInPlace}}
-        @options={{@options}}
-        @placeholder={{@placeholder}}
-        @selected={{@selected}}
-        @searchField={{@searchField}}
-        @onChange={{this.onChange}}
-        @onKeydown={{this.handleSelectKeydown}}
-        @matcher={{@matcher}}
-        @onFocus={{this.enableValidation}}
-        @onBlur={{this.validate}}
-        @searchEnabled={{@searchEnabled}}
-        @search={{@search}}
-        @allowClear={{@allowClear}}
-        @disabled={{@disabled}}
-        @onClose={{this.validate}} as |data|>
-        {{component (concat 'related-fields/'@relateType) data=data}}
-      </AppUi::Select>
-    </div>
-      <span class="highlight"></span>
-      <span class="bar"></span>
-
-    <FormFields::Label
-      @label={{@label}}
-      @showFieldInfo={{@showFieldInfo}}
-      @info={{@info}}
-      @data-field={{@data-field}}
-      @required={{@required}}
-    />
-      
-      {{#if (and @message this.shouldValidate)}}
-        <span class="error text-red" id={{@data-field}}>
-          {{@message}}
+  {{#let (unique-id) as |labelId|}}
+    <div data-field={{@data-field}} class={{concat "form-field field-select ember-view" (if this.isInvalid " is-invalid")}}>
+      <div class="field-select__label-row">
+        <span class="field-select__label" id={{labelId}}>
+          {{@label}}
+          {{#if @required}}<span class="field-select__required" aria-hidden="true">*</span>{{/if}}
         </span>
-      {{/if}}
-  </div>
+        {{#if (and @showFieldInfo @info)}}
+          <button type="button" class="field-select__info" aria-label={{@info}} {{tooltip @info}}>
+            <AppUi::Icon @name="info-circle" />
+          </button>
+        {{/if}}
+      </div>
+      <div class="field-select__control select-input">
+        <AppUi::Select
+          aria-labelledby={{labelId}}
+          aria-invalid={{if this.isInvalid "true" "false"}}
+          aria-describedby={{this.messageId}}
+          @renderInPlace={{@renderInPlace}}
+          @options={{@options}}
+          @placeholder={{@placeholder}}
+          @selected={{@selected}}
+          @searchField={{@searchField}}
+          @onChange={{this.onChange}}
+          @onKeydown={{this.handleSelectKeydown}}
+          @matcher={{@matcher}}
+          @onFocus={{this.enableValidation}}
+          @onBlur={{this.validate}}
+          @searchEnabled={{@searchEnabled}}
+          @search={{@search}}
+          @allowClear={{@allowClear}}
+          @disabled={{@disabled}}
+          @onClose={{this.validate}} as |data|>
+          {{component (concat 'related-fields/'@relateType) data=data}}
+        </AppUi::Select>
+      </div>
+      <span class="field-select__message" id={{this.messageId}} role={{if this.isInvalid "alert"}} data-field-select="message">
+        {{#if this.isInvalid}}
+          <AppUi::Icon @name="warning" />
+          <span class="error">{{@message}}</span>
+        {{/if}}
+      </span>
+    </div>
+  {{/let}}
 </AccessControl>

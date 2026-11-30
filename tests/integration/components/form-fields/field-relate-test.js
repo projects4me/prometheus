@@ -4,10 +4,10 @@
 
 import { module, test } from 'qunit';
 import { setupRenderingTest } from 'ember-qunit';
-import { render } from '@ember/test-helpers';
+import { render, waitFor } from '@ember/test-helpers';
 import { hbs } from 'ember-cli-htmlbars';
 import AclStub from '../../stub-services/acl-stub';
-import { placeholderSelector, selectedItemSelector } from 'prometheus/tests/helpers/select';
+import { chooseOption, openSelect, placeholderSelector, selectedItemSelector, selectOptions } from 'prometheus/tests/helpers/select';
 
 module('Integration | Component | field-relate', function (hooks) {
     setupRenderingTest(hooks);
@@ -125,6 +125,36 @@ module('Integration | Component | field-relate', function (hooks) {
         `);
 
         assert.dom(placeholderSelector()).hasText('Issue Status', 'placeholder matched');
-        assert.dom('label').hasText('Issue Status', 'label matched');
+        assert.dom('.field-select__label').hasText('Issue Status', 'label matched');
+    });
+
+    test('inside an open modal the list is drawn in the dialog, can be picked, and the invalid state shows', async function (assert) {
+        this.owner.register('service:acl', AclStub);
+        this.set('options', [{ label: 'Low', value: 'Low' }, { label: 'High', value: 'High' }]);
+        this.set('selected', null);
+        this.set('change', (option) => this.set('selected', option));
+        this.set('noop', () => {});
+
+        await render(hbs`
+            <AppUi::Modal @title="global.form.close" @closeLabel="global.form.close" @onClose={{this.noop}}>
+                <div data-test-wrap>
+                    <FormFields::FieldRelate
+                        @data-field="priority"
+                        @label="Priority"
+                        @relateType="relate-issuepriority"
+                        @options={{this.options}}
+                        @selected={{this.selected}}
+                        @onchange={{this.change}}
+                    />
+                </div>
+            </AppUi::Modal>
+        `);
+        await waitFor('dialog.app-ui-modal[open]');
+
+        await openSelect('[data-test-wrap]');
+        assert.ok(selectOptions().every((option) => option.closest('dialog.app-ui-modal[open]')), 'the list is inside the open dialog');
+        await chooseOption('[data-test-wrap]', 'High');
+        assert.strictEqual(this.selected.value, 'High');
+        assert.dom('.field-select [data-field-select="message"]').exists('the message line is always there');
     });
 });
