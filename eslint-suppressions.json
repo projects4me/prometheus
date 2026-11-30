@@ -258,7 +258,7 @@
   },
   "app/controllers/app/project/idea.js": {
     "no-unused-vars": {
-      "count": 3
+      "count": 1
     }
   },
   "app/controllers/app/project/idea/page.js": {

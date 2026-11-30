@@ -1,5 +1,5 @@
-<div class="row idea-page {{if this.isReviewMode "idea-review-mode"}}">
-  <div class={{this.mainClass}} data-idea-main>
+<div class="idea-page {{if this.isReviewMode "idea-page--review"}}" data-idea-view={{if this.isReviewMode "plan" "discuss"}}>
+  <div class="idea-page__main" data-idea-main>
     {{#if this.model}}
       <Idea::ConversationBox
         @idea={{this.model}}
@@ -12,7 +12,7 @@
       />
     {{/if}}
   </div>
-  <div class={{this.sideClass}} data-idea-side>
+  <div class="idea-page__side" data-idea-side>
     {{#if this.model}}
       <Idea::PlanBox @plans={{this.plans}} @messages={{this.messages}} @shownPlan={{this.shownPlan}} @planIssues={{this.planIssues}} @readableProjectIds={{this.readableProjectIds}} @milestones={{this.milestoneNames}} @onMilestone={{this.setPlanMilestone}} @onApprove={{this.approvePlan}} @onPlanSettled={{this.onPlanSettled}} @isReviewMode={{this.isReviewMode}} @onToggleReview={{this.toggleReviewMode}} />
       <Idea::CreatedIssuesBox @plans={{this.plans}} @planIssues={{this.planIssues}} @loadFailed={{this.planIssuesFailed}} @readableProjectIds={{this.readableProjectIds}} />

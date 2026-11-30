@@ -1,35 +1,29 @@
 <div class="idea-create">
   <AccessControl @aclContext="idea.create">
-    <div data-idea-main>
-      <div class="box box-primary">
-        <div class="box-header with-border">
-          <h3 class="box-title">{{t "views.app.idea.create.title"}}</h3>
-        </div>
-        <div class="box-body">
-          <div class="form-group">
-            <FormFields::FieldText
-              @placeholder={{t "views.app.idea.create.titlePlaceholder"}}
-              @label={{t "views.app.idea.fields.title"}}
-              @value={{this.model.title}}
-              @data-field="idea.title"
-              @validate={{fn this.validateField "ideaCreate" (hash name="title" value=this.model.title)}}
-              @message={{this.message.ideaCreate.title}}
-              {{autofocus}}
-            />
-            <AppUi::Editor
-              @label={{t "views.app.idea.fields.description"}}
-              @data-field="idea.description"
-              data-field="idea.description"
-              @output="markdown"
-              @clearEvent={{this.clearEvent}}
-              @placeholder={{t "views.app.idea.create.descriptionPlaceholder"}}
-              @onChange={{fn this.selectStatic this.model "description"}}
-            />
-          </div>
-        </div>
+    <div class="idea-create__form" data-idea-main>
+      <AppUi::PageHead @title={{t "views.app.idea.create.title"}} />
+      <FormFields::FieldText
+        @placeholder={{t "views.app.idea.create.titlePlaceholder"}}
+        @label={{t "views.app.idea.fields.title"}}
+        @value={{this.model.title}}
+        @data-field="idea.title"
+        @validate={{fn this.validateField "ideaCreate" (hash name="title" value=this.model.title)}}
+        @message={{this.message.ideaCreate.title}}
+        {{autofocus}}
+      />
+      <AppUi::Editor
+        @label={{t "views.app.idea.fields.description"}}
+        @data-field="idea.description"
+        data-field="idea.description"
+        @output="markdown"
+        @clearEvent={{this.clearEvent}}
+        @placeholder={{t "views.app.idea.create.descriptionPlaceholder"}}
+        @onChange={{fn this.selectStatic this.model "description"}}
+      />
+      <div class="idea-create__actions">
+        <AppUi::Button @variant="primary" @onClick={{fn this.save "ideaCreate" "idea"}} @aclContext="idea.create" data-start-idea>{{t "views.app.idea.create.start"}}</AppUi::Button>
+        <AppUi::Button @variant="default" @onClick={{this.cancel}} data-cancel-idea>{{t "global.form.cancel"}}</AppUi::Button>
       </div>
-      <AppUi::Button type="button" class="btn btn-primary" @onClick={{fn this.save "ideaCreate" "idea"}} @aclContext="idea.create" data-start-idea>{{t "views.app.idea.create.start"}}</AppUi::Button>
-      <AppUi::Button type="button" class="btn btn-default" @onClick={{this.cancel}}>{{t "global.form.cancel"}}</AppUi::Button>
     </div>
   </AccessControl>
 </div>

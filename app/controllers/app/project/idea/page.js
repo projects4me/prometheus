@@ -151,28 +151,6 @@ export default class AppProjectIdeaPageController extends Controller {
     }
 
     /**
-     * The classes of the conversation column
-     *
-     * @property mainClass
-     * @type String
-     * @public
-     */
-    get mainClass() {
-        return this.isReviewMode ? 'col-md-4 col-md-push-8' : 'col-md-8';
-    }
-
-    /**
-     * The classes of the plan column
-     *
-     * @property sideClass
-     * @type String
-     * @public
-     */
-    get sideClass() {
-        return this.isReviewMode ? 'col-md-8 col-md-pull-4' : 'col-md-4';
-    }
-
-    /**
      * Switches between the conversation layout and the plan review mode
      *
      * @method toggleReviewMode

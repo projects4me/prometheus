@@ -19,22 +19,8 @@ import ListLoader from 'prometheus/utils/state/list-loader';
 import { toArray } from 'prometheus/utils/array/to-array';
 
 const SAVED_SEARCH_MESSAGES = 'views.app.issue.list.savedsearch';
-const STORAGE_KEY = 'ideaBrowserCollapsed';
 const ARCHIVED = 'archived';
 const PROGRESS_STATUSES = ['proposed', 'approved', 'creating', 'created', 'failed'];
-
-/**
- * Reads the remembered state of the idea browser, expanded when the storage is unavailable
- *
- * @return {boolean}
- */
-function readCollapsed() {
-    try {
-        return localStorage.getItem(STORAGE_KEY) === 'true';
-    } catch (e) {
-        return false;
-    }
-}
 
 /**
  * The controller of the idea browser. It decides which ideas of the project are listed.
@@ -892,15 +878,6 @@ export default class AppProjectIdeaController extends Controller {
     hermesDisposer = null;
 
     /**
-     * Whether the idea browser is collapsed so the idea page uses the full width, remembered in localStorage
-     *
-     * @property browserCollapsed
-     * @type Boolean
-     * @public
-     */
-    @tracked browserCollapsed = readCollapsed();
-
-    /**
      * The identifier of the idea that is open on the page route, null on the others
      *
      * @property selectedIdeaId
@@ -1062,21 +1039,5 @@ export default class AppProjectIdeaController extends Controller {
      */
     get hasArchivedToggle() {
         return this.archivedTotal > 0;
-    }
-
-    /**
-     * Collapses or expands the idea browser and remembers the choice
-     *
-     * @method toggleBrowser
-     * @public
-     */
-    @action
-    toggleBrowser() {
-        this.browserCollapsed = !this.browserCollapsed;
-        try {
-            localStorage.setItem(STORAGE_KEY, this.browserCollapsed);
-        } catch (e) {
-            // Storage is unavailable; the choice only lasts for this page.
-        }
     }
 }

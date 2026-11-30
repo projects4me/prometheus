@@ -76,9 +76,9 @@ module('Integration | Component | idea/created-issues-box', function (hooks) {
 
         assert.dom('[data-idea-created-issue="10"] a').exists();
         assert.dom('[data-idea-created-issue="11"] a').doesNotExist();
-        assert.dom('[data-idea-created-issue="11"] .text-muted').hasText('AGAIA-9 Theirs');
+        assert.dom('[data-idea-created-issue="11"] .idea-muted').hasText('AGAIA-9 Theirs');
         assert.dom('[data-idea-created-issue="12"] a').doesNotExist();
-        assert.dom('[data-idea-created-issue="12"] .text-muted').hasText('c Planned');
+        assert.dom('[data-idea-created-issue="12"] .idea-muted').hasText('c Planned');
     });
 
     test('a record link shows the loaded issue and falls back to the plan item without fetching the unloaded one', async function (assert) {
@@ -97,7 +97,7 @@ module('Integration | Component | idea/created-issues-box', function (hooks) {
         await render(hbs`<Idea::CreatedIssuesBox @plans={{this.plans}} @planIssues={{this.planIssues}} @readableProjectIds={{this.readable}} />`);
 
         assert.dom('[data-idea-created-issue="10"] a').includesText('APROM-7');
-        assert.dom('[data-idea-created-issue="11"] .text-muted').hasText('b');
+        assert.dom('[data-idea-created-issue="11"] .idea-muted').hasText('b');
         assert.strictEqual(requests, 0, 'the unloaded issue is not fetched');
     });
 });

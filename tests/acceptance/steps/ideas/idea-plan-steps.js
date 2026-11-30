@@ -1,3 +1,4 @@
+import wideTestContainer from '../../../helpers/wide-test-container';
 import { click, currentURL, visit } from '@ember/test-helpers';
 import steps from '../steps';
 
@@ -40,6 +41,7 @@ export const when = function () {
             "User opens the idea $title in plan review mode": (assert, ctx) => async function (title) {
                 let project = ctx.get('currentProject');
                 let idea = server.schema.ideas.findBy({ title });
+                wideTestContainer();
                 await visit(`/app/project/${project.shortCode}/idea/${idea.id}?view=plan`);
                 assert.ok(true, 'User opens the idea in plan review mode');
             }
@@ -58,16 +60,14 @@ export const then = function () {
     return [
         {
             "The plan has the wide column": (assert) => async function () {
-                assert.dom('[data-idea-side]').hasClass('col-md-8');
-                assert.dom('[data-idea-main]').hasClass('col-md-4');
+                assert.dom('.idea-page').hasClass('idea-page--review');
                 assert.dom('[data-idea-plan-review] .fa-compress').exists();
                 assert.equal(new URL(currentURL(), window.location.origin).searchParams.get('view'), 'plan');
             }
         },
         {
             "The conversation has the wide column": (assert) => async function () {
-                assert.dom('[data-idea-main]').hasClass('col-md-8');
-                assert.dom('[data-idea-side]').hasClass('col-md-4');
+                assert.dom('.idea-page').doesNotHaveClass('idea-page--review');
                 assert.dom('[data-idea-plan-review] .fa-expand').exists();
                 assert.notOk(new URL(currentURL(), window.location.origin).searchParams.has('view'));
             }

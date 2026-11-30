@@ -1,7 +1,27 @@
+import wideTestContainer from '../../../helpers/wide-test-container';
 import { click, currentURL, visit } from '@ember/test-helpers';
 import steps from '../steps';
 
 const BROWSER = '[data-idea-browser]';
+const STRIP = '[data-test-split-strip="list"]';
+
+/**
+ * The key of the remembered split view layout of the ideas route
+ */
+function layoutKey() {
+    return Object.keys(localStorage).find(key => key.endsWith(':app.project.idea'));
+}
+
+/**
+ * Forgets the remembered split view layout of the ideas route
+ */
+function clearLayout() {
+    let key = layoutKey();
+    if (key) {
+        localStorage.removeItem(key);
+    }
+}
+
 
 function findIdea(title) {
     return [...document.querySelectorAll(`${BROWSER} a[data-idea]`)]
@@ -60,7 +80,7 @@ export const given = function () {
         },
         {
             "The collapsed state of the idea browser is cleared": (assert) => async function () {
-                localStorage.removeItem('ideaBrowserCollapsed');
+                clearLayout();
                 assert.ok(true, 'The stored state is cleared');
             }
         },
@@ -89,6 +109,7 @@ export const when = function () {
         {
             "User opens the ideas of the project": (assert, ctx) => async function () {
                 let project = ctx.get('currentProject');
+                wideTestContainer();
                 await visit(`/app/project/${project.shortCode}/idea`);
                 assert.ok(true, 'User opens the ideas of the project');
             }
@@ -120,13 +141,13 @@ export const when = function () {
         },
         {
             "User collapses the idea browser": (assert) => async function () {
-                await click('[data-collapse-browser]');
+                await click('[data-test-split-collapse="list"]');
                 assert.ok(true, 'User collapses the idea browser');
             }
         },
         {
             "User expands the idea browser": (assert) => async function () {
-                await click('[data-expand-browser]');
+                await click(STRIP);
                 assert.ok(true, 'User expands the idea browser');
             }
         },
@@ -138,6 +159,7 @@ export const when = function () {
         },
         {
             "User reloads the page": (assert) => async function () {
+                wideTestContainer();
                 await visit(currentURL());
                 assert.ok(true, 'User reloads the page');
             }
@@ -145,6 +167,7 @@ export const when = function () {
         {
             "User opens the ideas of the project with $params": (assert, ctx) => async function (params) {
                 let project = ctx.get('currentProject');
+                wideTestContainer();
                 await visit(`/app/project/${project.shortCode}/idea?${params}`);
                 assert.ok(true, `User opens the ideas of the project with ${params}`);
             }
@@ -197,6 +220,7 @@ export const when = function () {
         {
             "User goes back to the noted idea browser address": (assert, ctx) => async function () {
                 // the test location has no history, so back is the transition to the earlier URL it makes
+                wideTestContainer();
                 await visit(ctx.get('notedIdeaUrl'));
                 assert.ok(true, `back to ${ctx.get('notedIdeaUrl')}`);
             }
@@ -308,53 +332,53 @@ export const then = function () {
         },
         {
             "The New idea button is shown disabled": (assert) => async function () {
-                assert.dom('button.btn-primary[data-new-idea]').isDisabled();
+                assert.dom('button.app-ui-button--primary[data-new-idea]').isDisabled();
             }
         },
         {
             "The New idea button is shown as a button": (assert) => async function () {
-                assert.dom('button.btn-primary[data-new-idea]').exists();
+                assert.dom('button.app-ui-button--primary[data-new-idea]').exists();
                 assert.dom('[data-new-idea]').isNotDisabled();
             }
         },
         {
             "The idea browser is hidden and the idea page spans the full width": (assert) => async function () {
                 assert.dom(BROWSER).doesNotExist();
-                assert.dom('.idea-wrapper > .col-md-12').exists();
-                assert.dom('[data-expand-browser]').exists();
+                assert.dom(STRIP).exists();
+                assert.dom('[data-test-split-pane="chat"]').exists();
             }
         },
         {
             "The idea browser is shown beside the idea page": (assert) => async function () {
                 assert.dom(BROWSER).exists();
-                assert.dom('.idea-wrapper > .col-md-9').exists();
-                assert.dom('[data-expand-browser]').doesNotExist();
+                assert.dom(STRIP).doesNotExist();
             }
         },
         {
             "The collapsed state is remembered in the browser storage as $value": (assert) => async function (value) {
-                assert.equal(localStorage.getItem('ideaBrowserCollapsed'), value);
+                let stored = JSON.parse(localStorage.getItem(layoutKey()));
+                assert.equal(stored.collapsed.includes('list'), value === 'true');
             }
         },
         {
             "The stored idea browser state is reset": (assert) => async function () {
-                localStorage.removeItem('ideaBrowserCollapsed');
+                clearLayout();
                 assert.ok(true, 'The stored state is cleared');
             }
         },
         {
             "The empty idea box is shown": (assert) => async function () {
                 assert.dom('[data-idea-empty]').exists();
-                assert.ok(document.querySelector('.idea-wrapper .col-md-9 [data-idea-empty]'), 'it fills the col-md-9');
-                assert.dom('[data-idea-empty-hint]').hasClass('text-muted', 'the hint is readable');
+                assert.ok(document.querySelector('[data-test-split-pane="chat"] [data-idea-empty]'), 'it fills the main pane');
+                assert.dom('[data-idea-empty-hint]').exists('the hint is shown');
                 assert.dom('[data-idea-empty] a[href$="/idea/create"]').doesNotExist('the browser\'s New idea is the only start');
             }
         },
         {
             "The idea page columns are shown": (assert) => async function () {
                 assert.ok(/\/idea\/\d+$/.test(currentURL()), `on an idea page: ${currentURL()}`);
-                assert.dom('.idea-page .col-md-8[data-idea-main]').exists();
-                assert.dom('.idea-page .col-md-4[data-idea-side]').exists();
+                assert.dom('.idea-page[data-idea-view="discuss"] [data-idea-main]').exists();
+                assert.dom('.idea-page [data-idea-side]').exists();
             }
         },
         {

@@ -22,8 +22,8 @@ module('Integration | Component | idea/summary-box', function (hooks) {
         await render(hbs`<Idea::SummaryBox @idea={{this.idea}} @messages={{this.messages}} @plans={{this.plans}} @createdUserName="User 1" />`);
 
         assert.dom('[data-idea-summary-created]').includesText('User 1');
-        assert.dom('[data-idea-summary-messages] small').hasText('3');
-        assert.dom('[data-idea-summary-versions] small').hasText('2');
-        assert.dom('[data-idea-summary-cost] small').hasText('$0.7500');
+        assert.dom('[data-idea-summary-messages] dd').hasText('3');
+        assert.dom('[data-idea-summary-versions] dd').hasText('2');
+        assert.dom('[data-idea-summary-cost] dd').hasText('$0.7500');
     });
 });
