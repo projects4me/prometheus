@@ -503,7 +503,7 @@ module('Integration | Component | app-ui/gantt-chart', function (hooks) {
         assert.dom('[data-test-gantt-scale-button="days"]').doesNotHaveClass('btn-primary');
         assert.deepEqual(selectedOptionTexts('[data-test-gantt-links]'), ['Blocks', 'Splits']);
         assert.dom('[data-test-gantt-links] [data-field="gantt-links"]').exists('the Links form field');
-        assert.dom('.gantt-toolbar .form-checkbox-sm').exists({ count: 2 }, 'Other projects and Weekends use the small checkbox');
+        assert.dom('.gantt-toolbar .field-checkbox--sm').exists({ count: 2 }, 'Other projects and Weekends use the small checkbox');
         assert.dom('[data-select="gantt-other-projects"]').isChecked();
         assert.dom('[data-select="gantt-weekends"]').isChecked();
         assert.dom('.gantt-chart').hasAttribute('style', /--gantt-day-width: 35px/);
@@ -1079,7 +1079,7 @@ module('Integration | Component | app-ui/gantt-chart', function (hooks) {
             await openMenu();
             assert.dom('[data-test-gantt-options-heading="links"]').hasText('Links');
             assert.dom('[data-test-gantt-options-heading="show"]').hasText('Show');
-            assert.dom('[data-test-gantt-options-menu] .form-checkbox.checkbox-primary.form-checkbox-sm').exists({ count: 6 });
+            assert.dom('[data-test-gantt-options-menu] .field-checkbox.field-checkbox--sm').exists({ count: 6 });
         });
 
         test('the Links checkboxes toggle the same state as the desktop field', async function (assert) {

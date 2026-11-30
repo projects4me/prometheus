@@ -1,25 +1,45 @@
-.dropzone-field {
-  p {
-    border: 0.3rem dashed var(--p4m-color-border);
+// FormFields::FieldUpload: dashed drop zone. States: ready (default), active (drag over), uploading.
+.field-upload .field-upload__zone {
+  position: relative;
+  .field-upload__text {
+    margin: 0;
+    padding: var(--p4m-space-20);
     text-align: center;
-    margin: 0rem;
-    padding: 2rem;
-  }
+    overflow-wrap: anywhere;
+    color: var(--p4m-color-text-muted);
+    background-color: var(--p4m-color-surface);
+    border: var(--p4m-border-width-2) dashed var(--p4m-color-border-strong);
+    border-radius: var(--p4m-radius-control);
 
-  .dropzone-uploading {
-    color: var(--p4m-color-brand);
-  }
-
-  .dropzone-active {
-    border-color: var(--p4m-color-brand);
-  }
-
-  .dropzone-ready {
-    label {
-      cursor: pointer;
+    &.is-active {
+      color: var(--p4m-color-brand-text);
+      background-color: var(--p4m-color-brand-subtle);
+      border-color: var(--p4m-color-brand);
     }
-    input {
-      display: none;
+
+    &.is-uploading {
+      color: var(--p4m-color-brand-text);
     }
+
+    &.is-ready:has(.field-upload__input:focus-visible) {
+      outline: var(--p4m-border-width-2) solid var(--p4m-color-brand);
+      outline-offset: 1px;
+    }
+  }
+
+  .field-upload__label {
+    margin: 0;
+    font-weight: var(--p4m-font-weight-medium);
+    color: var(--p4m-color-link);
+    cursor: pointer;
+  }
+
+  // Visually hidden, not display:none, so the file input stays reachable by keyboard.
+  .field-upload__input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    overflow: hidden;
   }
 }

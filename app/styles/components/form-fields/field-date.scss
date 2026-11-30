@@ -1,45 +1,120 @@
-// FieldDate and the calendar picker.
-.calendar-table {
-  box-shadow: 1rem 1rem 1rem var(--p4m-color-border);
-}
+// FormFields::FieldDate and FieldDayMonth: the shared field frame (label in text colour above, info icon with
+// tooltip, reserved message line) around the native date input or the day and month selects. Same frame as
+// field-text.scss; each rule sits under the component's root class (.field-date).
+.field-date {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    "label"
+    "control"
+    "message";
+  margin: 0;
+  min-width: 0;
 
-.calendar-table:after {
-  content: "";
-  width: 100%;
-  position: absolute;
-  left: 0;
-  top: 0rem;
-  height: 0.4rem;
-  background: var(--p4m-color-brand);
-  background: linear-gradient(to right, var(--p4m-color-brand) 0, var(--p4m-color-brand-strong) 100%);
-}
+  .field-date__label-row {
+    grid-area: label;
+    display: flex;
+    align-items: baseline;
+    gap: var(--p4m-space-6);
+    margin-bottom: var(--p4m-space-4);
+    font-size: var(--p4m-font-size-small);
+    font-weight: var(--p4m-font-weight-medium);
+    color: var(--p4m-color-text);
+  }
 
-.calendar-table .active {
-  border: 0.1rem solid var(--p4m-color-brand);
-  border-radius: 0.3rem;
-  outline: none;
-  box-shadow: 0 0 1rem var(--p4m-color-brand);
-}
+  .field-date__label {
+    margin: 0;
+    font-weight: inherit;
+    color: var(--p4m-color-text);
+    overflow-wrap: anywhere;
+  }
 
-.calendar-table .table-condensed .available:hover {
-  font-weight: bold;
-}
+  .field-date__required {
+    margin-left: var(--p4m-space-2);
+    color: var(--p4m-color-danger);
+  }
 
-.field-date input:read-only {
-  background-color: transparent;
-}
+  .field-date__info {
+    display: inline-flex;
+    padding: 0;
+    color: var(--p4m-color-text-muted);
+    background: none;
+    border: 0;
+    cursor: help;
+  }
 
-/* Native date input: keep the field box, tint the browser calendar icon */
-.field-date input[type="date"] {
-  min-height: 3.6rem;
-  border-radius: var(--p4m-radius-none);
-
-  &::-webkit-calendar-picker-indicator {
-    cursor: pointer;
-    opacity: 0.6;
+  // The native date input and the selects: bordered, surface background, never wider than the column.
+  .field-date__input {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    height: var(--p4m-tap);
+    margin: 0;
+    padding: var(--p4m-space-6) var(--p4m-space-10);
+    font-family: var(--p4m-font-family);
+    font-size: var(--p4m-font-size-body);
+    font-weight: var(--p4m-font-weight-body);
+    line-height: var(--p4m-line-height-1-428571429);
+    color: var(--p4m-color-text);
+    background-color: var(--p4m-color-surface);
+    border: var(--p4m-border-width-1) solid var(--p4m-color-border-strong);
+    border-radius: var(--p4m-radius-control);
+    box-shadow: var(--p4m-shadow-none);
+    transition: border-color var(--p4m-duration-fast) var(--p4m-ease-in-out);
 
     &:hover {
-      opacity: 1;
+      border-color: var(--p4m-color-text-faint);
     }
+
+    &:focus {
+      border-color: var(--p4m-color-brand);
+      outline: 0;
+    }
+
+    &:focus-visible {
+      outline: var(--p4m-border-width-2) solid var(--p4m-color-brand);
+      outline-offset: 1px;
+    }
+
+    &:disabled {
+      color: var(--p4m-color-text-faint);
+      background-color: var(--p4m-color-surface-muted);
+      border-color: var(--p4m-color-border);
+      cursor: not-allowed;
+    }
+
+    // Keep the browser calendar icon, tinted down until hover.
+    &::-webkit-calendar-picker-indicator {
+      cursor: pointer;
+      opacity: 0.6;
+
+      &:hover {
+        opacity: 1;
+      }
+    }
+  }
+
+  > .field-date__input,
+  > .field-day-month__selects {
+    grid-area: control;
+  }
+
+  &.is-invalid .field-date__input {
+    border-color: var(--p4m-color-danger);
+  }
+
+  // The reserved message line: always there (16px), so a message never moves the fields below.
+  .field-date__message {
+    grid-area: message;
+    display: flex;
+    align-items: flex-start;
+    gap: var(--p4m-space-4);
+    min-height: var(--p4m-space-16);
+    margin-top: var(--p4m-space-3);
+    font-size: var(--p4m-font-size-caption);
+    line-height: var(--p4m-space-16);
+    color: var(--p4m-color-danger);
+    overflow-wrap: anywhere;
   }
 }

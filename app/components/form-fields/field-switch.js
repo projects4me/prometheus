@@ -33,10 +33,10 @@ export default class FormFieldsFieldSwitchComponent extends Component {
         let size = this.args.size;
 
         if (!validSizes.includes(size)) {
-            return 'switch-control--md';
+            return 'field-switch--md';
         }
 
-        return `switch-control--${size}`;
+        return `field-switch--${size}`;
     }
 
 }

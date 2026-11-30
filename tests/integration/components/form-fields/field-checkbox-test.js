@@ -38,18 +38,18 @@ module('Integration | Component | form-fields/field-checkbox labelled', function
     test('without @label the output stays bare', async function (assert) {
         await render(hbs`<FormFields::FieldCheckbox @select={{this.select}} />`);
 
-        assert.dom('.checkbox').doesNotExist();
+        assert.dom('.field-checkbox').doesNotExist();
         assert.dom('label').doesNotExist();
     });
 
-    test('with @label it renders the awesome-bootstrap markup', async function (assert) {
+    test('with @label it renders the field-checkbox markup', async function (assert) {
         await render(hbs`<FormFields::FieldCheckbox @label="Mine" />`);
 
-        assert.dom('div.checkbox.checkbox-primary input[type="checkbox"]').exists();
-        assert.dom('div.checkbox label').hasText('Mine');
+        assert.dom('label.field-checkbox input.field-checkbox__input[type="checkbox"]').exists();
+        assert.dom('label.field-checkbox').hasText('Mine');
         const id = this.element.querySelector('input').id;
         assert.ok(id);
-        assert.dom('label').hasAttribute('for', id);
+        assert.dom('label.field-checkbox').hasAttribute('for', id);
     });
 
     test('clicking the label toggles the input and fires @select', async function (assert) {
@@ -70,17 +70,17 @@ module('Integration | Component | form-fields/field-checkbox labelled', function
         assert.dom('input').isDisabled();
     });
 
-    test('the crimson root class does not need a .form-field parent', async function (assert) {
+    test('the root class does not need a .form-field parent', async function (assert) {
         await render(hbs`<FormFields::FieldCheckbox @label="Mine" />`);
 
         assert.dom('.form-field').doesNotExist();
-        assert.dom('div.checkbox.checkbox-primary.form-checkbox').exists();
-        assert.dom('.form-checkbox-sm').doesNotExist();
+        assert.dom('label.field-checkbox').exists();
+        assert.dom('.field-checkbox--sm').doesNotExist();
     });
 
     test('@size="sm" adds the small class', async function (assert) {
         await render(hbs`<FormFields::FieldCheckbox @label="Mine" @size="sm" />`);
 
-        assert.dom('div.form-checkbox.form-checkbox-sm').exists();
+        assert.dom('label.field-checkbox.field-checkbox--sm').exists();
     });
 });

@@ -1,14 +1,10 @@
-/* Day and month selects (birthday) */
-.field-day-month .field-day-month-selects {
+// FieldDayMonth: the day and month selects side by side inside the .field-date frame (field-date.scss).
+.field-day-month .field-day-month__selects {
   display: flex;
+  gap: var(--p4m-space-10);
+  min-width: 0;
 
-  select {
-    flex: 1;
-    border-radius: var(--p4m-radius-none);
-    margin-right: 1rem;
-
-    &:last-child {
-      margin-right: 0;
-    }
+  .field-date__input {
+    flex: 1 1 0;
   }
 }

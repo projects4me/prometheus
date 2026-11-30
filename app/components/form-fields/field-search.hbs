@@ -1,20 +1,19 @@
 <AccessControl @aclContext={{@aclContext}}>
-  <div id="search-field" data-module={{@data-module}} data-search={{@data-search}}>
-    <div class="search-container">
-      <div class="input-group">
-        <span class="input-group-addon">
-          <AppUi::Icon @name="search" />
-        </span>
-        <Input
-          @type="text"
-          @value={{@value}}
-          placeholder={{@placeholder}}
-          class="form-control"
-          id="field-search-input"
-          autocomplete="off"
-          {{on "input" this.handleInput}}
-        />
-      </div>
-    </div>
+  <div class="field-search" data-module={{@data-module}} data-search={{@data-search}}>
+    <span class="field-search__icon" aria-hidden="true">
+      <AppUi::Icon @name="search" />
+    </span>
+    {{! template-lint-disable no-builtin-form-components }}
+    {{! Callers bind @value two-way through Input; a native input needs every caller to change (own issue). }}
+    <Input
+      @type="text"
+      @value={{@value}}
+      placeholder={{@placeholder}}
+      class="field-search__input"
+      id="field-search-input"
+      autocomplete="off"
+      {{on "input" this.handleInput}}
+    />
+    {{! template-lint-enable no-builtin-form-components }}
   </div>
 </AccessControl>
