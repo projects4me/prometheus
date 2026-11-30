@@ -1,8 +1,3 @@
-<div class="box box-primary idea-empty" data-idea-empty>
-  <div class="box-header with-border">
-    <h3 class="box-title">{{t "views.app.idea.brainstorm.title"}}</h3>
-  </div>
-  <div class="box-body">
-    <p class="text-muted" data-idea-empty-hint><AppUi::Icon @name="info-circle" /> {{t "views.app.idea.brainstorm.hint"}}</p>
-  </div>
+<div class="idea-empty" data-idea-empty>
+  <AppUi::Callout @variant="info" @title={{t "views.app.idea.brainstorm.title"}} data-idea-empty-hint>{{t "views.app.idea.brainstorm.hint"}}</AppUi::Callout>
 </div>

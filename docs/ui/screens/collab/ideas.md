@@ -141,6 +141,13 @@ approve it so the issues are created.
 - **Large counts**: thousands separators.
 
 ## Change from today
+- **Built in aprom-5160**: the list and the conversation sit on `AppUi::SplitView` (Ideas side pane, Conversation main
+  pane) under an `AppUi::PageHead`; the old `board-panel-divider` collapse is the pane collapse and strip, and the
+  `localStorage` key `ideaBrowserCollapsed` is replaced by the split view's per-user layout. The conversation, plan,
+  Created issues and Summary boxes are `AppUi::Box`; the version tabs are `AppUi::Tabs`; the Summary is a key-value
+  list. `?view=plan` still swaps the widths of the conversation and plan columns inside the main pane (a grid, no
+  `col-md-*`). Still to do: the Plan pane as its own split-view pane, the Layout presets and Review plan button, the
+  plan-ready suggestion, Planner and Projects rows, and Create as a modal (the route stays a page).
 - The `col-md-3` list plus `col-md-9` page with a column swap for review mode becomes the SplitView with Discuss /
   Review plan presets. The `board-panel-divider` collapse button becomes the pane collapse and strip, and resizing
   and expanding are added.

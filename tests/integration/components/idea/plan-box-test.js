@@ -235,7 +235,7 @@ module('Integration | Component | idea/plan-box', function (hooks) {
     test('the status label sits in the box tools', async function (assert) {
         await render(hbs`<Idea::PlanBox @plans={{this.plans}} @onApprove={{this.onApprove}} />`);
 
-        assert.dom('.box-tools.pull-right [data-idea-plan-status]').exists();
+        assert.dom('.app-ui-box__tools [data-idea-plan-status]').exists();
     });
 
     test('an older proposed version shows Superseded and cannot be approved, only the latest can', async function (assert) {

@@ -12,8 +12,14 @@
     display: block;
     padding: 0.8rem 1rem;
 
-    .subject {
+    .idea-plan-subject {
+      cursor: pointer;
       display: block;
+      padding: 0;
+      border: 0;
+      background: none;
+      text-align: left;
+      color: inherit;
       font-weight: 600;
 
       .fa {
@@ -22,7 +28,7 @@
       }
     }
 
-    .meta {
+    .idea-plan-meta {
       display: flex;
       flex-wrap: wrap;
       gap: 0.4rem 1rem;
@@ -30,7 +36,7 @@
       color: var(--p4m-grey-600);
     }
 
-    .project {
+    .idea-plan-project {
       color: var(--p4m-color-brand);
       font-weight: 600;
     }
@@ -42,11 +48,11 @@
     color: var(--p4m-color-danger);
   }
 
-  .priority-medium {
+  .idea-plan-priority--medium {
     color: var(--p4m-color-brand);
   }
 
-  .priority-low {
+  .idea-plan-priority--low {
     color: var(--p4m-color-success);
   }
 

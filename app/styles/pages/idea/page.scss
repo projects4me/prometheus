@@ -1,37 +1,74 @@
-// The idea page (template app/project/idea/page.hbs, root class idea-page)
+// The idea page (template app/project/idea/page.hbs, root class idea-page): the conversation next to the plan. The
+// conversation takes the rest and the plan 400px; in plan review mode (?view=plan) the plan takes the rest.
+.idea-page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(32rem, 40rem);
+  gap: var(--p4m-space-16);
+  align-items: start;
+  padding: var(--p4m-space-12);
 
-// plan review mode: the plan has the wide column, so the screens and the issue rows spread out
-.idea-page.idea-review-mode {
-  .idea-plan {
-    .idea-message-screen {
-      display: block;
-      width: 240px;
-      max-width: 100%;
+  &.idea-page--review {
+    grid-template-columns: minmax(28rem, 38rem) minmax(0, 1fr);
 
-      .idea-message-screen-image {
-        width: 100%;
+    // the plan has the wide column, so the screens and the issue rows spread out
+    .idea-plan {
+      .idea-message-screen {
+        display: block;
+        width: 240px;
+        max-width: 100%;
+
+        .idea-message-screen-image {
+          width: 100%;
+        }
+      }
+
+      .idea-plan-meta {
+        gap: var(--p4m-space-4) var(--p4m-space-30);
+      }
+
+      .idea-plan-description {
+        padding-right: var(--p4m-space-50);
       }
     }
+  }
 
-    .idea-plan-issue-head .meta {
-      gap: 0.4rem 2rem;
-    }
-
-    .idea-plan-description {
-      padding-right: 3rem;
-    }
+  .idea-page__main,
+  .idea-page__side {
+    display: flex;
+    flex-direction: column;
+    gap: var(--p4m-space-16);
+    min-width: 0;
   }
 }
 
-// below the medium breakpoint the columns stack, so the review mode puts the plan above the conversation
+// below the medium breakpoint the columns stack, and the review mode puts the plan above the conversation
 @media (max-width: 991px) {
-  .idea-page.idea-review-mode {
-    display: flex;
-    flex-direction: column-reverse;
+  .idea-page,
+  .idea-page.idea-page--review {
+    grid-template-columns: minmax(0, 1fr);
+  }
 
-    &::before,
-    &::after {
-      display: none;
-    }
+  .idea-page.idea-page--review .idea-page__side {
+    order: -1;
+  }
+}
+
+.idea-empty {
+  padding: var(--p4m-space-12);
+}
+
+.idea-create {
+  padding: var(--p4m-space-12);
+
+  .idea-create__form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--p4m-space-16);
+    max-width: 80rem;
+  }
+
+  .idea-create__actions {
+    display: flex;
+    gap: var(--p4m-space-8);
   }
 }

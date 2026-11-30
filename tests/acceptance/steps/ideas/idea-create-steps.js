@@ -1,3 +1,4 @@
+import wideTestContainer from '../../../helpers/wide-test-container';
 import { click, currentURL, fillIn, visit } from '@ember/test-helpers';
 import steps from '../steps';
 
@@ -6,6 +7,7 @@ export const when = function () {
         {
             "User opens the new idea page": (assert, ctx) => async function () {
                 let project = ctx.get('currentProject');
+                wideTestContainer();
                 await visit(`/app/project/${project.shortCode}/idea/create`);
                 assert.ok(true, 'User opens the new idea page');
             }
@@ -24,7 +26,7 @@ export const when = function () {
         },
         {
             "User clicks the cancel idea button": (assert) => async function () {
-                await click('[data-idea-main] .btn-default');
+                await click('[data-cancel-idea]');
                 assert.ok(true, 'User clicks the cancel idea button');
             }
         },

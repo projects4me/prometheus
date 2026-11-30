@@ -1,6 +1,6 @@
-<div class="box box-primary idea-conversation" data-idea-conversation>
-  <div class="box-header with-border">
-    <h3 class="box-title" data-idea-title>
+<AppUi::Box @variant="primary" class="idea-conversation" data-idea-conversation>
+  <:header>
+    <span class="idea-conversation__title" data-idea-title>
       <AppUi::InlineEditable
         @value={{@idea.title}}
         @onSave={{@onRename}}
@@ -19,43 +19,39 @@
           />
         </:edit>
       </AppUi::InlineEditable>
-    </h3>
+    </span>
     <span class="label {{if this.isArchived "deferred" "new"}}" data-idea-status>{{t (concat "views.app.idea.status." @idea.status)}}</span>
-    <div class="box-tools pull-right">
-      <AppUi::Button type="button" class="btn btn-box-tool" @onClick={{@onRefresh}} title={{t "views.app.idea.conversation.refresh"}} data-idea-refresh>
-        <AppUi::Icon @name="refresh" />
-      </AppUi::Button>
-      <AppUi::Button type="button" class="btn btn-box-tool" @onClick={{this.askArchive}} @aclContext="idea.update"
-        title={{t (if this.isArchived "views.app.idea.conversation.unarchive" "views.app.idea.conversation.archive")}} data-idea-archive>
-        <AppUi::Icon @name={{if this.isArchived "undo" "archive"}} />
-      </AppUi::Button>
+  </:header>
+  <:tools>
+    <AppUi::Button @variant="ghost" @size="sm" @icon="refresh" @iconOnly={{true}} @onClick={{@onRefresh}} title={{t "views.app.idea.conversation.refresh"}} aria-label={{t "views.app.idea.conversation.refresh"}} data-idea-refresh />
+    <AppUi::Button @variant="ghost" @size="sm" @icon={{if this.isArchived "undo" "archive"}} @iconOnly={{true}} @onClick={{this.askArchive}} @aclContext="idea.update"
+      title={{t (if this.isArchived "views.app.idea.conversation.unarchive" "views.app.idea.conversation.archive")}}
+      aria-label={{t (if this.isArchived "views.app.idea.conversation.unarchive" "views.app.idea.conversation.archive")}} data-idea-archive />
+  </:tools>
+  <:body>
+    <div class="conversation-ui-comment-list idea-thread" data-idea-thread>
+      {{#each this.orderedMessages as |message|}}
+        <Idea::MessageItem @message={{message}} @onShowPlan={{@onShowPlan}} />
+      {{else}}
+        <p class="idea-empty-text" data-idea-no-messages>{{t "views.app.idea.conversation.empty"}}</p>
+      {{/each}}
     </div>
-  </div>
-
-  <div class="conversation-ui-comment-list idea-thread" data-idea-thread>
-    {{#each this.orderedMessages as |message|}}
-      <Idea::MessageItem @message={{message}} @onShowPlan={{@onShowPlan}} />
-    {{else}}
-      <p class="text-muted text-center" data-idea-no-messages>{{t "views.app.idea.conversation.empty"}}</p>
-    {{/each}}
-  </div>
-
-  <div class="box-footer">
+  </:body>
+  <:footer>
     <Idea::Composer @ideaId={{@idea.id}} @onSend={{@onSend}} @disabled={{this.isArchived}} />
-  </div>
+  </:footer>
+</AppUi::Box>
 
-  {{#if this.showArchiveModal}}
-    <AppUi::Modal
-      @title={{if this.isArchived "views.app.idea.conversation.unarchiveTitle" "views.app.idea.conversation.archiveTitle"}}
-      @closeLabel="global.form.cancel"
-      @confirmLabel={{if this.isArchived "views.app.idea.conversation.unarchive" "views.app.idea.conversation.archive"}}
-      @onClose={{this.closeArchive}}
-      @confirm={{this.confirmArchive}}
-    >
-      <div class="alert alert-warning flex-row flex-ai-c" data-idea-archive-confirm>
-        <AppUi::Icon @name="exclamation-triangle" />
-        <p>{{t (if this.isArchived "views.app.idea.conversation.unarchiveMessage" "views.app.idea.conversation.archiveMessage")}}</p>
-      </div>
-    </AppUi::Modal>
-  {{/if}}
-</div>
+{{#if this.showArchiveModal}}
+  <AppUi::Modal
+    @title={{if this.isArchived "views.app.idea.conversation.unarchiveTitle" "views.app.idea.conversation.archiveTitle"}}
+    @closeLabel="global.form.cancel"
+    @confirmLabel={{if this.isArchived "views.app.idea.conversation.unarchive" "views.app.idea.conversation.archive"}}
+    @onClose={{this.closeArchive}}
+    @confirm={{this.confirmArchive}}
+  >
+    <AppUi::Callout @variant="warning" data-idea-archive-confirm>
+      {{t (if this.isArchived "views.app.idea.conversation.unarchiveMessage" "views.app.idea.conversation.archiveMessage")}}
+    </AppUi::Callout>
+  </AppUi::Modal>
+{{/if}}

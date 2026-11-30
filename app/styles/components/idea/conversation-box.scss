@@ -28,11 +28,11 @@
     }
   }
 
-  .box-title .app-ui-inline-editable {
+  .idea-conversation__title .app-ui-inline-editable {
     display: inline-block;
   }
 
-  .box-header > .label {
-    margin-left: 0.5rem;
+  .app-ui-box__header .label {
+    margin-left: var(--p4m-space-8);
   }
 }

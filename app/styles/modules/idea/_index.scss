@@ -1,3 +1,19 @@
 // Layer: modules, group: idea (aprom-5081, aprom-5098, phase 3b of aprom-4999).
-// Owner file for the idea group: rules shared by two or more idea pages. There are none: page rules are in
-// pages/idea/, component rules in components/idea/.
+// Owner file for the idea group: rules shared by two or more idea pages and components. The small helpers the idea
+// boxes share (muted text, empty text, count badge) are here; page rules are in pages/idea/, component rules in
+// components/idea/.
+.idea-muted {
+  color: var(--p4m-color-text-muted);
+}
+
+.idea-empty-text {
+  margin: 0;
+  padding: var(--p4m-space-12);
+  color: var(--p4m-color-text-muted);
+  text-align: center;
+}
+
+.idea-count-badge {
+  color: var(--p4m-color-text-muted);
+  font-variant-numeric: tabular-nums;
+}

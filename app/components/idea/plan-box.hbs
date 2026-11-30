@@ -1,42 +1,39 @@
-<div class="box box-success idea-plan" data-idea-plan {{on-update this.shownKey this.shownStatusChanged}}>
-  <div class="box-header with-border">
-    <h3 class="box-title">{{t "views.app.idea.plan.title"}}</h3>
-    <div class="box-tools pull-right">
+<AppUi::Box @variant="success" class="idea-plan" data-idea-plan {{on-update this.shownKey this.shownStatusChanged}}>
+  <:header>{{t "views.app.idea.plan.title"}}</:header>
+  <:tools>
       {{#if this.selected}}
         <span class="label {{this.statusClass}}" role="status" aria-live="polite" data-idea-plan-status>{{#if this.isCreating}}<AppUi::Icon @name="spinner" @spin={{true}} data-idea-plan-creating /> {{/if}}{{t (concat "views.app.idea.plan.status." this.displayStatus)}}</span>
       {{/if}}
       {{#if @onToggleReview}}
-        <button type="button" class="btn btn-box-tool" title={{t (if @isReviewMode "views.app.idea.plan.reviewExit" "views.app.idea.plan.reviewEnter")}} {{on "click" @onToggleReview}} data-idea-plan-review>
-          <AppUi::Icon @name={{if @isReviewMode "compress" "expand"}} />
-        </button>
+        <AppUi::Button @variant="ghost" @size="sm" @icon={{if @isReviewMode "compress" "expand"}} @iconOnly={{true}} @onClick={{@onToggleReview}}
+          title={{t (if @isReviewMode "views.app.idea.plan.reviewExit" "views.app.idea.plan.reviewEnter")}}
+          aria-label={{t (if @isReviewMode "views.app.idea.plan.reviewExit" "views.app.idea.plan.reviewEnter")}} data-idea-plan-review />
       {{/if}}
-    </div>
-  </div>
-  {{#if this.selected}}
-    <div class="box-body">
-      <ul class="nav nav-tabs" data-idea-plan-tabs>
-        {{#each this.versions as |plan|}}
-          <li class={{if (eq plan.id this.selected.id) "active"}}>
-            <a href="#" {{on "click" (fn this.pick plan.version)}} data-idea-plan-version={{plan.version}}>v{{plan.version}}</a>
-          </li>
-        {{/each}}
-      </ul>
+  </:tools>
+  <:body>
+    {{#if this.selected}}
+      <AppUi::Tabs @active={{this.selected.version}} @onChange={{this.pick}} class="idea-plan-tabs" data-idea-plan-tabs>
+        <:tabs as |t|>
+          {{#each this.versions as |plan|}}
+            <t.tab @name={{plan.version}} data-idea-plan-version={{plan.version}}>v{{plan.version}}</t.tab>
+          {{/each}}
+        </:tabs>
+      </AppUi::Tabs>
       {{#if this.selected.error}}
-        <div class="alert alert-danger idea-plan-error" data-idea-plan-error>{{this.selected.error}}</div>
+        <AppUi::Callout @variant="danger" class="idea-plan-error" data-idea-plan-error>{{this.selected.error}}</AppUi::Callout>
       {{/if}}
       <p class="idea-plan-summary" data-idea-plan-summary>{{this.body.summary}}</p>
       {{#if this.screens.length}}
-        <ul class="idea-plan-screens list-inline" data-idea-plan-screens>
+        <ul class="idea-plan-screens" data-idea-plan-screens>
           {{#each this.screens as |entry|}}
             {{#if entry.screen}}
               <Idea::MessageScreen @screen={{entry.screen}} />
             {{else}}
-              <li class="text-muted" data-idea-plan-screen-missing={{entry.key}}><AppUi::Icon @name="picture-o" /> {{entry.key}}</li>
+              <li class="idea-muted" data-idea-plan-screen-missing={{entry.key}}><AppUi::Icon @name="picture-o" /> {{entry.key}}</li>
             {{/if}}
           {{/each}}
         </ul>
       {{/if}}
-    </div>
     {{#if (and this.canApprove this.body.issues.length)}}
       <div class="idea-plan-milestone" data-idea-plan-milestone>
         <FormFields::FieldRelate
@@ -56,15 +53,15 @@
       </div>
     {{/if}}
     {{#if this.body.issues.length}}
-      <ul class="list-unstyled idea-plan-issues" data-idea-plan-issues>
+      <ul class="idea-plan-issues" data-idea-plan-issues>
         {{#each this.body.issues as |issue|}}
           <li class="idea-plan-issue" data-idea-plan-issue={{issue.key}}>
             <div class="idea-plan-issue-head">
-              <span class="subject clickable" role="button" tabindex="0" aria-expanded={{if (eq this.expandedKey issue.key) "true" "false"}} {{on "click" (fn this.toggle issue.key)}} {{on "keydown" (fn this.toggleOnKey issue.key)}} data-idea-plan-issue-toggle={{issue.key}}><i class="fa {{if (eq this.expandedKey issue.key) "fa-caret-down" "fa-caret-right"}}"></i> {{issue.subject}}</span>
-              <span class="meta" data-idea-plan-issue-meta>
-                <span class="project" data-idea-plan-issue-project>{{issue.projectLabel}}</span>
+              <button type="button" class="idea-plan-subject" aria-expanded={{if (eq this.expandedKey issue.key) "true" "false"}} {{on "click" (fn this.toggle issue.key)}} data-idea-plan-issue-toggle={{issue.key}}><AppUi::Icon @name={{if (eq this.expandedKey issue.key) "caret-down" "caret-right"}} /> {{issue.subject}}</button>
+              <span class="idea-plan-meta" data-idea-plan-issue-meta>
+                <span class="idea-plan-project" data-idea-plan-issue-project>{{issue.projectLabel}}</span>
                 <span>{{issue.type}}</span>
-                <span class="priority-{{issue.priority}}" data-idea-plan-issue-priority><AppUi::PriorityIcon @priority={{issue.priority}} /> {{t (concat "views.app.issue.lists.priority." issue.priority)}}</span>
+                <span class="idea-plan-priority idea-plan-priority--{{issue.priority}}" data-idea-plan-issue-priority><AppUi::PriorityIcon @priority={{issue.priority}} /> {{t (concat "views.app.issue.lists.priority." issue.priority)}}</span>
                 <span data-idea-plan-issue-complexity><AppUi::Icon @name={{if (eq issue.complexity "complex") "cogs" "cog"}} /> {{t (concat "views.app.idea.plan.complexities." issue.complexity)}}</span>
                 <span title={{if issue.newMilestone (t "views.app.idea.plan.newMilestoneTitle")}} data-idea-plan-issue-milestone><AppUi::Icon @name="flag-o" /> {{issue.milestone}}{{if issue.newMilestone (t "views.app.idea.plan.newMilestone")}}</span>
                 {{#if issue.dependsOn}}
@@ -79,11 +76,11 @@
                       <AppUi::Icon @name="external-link" /> {{created.projectShortcode}}-{{created.issueNumber}}
                     </LinkTo>
                   {{else if created.unloaded}}
-                    <span class="text-muted" title={{t "views.app.idea.plan.createdUnloaded"}} data-idea-plan-issue-unloaded><AppUi::Icon @name="check" /> {{issue.key}}</span>
+                    <span class="idea-muted" title={{t "views.app.idea.plan.createdUnloaded"}} data-idea-plan-issue-unloaded><AppUi::Icon @name="check" /> {{issue.key}}</span>
                   {{else if created}}
-                    <span class="text-muted" data-idea-plan-issue-unreadable>{{created.projectShortcode}}-{{created.issueNumber}}</span>
+                    <span class="idea-muted" data-idea-plan-issue-unreadable>{{created.projectShortcode}}-{{created.issueNumber}}</span>
                   {{else}}
-                    <span class="text-muted">{{issue.key}}</span>
+                    <span class="idea-muted">{{issue.key}}</span>
                   {{/if}}
                   {{#if created.status}}
                     <AppUi::StatusLabel @status={{created.status}} data-idea-plan-issue-status />
@@ -99,30 +96,28 @@
       </ul>
     {{/if}}
     {{#if this.canApprove}}
-      <div class="box-footer">
-        <AppUi::Button type="button" class="btn btn-success" @onClick={{this.askApprove}} @aclContext="ideaplan.update" disabled={{or this.isApproving this.isSavingMilestone}} data-idea-plan-approve>
+      <div class="idea-plan-footer">
+        <AppUi::Button @variant="primary" @onClick={{this.askApprove}} @aclContext="ideaplan.update" disabled={{or this.isApproving this.isSavingMilestone}} data-idea-plan-approve>
           {{t "views.app.idea.plan.approve" version=this.selected.version}}
         </AppUi::Button>
       </div>
     {{/if}}
   {{else}}
-    <div class="box-body">
-      <p class="text-muted text-center" data-idea-plan-empty>{{t "views.app.idea.plan.empty"}}</p>
-    </div>
+    <p class="idea-empty-text" data-idea-plan-empty>{{t "views.app.idea.plan.empty"}}</p>
   {{/if}}
+  </:body>
+</AppUi::Box>
 
-  {{#if this.showApproveModal}}
-    <AppUi::Modal
-      @title="views.app.idea.plan.approveTitle"
-      @closeLabel="global.form.cancel"
-      @confirmLabel="views.app.idea.plan.approveConfirm"
-      @onClose={{this.closeApprove}}
-      @confirm={{this.confirmApprove}}
-    >
-      <div class="alert alert-warning flex-row flex-ai-c" data-idea-plan-approve-confirm>
-        <AppUi::Icon @name="exclamation-triangle" />
-        <p>{{t "views.app.idea.plan.approveMessage" version=this.selected.version}}</p>
-      </div>
-    </AppUi::Modal>
-  {{/if}}
-</div>
+{{#if this.showApproveModal}}
+  <AppUi::Modal
+    @title="views.app.idea.plan.approveTitle"
+    @closeLabel="global.form.cancel"
+    @confirmLabel="views.app.idea.plan.approveConfirm"
+    @onClose={{this.closeApprove}}
+    @confirm={{this.confirmApprove}}
+  >
+    <AppUi::Callout @variant="warning" data-idea-plan-approve-confirm>
+      {{t "views.app.idea.plan.approveMessage" version=this.selected.version}}
+    </AppUi::Callout>
+  </AppUi::Modal>
+{{/if}}

@@ -1334,6 +1334,7 @@
           "hint": "Pick an idea on the left, or start a new one."
         },
         "conversation": {
+          "pane": "Conversation",
           "empty": "No messages yet",
           "placeholder": "Write a message",
           "send": "Send",

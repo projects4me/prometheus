@@ -1,3 +1,4 @@
+import wideTestContainer from '../../../helpers/wide-test-container';
 import { click, fillIn, visit } from '@ember/test-helpers';
 import steps from '../steps';
 
@@ -19,6 +20,7 @@ export const when = function () {
             "User opens the idea $title": (assert, ctx) => async function (title) {
                 let project = ctx.get('currentProject');
                 let idea = server.schema.ideas.findBy({ title });
+                wideTestContainer();
                 await visit(`/app/project/${project.shortCode}/idea/${idea.id}`);
                 assert.ok(true, `User opens the idea ${title}`);
             }

@@ -1,7 +1,30 @@
 .idea-created-issues {
   .idea-created-group { padding: 8px 10px; background: var(--p4m-grey-25); border-bottom: 1px solid var(--p4m-grey-45); }
-  .idea-created-list { margin: 0; }
+  .idea-created-list { margin: 0; padding: 0; list-style: none; }
+  .idea-created-done { float: right; }
   .idea-created-issue { padding: 6px 10px; border-bottom: 1px solid var(--p4m-grey-45); }
   .idea-created-line { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .idea-created-meta > * { margin-right: 8px; }
+}
+
+.idea-summary {
+  .idea-summary__list {
+    margin: 0;
+
+    > div {
+      display: flex;
+      justify-content: space-between;
+      gap: var(--p4m-space-12);
+      padding: var(--p4m-space-4) 0;
+    }
+
+    dt {
+      font-weight: 600;
+    }
+
+    dd {
+      margin: 0;
+      text-align: right;
+    }
+  }
 }
