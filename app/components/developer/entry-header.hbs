@@ -1,11 +1,9 @@
-<div class="box box-primary" data-entry-header>
-  <div class="box-header with-border">
-    <h3 class="box-title">{{@entry.label}}</h3>
-    <div class="box-tools pull-right">
-      <span class="label {{this.statusClass}}" data-entry-status>{{@entry.status}}</span>
-    </div>
-  </div>
-  <div class="box-body">
+<AppUi::Box @variant="primary" data-entry-header>
+  <:header>{{@entry.label}}</:header>
+  <:tools>
+    <AppUi::Tag @variant={{this.statusVariant}} data-entry-status>{{@entry.status}}</AppUi::Tag>
+  </:tools>
+  <:body>
     <p data-entry-summary>{{@entry.summary}}</p>
     {{#if @entry.usedIn.length}}
       <p>
@@ -13,5 +11,5 @@
         {{#each @entry.usedIn as |item index|}}{{if index ", "}}{{#if item.route}}<LinkTo @route={{item.route}} data-entry-used-in>{{item.label}}</LinkTo>{{else}}<span data-entry-used-in>{{item.label}}</span>{{/if}}{{/each}}
       </p>
     {{/if}}
-  </div>
-</div>
+  </:body>
+</AppUi::Box>

@@ -17,14 +17,14 @@ module('Integration | Component | developer/entry-header', function (hooks) {
 			],
 		});
 		await render(hbs`<Developer::EntryHeader @entry={{this.entry}} />`);
-		assert.dom('.box.box-primary .box-title').hasText('Accordion');
-		assert.dom('[data-entry-status]').hasClass('label-success');
+		assert.dom('[data-entry-header] .app-ui-box__title').hasText('Accordion');
+		assert.dom('[data-entry-status]').hasClass('app-ui-tag-success');
 		assert.dom('[data-entry-status]').hasText('stable');
 		assert.dom('[data-entry-summary]').hasText('Collapsible sections');
 		assert.dom('[data-entry-used-in]').exists({ count: 2 });
 	});
 
-	test('experimental uses the warning label', async function (assert) {
+	test('experimental uses the warning tag', async function (assert) {
 		this.set('entry', {
 			label: 'X',
 			status: 'experimental',
@@ -32,7 +32,7 @@ module('Integration | Component | developer/entry-header', function (hooks) {
 			usedIn: [],
 		});
 		await render(hbs`<Developer::EntryHeader @entry={{this.entry}} />`);
-		assert.dom('[data-entry-status]').hasClass('label-warning');
+		assert.dom('[data-entry-status]').hasClass('app-ui-tag-warning');
 		assert.dom('[data-entry-used-in]').doesNotExist();
 	});
 });

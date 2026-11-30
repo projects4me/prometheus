@@ -19,7 +19,7 @@
           <t.tab @name={{item.name}} @count={{item.count}} data-test-demo-counted-tab={{item.name}}>{{item.name}}</t.tab>
         {{/each}}
       </:tabs>
-      <:tools><button type="button" class="btn btn-box-tool" title="Tool"><AppUi::Icon @name="plus" /></button></:tools>
+      <:tools><AppUi::Button @variant="ghost" @size="xs" @iconOnly={{true}} @icon="plus" @onClick={{this.noop}} title="Tool" aria-label="Tool" /></:tools>
       <:panes as |t|>
         {{#each this.counted as |item|}}
           <t.pane @name={{item.name}}>Content of {{item.name}}</t.pane>
@@ -28,7 +28,7 @@
     </AppUi::Tabs>
   </:demo>
   <:controls>
-    <p class="text-muted">Click a tab: the demo sets the active name from the onChange event.</p>
+    <p class="developer-muted">Click a tab: the demo sets the active name from the onChange event.</p>
   </:controls>
   <:docs>
     <Developer::Docs @doc="tabs.md" />

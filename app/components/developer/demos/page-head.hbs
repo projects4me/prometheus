@@ -9,8 +9,8 @@
           @backRoute={{if this.withBack "app.developer.components"}}
         >
           <:actions>
-            <AppUi::Button type="button" class="btn btn-default">Export</AppUi::Button>
-            <AppUi::Button type="button" class="btn btn-primary"><AppUi::Icon @name="plus" /> New issue</AppUi::Button>
+            <AppUi::Button @variant="default" @onClick={{this.noop}}>Export</AppUi::Button>
+            <AppUi::Button @variant="primary" @onClick={{this.noop}}><AppUi::Icon @name="plus" /> New issue</AppUi::Button>
           </:actions>
         </AppUi::PageHead>
       {{else}}

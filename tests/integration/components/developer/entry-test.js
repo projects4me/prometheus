@@ -13,8 +13,8 @@ module('Integration | Component | developer/entry', function (hooks) {
 				<:controls>Ctrl</:controls>
 				<:docs>Docs</:docs>
 			</Developer::Entry>`);
-		assert.dom('.col-md-7 [data-entry-demo] [data-fire]').exists();
-		assert.dom('.col-md-5 [data-entry-controls]').includesText('Ctrl');
+		assert.dom('.developer-entry__main [data-entry-demo] [data-fire]').exists();
+		assert.dom('.developer-entry__side [data-entry-controls]').includesText('Ctrl');
 		assert.dom('[data-entry-docs]').hasText('Docs');
 		await click('[data-fire]');
 		assert.dom('[data-event-log-row]').includesText('fired');

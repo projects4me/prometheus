@@ -72,3 +72,25 @@
     color: var(--p4m-color-danger);
   }
 }
+
+.developer-entry {
+  &__columns {
+    display: grid;
+    gap: var(--p4m-space-15);
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+
+    @media (max-width: 991px) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  &__main,
+  &__side,
+  &__docs {
+    min-width: 0;
+  }
+
+  &__docs {
+    margin-top: var(--p4m-space-15);
+  }
+}

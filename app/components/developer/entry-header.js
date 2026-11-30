@@ -8,7 +8,7 @@ import Component from '@glimmer/component';
  * @extends Component
  */
 export default class DeveloperEntryHeaderComponent extends Component {
-	get statusClass() {
-		return this.args.entry.status === 'stable' ? 'label-success' : 'label-warning';
+	get statusVariant() {
+		return this.args.entry.status === 'stable' ? 'success' : 'warning';
 	}
 }
