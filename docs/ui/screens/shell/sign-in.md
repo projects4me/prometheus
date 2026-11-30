@@ -76,5 +76,15 @@ Sign in with email and password, or go to the forgot-password step.
 - Inputs get visible labels instead of placeholder-only fields with glyphicons.
 - **Gap**: the canvas has no Remember me checkbox and no Language select. Both exist today and must stay.
 
+**Built (aprom-5166).** `signin.hbs` is now the centred card (`AppUi::Box` plus `.auth-page` in
+`pages/setting-misc/sign-in.scss`). The left marketing column, `login-box*`, `login-logo`, `login-container` and
+`app-updates` are gone, as are the Bootstrap `row`/`col-*`, `form-group`, `has-feedback`, `glyphicon`, `checkbox icheck`,
+`btn-block`/`btn-flat` and `text-center`/`text-right` uses in this template. The email and password inputs are
+`FormFields::FieldText` with labels and the `data-signin-email` / `data-signin-password` hooks (no `#email` /
+`#password` ids). Remember me and the Language select stay. Failed sign-in still posts the existing error toast; the
+danger callout shows the controller's `errorMessage`. Not yet built: the "Signing in…" busy state and the
+expired-session info callout. `login-box*`, `login-logo`, `login-container` and `app-updates` have no use left in
+`app/`; `compat-classes.mjs` and `legacy/` were not edited.
+
 ## New (needs its own issue)
 None.

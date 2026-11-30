@@ -45,7 +45,7 @@ export default function (assert) {
 			assert.ok(true, `The language of ${userName} is ${language}`);
 		})
 		.then('The remember me label should read "$label"', async function (label) {
-			assert.dom(find('[data-signin-form] .checkbox label')).hasText(label);
+			assert.dom(find('[data-signin-form] .field-checkbox__label')).hasText(label);
 		})
 		.then('The app locale should be "$locale"', async function (locale) {
 			assert.strictEqual(this.owner.lookup('service:intl').primaryLocale, locale, `The app locale is ${locale}`);

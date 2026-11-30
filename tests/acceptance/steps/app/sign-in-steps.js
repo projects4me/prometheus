@@ -38,9 +38,9 @@ export const when = function () {
 					let userId = 1;
 					// For correct username/password case
 					if (
-						document.querySelector('input#email').value ===
+						document.querySelector('input[data-signin-email]').value ===
 							'email' &&
-						document.querySelector('input#password').value ===
+						document.querySelector('input[data-signin-password]').value ===
 							'password'
 					) {
 						authenticateUser(userId, ctx);

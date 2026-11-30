@@ -80,5 +80,10 @@ Both steps use the same card as [Sign in](sign-in.md): the brand row, a [Box](..
 - **Gap**: the canvas only draws the request step. The set step (`reset-password` route: new password, confirm,
   token check) must stay, built from the same card as described above.
 
+**Built (aprom-5166).** Both steps use the sign-in card (`AppUi::Box`, `.auth-page`). The request step is still the
+`forgetPassword` state of `signin`; the set step is `reset-password.hbs`. Success and failure still use the Messenger
+posts from the controllers; the success and error callouts, the "Sending…" state and the expired-link info callout
+are not built yet.
+
 ## New (needs its own issue)
 None.

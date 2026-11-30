@@ -29,6 +29,7 @@ Build screens only from these. If a screen needs something none of them does, as
 | Card | Prometheus component(s) | Phase 4 change |
 |---|---|---|
 | [Text field](text-field.md) | `FormFields::FieldText` | Restyle |
+| [Language select](language.md) | `AppUi::Language` | None |
 | [Masked input](masked-input.md) | `FormFields::FieldText @mask` | Restyle |
 | [Text area](text-area.md) | `FormFields::FieldTextArea` | Restyle + new options |
 | [Select and relate fields](select-and-relate-fields.md) | `AppUi::Select`, `FieldRelate`, `FieldRelateMulti`, `FieldMultiSelect` | Restyle |
