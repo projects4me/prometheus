@@ -29,7 +29,7 @@ function tooltipContent(element) {
 /**
  * Registers one delegated tooltip handler on the given root, so that elements
  * rendered later also get their tooltip. It uses neither jQuery nor a library:
- * the popup is built with the Bootstrap 3 tooltip markup, so the look is the same.
+ * the popup uses the p4m-tooltip classes (styles/components/tooltip.scss), so the look is the same as the {{tooltip}} modifier.
  *
  * @method registerDelegatedTooltips
  * @param {Element} root
@@ -56,10 +56,10 @@ export function registerDelegatedTooltips(root = document.body) {
             return;
         }
         tip = document.createElement('div');
-        tip.className = 'tooltip top in';
+        tip.className = 'p4m-tooltip';
         tip.setAttribute('role', 'tooltip');
-        tip.innerHTML = '<div class="tooltip-arrow"></div><div class="tooltip-inner"></div>';
-        tip.lastChild.textContent = text;
+        tip.innerHTML = '<div class="p4m-tooltip-text"></div><div class="p4m-tooltip-arrow"></div>';
+        tip.firstChild.textContent = text;
         document.body.appendChild(tip);
 
         const rect = target.getBoundingClientRect();

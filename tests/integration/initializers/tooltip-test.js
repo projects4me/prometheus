@@ -13,9 +13,9 @@ module("Integration | Initializer | tooltips", function (hooks) {
             hbs`<span id="tip" data-toggle="tooltip" title="Hello tip">x</span>`
         );
         await triggerEvent("#tip", "mouseover");
-        await waitUntil(() => document.querySelector(".tooltip.in"));
-        assert.dom(".tooltip.in .tooltip-inner", document.body).hasText("Hello tip");
+        await waitUntil(() => document.querySelector(".p4m-tooltip"));
+        assert.dom(".p4m-tooltip .p4m-tooltip-text", document.body).hasText("Hello tip");
         await triggerEvent("#tip", "mouseout");
-        assert.dom(".tooltip.in", document.body).doesNotExist();
+        assert.dom(".p4m-tooltip", document.body).doesNotExist();
     });
 });
