@@ -89,14 +89,6 @@ add|ember-template-lint|require-presentational-children|9|6|9|6|c5387d3f7930df57
 add|ember-template-lint|require-presentational-children|16|6|16|6|c5387d3f7930df576d9a656ddd87eb76d6421410|1794614400000|||app/components/issue/assignee-select.hbs
 add|ember-template-lint|no-at-ember-render-modifiers|1|30|1|30|7312526529ca39ed820819d1478d8e1b8f555279|1794614400000|||app/components/issue/file-preview.hbs
 add|ember-template-lint|no-at-ember-render-modifiers|1|55|1|55|18cd999c1c84c8b1af539a0363fd5dfa3c3c55f2|1794614400000|||app/components/issue/file-preview.hbs
-add|ember-template-lint|no-at-ember-render-modifiers|1|19|1|19|c452ab47066884e5b4591811b96fd627d72df220|1794614400000|||app/components/issue/issue-details.hbs
-add|ember-template-lint|no-at-ember-render-modifiers|1|63|1|63|5fd4596e6016a15c0c73d5e214106a519d06f96e|1794614400000|||app/components/issue/issue-details.hbs
-add|ember-template-lint|no-at-ember-render-modifiers|200|33|200|33|dee7b759cd96c45571c4625392d1c17f406247c9|1794614400000|||app/components/issue/issue-details.hbs
-add|ember-template-lint|no-at-ember-render-modifiers|208|60|208|60|abf79c7125f997bd5c45140d3bf7a91ec98fcadd|1794614400000|||app/components/issue/issue-details.hbs
-add|ember-template-lint|no-at-ember-render-modifiers|371|83|371|83|944acb0bd57b5aa97ab8ea8fd5cb258e1476cd66|1794614400000|||app/components/issue/issue-details.hbs
-add|ember-template-lint|no-at-ember-render-modifiers|485|83|485|83|16d5f9673f37ba13556ed63d53bb3020431faff5|1794614400000|||app/components/issue/issue-details.hbs
-add|ember-template-lint|no-invalid-interactive|27|31|27|31|0d930796fd1e134a5790f1fc90cfd4b5724e519f|1794614400000|||app/components/issue/issue-details.hbs
-add|ember-template-lint|simple-unless|10|34|10|34|02b279bc993a1ee6632c7e6edf341a2aabc519cb|1794614400000|||app/components/issue/issue-details.hbs
 add|ember-template-lint|no-at-ember-render-modifiers|18|36|18|36|b3dcad222d2f4d722fdb6fc3d468cc5b3ce856b9|1794614400000|||app/components/issue/issue-planning.hbs
 add|ember-template-lint|link-href-attributes|6|6|6|6|998d9d50e5f86f499dcb51de60ef6516a303d7ea|1794614400000|||app/components/user-profile/social-links.hbs
 add|ember-template-lint|link-href-attributes|13|6|13|6|3f5db594764731e15af3850112a7051c53683327|1794614400000|||app/components/user-profile/social-links.hbs

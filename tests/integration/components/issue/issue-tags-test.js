@@ -39,13 +39,13 @@ module('Integration | Component | issue/issue-tags', function (hooks) {
 		await waitUntil(() => document.querySelector('[data-test-issue-tag]'));
 		assert.dom('[data-test-issue-tag="backend"]').exists();
 		assert.dom('[data-app-ui-tag-remove]').doesNotExist();
-		assert.dom('[data-test-issue-tags-add] .fa-plus').exists();
+		assert.dom('[data-add="tags"] .fa-plus').exists();
 		assert.dom('[data-test-tags-edit-modal]').doesNotExist();
 	});
 
 	test('the plus button opens the modal with the issue title', async function (assert) {
 		await render_();
-		await click('[data-test-issue-tags-add]');
+		await click('[data-add="tags"]');
 		assert.dom('[data-test-tags-edit-modal]').exists();
 		assert.dom('[data-test-tags-edit-modal] .app-ui-modal__title').hasText('Tags of #12');
 	});
@@ -54,13 +54,13 @@ module('Integration | Component | issue/issue-tags', function (hooks) {
 		this.allowed = [];
 		await render_();
 		await waitUntil(() => document.querySelector('[data-test-issue-tag]'));
-		assert.dom('[data-test-issue-tags-add]').doesNotExist();
+		assert.dom('[data-add="tags"]').doesNotExist();
 	});
 
 	test('with only tagged.delete the button is shown', async function (assert) {
 		this.allowed = ['tagged.delete'];
 		await render_();
 		await waitUntil(() => document.querySelector('[data-test-issue-tag]'));
-		assert.dom('[data-test-issue-tags-add]').exists();
+		assert.dom('[data-add="tags"]').exists();
 	});
 });

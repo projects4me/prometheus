@@ -39,6 +39,46 @@ export default class IssueIssueDetailsComponent extends AppComponent {
      */
     @tracked linksVersion = 0;
 
+    /**
+     * The open tab of the Discussion box: `conversation` or `activity`
+     *
+     * @property discussionTab
+     * @type String
+     * @private
+     */
+    @tracked discussionTab = 'conversation';
+
+    /**
+     * The open tab of the Time box: `spent` (time logs) or `estimates`
+     *
+     * @property timeTab
+     * @type String
+     * @private
+     */
+    @tracked timeTab = 'spent';
+
+    /**
+     * Opens a tab of the Discussion box
+     *
+     * @method selectDiscussionTab
+     * @param {String} tab The tab name
+     * @public
+     */
+    @action selectDiscussionTab(tab) {
+        this.discussionTab = tab;
+    }
+
+    /**
+     * Opens a tab of the Time box
+     *
+     * @method selectTimeTab
+     * @param {String} tab The tab name
+     * @public
+     */
+    @action selectTimeTab(tab) {
+        this.timeTab = tab;
+    }
+
     @action
     linksChanged() {
         this.linksVersion++;
@@ -193,6 +233,10 @@ export default class IssueIssueDetailsComponent extends AppComponent {
     constructor() {
         super(...arguments);
         this.newTimeLog = this.store.createRecord('timelog');
+        // An estimate opened from a notification (s_id) lives on the Estimates tab
+        if (this.args.s_id && this.issue?.estimated?.some?.((log) => String(log.id) === String(this.args.s_id))) {
+            this.timeTab = 'estimates';
+        }
     }
 
     /**
@@ -827,12 +871,14 @@ export default class IssueIssueDetailsComponent extends AppComponent {
     }
 
     /**
-     * This action is used to scroll to the comment.
+     * Scrolls to and highlights the element of the given type (set on insert of the target element).
      *
-     * @method scrollToComment
+     * @method scrollToElement
+     * @param {String} type conversation, spent, estimate or comment
+     * @param {HTMLElement} element
      * @public
      */
-    @action scrollToElement(element, type) {
+    @action scrollToElement(type, element) {
         let selectors = {
             'comment': `[data-comment-id="${this.args.s_id}"]`,
             'estimate': `[data-issue-estimate-id="${this.args.s_id}"]`,

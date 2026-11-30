@@ -77,7 +77,7 @@ export default function (assert) {
 				assert.ok(true, 'User clicked the watch button');
 			})
 			.when('User clicks add watcher button', async function () {
-				await click('[data-btn="add-watcher"]');
+				await click('[data-add="watcher"]');
 				assert.ok(true, 'User clicked add watcher button');
 			})
 			.when('User clicks add watcher for User_2', async function () {
@@ -106,7 +106,7 @@ export default function (assert) {
 				assert.dom('[data-btn="watcher"] .fa-eye').exists('Watch button shows eye icon');
 			})
 			.then('User should see add watcher button', async function () {
-				assert.dom('[data-btn="add-watcher"]').exists('Add watcher button should be visible');
+				assert.dom('[data-add="watcher"]').exists('Add watcher button should be visible');
 			})
 			.then('The watch button should be disabled', async function () {
 				assert.dom('[data-btn="watcher"]').hasAttribute('disabled');

@@ -146,6 +146,9 @@ Read one issue in full and work on it: change its status, discuss it, link it, l
   Estimates tab.
 - **Gap:** files show no image thumbnails on the canvas; keep `fileThumbnail` as the icon when present.
 
+## Built in aprom-5154
+Built on `AppUi::PageHead`, `AppUi::Box`, `AppUi::Tabs`, the key-value list, `AppUi::UserChip`, `AppUi::DottedAddButton` and `AppUi::EmptyState`; the two-column grid is `.issue-detail__layout`, one column from 860px down and in the quick view. Still to build, each its own issue: Link button in the action row (Link issue is the `+` tool of the Linked issues box), count on Linked issues, Copy link, Delete issue, in-place description edit, Estimated/Spent/Left totals, masked time input, per-box child queries and "load more", the Add watchers stack, and moving file delete into the preview modal (it stays a row icon).
+
 ## New (needs its own issue)
 - Delete issue and Copy link on the detail page: not in the app today (delete is only in the list's row menu).
 - Inline edit of the description from the Description box: not in the app today (description is edited on the edit

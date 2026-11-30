@@ -5,7 +5,7 @@ export const when = function () {
     return [
         {
             "User clicks on log time": (assert) => async function () {
-                await click('a#addLogTime');
+                await click('#addLogTime');
                 assert.ok(true, 'Time log dialog opened');
             }
         },
@@ -30,7 +30,7 @@ export const then = function () {
     return [
         {
             "Issue log is $expectedTimeLog": (assert) => async function (expectedTimeLog) {
-                assert.dom('span.log-entry').hasText(expectedTimeLog);  
+                assert.dom('.issue-detail__time-amount').hasText(expectedTimeLog);  
             }
         }
     ];

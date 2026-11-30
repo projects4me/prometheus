@@ -1,31 +1,13 @@
 /*
-  Issue::IssueDetails (app/components/issue/issue-details.hbs), scoped under its root class .issue (aprom-5092).
-  AppUi::Skeleton::IssueDetail has the same root class and uses the description, conversation and members rules.
-  The add-watchers modal is rendered outside the root, so .project-members-list stays global (no ancestor fits).
+  Issue::IssueDetails (app/components/issue/issue-details.hbs, docs/ui/screens/issues/issue-detail.md), under its root
+  class .issue (aprom-5154). AppUi::Skeleton::IssueDetail has the same root class and uses the description and
+  conversation rules. The add-watchers modal is rendered outside the root, so .project-members-list stays global.
+  The root also carries .issue-detail: two columns from 861px, one column below and in the quick view
+  (.issue-detail--single).
 */
 .issue {
-  .issue-details-assignee-row {
-    display: flex;
-    align-items: flex-start;
-  }
-
-  .issue-details-assignee {
-    flex: 0 0 auto;
-    max-width: var(--p4m-space-25pct); // the avatar steps down (@minSize) to fit
-    min-width: 70px; // the 40px m avatar plus the 15px gutter on both sides
-    padding: 0 15px;
-    text-align: center;
-    overflow-wrap: anywhere;
-  }
-
-  .issue-details-assignee-row > .issue-description {
-    flex: 1 1 auto;
-    min-width: 0;
-    padding: 0 15px;
-  }
-
   .issue-description {
-    overflow-wrap: break-word;
+    overflow-wrap: anywhere;
 
     img {
       max-width: 100%;
@@ -33,228 +15,163 @@
     }
   }
 
-  .issue-title {
-    width: var(--p4m-space-90pct);
-  }
+  .issue-conversation-section {
+    margin-top: 0;
 
-  // Status menu of the title badge
-  .issue-status {
-    display: inline-block;
-    cursor: pointer;
-    .dropdown-menu {
-      min-width: auto;
-      padding: var(--p4m-space-5) 0;
-      border-radius: 0.4rem;
-      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-    }
-
-    .dropdown-menu li {
-      padding: 0;
-
-      div {
-        padding: var(--p4m-space-8) var(--p4m-space-15);
-        display: block;
-        white-space: nowrap;
-
-        &:hover {
-          background-color: var(--p4m-grey-40);
-        }
-      }
-    }
-
-    i {
-      margin-left: var(--p4m-space-5);
+    .conversation-ui-comment-list .conversation-ui-comment-composer {
+      background: var(--p4m-color-surface);
     }
   }
+}
 
-  // The AI plan button in the toolbar
-  [data-btn="ai-plan"] {
-    i {
-      color: var(--p4m-color-warning);
-    }
+.issue-detail {
+  display: flex;
+  flex-direction: column;
+  gap: var(--p4m-space-16);
+
+  &__head {
+    margin-bottom: 0;
   }
 
-  // The watcher button and the add-watchers button over it, in the toolbar
-  .watcher-container {
+  &__key {
+    color: var(--p4m-color-text-muted);
+    font-size: var(--p4m-font-size-sm);
+  }
+
+  &__type,
+  &__priority {
     display: inline-flex;
     align-items: center;
-    gap: 0.25rem;
-    position: relative;
-
-    .btn-sm {
-      position: absolute;
-      top: var(--p4m-space-neg-3);
-      right: var(--p4m-space-6);
-      height: 0;
-      width: 0;
-      padding: 0;
-
-      // Specificity 0,3,1: beats the toolbar's button icon size (.toolbar-container .toolbar-actions button i,
-      // 0,2,2, later in this layer) without an important flag.
-      i {
-        font-size: var(--p4m-font-size-10);
-      }
-    }
+    gap: var(--p4m-space-4);
+    font-size: var(--p4m-font-size-sm);
   }
 
-  .issue-activities {
-    padding-left: var(--p4m-space-15);
-    padding-top: var(--p4m-space-15);
-    padding-bottom: var(--p4m-space-15);
-  }
-
-  .issue-conversation-section {
-    .conversation-ui-comment-list .conversation-ui-comment-composer {
-      background: var(--p4m-grey-0);
-    }
-    margin-top: 0;
-  }
-
-  .attachments .attachment-preview-link {
+  &__status-option {
     display: block;
-  }
+    width: 100%;
+    padding: var(--p4m-space-8) var(--p4m-space-12);
+    border: 0;
+    background: none;
+    text-align: left;
+    cursor: pointer;
 
-  // Assignee dropdown in the people box (.users-list holds Issue::AssigneeSelect)
-  .users-list {
-    .dropdown {
-      .users-list-name {
-        margin-right: var(--p4m-space-3);
-        cursor: pointer;
-      }
-
-      .dropdown-menu {
-        padding: 0;
-        li {
-          display: flex;
-          align-items: center;
-          padding: var(--p4m-space-5) var(--p4m-space-10);
-          color: var(--p4m-color-text);
-          text-decoration: none;
-          cursor: pointer;
-
-          &:hover,
-          &:focus {
-            background-color: var(--p4m-color-brand);
-            color: var(--p4m-grey-0);
-            outline: none;
-          }
-
-          &:focus-visible {
-            outline: 2px solid var(--p4m-color-brand);
-            outline-offset: -2px;
-          }
-        }
-      }
+    &:hover {
+      background: var(--p4m-color-brand-subtle);
     }
   }
 
-  // Time logs
-  .time-log {
-    list-style: none;
+  &__ai-icon {
+    width: 1.6rem;
+    height: 1.6rem;
+    color: var(--p4m-color-warning);
+  }
+
+  &__layout {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    gap: var(--p4m-space-16);
+    align-items: start;
+
+    @media (max-width: 860px) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  &--single &__layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  &__column {
+    display: flex;
+    flex-direction: column;
+    gap: var(--p4m-space-16);
+    min-width: 0;
+  }
+
+  &__person {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--p4m-space-8);
+  }
+
+  &__time-list,
+  &__files {
     margin: 0;
-    padding: 0 var(--p4m-space-5);
+    padding: 0;
+    list-style: none;
+  }
 
-    .item {
-      border-radius: var(--p4m-radius-3);
-      -webkit-box-shadow: var(--p4m-shadow-box);
-      box-shadow: var(--p4m-shadow-box);
-      background: var(--p4m-grey-0);
-      padding-bottom: 0;
-      margin-bottom: var(--p4m-space-5);
-    }
+  &__time-row,
+  &__file {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--p4m-space-8);
+    padding: var(--p4m-space-8) 0;
+    border-bottom: var(--p4m-border-width-1) solid var(--p4m-color-border);
 
-    .item:before,
-    .item:after {
-      content: " ";
-      display: table;
-    }
-
-    .item:after {
-      clear: both;
-    }
-
-    .user-title {
-      font-weight: var(--p4m-font-weight-600);
-    }
-
-    .time-log-user {
-      float: left;
-    }
-
-    .log-edit {
-      position: absolute;
-      right: 0;
-      margin-right: var(--p4m-space-20);
-      font-size: var(--p4m-font-size-14);
-      color: var(--p4m-color-text-disabled);
-      cursor: pointer;
-      &:hover {
-        color: var(--p4m-color-danger);
-      }
-    }
-
-    .no-entry {
-      text-align: center;
-      margin: var(--p4m-space-20);
-      color: var(--p4m-color-text-disabled);
-      font-style: italic;
-    }
-
-    .log-info {
-      margin-left: var(--p4m-space-60);
-
-      .log-description {
-        display: block;
-        color: var(--p4m-color-text);
-        max-height: 150px;
-        overflow-y: auto;
-        overflow-x: hidden;
-        white-space: normal;
-        overflow-wrap: anywhere;
-
-        img,
-        video {
-          max-width: 100%;
-          height: auto;
-        }
-
-        iframe {
-          max-width: 100%;
-        }
-
-        table {
-          display: block;
-          max-width: 100%;
-          overflow-x: auto;
-        }
-
-        pre {
-          white-space: pre-wrap;
-          overflow-x: auto;
-        }
-
-        ul,
-        ol {
-          padding-left: var(--p4m-space-20);
-        }
-      }
-
-      .log-entry {
-        font-size: var(--p4m-font-size-20);
-        padding: var(--p4m-space-15);
-      }
+    &:last-child {
+      border-bottom: 0;
     }
   }
 
-  .time-log-in-box > .item {
-    -webkit-box-shadow: var(--p4m-shadow-none);
-    box-shadow: var(--p4m-shadow-none);
-    border-radius: var(--p4m-radius-none);
-    border-bottom: var(--p4m-border-width-1) solid var(--p4m-grey-45);
+  &__time-info,
+  &__file-info {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
 
-    // The last row has no border, as .product-list-in-box gives it (legacy layer, which this layer overrides)
-    &:last-of-type {
-      border-bottom-width: 0;
+  &__time-amount {
+    margin-right: var(--p4m-space-8);
+    font-weight: var(--p4m-font-weight-bold);
+  }
+
+  &__time-date,
+  &__file-size {
+    color: var(--p4m-color-text-muted);
+    font-size: var(--p4m-font-size-sm);
+  }
+
+  &__time-description {
+    max-height: 15rem;
+    overflow: auto;
+    overflow-wrap: anywhere;
+
+    img,
+    video,
+    iframe {
+      max-width: 100%;
+      height: auto;
+    }
+
+    pre {
+      white-space: pre-wrap;
+    }
+  }
+
+  &__file-info {
+    display: flex;
+    flex-direction: column;
+  }
+
+  &__file-thumb {
+    width: 3.2rem;
+    height: 3.2rem;
+    object-fit: cover;
+    border-radius: var(--p4m-radius-3);
+  }
+
+  &__file-name {
+    justify-content: flex-start;
+    text-align: left;
+    overflow-wrap: anywhere;
+  }
+
+  @media (max-width: 600px) {
+    &__time-row,
+    &__file {
+      min-height: 4.4rem;
     }
   }
 }
