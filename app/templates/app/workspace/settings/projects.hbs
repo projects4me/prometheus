@@ -11,7 +11,7 @@
       </:tools>
       <:body>
         {{#if this.projectsError}}
-          <AppUi::EmptyState @icon="fa-exclamation-triangle" @message={{this.projectsError}} data-test-box-error />
+          <AppUi::EmptyState @icon="exclamation-triangle" @message={{this.projectsError}} data-test-box-error />
         {{else}}
         <AppUi::DataTable @columns={{this.columns}} @rows={{this.projects}} @sort={{this.sort}} @order={{this.order}} @onSort={{this.sortData}}>
           <:cell as |project column|>
@@ -64,7 +64,7 @@
           {{t "views.app.workspace.settings.members.sharing" count=this.model.projectCount}}
         </AppUi::Callout>
         {{#if this.membersError}}
-          <AppUi::EmptyState @icon="fa-exclamation-triangle" @message={{this.membersError}} data-test-box-error />
+          <AppUi::EmptyState @icon="exclamation-triangle" @message={{this.membersError}} data-test-box-error />
         {{else}}
         <AppUi::DataTable @columns={{this.memberColumns}} @rows={{this.members}} @sort="Workspacemember.userName" @order={{this.memberOrder}} @onSort={{this.sortMembers}}>
           <:cell as |member column|>

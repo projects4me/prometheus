@@ -4,6 +4,7 @@
 
 import PrometheusController from "prometheus/controllers/prometheus";
 import { action } from '@ember/object';
+import { priorityIconSvg } from 'prometheus/utils/icon-svg';
 import { issueStatusLabel } from 'prometheus/utils/issue-status/label';
 
 /**
@@ -108,29 +109,6 @@ export default class AppProjectCalendarController extends PrometheusController {
      * @public
      */
     getPriorityHTML(priority) {
-        let HTML = '';
-        switch (priority) {
-            case 'blocker':
-                HTML += '<i class="fa fa-ban"></i>';
-                break;
-            case 'critical':
-                HTML += '<i class="fa fa-angle-double-up"></i>';
-                break;
-            case 'high':
-                HTML += '<i class="fa fa-arrow-up"></i>';
-                break;
-            case 'medium':
-                HTML += '<i class="fa fa-dot-circle-o"></i>';
-                break;
-            case 'low':
-                HTML += '<i class="fa fa-arrow-down"></i>';
-                break;
-            case 'lowest':
-                HTML += '<i class="fa fa-angle-double-down"></i>';
-                break;
-            default:
-                break;
-        }
-        return HTML;
+        return priorityIconSvg(priority);
     }
 }

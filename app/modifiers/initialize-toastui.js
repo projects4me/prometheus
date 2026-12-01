@@ -9,6 +9,7 @@ import Editor from '@toast-ui/editor';
 import Tribute from "tributejs";
 import format from "prometheus/utils/data/format";
 import Icon from "prometheus/utils/ui/priority-icon";
+import { iconSvg } from "prometheus/utils/icon-svg";
 import { service } from "@ember/service";
 import $ from 'jquery';
 import Logger from 'js-logger';
@@ -615,7 +616,7 @@ export default class ToastEditor extends Modifier {
                     return (
                         '<span class="issue" contenteditable="false" id="#"><a class="' + item.original.status + ' app-ui-status-label" href="/app/project/' +
                         item.original.projectShortcode + '/issue/' + item.original.number +
-                        '"><i class="fa fa-' + iconClass + '"></i> #' +
+                        '">' + iconSvg(iconClass) + ' #' +
                         item.original.number + ' - ' + item.original.name +
                         "</a></span>"
                     );

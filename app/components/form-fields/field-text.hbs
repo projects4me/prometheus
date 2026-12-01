@@ -40,11 +40,11 @@
           <AppUi::Icon @name="pencil" />
         </span>
         <span class="form-field__feedback save">
-          <i class="fa fa-check" data-btn="save" {{on "mousedown" @save}}></i>
+          <button type="button" data-btn="save" aria-label={{t "global.form.save"}} {{on "mousedown" @save}}><AppUi::Icon @name="check" /></button>
         </span>
 
         <span class="form-field__feedback revert">
-          <i class="fa fa-close" data-btn="close" {{on "mousedown" @reset}}></i>
+          <button type="button" data-btn="close" aria-label={{t "global.form.cancel"}} {{on "mousedown" @reset}}><AppUi::Icon @name="times" /></button>
         </span>
       {{/if}}
     </div>
