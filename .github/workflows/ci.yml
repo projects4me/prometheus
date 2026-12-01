@@ -23,14 +23,14 @@ jobs:
       uses: actions/cache@v3
       with:
         path: node_modules
-        # Keyed on package.json, so a dependency change misses the cache and reinstalls.
-        key: npm-node22-${{ hashFiles('package.json') }}
+        # Keyed on package-lock.json, so a dependency change misses the cache and reinstalls.
+        key: npm-node22-${{ hashFiles('package-lock.json') }}
 
     - name: Install Node modules
       if: ${{ steps.cache.outputs.cache-hit != 'true' }}
       run: |
         rm -rf node_modules/
-        npm install --no-audit --no-fund
+        npm ci --no-audit --no-fund
 
     # Recorded violations (eslint-suppressions.json, .lint-todo) pass; only new ones fail the build.
     - name: Lint JavaScript
