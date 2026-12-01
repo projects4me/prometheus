@@ -23,12 +23,6 @@
   touch-action: none;
   user-select: none;
 
-  /* the grip: fa-ellipsis-v */
-  &::before {
-    content: '\f142';
-    font-family: FontAwesome;
-  }
-
   &:hover,
   &:focus,
   &.is-dragging {

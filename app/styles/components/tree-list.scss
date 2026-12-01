@@ -32,15 +32,11 @@
   }
 }
 
-.wiki-list-parent > a::before {
-  content: "\f107";
-  font-family: FontAwesome;
+.wiki-list-parent > a > .wiki-list-marker {
   margin-right: var(--p4m-space-6);
 }
 
-.wiki-list-no-parent > a::before {
-  content: "\f111";
-  font-family: FontAwesome;
+.wiki-list-no-parent > a > .wiki-list-marker {
   font-size: var(--p4m-font-size-10);
   margin-right: var(--p4m-space-8);
 }

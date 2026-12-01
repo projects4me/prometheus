@@ -64,26 +64,26 @@
 
 // The select inputs' option icons.
 .select-input {
-  .fa {
+  .app-ui-icon {
     margin-right: 0.5rem;
   }
-  .fa-ban {
+  [data-icon="ban"] {
     color: var(--p4m-color-danger);
   }
-  .fa-angle-double-up {
+  [data-icon="angle-double-up"] {
     color: var(--p4m-color-danger);
     font-weight: bold;
   }
-  .fa-arrow-up {
+  [data-icon="arrow-up"] {
     color: var(--p4m-color-status-closed);
   }
-  .fa-dot-circle-o {
+  [data-icon="dot-circle-o"] {
     color: var(--p4m-color-brand);
   }
-  .fa-arrow-down {
+  [data-icon="arrow-down"] {
     color: var(--p4m-color-status-done);
   }
-  .fa-angle-double-down {
+  [data-icon="angle-double-down"] {
     color: var(--p4m-green-675);
     font-weight: bold;
   }

@@ -1,11 +1,11 @@
 {{#each-in @lists as |key item|}}
   {{#if (object-empty item.nodes)}}
     <li class="wiki-list-no-parent">
-      <a href="javascript:void(0);" {{on "click" (fn this.loadWiki item.name)}}>{{item.name}}</a>
+      <a href="javascript:void(0);" {{on "click" (fn this.loadWiki item.name)}}><AppUi::Icon @name="circle" class="wiki-list-marker" />{{item.name}}</a>
     </li>
   {{else}}
     <li class="wiki-list-parent">
-      <a href="javascript:void(0);" {{on "click" (fn this.loadWiki item.name)}}>{{item.name}}</a>
+      <a href="javascript:void(0);" {{on "click" (fn this.loadWiki item.name)}}><AppUi::Icon @name="angle-down" class="wiki-list-marker" />{{item.name}}</a>
       <ul>
         <TreeList @lists={{item.nodes}} />
       </ul>

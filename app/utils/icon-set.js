@@ -77,6 +77,7 @@ export const ICONS = {
   // Directions
   'angle-left': { d: 'M14 7l-5 5 5 5' },
   'angle-right': { d: 'M10 7l5 5-5 5' },
+  'angle-down': { d: 'M7 10l5 5 5-5' },
   'angle-double-left': { d: 'M12 7l-5 5 5 5M18 7l-5 5 5 5' },
   'angle-double-right': { d: 'M6 7l5 5-5 5M12 7l5 5-5 5' },
   'angle-double-up': { d: 'M7 12l5-5 5 5M7 18l5-5 5 5' },

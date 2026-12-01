@@ -87,14 +87,6 @@
       }
     }
 
-    &.is-selected:not(:has(.fa-check))::after,
-    &.active:not(:has(.fa-check))::after,
-    &[aria-selected="true"]:not(:has(.fa-check))::after {
-      content: "\f00c";
-      font-family: var(--p4m-font-family-fontawesome);
-      margin-left: var(--p4m-space-8);
-    }
-
     // The label part of a row cuts off with an ellipsis; icons and checks keep their size.
     > span {
       min-width: 0;
