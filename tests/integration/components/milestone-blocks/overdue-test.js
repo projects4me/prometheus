@@ -20,7 +20,7 @@ module('Integration | Component | milestone-blocks/overdue', function (hooks) {
             />
         `);
 
-        assert.dom('i.fa.fa-exclamation-triangle').exists();
+        assert.dom('[data-icon="exclamation-triangle"]').exists();
         assert.dom("[data-milestone-status='overdue']").exists();
         assert.dom("[data-milestone-status='overdue']").hasAttribute('data-test-stat-tile', 'danger');
         assert.dom('[data-test-stat-tile-label]').includesText(' - (');

@@ -47,7 +47,7 @@ module('Integration | Component | ez-search/applied-filters', function (hooks) {
         assert.dom('[data-ez-chip="c4"]').hasText('Start date between: 2026-05-01 and 2026-08-31');
         assert.dom('[data-ez-chip="g2"]').hasText('Any of: Type: Bug, Priority: High');
         assert.dom('[data-ez-chip="c2"] strong').hasText('New');
-        assert.dom('[data-ez-chip="c2"] .fa-times').exists();
+        assert.dom('[data-ez-chip="c2"] [data-icon="times"]').exists();
     });
 
     test('incomplete conditions get no chip', async function (assert) {

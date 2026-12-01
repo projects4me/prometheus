@@ -103,7 +103,7 @@ module('Integration | Component | ez-search', function (hooks) {
 
         assert.dom(INPUT).hasValue('((Issue.status : done))');
         await click('.app-ui-dropdown__trigger');
-        assert.dom('[data-ez-saved-item] .fa-check').exists();
+        assert.dom('[data-ez-saved-item] [data-icon="check"]').exists();
     });
 
     test('Search applies with the base query ANDed in', async function (assert) {
@@ -213,7 +213,7 @@ module('Integration | Component | ez-search', function (hooks) {
 
         assert.dom(INPUT).hasValue('((Issue.status : done))');
         await click('.app-ui-dropdown__trigger');
-        assert.dom('[data-ez-saved-item] .fa-check').exists();
+        assert.dom('[data-ez-saved-item] [data-icon="check"]').exists();
     });
 
     test('@query wins over @activeSavedSearchId but the mark stays', async function (assert) {
@@ -223,7 +223,7 @@ module('Integration | Component | ez-search', function (hooks) {
 
         assert.dom(INPUT).hasValue('((Issue.status : new))');
         await click('.app-ui-dropdown__trigger');
-        assert.dom('[data-ez-saved-item] .fa-check').exists();
+        assert.dom('[data-ez-saved-item] [data-icon="check"]').exists();
     });
 
     test('picking a saved search reports it and applies; picking it again reports null', async function (assert) {
@@ -282,7 +282,7 @@ module('Integration | Component | ez-search', function (hooks) {
         assert.dom('[data-ez-saved-edited]').exists();
         assert.deepEqual(this.changes, []);
         await click('.app-ui-dropdown__trigger');
-        assert.dom('[data-ez-saved-item] .fa-check').exists();
+        assert.dom('[data-ez-saved-item] [data-icon="check"]').exists();
     });
 
     test('the edited menu offers Update and Save as new only for given callbacks, and Revert', async function (assert) {
@@ -381,12 +381,12 @@ module('Integration | Component | ez-search', function (hooks) {
             assert.dom('[data-ez-search]').hasClass('ez-search--narrow');
             assert.dom('[data-ez-saved-icon]').hasAttribute('title', 'Done ones');
             assert.dom('[data-ez-saved-name]').doesNotExist();
-            assert.dom('[data-ez-builder-toggle] .fa-sliders').exists();
+            assert.dom('[data-ez-builder-toggle] [data-icon="sliders"]').exists();
             assert.dom('[data-ez-builder-toggle] span').doesNotExist();
             assert.dom('[data-ez-builder-toggle]').hasAttribute('title').hasAttribute('aria-label');
-            assert.dom('[data-ez-search-apply] .fa-search').exists();
+            assert.dom('[data-ez-search-apply] [data-icon="search"]').exists();
             assert.dom('[data-ez-search-apply]').hasAttribute('title').hasAttribute('aria-label');
-            assert.dom('[data-ez-search-clear] .fa-times').exists();
+            assert.dom('[data-ez-search-clear] [data-icon="times"]').exists();
             assert.dom('[data-ez-search-clear]').hasAttribute('title').hasAttribute('aria-label');
         });
 
@@ -395,7 +395,7 @@ module('Integration | Component | ez-search', function (hooks) {
 
             assert.dom('[data-ez-search]').doesNotHaveClass('ez-search--narrow');
             assert.dom('[data-ez-search-apply]').hasText('Search');
-            assert.dom('[data-ez-search-apply] .fa-search').doesNotExist();
+            assert.dom('[data-ez-search-apply] [data-icon="search"]').doesNotExist();
             assert.dom('[data-ez-search-clear]').hasText('Clear');
         });
 
@@ -403,7 +403,7 @@ module('Integration | Component | ez-search', function (hooks) {
             this.boxStyle = htmlSafe('width: 300px');
             await render(hbs`<div style={{this.boxStyle}}><EzSearch @schema={{this.schema}} @savedSearches={{this.saved}} @aclContext="issue.read" /></div>`);
             await waitUntil(() => document.querySelector('[data-ez-search]').classList.contains('ez-search--narrow'));
-            assert.dom('[data-ez-search-apply] .fa-search').exists();
+            assert.dom('[data-ez-search-apply] [data-icon="search"]').exists();
 
             this.set('boxStyle', htmlSafe('width: 900px'));
             await waitUntil(() => !document.querySelector('[data-ez-search]').classList.contains('ez-search--narrow'));

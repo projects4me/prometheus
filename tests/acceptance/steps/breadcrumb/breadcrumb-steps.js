@@ -16,7 +16,7 @@ const selectors = {
     breadcrumbItem: 'ol.bread-crumb__list li',
     breadcrumbLink: 'ol.bread-crumb__list li a',
     breadcrumbActive: 'ol.bread-crumb__list li.bread-crumb__item--current',
-    breadcrumbIcon: 'ol.bread-crumb__list li i.fa'
+    breadcrumbIcon: 'ol.bread-crumb__list li [data-icon]'
 };
 
 export default function(assert) {
@@ -112,11 +112,11 @@ export default function(assert) {
             );
             
             const item = breadcrumbItems[itemIndex];
-            const icon = item.querySelector(`i.fa-${iconName}`);
+            const icon = item.querySelector(`[data-icon="${iconName}"]`);
             
             assert.ok(
                 icon,
-                `Breadcrumb item ${itemIndex} should have icon "fa-${iconName}", but ${icon ? 'found' : 'not found'}`
+                `Breadcrumb item ${itemIndex} should have icon "${iconName}", but ${icon ? 'found' : 'not found'}`
             );
         }).
         then('Breadcrumb item $index should be linkable', function (index) {

@@ -36,11 +36,11 @@ module('Integration | Component | developer/demos/display', function (hooks) {
 		await render(hbs`<Developer::Demos::Icon @entry={{this.entry}} />`);
 		assert.dom('[data-test-demo-icon]').exists({ count: Object.keys(ICONS).length });
 		assert.dom('[data-test-demo-icon][data-icon-unknown]').doesNotExist();
-		assert.dom('[data-demo-icon-row="users"] [data-test-demo-icon]').hasClass('fa-users');
+		assert.dom('[data-demo-icon-row="users"] [data-test-demo-icon]').hasAttribute('data-icon', 'users');
 		assert.dom('[data-test-demo-icon-size="5x"]').hasClass('fa-5x');
 		assert.dom('[data-test-demo-icon-spin]').hasClass('fa-spin');
 		assert.dom('[data-test-demo-icon-labelled] .sr-only').hasText('Delete');
-		assert.dom('[data-test-demo-icon-passthrough]').hasClass('fa-times');
+		assert.dom('[data-test-demo-icon-passthrough]').hasAttribute('data-icon', 'times');
 		assert.dom('[data-test-demo-icon-passthrough]').hasClass('developer-danger');
 
 		await click('[data-control-icon-size] [data-size="2x"]');

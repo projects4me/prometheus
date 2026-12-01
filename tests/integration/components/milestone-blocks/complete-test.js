@@ -20,7 +20,7 @@ module('Integration | Component | milestone-blocks/complete', function (hooks) {
             />
         `);
 
-        assert.dom('i.fa.fa-check').exists();
+        assert.dom('[data-icon="check"]').exists();
         assert.dom("[data-milestone-status='complete']").exists();
     });
 });

@@ -18,6 +18,6 @@ module('Integration | Component | milestone-blocks/index', function (hooks) {
             />
         `);
 
-        assert.dom('i.fa.fa-bullseye').exists();
+        assert.dom('[data-icon="bullseye"]').exists();
     });
 });

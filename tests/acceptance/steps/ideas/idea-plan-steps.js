@@ -61,14 +61,14 @@ export const then = function () {
         {
             "The plan has the wide column": (assert) => async function () {
                 assert.dom('.idea-page').hasClass('idea-page--review');
-                assert.dom('[data-idea-plan-review] .fa-compress').exists();
+                assert.dom('[data-idea-plan-review] [data-icon="compress"]').exists();
                 assert.equal(new URL(currentURL(), window.location.origin).searchParams.get('view'), 'plan');
             }
         },
         {
             "The conversation has the wide column": (assert) => async function () {
                 assert.dom('.idea-page').doesNotHaveClass('idea-page--review');
-                assert.dom('[data-idea-plan-review] .fa-expand').exists();
+                assert.dom('[data-idea-plan-review] [data-icon="expand"]').exists();
                 assert.notOk(new URL(currentURL(), window.location.origin).searchParams.has('view'));
             }
         },

@@ -21,7 +21,7 @@ module('Integration | Component | milestone-blocks/closed', function (hooks) {
             />
         `);
 
-        assert.dom('i.fa.fa-times').exists();
+        assert.dom('[data-icon="times"]').exists();
         assert.dom("[data-milestone-status='closed']").exists();
     });
 });

@@ -87,11 +87,11 @@ export default function (assert) {
 				assert.ok(true, 'User clicked add watcher for User_2');
 			})
 			.then('The issue should be marked as watched', async function () {
-				assert.dom('[data-btn="watcher"] .fa-eye-slash').exists();
+				assert.dom('[data-btn="watcher"] [data-icon="eye-slash"]').exists();
 				assert.ok(true, 'Issue is marked as watched');
 			})
 			.then('The issue should be marked as not watched', async function () {
-				assert.dom('[data-btn="watcher"] .fa-eye').exists();
+				assert.dom('[data-btn="watcher"] [data-icon="eye"]').exists();
 				assert.ok(true, 'Issue is marked as not watched');
 			})
 			.then('User should see success message "$message"', async function (message) {
@@ -100,10 +100,10 @@ export default function (assert) {
 				assert.ok(true, `Success message "${message}" should be displayed`);
 			})
 			.then('The watch button should show eye-slash icon', async function () {
-				assert.dom('[data-btn="watcher"] .fa-eye-slash').exists('Watch button shows eye-slash icon');
+				assert.dom('[data-btn="watcher"] [data-icon="eye-slash"]').exists('Watch button shows eye-slash icon');
 			})
 			.then('The watch button should show eye icon', async function () {
-				assert.dom('[data-btn="watcher"] .fa-eye').exists('Watch button shows eye icon');
+				assert.dom('[data-btn="watcher"] [data-icon="eye"]').exists('Watch button shows eye icon');
 			})
 			.then('User should see add watcher button', async function () {
 				assert.dom('[data-add="watcher"]').exists('Add watcher button should be visible');

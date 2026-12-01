@@ -60,7 +60,7 @@ export default function (assert) {
 		assert.ok(lane.classList.contains('task-board__lane--collapsed'), `${status} lane should be collapsed`);
 		assert.ok(head.classList.contains('task-board__head--collapsed'), `${status} lane header should be collapsed`);
 		assert.notOk(lane.querySelector(':scope > .task-board__cards').offsetParent, 'Cards of a collapsed lane are hidden');
-		assert.ok(head.querySelector('.fa-angle-right'), 'Collapsed lane shows the expand button');
+		assert.ok(head.querySelector('[data-icon="angle-right"]'), 'Collapsed lane shows the expand button');
 	})
 
 	/**
@@ -104,7 +104,7 @@ export default function (assert) {
 		let head = document.querySelector(`[data-lane-toggle="${status}"]`).closest('.task-board__head');
 		let lane = document.querySelector(`.task-board__lane[data-lane-name="${status}"]`);
 		assert.notOk(lane.classList.contains('task-board__lane--collapsed'), `${status} lane should be expanded`);
-		assert.ok(head.querySelector('.fa-angle-left'), 'Expanded lane shows the collapse button');
+		assert.ok(head.querySelector('[data-icon="angle-left"]'), 'Expanded lane shows the collapse button');
 	})
 
 	/**
