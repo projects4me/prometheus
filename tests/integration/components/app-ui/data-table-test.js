@@ -192,7 +192,7 @@ module('Integration | Component | app-ui/data-table', function (hooks) {
 
 	test('row actions are icon buttons next to the more menu', async function (assert) {
 		await render(hbs`<AppUi::DataTable @columns={{this.columns}} @rows={{this.rows}}>
-			<:rowActions as |record|><button type="button" class="row-action" title="Edit" aria-label="Edit" data-test-edit={{record.id}}><i class="fa fa-pencil"></i></button></:rowActions>
+			<:rowActions as |record|><button type="button" class="row-action" title="Edit" aria-label="Edit" data-test-edit={{record.id}}><AppUi::Icon @name="pencil" /></button></:rowActions>
 			<:moreActions as |record|><button type="button">Del {{record.id}}</button></:moreActions>
 		</AppUi::DataTable>`);
 		assert.dom('[data-test-data-table-row="1"] td.app-ui-data-table__actions .row-action').exists();
@@ -249,7 +249,7 @@ module('Integration | Component | app-ui/data-table', function (hooks) {
 			await render(hbs`<AppUi::DataTable @columns={{this.columns}} @rows={{this.treeRows}} @depthKey="level"
 				@isExpandable={{this.isExpandable}} @expandedIds={{this.expandedIds}} @loadingIds={{this.loadingIds}} />`);
 			assert.dom('[data-test-data-table-row="r1"] [data-test-data-table-toggle] i').hasAttribute('data-icon', 'spinner');
-			assert.dom('[data-test-data-table-row="r1"] [data-test-data-table-toggle] i').hasClass('fa-spin');
+			assert.dom('[data-test-data-table-row="r1"] [data-test-data-table-toggle] i').hasClass('app-ui-icon--spin');
 			assert.dom('[data-test-data-table-row="r1"] [data-test-data-table-toggle]').hasAttribute('aria-busy', 'true');
 			this.set('loadingIds', []);
 			await settled();

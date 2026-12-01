@@ -26,7 +26,7 @@ export default class AttachmentIconComponent extends Component {
     }
 
     /**
-     * Name of the icon (without the fa- prefix) for the mime provided.
+     * Name of the icon for the mime provided.
      * 
      * @method get
      * @returns String

@@ -37,13 +37,13 @@ const APP_ICON_NAMES = [
 module('Integration | Component | app-ui/icon', function (hooks) {
   setupRenderingTest(hooks);
 
-  test('it draws the line icon inside the Font Awesome element, hidden from assistive technology', async function (assert) {
+  test('it draws the line icon inside the icon element, hidden from assistive technology', async function (assert) {
     await render(hbs`<AppUi::Icon @name="users" />`);
 
     assert.dom('i').exists({ count: 1 });
     assert.strictEqual(
       this.element.querySelector('i').getAttribute('class'),
-      'app-ui-icon fa fa-users',
+      'app-ui-icon',
     );
     assert.dom('i').hasAttribute('aria-hidden', 'true');
     assert.dom('i').hasText('');
@@ -67,7 +67,7 @@ module('Integration | Component | app-ui/icon', function (hooks) {
   test('an alias draws the icon it stands for', async function (assert) {
     await render(hbs`<AppUi::Icon @name="trash-o" />`);
 
-    assert.dom('i').hasClass('fa-trash-o');
+    assert.dom('i').hasAttribute('data-icon', 'trash-o');
     assert.strictEqual(this.element.querySelector('i svg path').getAttribute('d'), ICONS.trash.d);
   });
 
@@ -101,23 +101,8 @@ module('Integration | Component | app-ui/icon', function (hooks) {
     assert.deepEqual(unknown, [], 'no icon name falls back');
   });
 
-  test('it strips a leading fa- from the name', async function (assert) {
-    this.set('name', 'fa-cog');
-    await render(hbs`<AppUi::Icon @name={{this.name}} />`);
-    assert.strictEqual(
-      this.element.querySelector('i').getAttribute('class'),
-      'app-ui-icon fa fa-cog',
-    );
-
-    this.set('name', 'bell');
-    assert.strictEqual(
-      this.element.querySelector('i').getAttribute('class'),
-      'app-ui-icon fa fa-bell',
-    );
-  });
-
   test('it carries the bare icon name as data-icon', async function (assert) {
-    this.set('name', 'fa-cog');
+    this.set('name', 'cog');
     await render(hbs`<AppUi::Icon @name={{this.name}} />`);
     assert.dom('i').hasAttribute('data-icon', 'cog');
 
@@ -128,40 +113,40 @@ module('Integration | Component | app-ui/icon', function (hooks) {
     assert.dom('i').doesNotHaveAttribute('data-icon');
   });
 
-  test('@fixedWidth adds fa-fw', async function (assert) {
+  test('@fixedWidth adds app-ui-icon--fw', async function (assert) {
     await render(hbs`<AppUi::Icon @name="users" @fixedWidth={{true}} />`);
-    assert.dom('i').hasClass('fa-fw');
+    assert.dom('i').hasClass('app-ui-icon--fw');
   });
 
-  test('@spin adds fa-spin', async function (assert) {
+  test('@spin adds app-ui-icon--spin', async function (assert) {
     await render(hbs`<AppUi::Icon @name="refresh" @spin={{true}} />`);
-    assert.dom('i').hasClass('fa-spin');
+    assert.dom('i').hasClass('app-ui-icon--spin');
   });
 
-  test('@size adds each Font Awesome size and ignores unknown ones', async function (assert) {
+  test('@size adds each size and ignores unknown ones', async function (assert) {
     this.set('size', 'lg');
     await render(hbs`<AppUi::Icon @name="users" @size={{this.size}} />`);
-    assert.dom('i').hasClass('fa-lg');
+    assert.dom('i').hasClass('app-ui-icon--lg');
 
     for (let size of ['2x', '3x', '4x', '5x']) {
       this.set('size', size);
-      assert.dom('i').hasClass(`fa-${size}`);
+      assert.dom('i').hasClass(`app-ui-icon--${size}`);
     }
 
     this.set('size', 'huge');
     assert.strictEqual(
       this.element.querySelector('i').getAttribute('class'),
-      'app-ui-icon fa fa-users',
+      'app-ui-icon',
     );
   });
 
   test('the arguments combine in a fixed order', async function (assert) {
     await render(
-      hbs`<AppUi::Icon @name="fa-spinner" @fixedWidth={{true}} @spin={{true}} @size="2x" />`,
+      hbs`<AppUi::Icon @name="spinner" @fixedWidth={{true}} @spin={{true}} @size="2x" />`,
     );
     assert.strictEqual(
       this.element.querySelector('i').getAttribute('class'),
-      'app-ui-icon fa fa-spinner fa-fw fa-spin fa-2x',
+      'app-ui-icon app-ui-icon--fw app-ui-icon--spin app-ui-icon--2x',
     );
   });
 
@@ -180,8 +165,8 @@ module('Integration | Component | app-ui/icon', function (hooks) {
       hbs`<AppUi::Icon @name="times" class="danger push-end" title="Remove" data-test-icon {{on "click" this.onClick}} />`,
     );
 
-    assert.dom('[data-test-icon]').hasClass('fa');
-    assert.dom('[data-test-icon]').hasClass('fa-times');
+    assert.dom('[data-test-icon]').hasClass('app-ui-icon');
+    assert.dom('[data-test-icon]').hasAttribute('data-icon', 'times');
     assert.dom('[data-test-icon]').hasClass('danger');
     assert.dom('[data-test-icon]').hasClass('push-end');
     assert.dom('[data-test-icon]').hasAttribute('title', 'Remove');

@@ -109,7 +109,7 @@ module('Integration | Component | app-ui/modal', function (hooks) {
         confirmButton.click();
         confirmButton.click();
         await waitFor(`${DIALOG} [data-btn="save"] [data-icon="spinner"]`);
-        assert.dom(`${DIALOG} [data-btn="save"] [data-icon="spinner"]`).hasClass('fa-spin');
+        assert.dom(`${DIALOG} [data-btn="save"] [data-icon="spinner"]`).hasClass('app-ui-icon--spin');
 
         assert.strictEqual(this.confirmed, 1, 'the second click is ignored');
         assert.dom(`${DIALOG} [data-btn="save"]`).isDisabled();

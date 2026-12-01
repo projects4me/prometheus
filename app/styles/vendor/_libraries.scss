@@ -2,10 +2,6 @@
 // Layer: vendor. Third-party library CSS, loaded with meta.load-css, and our overrides of it, in the order app.scss had them.
 @use 'sass:meta';
 
-// Icon fonts
-@include meta.load-css('node_modules/ionicons/dist/scss/ionicons.scss');
-@include meta.load-css('node_modules/font-awesome/scss/font-awesome.scss');
-
 // ember-power-select and ember-basic-dropdown, with our theme
 @include meta.load-css('power-select.scss');
 

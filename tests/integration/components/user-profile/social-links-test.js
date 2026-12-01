@@ -56,7 +56,7 @@ module('Integration | Component | user-profile/social-links', function (hooks) {
 
             assert.dom(anchorTagSelector).hasText(`${answer.userName}`);
 
-            assert.dom(iTagSelector).hasClass(`fa-${answer.socialMediaName}`);
+            assert.dom(iTagSelector).hasAttribute('data-icon', answer.socialMediaName);
         });
     });
 });

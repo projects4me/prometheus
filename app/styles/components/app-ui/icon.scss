@@ -2,21 +2,38 @@
  * Projects4Me Copyright (c) 2017. Licensing : http://legal.projects4.me/LICENSE.txt. Do not remove this line
  */
 
-// AppUi::Icon (aprom-5115): the D3 line icons, 16px at the 14px base size, drawn in currentColor.
-// The element keeps the Font Awesome classes (fa, fa-<name>, fa-fw, fa-spin, fa-<size>) that callers style and
-// select on until step 8; the root class hides the Font Awesome glyph and draws the inline SVG instead. The sizes
-// scale with the font size, so fa-lg and fa-2x…5x still work. The `i` raises the specificity above Font Awesome's
-// `.fa` and `.fa-<name>:before`, so the glyph stays hidden whatever the import order.
-// TODO(step 8, Font Awesome removal): drop the `::before` rule and move the fa-fw, fa-spin and fa-<size> rules here.
-i.app-ui-icon {
+// AppUi::Icon (aprom-5115): the D3 line icons, 16px at the 14px base size, drawn in currentColor. The BEM modifiers
+// are --fw (fixed width), --spin and the sizes --lg and --2x…--5x, which scale with the font size.
+.app-ui-icon {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   vertical-align: -0.21em;
 
-  &::before {
-    content: none;
+  &--fw {
+    width: calc(18em / 14);
+    text-align: center;
   }
+
+  &--spin {
+    animation: app-ui-icon-spin 2s infinite linear;
+  }
+
+  &--lg {
+    font-size: calc(4em / 3);
+    line-height: 0.75;
+    vertical-align: -15%;
+  }
+
+  &--2x { font-size: 2em; }
+  &--3x { font-size: 3em; }
+  &--4x { font-size: 4em; }
+  &--5x { font-size: 5em; }
+}
+
+@keyframes app-ui-icon-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(359deg); }
 }
 
 .app-ui-icon-svg {

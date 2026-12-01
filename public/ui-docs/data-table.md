@@ -12,10 +12,10 @@ Used in the Agents and Workflows lists. AppUi::Table (the older table with loadi
 
 - Phase 4 (aprom-5142): BEM classes under the root `app-ui-data-table` (`__table`, `__row`, `__cell`, `__cell--<role>`, `__select`, `__actions`, `__group`, `__sort-bar`), tokens only. Rows on the surface, hover on the hover surface, a selected row on the brand tint, headings in caption type.
 - Width: the root is a size container, so the table follows the width of the box it is in, not the viewport. At 980px or narrower `lo` columns hide. When it is still too wide the table scrolls sideways inside the root with the select and main columns sticky on the left; the page never scrolls. At 600px or narrower each row is a card: the check top-left, the main column as the title with the row actions on the right, then the other columns as `Label: value` pairs (`opt` columns without a label, in the muted meta line; `end` columns on the right). The header row is hidden and a sort bar (a dropdown of the sortable columns and an order button) takes its place.
-- Selection: each row has the QuickList check button (fa-square-o, fa-check-square in the primary colour, aria-pressed) and a selected row gets the brand tint (class is-selected). The header select-all is QuickList::SelectAll and shows none, some or all of the rows shown.
-- Tree rows: the first cell is indented one 16px step per level below the top (class app-ui-data-table__cell--depth-N) and starts with a caret button (fa-caret-right closed, fa-caret-down open, aria-expanded); a row that is loading its next level shows fa-spinner fa-spin in its place. Rows without children keep a blank space of the caret's width so names line up.
+- Selection: each row has the QuickList check button (square-o, check-square in the primary colour, aria-pressed) and a selected row gets the brand tint (class is-selected). The header select-all is QuickList::SelectAll and shows none, some or all of the rows shown.
+- Tree rows: the first cell is indented one 16px step per level below the top (class app-ui-data-table__cell--depth-N) and starts with a caret button (caret-right closed, caret-down open, aria-expanded); a row that is loading its next level shows a spinning spinner icon in its place. Rows without children keep a blank space of the caret's width so names line up.
 - Current row: the pinned row (class app-ui-data-table__row--current) has the muted surface, bold text and a top and bottom border, with no caret and no row actions.
-- Row actions: icon-only, muted, the hover surface and the brand colour on hover, right-aligned with one gap. The more-actions button is fa-ellipsis-v in the same style.
+- Row actions: icon-only, muted, the hover surface and the brand colour on hover, right-aligned with one gap. The more-actions button is ellipsis-v in the same style.
 - Loading: with @isLoading five skeleton rows in the shape of the columns replace the rows and the root has aria-busy.
 
 ## Arguments
@@ -67,7 +67,7 @@ With @groupKey in a tree, groups sit where their first row appears, and a row wh
 ## Blocks
 
 - cell: draws the cells of the columns without a cell component; yields the record and the column. Branch on the column key.
-- moreActions: extra row actions in an AppUi::Dropdown (aligned to the end) behind a fa-ellipsis-v button; yields the record. Put plain buttons or links in it.
+- moreActions: extra row actions in an AppUi::Dropdown (aligned to the end) behind an ellipsis-v button; yields the record. Put plain buttons or links in it.
 - groupHeading: replaces a group heading label; yields the group.
 - rowActions: the last cell of every row; yields the record. Use icon-only `btn btn-box-tool` buttons with a title and aria-label, and put AccessControl around each, as on the other list pages.
 - empty: shown across the table when there are no rows; use Exceptions::NothingFound.
