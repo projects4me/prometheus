@@ -1,15 +1,3 @@
 {
-  "legacy/_compat.scss": 16,
-  "legacy/_grid.scss": 224,
-  "legacy/_index.scss": 5,
-  "legacy/_third-party.scss": 95,
-  "legacy/components/_box.scss": 301,
-  "legacy/components/_buttons.scss": 400,
-  "legacy/components/_dropdown.scss": 220,
-  "legacy/components/_forms.scss": 465,
-  "legacy/components/_labels.scss": 402,
-  "legacy/components/_nav.scss": 335,
-  "legacy/components/_tables.scss": 188,
-  "legacy/components/_utilities.scss": 330,
-  "legacy/components/_widgets.scss": 292
+  "legacy/_index.scss": 2
 }

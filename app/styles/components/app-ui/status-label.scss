@@ -1,6 +1,6 @@
 /*
   Issue status colours (aprom-5092): AppUi::StatusLabel (app/components/app-ui/status-label.hbs) renders
-  span.app-ui-status-label.<status>; the issue details status menu, the dashboard widgets and the project pages keep span.badge.<status>; the
+  span.app-ui-status-label.<status>; the
   task board's move-to dots (span.board-move-dot.<status>) use the same classes. The classes stay global because
   those are not all badges. The inline status-style colour (an important declaration) wins over these when the status has one.
   No important flag: the modules and pages that paint a status their own way (.issue, the project dashboard, the

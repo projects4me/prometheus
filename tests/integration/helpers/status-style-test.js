@@ -19,13 +19,13 @@ module('Integration | Helper | status-style', function (hooks) {
     });
 
     test('it paints the label with the colour of the status', async function (assert) {
-        await render(hbs`<span class="badge wont_fix" style={{status-style "wont_fix"}}>x</span>`);
+        await render(hbs`<span class="status wont_fix" style={{status-style "wont_fix"}}>x</span>`);
 
-        assert.dom('span.badge').hasStyle({ 'background-color': 'rgb(18, 52, 86)' });
+        assert.dom('span.status').hasStyle({ 'background-color': 'rgb(18, 52, 86)' });
     });
 
     test('it uses the text colour of the status, light when it has none', async function (assert) {
-        await render(hbs`<span class="badge dark" style={{status-style "blocked"}}>x</span><span class="badge light" style={{status-style "waiting"}}>y</span>`);
+        await render(hbs`<span class="status dark" style={{status-style "blocked"}}>x</span><span class="status light" style={{status-style "waiting"}}>y</span>`);
 
         assert.dom('span.dark').hasStyle({ color: 'rgb(0, 0, 0)' });
         assert.dom('span.light').hasStyle({ color: 'rgb(255, 255, 255)' });
@@ -44,9 +44,9 @@ module('Integration | Helper | status-style', function (hooks) {
     });
 
     test('it leaves the label to the CSS class when the status has no colour', async function (assert) {
-        await render(hbs`<span class="badge" style={{status-style "uncoloured"}}>x</span><span class="badge2" style={{status-style "unknown"}}>y</span>`);
+        await render(hbs`<span class="status" style={{status-style "uncoloured"}}>x</span><span class="status2" style={{status-style "unknown"}}>y</span>`);
 
-        assert.dom('span.badge').hasAttribute('style', '');
-        assert.dom('span.badge2').hasAttribute('style', '');
+        assert.dom('span.status').hasAttribute('style', '');
+        assert.dom('span.status2').hasAttribute('style', '');
     });
 });

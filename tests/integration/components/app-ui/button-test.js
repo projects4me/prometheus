@@ -36,9 +36,9 @@ module('Integration | Component | app-ui/button', function (hooks) {
         this.owner.register('service:acl', AclStub);
         this.set('noop', () => {});
 
-        await render(hbs`<AppUi::Button class="btn btn-primary" @onClick={{this.noop}} data-test-b />`);
+        await render(hbs`<AppUi::Button class="extra" @onClick={{this.noop}} data-test-b />`);
 
-        assert.strictEqual(this.element.querySelector('[data-test-b]').className, 'app-ui-button btn btn-primary');
+        assert.strictEqual(this.element.querySelector('[data-test-b]').className, 'app-ui-button extra');
     });
 
     test('it is busy and disabled while an async click runs', async function (assert) {

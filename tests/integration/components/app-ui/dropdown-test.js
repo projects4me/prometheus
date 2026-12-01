@@ -55,7 +55,7 @@ module('Integration | Component | app-ui/dropdown', function (hooks) {
             <:button>
             <i class="fa fa-filter"></i>
             <span>Filters</span>
-            <span class="badge">2</span>
+            <span class="count">2</span>
             </:button>
             <:content>
             <a href="#">
@@ -71,8 +71,8 @@ module('Integration | Component | app-ui/dropdown', function (hooks) {
         `);
 
 		assert.dom('.fa-filter').exists('Filter icon exists');
-		assert.dom('.badge').exists('Badge exists');
-		assert.dom('.badge').hasText('2', 'Badge shows correct count');
+		assert.dom('.count').exists('Count exists');
+		assert.dom('.count').hasText('2', 'Count shows correct count');
 		assert
 			.dom('.app-ui-dropdown__menu .fa-check')
 			.exists({ count: 2 }, 'Check icons exist');
