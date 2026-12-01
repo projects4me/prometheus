@@ -4,7 +4,7 @@
     "vendor/power-select.scss": 3
   },
   "genericClasses": {
-    "components/app-ui/dropdown.scss": 2,
+    "components/app-ui/dropdown.scss": 1,
     "components/app-ui/gantt-chart/dependency-layer.scss": 2,
     "components/app-ui/gantt-chart/gantt-bar.scss": 1,
     "components/app-ui/gantt-chart/gantt-chart.scss": 3,
