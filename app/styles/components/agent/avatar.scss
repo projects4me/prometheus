@@ -19,7 +19,7 @@
 .agent-avatar:not(:where(.app-ui-avatar > *)) {
   width: 36px;
   height: 36px;
-  border: 1px solid var(--p4m-grey-135);
+  border: 1px solid var(--p4m-color-border);
   border-radius: var(--p4m-radius-round);
   background: var(--p4m-color-surface-muted);
   color: var(--p4m-color-brand-strong);

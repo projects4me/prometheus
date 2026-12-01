@@ -29,8 +29,8 @@
     object-fit: cover;
     border: 0;
     font-size: 20px;
-    background: var(--p4m-color-brand-strong);
-    color: var(--p4m-grey-0);
+    background: var(--p4m-color-avatar-1);
+    color: var(--p4m-color-on-avatar);
   }
 
   .app-ui-avatar-marker {
@@ -87,7 +87,7 @@
   The order of this list must never change and must match COLORS in app/utils/ui/avatar-identity.js
   (reordering changes every user's avatar): c0..c5 are the base, a0..a5 the accent.
 */
-$avatarColors: var(--p4m-color-brand), var(--p4m-color-brand-strong), var(--p4m-color-link), var(--p4m-color-danger), var(--p4m-color-warning), var(--p4m-color-text);
+$avatarColors: var(--p4m-color-avatar-0), var(--p4m-color-avatar-1), var(--p4m-color-avatar-2), var(--p4m-color-avatar-3), var(--p4m-color-avatar-4), var(--p4m-color-avatar-5);
 
 .app-ui-avatar {
   .app-ui-avatar-initials {
@@ -99,7 +99,7 @@ $avatarColors: var(--p4m-color-brand), var(--p4m-color-brand-strong), var(--p4m-
     height: 100%;
     overflow: hidden;
     border-radius: var(--p4m-radius-round);
-    color: var(--p4m-grey-0);
+    color: var(--p4m-color-on-avatar);
     font-weight: 600;
     font-size: 16px;
     line-height: 1;
