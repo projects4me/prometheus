@@ -1,0 +1,13 @@
+// AppUi::Calendar::Month demo (app/components/developer/demos/calendar-month.hbs). Owner: aprom-5206.
+
+.developer {
+  .developer-calendar-month-demo {
+    overflow: hidden;
+    border: var(--p4m-border-width-1) solid var(--p4m-color-border);
+    border-radius: var(--p4m-radius-card);
+  }
+
+  .developer-calendar-month-demo__note {
+    color: var(--p4m-color-text-muted);
+  }
+}

@@ -1,0 +1,22 @@
+<Developer::EntryHeader @entry={{@entry}} />
+<Developer::Entry @onReset={{this.reset}}>
+  <:demo as |log|>
+    <div class="developer-calendar-month-demo" data-test-demo-calendar-month>
+      <AppUi::Calendar::Month
+        @date="2026-11-15"
+        @today="2026-11-28"
+        @events={{this.events}}
+        @onSelectEvent={{fn this.selectEvent log}}
+        @onSelectDay={{fn this.selectDay log}}
+      />
+    </div>
+  </:demo>
+  <:controls>
+    <FormFields::FieldCheckbox @label="Crowded day (+N more)" @checked={{this.crowded}} @select={{fn this.toggle "crowded"}} data-control-crowded />
+    <FormFields::FieldCheckbox @label="Long subjects" @checked={{this.longSubjects}} @select={{fn this.toggle "longSubjects"}} data-control-long-subjects />
+    <p class="developer-calendar-month-demo__note">November 2026, with Saturday 28 as today. Click a bar or a day, or focus the grid and use the arrow keys and Enter.</p>
+  </:controls>
+  <:docs>
+    <Developer::Docs @doc="app-ui-calendar-month.md" />
+  </:docs>
+</Developer::Entry>

@@ -1,0 +1,93 @@
+{{! The grid handles clicks and keys for its days and bars in one place: the roving-focus keyboard support of the grid (see onClick, onKeydown). }}
+{{! template-lint-disable no-invalid-interactive }}
+<div
+  class="app-ui-calendar-month"
+  role="grid"
+  aria-label={{this.monthLabel}}
+  data-test-calendar-month={{this.monthLabel}}
+  {{on "click" this.onClick}}
+  {{on "keydown" this.onKeydown}}
+  ...attributes
+>
+  <div class="app-ui-calendar-month__head" role="row">
+    {{#each this.weekdays as |weekday|}}
+      <div class="app-ui-calendar-month__weekday" role="columnheader" aria-label={{weekday.long}} data-test-calendar-weekday>{{weekday.short}}</div>
+    {{/each}}
+  </div>
+  {{#each this.weeks key="key" as |week|}}
+    <div class="app-ui-calendar-month__week" role="row" data-test-calendar-week={{week.key}}>
+      {{#each week.days key="date" as |day|}}
+        <div
+          class="app-ui-calendar-month__day {{unless day.inMonth 'app-ui-calendar-month__day--outside'}} {{if day.isToday 'app-ui-calendar-month__day--today'}}"
+          role="gridcell"
+          tabindex={{if (eq day.date this.activeDate) "0" "-1"}}
+          aria-label={{day.cellLabel}}
+          aria-current={{if day.isToday "date"}}
+          data-calendar-day={{day.date}}
+          data-calendar-column={{day.column}}
+          data-calendar-has-events={{if day.hasEvents "true"}}
+          data-test-calendar-day={{day.date}}
+        >
+          <span class="app-ui-calendar-month__number" aria-hidden="true" data-test-calendar-day-number>{{day.day}}</span>
+          {{#if day.hasEvents}}
+            <AppUi::Dropdown
+              class="app-ui-calendar-month__more {{unless day.hiddenCount 'app-ui-calendar-month__more--quiet'}}"
+              @title={{if day.hiddenCount day.moreLabel day.showLabel}}
+              @align="start"
+              data-test-calendar-more={{day.hiddenCount}}
+            >
+              <:button>{{if day.hiddenCount day.moreLabel day.showLabel}}</:button>
+              <:content as |close|>
+                <div class="app-ui-calendar-month__popover" data-test-calendar-popover={{day.date}}>
+                  <p class="app-ui-calendar-month__popover-title">{{day.label}}</p>
+                  <ul class="app-ui-calendar-month__list">
+                    {{#each day.rows key="event.id" as |row|}}
+                      <li class="app-ui-calendar-month__row" data-test-calendar-popover-row={{row.event.id}}>
+                        {{#if (eq row.event.kind "milestone")}}
+                          <AppUi::Icon @name="flag" class="app-ui-calendar-month__row-icon" />
+                        {{else}}
+                          <AppUi::StatusLabel @status={{row.event.status}} />
+                        {{/if}}
+                        <AppUi::Button
+                          @variant="link"
+                          class="app-ui-calendar-month__row-text"
+                          @onClick={{fn this.selectEvent row.event close}}
+                          {{tooltip row.tooltip}}
+                          data-test-calendar-popover-select={{row.event.id}}
+                        >{{row.text}}</AppUi::Button>
+                        {{#if row.event.assignee}}
+                          <AppUi::Avatar @user={{row.event.assignee}} @size="xs" />
+                        {{/if}}
+                      </li>
+                    {{/each}}
+                  </ul>
+                </div>
+              </:content>
+            </AppUi::Dropdown>
+          {{/if}}
+        </div>
+      {{/each}}
+      {{#each week.segments key="key" as |segment|}}
+        {{! Bars repeat what the day's popover lists, so they are left out of the accessibility tree. }}
+        <div
+          class="app-ui-calendar-month__bar app-ui-calendar-month__bar--{{segment.tint}}
+            {{if segment.startsBefore 'app-ui-calendar-month__bar--continues-before'}}
+            {{if segment.endsAfter 'app-ui-calendar-month__bar--continues-after'}}"
+          style={{segment.style}}
+          aria-hidden="true"
+          data-calendar-event={{segment.event.id}}
+          data-test-calendar-bar={{segment.event.id}}
+          data-test-calendar-bar-start={{segment.column}}
+          data-test-calendar-bar-span={{segment.span}}
+          data-test-calendar-bar-lane={{segment.lane}}
+          {{tooltip segment.tooltip}}
+        >
+          {{#if segment.showAssignee}}
+            <AppUi::Avatar @user={{segment.event.assignee}} @size="xs" />
+          {{/if}}
+          <span class="app-ui-calendar-month__bar-text">{{segment.text}}</span>
+        </div>
+      {{/each}}
+    </div>
+  {{/each}}
+</div>

@@ -231,6 +231,16 @@ export const ENTRIES = [
         variants: ['primary', 'default', 'info', 'success', 'warning', 'danger']
     },
     {
+        name: 'calendar-month',
+        label: 'Calendar::Month',
+        group: 'Display',
+        status: 'experimental',
+        summary: 'AppUi::Calendar::Month, the month grid of the calendar: issues as bars from start to end that continue on the next week row, milestones on their due day, three lanes per day then "+N more" in a popover, and arrow-key navigation between days.',
+        usedIn: [],
+        demo: 'developer/demos/calendar-month',
+        doc: 'app-ui-calendar-month.md'
+    },
+    {
         name: 'stat-tile',
         label: 'StatTile',
         group: 'Display',

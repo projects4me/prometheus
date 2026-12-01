@@ -694,6 +694,16 @@
     "callout": {
       "dismiss": "Dismiss message"
     },
+    "calendarMonth": {
+      "more": "+{count} more",
+      "show": "Show the {count, plural, one {event} other {# events}} of {day}",
+      "dayEvents": "{day}, {count, plural, one {# event} other {# events}}",
+      "milestoneDue": "{name} due",
+      "status": "Status: {status}",
+      "assignee": "Assignee: {name}",
+      "milestone": "Milestone: {name}",
+      "dates": "{start} – {end}"
+    },
     "splitView": {
       "back": "Back",
       "collapse": "Collapse {label}",

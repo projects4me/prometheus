@@ -93,6 +93,7 @@ Build screens only from these. If a screen needs something none of them does, as
 | [Task board Move](task-board-move-issue.md) | `AppUi::TaskBoard::MoveIssue` | None (documented) |
 | [Issue quick view](issue-quick-view.md) | `Issue::QuickView (generalises GanttChart::IssueDetailsPanel)` | New component |
 | [Gantt bar](gantt-bar.md) | `AppUi::GanttChart::GanttBar` | Restyle |
+| [Calendar month grid](calendar-month.md) | `AppUi::Calendar::Month` | New component |
 | [Comment](comment.md) | `ConversationUi::CommentItem` | Restyle |
 | [Tags editor](tags-editor.md) | `Tags::EditModal`, `Tags::RenamePanel` | Restyle |
 
@@ -101,7 +102,7 @@ Build screens only from these. If a screen needs something none of them does, as
 Screens use these and the canvas library has no card for them. Write the page when the component's issue lands (rule R6):
 
 - A log / preformatted JSON viewer (workflow run).
-- A calendar month grid and agenda list (none exists).
+- A calendar agenda list (none exists).
 - The feature components of ideas and threads (`Idea::*`, `Conversation::*`, `ConversationUi::*`).
 
 The gaps and new features per screen are in each screen spec ("Change from today", "New (needs its own issue)").

@@ -1,0 +1,27 @@
+{
+  "name": "AppUi::Calendar::Month",
+  "component": "app-ui/calendar/month",
+  "doc": "app-ui-calendar-month.md",
+  "description": "The month grid of the calendar: seven columns, Monday first, six week rows. Issues are bars from their start to their end day that continue on the next week row; milestones show on their due day as \"<name> due\". Each day shows three lanes; a crowded day shows \"+N more\", a popover listing the day. Arrow keys move between days; Enter opens the day's popover or selects the day.",
+  "arguments": {
+    "date": { "type": "string", "required": false, "description": "Any day of the month to show, YYYY-MM-DD; today by default" },
+    "today": { "type": "string", "required": false, "description": "Today, YYYY-MM-DD, for the accent circle; the viewer's today by default" },
+    "events": { "type": "array", "required": false, "default": [], "description": "The events of utils/calendar/events.js: { id, kind, number, subject, status, start, end, assignee, milestone }, in date order" }
+  },
+  "events": {
+    "onSelectEvent": {
+      "payload": [{ "name": "event", "type": "object", "description": "The event of the bar or popover row that was chosen" }],
+      "description": "A bar was clicked or a row of a day's popover was chosen"
+    },
+    "onSelectDay": {
+      "payload": [{ "name": "date", "type": "string", "description": "The day, YYYY-MM-DD" }],
+      "description": "A day without events was clicked, or Enter was pressed on it"
+    }
+  },
+  "blocks": {},
+  "data": {},
+  "variants": [
+    { "name": "month", "description": "A month with single-day, multi-day and week-crossing bars, a milestone and today", "arguments": ["date", "today", "events"], "blocks": [] },
+    { "name": "crowded day", "description": "A day with more than three events shows two lanes and \"+N more\"", "arguments": ["events"], "blocks": [] }
+  ]
+}

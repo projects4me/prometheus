@@ -1,0 +1,217 @@
+// AppUi::Calendar::Month (app/components/app-ui/calendar/month.hbs). Owner: aprom-5206.
+// Each week row is a grid of seven columns: the day cells fill every row of it (a subgrid), the bars sit in the
+// lane rows across the columns they span, and the last lane holds "+N more" on a crowded day.
+
+.app-ui-calendar-month {
+  --app-ui-calendar-month-lane-height: calc(var(--p4m-space-20) + var(--p4m-space-2));
+  --app-ui-calendar-month-day-height: calc(var(--p4m-space-100) + var(--p4m-space-18));
+
+  border-top: var(--p4m-border-width-1) solid var(--p4m-color-border);
+  background: var(--p4m-color-surface);
+  font-size: var(--p4m-font-size-13);
+}
+
+.app-ui-calendar-month__head,
+.app-ui-calendar-month__week {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+
+.app-ui-calendar-month__weekday {
+  padding: var(--p4m-space-8) var(--p4m-space-4);
+  border-bottom: var(--p4m-border-width-1) solid var(--p4m-color-border);
+  color: var(--p4m-color-text-muted);
+  font-size: var(--p4m-font-size-12);
+  font-weight: var(--p4m-font-weight-medium);
+  text-align: center;
+}
+
+.app-ui-calendar-month__week {
+  // Day number, three lanes, then the rest of the cell's height
+  grid-template-rows: auto repeat(3, var(--app-ui-calendar-month-lane-height)) 1fr;
+  row-gap: var(--p4m-space-2);
+  min-height: var(--app-ui-calendar-month-day-height);
+  border-bottom: var(--p4m-border-width-1) solid var(--p4m-color-border);
+
+  &:last-child {
+    border-bottom: 0;
+  }
+}
+
+.app-ui-calendar-month__day {
+  display: grid;
+  grid-row: 1 / -1;
+  grid-template-rows: subgrid;
+  min-width: 0;
+  padding: var(--p4m-space-6) var(--p4m-space-6) var(--p4m-space-4);
+  border-right: var(--p4m-border-width-1) solid var(--p4m-color-border);
+  cursor: default;
+
+  &:last-child,
+  &:nth-child(7) {
+    border-right: 0;
+  }
+
+  &:focus-visible {
+    outline: var(--p4m-border-width-2) solid var(--p4m-color-brand);
+    outline-offset: calc(-1 * var(--p4m-border-width-2));
+  }
+}
+
+.app-ui-calendar-month__number {
+  grid-row: 1;
+  justify-self: start;
+  min-width: var(--app-ui-calendar-month-lane-height);
+  height: var(--app-ui-calendar-month-lane-height);
+  color: var(--p4m-color-text);
+  font-size: var(--p4m-font-size-12);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--app-ui-calendar-month-lane-height);
+}
+
+.app-ui-calendar-month__day--outside .app-ui-calendar-month__number {
+  color: var(--p4m-color-text-faint);
+}
+
+.app-ui-calendar-month__day--today .app-ui-calendar-month__number {
+  border-radius: var(--p4m-radius-round);
+  background: var(--p4m-color-brand);
+  color: var(--p4m-color-brand-text);
+  font-weight: var(--p4m-font-weight-bold);
+  text-align: center;
+}
+
+// "+N more": the Dropdown's trigger as link-coloured text in the last lane (as the data table's row menu does).
+.app-ui-calendar-month__more {
+  grid-row: 4;
+  align-self: center;
+  min-width: 0;
+
+  .app-ui-dropdown__trigger {
+    height: auto;
+    padding: 0 var(--p4m-space-2);
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+    color: var(--p4m-color-link);
+    font-size: var(--p4m-font-size-12);
+    font-weight: var(--p4m-font-weight-medium);
+
+    &:hover {
+      background: transparent;
+      text-decoration: underline;
+    }
+  }
+
+  .app-ui-dropdown__trigger [data-icon="caret-down"],
+  .app-ui-dropdown__trigger [data-icon="caret-up"] {
+    display: none;
+  }
+}
+
+// A day whose events all show still has its popover for the keyboard (Enter on the day): the trigger is hidden until
+// it has the focus, so it never takes a lane.
+.app-ui-calendar-month__more--quiet .app-ui-dropdown__trigger:not(:focus-visible) {
+  position: absolute;
+  width: var(--p4m-border-width-1);
+  height: var(--p4m-border-width-1);
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.app-ui-calendar-month__bar {
+  display: flex;
+  grid-column: var(--app-ui-calendar-month-column) / span var(--app-ui-calendar-month-span);
+  grid-row: var(--app-ui-calendar-month-lane);
+  align-items: center;
+  gap: var(--p4m-space-4);
+  min-width: 0;
+  margin: 0 var(--p4m-space-6);
+  padding: 0 var(--p4m-space-6);
+  border-radius: var(--p4m-radius-4);
+  background: var(--p4m-color-surface-muted);
+  color: var(--p4m-color-text-muted);
+  font-size: var(--p4m-font-size-12);
+  cursor: pointer;
+
+  &:hover {
+    box-shadow: inset 0 0 0 var(--p4m-border-width-1) currentcolor;
+  }
+}
+
+// A bar that goes on in the row before or after ends flat at the row's edge.
+.app-ui-calendar-month__bar--continues-before {
+  margin-left: 0;
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+}
+
+.app-ui-calendar-month__bar--continues-after {
+  margin-right: 0;
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+@each $tint, $token in (
+  (new, new),
+  (pending, pending),
+  (in-progress, in-progress),
+  (feedback, feedback),
+  (in-review, in-review),
+  (done, done),
+  (closed, closed),
+  (deferred, deferred),
+  (milestone, feedback)
+) {
+  .app-ui-calendar-month__bar--#{$tint} {
+    background: var(--p4m-color-status-#{$token}-bg);
+    color: var(--p4m-color-status-#{$token});
+  }
+}
+
+.app-ui-calendar-month__bar-text {
+  overflow: hidden;
+  min-width: 0;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.app-ui-calendar-month__popover {
+  min-width: var(--p4m-space-200);
+  max-width: var(--p4m-space-280);
+}
+
+.app-ui-calendar-month__popover-title {
+  margin: 0 0 var(--p4m-space-4);
+  color: var(--p4m-color-text-muted);
+  font-size: var(--p4m-font-size-12);
+  font-weight: var(--p4m-font-weight-medium);
+}
+
+.app-ui-calendar-month__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.app-ui-calendar-month__row {
+  display: flex;
+  align-items: center;
+  gap: var(--p4m-space-6);
+  min-width: 0;
+  padding: var(--p4m-space-3) 0;
+}
+
+.app-ui-calendar-month__row-icon {
+  color: var(--p4m-color-status-feedback);
+}
+
+.app-ui-calendar-month__row-text {
+  overflow: hidden;
+  flex: 1 1 auto;
+  min-width: 0;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
