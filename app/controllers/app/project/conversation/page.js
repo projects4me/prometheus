@@ -125,7 +125,8 @@ export default class AppProjectConversationPageController extends Controller {
         let room = this.model;
         if (!room) return [];
         let activity = room.roomType === 'vote' ? this.threadVotes.votes : this.threadParticipants.records;
-        return buildParticipants(room.createdBy, activity);
+        // The creator comes from the room's own attributes: `createdBy` is an async belongsTo proxy (decisions D-002)
+        return buildParticipants({ id: room.createdUser, name: room.createdUserName }, activity);
     }
 
     /**

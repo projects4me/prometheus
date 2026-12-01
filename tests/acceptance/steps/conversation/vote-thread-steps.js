@@ -6,7 +6,7 @@ export default function (assert) {
 	return steps(assert).
 		given('Conversation $conversationIndex is a vote thread with $agree agree votes and $disagree disagree votes', function (conversationIndex, agree, disagree) {
 			let conversation = server.schema.conversationrooms.find(parseInt(conversationIndex));
-			conversation.update({ roomType: 'vote' });
+			conversation.update({ roomType: 'vote', createdUser: 'creator-1', createdUserName: 'Creator 1' });
 			let number = 0;
 			let cast = (text, count) => {
 				for (let i = 0; i < parseInt(count); i++) {
@@ -56,6 +56,7 @@ export default function (assert) {
 		}).
 		given('Conversation $conversationIndex is a discussion with comments by $count people', function (conversationIndex, count) {
 			let conversation = server.schema.conversationrooms.find(parseInt(conversationIndex));
+			conversation.update({ createdUser: 'creator-1', createdUserName: 'Creator 1' });
 			for (let i = 1; i <= parseInt(count); i++) {
 				// two comments per person: the person is listed once
 				for (let j = 0; j < 2; j++) {

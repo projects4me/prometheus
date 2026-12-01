@@ -68,7 +68,7 @@ Feature: Conversation | vote thread
     And Conversation 1 is a vote thread with 1 agree votes and 1 disagree votes
     When User navigates to app/project/PROJECT_1
     And User opens the vote thread 1 from the latest conversations
-    Then Participants box lists voter-2, voter-1
+    Then Participants box lists creator-1, voter-2, voter-1
 
   Scenario: The participants box lists each commenter of a discussion once
 
@@ -84,4 +84,4 @@ Feature: Conversation | vote thread
     And Conversation 1 is a discussion with comments by 2 people
     When User navigates to app/project/PROJECT_1
     And User opens the vote thread 1 from the latest conversations
-    Then Participants box lists talker-2, talker-1
+    Then Participants box lists creator-1, talker-2, talker-1
