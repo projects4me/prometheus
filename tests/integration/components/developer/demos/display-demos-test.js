@@ -37,8 +37,8 @@ module('Integration | Component | developer/demos/display', function (hooks) {
 		assert.dom('[data-test-demo-icon]').exists({ count: Object.keys(ICONS).length });
 		assert.dom('[data-test-demo-icon][data-icon-unknown]').doesNotExist();
 		assert.dom('[data-demo-icon-row="users"] [data-test-demo-icon]').hasAttribute('data-icon', 'users');
-		assert.dom('[data-test-demo-icon-size="5x"]').hasClass('fa-5x');
-		assert.dom('[data-test-demo-icon-spin]').hasClass('fa-spin');
+		assert.dom('[data-test-demo-icon-size="5x"]').hasClass('app-ui-icon--5x');
+		assert.dom('[data-test-demo-icon-spin]').hasClass('app-ui-icon--spin');
 		assert.dom('[data-test-demo-icon-labelled] .sr-only').hasText('Delete');
 		assert.dom('[data-test-demo-icon-passthrough]').hasAttribute('data-icon', 'times');
 		assert.dom('[data-test-demo-icon-passthrough]').hasClass('developer-danger');
@@ -46,9 +46,9 @@ module('Integration | Component | developer/demos/display', function (hooks) {
 		await click('[data-control-icon-size] [data-size="2x"]');
 		await click('[data-control-icon-fixed-width]');
 		await click('[data-control-icon-spin]');
-		assert.dom('[data-demo-icon-row="cog"] [data-test-demo-icon]').hasClass('fa-2x');
-		assert.dom('[data-demo-icon-row="cog"] [data-test-demo-icon]').hasClass('fa-fw');
-		assert.dom('[data-demo-icon-row="cog"] [data-test-demo-icon]').hasClass('fa-spin');
+		assert.dom('[data-demo-icon-row="cog"] [data-test-demo-icon]').hasClass('app-ui-icon--2x');
+		assert.dom('[data-demo-icon-row="cog"] [data-test-demo-icon]').hasClass('app-ui-icon--fw');
+		assert.dom('[data-demo-icon-row="cog"] [data-test-demo-icon]').hasClass('app-ui-icon--spin');
 	});
 
 	test('status label shows every status', async function (assert) {

@@ -12,15 +12,13 @@ import {
 } from 'prometheus/utils/icon-set';
 
 /**
- * The Font Awesome 4 size modifiers @size accepts.
+ * The size modifiers @size accepts, each the BEM modifier `app-ui-icon--<size>`.
  *
  * @property SIZES
  * @type {Array<string>}
  * @public
  */
 export const SIZES = ['lg', '2x', '3x', '4x', '5x'];
-
-const PREFIX = 'fa-';
 
 /**
  * The unknown names already warned about, so each warns once rather than once per icon and render.
@@ -32,25 +30,10 @@ const PREFIX = 'fa-';
 const WARNED_NAMES = new Set();
 
 /**
- * The bare icon name: trimmed, with a leading `fa-` removed so names built for the old markup keep working.
- *
- * @method iconName
- * @param {String} name The icon name, bare (`users`) or prefixed (`fa-users`)
- * @return {String}
- * @public
- */
-export function iconName(name) {
-  let value = String(name ?? '').trim();
-
-  return value.startsWith(PREFIX) ? value.slice(PREFIX.length) : value;
-}
-
-/**
  * One icon. Every icon in the app renders through this component. It draws the Projects4Me line icon set
- * (`utils/icon-set`, design system D3) as an inline SVG in `currentColor`, inside the `<i class="fa fa-<name>">`
- * element callers already style and select on; the root class `app-ui-icon` hides the Font Awesome glyph. The icon
- * is hidden from assistive technology unless `@label` names it. A name the set doesn't have draws `FALLBACK`, carries
- * `data-icon-unknown` and warns in development.
+ * (`utils/icon-set`, design system D3) as an inline SVG in `currentColor`, inside an `<i class="app-ui-icon">`
+ * element that carries the name in `data-icon`. The icon is hidden from assistive technology unless
+ * `@label` names it. A name the set doesn't have draws `FALLBACK`, carries `data-icon-unknown` and warns in development.
  *
  * @class AppUiIconComponent
  * @namespace Prometheus.Components
@@ -80,7 +63,7 @@ export default class AppUiIconComponent extends Component {
    * @type String
    */
   get name() {
-    return iconName(this.args.name);
+    return String(this.args.name ?? '').trim();
   }
 
   /**
@@ -119,26 +102,22 @@ export default class AppUiIconComponent extends Component {
   }
 
   /**
-   * The classes: the root class, then the Font Awesome classes callers style and select on (the icon, then fa-fw,
-   * fa-spin and the size when asked for). An unknown size is ignored.
+   * The classes: the root class, then the BEM modifiers `app-ui-icon--fw`, `app-ui-icon--spin` and
+   * `app-ui-icon--<size>` when asked for. An unknown size is ignored.
    *
    * @property classes
    * @type String
    */
   get classes() {
-    let classes = ['app-ui-icon', 'fa'];
-    let name = this.name;
-    if (name) {
-      classes.push(`${PREFIX}${name}`);
-    }
+    let classes = ['app-ui-icon'];
     if (this.args.fixedWidth) {
-      classes.push('fa-fw');
+      classes.push('app-ui-icon--fw');
     }
     if (this.args.spin) {
-      classes.push('fa-spin');
+      classes.push('app-ui-icon--spin');
     }
     if (SIZES.includes(this.args.size)) {
-      classes.push(`${PREFIX}${this.args.size}`);
+      classes.push(`app-ui-icon--${this.args.size}`);
     }
 
     return classes.join(' ');

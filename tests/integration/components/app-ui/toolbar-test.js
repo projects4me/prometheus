@@ -157,23 +157,23 @@ module('Integration | Component | app-ui/toolbar', function (hooks) {
 				</:primary>
 				<:dropdown>
 					<a href="#" class="dropdown-item">
-						<i class="fa fa-copy"></i>
+						<AppUi::Icon @name="copy" />
 					</a>
 					<a href="#" class="dropdown-item">
-						<i class="fa fa-download"></i>
+						<AppUi::Icon @name="download" />
 					</a>
 					<a href="#" class="dropdown-item">
-						<i class="fa fa-trash"></i>
+						<AppUi::Icon @name="trash" />
 					</a>
 				</:dropdown>
 			</AppUi::Toolbar>
 		`);
 
-		assert.dom('.toolbar-dropdown .fa-copy').exists('Copy icon exists');
+		assert.dom('.toolbar-dropdown [data-icon="copy"]').exists('Copy icon exists');
 		assert
-			.dom('.toolbar-dropdown .fa-download')
+			.dom('.toolbar-dropdown [data-icon="download"]')
 			.exists('Download icon exists');
-		assert.dom('.toolbar-dropdown .fa-trash').exists('Trash icon exists');
+		assert.dom('.toolbar-dropdown [data-icon="trash"]').exists('Trash icon exists');
 		assert
 			.dom('.toolbar-dropdown a')
 			.exists({ count: 3 }, 'Three dropdown items exist');

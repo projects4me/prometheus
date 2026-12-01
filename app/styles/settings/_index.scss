@@ -4,8 +4,6 @@
 // block, and every later layer needs them. Only the tokens produce CSS, so only they go in @layer settings.
 @import 'variables';
 @import 'mixins';
-// Font Awesome's icon variables ($fa-var-*; the library itself is in the vendor layer, where we can't see them)
-@import 'node_modules/font-awesome/scss/variables';
 
 @layer settings {
   @import 'tokens';

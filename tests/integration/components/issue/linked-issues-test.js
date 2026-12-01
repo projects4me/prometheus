@@ -77,7 +77,7 @@ module('Integration | Component | issue/linked-issues', function (hooks) {
 		assert.deepEqual(order, ['parent', 'row', 'blockedBy', 'row', 'current', 'children', 'row', 'relates', 'row']);
 		assert.dom('[data-test-data-table-group="children"] [data-test-data-table-group-count]').hasText('1');
 				assert.dom('[data-test-data-table-row="1"] a').doesNotExist('the current row is not a link');
-		assert.dom('[data-test-data-table-group] .fa-arrow-up, [data-test-data-table-group] .fa-arrow-down, [data-test-data-table-group] .fa-arrows-h, [data-test-data-table-group] [data-icon="arrow-up"], [data-test-data-table-group] [data-icon="arrow-down"], [data-test-data-table-group] [data-icon="arrows-h"]').doesNotExist('no direction icons');
+		assert.dom('[data-test-data-table-group] [data-icon="arrow-up"], [data-test-data-table-group] [data-icon="arrow-down"], [data-test-data-table-group] [data-icon="arrows-h"]').doesNotExist('no direction icons');
 		assert.dom('[data-test-data-table-header]').doesNotExist('no header row');
 		assert.dom('thead').doesNotExist();
 		assert.dom('[data-test-data-table-cell="endDate"]').doesNotExist();

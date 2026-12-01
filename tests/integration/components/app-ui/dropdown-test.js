@@ -10,7 +10,7 @@ module('Integration | Component | app-ui/dropdown', function (hooks) {
 		await render(hbs`
         <AppUi::Dropdown>
             <:button>
-            <i class="fa fa-filter"></i>
+            <AppUi::Icon @name="filter" />
             <span>Filters</span>
             </:button>
             <:content>
@@ -22,7 +22,7 @@ module('Integration | Component | app-ui/dropdown', function (hooks) {
 
 		assert.dom('.app-ui-dropdown').exists('Dropdown container exists');
 		assert.dom('.app-ui-dropdown__trigger').exists('Dropdown button exists');
-		assert.dom('.fa-filter').exists('Filter icon exists');
+		assert.dom('[data-icon="filter"]').exists('Filter icon exists');
 		assert
 			.dom('.app-ui-dropdown__trigger')
 			.hasText('Filters', 'Button text is rendered');
@@ -53,28 +53,28 @@ module('Integration | Component | app-ui/dropdown', function (hooks) {
 		await render(hbs`
         <AppUi::Dropdown>
             <:button>
-            <i class="fa fa-filter"></i>
+            <AppUi::Icon @name="filter" />
             <span>Filters</span>
             <span class="count">2</span>
             </:button>
             <:content>
             <a href="#">
                 <span>Assigned to Me</span>
-                <i class="fa fa-check"></i>
+                <AppUi::Icon @name="check" />
             </a>
             <a href="#">
                 <span>In Progress</span>
-                <i class="fa fa-check"></i>
+                <AppUi::Icon @name="check" />
             </a>
             </:content>
         </AppUi::Dropdown>
         `);
 
-		assert.dom('.fa-filter').exists('Filter icon exists');
+		assert.dom('[data-icon="filter"]').exists('Filter icon exists');
 		assert.dom('.count').exists('Count exists');
 		assert.dom('.count').hasText('2', 'Count shows correct count');
 		assert
-			.dom('.app-ui-dropdown__menu .fa-check')
+			.dom('.app-ui-dropdown__menu [data-icon="check"]')
 			.exists({ count: 2 }, 'Check icons exist');
 		assert
 			.dom('.app-ui-dropdown__menu a')

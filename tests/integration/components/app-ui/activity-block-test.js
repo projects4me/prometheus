@@ -25,7 +25,7 @@ module('Integration | Component | app-ui/activity-block', function (hooks) {
 
         let expectedAnswer = {
             "activityBlockType": "project-created",
-            "iconClass": "fa-briefcase"
+            "icon": "briefcase"
         }
 
         this.set('activity', activity);
@@ -40,7 +40,7 @@ module('Integration | Component | app-ui/activity-block', function (hooks) {
         let createdSince = dates.humanizeDuration(dates.diff(dates.now(), activity.dateCreated, undefined, { zone: 'UTC' }));
 
         assert.dom(activityBlockSelector).exists();
-        assert.dom(`${activityBlockSelector} i`).hasClass(`${expectedAnswer.iconClass}`);
+        assert.dom(`${activityBlockSelector} i`).hasAttribute("data-icon", expectedAnswer.icon);
         assert.dom(`${activityBlockSelector} [data-activity="dateCreated"]`).hasText(`${createdSince} ago`);
 
     });

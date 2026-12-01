@@ -420,4 +420,4 @@ table in step with it.
 Not in the list: the app shell (`shell/`) and base styles (`base/`, `.sr-only`), which are rendered once or aren't
 compatibility classes; the state classes `active`, `disabled`, `open` and `show`, which our own components toggle. Existing toggles stay until their component is rebuilt; new code uses the is-* state classes (scss-architecture §3);
 generic words AdminLTE styles only inside its widgets (`description`, `headline`, `image`, `item`, `name`, `time`,
-`username`), which module styles use too; and Font Awesome (`fa`) and ionicons (`ion`).
+`username`), which module styles use too. Font Awesome (`fa`) and ionicons (`ion`) are gone: their classes are errors.

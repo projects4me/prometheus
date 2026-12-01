@@ -98,8 +98,6 @@
     "ember-file-upload": "^10.1.0",
     "ember-power-select": "^9.0.6",
     "ember-truth-helpers": "^5.0.0",
-    "font-awesome": "^4.7.0",
-    "ionicons": "^4.5.5",
     "js-logger": "^1.6.1",
     "lodash": "^4.17.21",
     "miragejs": "^0.1.45",

@@ -6,7 +6,7 @@
 
 | Argument | Type | Default | Meaning |
 |---|---|---|---|
-| @icon | String | fa-info-circle | A Font Awesome class |
+| @icon | String | info-circle | An icon name |
 | @message | String | none | The text, already translated |
 
 ## Blocks

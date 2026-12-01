@@ -29,24 +29,24 @@ export default class AppUiLoaderComponent extends Component {
 	}
 
 	/**
-	 * The words of the icon argument: today's values such as "fa-spinner fa-spin" stay accepted.
+	 * The words of the icon argument: bare icon names such as "spinner spin".
 	 * @property iconWords
 	 * @type {Array<string>}
 	 * @private
 	 */
 	get iconWords() {
-		return (this.args.icon || 'spinner spin').split(/\s+/).filter((word) => word && word !== 'fa');
+		return (this.args.icon || 'spinner spin').split(/\s+/).filter(Boolean);
 	}
 
 	/**
-	 * The bare icon name of the spinner (the AppUi::Icon component strips a leading fa-)
+	 * The bare icon name of the spinner
 	 * @property iconName
 	 * @type {string}
 	 * @default "spinner"
 	 * @public
 	 */
 	get iconName() {
-		return this.iconWords.find((word) => !/^(fa-)?spin$/.test(word)) || 'spinner';
+		return this.iconWords.find((word) => !/^spin$/.test(word)) || 'spinner';
 	}
 
 	/**
@@ -57,6 +57,6 @@ export default class AppUiLoaderComponent extends Component {
 	 * @public
 	 */
 	get iconSpin() {
-		return this.iconWords.some((word) => /^(fa-)?spin$/.test(word));
+		return this.iconWords.some((word) => /^spin$/.test(word));
 	}
 }
