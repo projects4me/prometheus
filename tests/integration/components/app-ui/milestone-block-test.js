@@ -11,7 +11,7 @@ module('Integration | Component | app-ui/milestone-block', function (hooks) {
     setupRenderingTest(hooks);
 
     const blocks = {
-        closed: 'fa-times',
+        closed: null,
         complete: null,
         completed: null,
         deferred: null,

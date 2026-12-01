@@ -113,7 +113,7 @@ module('Integration | Component | application-header', function (hooks) {
             <AppLayouts::ApplicationHeader />
         `);
         assert.dom('nav.navbar .app-header-search').exists('the search is in the navbar');
-        assert.dom('.app-header-new-button .fa-plus').exists('the compact New icon is rendered');
+        assert.dom('.app-header-new-button [data-icon="plus"]').exists('the compact New icon is rendered');
     });
     test('it renders module icons before the quick create entries', async function (assert) {
         await render(hbs`
@@ -121,8 +121,8 @@ module('Integration | Component | application-header', function (hooks) {
         `);
         const links = this.element.querySelectorAll('.app-header-new-menu a');
         assert.strictEqual(links.length, 3, 'three entries');
-        ['fa-tasks', 'fa-comments', 'fa-briefcase'].forEach((icon, idx) => {
-            assert.ok(links[idx].firstElementChild.classList.contains(icon), `${icon} is the first child`);
+        ['tasks', 'comments', 'briefcase'].forEach((icon, idx) => {
+            assert.strictEqual(links[idx].firstElementChild.getAttribute('data-icon'), icon, `${icon} is the first child`);
         });
     });
 });

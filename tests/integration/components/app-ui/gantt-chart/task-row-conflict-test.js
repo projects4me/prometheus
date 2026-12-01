@@ -38,7 +38,7 @@ module('Integration | Component | app-ui/gantt-chart/task-row conflict flag', fu
         this.plan = this.planFor([this.blocker()]);
         await renderRows(this);
         assert.dom('[data-test-gantt-conflict-icon]').exists();
-        assert.dom('[data-test-gantt-conflict-icon]').hasClass('fa-ban');
+        assert.dom('[data-test-gantt-conflict-icon]').hasAttribute('data-icon', 'ban');
         assert.dom('[data-test-gantt-conflict-flag]').hasText('Runs past its end date (blocked by #3)');
     });
 

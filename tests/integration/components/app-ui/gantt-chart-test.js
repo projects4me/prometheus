@@ -762,8 +762,8 @@ module('Integration | Component | app-ui/gantt-chart', function (hooks) {
             await settleFrames();
             assert.dom(`${barRow('1')} [data-test-gantt-edge-chip]`).doesNotExist('today\'s bar is in view');
             assert.dom(`${barRow('2')} [data-test-gantt-edge-chip="left"]`).exists();
-            assert.dom(`${barRow('2')} [data-test-gantt-edge-chip="left"] .fa-angle-left`).exists();
-            assert.dom(`${barRow('3')} [data-test-gantt-edge-chip="right"] .fa-angle-right`).exists();
+            assert.dom(`${barRow('2')} [data-test-gantt-edge-chip="left"] [data-icon="angle-left"]`).exists();
+            assert.dom(`${barRow('3')} [data-test-gantt-edge-chip="right"] [data-icon="angle-right"]`).exists();
 
             const container = document.querySelector('.gantt-timeline-container');
             const before = container.scrollLeft;

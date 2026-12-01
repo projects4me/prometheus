@@ -43,7 +43,7 @@ module('Integration | Component | app-ui/toolbar', function (hooks) {
 		assert.dom('.toolbar-container').exists('Toolbar container exists');
 		assert.dom('.toolbar-caret-container').exists('Caret container exists');
 		assert.dom('.toolbar-caret-btn').exists('Caret button exists');
-		assert.dom('.fa-caret-down').exists('Caret down icon exists');
+		assert.dom('[data-icon="caret-down"]').exists('Caret down icon exists');
 		assert.dom('.toolbar-dropdown').exists('Dropdown content exists');
 		assert
 			.dom('.dropdown-item')
@@ -116,7 +116,7 @@ module('Integration | Component | app-ui/toolbar', function (hooks) {
 			);
 		assert
 			.dom(caretIcon)
-			.hasClass('fa-caret-down', 'Caret icon has correct initial class');
+			.hasAttribute('data-icon', 'caret-down', 'Caret icon has correct initial class');
 
 		// Click to open dropdown
 		await click('.toolbar-caret-btn');
