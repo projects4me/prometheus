@@ -283,13 +283,8 @@ export default class AppUserPageController extends PrometheusCreateController {
 
         try {
             let zone = dates.timezoneInfo(zoneName);
-            let abbr = zone.abbr;
-            if (!Number.isNaN(Number(abbr))) {
-                abbr = "GMT";
-            }
-
             let offset = zone.offset ? zone.offsetText : "";
-            return `${zoneName} (${abbr}${offset})`;
+            return `${zoneName} (GMT${offset})`;
         } catch {
             return zoneName;
         }

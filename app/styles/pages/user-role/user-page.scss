@@ -10,7 +10,7 @@
 
     &__head-inner {
         display: grid;
-        grid-template-columns: auto minmax(0, 1fr) minmax(0, 20rem);
+        grid-template-columns: auto minmax(0, 1fr) minmax(16rem, 24rem);
         gap: var(--p4m-space-15);
         align-items: start;
     }
@@ -34,7 +34,7 @@
         flex-direction: column;
         gap: var(--p4m-space-8);
         min-width: 0;
-        overflow-wrap: anywhere;
+        overflow-wrap: break-word;
     }
 
     &__meta-row {
