@@ -41,3 +41,8 @@
     font-size: var(--p4m-font-size-sm);
   }
 }
+
+// The unlink modal renders outside the box, so its error message has its own root.
+.linked-issues__unlink-error {
+  color: var(--p4m-color-danger);
+}

@@ -84,9 +84,6 @@ add|ember-template-lint|no-invalid-interactive|12|74|12|74|d23a3feec515d62f4ce01
 add|ember-template-lint|no-autofocus-attribute|17|12|17|12|0d2b98a9093686a223ccc82022c3db762739720f|1794614400000|||app/components/idea/conversation-box.hbs
 add|ember-template-lint|no-curly-component-invocation|6|133|6|133|d1171753a7400580bb2e85a171da218168014d7e|1794614400000|||app/components/idea/summary-box.hbs
 add|ember-template-lint|no-curly-component-invocation|7|80|7|80|f3cd28df8810cdb3114d22f0c4f8f20adf84fbd3|1794614400000|||app/components/idea/summary-box.hbs
-add|ember-template-lint|require-presentational-children|8|6|8|6|8ae58c720884617181ca2587a2fb919f1cac9c2c|1794614400000|||app/components/issue/assignee-select.hbs
-add|ember-template-lint|require-presentational-children|9|6|9|6|c5387d3f7930df576d9a656ddd87eb76d6421410|1794614400000|||app/components/issue/assignee-select.hbs
-add|ember-template-lint|require-presentational-children|16|6|16|6|c5387d3f7930df576d9a656ddd87eb76d6421410|1794614400000|||app/components/issue/assignee-select.hbs
 add|ember-template-lint|no-at-ember-render-modifiers|1|30|1|30|7312526529ca39ed820819d1478d8e1b8f555279|1794614400000|||app/components/issue/file-preview.hbs
 add|ember-template-lint|no-at-ember-render-modifiers|1|55|1|55|18cd999c1c84c8b1af539a0363fd5dfa3c3c55f2|1794614400000|||app/components/issue/file-preview.hbs
 add|ember-template-lint|no-at-ember-render-modifiers|18|36|18|36|b3dcad222d2f4d722fdb6fc3d468cc5b3ce856b9|1794614400000|||app/components/issue/issue-planning.hbs

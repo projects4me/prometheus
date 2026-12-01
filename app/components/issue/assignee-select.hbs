@@ -1,33 +1,25 @@
-<div
-  class="dropdown assignee-select {{if @compact "assignee-select-compact"}}"
+<AppUi::Dropdown
+  @align={{if @compact "end"}}
+  @title={{t "views.app.issue.detail.assignedTo"}}
+  class="assignee-select {{if @compact "assignee-select-compact"}}"
   data-issue-assignee-dropdown
   ...attributes
 >
-  {{#if @compact}}
-    <div class="assignee-select-toggle" role="button" tabindex="0" data-issue-assignee-toggle {{dropdown-toggle}}>
-      <AppUi::Avatar @user={{@issue.assignedTo}} @size="s" />
-      <i class="fa fa-caret-down"></i>
-    </div>
-  {{else}}
-    <div class="flex-row flex-ai-c flex-jc-c assignee-select-toggle" role="button" tabindex="0" {{dropdown-toggle}}>
-      <span class="users-list-name" data-issue-assignee>
-        {{@issue.assignedTo.name}}
+  <:button>
+    {{#if @compact}}
+      <span class="assignee-select-toggle" data-issue-assignee-toggle>
+        <AppUi::Avatar @user={{@issue.assignedTo}} @size="s" />
       </span>
-      <i class="fa fa-caret-down"></i>
-    </div>
-  {{/if}}
-  <ul class="dropdown-menu {{if @compact "dropdown-menu-right"}}" role="menu">
+    {{else}}
+      <span class="assignee-select-toggle" data-issue-assignee>{{@issue.assignedTo.name}}</span>
+    {{/if}}
+  </:button>
+  <:content as |close|>
     {{#each this.availableAssignees as |member|}}
-      <li
-        role="menuitem"
-        tabindex="0"
-        data-issue-assignee-option
-        {{on "click" (fn this.updateAssignee member)}}
-        {{on "keydown" (fn this.handleAssigneeOptionKeydown member)}}
-      >
+      <button type="button" data-issue-assignee-option {{on "click" (fn this.pick member close)}}>
         <AppUi::Avatar class="assignee-select-option-avatar" @user={{member}} @size="xs" />
         {{member.name}}
-      </li>
+      </button>
     {{/each}}
-  </ul>
-</div>
+  </:content>
+</AppUi::Dropdown>

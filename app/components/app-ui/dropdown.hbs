@@ -17,6 +17,6 @@
     <AppUi::Icon @name={{if this.isOpen "caret-up" "caret-down"}} />
   </button>
   <div class="app-ui-dropdown__menu {{if this.isOpen 'is-open'}}" data-test-dropdown-menu>
-    {{yield to="content"}}
+    {{yield this.closeDropdown to="content"}}
   </div>
 </div>

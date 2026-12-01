@@ -11,7 +11,7 @@
   "events": {},
   "blocks": {
     "button": { "description": "The content of the button; the caret icon is added after it", "yields": [] },
-    "content": { "description": "The menu items; each direct child is styled as a menu row and an hr is a divider", "yields": [] }
+    "content": { "description": "The menu items; each direct child is styled as a menu row and an hr is a divider. Yields close, which closes the menu (call it from an item that acts at once)", "yields": ["close"] }
   },
   "variants": [
     { "name": "basic", "description": "A button with a menu of items", "arguments": ["align", "isPrimary", "title"], "blocks": ["button", "content"] }

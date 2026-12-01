@@ -11,13 +11,13 @@
     @disableSaveBtn={{@loading}}
   >
     {{#if @loading}}
-      <div class="text-center"><AppUi::Icon @name="spinner" @spin={{true}} /> {{t "global.form.loading"}}</div>
+      <div class="issue-plan-loading"><AppUi::Icon @name="spinner" @spin={{true}} /> {{t "global.form.loading"}}</div>
     {{else if @error}}
-      <div class="alert alert-danger">{{@error}}</div>
+      <AppUi::Callout @variant="danger">{{@error}}</AppUi::Callout>
     {{else if (and @data (not this.planStarted))}}
       <div class="issue-plan-tasks" {{did-insert this.initializeSelections @data}}>
         <h4>{{t "views.app.issue.planWithAi.tasksTitle"}} ({{@data.tasks.length}})
-          <span class="pull-right">{{t "global.list.selected"}}: {{this.selectedTasksCount}} / {{@data.tasks.length}}</span>
+          <span class="issue-plan-selected-count">{{t "global.list.selected"}}: {{this.selectedTasksCount}} / {{@data.tasks.length}}</span>
         </h4>
         <div class="issue-plan-task-list">
           {{#each @data.tasks as |task|}}
@@ -41,7 +41,7 @@
               </div>
               <div class="issue-plan-task-desc">{{task.description}}</div>
               {{#if task.dependency}}
-                <div class="issue-plan-task-dependency text-info {{if (call (fn this.isDependencyDisabled task)) 'dependency-disabled'}}">
+                <div class="issue-plan-task-dependency {{if (call (fn this.isDependencyDisabled task)) 'dependency-disabled'}}">
                   {{t "views.app.issue.planWithAi.dependency"}}: {{task.dependency}}
                 </div>
               {{/if}}
