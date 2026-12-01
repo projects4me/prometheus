@@ -10,26 +10,26 @@
 */
 .issue,
 .issues-today {
-  .fa {
+  .app-ui-icon {
     font-style: normal;
   }
-  .fa-ban {
+  .app-ui-icon[data-icon="ban"] {
     color: var(--p4m-color-danger);
   }
-  .fa-angle-double-up {
+  .app-ui-icon[data-icon="angle-double-up"] {
     color: var(--p4m-color-danger);
     font-weight: var(--p4m-font-weight-bold);
   }
-  .fa-arrow-up {
+  .app-ui-icon[data-icon="arrow-up"] {
     color: var(--p4m-color-status-closed);
   }
-  .fa-dot-circle-o {
+  .app-ui-icon[data-icon="dot-circle-o"] {
     color: var(--p4m-color-brand);
   }
-  .fa-arrow-down {
+  .app-ui-icon[data-icon="arrow-down"] {
     color: var(--p4m-color-status-done);
   }
-  .fa-angle-double-down {
+  .app-ui-icon[data-icon="angle-double-down"] {
     color: var(--p4m-green-675);
     font-weight: var(--p4m-font-weight-bold);
   }

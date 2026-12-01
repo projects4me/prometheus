@@ -88,26 +88,26 @@
 
 /* Icons inside options */
 .ember-power-select-option {
-  .fa {
+  .app-ui-icon {
     margin-right: 0.5rem;
   }
-  .fa-ban {
+  .app-ui-icon[data-icon="ban"] {
     color: var(--p4m-color-danger);
   }
-  .fa-angle-double-up {
+  .app-ui-icon[data-icon="angle-double-up"] {
     color: var(--p4m-color-danger);
     font-weight: bold;
   }
-  .fa-arrow-up {
+  .app-ui-icon[data-icon="arrow-up"] {
     color: var(--p4m-red-295);
   }
-  .fa-dot-circle-o {
+  .app-ui-icon[data-icon="dot-circle-o"] {
     color: var(--p4m-color-brand);
   }
-  .fa-arrow-down {
+  .app-ui-icon[data-icon="arrow-down"] {
     color: var(--p4m-green-435);
   }
-  .fa-angle-double-down {
+  .app-ui-icon[data-icon="angle-double-down"] {
     color: var(--p4m-green-675);
     font-weight: bold;
   }
