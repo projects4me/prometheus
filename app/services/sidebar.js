@@ -10,7 +10,7 @@ import { tracked } from '@glimmer/tracking';
  *
  * On desktop (768px and wider) the sidebar is `collapsed` to its 56px icon strip or expanded, and the choice is kept
  * in localStorage. On phones it is a drawer over the page: `open`. The collapsed strip shows each label as a tooltip
- * (migration.md section 4, decision 3), so hovering never expands it.
+ * (decision: tooltips), so hovering never expands it.
  *
  * The service holds the state only: the preference is kept by the `sidebar-preference` service, and the
  * `sidebar-body-classes` modifier shows the state through the body classes AdminLTE's CSS styles.

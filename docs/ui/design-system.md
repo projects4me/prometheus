@@ -1,7 +1,7 @@
 # Prometheus UI and design system (v2)
 
 > **In force (Phase 4).** This file replaced the Bootstrap/AdminLTE-era design system in the switch-over
-> (aprom-5109). The earlier version is in git history. `migration.md` is the Phase 4 working list, not a rule.
+> (aprom-5109). The earlier version is in git history.
 
 Phase 4 of aprom-4999 gives Prometheus a new look on the CSS foundation that Phases 1–3b built: our own tokens,
 base styles, shell and components, in cascade layers, with no Bootstrap or AdminLTE. The look is defined by the
@@ -14,7 +14,6 @@ modern-UI concept canvas, which is exported here as files:
 | Behaviour patterns shared by several screens | [`patterns/`](patterns/README.md) |
 | Every screen, desktop / tablet / phone | [`screens/`](screens/README.md) |
 | Where styles go | [`scss-architecture.md`](scss-architecture.md) |
-| Today → Phase 4, per component and screen, in build order | [`migration.md`](migration.md) |
 
 ## 1. Decisions (answered by the reviewer, 29 Nov 2026)
 
@@ -25,7 +24,7 @@ proposed. The tokens are set up so that a later change costs one token change, n
 |---|---|---|---|
 | D1 | Corners | **Rounded**: cards 8px, controls 6px, pills round (`--p4m-radius-card`, `-control`, `-pill`) | Square was the alternative (three token values) |
 | D2 | Font | **Inter, 14px base**, self-hosted woff2 files | Not a Google Fonts link or an npm package |
-| D3 | Icons | **Own SVG line icons**, 16px, 1.8px stroke, behind `AppUi::Icon` | Font Awesome is removed in step 8 of the migration |
+| D3 | Icons | **Own SVG line icons**, 16px, 1.8px stroke, behind `AppUi::Icon` | Font Awesome is removed |
 | D4 | Shadows | **Three levels, overlays only** (§4.6); flat cards | |
 | D5 | Box accent | **2px top line** in the variant colour, inside a 1px bordered card | Replaces the 4px gradient bar |
 | D6 | Form fields | **Bordered inputs**, labels in text colour | Replaces underline inputs with crimson labels |
@@ -35,7 +34,7 @@ proposed. The tokens are set up so that a later change costs one token change, n
 
 ### 1a. Further decisions (answered)
 
-These were the open questions in `migration.md` §4.
+These were the open questions of the Phase 4 planning.
 
 | # | Decision | Answer |
 |---|---|---|
@@ -46,7 +45,7 @@ These were the open questions in `migration.md` §4.
 | 5 | Agent sponsor | **Optional** (today's behaviour) |
 | 6 | Settings navigation | **Keep the sub-navigation** and drop the in-page tab card |
 | 7 | User profile editing | **Inline** (today's behaviour) |
-| 8 | Reference shots | **Keep today's** `docs/ui/screens/current/` until step 8 of the migration, then drop them |
+| 8 | Reference shots | Today's shots were kept until step 8 and are now deleted (aprom-5194); they are in git history |
 
 Everything else in this file (principles, layout, behaviour) is either agreed already or follows from the
 principles.
@@ -170,8 +169,7 @@ Numbers that line up (counts, dates, estimates, issue numbers) use `font-variant
 ### 4.4 Space
 
 `--p4m-space-1` … `-6` = 4, 8, 12, 16, 20, 24px (rem under the 10px root). Page padding 24px (16px on phones),
-card padding 16px, gap between cards 20px. The existing raw space tokens stay for the legacy layer until it is
-deleted.
+card padding 16px, gap between cards 20px.
 
 ### 4.5 Radius (D1)
 
@@ -374,7 +372,7 @@ prototype decides layout, content and flow; this file and the components decide 
 - [ ] Built from `components/` and `patterns/`; nothing hand-rolled; a new component was agreed first
 - [ ] Matches its screen spec at 1440 / 820 / 390px, light and dark
 - [ ] Tokens only: no hex, raw z-index or raw radius; no component-level dark styles
-- [ ] Styles in the right layer and scope ([scss-architecture.md](scss-architecture.md)); no new `legacy/` use; no `!important` outside `vendor/`
+- [ ] Styles in the right layer and scope ([scss-architecture.md](scss-architecture.md)); no `!important` outside `vendor/`
 - [ ] The four list states and the screen's own states exist; skeleton matches the loaded shape
 - [ ] Long text, empty values and narrow widths tried (the "Edge cases" in the screen spec)
 - [ ] Overlays float, one at a time, Esc and focus return work; modals scroll with the page
@@ -383,27 +381,19 @@ prototype decides layout, content and flow; this file and the components decide 
 - [ ] Strings in `translations/en-us.json`; `data-test-*` selectors; acceptance tests pass
 - [ ] Before/after screenshots (desktop and phone, light and dark) in the PR
 - [ ] Every feature of today's screen still there; anything new has its own issue
-- [ ] Every listed gap in `migration.md` §3 for the screen is kept
+- [ ] Every gap listed in the screen spec's "Change from today" is kept
 - [ ] The component page, the ui-docs entry and the Component Library entry are updated (R6)
 - [ ] No new `!important`, bare generic class or stacked variant (`.box.box-primary`) in touched files, and the `!important` count of each touched file is lower
-- [x] Legacy classes went in step 8 (aprom-5173): every entry in `lib/template-lint/compat-classes.mjs` is an `error` and the rules are gone from `legacy/`. Don't use a legacy class; reuse a component
+- [ ] No old (Bootstrap/AdminLTE) class names: the `p4m/no-compat-classes` lint rule reports them (§17)
 
-## 17. Compatibility layer (removed)
+## 17. Old class names (banned)
 
-The Bootstrap 3 / AdminLTE 2 class names that `app/styles/legacy/` held (the grid and component classes below) were a
-**compatibility layer** so the templates didn't have to change when Bootstrap and AdminLTE were removed. Step 8 of
-Phase 4 of aprom-4999 (aprom-5173) replaced the last uses and deleted the rules from `legacy/` (aprom-5174 deletes the
-empty layer). The classes no longer style anything:
+The Bootstrap 3 / AdminLTE 2 class names below are banned. The template-lint rule `p4m/no-compat-classes` reports every
+one as an error (see [`docs/ci/lint.md`](../ci/lint.md#our-own-rules)); reuse a component: `AppUi::Box`, `AppUi::Button`,
+`AppUi::Tabs`, `AppUi::DataTable`, `AppUi::Modal`, `AppUi::Dropdown`, `AppUi::StatusLabel`, `FormFields::*` (section 9).
+The list lives in `lib/template-lint/compat-classes.mjs`; a test keeps this table in step with it.
 
-- **Never use them.** The template-lint rule `p4m/no-compat-classes` reports every one as an error. Reuse a component:
-  `AppUi::Box` for boxes (see [components/box.md](components/box.md)), `AppUi::Button`, `AppUi::Tabs`, `AppUi::Table` /
-  `AppUi::DataTable`, `AppUi::Modal`, `AppUi::Dropdown`, `AppUi::StatusLabel`, `FormFields::*` for forms (section 9).
-
-The rule and its class list are described in [`docs/ci/lint.md`](../ci/lint.md#our-own-rules). The list lives in one
-place, `lib/template-lint/compat-classes.mjs`, by the legacy file that used to style each class; a test keeps this
-table in step with it.
-
-| Legacy file (`app/styles/legacy/`) | Deprecated classes |
+| Group | Deprecated classes |
 |---|---|
 | `_grid.scss` | `.clearfix`, `.col-lg-10`, `.col-md-1`, `.col-md-2`, `.col-md-3`, `.col-md-4`, `.col-md-5`, `.col-md-6`, `.col-md-7`, `.col-md-8`, `.col-md-9`, `.col-md-10`, `.col-md-12`, `.col-md-pull-4`, `.col-md-push-8`, `.col-sm-1`, `.col-sm-2`, `.col-sm-3`, `.col-sm-4`, `.col-sm-6`, `.col-sm-10`, `.col-sm-12`, `.col-sm-pull-1`, `.col-sm-push-8`, `.col-xs-1`, `.col-xs-2`, `.col-xs-3`, `.col-xs-6`, `.col-xs-9`, `.col-xs-10`, `.col-xs-12`, `.hidden-sm`, `.hidden-xs`, `.row`, `.visible-xs-inline` |
 | `components/_box.scss` | `.box`, `.box-body`, `.box-danger`, `.box-default`, `.box-footer`, `.box-header`, `.box-info`, `.box-primary`, `.box-solid`, `.box-success`, `.box-title`, `.box-tools`, `.box-warning`, `.btn-box-tool`, `.collapsed-box`, `.overlay`, `.with-border` |
