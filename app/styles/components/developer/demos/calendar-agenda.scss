@@ -1,0 +1,14 @@
+// AppUi::Calendar::Agenda demo (app/components/developer/demos/calendar-agenda.hbs). Owner: aprom-5207.
+
+.developer {
+  .developer-calendar-agenda-demo {
+    overflow: hidden;
+    max-width: calc(var(--p4m-space-100) * 4);
+    border: var(--p4m-border-width-1) solid var(--p4m-color-border);
+    border-radius: var(--p4m-radius-card);
+  }
+
+  .developer-calendar-agenda-demo__note {
+    color: var(--p4m-color-text-muted);
+  }
+}

@@ -1,0 +1,64 @@
+// AppUi::Calendar::Agenda (app/components/app-ui/calendar/agenda.hbs). Owner: aprom-5207.
+// The phone view of the calendar: one tappable row per event, at least 44px tall.
+
+.app-ui-calendar-agenda {
+  border-top: var(--p4m-border-width-1) solid var(--p4m-color-border);
+  background: var(--p4m-color-surface);
+  font-size: var(--p4m-font-size-13);
+}
+
+.app-ui-calendar-agenda__list {
+  margin: var(--p4m-space-0);
+  padding: var(--p4m-space-0);
+  list-style: none;
+}
+
+.app-ui-calendar-agenda__item {
+  border-bottom: var(--p4m-border-width-1) solid var(--p4m-color-border);
+
+  &:last-child {
+    border-bottom: 0;
+  }
+}
+
+.app-ui-calendar-agenda__row {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--p4m-space-12);
+  box-sizing: border-box;
+  width: 100%;
+  min-height: var(--p4m-space-44);
+  padding: var(--p4m-space-10) var(--p4m-space-16);
+  color: inherit;
+  text-align: start;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.app-ui-calendar-agenda__day {
+  flex: none;
+  min-width: var(--p4m-space-50);
+  color: var(--p4m-color-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.app-ui-calendar-agenda__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--p4m-space-4);
+  min-width: 0;
+}
+
+.app-ui-calendar-agenda__title {
+  color: var(--p4m-color-link);
+}
+
+.app-ui-calendar-agenda__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--p4m-space-4) var(--p4m-space-8);
+  color: var(--p4m-color-text-muted);
+  font-size: var(--p4m-font-size-12);
+}

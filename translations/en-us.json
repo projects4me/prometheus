@@ -704,6 +704,9 @@
       "milestone": "Milestone: {name}",
       "dates": "{start} – {end}"
     },
+    "calendarAgenda": {
+      "empty": "Nothing scheduled this month."
+    },
     "splitView": {
       "back": "Back",
       "collapse": "Collapse {label}",

@@ -1,0 +1,22 @@
+{
+  "name": "AppUi::Calendar::Agenda",
+  "component": "app-ui/calendar/agenda",
+  "doc": "app-ui-calendar-agenda.md",
+  "description": "The phone view of the calendar: one row per event of the month in date order, with the day (\"Mon 02\"), \"#N subject\", the status, the assignee and the dates. A multi-day issue is listed once, on its first day of the month. The whole row is the tap target.",
+  "arguments": {
+    "date": { "type": "string", "required": false, "description": "Any day of the month to show, YYYY-MM-DD; today by default" },
+    "events": { "type": "array", "required": false, "default": [], "description": "The events of utils/calendar/events.js: { id, kind, number, subject, status, start, end, assignee, milestone, projectCode, readOnly }, in date order" }
+  },
+  "events": {
+    "onSelectEvent": {
+      "payload": [{ "name": "event", "type": "object", "description": "The event of the row that was tapped" }],
+      "description": "A row that is not a link was tapped (read-only issues link to their page instead)"
+    }
+  },
+  "blocks": {},
+  "data": {},
+  "variants": [
+    { "name": "month", "description": "A month with single-day and multi-day issues and a milestone", "arguments": ["date", "events"], "blocks": [] },
+    { "name": "empty", "description": "A month without events shows the empty state", "arguments": ["date"], "blocks": [] }
+  ]
+}
