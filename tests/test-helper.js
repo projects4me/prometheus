@@ -10,8 +10,8 @@ import * as QUnit from 'qunit';
 import { setApplication } from '@ember/test-helpers';
 import { setConfig as setDropdownConfig } from 'ember-basic-dropdown/config';
 import { setup } from 'qunit-dom';
-import { loadTests } from 'ember-qunit/test-loader';
-import { start, setupEmberOnerrorValidation } from 'ember-qunit';
+import { setupEmberOnerrorValidation } from 'ember-qunit';
+import start from 'ember-exam/test-support/start';
 import { forceModulesToBeLoaded, sendCoverage } from 'ember-cli-code-coverage/test-support';
 
 import { setupDeprecationReporting } from './helpers/deprecations';
@@ -32,5 +32,5 @@ QUnit.done(async function () {
   await sendCoverage();
 });
 
-loadTests();
+// ember-exam's start replaces loadTests() and handles --load-balance / --parallel.
 start();

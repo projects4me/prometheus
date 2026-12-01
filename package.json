@@ -27,7 +27,7 @@
     "test:lint-rules": "node --test \"lib/template-lint/**/*.test.mjs\"",
     "test:lint-styles": "node --test scripts/check-styles.test.mjs scripts/style-guards.test.mjs",
     "start": "ember serve",
-    "test": "COVERAGE=true ember test"
+    "test": "COVERAGE=true ember exam --load-balance --parallel=2 && ember coverage-merge"
   },
   "devDependencies": {
     "@babel/core": "^7.28.0",
@@ -59,6 +59,7 @@
     "ember-cli-sri": "^2.1.1",
     "ember-cli-terser": "^4.0.2",
     "ember-data": "~5.3.13",
+    "ember-exam": "^10.3.0",
     "ember-inflector": "^5.0.2",
     "ember-load-initializers": "^3.0.1",
     "ember-modifier": "^4.3.0",

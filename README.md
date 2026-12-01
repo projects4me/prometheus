@@ -33,8 +33,9 @@ You will need the following things properly installed on your computer.
 
 ### Running Tests
 
-* `ember test`
-* `ember test --server`
+* `npm test` (parallel run via ember-exam with merged coverage)
+* `ember test` / `ember test --server` (plain single-browser run)
+* Rerun a failing order: `ember exam --load-balance --parallel=2 --write-execution-file`, then `ember exam --replay-execution`
 
 ### Linting
 
