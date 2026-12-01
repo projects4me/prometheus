@@ -39,3 +39,12 @@ Feature: Issue | issue create
     And Issue subject is test subject
     And Issue description is test description
     And Issue parent issue is #1
+  Scenario: The create page has no missing translations
+
+    Given There is no pre-existing data
+    And default scenario is loaded
+    And User_4 is logged in
+    And User_4 selects Project 1
+    And User_4 account status is active
+    When User navigates to issue create page
+    Then The page should show no missing translation

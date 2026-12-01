@@ -1689,12 +1689,16 @@
           "assigneeUpdateFailed": "Failed to update assignee to <strong>{name}</strong>"
         },
         "edit": {
+          "title": "Edit #{issueNumber}",
+          "save": "Save changes",
           "page": "Edit Issue : <strong>#{issueNumber} - {name}</strong>",
           "files": "Files",
           "people": "People"
         },
         "create": {
           "title": "Create Issue",
+          "issueBox": "Issue",
+          "save": "Create issue",
           "issueNumber": "Issue Number",
           "subject": "Subject",
           "description": "Description",

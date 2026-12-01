@@ -100,6 +100,11 @@ export const when = function () {
 export const then = function () {
     return [
         {
+            "The page should show no missing translation": (assert) => async function () {
+                assert.notOk(document.body.textContent.includes('Missing translation'), 'No "Missing translation" text on the page');
+            }
+        },
+        {
             "$userName should be $field": (assert) => async function (userName, field) {
                 let selector = `${selectedItemSelector(`div[data-field='issue.${field}']`)} span.username`;
                 let assigneeElement = document.querySelector(selector);
