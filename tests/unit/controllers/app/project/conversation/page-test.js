@@ -128,4 +128,21 @@ module("Unit | Controller | app/project/conversation/page", function (hooks) {
 
     assert.deepEqual(controller.threadComments.items.map((c) => c.id), ["c1", "c2"]);
   });
+
+  test("participants take the creator from the room attributes, not the async createdBy proxy", function (assert) {
+    let controller = this.owner.lookup("controller:app.project.conversation.page");
+    controller.model = EmberObject.create({
+      roomType: "discussion",
+      createdUser: "u1",
+      createdUserName: "Creator",
+      createdBy: { then() {} },
+    });
+    assert.deepEqual(controller.participants.map((p) => [p.id, p.name]), [["u1", "Creator"]]);
+  });
+
+  test("participants skip an empty creator", function (assert) {
+    let controller = this.owner.lookup("controller:app.project.conversation.page");
+    controller.model = EmberObject.create({ roomType: "discussion", createdUser: "", createdUserName: "" });
+    assert.deepEqual(controller.participants, []);
+  });
 });
