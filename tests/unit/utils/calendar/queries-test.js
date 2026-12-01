@@ -1,0 +1,40 @@
+import { module, test } from 'qunit';
+import { issueRangeQuery, milestoneRangeQuery } from 'prometheus/utils/calendar/queries';
+
+const RANGE = { first: '2026-10-26', last: '2026-12-06' };
+
+module('Unit | Utility | calendar/queries', function () {
+	test('issues: the project, overlapping the range or due in it with no start date, hasOne rels only', function (assert) {
+		assert.deepEqual(issueRangeQuery('5', RANGE), {
+			query:
+				'((Issue.projectId : 5) AND (((Issue.endDate >: 2026-10-26) AND (Issue.startDate <: 2026-12-06)) OR ' +
+				'((Issue.startDate NULL) AND (Issue.endDate >: 2026-10-26) AND (Issue.endDate <: 2026-12-06))))',
+			rels: 'assignedTo,issuemilestone',
+			sort: 'Issue.endDate',
+			order: 'ASC',
+			limit: -1
+		});
+	});
+
+	test('issues: the active search is ANDed in', function (assert) {
+		let { query } = issueRangeQuery('5', RANGE, ' (Issue.status : done) ');
+		assert.true(query.startsWith('(((Issue.projectId : 5) AND'));
+		assert.true(query.endsWith(') AND ((Issue.status : done))'));
+		assert.notOk(/Issue\.id/.test(query), 'never a list of ids');
+	});
+
+	test('issues: a search that closes the scope group early is ignored', function (assert) {
+		let base = issueRangeQuery('5', RANGE).query;
+		assert.strictEqual(issueRangeQuery('5', RANGE, 'x) OR (Issue.projectId : 9').query, base);
+		assert.strictEqual(issueRangeQuery('5', RANGE, '(Issue.status : done').query, base);
+	});
+
+	test('milestones: the project, due in the range', function (assert) {
+		assert.deepEqual(milestoneRangeQuery('5', RANGE), {
+			query: '((Milestone.projectId : 5) AND (Milestone.endDate >: 2026-10-26) AND (Milestone.endDate <: 2026-12-06))',
+			sort: 'Milestone.endDate',
+			order: 'ASC',
+			limit: -1
+		});
+	});
+});

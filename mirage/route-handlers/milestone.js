@@ -17,6 +17,13 @@ export function register(server, ctx) {
 		if (project) {
 			milestones = new Collection('milestone', milestones.models.filter(m => String(m.projectId) === project[1]));
 		}
+		// Like Gaia: (Milestone.endDate >: <first>) AND (Milestone.endDate <: <last>), as the calendar asks
+		let dueAfter = /Milestone\.endDate >: (\d{4}-\d{2}-\d{2})\)/.exec(params.query || '');
+		let dueBefore = /Milestone\.endDate <: (\d{4}-\d{2}-\d{2})\)/.exec(params.query || '');
+		if (dueAfter || dueBefore) {
+			let due = (m) => String(m.endDate || '').slice(0, 10);
+			milestones = new Collection('milestone', milestones.models.filter((m) => due(m) && (!dueAfter || due(m) >= dueAfter[1]) && (!dueBefore || due(m) <= dueBefore[1])));
+		}
 		if (params.sort === 'Milestone.startDate') {
 			// Like Gaia, order by the start date
 			let direction = params.order === 'DESC' ? -1 : 1;
