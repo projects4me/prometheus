@@ -72,6 +72,7 @@ These house rules assume the repo is checked out inside the **Pr4M** workspace (
 - "Done" means tests and lint were run and passed. Report failures as they are, and say what wasn't run.
 - A bug fix starts with a test that fails.
 - No new dependencies and no framework or runtime upgrades without approval.
+- `package-lock.json` is committed and CI installs with `npm ci`: any change to `package.json` must commit the updated lockfile, generated inside the Linux test container (node:22-bookworm), never on the Windows host.
 
 ### PR description
 What · Why (issue link) · How tested · Contract impact (events, envelope, Ares format) · Migration impact · Out of scope / follow-ups.

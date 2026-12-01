@@ -23,7 +23,7 @@ You will need the following things properly installed on your computer.
 
 * `git clone https://github.com/projects4me/prometheus`
 * `cd prometheus`
-* `npm install`
+* `npm ci` (installs exactly the versions in `package-lock.json`)
 * `bower install`
 
 ## Running / Development
