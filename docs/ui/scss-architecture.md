@@ -161,3 +161,4 @@ edits it in place. The translation block is the namespace under `components` in 
 | Issue quick view | `issue/quick-view.scss` (new) | `quickView` |
 | Toast | `app-ui/toast.scss` (new, aprom-5119; the toast and `AppUi::ToastHost`) | `toast` |
 | Banner | `app-ui/banner.scss` (new) | `banner` |
+| Calendar month grid | `app-ui/calendar/month.scss` (new, aprom-5206) | `calendarMonth` |

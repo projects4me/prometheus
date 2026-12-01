@@ -1,0 +1,204 @@
+/*
+ * Projects4Me Copyright (c) 2017. Licensing : http://legal.projects4.me/LICENSE.txt. Do not remove this line
+ */
+
+import { module, test } from 'qunit';
+import { setupRenderingTest } from 'ember-qunit';
+import { click, focus, render, triggerKeyEvent } from '@ember/test-helpers';
+import { hbs } from 'ember-cli-htmlbars';
+
+function issue(number, start, end = start, extra = {}) {
+	return {
+		id: `issue-${number}`,
+		kind: 'issue',
+		number,
+		subject: `Subject ${number}`,
+		status: 'in_progress',
+		start,
+		end,
+		assignee: null,
+		milestone: null,
+		projectCode: 'aprom',
+		readOnly: false,
+		...extra
+	};
+}
+
+const MILESTONE = {
+	id: 'milestone-1',
+	kind: 'milestone',
+	number: null,
+	subject: 'aga-ui-loading',
+	status: null,
+	start: '2026-11-28',
+	end: '2026-11-28',
+	assignee: null,
+	milestone: { id: '1', name: 'aga-ui-loading' },
+	projectCode: 'aprom',
+	readOnly: true
+};
+
+const MONTH = hbs`
+  <AppUi::Calendar::Month
+    @date="2026-11-15"
+    @today="2026-11-28"
+    @events={{this.events}}
+    @onSelectEvent={{this.onSelectEvent}}
+    @onSelectDay={{this.onSelectDay}}
+  />
+`;
+
+function bar(id) {
+	return document.querySelectorAll(`[data-test-calendar-bar="${id}"]`);
+}
+
+module('Integration | Component | app-ui/calendar/month', function (hooks) {
+	setupRenderingTest(hooks);
+
+	hooks.beforeEach(function () {
+		this.selected = [];
+		this.days = [];
+		this.onSelectEvent = (event) => this.selected.push(event.id);
+		this.onSelectDay = (date) => this.days.push(date);
+		this.events = [];
+	});
+
+	test('it draws six weeks of seven days, Monday first, with the month, outside days and today', async function (assert) {
+		await render(MONTH);
+
+		assert.dom('[data-test-calendar-month]').hasAttribute('role', 'grid').hasAttribute('aria-label', 'November 2026');
+		assert.dom('[data-test-calendar-weekday]').exists({ count: 7 });
+		assert.dom('[data-test-calendar-weekday]').hasText('Mon');
+		assert.dom('[data-test-calendar-week]').exists({ count: 6 });
+		assert.dom('[role="gridcell"]').exists({ count: 42 });
+		assert.dom('[data-test-calendar-day="2026-10-26"]').hasClass('app-ui-calendar-month__day--outside');
+		assert.dom('[data-test-calendar-day="2026-11-02"]').doesNotHaveClass('app-ui-calendar-month__day--outside');
+		assert.dom('[data-test-calendar-day="2026-11-28"]').hasClass('app-ui-calendar-month__day--today').hasAttribute('aria-current', 'date');
+		assert.dom('[data-test-calendar-day="2026-11-28"]').hasAttribute('tabindex', '0', 'today holds the tab stop');
+		assert.dom('[tabindex="0"]').exists({ count: 1 });
+	});
+
+	test('bars run from start to end, continue on the next week row and show their text', async function (assert) {
+		this.events = [issue(4710, '2026-11-24'), issue(4712, '2026-11-27', '2026-12-02'), MILESTONE];
+		await render(MONTH);
+
+		assert.strictEqual(bar('issue-4710').length, 1);
+		assert.dom(bar('issue-4710')[0]).hasText('#4710 Subject 4710').hasAttribute('data-test-calendar-bar-span', '1');
+		assert.dom(bar('issue-4710')[0]).hasClass('app-ui-calendar-month__bar--in-progress');
+
+		let crossing = bar('issue-4712');
+		assert.strictEqual(crossing.length, 2, 'the week-crossing bar has a segment on each row');
+		assert.dom(crossing[0]).hasAttribute('data-test-calendar-bar-start', '5').hasAttribute('data-test-calendar-bar-span', '3');
+		assert.dom(crossing[0]).hasClass('app-ui-calendar-month__bar--continues-after');
+		assert.dom(crossing[1]).hasAttribute('data-test-calendar-bar-start', '1').hasAttribute('data-test-calendar-bar-span', '3');
+		assert.dom(crossing[1]).hasClass('app-ui-calendar-month__bar--continues-before');
+
+		assert.dom(bar('milestone-1')[0]).hasText('aga-ui-loading due').hasClass('app-ui-calendar-month__bar--milestone');
+	});
+
+	test('clicking a bar selects its event; clicking an empty day selects the day', async function (assert) {
+		this.events = [issue(4710, '2026-11-24')];
+		await render(MONTH);
+
+		await click(bar('issue-4710')[0]);
+		assert.deepEqual(this.selected, ['issue-4710']);
+
+		await click('[data-test-calendar-day="2026-11-25"]');
+		assert.deepEqual(this.days, ['2026-11-25']);
+	});
+
+	test('a crowded day shows two lanes and "+N more", whose popover lists the day', async function (assert) {
+		this.events = [
+			issue(1, '2026-11-27'),
+			issue(2, '2026-11-27', '2026-11-27', { assignee: { id: '7', name: 'Alice Moreno' } }),
+			issue(3, '2026-11-27'),
+			issue(4, '2026-11-27')
+		];
+		await render(MONTH);
+
+		let day = '[data-test-calendar-day="2026-11-27"]';
+		assert.dom(`${day} [data-test-calendar-more]`).hasAttribute('data-test-calendar-more', '2');
+		assert.dom(`${day} [data-test-dropdown-trigger]`).hasText('+2 more');
+		assert.strictEqual(document.querySelectorAll('[data-test-calendar-bar]').length, 2, 'two of the four show as bars');
+
+		await click(`${day} [data-test-dropdown-trigger]`);
+		assert.dom(`${day} [data-test-dropdown-menu]`).hasClass('is-open');
+		assert.dom('[data-test-calendar-popover-row]').exists({ count: 4 });
+		assert.dom('[data-test-calendar-popover-row="issue-2"] .app-ui-status-label').exists();
+		assert.dom('[data-test-calendar-popover-row="issue-2"] [data-test-avatar]').exists();
+
+		await click('[data-test-calendar-popover-select="issue-3"]');
+		assert.deepEqual(this.selected, ['issue-3']);
+		assert.dom(`${day} [data-test-dropdown-menu]`).doesNotHaveClass('is-open', 'choosing a row closes the popover');
+	});
+
+	test('Esc closes the popover and returns the focus to "+N more"', async function (assert) {
+		this.events = [issue(1, '2026-11-27'), issue(2, '2026-11-27'), issue(3, '2026-11-27'), issue(4, '2026-11-27')];
+		await render(MONTH);
+
+		let trigger = '[data-test-calendar-day="2026-11-27"] [data-test-dropdown-trigger]';
+		await click(trigger);
+		await triggerKeyEvent(document, 'keydown', 'Escape');
+		assert.dom('[data-test-calendar-day="2026-11-27"] [data-test-dropdown-menu]').doesNotHaveClass('is-open');
+		assert.dom(trigger).isFocused();
+	});
+
+	test('arrow keys, Home and End move the focus between days', async function (assert) {
+		await render(MONTH);
+
+		await focus('[data-test-calendar-day="2026-11-28"]');
+		await triggerKeyEvent('[data-test-calendar-day="2026-11-28"]', 'keydown', 'ArrowRight');
+		assert.dom('[data-test-calendar-day="2026-11-29"]').isFocused().hasAttribute('tabindex', '0');
+		assert.dom('[data-test-calendar-day="2026-11-28"]').hasAttribute('tabindex', '-1');
+
+		await triggerKeyEvent('[data-test-calendar-day="2026-11-29"]', 'keydown', 'ArrowDown');
+		assert.dom('[data-test-calendar-day="2026-12-06"]').isFocused('down moves a week, into the next month');
+
+		await triggerKeyEvent('[data-test-calendar-day="2026-12-06"]', 'keydown', 'ArrowDown');
+		assert.dom('[data-test-calendar-day="2026-12-06"]').isFocused('past the last row the focus stays');
+
+		await triggerKeyEvent('[data-test-calendar-day="2026-12-06"]', 'keydown', 'Home');
+		assert.dom('[data-test-calendar-day="2026-11-30"]').isFocused();
+		await triggerKeyEvent('[data-test-calendar-day="2026-11-30"]', 'keydown', 'ArrowUp');
+		await triggerKeyEvent('[data-test-calendar-day="2026-11-23"]', 'keydown', 'ArrowLeft');
+		assert.dom('[data-test-calendar-day="2026-11-22"]').isFocused();
+		await triggerKeyEvent('[data-test-calendar-day="2026-11-22"]', 'keydown', 'End');
+		assert.dom('[data-test-calendar-day="2026-11-22"]').isFocused('Sunday is the end of its row');
+	});
+
+	test('Enter opens the popover of a day with events and selects a day without', async function (assert) {
+		this.events = [issue(4710, '2026-11-24')];
+		await render(MONTH);
+
+		await triggerKeyEvent('[data-test-calendar-day="2026-11-25"]', 'keydown', 'Enter');
+		assert.deepEqual(this.days, ['2026-11-25']);
+
+		let day = '[data-test-calendar-day="2026-11-24"]';
+		assert.dom(`${day} [data-test-calendar-more]`).hasClass('app-ui-calendar-month__more--quiet', 'no "+N more" when all events show');
+		await triggerKeyEvent(day, 'keydown', 'Enter');
+		assert.dom(`${day} [data-test-dropdown-menu]`).hasClass('is-open');
+		assert.dom('[data-test-calendar-popover-select="issue-4710"]').isFocused('the focus goes to the first row');
+
+		await click('[data-test-calendar-popover-select="issue-4710"]');
+		assert.deepEqual(this.selected, ['issue-4710']);
+	});
+
+	test('the tooltip text carries the status, assignee, milestone and dates', async function (assert) {
+		this.events = [
+			issue(4712, '2026-11-27', '2026-11-29', {
+				assignee: { id: '7', name: 'Alice Moreno' },
+				milestone: { id: '1', name: 'aga-ui-loading' }
+			})
+		];
+		await render(MONTH);
+
+		let segment = bar('issue-4712')[0];
+		let tip = segment._tippy?.props.content ?? '';
+		assert.ok(tip.includes('#4712 Subject 4712'), tip);
+		assert.ok(tip.includes('Alice Moreno'));
+		assert.ok(tip.includes('aga-ui-loading'));
+		assert.ok(/27 Nov 2026|Nov 27, 2026/.test(tip), 'the dates');
+		assert.dom(segment).hasAttribute('aria-hidden', 'true');
+		assert.dom(`[data-test-calendar-bar="issue-4712"] [data-test-avatar]`).exists('a bar of two days or more shows the assignee');
+	});
+});
