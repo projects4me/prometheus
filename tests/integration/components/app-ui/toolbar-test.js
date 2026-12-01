@@ -9,8 +9,8 @@ module('Integration | Component | app-ui/toolbar', function (hooks) {
 	test('it renders basic toolbar with content', async function (assert) {
 		await render(hbs`
 			<AppUi::Toolbar>
-				<button type="button" class="btn btn-primary">Action 1</button>
-				<button type="button" class="btn btn-secondary">Action 2</button>
+				<button type="button" class="action action-primary">Action 1</button>
+				<button type="button" class="action action-secondary">Action 2</button>
 			</AppUi::Toolbar>
 		`);
 
@@ -18,8 +18,8 @@ module('Integration | Component | app-ui/toolbar', function (hooks) {
 		assert
 			.dom('.toolbar-actions')
 			.exists('Toolbar actions container exists');
-		assert.dom('.btn-primary').exists('Primary button exists');
-		assert.dom('.btn-secondary').exists('Secondary button exists');
+		assert.dom('.action-primary').exists('Primary button exists');
+		assert.dom('.action-secondary').exists('Secondary button exists');
 		assert
 			.dom('.toolbar-caret-container')
 			.doesNotExist(
@@ -31,7 +31,7 @@ module('Integration | Component | app-ui/toolbar', function (hooks) {
 		await render(hbs`
 			<AppUi::Toolbar @showCaret={{true}}>
 				<:primary>
-					<button type="button" class="btn btn-primary">Primary Action</button>
+					<button type="button" class="action action-primary">Primary Action</button>
 				</:primary>
 				<:dropdown>
 					<a href="#" class="dropdown-item">Dropdown Item 1</a>
@@ -54,7 +54,7 @@ module('Integration | Component | app-ui/toolbar', function (hooks) {
 		await render(hbs`
 			<AppUi::Toolbar @showCaret={{true}}>
 				<:primary>
-					<button type="button" class="btn btn-primary">Primary Action</button>
+					<button type="button" class="action action-primary">Primary Action</button>
 				</:primary>
 				<:dropdown>
 					<a href="#" class="dropdown-item">Dropdown Item 1</a>
@@ -88,7 +88,7 @@ module('Integration | Component | app-ui/toolbar', function (hooks) {
 		await render(hbs`
 			<AppUi::Toolbar @showCaret={{true}}>
 				<:primary>
-					<button type="button" class="btn btn-primary">Primary Action</button>
+					<button type="button" class="action action-primary">Primary Action</button>
 				</:primary>
 				<:dropdown>
 					<a href="#" class="dropdown-item">Dropdown Item 1</a>
@@ -153,7 +153,7 @@ module('Integration | Component | app-ui/toolbar', function (hooks) {
 		await render(hbs`
 			<AppUi::Toolbar @showCaret={{true}}>
 				<:primary>
-					<button type="button" class="btn btn-primary">Primary Action</button>
+					<button type="button" class="action action-primary">Primary Action</button>
 				</:primary>
 				<:dropdown>
 					<a href="#" class="dropdown-item">
@@ -182,14 +182,14 @@ module('Integration | Component | app-ui/toolbar', function (hooks) {
 	test('backward compatibility - toolbar without showCaret renders content directly', async function (assert) {
 		await render(hbs`
 			<AppUi::Toolbar>
-				<button type="button" class="btn btn-primary">Action 1</button>
-				<button type="button" class="btn btn-secondary">Action 2</button>
+				<button type="button" class="action action-primary">Action 1</button>
+				<button type="button" class="action action-secondary">Action 2</button>
 			</AppUi::Toolbar>
 		`);
 
 		assert.dom('.toolbar-container').exists('Toolbar container exists');
-		assert.dom('.btn-primary').exists('Primary button exists');
-		assert.dom('.btn-secondary').exists('Secondary button exists');
+		assert.dom('.action-primary').exists('Primary button exists');
+		assert.dom('.action-secondary').exists('Secondary button exists');
 		assert
 			.dom('.toolbar-caret-container')
 			.doesNotExist('Caret container should not exist');

@@ -13,7 +13,8 @@
     <div class='infinite-scroll-load-more' data-infinite-scroll-load-more>
       <AppUi::Button
         type='button'
-        class='btn btn-primary load-more-button'
+        class='load-more-button'
+        @variant="primary"
         data-load-more-button
         @onClick={{this.loadMore}}
         @aclContext={{@aclContext}}
@@ -55,7 +56,8 @@
     <div class='infinite-scroll-load-more' data-infinite-scroll-load-more>
       <AppUi::Button
         type='button'
-        class='btn btn-primary load-more-button'
+        class='load-more-button'
+        @variant="primary"
         data-load-more-button
         @onClick={{this.loadMore}}
         @aclContext={{@aclContext}}

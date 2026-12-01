@@ -13,7 +13,7 @@ module('Integration | Modifier | lock-item', function (hooks) {
     test('lock item modifier', async function (assert) {
         await render(hbs`
             <div class="item">
-                <div class="overlay" {{lock-item}}> </div>
+                <div class="lock-overlay" {{lock-item}}> </div>
              </div>
       `);
 
@@ -27,7 +27,7 @@ module('Integration | Modifier | lock-item', function (hooks) {
         await render(hbs`
             <div class="item">
                 {{#if this.isLocked}}
-                    <div class="overlay" {{lock-item}}></div>
+                    <div class="lock-overlay" {{lock-item}}></div>
                 {{/if}}
             </div>
         `);

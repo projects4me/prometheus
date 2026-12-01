@@ -8,13 +8,15 @@ module('Integration | Modifier | dropdown-toggle', function (hooks) {
 
 	const template = hbs`
 		<div data-test-outside>Outside</div>
-		<div class="dropdown" data-test-one>
-			<span role="button" tabindex="0" data-test-toggle-one {{dropdown-toggle}}>One</span>
-			<ul class="dropdown-menu"><li>a</li></ul>
-		</div>
-		<div class="btn-group" data-test-two>
-			<button type="button" data-test-toggle-two {{dropdown-toggle}}>Two</button>
-		</div>
+		<ul>
+			<li data-test-one>
+				<span role="button" tabindex="0" data-test-toggle-one {{dropdown-toggle}}>One</span>
+				<span>a</span>
+			</li>
+			<li data-test-two>
+				<button type="button" data-test-toggle-two {{dropdown-toggle}}>Two</button>
+			</li>
+		</ul>
 	`;
 
 	test('a click opens and closes the menu and sets aria-expanded', async function (assert) {

@@ -35,7 +35,7 @@ module('Integration | Component | app-ui/dotted-add-button', function (hooks) {
 
 	test('it passes @class to the button', async function (assert) {
 		this.set('onClick', () => true);
-		await render(hbs`<AppUi::DottedAddButton @title="Add" @onClick={{this.onClick}} @class="pull-right" />`);
-		assert.dom('[data-test-dotted-add-button]').hasClass('pull-right');
+		await render(hbs`<AppUi::DottedAddButton @title="Add" @onClick={{this.onClick}} @class="push-end" />`);
+		assert.dom('[data-test-dotted-add-button]').hasClass('push-end');
 	});
 });

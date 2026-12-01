@@ -177,13 +177,13 @@ module('Integration | Component | app-ui/icon', function (hooks) {
     this.set('clicked', 0);
     this.set('onClick', () => this.set('clicked', this.clicked + 1));
     await render(
-      hbs`<AppUi::Icon @name="times" class="text-danger pull-right" title="Remove" data-test-icon {{on "click" this.onClick}} />`,
+      hbs`<AppUi::Icon @name="times" class="danger push-end" title="Remove" data-test-icon {{on "click" this.onClick}} />`,
     );
 
     assert.dom('[data-test-icon]').hasClass('fa');
     assert.dom('[data-test-icon]').hasClass('fa-times');
-    assert.dom('[data-test-icon]').hasClass('text-danger');
-    assert.dom('[data-test-icon]').hasClass('pull-right');
+    assert.dom('[data-test-icon]').hasClass('danger');
+    assert.dom('[data-test-icon]').hasClass('push-end');
     assert.dom('[data-test-icon]').hasAttribute('title', 'Remove');
     await click('[data-test-icon]');
     assert.strictEqual(this.clicked, 1);

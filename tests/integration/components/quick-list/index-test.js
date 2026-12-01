@@ -11,13 +11,13 @@ const LIST = hbs`
   <QuickList @title="Ideas" @items={{this.items}} @total={{this.total}} @activeId={{this.activeId}}
              @isLoading={{this.isLoading}} @error={{this.error}} @onRetry={{this.onRetry}}
              @onClearSearch={{this.onClearSearch}}>
-    <:actions><button type="button" class="btn btn-box-tool" data-test-add>Add</button></:actions>
+    <:actions><button type="button" class="row-action" data-test-add>Add</button></:actions>
     <:search><input type="text" data-test-search /></:search>
     <:item as |record Item|>
       <Item @route="app.user.page" @model={{record.id}}>
         <:primary>
           <span data-test-name>{{record.name}}</span>
-          <span class="label new" data-test-status>{{record.status}}</span>
+          <span class="state new" data-test-status>{{record.status}}</span>
         </:primary>
         <:secondary><span data-test-owner>{{record.owner}}</span></:secondary>
       </Item>

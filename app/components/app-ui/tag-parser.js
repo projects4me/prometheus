@@ -242,7 +242,7 @@ export default class AppUiTagParserComponent extends AppComponent {
 	renderStatusField(value) {
 		// Status names come from Settings, so both the class and the label are escaped
 		let translatedStatus = _.escape(issueStatusLabel(this.intl, value));
-		return `<span class="badge ${_.escape(value)}">${translatedStatus}</span>`;
+		return `<span class="app-ui-status-label ${_.escape(value)}">${translatedStatus}</span>`;
 	}
 
 	/**

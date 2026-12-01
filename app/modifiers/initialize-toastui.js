@@ -588,7 +588,7 @@ export default class ToastEditor extends Modifier {
                 //template appears on selection of an list item
                 selectTemplate: function (item) {
                     return (
-                        '<span contenteditable="false" id="@"><a class="badge" href="/app/user/' +
+                        '<span contenteditable="false" id="@"><a class="app-ui-status-label" href="/app/user/' +
                         item.original.value +
                         '">@' +
                         item.original.label +
@@ -614,7 +614,7 @@ export default class ToastEditor extends Modifier {
                     let icon = new Icon();
                     let iconClass = icon.getClass(item.original.priority);
                     return (
-                        '<span class="issue" contenteditable="false" id="#"><a class="' + item.original.status + ' badge"href="/app/project/' +
+                        '<span class="issue" contenteditable="false" id="#"><a class="' + item.original.status + ' app-ui-status-label" href="/app/project/' +
                         item.original.projectShortcode + '/issue/' + item.original.number +
                         '">' + iconSvg(iconClass) + ' #' +
                         item.original.number + ' - ' + item.original.name +
@@ -672,7 +672,7 @@ export default class ToastEditor extends Modifier {
             let listElement = document.querySelectorAll('div.tribute-container > ul');
             listElement.forEach((list) => {
                 list.style.display = "block";
-                list.classList.add('dropdown-menu');
+                list.classList.add('tribute-menu');
             })
         });
 

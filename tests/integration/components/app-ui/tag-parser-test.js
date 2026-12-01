@@ -71,10 +71,10 @@ module('Integration | Component | app-ui/tag-parser', function (hooks) {
 
 		const tagParserElement = this.element.querySelector('[data-tag-parser]');
 		assert
-			.dom('span.badge.in_progress', tagParserElement)
+			.dom('span.app-ui-status-label.in_progress', tagParserElement)
 			.exists('Status badge is rendered');
 		assert
-			.dom('span.badge.in_progress', tagParserElement)
+			.dom('span.app-ui-status-label.in_progress', tagParserElement)
 			.hasText('In Progress', 'Status badge has correct text');
 		assert
 			.dom('span.priority-tag.high', tagParserElement)

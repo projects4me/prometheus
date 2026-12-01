@@ -192,10 +192,10 @@ module('Integration | Component | app-ui/data-table', function (hooks) {
 
 	test('row actions are icon buttons next to the more menu', async function (assert) {
 		await render(hbs`<AppUi::DataTable @columns={{this.columns}} @rows={{this.rows}}>
-			<:rowActions as |record|><button type="button" class="btn btn-box-tool" title="Edit" aria-label="Edit" data-test-edit={{record.id}}><i class="fa fa-pencil"></i></button></:rowActions>
+			<:rowActions as |record|><button type="button" class="row-action" title="Edit" aria-label="Edit" data-test-edit={{record.id}}><i class="fa fa-pencil"></i></button></:rowActions>
 			<:moreActions as |record|><button type="button">Del {{record.id}}</button></:moreActions>
 		</AppUi::DataTable>`);
-		assert.dom('[data-test-data-table-row="1"] td.app-ui-data-table__actions .btn-box-tool').exists();
+		assert.dom('[data-test-data-table-row="1"] td.app-ui-data-table__actions .row-action').exists();
 		assert.dom('[data-test-data-table-row="1"] td.app-ui-data-table__actions [data-test-data-table-more] .app-ui-dropdown__trigger').hasAttribute('aria-label');
 	});
 
@@ -267,7 +267,7 @@ module('Integration | Component | app-ui/data-table', function (hooks) {
 		test('the current row is pinned: class, no caret and no row actions', async function (assert) {
 			await render(hbs`<AppUi::DataTable @columns={{this.columns}} @rows={{this.treeRows}} @depthKey="level"
 				@isExpandable={{this.isExpandable}} @currentId="me">
-				<:rowActions><button type="button" class="btn btn-box-tool" data-test-row-action>Edit</button></:rowActions>
+				<:rowActions><button type="button" class="row-action" data-test-row-action>Edit</button></:rowActions>
 			</AppUi::DataTable>`);
 			assert.dom('[data-test-data-table-row="me"]').hasClass('app-ui-data-table__row--current');
 			assert.dom('[data-test-data-table-row="b1"]').doesNotHaveClass('app-ui-data-table__row--current');

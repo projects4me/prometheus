@@ -386,25 +386,22 @@ prototype decides layout, content and flow; this file and the components decide 
 - [ ] Every listed gap in `migration.md` §3 for the screen is kept
 - [ ] The component page, the ui-docs entry and the Component Library entry are updated (R6)
 - [ ] No new `!important`, bare generic class or stacked variant (`.box.box-primary`) in touched files, and the `!important` count of each touched file is lower
-- [ ] A legacy class is moved to `error` in `lib/template-lint/compat-classes.mjs` and deleted from `legacy/` only when no template uses it any more; the PR lists the ones still in use, and they go with the screen that drops the last use, or in step 8
+- [x] Legacy classes went in step 8 (aprom-5173): every entry in `lib/template-lint/compat-classes.mjs` is an `error` and the rules are gone from `legacy/`. Don't use a legacy class; reuse a component
 
-## 17. Compatibility layer (deprecated)
+## 17. Compatibility layer (removed)
 
-The Bootstrap 3 / AdminLTE 2 class names that `app/styles/legacy/` holds (the grid and component classes
-below) are a **compatibility layer**: they exist so the templates didn't have to change when Bootstrap and AdminLTE
-were removed. The layer is **deprecated**. Phase 4 of aprom-4999 replaces these classes with components and the
-foundation's own classes; until then:
+The Bootstrap 3 / AdminLTE 2 class names that `app/styles/legacy/` held (the grid and component classes below) were a
+**compatibility layer** so the templates didn't have to change when Bootstrap and AdminLTE were removed. Step 8 of
+Phase 4 of aprom-4999 (aprom-5173) replaced the last uses and deleted the rules from `legacy/` (aprom-5174 deletes the
+empty layer). The classes no longer style anything:
 
-- **New code doesn't add uses.** Reuse a component instead: `AppUi::Box` for boxes (see [components/box.md](components/box.md)), `AppUi::Button`,
-  `AppUi::Tabs`, `AppUi::Table` / `AppUi::DataTable`, `AppUi::Modal`, `AppUi::Dropdown`, `FormFields::*` for forms
-  (section 9).
-- **Where no component does the job yet** (the page grid, a utility class), a new page may still use the class. The
-  template-lint rule `p4m/no-compat-classes` reports it as a warning; leave it as a warning, don't disable it.
-- **Existing uses stay** until Phase 4 replaces them; they need no todos while the rule warns.
+- **Never use them.** The template-lint rule `p4m/no-compat-classes` reports every one as an error. Reuse a component:
+  `AppUi::Box` for boxes (see [components/box.md](components/box.md)), `AppUi::Button`, `AppUi::Tabs`, `AppUi::Table` /
+  `AppUi::DataTable`, `AppUi::Modal`, `AppUi::Dropdown`, `AppUi::StatusLabel`, `FormFields::*` for forms (section 9).
 
 The rule and its class list are described in [`docs/ci/lint.md`](../ci/lint.md#our-own-rules). The list lives in one
-place, `lib/template-lint/compat-classes.mjs`, by legacy file; a test keeps this table in step with it. Phase 4
-moves a class from `warn` to `error` there once it has its replacement.
+place, `lib/template-lint/compat-classes.mjs`, by the legacy file that used to style each class; a test keeps this
+table in step with it.
 
 | Legacy file (`app/styles/legacy/`) | Deprecated classes |
 |---|---|

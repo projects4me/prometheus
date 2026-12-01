@@ -1,5 +1,2 @@
 // Layer: legacy (aprom-5078, phase 3b of aprom-4999).
-// The deprecated Bootstrap 3 / AdminLTE 2 compatibility classes (grid, components, utilities); Phase 4 of aprom-4999 removes them.
-// Layer order (app.scss): settings, base, vendor, legacy, layout, components, modules, pages, utilities.
-// The compatibility files are in _compat.scss (owned by aprom-5085).
-@import 'compat';
+// Empty: step 8 of Phase 4 (aprom-5173) removed every compatibility class. aprom-5174 deletes this file and the layer.
