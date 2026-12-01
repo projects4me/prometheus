@@ -11,11 +11,7 @@
   background-color: transparent;
   background-image: none;
   padding: var(--p4m-space-15) var(--p4m-space-15);
-  font-family: var(--p4m-font-family-fontawesome);
-}
-
-.main-header .sidebar-toggle:before {
-  content: "\f0c9";
+  line-height: 1;
 }
 
 .main-header .sidebar-toggle:hover {
