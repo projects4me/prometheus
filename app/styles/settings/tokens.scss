@@ -43,6 +43,9 @@
   --p4m-color-brand-hover: var(--p4m-crimson-460);
   --p4m-color-brand-subtle: var(--p4m-crimson-845);
   --p4m-color-brand-text: var(--p4m-crimson-260);
+  // text and icons on a solid brand or danger fill (white on the brand, dark on the light dark-mode danger)
+  --p4m-color-on-brand: var(--p4m-grey-0);
+  --p4m-color-on-danger: var(--p4m-slate-935);
   --p4m-color-brand-strong: var(--p4m-purple-205);
   --p4m-color-link: var(--p4m-blue-333);
   // status and feedback pairs
@@ -348,6 +351,8 @@
   --p4m-color-brand-hover: var(--p4m-crimson-635);
   --p4m-color-brand-subtle: var(--p4m-crimson-50);
   --p4m-color-brand-text: var(--p4m-crimson-635);
+  --p4m-color-on-brand: var(--p4m-grey-0);
+  --p4m-color-on-danger: var(--p4m-grey-0);
   --p4m-color-brand-strong: var(--p4m-purple-495);
   --p4m-color-link: var(--p4m-blue-620);
   // v1 names, kept as aliases of the Phase 4 role that replaces them

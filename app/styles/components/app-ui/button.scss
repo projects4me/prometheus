@@ -18,16 +18,34 @@
     outline-offset: var(--p4m-space-2);
   }
 
+  // Disabled: faint text (4.5:1) on every variant. The solid variants also drop their fill for the muted surface,
+  // so the label stays readable; a busy button is disabled too but keeps its fill for the spinner.
   &[disabled] {
     cursor: not-allowed;
-    color: var(--p4m-color-text-disabled);
-    opacity: 0.65;
+    color: var(--p4m-color-text-faint);
+  }
+
+  &--primary[disabled]:not(.is-busy),
+  &--danger-solid[disabled]:not(.is-busy) {
+    border-color: var(--p4m-color-border);
+    background: var(--p4m-color-surface-muted);
   }
 
   &.is-busy {
     cursor: progress;
     color: transparent;
     pointer-events: none;
+
+    // On a solid fill the spinner takes the on-colour (set by the variant below)
+    &.app-ui-button--primary::after {
+      border-color: var(--p4m-color-on-brand);
+      border-top-color: transparent;
+    }
+
+    &.app-ui-button--danger-solid::after {
+      border-color: var(--p4m-color-on-danger);
+      border-top-color: transparent;
+    }
 
     &::after {
       content: '';
@@ -91,15 +109,16 @@
   &--primary {
     border-color: var(--p4m-color-brand);
     background: var(--p4m-color-brand);
-    color: var(--p4m-color-brand-text);
+    color: var(--p4m-color-on-brand);
 
+    // Hover and pressed darken the fill, so the on-colour keeps 4.5:1 in both themes
     &:hover:not([disabled]) {
-      border-color: var(--p4m-color-brand-hover);
-      background: var(--p4m-color-brand-hover);
+      border-color: color-mix(in srgb, var(--p4m-color-brand) 88%, black);
+      background: color-mix(in srgb, var(--p4m-color-brand) 88%, black);
     }
 
     &:active:not([disabled]) {
-      background: var(--p4m-color-brand-pressed);
+      background: color-mix(in srgb, var(--p4m-color-brand) 78%, black);
     }
   }
 
@@ -122,7 +141,7 @@
   &--danger-solid {
     border-color: var(--p4m-color-danger);
     background: var(--p4m-color-danger);
-    color: var(--p4m-color-brand-text);
+    color: var(--p4m-color-on-danger);
   }
 
   &--link,
