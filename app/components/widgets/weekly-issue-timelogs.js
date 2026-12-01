@@ -190,15 +190,14 @@ export default class WidgetsWeeklyIssueTimelogsComponent extends WidgetsComponen
 			['spent', 'estimated'].forEach((context) => {
 				if (toArray(issue[context]).length > 0) {
 					toArray(issue[context]).forEach((timelog) => {
-						let daysToHours = timelog.days * 8;
-						let hours =
-							parseInt(timelog.hours, 10) +
-							parseInt(daysToHours, 10);
-
+						// missing or non-numeric values count as 0
+						const toInt = (value) => parseInt(value, 10) || 0;
 						let hrsAndMinutes = {
-							hours: hours,
-							minutes: parseInt(timelog.minutes, 10)
-						}
+							hours:
+								toInt(timelog.hours) +
+								toInt((parseFloat(timelog.days) || 0) * 8),
+							minutes: toInt(timelog.minutes)
+						};
 						addOrUpdateTimelog(
 							issue,
 							timelog.context,
