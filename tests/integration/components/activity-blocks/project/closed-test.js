@@ -27,7 +27,7 @@ module('Integration | Component | activity-blocks/project/closed', function (hoo
             />
         `);
 
-        assert.dom('i').hasClass('fa-diamond');
+        assert.dom('.app-ui-icon').hasAttribute('data-icon', 'diamond');
         assert.dom('[data-activity="dateCreated"]').hasText('01 day ago');
         assert.dom('[data-activity="activityInfo"]').hasText(`Rana Nouman closed the Project`);
         assert.dom('[data-activity="description"]').hasText(activity.description);    });

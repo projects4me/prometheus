@@ -27,7 +27,7 @@ module('Integration | Component | activity-blocks/project/deleted', function (ho
             />
         `);
 
-        assert.dom('i').hasClass('fa-trash');
+        assert.dom('.app-ui-icon').hasAttribute('data-icon', 'trash');
         assert.dom('[data-activity="dateCreated"]').hasText('05 days ago');
         assert.dom('[data-activity="activityInfo"]').hasText(`Rana Nouman deleted the Project`);
         assert.dom('[data-activity="description"]').hasText(activity.description);

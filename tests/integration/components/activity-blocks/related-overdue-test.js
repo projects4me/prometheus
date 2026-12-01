@@ -27,7 +27,7 @@ module('Integration | Component | activity-blocks/related-overdue', function (ho
             />
         `);
 
-        assert.dom('i').hasClass('fa-exclamation-triangle');
+        assert.dom('.app-ui-icon').hasAttribute('data-icon', 'exclamation-triangle');
         assert.dom('[data-activity="dateCreated"]').hasText('4 days ago');
         assert.dom('[data-activity="description"]').hasText(activity.description);
     });

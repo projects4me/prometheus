@@ -23,7 +23,7 @@ module('Integration | Component | activity-blocks/issue/mentioned', function (ho
             />
         `);
 
-        assert.dom('i').hasClass('fa-at');
+        assert.dom('.app-ui-icon').hasAttribute('data-icon', 'at');
         assert.dom('[data-activity="dateCreated"]').hasText('01 month ago');
         assert.dom('[data-activity="activityInfo"]').hasText(`Rana Nouman mentioned the Issue`);
         assert.dom('[data-activity="description"]').hasText(activity.description);
