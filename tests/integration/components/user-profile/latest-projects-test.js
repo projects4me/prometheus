@@ -70,4 +70,16 @@ module('Integration | Component | user-profile/latest-projects', function (hooks
 
         assert.dom('div.no-content div.description').hasText('No Projects found');
     });
+
+    test('it renders the description as plain text, never as html', async function (assert) {
+        this.set('projects', [{
+            name: "project A", shortCode: "PROA", status: "new",
+            description: "<p>Gaia is the <b>core</b></p><script>alert(1)</script>"
+        }]);
+
+        await render(hbs`<UserProfile::LatestProjects @projects={{this.projects}} />`);
+
+        assert.dom('[data-latest-project-field="description"]').hasText('Gaia is the core');
+        assert.dom('[data-latest-project-field="description"] p').doesNotExist();
+    });
 });

@@ -39,4 +39,13 @@ module('Integration | Component | user-profile/close-members', function (hooks) 
         });
 
     });
+
+    test('it leaves out a member whose user did not load', async function (assert) {
+        this.set('users', [{ name: "User A", title: "Engineer" }, { title: "No name" }, null]);
+
+        await render(hbs`<UserProfile::CloseMembers @users={{this.users}} />`);
+
+        assert.dom('[data-close-member="name"]').exists({ count: 1 });
+        assert.dom('.user-info').exists({ count: 1 });
+    });
 });
