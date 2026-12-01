@@ -20,7 +20,7 @@ module('Integration | Component | quick-list/group', function (hooks) {
         await render(hbs`<QuickList::Group @group={{this.group}} @collapsed={{this.collapsed}} @onToggle={{this.toggle}}><p class="item">row</p></QuickList::Group>`);
         assert.dom('[data-test-quick-list-group-label]').hasText('New');
         assert.dom('[data-test-quick-list-group-count]').hasText('3');
-        assert.dom('.fa-caret-down').exists();
+        assert.dom('[data-icon="caret-down"]').exists();
         assert.dom('.item').exists();
     });
 
@@ -28,7 +28,7 @@ module('Integration | Component | quick-list/group', function (hooks) {
         await render(hbs`<QuickList::Group @group={{this.group}} @collapsed={{this.collapsed}} @onToggle={{this.toggle}}><p class="item">row</p></QuickList::Group>`);
         await click('[data-test-quick-list-group-toggle]');
         assert.dom('.item').doesNotExist();
-        assert.dom('.fa-caret-right').exists();
+        assert.dom('[data-icon="caret-right"]').exists();
         assert.dom('[data-test-quick-list-group-toggle]').hasAttribute('aria-expanded', 'false');
         await click('[data-test-quick-list-group-toggle]');
         assert.dom('.item').exists();

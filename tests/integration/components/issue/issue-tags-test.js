@@ -39,7 +39,7 @@ module('Integration | Component | issue/issue-tags', function (hooks) {
 		await waitUntil(() => document.querySelector('[data-test-issue-tag]'));
 		assert.dom('[data-test-issue-tag="backend"]').exists();
 		assert.dom('[data-app-ui-tag-remove]').doesNotExist();
-		assert.dom('[data-add="tags"] .fa-plus').exists();
+		assert.dom('[data-add="tags"] [data-icon="plus"]').exists();
 		assert.dom('[data-test-tags-edit-modal]').doesNotExist();
 	});
 

@@ -100,7 +100,7 @@ module('Integration | Component | idea/message-item', function (hooks) {
         await render(hbs`<Idea::MessageItem @message={{this.message}} />`);
 
         assert.dom('[data-idea-screen="11"] img').doesNotExist();
-        assert.dom('[data-idea-screen="11"] .fa-picture-o').exists();
+        assert.dom('[data-idea-screen="11"] [data-icon="picture-o"]').exists();
         assert.dom('[data-idea-screen="11"] [data-idea-screen-title]').includesText('Home');
     });
 
@@ -113,7 +113,7 @@ module('Integration | Component | idea/message-item', function (hooks) {
         await waitUntil(() => !document.querySelector('[data-idea-screen="11"] img'), { timeout: 3000 });
 
         assert.dom('[data-idea-screen="11"] img').doesNotExist();
-        assert.dom('[data-idea-screen="11"] .fa-picture-o').exists();
+        assert.dom('[data-idea-screen="11"] [data-icon="picture-o"]').exists();
     });
 
     test('clicking a screen opens the full image in a modal', async function (assert) {

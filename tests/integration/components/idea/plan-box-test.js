@@ -48,7 +48,7 @@ module('Integration | Component | idea/plan-box', function (hooks) {
         this.set('plans', [{ id: '1', version: 1, status: 'approved', body: body('S', 'Subject', '<p>Safe</p><img src=x onerror="window.ideaPlanXss = true"><script>window.ideaPlanXss = true</script>') }]);
         await render(hbs`<Idea::PlanBox @plans={{this.plans}} @onApprove={{this.onApprove}} />`);
 
-        assert.dom('[data-idea-plan-issue="a"] .fa-arrow-up').exists('the priority icon');
+        assert.dom('[data-idea-plan-issue="a"] [data-icon="arrow-up"]').exists('the priority icon');
         assert.dom('[data-idea-plan-issue-priority]').hasText('High', 'and its translated name');
         assert.dom('[data-idea-plan-issue-meta]').includesText('APROM');
         assert.dom('[data-idea-plan-issue-meta]').includesText('task');
@@ -118,7 +118,7 @@ module('Integration | Component | idea/plan-box', function (hooks) {
         assert.dom('[data-idea-plan-issue="b"] [data-idea-plan-issue-link]').doesNotExist('a link of another version');
         assert.dom('[data-idea-plan-issue="b"] [data-idea-plan-issue-meta]').includesText('b');
         assert.dom('[data-idea-plan-issue="b"] [data-idea-plan-issue-milestone]').hasText('Ideas (new)');
-        assert.dom('[data-idea-plan-issue="b"] [data-idea-plan-issue-complexity] .fa-cogs').exists();
+        assert.dom('[data-idea-plan-issue="b"] [data-idea-plan-issue-complexity] [data-icon="cogs"]').exists();
     });
 
     test('a created issue shows its status pill, a planned one without an issue shows none', async function (assert) {

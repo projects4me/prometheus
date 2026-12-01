@@ -9,11 +9,11 @@ module('Integration | Component | quick-list/selection', function (hooks) {
 	test('select-all shows the icon for each state', async function (assert) {
 		this.set('state', 'none');
 		await render(hbs`<QuickList::SelectAll @state={{this.state}} @onToggle={{this.noop}} />`);
-		assert.dom('[data-quick-list-select-all] i').hasClass('fa-square-o');
+		assert.dom('[data-quick-list-select-all] .app-ui-icon').hasAttribute('data-icon', 'square-o');
 		this.set('state', 'some');
-		assert.dom('[data-quick-list-select-all] i').hasClass('fa-minus-square-o');
+		assert.dom('[data-quick-list-select-all] .app-ui-icon').hasAttribute('data-icon', 'minus-square-o');
 		this.set('state', 'all');
-		assert.dom('[data-quick-list-select-all] i').hasClass('fa-check-square');
+		assert.dom('[data-quick-list-select-all] .app-ui-icon').hasAttribute('data-icon', 'check-square');
 		assert.dom('[data-quick-list-select-all]').hasAttribute('aria-label');
 	});
 
@@ -34,7 +34,7 @@ module('Integration | Component | quick-list/selection', function (hooks) {
 			</QuickList::SelectionBar>`);
 		assert.dom('[data-quick-list-selection-count]').hasText('3 selected');
 		assert.dom('[data-quick-list-selection-actions] [data-test-action]').exists();
-		assert.dom('[data-quick-list-select-all] i').hasClass('fa-minus-square-o');
+		assert.dom('[data-quick-list-select-all] .app-ui-icon').hasAttribute('data-icon', 'minus-square-o');
 		await click('[data-quick-list-select-all]');
 		assert.strictEqual(toggled, 1);
 	});

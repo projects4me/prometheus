@@ -81,7 +81,7 @@ module('Integration | Component | idea/message-screen', function (hooks) {
         await click('[data-idea-screen-open]');
         await waitUntil(() => document.querySelector('[data-idea-screen-preview-failed]'), { timeout: 3000 });
 
-        assert.dom('.idea-screen-modal .fa-picture-o').exists();
+        assert.dom('.idea-screen-modal [data-icon="picture-o"]').exists();
         assert.dom('[data-idea-screen-preview-image]').doesNotExist();
         assert.dom('[data-idea-screen-preview-failed]').includesText('could not be loaded');
     });

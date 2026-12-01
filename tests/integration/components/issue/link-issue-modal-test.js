@@ -98,7 +98,7 @@ module('Integration | Component | issue/link-issue-modal', function (hooks) {
 
 	test('no info icons are rendered and the title names the issue', async function (assert) {
 		await show();
-		assert.dom('.fa-info-circle').doesNotExist();
+		assert.dom('[data-icon="info-circle"]').doesNotExist();
 		assert.dom('.app-ui-modal__title').hasText('Link issues to #1');
 		assert.dom('[data-test-link-issue-modal]').hasClass('link-issue-modal');
 	});
@@ -175,10 +175,10 @@ module('Integration | Component | issue/link-issue-modal', function (hooks) {
 		await click('[data-ez-search-apply]');
 		assert.deepEqual(rowIds(this.element), ['2', '3'], 'rows kept after a new search');
 		await click('[data-ez-search-clear]');
-		assert.dom('[data-test-link-issue-results] [data-select="2"] .fa-check-square').exists('still ticked');
+		assert.dom('[data-test-link-issue-results] [data-select="2"] [data-icon="check-square"]').exists('still ticked');
 		await click('[data-test-link-issue-remove="2"]');
 		assert.deepEqual(rowIds(this.element), ['3']);
-		assert.dom('[data-test-link-issue-results] [data-select="2"] .fa-square-o').exists('unticked');
+		assert.dom('[data-test-link-issue-results] [data-select="2"] [data-icon="square-o"]').exists('unticked');
 		assert.dom('[data-btn="save"]').hasText('Link 1 issue');
 	});
 

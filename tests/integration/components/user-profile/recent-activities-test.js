@@ -42,11 +42,11 @@ module('Integration | Component | user-profile/recent-activities', function (hoo
         let expectedAnswers = [
             {
                 "activityBlockType": "project-updated",
-                "iconClass": "fa-bolt"
+                "icon": "bolt"
             },
             {
                 "activityBlockType": "issue-updated",
-                "iconClass": "fa-pencil"
+                "icon": "pencil"
             }
         ]
 
@@ -62,7 +62,7 @@ module('Integration | Component | user-profile/recent-activities', function (hoo
             let createdSince = dates.humanizeDuration(dates.diff(dates.now(), activities[i].dateCreated, undefined, { zone: 'UTC' }));
             let activityBlockSelector = `[data-activity-block-type="${activity.activityBlockType}"]`;
             assert.dom(activityBlockSelector).exists();
-            assert.dom(`${activityBlockSelector} i`).hasClass(`${activity.iconClass}`);
+            assert.dom(`${activityBlockSelector} .app-ui-icon`).hasAttribute('data-icon', activity.icon);
             assert.dom(`${activityBlockSelector} [data-activity="dateCreated"]`).hasText(`${createdSince} ago`);
         });
 

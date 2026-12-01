@@ -20,7 +20,7 @@ module('Integration | Component | user-profile/collaboration', function (hooks) 
         `);
 
         assert.dom('div[data-user-collaboration="value"]').hasText('13%');
-        assert.dom('i').hasClass('fa-caret-down');
+        assert.dom('.app-ui-icon').hasAttribute('data-icon', 'caret-down');
     });
 
     test(`it renders the collaboration component with value > 50`, async function (assert) {
@@ -33,6 +33,6 @@ module('Integration | Component | user-profile/collaboration', function (hooks) 
         `);
 
         assert.dom('div[data-user-collaboration="value"]').hasText('51%');
-        assert.dom('i').hasClass('fa-caret-up');
+        assert.dom('.app-ui-icon').hasAttribute('data-icon', 'caret-up');
     });
 });

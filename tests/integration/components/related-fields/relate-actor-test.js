@@ -45,7 +45,7 @@ module('Integration | Component | related-fields/relate-actor', function (hooks)
 
         await render(hbs`<RelatedFields::RelateActor @data={{this.data}} />`);
 
-        assert.dom('.fa-android').exists();
+        assert.dom('[data-icon="android"]').exists();
         assert.dom('[data-agent-avatar-picture]').doesNotExist();
     });
 });

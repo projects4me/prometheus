@@ -102,7 +102,7 @@ module('Integration | Component | quick-list assembly', function (hooks) {
 
         await click('[data-test-quick-list-check]');
         assert.deepEqual(this.calls.pop(), ['select', ['1']]);
-        assert.dom('[data-test-quick-list-check] .fa-check-square').exists();
+        assert.dom('[data-test-quick-list-check] [data-icon="check-square"]').exists();
         assert.dom('.quick-list__row--selected').exists({ count: 1 });
         assert.dom('[data-quick-list-selection]').exists('bar replaces the toolbar');
         assert.dom('.quick-list__toolbar').doesNotExist();
