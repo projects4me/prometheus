@@ -13,7 +13,7 @@
         <AppUi::Button
           data-btn="retry"
           type="button"
-          class="btn btn-box-tool conversation-ui-comment-item__tool"
+          class="conversation-ui-comment-item__tool" @variant="ghost" @size="sm" @iconOnly={{true}}
           @onClick={{@onRetry}}
           title="{{t 'views.app.conversation.comment.pending.retry'}}"
         >
@@ -22,7 +22,7 @@
         <AppUi::Button
           data-btn="discard"
           type="button"
-          class="btn btn-box-tool conversation-ui-comment-item__tool"
+          class="conversation-ui-comment-item__tool" @variant="ghost" @size="sm" @iconOnly={{true}}
           @onClick={{@onDiscard}}
           title="{{t 'views.app.conversation.comment.pending.discard'}}"
         >

@@ -8,16 +8,16 @@
     @onImage={{this.addImage}}
   />
   {{#if this.imageError}}
-    <span class="error text-red" role="alert" data-idea-image-error>{{this.imageError}}</span>
+    <span class="idea-composer__error" role="alert" data-idea-image-error>{{this.imageError}}</span>
   {{/if}}
   {{#if this.isUploading}}
-    <span class="text-muted" data-idea-image-uploading>
+    <span class="idea-composer__uploading" data-idea-image-uploading>
       <AppUi::Icon @name="spinner" @spin={{true}} /> {{t "views.app.idea.conversation.image.uploading"}}
     </span>
   {{/if}}
   <AppUi::Button
     type="button"
-    class="btn btn-primary btn-sm"
+    @variant="primary" @size="sm"
     @onClick={{this.send}}
     @aclContext="ideamessage.create"
     disabled={{this.isSendDisabled}}

@@ -38,10 +38,10 @@
     {{/each}}
   </div>
   <div class="ez-search-group__footer">
-      <button type="button" class="btn btn-primary btn-xs" data-ez-add-condition {{on "click" this.addCondition}}>
+      <button type="button" class="app-ui-button app-ui-button--primary app-ui-button--xs" data-ez-add-condition {{on "click" this.addCondition}}>
         <AppUi::Icon @name="plus" /><span class="ez-search__wide-only"> {{t "components.ezSearch.panel.condition"}}</span>
       </button>
-      <button type="button" class="btn btn-default btn-xs" data-ez-add-group {{on "click" this.addGroup}}>
+      <button type="button" class="app-ui-button app-ui-button--default app-ui-button--xs" data-ez-add-group {{on "click" this.addGroup}}>
         <AppUi::Icon @name="sitemap" /><span class="ez-search__wide-only"> {{t "components.ezSearch.panel.group"}}</span>
       </button>
   </div>

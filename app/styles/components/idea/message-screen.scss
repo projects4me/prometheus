@@ -3,6 +3,11 @@
   .idea-message-screens {
     margin: 0.5rem 0;
     padding: 0;
+    list-style: none;
+  }
+
+  .idea-message-screen__version {
+    color: var(--p4m-color-text-muted);
   }
 
   .idea-message-screen {
@@ -22,6 +27,18 @@
 }
 
 .idea-screen-modal {
+  .idea-message-screen__version {
+    color: var(--p4m-color-text-muted);
+  }
+
+  .idea-screen-preview__state {
+    text-align: center;
+  }
+
+  .idea-screen-preview__state--failed {
+    color: var(--p4m-color-text-muted);
+  }
+
   .app-ui-modal__dialog {
     width: 90%;
     max-width: 90vw;

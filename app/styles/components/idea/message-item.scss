@@ -2,6 +2,16 @@
   .idea-message-notice {
     margin: 0.5rem 0;
     font-size: 0.9em;
+    color: var(--p4m-color-text-muted);
+    text-align: center;
+  }
+
+  .idea-message-notice--error {
+    color: var(--p4m-color-danger);
+  }
+
+  .idea-message-working {
+    color: var(--p4m-color-text-muted);
   }
 
   .idea-working-dots > span {

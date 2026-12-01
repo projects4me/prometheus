@@ -6,7 +6,7 @@ export const when = function () {
         {
             "User add a comment having description $commentDescription": (assert) => async function (commentDescription) {
                 let contentEditableDiv = document.querySelector('div.conversation-ui-comment-composer__field div[contenteditable="true"]');
-                let postBtn = document.querySelector('div.conversation-ui-comment-composer__field button.btn.btn-primary');
+                let postBtn = document.querySelector('div.conversation-ui-comment-composer__field button.app-ui-button--primary');
                 await fillIn(contentEditableDiv, commentDescription);
                 await click(postBtn);
                 assert.ok(true, "User clicks on add button");

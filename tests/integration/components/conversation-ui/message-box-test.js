@@ -21,6 +21,6 @@ module('Integration | Component | message-box', function (hooks) {
     `);
 
         assert.dom('div.tui-editor-contents.tui-editor-contents-placeholder').hasAttribute('contenteditable', 'true', 'toast ui editor exists')
-        assert.dom('button.btn.btn-primary').hasText('Post', 'post button exists');
+        assert.dom('button.app-ui-button--primary').hasText('Post', 'post button exists');
     });
 });
