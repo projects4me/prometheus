@@ -135,3 +135,84 @@
     min-height: 0px !important;
   }
 }
+
+// Rendered markdown (the render-markdown modifier: idea messages, issue descriptions, the read-only viewer, Component
+// Library docs) carries Toast UI's .tui-editor-contents class wherever it is shown, not only inside .app-ui-editor.
+// Toast UI sets #222 text and Open Sans 13px there; re-point both at the tokens so the text is readable in dark and
+// set in Inter at the body size.
+.tui-editor-contents {
+  font-family: var(--p4m-font-family);
+  font-size: var(--p4m-font-size-100pct);
+  color: var(--p4m-color-text);
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6,
+  p,
+  li,
+  td,
+  th,
+  dd,
+  dt {
+    color: var(--p4m-color-text);
+    font-family: var(--p4m-font-family);
+  }
+
+  h1,
+  h2 {
+    border-bottom-color: var(--p4m-color-border);
+  }
+
+  a {
+    color: var(--p4m-color-link);
+  }
+
+  code {
+    font-family: var(--p4m-font-family-mono);
+    color: var(--p4m-color-brand-text);
+    background-color: var(--p4m-color-brand-subtle);
+  }
+
+  pre,
+  pre code {
+    color: var(--p4m-color-text);
+    background-color: var(--p4m-color-surface-muted);
+  }
+
+  blockquote,
+  blockquote p {
+    color: var(--p4m-color-text-muted);
+  }
+
+  blockquote {
+    border-left-color: var(--p4m-color-border-strong);
+  }
+
+  hr {
+    border-color: var(--p4m-color-border);
+  }
+
+  table th {
+    background-color: var(--p4m-color-surface-muted);
+  }
+
+  table th,
+  table td {
+    border-color: var(--p4m-color-border);
+  }
+}
+
+// Editor frame and the markdown/preview split in dark.
+.app-ui-editor {
+  .te-md-container .te-preview,
+  .te-md-container .te-editor {
+    border-color: var(--p4m-color-border);
+  }
+
+  .te-md-container .CodeMirror-cursor {
+    border-left-color: var(--p4m-color-text);
+  }
+}

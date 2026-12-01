@@ -296,16 +296,17 @@ samp {
 code {
   padding: var(--p4m-space-2) var(--p4m-space-4);
   font-size: var(--p4m-font-size-90pct);
-  color: var(--p4m-crimson-535);
-  background-color: var(--p4m-crimson-35);
+  color: var(--p4m-color-brand-text);
+  background-color: var(--p4m-color-brand-subtle);
   border-radius: var(--p4m-radius-4);
 }
 
 kbd {
   padding: var(--p4m-space-2) var(--p4m-space-4);
   font-size: var(--p4m-font-size-90pct);
-  color: var(--p4m-grey-0);
-  background-color: var(--p4m-grey-800);
+  color: var(--p4m-color-text);
+  background-color: var(--p4m-color-surface-hover);
+  border: 1px solid var(--p4m-color-border-strong);
   border-radius: var(--p4m-radius-3);
   box-shadow: var(--p4m-shadow-kbd);
 }
