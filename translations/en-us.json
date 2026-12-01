@@ -67,6 +67,7 @@
     "form": {
       "actions": "Actions",
       "save": "Save",
+      "info": "Field information",
       "apply": "Apply",
       "refresh": "Refresh",
       "massupdate": "Mass Update",

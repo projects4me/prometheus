@@ -145,7 +145,7 @@
               {{else if this.isActivitiesLoading}}
                 <AppUi::Loader />
               {{else}}
-                <AppUi::EmptyState @icon="fa-clock-o" @message={{t "views.app.workspace.detail.noActivities"}} />
+                <AppUi::EmptyState @icon="clock-o" @message={{t "views.app.workspace.detail.noActivities"}} />
               {{/if}}
             </:body>
           </AppUi::Box>
@@ -256,7 +256,7 @@
                 </div>
                 {{else}}
                 {{#unless this.isMilestonesLoading}}
-                  <AppUi::EmptyState @icon="fa-flag" @message={{t "views.app.workspace.detail.noMilestones"}} />
+                  <AppUi::EmptyState @icon="flag" @message={{t "views.app.workspace.detail.noMilestones"}} />
                 {{/unless}}
               {{/each}}
             </:body>
