@@ -60,7 +60,7 @@
 
     <button
       type="button"
-      class="btn btn-default ez-search__builder {{if this.builderOpen 'is-active'}}"
+      class="app-ui-button app-ui-button--default ez-search__builder {{if this.builderOpen 'is-active'}}"
       title={{t "components.ezSearch.builderToggle"}}
       aria-label={{t "components.ezSearch.builderToggle"}}
       aria-pressed={{if this.builderOpen "true" "false"}}
@@ -75,7 +75,7 @@
 
     <div class="ez-search__actions">
       <AppUi::Button
-        class="btn btn-primary"
+        @variant="primary"
         @onClick={{this.apply}}
         @aclContext={{@aclContext}}
         disabled={{this.hasErrors}}
@@ -83,7 +83,7 @@
         aria-label={{t "global.form.search"}}
         data-ez-search-apply
       >{{#if this.isNarrow}}<AppUi::Icon @name="search" />{{else}}{{t "global.form.search"}}{{/if}}</AppUi::Button>
-      <AppUi::Button class="btn btn-default" @onClick={{this.clear}} title={{t "global.form.clear"}} aria-label={{t "global.form.clear"}} data-ez-search-clear>{{#if this.isNarrow}}<AppUi::Icon @name="times" />{{else}}{{t "global.form.clear"}}{{/if}}</AppUi::Button>
+      <AppUi::Button @variant="default" @onClick={{this.clear}} title={{t "global.form.clear"}} aria-label={{t "global.form.clear"}} data-ez-search-clear>{{#if this.isNarrow}}<AppUi::Icon @name="times" />{{else}}{{t "global.form.clear"}}{{/if}}</AppUi::Button>
     </div>
   </div>
 
@@ -92,7 +92,7 @@
       <EzSearch::Panel @tree={{this.tree}} @schema={{@schema}} @onChange={{this.onTreeChange}} />
       {{#if @onSave}}
         <div class="ez-search__save">
-          <button type="button" class="btn btn-primary" data-ez-save {{on "click" this.save}}>{{t "global.form.savesearch"}}</button>
+          <button type="button" class="app-ui-button app-ui-button--primary" data-ez-save {{on "click" this.save}}>{{t "global.form.savesearch"}}</button>
         </div>
       {{/if}}
     </div>

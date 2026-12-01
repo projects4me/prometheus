@@ -39,14 +39,14 @@
       </span>
 
       {{#if @allowInlineEdit}}
-        <span class="form-control-feedback edit">
+        <span class="form-field__feedback edit">
           <AppUi::Icon @name="pencil" />
         </span>
-        <span class="form-control-feedback save">
+        <span class="form-field__feedback save">
           <i class="fa fa-check" data-btn="save" {{on "mousedown" @save}}></i>
         </span>
 
-        <span class="form-control-feedback revert">
+        <span class="form-field__feedback revert">
           <i class="fa fa-close" data-btn="close" {{on "mousedown" @reset}}></i>
         </span>
       {{/if}}

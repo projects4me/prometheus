@@ -9,7 +9,7 @@ import { hbs } from 'ember-cli-htmlbars';
 import CurrentUserStub from '../../stub-services/current-user-stub';
 
 const EDITABLE = '.conversation-ui-message-box .tui-editor-contents[contenteditable="true"]';
-const POST = '.conversation-ui-message-box button.btn-primary';
+const POST = '.conversation-ui-message-box button.app-ui-button--primary';
 
 async function write(text) {
     let editable = document.querySelector(EDITABLE);

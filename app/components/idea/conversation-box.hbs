@@ -20,7 +20,7 @@
         </:edit>
       </AppUi::InlineEditable>
     </span>
-    <span class="label {{if this.isArchived "deferred" "new"}}" data-idea-status>{{t (concat "views.app.idea.status." @idea.status)}}</span>
+    <AppUi::Tag @variant={{if this.isArchived "default" "info"}} data-idea-status>{{t (concat "views.app.idea.status." @idea.status)}}</AppUi::Tag>
   </:header>
   <:tools>
     <AppUi::Button @variant="ghost" @size="sm" @icon="refresh" @iconOnly={{true}} @onClick={{@onRefresh}} title={{t "views.app.idea.conversation.refresh"}} aria-label={{t "views.app.idea.conversation.refresh"}} data-idea-refresh />

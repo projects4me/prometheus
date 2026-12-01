@@ -197,3 +197,25 @@
     background: transparent;
   }
 }
+
+// The inline-edit icons (edit pencil, save tick, revert cross) at the right edge of FieldText and FieldTextArea.
+.form-field__feedback {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: var(--p4m-z-local-2);
+  display: block;
+  width: var(--p4m-space-34);
+  height: var(--p4m-space-34);
+  line-height: var(--p4m-line-height-34px);
+  text-align: center;
+  pointer-events: none;
+}
+
+.form-field .form-field__validation--failure {
+  color: var(--p4m-color-danger);
+}
+
+.form-field .form-field__validation--success {
+  color: var(--p4m-color-success);
+}

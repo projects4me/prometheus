@@ -178,7 +178,7 @@ module('Integration | Component | idea/composer', function (hooks) {
         await write('Keep me');
         await paste();
 
-        assert.dom('[data-idea-composer] .error').hasText('The image could not be uploaded, please try again');
+        assert.dom('[data-idea-composer] .idea-composer__error').hasText('The image could not be uploaded, please try again');
         assert.dom(EDITABLE).hasText('Keep me');
         assert.dom(`${EDITABLE} img`).doesNotExist();
     });

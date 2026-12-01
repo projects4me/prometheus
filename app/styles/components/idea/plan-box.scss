@@ -56,6 +56,10 @@
     color: var(--p4m-color-success);
   }
 
+  .idea-message-screen__version {
+    color: var(--p4m-color-text-muted);
+  }
+
   // compact screens fit the side column; the message screens span the message width
   .idea-message-screen {
     display: block;

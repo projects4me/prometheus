@@ -96,8 +96,8 @@ module('Integration | Component | ez-search/panel', function (hooks) {
         await show(this);
 
         assert.dom('.ez-search-group__header [data-ez-add-condition]').doesNotExist();
-        assert.dom('.ez-search-group__footer [data-ez-add-condition]').hasClass('btn-primary');
-        assert.dom('.ez-search-group__footer [data-ez-add-group]').hasClass('btn-default');
+        assert.dom('.ez-search-group__footer [data-ez-add-condition]').hasClass('app-ui-button--primary');
+        assert.dom('.ez-search-group__footer [data-ez-add-group]').hasClass('app-ui-button--default');
         assert.dom('.ez-search-group__header [data-ez-conjunction]').exists({ count: 2 });
     });
 
