@@ -40,7 +40,7 @@ export const when = function () {
             "User renames the idea to $title": (assert) => async function (title) {
                 await click('[data-idea-title] .app-ui-inline-editable__surface');
                 await fillIn('[data-idea-title] input', title);
-                await click('[data-idea-title] .fa-check');
+                await click('[data-idea-title] [data-icon="check"]');
                 assert.ok(true, 'User renames the idea');
             }
         },

@@ -20,7 +20,7 @@ module('Integration | Component | milestone-blocks/failed', function (hooks) {
             />
         `);
 
-        assert.dom('i.fa.fa-times').exists();
+        assert.dom('[data-icon="times"]').exists();
         assert.dom("[data-milestone-status='failed']").exists();
     });
 });

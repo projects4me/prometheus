@@ -194,7 +194,7 @@ export const then = function () {
 						`[data-recent-issues-table] [data-filter-name="${filterName}"]`
 					);
 					if (filterLink) {
-						const checkIcon = filterLink.querySelector('.fa-check');
+						const checkIcon = filterLink.querySelector('[data-icon="check"]');
 						assert.ok(
 							checkIcon,
 							`Filter ${filterName} should have a check icon indicating it's active`
@@ -211,7 +211,7 @@ export const then = function () {
 						`[data-recent-issues-table] [data-filter-name="${filterName}"]`
 					);
 					if (filterLink) {
-						const checkIcon = filterLink.querySelector('.fa-check');
+						const checkIcon = filterLink.querySelector('[data-icon="check"]');
 						assert.notOk(
 							checkIcon,
 							`Filter ${filterName} should not have a check icon`
@@ -225,7 +225,7 @@ export const then = function () {
 			'Both filters should be marked as active': (assert, ctx) =>
 				async function () {
 					const checkIcons = findAll(
-						`[data-recent-issues-table] .app-ui-dropdown__menu .fa-check`
+						`[data-recent-issues-table] .app-ui-dropdown__menu [data-icon="check"]`
 					);
 					assert.equal(
 						checkIcons.length,
@@ -241,7 +241,7 @@ export const then = function () {
 						`[data-recent-issues-table] [data-filter-name="inProgressIssues"]`
 					);
 					if (filterLink) {
-						const checkIcon = filterLink.querySelector('.fa-check');
+						const checkIcon = filterLink.querySelector('[data-icon="check"]');
 						assert.ok(
 							checkIcon,
 							'Filter inProgressIssues should remain active'

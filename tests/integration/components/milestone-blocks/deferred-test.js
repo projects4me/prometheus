@@ -20,7 +20,7 @@ module('Integration | Component | milestone-blocks/deferred', function (hooks) {
             />
         `);
 
-        assert.dom('i.fa.fa-circle-o-notch').exists();
+        assert.dom('[data-icon="circle-o-notch"]').exists();
         assert.dom("[data-milestone-status='deferred']").exists();
     });
 });

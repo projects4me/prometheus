@@ -18,7 +18,7 @@ module('Integration | Component | exceptions/nothing-found', function (hooks) {
             />
         `);
 
-        assert.dom('i.fa.fa-info-circle').exists();
+        assert.dom('[data-icon="info-circle"]').exists();
         assert.dom('div.description').hasText('Project not found');
     });
 });

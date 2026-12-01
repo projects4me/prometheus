@@ -18,7 +18,7 @@ module('Integration | Component | developer/demos/list-page', function (hooks) {
 		assert.dom('[data-event-log]').includesText('page');
 
 		await click('[data-test-data-table-sort="name"]');
-		assert.dom('[data-test-data-table-sort="name"] i').hasClass('fa-sort-desc');
+		assert.dom('[data-test-data-table-sort="name"] i').hasAttribute('data-icon', 'sort-desc');
 
 		await click('[data-test-data-table-row] [data-test-data-table-select]');
 		assert.dom('[data-test-list-toolbar-count]').includesText('1 selected');

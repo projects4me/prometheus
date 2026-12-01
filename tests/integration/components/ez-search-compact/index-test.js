@@ -130,7 +130,7 @@ module('Integration | Component | ez-search-compact', function (hooks) {
         assert.ok(top('[data-ez-saved]') > top('[data-ez-search-bar]') + 10, 'Saved is below the bar');
         assert.ok(Math.abs(top('[data-ez-saved]') - top('[data-ez-builder-toggle]')) <= 4, 'Saved and Filter share row 2');
         assert.ok(top('[data-ez-chips]') > top('[data-ez-saved]') + 10, 'the chips are on row 3');
-        assert.dom('[data-ez-saved] .fa-bookmark-o').exists();
+        assert.dom('[data-ez-saved] [data-icon="bookmark-o"]').exists();
     });
 
     test('no badge or chips without conditions; Search and Clear apply', async function (assert) {
@@ -165,7 +165,7 @@ module('Integration | Component | ez-search-compact', function (hooks) {
         await click('.app-ui-dropdown__trigger');
         await click('[data-ez-saved-item]');
 
-        assert.dom('[data-ez-saved] .fa-bookmark').exists();
+        assert.dom('[data-ez-saved] [data-icon="bookmark"]').exists();
         assert.dom('[data-ez-saved-name]').hasText('Done ones');
         assert.dom('[data-ez-saved-edited]').doesNotExist();
     });
@@ -188,8 +188,8 @@ module('Integration | Component | ez-search-compact', function (hooks) {
         const input = document.querySelector('[data-ez-search-bar]');
         assert.strictEqual(search.textContent.trim(), '', 'Search has no text');
         assert.strictEqual(clear.textContent.trim(), '', 'Clear has no text');
-        assert.dom('i.fa-search', search).exists();
-        assert.dom('i.fa-times', clear).exists();
+        assert.dom('[data-icon="search"]', search).exists();
+        assert.dom('[data-icon="times"]', clear).exists();
         assert.dom(search).hasAttribute('title');
         assert.dom(clear).hasAttribute('aria-label');
         assert.ok(Math.abs(input.getBoundingClientRect().top - search.getBoundingClientRect().top) <= 4, 'on the bar row');
