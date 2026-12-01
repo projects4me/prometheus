@@ -368,7 +368,7 @@
   },
   "app/controllers/prometheus/list.js": {
     "ember/classic-decorator-no-classic-methods": {
-      "count": 28
+      "count": 27
     },
     "ember/no-incorrect-calls-with-inline-anonymous-functions": {
       "count": 1

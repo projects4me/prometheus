@@ -438,3 +438,8 @@ remove|ember-template-lint|no-inline-styles|45|21|45|21|259aeeb545b81365daf12f9e
 remove|ember-template-lint|no-inline-styles|4|38|4|38|9c47b19db645e8532012dba1c7e8651b15b3bc08|1794614400000|||app/components/app-ui/skeleton/wiki-article.hbs
 remove|ember-template-lint|no-inline-styles|12|38|12|38|3809214a4765febd4d9cd9182b8fcf8417520792|1794614400000|||app/components/app-ui/skeleton/wiki-article.hbs
 remove|ember-template-lint|no-unsupported-role-attributes|83|18|83|18|64b9e510459cdfd8568018b4189f2f5588464933|1794614400000|||app/components/app-layouts/application-header.hbs
+remove|ember-template-lint|no-invalid-interactive|34|47|34|47|37a040dd5941d64802a4c8dd2dd4d146edf2a896|1794614400000|||app/components/form-fields/field-text.hbs
+remove|ember-template-lint|no-invalid-interactive|38|48|38|48|9bf002864695861c22e915e99e381eeb2f27b2ea|1794614400000|||app/components/form-fields/field-text.hbs
+remove|ember-template-lint|no-invalid-interactive|37|47|37|47|37a040dd5941d64802a4c8dd2dd4d146edf2a896|1794614400000|||app/components/form-fields/field-text-area.hbs
+remove|ember-template-lint|no-invalid-interactive|41|48|41|48|9bf002864695861c22e915e99e381eeb2f27b2ea|1794614400000|||app/components/form-fields/field-text-area.hbs
+remove|ember-template-lint|no-invalid-interactive|12|74|12|74|d23a3feec515d62f4ce01497194c205b8fcc02de|1794614400000|||app/components/form-fields/label.hbs

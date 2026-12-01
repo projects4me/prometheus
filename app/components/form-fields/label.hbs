@@ -9,7 +9,7 @@
   {{!-- Field Label Information --}}
   {{#if @showFieldInfo}}
   <div>
-    <i class="fa fa-info-circle" aria-hidden="true" data-label-info="btn" {{on "click" this.toggleInfo}}></i>
+    <button type="button" data-label-info="btn" aria-label={{t "global.form.info"}} aria-expanded={{if this.isInfoHidden "false" "true"}} {{on "click" this.toggleInfo}}><AppUi::Icon @name="info-circle" /></button>
   </div>
   {{#unless this.isInfoHidden}}
   <div class="field-label-info" data-field-label="info">
