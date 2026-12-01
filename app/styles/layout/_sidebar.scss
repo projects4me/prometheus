@@ -24,15 +24,15 @@
 }
 
 .skin-black-light .main-header .navbar .sidebar-toggle {
-  color: var(--p4m-grey-800);
+  color: var(--p4m-color-text);
 }
 
 .skin-black-light .main-header .navbar .sidebar-toggle:hover {
-  color: var(--p4m-grey-400);
-  background: var(--p4m-grey-0);
+  color: var(--p4m-color-text-muted);
+  background: var(--p4m-color-surface);
 }
 
 .skin-black-light .main-header .navbar > .sidebar-toggle {
-  color: var(--p4m-grey-800);
-  border-right: var(--p4m-border-width-1) solid var(--p4m-grey-65);
+  color: var(--p4m-color-text);
+  border-right: var(--p4m-border-width-1) solid var(--p4m-color-border);
 }

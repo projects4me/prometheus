@@ -13,7 +13,7 @@
     justify-content: center;
     align-items: center;
     margin-top: 1rem;
-    border-top: 1px solid var(--p4m-grey-65);
+    border-top: 1px solid var(--p4m-color-border);
 
     .pagination-controls {
       display: flex;
@@ -51,7 +51,7 @@
 
         .pagination-text {
           font-size: 1rem;
-          color: var(--p4m-grey-665);
+          color: var(--p4m-color-text-muted);
         }
       }
     }
@@ -61,7 +61,7 @@
       display: flex;
       align-items: center;
       gap: 0.5rem;
-      color: var(--p4m-grey-465);
+      color: var(--p4m-color-text-muted);
       font-size: 1rem;
 
       i {

@@ -388,6 +388,15 @@
   --p4m-color-info-bg: var(--p4m-blue-55);
   --p4m-color-error: var(--p4m-color-danger);
 
+  /* ── Initials avatars: the same deep colours in both themes, white initials at 4.5:1 or more ── */
+  --p4m-color-avatar-0: var(--p4m-crimson-580);
+  --p4m-color-avatar-1: var(--p4m-purple-495);
+  --p4m-color-avatar-2: var(--p4m-blue-620);
+  --p4m-color-avatar-3: var(--p4m-red-600);
+  --p4m-color-avatar-4: var(--p4m-orange-730);
+  --p4m-color-avatar-5: var(--p4m-slate-645);
+  --p4m-color-on-avatar: var(--p4m-grey-0);
+
   /* ── Role tokens for derived colours (lighten/darken of a variable) ───── */
   // Pointed at the semantic role that now covers them, so they follow the dark set.
   // components/app-ui/accordion.scss

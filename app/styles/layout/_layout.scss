@@ -52,14 +52,14 @@ $p4m-shell-slide: var(--p4m-duration-300) var(--p4m-ease-in-out);
 }
 
 .skin-black-light .main-header > .logo {
-  background-color: var(--p4m-grey-0);
-  color: var(--p4m-grey-800);
+  background-color: var(--p4m-color-surface);
+  color: var(--p4m-color-text);
   border-bottom: var(--p4m-border-width-0) solid transparent;
-  border-right: var(--p4m-border-width-1) solid var(--p4m-grey-65);
+  border-right: var(--p4m-border-width-1) solid var(--p4m-color-border);
 }
 
 .skin-black-light .main-header > .logo:hover {
-  background-color: var(--p4m-grey-10);
+  background-color: var(--p4m-color-surface-hover);
 }
 
 .navbar {
@@ -94,11 +94,11 @@ $p4m-shell-slide: var(--p4m-duration-300) var(--p4m-ease-in-out);
 }
 
 .skin-black-light .main-header .navbar {
-  background-color: var(--p4m-grey-0);
+  background-color: var(--p4m-color-surface);
 }
 
 .skin-black-light .main-header .navbar .nav > li > a {
-  color: var(--p4m-grey-800);
+  color: var(--p4m-color-text);
 }
 
 .skin-black-light .main-header .navbar .nav > li > a:hover,
@@ -108,16 +108,16 @@ $p4m-shell-slide: var(--p4m-duration-300) var(--p4m-ease-in-out);
 .skin-black-light .main-header .navbar .nav .open > a:hover,
 .skin-black-light .main-header .navbar .nav .open > a:focus,
 .skin-black-light .main-header .navbar .nav > .active > a {
-  background: var(--p4m-grey-0);
-  color: var(--p4m-grey-400);
+  background: var(--p4m-color-surface);
+  color: var(--p4m-color-text-muted);
 }
 
 .skin-black-light .main-header .navbar .navbar-nav > li > a {
-  border-right: var(--p4m-border-width-1) solid var(--p4m-grey-65);
+  border-right: var(--p4m-border-width-1) solid var(--p4m-color-border);
 }
 
 .skin-black-light .main-header .navbar .navbar-custom-menu .navbar-nav > li > a {
-  border-left: var(--p4m-border-width-1) solid var(--p4m-grey-65);
+  border-left: var(--p4m-border-width-1) solid var(--p4m-color-border);
   border-right-width: var(--p4m-border-width-0);
 }
 
@@ -169,9 +169,9 @@ $p4m-shell-slide: var(--p4m-duration-300) var(--p4m-ease-in-out);
   border-top-right-radius: var(--p4m-radius-4);
   border-bottom-right-radius: var(--p4m-radius-none);
   border-bottom-left-radius: var(--p4m-radius-none);
-  border-bottom: var(--p4m-border-width-1) solid var(--p4m-grey-45);
-  background-color: var(--p4m-grey-0);
-  color: var(--p4m-grey-735);
+  border-bottom: var(--p4m-border-width-1) solid var(--p4m-color-border);
+  background-color: var(--p4m-color-surface);
+  color: var(--p4m-color-text-muted);
   font-size: var(--p4m-font-size-14);
 }
 
@@ -217,7 +217,7 @@ $p4m-shell-slide: var(--p4m-duration-300) var(--p4m-ease-in-out);
 
 .navbar-nav > .user-menu > .dropdown-menu > .user-footer {
   padding: var(--p4m-space-10);
-  background-color: var(--p4m-grey-25);
+  background-color: var(--p4m-color-surface-muted);
 }
 
 .navbar-nav > .user-menu > .dropdown-menu > .user-footer:before,
@@ -231,7 +231,7 @@ $p4m-shell-slide: var(--p4m-duration-300) var(--p4m-ease-in-out);
 }
 
 .navbar-nav > .user-menu > .dropdown-menu > .user-footer .btn-default {
-  color: var(--p4m-grey-600);
+  color: var(--p4m-color-text);
 }
 
 .navbar-nav > .user-menu .user-image {
@@ -350,12 +350,12 @@ body.hold-transition .main-header .logo {
     position: absolute;
     right: var(--p4m-space-5pct);
     left: auto;
-    border: var(--p4m-border-width-1) solid var(--p4m-grey-135);
-    background: var(--p4m-grey-0);
+    border: var(--p4m-border-width-1) solid var(--p4m-color-border);
+    background: var(--p4m-color-surface);
   }
 
   .navbar-nav > .user-menu > .dropdown-menu > .user-footer .btn-default:hover {
-    background-color: var(--p4m-grey-25);
+    background-color: var(--p4m-color-surface-muted);
   }
 }
 

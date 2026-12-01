@@ -11,9 +11,9 @@
  * app/styles/components/app-ui/avatar.scss.
  */
 
-// Dark palette colours that keep white text readable. Mirrors app/styles/settings/tokens.scss:
-// --p4m-color-brand, --p4m-color-brand-strong, --p4m-color-link, --p4m-color-danger, --p4m-color-warning, --p4m-color-text.
-export const COLORS = ['#B3244F', '#640C44', '#1B7BBA', '#D33724', '#DB8B0B', '#333333'];
+// Deep colours that keep white text readable in both themes. Mirrors app/styles/settings/tokens.scss:
+// --p4m-color-avatar-0..5.
+export const COLORS = ['#b3244f', '#6d28d9', '#1b6fa8', '#b42318', '#8a5600', '#55555f'];
 
 // half-bottom, half-left, corner circle top-right, corner circle bottom-left, ring.
 export const PATTERNS = ['half-bottom', 'half-left', 'corner-top-right', 'corner-bottom-left', 'ring'];
