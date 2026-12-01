@@ -136,7 +136,7 @@ export default class QuickViewData {
         let groups = await this.issueRelations.load(issue);
         let rows = [];
         LINK_GROUPS.forEach((relation) => {
-            toArray(groups?.[relation]).filter((row) => !row.depth).forEach((row) => {
+            toArray(groups?.[relation]).filter((row) => !row.depth || row.depth === 1).forEach((row) => {
                 if (row.issue) {
                     rows.push({ relation, issue: row.issue });
                 }
@@ -146,14 +146,15 @@ export default class QuickViewData {
     }
 
     /**
-     * The latest COMMENT_LIMIT comments on the issue, newest first, with the total count when the API gives it
+     * The latest comments on the issue (COMMENT_LIMIT unless a limit is given), newest first, with the total count when the API gives it
      *
      * @method loadComments
      * @param {Object} issue
+     * @param {Number} [limit] How many to load; -1 loads them all
      * @return {Promise<{ comments: Array, total: Number }>}
      * @public
      */
-    async loadComments(issue) {
+    async loadComments(issue, limit = COMMENT_LIMIT) {
         let roomId = issue?.conversationRoomId;
         if (!roomId) {
             return { comments: [], total: 0 };
@@ -162,7 +163,7 @@ export default class QuickViewData {
             query: `((Comment.relatedId : ${roomId}) AND (Comment.relatedTo : conversationrooms))`,
             sort: 'Comment.dateCreated',
             order: 'DESC',
-            limit: COMMENT_LIMIT
+            limit
         });
         let comments = toArray(result);
         let total = Number(result?.meta?.page?.total ?? result?.meta?.total ?? comments.length) || comments.length;

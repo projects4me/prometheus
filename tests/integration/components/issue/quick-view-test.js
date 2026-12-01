@@ -52,6 +52,12 @@ class StoreStub extends Service {
             return [{ issuestatuses: [{ id: 's1', name: 'new' }, { id: 's2', name: 'in_progress' }] }];
         }
         if (model === 'comment') {
+            if (options.limit === -1) {
+                if (this.failAll) {
+                    throw new Error('offline');
+                }
+                return this.allComments ?? this.comments;
+            }
             return this.comments;
         }
         return [];
@@ -232,6 +238,39 @@ module('Integration | Component | issue/quick-view', function (hooks) {
         assert.dom('[data-test-issue-quick-view-next]').isDisabled();
         await triggerKeyEvent('[data-test-issue-quick-view-key]', 'keydown', 'Escape');
         assert.strictEqual(this.closed, 1);
+    });
+
+    test('direct links (depth 1) are listed, deeper ones are not', async function (assert) {
+        let direct = makeIssue({ id: '3', issueNumber: '3', subject: 'Direct' });
+        let deep = makeIssue({ id: '4', issueNumber: '4', subject: 'Deep' });
+        this.relations.groups = { relates: [{ issue: direct, depth: 1 }, { issue: deep, depth: 2 }] };
+        await renderIssue();
+        assert.dom('[data-test-issue-quick-view-link]').exists({ count: 1 });
+        assert.dom('[data-test-issue-quick-view-link="3"]').exists();
+    });
+
+    test('All loads every comment into the panel and the button goes away', async function (assert) {
+        this.issue = makeIssue({ conversationRoomId: '30' });
+        let make = (id) => ({ id, comment: `Comment ${id}`, createdUser: '1', createdUserName: 'Ana' });
+        this.store.comments = Object.assign([make('c1'), make('c2'), make('c3')], { meta: { total: 5 } });
+        this.store.allComments = Object.assign([make('c1'), make('c2'), make('c3'), make('c4'), make('c5')], { meta: { total: 5 } });
+        await renderIssue();
+        assert.dom('[data-test-issue-quick-view-all-comments]').exists();
+        await click('[data-test-issue-quick-view-all-comments]');
+        let query = this.store.queries.filter((entry) => entry.model === 'comment').pop();
+        assert.strictEqual(query.options.limit, -1);
+        assert.dom('[data-test-issue-quick-view-comments]').includesText('Comment c5');
+        assert.dom('[data-test-issue-quick-view-all-comments]').doesNotExist('nothing left to load');
+    });
+
+    test('a failed All shows a toast and leaves the button to try again', async function (assert) {
+        this.issue = makeIssue({ conversationRoomId: '30' });
+        this.store.comments = Object.assign([{ id: 'c1', comment: 'One', createdUser: '1', createdUserName: 'Ana' }], { meta: { total: 4 } });
+        this.store.failAll = true;
+        await renderIssue();
+        await click('[data-test-issue-quick-view-all-comments]');
+        assert.strictEqual(this.toasts.shown.length, 1);
+        assert.dom('[data-test-issue-quick-view-all-comments]').exists().isNotDisabled();
     });
 
     test('links list relation, number and status; a schedule conflict shows a chip and a callout', async function (assert) {

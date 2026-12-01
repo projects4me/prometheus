@@ -228,10 +228,10 @@
             <section class="issue-quick-view__section" data-test-issue-quick-view-comments>
               <h4 class="issue-quick-view__section-title">
                 {{t "components.quickView.comments"}}
-                {{#if this.commentTotal}}
-                  <LinkTo @route="app.project.issue.page" @models={{this.pageModels}} class="issue-quick-view__more" data-test-issue-quick-view-all-comments>
+                {{#if this.canShowAll}}
+                  <AppUi::Button @variant="link" @size="sm" @onClick={{this.showAllComments}} disabled={{this.commentsLoading}} type="button" data-test-issue-quick-view-all-comments>
                     {{t "components.quickView.allComments" count=this.commentTotal}}
-                  </LinkTo>
+                  </AppUi::Button>
                 {{/if}}
               </h4>
               {{#each this.comments as |comment|}}

@@ -729,6 +729,7 @@
       "showLess": "Show less",
       "comments": "Latest comments",
       "allComments": "All {count}",
+      "commentsFailed": "Could not load all the comments",
       "reply": "Write a reply",
       "savesAsYouGo": "Changes save as you make them",
       "fields": {

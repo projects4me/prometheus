@@ -81,6 +81,8 @@ export default class IssueQuickViewComponent extends Component {
     @tracked comments = [];
     @tracked commentTotal = 0;
     @tracked descriptionExpanded = false;
+    @tracked allComments = false;
+    @tracked commentsLoading = false;
     @tracked storedPinned = loadPinned();
     @tracked sheetOpen = false;
     @tracked fieldErrors = {};
@@ -445,6 +447,8 @@ export default class IssueQuickViewComponent extends Component {
         this.links = [];
         this.comments = [];
         this.commentTotal = 0;
+        this.allComments = false;
+        this.commentsLoading = false;
         this.linksLoading = true;
 
         if (!this.args.issue) {
@@ -642,9 +646,56 @@ export default class IssueQuickViewComponent extends Component {
     async saveComment(issue, content, mentionedIssues) {
         let comment = await saveIssueComment(this.store, issue, content, mentionedIssues);
         if (!this.isDestroying && !this.isDestroyed && issue === this.issue) {
-            this.comments = [comment, ...this.comments].slice(0, COMMENT_LIMIT);
+            this.comments = this.allComments ? [comment, ...this.comments] : [comment, ...this.comments].slice(0, COMMENT_LIMIT);
             this.commentTotal = this.commentTotal + 1;
         }
+    }
+
+    /**
+     * "All" in the comments heading: loads every comment into the panel instead of leaving for the issue page
+     *
+     * @method showAllComments
+     * @return {Promise}
+     * @public
+     */
+    @action
+    async showAllComments() {
+        if (this.commentsLoading) {
+            return;
+        }
+        let issue = this.issue;
+        let token = this.loadToken;
+        this.commentsLoading = true;
+        try {
+            let { comments, total } = await this.data.loadComments(issue, -1);
+            if (this.isCurrent(token)) {
+                // a reply posted while loading is not in the result: keep it on top
+                let loaded = new Set(comments.map((comment) => comment.id));
+                let added = this.comments.filter((comment) => !loaded.has(comment.id));
+                this.comments = [...added, ...comments];
+                this.commentTotal = Math.max(total, this.comments.length);
+                this.allComments = true;
+            }
+        } catch {
+            if (this.isCurrent(token)) {
+                this.toasts.show({ kind: 'err', text: this.intl.t('components.quickView.commentsFailed') });
+            }
+        } finally {
+            if (this.isCurrent(token)) {
+                this.commentsLoading = false;
+            }
+        }
+    }
+
+    /**
+     * Whether the heading offers "All": there are more comments than are shown
+     *
+     * @property canShowAll
+     * @type Boolean
+     * @public
+     */
+    get canShowAll() {
+        return !this.allComments && this.commentTotal > this.comments.length;
     }
 
     /**
