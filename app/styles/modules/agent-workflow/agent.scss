@@ -3,6 +3,8 @@
 
 .relate-user.relate-agent {
   .agent-sponsor {
+    float: right;
+    color: var(--p4m-color-text-muted);
     font-size: 11px;
     line-height: 2rem;
   }

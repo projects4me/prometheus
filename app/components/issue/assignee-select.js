@@ -30,18 +30,16 @@ export default class IssueAssigneeSelectComponent extends AppComponent {
     }
 
     /**
-     * Handles keyboard activation for assignee dropdown options.
+     * Closes the menu, then updates the assignee.
      *
-     * @method handleAssigneeOptionKeydown
-     * @param {Prometheus.Models.User} newAssignee The new assignee to set
-     * @param {KeyboardEvent} event The keyboard event
+     * @method pick
+     * @param {Prometheus.Models.User} member The chosen assignee
+     * @param {Function} close Closes the dropdown menu
      * @public
      */
-    @action handleAssigneeOptionKeydown(newAssignee, event) {
-        if (event.key === 'Enter' || event.key === ' ') {
-            event.preventDefault();
-            this.updateAssignee(newAssignee);
-        }
+    @action pick(member, close) {
+        close();
+        this.updateAssignee(member);
     }
 
     /**

@@ -46,7 +46,7 @@ module('Integration | Component | widgets/active-milestones', function (hooks) {
             const row = `[data-active-milestones-table] tbody tr:nth-child(${index + 1})`;
             assert.dom(`${row} td:nth-child(1)`).hasText(milestone.name, `Row ${index + 1} has correct name`);
             assert.dom(`${row} td:nth-child(2)`).hasText(project.name, `Row ${index + 1} has correct project name`);
-            assert.dom(`${row} td:nth-child(3) span.badge`).hasText(statusMap[milestone.status], `Row ${index + 1} has correct status`);
+            assert.dom(`${row} td:nth-child(3) span.app-ui-status-label`).hasText(statusMap[milestone.status], `Row ${index + 1} has correct status`);
             assert.dom(`${row} td:nth-child(4) [data-active-milestone-overview="${milestone.id}"]`).exists(`Row ${index + 1} has overview cell`);
         });
 	});

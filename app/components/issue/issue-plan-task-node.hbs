@@ -11,8 +11,8 @@
         <AppUi::Icon @name="check" class="icon-success issue-plan-task-node-status" />
       {{else if (eq state "error")}}
         <AppUi::Icon @name="times" class="icon-error issue-plan-task-node-status" />
-        <AppUi::Button type="button" class="btn btn-link btn-xs issue-plan-retry-btn issue-plan-task-node-status" @onClick={{this.handleRetry}} title="Retry"><AppUi::Icon @name="refresh" /></AppUi::Button>
-        <AppUi::Button type="button" class="btn btn-link btn-xs issue-plan-copy-btn issue-plan-task-node-status" @onClick={{this.handleCopy}} title="Copy to clipboard"><AppUi::Icon @name="files-o" /></AppUi::Button>
+        <AppUi::Button @variant="link" @size="xs" @icon="refresh" @iconOnly={{true}} class="issue-plan-retry-btn issue-plan-task-node-status" @onClick={{this.handleRetry}} title="Retry" aria-label="Retry" />
+        <AppUi::Button @variant="link" @size="xs" @icon="files-o" @iconOnly={{true}} class="issue-plan-copy-btn issue-plan-task-node-status" @onClick={{this.handleCopy}} title="Copy to clipboard" aria-label="Copy to clipboard" />
       {{else}}
         <AppUi::Icon @name="clock-o" />
       {{/if}}

@@ -41,9 +41,9 @@
         <AppUi::EmptyState @message={{t "components.quickList.empty"}} data-test-quick-list-empty>
           <:action>
             {{#if @onClearSearch}}
-              <button type="button" class="btn btn-link quick-list__state-action" data-test-quick-list-clear-search {{on "click" @onClearSearch}}>
+              <AppUi::Button @variant="link" class="quick-list__state-action" @onClick={{@onClearSearch}} data-test-quick-list-clear-search>
                 {{t "components.quickList.clearSearch"}}
-              </button>
+              </AppUi::Button>
             {{/if}}
           </:action>
         </AppUi::EmptyState>

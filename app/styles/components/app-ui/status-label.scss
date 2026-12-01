@@ -32,10 +32,16 @@
 
 /*
   D7: a status label is text on a light tint of the status colour (never colour alone: it always reads as a word).
-  Scoped to the badge so the board's move-to dots keep the solid colour above. A custom status colour from the
+  Scoped to the status label (which also stands alone, without .badge) so the board's move-to dots keep the solid colour above. A custom status colour from the
   status-style inline style still wins. The row wraps instead of cutting a status off.
 */
-.app-ui-status-label.badge {
+.app-ui-status-label {
+  display: inline-block;
+  padding: var(--p4m-space-3) var(--p4m-space-7);
+  font-size: var(--p4m-font-size-12);
+  line-height: var(--p4m-line-height-1);
+  text-align: center;
+  vertical-align: middle;
   white-space: normal;
   border-radius: var(--p4m-radius-4);
   font-weight: 600;
@@ -52,7 +58,7 @@
   (in_progress, in-progress)
 ) {
   @each $status in $names {
-    .app-ui-status-label.badge.#{$status} {
+    .app-ui-status-label.#{$status} {
       background-color: var(--p4m-color-status-#{$name}-bg);
       color: var(--p4m-color-status-#{$name});
     }

@@ -59,11 +59,21 @@ module('Integration | Component | issue/assignee-select', function (hooks) {
 		assert.equal(this.issue.assignedTo, this.alice, 'assignee rolled back');
 	});
 
-	test('compact mode renders the avatar trigger and a right aligned menu', async function (assert) {
+	test('compact mode renders the avatar trigger and opens the menu', async function (assert) {
 		await render(hbs`<Issue::AssigneeSelect @issue={{this.issue}} @members={{this.members}} @compact={{true}} />`);
 
 		assert.dom('[data-issue-assignee-toggle] [data-test-avatar][data-size="s"]').exists();
 		assert.dom('[data-issue-assignee]').doesNotExist();
-		assert.dom('.dropdown-menu').hasClass('dropdown-menu-right');
+		await click('[data-issue-assignee-toggle]');
+		assert.dom('[data-test-dropdown-menu]').hasClass('is-open');
+		assert.dom('.app-ui-dropdown').hasClass('app-ui-dropdown--end', 'the compact menu lines up with the end edge');
+	});
+
+	test('picking an assignee closes the menu', async function (assert) {
+		await render(hbs`<Issue::AssigneeSelect @issue={{this.issue}} @members={{this.members}} />`);
+		await click('[data-test-dropdown-trigger]');
+		assert.dom('[data-test-dropdown-menu]').hasClass('is-open');
+		await click('[data-issue-assignee-option]');
+		assert.dom('[data-test-dropdown-menu]').doesNotHaveClass('is-open');
 	});
 });

@@ -82,7 +82,7 @@ export default function (assert) {
 			})
 			.when('User clicks add watcher for User_2', async function () {
 				const user2MemberItem = document.querySelector('[data-member-id="2"]');
-				const addButton = user2MemberItem.querySelector('.btn-success');
+				const addButton = user2MemberItem.querySelector('button');
 				await click(addButton);
 				assert.ok(true, 'User clicked add watcher for User_2');
 			})
@@ -135,7 +135,7 @@ export default function (assert) {
 			})
 			.then('User can add User_2 as watcher again', async function () {
 				const user2MemberItem = document.querySelector('[data-member-id="2"]');
-				const addButton = user2MemberItem.querySelector('.btn-success');
+				const addButton = user2MemberItem.querySelector('button');
 				assert.ok(addButton, 'Add button should exist for User_2');
 			})
 	);

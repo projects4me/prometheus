@@ -7,36 +7,13 @@
     margin-right: 8px;
   }
 
-  .dropdown-menu {
-    padding: 0;
-    border-radius: var(--p4m-radius-none);
-
-    li {
-      display: flex;
-      align-items: center;
-      padding: var(--p4m-space-5) var(--p4m-space-10);
-      color: var(--p4m-color-text);
-      cursor: pointer;
-
-      &:hover,
-      &:focus {
-        background-color: var(--p4m-color-brand);
-        color: var(--p4m-grey-0);
-        outline: none;
-      }
-    }
-  }
+  // The option rows are buttons in AppUi::Dropdown's menu, which styles them.
 
   &.assignee-select-compact {
     display: inline-block;
 
     .assignee-select-toggle {
       cursor: pointer;
-
-      .fa-caret-down {
-        margin-left: var(--p4m-space-2);
-        color: var(--p4m-color-text);
-      }
     }
   }
 }

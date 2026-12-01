@@ -6,6 +6,14 @@
   .issue-plan-test-case-pre is not in any template today; it is kept as it was.
 */
 .issue-plan-modal {
+  .issue-plan-loading {
+    text-align: center;
+  }
+
+  .issue-plan-selected-count {
+    float: right;
+  }
+
   &.app-ui-modal .app-ui-modal__dialog {
     width: 50%;
   }
