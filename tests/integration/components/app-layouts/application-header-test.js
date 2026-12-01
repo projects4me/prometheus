@@ -63,7 +63,7 @@ module('Integration | Component | application-header', function (hooks) {
 
         assert.dom('div#btn-signin > a').hasText('Sign In', 'signin button exists');
         assert.dom('div#btn-signin > a').hasAttribute('aria-disabled', 'true');
-        assert.dom('div#btn-signin > a').hasClass('disabled');
+        assert.dom('div#btn-signin > a').hasClass('is-disabled');
     });
 
     test('it shows the online dot on both avatars and the Online row in the profile menu', async function (assert) {

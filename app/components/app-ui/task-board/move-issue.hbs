@@ -36,7 +36,7 @@
 
   {{#if this.picker}}
     <AppUi::Modal @title={{if this.isAssigneePicker "views.app.board.move.pickAssignee" "views.app.board.move.pickMilestone"}} @closeLabel="global.form.close" @onClose={{this.closePicker}} @containerClass="board-move-picker" data-test-move-picker={{this.picker}}>
-      <input type="search" class="form-control board-move-search" placeholder={{t "global.form.search"}} aria-label={{t "global.form.search"}} value={{this.query}} {{on "input" this.search}} data-test-move-search>
+      <input type="search" class="board-move-search" placeholder={{t "global.form.search"}} aria-label={{t "global.form.search"}} value={{this.query}} {{on "input" this.search}} data-test-move-search>
       <ul class="board-move-list">
         {{#each this.pickerRows as |row|}}
           <li>

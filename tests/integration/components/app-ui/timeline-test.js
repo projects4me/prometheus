@@ -39,7 +39,7 @@ module('Integration | Component | app-ui/timeline', function (hooks) {
             </AppUi::Timeline>
         `);
 
-        assert.dom('ul.timeline').exists();
+        assert.dom('ul.app-ui-timeline').exists();
         
         server.schema.activities.all().models.forEach(activity => {
             assert.dom(`li[data-activity-block-type="${activity.relatedTo}-${activity.type}"]`).exists();

@@ -1,6 +1,11 @@
 // AppUi::Timeline and the activity blocks it renders (components/activity-blocks/): each block is an
 // .app-ui-timeline__icon (with a tone modifier) followed by an .app-ui-timeline__item card.
 .app-ui-timeline {
+  position: relative;
+  margin: var(--p4m-space-0) var(--p4m-space-0) var(--p4m-space-30) var(--p4m-space-0);
+  padding: var(--p4m-space-0);
+  list-style: none;
+
   &__item {
     position: relative;
     margin: var(--p4m-space-0) var(--p4m-space-15) var(--p4m-space-0) var(--p4m-space-60);
@@ -77,12 +82,36 @@
     color: var(--p4m-color-brand-strong);
   }
 
-  // The list itself still carries the legacy .timeline class (left to the AppUi::Timeline rebuild).
   &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: var(--p4m-space-31);
+    width: var(--p4m-border-width-4);
+    margin: var(--p4m-space-0);
+    border-radius: var(--p4m-radius-2);
     background: var(--p4m-color-border);
   }
 
-  &.timeline .app-ui-timeline__date {
+  > li {
+    position: relative;
+    margin-right: var(--p4m-space-10);
+    margin-bottom: var(--p4m-space-15);
+
+    &::before,
+    &::after {
+      content: ' ';
+      display: table;
+    }
+
+    &::after {
+      clear: both;
+    }
+  }
+
+  .app-ui-timeline__date {
+    display: inline-block;
     padding: var(--p4m-space-4) var(--p4m-space-10);
     border: var(--p4m-border-width-1) solid var(--p4m-color-border);
     border-radius: var(--p4m-radius-8);
@@ -92,7 +121,7 @@
     font-weight: var(--p4m-font-weight-medium);
   }
 
-  &.timeline .app-ui-timeline__end > i {
+  .app-ui-timeline__end > i {
     position: absolute;
     top: 0;
     left: var(--p4m-space-18);

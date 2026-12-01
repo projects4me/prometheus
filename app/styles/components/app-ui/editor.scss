@@ -34,6 +34,14 @@
 
   [data-app-ui-editor-message] {
     display: block;
+    color: var(--p4m-color-danger);
     margin-top: var(--p4m-space-4);
   }
+}
+
+// The validation message under the Toast UI editor (AppUi::ToastUi).
+.app-ui-toast-ui__message {
+  display: block;
+  margin-top: var(--p4m-space-4);
+  color: var(--p4m-color-danger);
 }

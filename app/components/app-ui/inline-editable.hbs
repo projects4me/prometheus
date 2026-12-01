@@ -11,21 +11,21 @@
       <span class="app-ui-inline-editable__toolbar">
         <button
           type="button"
-          class="btn btn-link btn-xs app-ui-inline-editable__trigger"
+          class="app-ui-button app-ui-button--link app-ui-button--xs app-ui-inline-editable__trigger"
           aria-label={{t "global.form.save"}}
           disabled={{this.isSaving}}
           {{on "click" this.commitSave}}
         >
-          <AppUi::Icon @name="check" class="text-success" />
+          <AppUi::Icon @name="check" class="app-ui-inline-editable__save-icon" />
         </button>
         <button
           type="button"
-          class="btn btn-link btn-xs app-ui-inline-editable__trigger"
+          class="app-ui-button app-ui-button--link app-ui-button--xs app-ui-inline-editable__trigger"
           aria-label={{t "global.form.cancel"}}
           disabled={{this.isSaving}}
           {{on "click" this.cancelEdit}}
         >
-          <AppUi::Icon @name="times" class="text-muted" />
+          <AppUi::Icon @name="times" class="app-ui-inline-editable__cancel-icon" />
         </button>
       </span>
     </div>

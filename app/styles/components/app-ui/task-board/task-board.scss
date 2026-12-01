@@ -126,3 +126,8 @@
     width: auto;
   }
 }
+
+// The fields of the new issue / new milestone modals.
+.task-board__modal-fields {
+  margin-bottom: var(--p4m-space-15);
+}

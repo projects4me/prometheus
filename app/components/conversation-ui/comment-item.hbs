@@ -10,7 +10,7 @@
         <AppUi::Button
           data-btn="edit"
           type="button"
-          class="btn btn-box-tool conversation-ui-comment-item__tool"
+          class="conversation-ui-comment-item__tool"
           @onClick={{this.showEditCommentDialog}}
           {{tooltip (t 'global.form.edit')}}
           aria-label={{t 'global.form.edit'}}
@@ -20,7 +20,7 @@
         <AppUi::Button
           data-btn="delete"
           type="button"
-          class="btn btn-box-tool conversation-ui-comment-item__tool conversation-ui-comment-item__tool--delete"
+          class="conversation-ui-comment-item__tool conversation-ui-comment-item__tool--delete"
           @onClick={{this.showDeleteCommentDialog}}
           {{tooltip (t 'global.form.delete')}}
           aria-label={{t 'global.form.delete'}}
@@ -67,10 +67,9 @@
       @confirm={{this.deleteComment}}
     >
       <div class="conversation-ui-comment-item__delete-confirmation">
-        <div class="alert alert-warning flex-row flex-ai-c">
-          <AppUi::Icon @name="exclamation-triangle" />
-          <p>{{safe-html (t "views.app.conversation.comment.delete.message")}}</p>
-        </div>
+        <AppUi::Callout @variant="warning">
+          {{safe-html (t "views.app.conversation.comment.delete.message")}}
+        </AppUi::Callout>
       </div>
     </AppUi::Modal>
   {{/if}}

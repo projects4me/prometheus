@@ -43,7 +43,7 @@ module('Integration | Component | idea/created-issues-box', function (hooks) {
         assert.dom('[data-idea-created-total]').hasText('2');
         assert.dom('[data-idea-created-done]').hasText('1 of 2 done');
         assert.dom('[data-idea-created-group="1"]').includesText("13 Oct '26");
-        assert.dom('[data-idea-created-issue="10"] .badge').hasText('Closed');
+        assert.dom('[data-idea-created-issue="10"] .app-ui-status-label').hasText('Closed');
         assert.dom('[data-idea-created-issue="10"] [data-idea-created-type]').hasText('Story');
     });
 

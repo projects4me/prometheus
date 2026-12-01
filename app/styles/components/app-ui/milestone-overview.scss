@@ -29,16 +29,22 @@
       width: 100%;
       padding-left: 0;
     }
+  }
 
-    .progress {
-      height: var(--p4m-space-6);
-      margin-bottom: 0;
-      background-color: var(--p4m-color-brand-subtle);
+  &__track {
+    height: var(--p4m-space-6);
+    margin-bottom: 0;
+    overflow: hidden;
+    border-radius: var(--p4m-radius-1);
+    background-color: var(--p4m-color-brand-subtle);
+  }
 
-      .progress-bar {
-        background-color: var(--p4m-color-brand);
-      }
-    }
+  &__bar {
+    width: 0;
+    height: 100%;
+    border-radius: var(--p4m-radius-1);
+    background-color: var(--p4m-color-brand);
+    transition: width calc(var(--p4m-duration-300) * 2) var(--p4m-ease);
   }
 
   &__info {

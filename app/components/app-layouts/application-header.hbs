@@ -45,7 +45,7 @@
       {{!-- Create Modules e.g. Project,Issue,Conversation --}}
       <li>
         <div class="app-header-new">
-          <button type="button" class="app-header-new-button btn btn-primary" data-test-header-new {{on "click" this.toggleCreateDropdown}}><AppUi::Icon @name="plus" class="app-header-new-icon" /><span class="app-header-new-label">{{t "global.form.new"}}</span><AppUi::Icon @name="caret-down" class="app-header-new-caret" />
+          <button type="button" class="app-header-new-button app-ui-button app-ui-button--md app-ui-button--primary" data-test-header-new {{on "click" this.toggleCreateDropdown}}><AppUi::Icon @name="plus" class="app-header-new-icon" /><span class="app-header-new-label">{{t "global.form.new"}}</span><AppUi::Icon @name="caret-down" class="app-header-new-caret" />
           <div class="app-header-new-menu {{if this.isCreateDropdownOpen 'show'}}">
             <LinkTo {{on "click" this.closeCreateDropdown}} @route="app.project.issue.create" @model={{this.trackedProject.shortCode}} class="{{unless this.trackedProject.shortCode 'app-header-new-item-disabled'}}"><AppUi::Icon @name="tasks" @fixedWidth={{true}} /> {{t "global.module.singular.issue"}}</LinkTo>
             <LinkTo {{on "click" this.closeCreateDropdown}} @route="app.project.conversation" @model={{this.trackedProject.shortCode}} class="{{unless this.trackedProject.shortCode 'app-header-new-item-disabled'}}"><AppUi::Icon @name="comments" @fixedWidth={{true}} /> {{t "global.module.singular.conversation"}}</LinkTo>
@@ -70,7 +70,7 @@
       </li>
 
       {{!-- Notifications Menu --}}
-      <li class="dropdown notifications-menu">
+      <li class="app-header-notifications">
         {{!-- Add a button to toggle the sidebar instead of dropdown --}}
         <AppUi::Button type="button" class="toggle-notifications-sidebar" @onClick={{this.toggleNotificationsSidebar}}>
           <AppUi::Icon @name={{if this.notifications.hasUnreadNotifications 'bell' 'bell-o'}} class="{{if this.notifications.hasUnreadNotifications 'notification-bell-unread'}} {{if this.notifications.isBellRinging 'notification-bell-ring'}}" />
@@ -79,13 +79,13 @@
 
 
       {{!-- User Account Menu --}}
-      <li class="dropdown app-header-account" data-test-header-account>
+      <li class="app-header-account" data-test-header-account>
         {{!-- Menu Toggle Button --}}
-        <a href="#" class="dropdown-toggle app-header-account-toggle" data-test-account-toggle {{dropdown-toggle}}>
+        <a href="#" class="app-header-account-toggle" data-test-account-toggle {{dropdown-toggle}}>
           {{!-- The user image in the navbar--}}
           <span class="header-avatar-status header-user-avatar-wrap"><AppUi::Avatar @user={{this.currentUser.user}} @size="s" class="header-user-avatar" /><i class="header-status-dot" aria-hidden="true"></i></span>
         </a>
-        <ul class="dropdown-menu app-header-account-menu">
+        <ul class="app-header-account-menu">
           {{!-- The user image in the menu --}}
           <li class="app-header-account-head">
             <span class="header-avatar-status header-menu-avatar-wrap"><AppUi::Avatar @user={{this.currentUser.user}} @size="l" class="header-menu-avatar" /><i class="header-status-dot" aria-hidden="true"></i></span>
@@ -107,18 +107,19 @@
           {{!-- Menu Footer--}}
           <li class="app-header-account-foot">
             <div>
-              <LinkTo @route="app.user.page" @model={{this.currentUser.user.id}} class="btn btn-default btn-flat" {{on "click" this.viewProfile}}>{{t "views.app.profile"}}</LinkTo>
+              <LinkTo @route="app.user.page" @model={{this.currentUser.user.id}} class="app-ui-button app-ui-button--md app-ui-button--default" {{on "click" this.viewProfile}}>{{t "views.app.profile"}}</LinkTo>
             </div>
             <div>
               {{#if this.session.isAuthenticated}}
                 <div id="btn-signout">
-                  <a class="btn btn-default btn-flat" href="javascript:void(0);" {{on "click" this.signOut}}>{{t "global.form.signout"}}</a>
+                  <a class="app-ui-button app-ui-button--md app-ui-button--default" href="javascript:void(0);" {{on "click" this.signOut}}>{{t "global.form.signout"}}</a>
                 </div>
               {{else}}
                 <div id="btn-signin">
                   <a
-                    class="btn btn-default btn-flat {{unless this.isHeaderSignInEnabled 'disabled'}}"
+                    class="app-ui-button app-ui-button--md app-ui-button--default {{unless this.isHeaderSignInEnabled 'is-disabled'}}"
                     href="javascript:void(0)"
+                    role="button"
                     aria-disabled={{if this.isHeaderSignInEnabled "false" "true"}}
                     tabindex={{if this.isHeaderSignInEnabled "0" "-1"}}
                     {{on "click" this.signIn}}

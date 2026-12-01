@@ -135,7 +135,22 @@
   padding: var(--p4m-space-0);
 }
 
+.app-header-account {
+  position: relative;
+
+  // The dropdown-toggle modifier sets aria-expanded on the toggle while the menu is open.
+  &:has(> .app-header-account-toggle[aria-expanded='true']) > .app-header-account-menu {
+    display: block;
+  }
+}
+
+.app-header-account-foot .app-ui-button.is-disabled {
+  opacity: 0.65;
+  pointer-events: none;
+}
+
 .app-header-account-menu {
+  display: none;
   position: absolute;
   top: 100%;
   right: 0;
