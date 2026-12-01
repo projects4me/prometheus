@@ -105,7 +105,7 @@ module('Integration | Component | quick-list', function (hooks) {
         await render(LIST);
 
         assert.dom('[data-test-quick-list-empty]').includesText('No records found.');
-        assert.dom('[data-test-quick-list-empty] .fa-info-circle').exists();
+        assert.dom('[data-test-quick-list-empty] [data-icon="info-circle"]').exists();
         assert.dom('[data-test-quick-list-clear-search]').doesNotExist('no action without @onClearSearch');
 
         let cleared = 0;
@@ -132,7 +132,7 @@ module('Integration | Component | quick-list', function (hooks) {
         await render(LIST);
 
         assert.dom('[data-test-quick-list-error]').includesText('The list could not be loaded.');
-        assert.dom('[data-test-quick-list-error] .fa-exclamation-triangle').exists();
+        assert.dom('[data-test-quick-list-error] [data-icon="exclamation-triangle"]').exists();
         assert.dom('[data-test-quick-list-item]').doesNotExist();
         assert.dom('[data-test-error-state-retry]').doesNotExist('no action without @onRetry');
 

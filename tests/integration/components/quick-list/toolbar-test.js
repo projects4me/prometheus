@@ -40,9 +40,9 @@ module('Integration | Component | quick-list/toolbar', function (hooks) {
 
 	test('it renders both menus with current labels', async function (assert) {
 		await render(template);
-		assert.dom('.quick-list__toolbar-group .fa-object-group').exists();
+		assert.dom('.quick-list__toolbar-group [data-icon="object-group"]').exists();
 		assert.dom('.quick-list__toolbar-group .app-ui-dropdown__trigger').includesText('Status');
-		assert.dom('.quick-list__toolbar-sort .fa-sort-amount-asc').exists();
+		assert.dom('.quick-list__toolbar-sort [data-icon="sort-amount-asc"]').exists();
 		assert.dom('.quick-list__toolbar-sort .app-ui-dropdown__trigger').includesText('Title');
 	});
 
@@ -57,7 +57,7 @@ module('Integration | Component | quick-list/toolbar', function (hooks) {
 		await render(template);
 		await click('.quick-list__toolbar-group .app-ui-dropdown__trigger');
 		assert.dom('[data-test-group-option="status"]').hasClass('is-current');
-		assert.dom('[data-test-group-option="status"] .fa-check').exists();
+		assert.dom('[data-test-group-option="status"] [data-icon="check"]').exists();
 		await click('[data-test-group-option=""]');
 	});
 
@@ -67,7 +67,7 @@ module('Integration | Component | quick-list/toolbar', function (hooks) {
 		await render(template);
 		await click('.quick-list__toolbar-sort .app-ui-dropdown__trigger');
 		assert.dom('[data-test-sort-option="title"]').hasClass('is-current');
-		assert.dom('[data-test-sort-option="title"] .fa-sort-amount-asc').exists();
+		assert.dom('[data-test-sort-option="title"] [data-icon="sort-amount-asc"]').exists();
 		await click('[data-test-sort-option="title"]');
 		await click('[data-test-sort-option="date"]');
 		assert.deepEqual(calls, [['title', 'desc'], ['date', 'asc']]);
@@ -76,7 +76,7 @@ module('Integration | Component | quick-list/toolbar', function (hooks) {
 	test('desc order shows the desc icon', async function (assert) {
 		this.order = 'desc';
 		await render(template);
-		assert.dom('.quick-list__toolbar-sort .fa-sort-amount-desc').exists();
+		assert.dom('.quick-list__toolbar-sort [data-icon="sort-amount-desc"]').exists();
 	});
 
 	test('menus are hidden without options', async function (assert) {

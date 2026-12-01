@@ -13,7 +13,7 @@ module('Integration | Component | form-fields/validation-messages/failure', func
             />
         `);
 
-        assert.dom('i.fa.fa-exclamation-circle').exists();
+        assert.dom('[data-icon="exclamation-circle"]').exists();
         assert.dom('span.error').hasText('failure message');
     });
 });

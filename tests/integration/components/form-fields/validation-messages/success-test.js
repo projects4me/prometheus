@@ -12,7 +12,7 @@ module('Integration | Component | form-fields/validation-messages/success', func
                 @message="success message"
             />
         `);
-        assert.dom('i.fa.fa-check-circle').exists();
+        assert.dom('[data-icon="check-circle"]').exists();
         assert.dom('span.success').hasText('success message');
     });
 });
