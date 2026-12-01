@@ -196,15 +196,30 @@ describe('check-styles', () => {
     assert.match(problems.join(), /!important is only allowed/);
   });
 
-  it('runCheck reports a stale record without writing, and --update lowers it', () => {
+  it('runCheck notes a lowerable record without failing or writing, and --update lowers it', () => {
     const f = fixture({ 'legacy/a.scss': 'a\n' }, { 'legacy/a.scss': 2 });
     const before = readFileSync(f.recordPath, 'utf8');
-    assert.match(runCheck(f.root, f.recordPath).problems.join(), /is stale/);
+    const r = runCheck(f.root, f.recordPath);
+    assert.deepEqual(r.problems, []);
+    assert.match(r.message, /can be lowered/);
     assert.equal(readFileSync(f.recordPath, 'utf8'), before);
     assert.deepEqual(runCheck(f.root, f.recordPath, true).problems, []);
     assert.deepEqual(JSON.parse(readFileSync(f.recordPath, 'utf8')), {
       'legacy/a.scss': 1,
     });
     assert.deepEqual(runCheck(f.root, f.recordPath).problems, []);
+  });
+
+  it('runCheck fails a count that went up and a new vendor/ !important, but not a lower count', () => {
+    const up = fixture({ 'legacy/a.scss': 'a\nb\n' }, { 'legacy/a.scss': 1 });
+    assert.match(runCheck(up.root, up.recordPath).problems.join(), /grew/);
+    const vendor = fixture(
+      { 'vendor/v.scss': '.a { color: red !important; }\n' },
+      {},
+    );
+    assert.match(
+      runCheck(vendor.root, vendor.recordPath).problems.join(),
+      /new or higher entries to record \(important\/vendor\/v\.scss\)/,
+    );
   });
 });
