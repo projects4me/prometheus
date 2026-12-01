@@ -2,11 +2,13 @@
  * Projects4Me Copyright (c) 2017. Licensing : http://legal.projects4.me/LICENSE.txt. Do not remove this line
  */
 
-import App from "prometheus/routes/app";
+import App from 'prometheus/routes/app';
+import UrlState from 'prometheus/utils/state/url-state';
+import { CALENDAR_PARAMS } from 'prometheus/utils/calendar/url-params';
 
-import { objectAt } from 'prometheus/utils/array/object-at';
 /**
- * This is the route to load the conversations for a project
+ * The project calendar. The view, date and search live in the URL without refreshing the route; the
+ * controller loads the issues and milestones of the visible range and reloads them when it changes.
  *
  * @class Calendar
  * @namespace Prometheus.Routes
@@ -15,108 +17,40 @@ import { objectAt } from 'prometheus/utils/array/object-at';
  * @author Hammad Hassan <gollomer@gmail.com>
  */
 export default class CalendarRoute extends App {
-
     /**
-     * The requested module
+     * The view, date and search params; changing them does not refresh the route.
      *
-     * @property module
-     * @type String
-     * @for Calendar
-     * @private
-     */
-    module = 'issue';
-
-    /**
-     * The data for the current route
-     *
-     * @property data
+     * @property queryParams
      * @type Object
-     * @for Calendar
-     * @private
      */
-    data = null;
+    queryParams = UrlState.queryParamsConfig(CALENDAR_PARAMS);
 
     /**
-     * The query being used to load the calendar items
-     *
-     * @property query
-     * @type String
-     * @for Calendar
-     * @private
-     */
-    query = '';
-
-    /**
-     * This controller is used to load the issues that we have in the system
+     * Loads the visible range of the project.
      *
      * @method setupController
-     * @param {Prometheus.Controllers.Calendar} controller the controller object for this route
+     * @param {Prometheus.Controllers.AppProjectCalendarController} controller
+     * @param {*} model
      * @private
      */
-    setupController(controller) {
-        Logger.debug('AppProjectCalendarRoute::setupController');
-        Logger.debug(this);
-        let self = this;
-        let params = this.paramsFor('app.project');
-
-        self.loadIssues(params.project_id);
-
-        let intl = this.intl;
-
-        // Set the values in the controller
-        controller.set('intl',intl);
-        controller.set('projectId',params.project_id);
-        controller.set('module',this.module);
+    setupController(controller, model) {
+        super.setupController(controller, model);
+        controller.load();
     }
 
     /**
-     * This function is used to load the Issues List. This list is used in the
-     * message-box to allow users to mention issues in the project.
+     * Leaving the route (or switching project) puts the params back to their defaults and drops the loaded
+     * range, so the next visit starts clean.
      *
-     * @method loadIssues
-     * @param {String} projectId
+     * @method resetController
+     * @param {Prometheus.Controllers.AppProjectCalendarController} controller
+     * @param {Boolean} isExiting
+     * @param {Transition} transition
      * @private
      */
-    loadIssues(projectId) {
-        Logger.debug("AppProjectCalendarRoute::loadIssues("+projectId+")");
-        let _self = this;
-        let module = "issue";
-
-        let options = {
-            fields: "Issue.id,Issue.subject,Issue.issueNumber,Issue.status,Issue.startDate,Issue.endDate,Issue.priority",
-            query: "(Issue.projectId : "+projectId+")",
-            rels: "assignedTo",
-            sort: "Issue.startDate",
-            order: "ASC",
-            page: 0,
-            limit:-1,
-        };
-
-        this.store.query(module,options).then(function(data){
-            let issuesList = [];
-            let issuesCount = data.length;
-            let issue = null;
-            for (let i=0; i<issuesCount;i++)
-            {
-                issue = objectAt(data, i);
-                issuesList[i] = {
-                    id:issue.get('id'),
-                    title:'#'+issue.get('issueNumber')+' - '+issue.get('subject'),
-                    priority:issue.get('priority'),
-                    //allDate:true,
-                    start:issue.get('startDate')+'T09:00:00',
-                    end:issue.get('endDate')+'T18:00:00',
-                    number:issue.get('issueNumber'),
-                    className:issue.get('status'),
-                    url:"/app/project/"+projectId+"/issue/"+issue.get('issueNumber'),
-                    editable:false,
-                    startEditable:false,
-                    durationEditable:false,
-
-                };
-            }
-            _self.controller.set('events',issuesList);
-        });
-
+    resetController(controller, isExiting, transition) {
+        super.resetController(controller, isExiting, transition);
+        UrlState.resetController(controller);
+        controller.reset();
     }
 }

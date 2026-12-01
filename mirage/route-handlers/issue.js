@@ -20,6 +20,22 @@ export function register(server, ctx) {
             // The linked-issues box reads the assignees of a level of issues by id
             return schema.issues.where((issue) => idOrList.includes(String(issue.id)));
         }
+        let calendarRange = (issueQuery || '').match(/\(Issue\.endDate >: (\d{4}-\d{2}-\d{2})\) AND \(Issue\.startDate <: (\d{4}-\d{2}-\d{2})\)/);
+        if (calendarRange) {
+            // The calendar's visible range, like Gaia: the issues of the project that overlap it, plus the ones
+            // with no start date whose end date is in it
+            let [, first, last] = calendarRange;
+            let projectIds = [...issueQuery.matchAll(/\(Issue\.projectId : (\d+)\)/g)].map((found) => found[1]);
+            let day = (value) => (typeof value === 'string' ? value.slice(0, 10) : '');
+            return schema.issues.where((issue) => {
+                let start = day(issue.startDate);
+                let end = day(issue.endDate);
+                let inProject = !projectIds.length || projectIds.includes(String(issue.projectId));
+                let overlaps = start && end && end >= first && start <= last;
+                let dueOnly = !start && end && end >= first && end <= last;
+                return inProject && Boolean(overlaps || dueOnly);
+            });
+        }
         let workspaceMatch = (issueQuery || '').match(/\(project\.workspaceId : ([^)\s]+)\)/);
         let scopedProjects = workspaceMatch
             ? schema.projects.where({ workspaceId: workspaceMatch[1] }).models.map((project) => String(project.id))

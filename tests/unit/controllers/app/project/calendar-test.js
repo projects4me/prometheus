@@ -1,0 +1,148 @@
+import { module, test } from 'qunit';
+import { setupTest } from 'ember-qunit';
+import { today } from 'prometheus/utils/calendar/range';
+
+function defer() {
+	let resolve;
+	let reject;
+	let promise = new Promise((res, rej) => {
+		resolve = res;
+		reject = rej;
+	});
+	return { promise, resolve, reject };
+}
+
+module('Unit | Controller | app/project/calendar', function (hooks) {
+	setupTest(hooks);
+
+	hooks.beforeEach(function () {
+		this.queries = [];
+		this.handledErrors = [];
+		this.respond = (modelName) => (modelName === 'issue' ? this.issues : this.milestones);
+		this.issues = [{ id: '1', issueNumber: '7', subject: 'Login', status: 'done', startDate: '2026-11-30', endDate: '2026-12-02' }];
+		this.milestones = [{ id: '3', name: 'Sprint 4', endDate: '2026-12-04' }];
+
+		this.controller = this.owner.lookup('controller:app/project/calendar');
+		let own = (name, value) => Object.defineProperty(this.controller, name, { value, configurable: true });
+		own('store', {
+			query: (modelName, options) => {
+				this.queries.push({ modelName, options });
+				return Promise.resolve(this.respond(modelName, options));
+			}
+		});
+		own('trackedProject', { getProjectId: () => '5', shortCode: 'aprom' });
+		own('errorManager', { handleLoadError: (error) => this.handledErrors.push(error) });
+	});
+
+	test('the view and date params give the range and its events', async function (assert) {
+		this.controller.view = 'week';
+		this.controller.date = '2026-12-02';
+		await this.controller.load();
+
+		assert.deepEqual(this.controller.range, { view: 'week', date: '2026-12-02', first: '2026-11-30', last: '2026-12-06' });
+		assert.strictEqual(this.queries.length, 2, 'one issue and one milestone query');
+		let issueQuery = this.queries.find((q) => q.modelName === 'issue').options;
+		assert.true(issueQuery.query.includes('(Issue.projectId : 5)'), 'the tracked project id');
+		assert.true(issueQuery.query.includes('(Issue.endDate >: 2026-11-30) AND (Issue.startDate <: 2026-12-06)'));
+		assert.strictEqual(issueQuery.rels, 'assignedTo,issuemilestone');
+		assert.deepEqual(
+			this.controller.events.map((event) => [event.id, event.start, event.end, event.projectCode]),
+			[
+				['issue-1', '2026-11-30', '2026-12-02', 'aprom'],
+				['milestone-3', '2026-12-04', '2026-12-04', 'aprom']
+			]
+		);
+	});
+
+	test('no params show the month of today', function (assert) {
+		assert.strictEqual(this.controller.activeView, 'month');
+		assert.strictEqual(this.controller.activeDate, today());
+		this.controller.view = 'year';
+		this.controller.date = 'not-a-date';
+		assert.strictEqual(this.controller.activeView, 'month', 'an unknown view is the month');
+		assert.strictEqual(this.controller.activeDate, today(), 'a bad date is today');
+	});
+
+	test('changing the view or the date re-queries', async function (assert) {
+		this.controller.date = '2026-11-15';
+		await this.controller.load();
+		assert.strictEqual(this.queries.length, 2);
+
+		this.controller.setView('week');
+		assert.strictEqual(this.controller.view, 'week');
+		assert.strictEqual(this.queries.length, 4);
+		assert.true(this.queries[2].options.query.includes('(Issue.endDate >: 2026-11-09)'), 'the week of the 15th');
+
+		this.queries = [];
+		this.controller.setDate('2026-12-20');
+		assert.strictEqual(this.controller.date, '2026-12-20');
+		assert.true(this.queries[0].options.query.includes('(Issue.endDate >: 2026-12-14)'), 'the week of the 20th');
+	});
+
+	test('a date in the same range does not re-query; a new search does', async function (assert) {
+		this.controller.date = '2026-11-15';
+		await this.controller.load();
+		this.controller.setDate('2026-11-20');
+		assert.strictEqual(this.queries.length, 2, 'same month grid, no new request');
+
+		this.controller.urlState.set({ query: '(Issue.status : done)' });
+		assert.strictEqual(this.queries.length, 4);
+		assert.true(this.queries[2].options.query.endsWith('AND ((Issue.status : done))'));
+	});
+
+	test('today clears the date param', function (assert) {
+		this.controller.setDate('2026-11-15');
+		this.controller.setDate(today());
+		assert.strictEqual(this.controller.date, '');
+	});
+
+	test('the newest request wins', async function (assert) {
+		let slow = defer();
+		let first = true;
+		this.respond = (modelName) => {
+			if (modelName === 'issue' && first) {
+				first = false;
+				return slow.promise;
+			}
+			return modelName === 'issue' ? [{ id: '2', issueNumber: '8', subject: 'New', endDate: '2026-12-10' }] : [];
+		};
+		this.controller.date = '2026-11-15';
+		let older = this.controller.load();
+		this.controller.date = '2026-12-15';
+		await this.controller.load();
+		slow.resolve([{ id: '1', issueNumber: '7', subject: 'Old', endDate: '2026-11-15' }]);
+		await older;
+
+		assert.deepEqual(
+			this.controller.events.map((event) => event.id),
+			['issue-2']
+		);
+	});
+
+	test('an error is kept for the error state, not thrown, and Try again reloads', async function (assert) {
+		let error = new Error('down');
+		this.respond = (modelName) => (modelName === 'issue' ? Promise.reject(error) : []);
+		this.controller.date = '2026-11-15';
+		await this.controller.load();
+
+		assert.strictEqual(this.controller.loadError, error);
+		assert.deepEqual(this.handledErrors, [error], 'the error manager sees it');
+		assert.deepEqual(this.controller.events, []);
+
+		this.respond = (modelName) => (modelName === 'issue' ? this.issues : []);
+		await this.controller.retry();
+		assert.strictEqual(this.controller.loadError, null);
+		assert.strictEqual(this.controller.events.length, 1);
+	});
+
+	test('the same range loads again after an error', async function (assert) {
+		this.respond = () => Promise.reject(new Error('down'));
+		this.controller.date = '2026-11-15';
+		await this.controller.load();
+		this.respond = () => [];
+		this.queries = [];
+		await this.controller.load();
+		assert.strictEqual(this.queries.length, 2);
+		assert.strictEqual(this.controller.loadError, null);
+	});
+});
