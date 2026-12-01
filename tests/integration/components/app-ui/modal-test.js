@@ -66,7 +66,7 @@ module('Integration | Component | app-ui/modal', function (hooks) {
         assert.dom(DIALOG).hasClass('custom-modal');
         assert.dom(DIALOG).doesNotHaveClass('modal', 'no Bootstrap .modal class');
         assert.dom(`${DIALOG} > .app-ui-modal__dialog > .app-ui-modal__content > .app-ui-modal__header .app-ui-modal__title`).exists();
-        assert.dom(`${DIALOG} .app-ui-modal__header .app-ui-modal__close .fa-times`).exists();
+        assert.dom(`${DIALOG} .app-ui-modal__header .app-ui-modal__close [data-icon="times"]`).exists();
         assert.dom(`${DIALOG} .app-ui-modal__header .app-ui-modal__close`).hasAttribute('aria-label', 'Close').doesNotHaveAttribute('aria-hidden');
         assert.dom(`${DIALOG} .app-ui-modal__body [data-test-body]`).hasText('Body');
         assert.dom(`${DIALOG} .app-ui-modal__footer [data-btn="cancel"]`).exists();
@@ -108,7 +108,8 @@ module('Integration | Component | app-ui/modal', function (hooks) {
         let confirmButton = document.querySelector(`${DIALOG} [data-btn="save"]`);
         confirmButton.click();
         confirmButton.click();
-        await waitFor(`${DIALOG} [data-btn="save"] .fa-spinner.fa-spin`);
+        await waitFor(`${DIALOG} [data-btn="save"] [data-icon="spinner"]`);
+        assert.dom(`${DIALOG} [data-btn="save"] [data-icon="spinner"]`).hasClass('fa-spin');
 
         assert.strictEqual(this.confirmed, 1, 'the second click is ignored');
         assert.dom(`${DIALOG} [data-btn="save"]`).isDisabled();
@@ -132,10 +133,10 @@ module('Integration | Component | app-ui/modal', function (hooks) {
         await renderModal(this, () => new Promise(r => { resolve = r; }));
 
         document.querySelector(`${DIALOG} [data-btn="save"]`).click();
-        await waitFor(`${DIALOG} [data-btn="save"] .fa-spinner`);
+        await waitFor(`${DIALOG} [data-btn="save"] [data-icon="spinner"]`);
 
         resolve(false);
-        await waitUntil(() => !document.querySelector(`${DIALOG} [data-btn="save"] .fa-spinner`));
+        await waitUntil(() => !document.querySelector(`${DIALOG} [data-btn="save"] [data-icon="spinner"]`));
         await settled();
 
         assert.dom(`${DIALOG} [data-btn="save"]`).isNotDisabled();
@@ -148,10 +149,10 @@ module('Integration | Component | app-ui/modal', function (hooks) {
         await renderModal(this, () => new Promise((r, j) => { reject = j; }));
 
         document.querySelector(`${DIALOG} [data-btn="save"]`).click();
-        await waitFor(`${DIALOG} [data-btn="save"] .fa-spinner`);
+        await waitFor(`${DIALOG} [data-btn="save"] [data-icon="spinner"]`);
 
         reject(new Error('Boom'));
-        await waitUntil(() => !document.querySelector(`${DIALOG} [data-btn="save"] .fa-spinner`));
+        await waitUntil(() => !document.querySelector(`${DIALOG} [data-btn="save"] [data-icon="spinner"]`));
         await settled();
 
         assert.dom(`${DIALOG} [data-btn="save"]`).isNotDisabled();

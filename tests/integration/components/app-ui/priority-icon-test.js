@@ -13,12 +13,12 @@ module('Integration | Component | app-ui/priority-icon', function (hooks) {
     test('it renders', async function (assert) {
 
         let priorties = [
-            ["blocker", "fa-ban"],
-            ["critical", "fa-angle-double-up"],
-            ["high", "fa-arrow-up"],
-            ["medium", "fa-dot-circle-o"],
-            ["low", "fa-arrow-down"],
-            ["lowest", "fa-angle-double-down"]
+            ["blocker", "ban"],
+            ["critical", "angle-double-up"],
+            ["high", "arrow-up"],
+            ["medium", "dot-circle-o"],
+            ["low", "arrow-down"],
+            ["lowest", "angle-double-down"]
         ];
 
         for (let i = 0; i < priorties.length; i++) {
@@ -30,7 +30,7 @@ module('Integration | Component | app-ui/priority-icon', function (hooks) {
                 />
             `);
 
-            assert.dom('i').hasClass(`${priorties[i][1]}`);
+            assert.dom('i').hasAttribute('data-icon', priorties[i][1]);
         }
 
     });

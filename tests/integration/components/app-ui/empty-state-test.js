@@ -12,11 +12,11 @@ module('Integration | Component | app-ui/empty-state', function (hooks) {
 
     test('it shows the icon, message and action', async function (assert) {
         await render(hbs`
-            <AppUi::EmptyState @icon="fa-info-circle" @message="Nothing here">
+            <AppUi::EmptyState @icon="info-circle" @message="Nothing here">
                 <:action><a href="#">Add one</a></:action>
             </AppUi::EmptyState>`);
 
-        assert.dom('[data-test-empty-state-icon]').hasClass('fa-info-circle');
+        assert.dom('[data-test-empty-state-icon]').hasAttribute('data-icon', 'info-circle');
         assert.dom('[data-test-empty-state-message]').hasText('Nothing here');
         assert.dom('[data-test-empty-state-action]').hasText('Add one');
     });
@@ -25,7 +25,7 @@ module('Integration | Component | app-ui/empty-state', function (hooks) {
         await render(hbs`<AppUi::EmptyState @message="Empty" />`);
 
         assert.dom('[data-test-empty-state-message]').hasText('Empty');
-        assert.dom('[data-test-empty-state-icon]').hasClass('fa-info-circle');
+        assert.dom('[data-test-empty-state-icon]').hasAttribute('data-icon', 'info-circle');
         assert.dom('[data-test-empty-state-action]').doesNotExist();
     });
 });

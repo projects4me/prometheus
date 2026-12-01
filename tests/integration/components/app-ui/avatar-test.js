@@ -108,7 +108,7 @@ module('Integration | Component | app-ui/avatar', function (hooks) {
         this.set('user', { id: 3, name: 'Achilles', type: 'agent' });
         await render(hbs`<AppUi::Avatar @user={{this.user}} @size="l" />`);
 
-        assert.dom('[data-user-agent-avatar] .fa-android').exists();
+        assert.dom('[data-user-agent-avatar] [data-icon="android"]').exists();
         assert.dom('[data-test-avatar-initials]').doesNotExist();
         assert.dom('[data-agent-avatar-picture]').doesNotExist();
         assert.dom('[data-test-avatar-marker]').doesNotExist();

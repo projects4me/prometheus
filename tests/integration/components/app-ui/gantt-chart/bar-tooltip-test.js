@@ -119,7 +119,7 @@ module('Integration | Component | app-ui/gantt-chart/bar-tooltip', function (hoo
         await renderTooltip();
         assert.dom('[data-test-gantt-tooltip-conflict]').hasText('Runs past its end date (blocked by #4954)');
         assert.dom('[data-test-gantt-tooltip-conflict]').hasClass('gantt-tooltip-danger');
-        assert.dom('[data-test-gantt-tooltip-conflict] .fa-ban').exists();
+        assert.dom('[data-test-gantt-tooltip-conflict] [data-icon="ban"]').exists();
     });
 
     test('no conflict line for a same-day chain that fits its window', async function (assert) {

@@ -23,16 +23,16 @@ module('Integration | Component | app-ui/toast', function (hooks) {
         await render(hbs`<AppUi::Toast @kind={{this.kind}} @text="Saved." @onClose={{this.onClose}} />`);
 
         assert.dom('[data-test-toast="ok"]').hasAttribute('role', 'status').hasClass('app-ui-toast--ok');
-        assert.dom('[data-test-toast] .fa-check-circle').exists();
+        assert.dom('[data-test-toast] [data-icon="check-circle"]').exists();
         assert.dom('[data-test-toast-text]').hasText('Saved.');
 
         this.set('kind', 'err');
         assert.dom('[data-test-toast="err"]').hasAttribute('role', 'alert');
-        assert.dom('[data-test-toast] .fa-times-circle').exists();
+        assert.dom('[data-test-toast] [data-icon="times-circle"]').exists();
 
         this.set('kind', 'info');
         assert.dom('[data-test-toast="info"]').hasAttribute('role', 'status');
-        assert.dom('[data-test-toast] .fa-info-circle').exists();
+        assert.dom('[data-test-toast] [data-icon="info-circle"]').exists();
 
         this.set('kind', 'error');
         assert.dom('[data-test-toast="err"]').exists('Messenger type names are accepted');

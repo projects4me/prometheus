@@ -48,7 +48,7 @@ module(
 			);
 			assert.dom('h5.notification-group-heading').exists();
 			assert.dom('[data-notification-group-key]').hasText('TEST-5');
-			assert.dom('.notification-group-heading .fa-ticket').exists();
+			assert.dom('.notification-group-heading [data-icon="ticket"]').exists();
 			assert.dom('[data-notification]').exists({ count: 2 });
 			assert.dom('[data-notification-group-count]').doesNotExist();
 			assert.dom('[data-notification-group-unread]').doesNotExist();

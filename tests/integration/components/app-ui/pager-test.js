@@ -71,7 +71,7 @@ module('Integration | Component | app-ui/pager', function (hooks) {
 		assert.dom('[data-test-pager-next]').hasAttribute('aria-label');
 		assert.dom('[data-test-pager-next]').doesNotHaveAttribute('data-toggle');
 		assert.dom('[data-test-pager-next]').doesNotHaveAttribute('title');
-		assert.dom('[data-test-pager-next] i').hasClass('fa-angle-right');
-		assert.dom('[data-test-pager-previous] i').hasClass('fa-angle-left');
+		assert.dom('[data-test-pager-next] i').hasAttribute('data-icon', 'angle-right');
+		assert.dom('[data-test-pager-previous] i').hasAttribute('data-icon', 'angle-left');
 	});
 });

@@ -148,7 +148,7 @@ module('Integration | Component | app-ui/task-board/milestones', function (hooks
 
         assert.dom('[data-lane-empty="open"]').doesNotExist('a lane with issues has no empty state');
         assert.dom('[data-lane-empty="inprogress"]').exists('an empty lane has the empty state');
-        assert.dom('[data-lane-empty="inprogress"] .fa-inbox').exists('the empty state has the inbox icon');
+        assert.dom('[data-lane-empty="inprogress"] [data-icon="inbox"]').exists('the empty state has the inbox icon');
         assert.dom('[data-lane-empty="inprogress"] span').hasText('No issues', 'the empty state says so');
     });
 
@@ -175,7 +175,7 @@ module('Integration | Component | app-ui/task-board/milestones', function (hooks
         `);
 
         assert.dom('[data-lane-add]').exists({ count: 2 }, 'filled and empty lanes both have the row');
-        assert.dom('[data-lane-add="inprogress"] .fa-plus').exists('the row has the plus icon');
+        assert.dom('[data-lane-add="inprogress"] [data-icon="plus"]').exists('the row has the plus icon');
         assert.dom('[data-lane-add="inprogress"]').includesText('Add to', 'the row says what it does');
         assert.dom('[data-lane-add="inprogress"] .task-board__lane-add-status').exists('the status label is in its own span');
     });

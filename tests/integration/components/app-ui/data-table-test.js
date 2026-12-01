@@ -58,11 +58,11 @@ module('Integration | Component | app-ui/data-table', function (hooks) {
 	test('sortable columns draw the sort state and report the sort key', async function (assert) {
 		await render(hbs`<AppUi::DataTable @columns={{this.columns}} @rows={{this.rows}} @sort={{this.sort}} @order={{this.order}} @onSort={{this.onSort}} />`);
 		assert.dom('[data-test-data-table-sort]').exists({ count: 1 });
-		assert.dom('[data-test-data-table-sort="name"] i').hasClass('fa-sort-asc');
+		assert.dom('[data-test-data-table-sort="name"] i').hasAttribute('data-icon', 'sort-asc');
 		this.set('order', 'desc');
-		assert.dom('[data-test-data-table-sort="name"] i').hasClass('fa-sort-desc');
+		assert.dom('[data-test-data-table-sort="name"] i').hasAttribute('data-icon', 'sort-desc');
 		this.set('sort', 'Agent.modelConfig');
-		assert.dom('[data-test-data-table-sort="name"] i').hasClass('fa-sort');
+		assert.dom('[data-test-data-table-sort="name"] i').hasAttribute('data-icon', 'sort');
 		await click('[data-test-data-table-sort="name"]');
 		assert.deepEqual(this.calls, [['sort', 'Agent.name']]);
 	});
@@ -99,7 +99,7 @@ module('Integration | Component | app-ui/data-table', function (hooks) {
 			{ key: 'models', label: 'Models', sortable: true },
 		];
 		await render(hbs`<AppUi::DataTable @columns={{this.columns}} @rows={{this.rows}} @sort="name" @order="asc" />`);
-		assert.dom('[data-test-data-table-sort="models"] i').hasClass('fa-sort');
+		assert.dom('[data-test-data-table-sort="models"] i').hasAttribute('data-icon', 'sort');
 		assert.dom('[data-test-data-table-sort="models"]').doesNotHaveClass('active');
 		assert.dom('[data-test-data-table-sort="name"]').hasClass('is-active');
 	});
@@ -171,11 +171,11 @@ module('Integration | Component | app-ui/data-table', function (hooks) {
 		await render(hbs`<AppUi::DataTable @columns={{this.columns}} @rows={{this.rows}} @selectable={{true}} />`);
 		let btn = '[data-test-data-table-row="1"] [data-test-data-table-select]';
 		assert.dom(btn).hasTagName('button').hasAttribute('aria-pressed', 'false');
-		assert.dom(`${btn} i`).hasClass('fa-square-o');
+		assert.dom(`${btn} i`).hasAttribute('data-icon', 'square-o');
 		assert.dom('[data-test-data-table-row="1"]').doesNotHaveClass('is-selected');
 		await click(btn);
 		assert.dom(btn).hasAttribute('aria-pressed', 'true');
-		assert.dom(`${btn} i`).hasClass('fa-check-square');
+		assert.dom(`${btn} i`).hasAttribute('data-icon', 'check-square');
 		assert.dom('[data-test-data-table-row="1"]').hasClass('is-selected');
 		assert.dom('[data-test-data-table-row="2"]').doesNotHaveClass('is-selected');
 	});
@@ -183,11 +183,11 @@ module('Integration | Component | app-ui/data-table', function (hooks) {
 	test('the select-all button shows none, some and all', async function (assert) {
 		this.selection = new Selection();
 		await render(hbs`<AppUi::DataTable @columns={{this.columns}} @rows={{this.rows}} @selectable={{true}} @selection={{this.selection}} />`);
-		assert.dom('[data-quick-list-select-all] i').hasClass('fa-square-o');
+		assert.dom('[data-quick-list-select-all] i').hasAttribute('data-icon', 'square-o');
 		await click('[data-test-data-table-row="1"] [data-test-data-table-select]');
-		assert.dom('[data-quick-list-select-all] i').hasClass('fa-minus-square-o');
+		assert.dom('[data-quick-list-select-all] i').hasAttribute('data-icon', 'minus-square-o');
 		await click('[data-test-data-table-row="2"] [data-test-data-table-select]');
-		assert.dom('[data-quick-list-select-all] i').hasClass('fa-check-square');
+		assert.dom('[data-quick-list-select-all] i').hasAttribute('data-icon', 'check-square');
 	});
 
 	test('row actions are icon buttons next to the more menu', async function (assert) {
@@ -237,9 +237,9 @@ module('Integration | Component | app-ui/data-table', function (hooks) {
 			assert.dom('[data-test-data-table-row="b2"] [data-test-data-table-cell="models"]').doesNotHaveClass('app-ui-data-table__cell--depth-2');
 			assert.dom('[data-test-data-table-row="b1"] [data-test-data-table-cell="name"]').hasClass('app-ui-data-table__cell--depth-1');
 			assert.dom('[data-test-data-table-row="b1"] [data-test-data-table-toggle]').hasAttribute('aria-expanded', 'true');
-			assert.dom('[data-test-data-table-row="b1"] [data-test-data-table-toggle] i').hasClass('fa-caret-down');
+			assert.dom('[data-test-data-table-row="b1"] [data-test-data-table-toggle] i').hasAttribute('data-icon', 'caret-down');
 			assert.dom('[data-test-data-table-row="r1"] [data-test-data-table-toggle]').hasAttribute('aria-expanded', 'false');
-			assert.dom('[data-test-data-table-row="r1"] [data-test-data-table-toggle] i').hasClass('fa-caret-right');
+			assert.dom('[data-test-data-table-row="r1"] [data-test-data-table-toggle] i').hasAttribute('data-icon', 'caret-right');
 			assert.dom('[data-test-data-table-row="b2"] [data-test-data-table-toggle]').doesNotExist('a leaf has no caret');
 			assert.dom('[data-test-data-table-row="b2"] .app-ui-data-table__toggle-spacer').exists();
 		});
@@ -248,12 +248,12 @@ module('Integration | Component | app-ui/data-table', function (hooks) {
 			this.set('loadingIds', ['r1']);
 			await render(hbs`<AppUi::DataTable @columns={{this.columns}} @rows={{this.treeRows}} @depthKey="level"
 				@isExpandable={{this.isExpandable}} @expandedIds={{this.expandedIds}} @loadingIds={{this.loadingIds}} />`);
-			assert.dom('[data-test-data-table-row="r1"] [data-test-data-table-toggle] i').hasClass('fa-spinner').hasClass('fa-spin');
-			assert.dom('[data-test-data-table-row="r1"] [data-test-data-table-toggle] i').doesNotHaveClass('fa-caret-right');
+			assert.dom('[data-test-data-table-row="r1"] [data-test-data-table-toggle] i').hasAttribute('data-icon', 'spinner');
+			assert.dom('[data-test-data-table-row="r1"] [data-test-data-table-toggle] i').hasClass('fa-spin');
 			assert.dom('[data-test-data-table-row="r1"] [data-test-data-table-toggle]').hasAttribute('aria-busy', 'true');
 			this.set('loadingIds', []);
 			await settled();
-			assert.dom('[data-test-data-table-row="r1"] [data-test-data-table-toggle] i').hasClass('fa-caret-right');
+			assert.dom('[data-test-data-table-row="r1"] [data-test-data-table-toggle] i').hasAttribute('data-icon', 'caret-right');
 		});
 
 		test('a caret click reports the record', async function (assert) {
