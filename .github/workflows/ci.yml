@@ -50,7 +50,8 @@ jobs:
 
     - name: Run Ember test
       run: |
-        COVERAGE=true npx ember test
+        COVERAGE=true npx ember exam --load-balance --parallel=2
+        npx ember coverage-merge
 
     - name: Upload Code coverage report
       uses: actions/upload-artifact@v4
