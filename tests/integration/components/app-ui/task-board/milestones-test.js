@@ -240,9 +240,9 @@ module('Integration | Component | app-ui/task-board/milestones', function (hooks
 
         this.element.querySelector('.board').style.width = '260px';
 
-        let toggle = this.element.querySelector('.task-card__assignee [data-issue-assignee-toggle]');
-        let caret = toggle.querySelector('.fa-caret-down');
-        let avatar = toggle.firstElementChild;
+        let toggle = this.element.querySelector('.task-card__assignee [data-test-dropdown-trigger]');
+        let caret = toggle.lastElementChild;
+        let avatar = toggle.querySelector('[data-issue-assignee-toggle]');
         let avatarBox = avatar.getBoundingClientRect();
         let caretBox = caret.getBoundingClientRect();
 

@@ -541,9 +541,7 @@
         {{#each this.availableProjectMembers as |member|}}
             <div class="member-item flex-column flex-ai-c" data-member-id={{member.id}}>
               <AppUi::Avatar @user={{member}} @size="s" />
-              <button type="button" class="btn btn-xs btn-success" {{on "click" (fn this.addWatcher member)}} {{tooltip (t 'views.app.issue.watcher.addWatcher')}}>
-                <AppUi::Icon @name="plus" />
-              </button>
+              <AppUi::Button @variant="success" @size="xs" @icon="plus" @iconOnly={{true}} @onClick={{fn this.addWatcher member}} aria-label={{t 'views.app.issue.watcher.addWatcher'}} {{tooltip (t 'views.app.issue.watcher.addWatcher')}} />
               <p {{tooltip member.name}}>{{member.name}}</p>
             </div>
         {{/each}}

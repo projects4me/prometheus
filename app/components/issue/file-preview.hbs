@@ -6,9 +6,9 @@
       @onClose={{@onClose}}>
     {{#if this.canPreview}}
       {{#if this.loading}}
-        <p class="text-center file-preview-loading"><AppUi::Icon @name="spinner" @spin={{true}} /> {{t "views.app.issue.detail.file.loading"}}</p>
+        <p class="file-preview-loading"><AppUi::Icon @name="spinner" @spin={{true}} /> {{t "views.app.issue.detail.file.loading"}}</p>
       {{else if this.failed}}
-        <div class="alert alert-danger file-preview-error" role="alert">{{t "views.app.issue.detail.file.previewFailed"}}</div>
+        <AppUi::Callout @variant="danger" class="file-preview-error">{{t "views.app.issue.detail.file.previewFailed"}}</AppUi::Callout>
       {{else if this.previewUrl}}
         {{#if this.isImage}}
           <img class="file-preview-image" src={{this.previewUrl}} alt={{@file.name}} {{on "error" this.markFailed}}>
@@ -17,9 +17,9 @@
         {{/if}}
       {{/if}}
     {{else}}
-      <div class="file-preview-unsupported text-center">
+      <div class="file-preview-unsupported">
         <p>{{t "views.app.issue.detail.file.noPreview"}}</p>
-        <button type="button" class="btn btn-primary" {{on "click" this.download}}><AppUi::Icon @name="cloud-download" /> {{t "views.app.issue.detail.file.download"}}</button>
+        <AppUi::Button @variant="primary" @icon="cloud-download" @onClick={{this.download}}>{{t "views.app.issue.detail.file.download"}}</AppUi::Button>
       </div>
     {{/if}}
   </AppUi::Modal>

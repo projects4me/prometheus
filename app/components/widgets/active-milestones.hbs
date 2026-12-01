@@ -26,7 +26,7 @@
         {{item.project.name}}
       </LinkTo>
     {{else if (eq column.key "status")}}
-      <span class="badge {{item.status}}">{{t (concat "views.app.milestone.lists.status." item.status)}}</span>
+      <span class="app-ui-status-label {{item.status}}">{{t (concat "views.app.milestone.lists.status." item.status)}}</span>
     {{else if (eq column.key "overview")}}
       <AppUi::MilestoneOverview
         @payload={{get this.milestoneOverviews item.id}}

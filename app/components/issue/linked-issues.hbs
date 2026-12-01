@@ -77,6 +77,6 @@
     data-test-unlink-modal
   >
     <p>{{t "views.app.issue.detail.linkedIssues.unlinkModal.message" issue=(this.code this.unlinking.issue)}}</p>
-    {{#if this.unlinkError}}<span class="error text-red" data-test-unlink-error>{{this.unlinkError}}</span>{{/if}}
+    {{#if this.unlinkError}}<span class="error linked-issues__unlink-error" data-test-unlink-error>{{this.unlinkError}}</span>{{/if}}
   </AppUi::Modal>
 {{/if}}
