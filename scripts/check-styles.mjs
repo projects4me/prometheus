@@ -213,9 +213,29 @@ export function checkStyles(
 /** A record file named by its folder and file, as in scripts/style-guards.json. */
 const recordName = (path) => `${basename(dirname(path))}/${basename(path)}`;
 
+/** Flattens a record ({ file: n } or { guard: { file: n } }) to { "guard/file": n }. */
+function flatten(record, prefix = '') {
+  const out = {};
+  for (const [key, value] of Object.entries(record ?? {})) {
+    if (value !== null && typeof value === 'object')
+      Object.assign(out, flatten(value, `${prefix}${key}/`));
+    else out[`${prefix}${key}`] = value;
+  }
+  return out;
+}
+
+/** The entries of `want` that are new or higher than in `have` (empty when it only lowers or drops counts). */
+function raised(want, have) {
+  const had = flatten(have);
+  return Object.entries(flatten(want))
+    .filter(([key, n]) => !(key in had) || n > had[key])
+    .map(([key]) => key);
+}
+
 /**
- * Runs the check. `update` lowers the records after shrinkage (and records a new vendor/ file's !important);
- * otherwise a stale record is a problem (lint never writes).
+ * Runs the check. A record that can be lowered (counts went down) is a note, not a problem, so parallel PRs that
+ * each remove legacy uses don't fail each other; a higher count or a new entry (e.g. a new vendor/ file's
+ * !important) is a problem. `update` writes the records (lint never does).
  */
 export function runCheck(
   root,
@@ -244,9 +264,15 @@ export function runCheck(
         writeFileSync(path, JSON.stringify(want, null, 2) + '\n');
       message = `lint:styles: ${names} updated (commit it).`;
     } else {
-      problems.push(
-        `${names}: the record is stale (counts went down, or a new vendor/ file has !important to record): run \`npm run lint:styles -- --update\` and commit it`,
-      );
+      for (const [, name, want, have] of stale) {
+        const up = raised(want, have);
+        if (up.length)
+          problems.push(
+            `${name}: new or higher entries to record (${up.join(', ')}): run \`npm run lint:styles -- --update\` and commit it`,
+          );
+      }
+      if (!problems.length)
+        message = `lint:styles: ok. Note: ${names} can be lowered: run \`npm run lint:styles -- --update\` and commit it`;
     }
   }
   return { problems, message };

@@ -200,7 +200,7 @@ const dirs = [];
 after(() => dirs.forEach((d) => rmSync(d, { recursive: true, force: true })));
 
 describe('the guard record', () => {
-  it('runCheck reports a stale guard record without writing, and --update lowers it', () => {
+  it('runCheck notes a lowerable guard record without failing or writing, and --update lowers it', () => {
     const root = mkdtempSync(join(tmpdir(), 'style-guards-'));
     dirs.push(root);
     const path = join(root, 'app', 'styles', 'components', 'a.scss');
@@ -213,10 +213,11 @@ describe('the guard record', () => {
       guardsPath,
       JSON.stringify({ zIndex: { 'components/a.scss': 2 } }),
     );
-    // app.scss is missing in this tree, so only the record matters: check the stale message, then update.
+    // app.scss is missing in this tree, so only the record matters: check the note, then update.
     const before = readFileSync(guardsPath, 'utf8');
-    const { problems: p } = runCheck(root, recordPath);
-    assert.match(p.join(), /style-guards\.json: the record is stale/);
+    const { problems: p, message } = runCheck(root, recordPath);
+    assert.deepEqual(p, []);
+    assert.match(message, /style-guards\.json can be lowered/);
     assert.equal(readFileSync(guardsPath, 'utf8'), before);
     runCheck(root, recordPath, true);
     assert.deepEqual(JSON.parse(readFileSync(guardsPath, 'utf8')).zIndex, {

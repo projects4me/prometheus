@@ -115,7 +115,7 @@ The rule's tests are `lib/template-lint/*.test.mjs` on `node:test`; CI runs them
 - a file in `legacy/` that is not in `scripts/legacy-styles.json`, or one that grew past its recorded line count;
 - an `app.scss` that holds more than the layer order, the layer index imports and the custom import.
 
-Comments are ignored. Legacy files may shrink: the check then fails with "stale" until you run `npm run lint:styles -- --update`, which lowers the record in `scripts/legacy-styles.json` (never raises it); commit that file with the change. The check itself never writes. A new file in `legacy/` is never allowed; put it in a layer.
+Comments are ignored. Legacy files may shrink: the check then passes with a note ("can be lowered"), so parallel PRs that each remove uses do not fail each other; run `npm run lint:styles -- --update`, which lowers the record in `scripts/legacy-styles.json` (never raises it); commit that file with the change. The check itself never writes. A new file in `legacy/` is never allowed; put it in a layer.
 
 The script's tests are `scripts/check-styles.test.mjs` on `node:test` (one fixture per rule); CI runs them as `npm run test:lint-styles`.
 
@@ -139,11 +139,11 @@ Comments, strings and `#{}` interpolation are ignored. A nested `&.box-primary` 
 either; the review catches those. The record is a count per file, so swapping one hit for another in the same file
 passes; review catches that too.
 
-**Shrinking.** When you remove hits (the Phase 4 issues do, file by file), the check fails with "the record is stale"
-until you run `npm run lint:styles -- --update`, which lowers `scripts/style-guards.json` (and
+**Shrinking.** When you remove hits (the Phase 4 issues do, file by file), the check passes with a note ("can be lowered")
+and you run `npm run lint:styles -- --update`, which lowers `scripts/style-guards.json` (and
 `scripts/legacy-styles.json`); commit them with the change. `--update` only writes when there is no other problem, and
 never raises a count, with one exception: a new file in `vendor/` gets its `!important` count recorded (the check
-fails as stale until you do), so review any new `vendor/` file's `!important` in the PR.
+fails until you do), so review any new `vendor/` file's `!important` in the PR.
 
 Never edit the record by hand to let a new hit through: use a token, a `--variant` or an `is-*`
 state class instead.
