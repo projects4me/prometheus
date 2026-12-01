@@ -138,8 +138,8 @@
 .app-header-account {
   position: relative;
 
-  // The dropdown-toggle modifier adds .open to this item.
-  &.open > .app-header-account-menu {
+  // The dropdown-toggle modifier sets aria-expanded on the toggle while the menu is open.
+  &:has(> .app-header-account-toggle[aria-expanded='true']) > .app-header-account-menu {
     display: block;
   }
 }
