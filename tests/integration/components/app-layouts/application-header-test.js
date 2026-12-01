@@ -119,7 +119,7 @@ module('Integration | Component | application-header', function (hooks) {
         await render(hbs`
             <AppLayouts::ApplicationHeader />
         `);
-        const links = this.element.querySelectorAll('.app-header-new-menu a');
+        const links = this.element.querySelectorAll('.app-header-new-menu > *');
         assert.strictEqual(links.length, 3, 'three entries');
         ['tasks', 'comments', 'briefcase'].forEach((icon, idx) => {
             assert.strictEqual(links[idx].firstElementChild.getAttribute('data-icon'), icon, `${icon} is the first child`);

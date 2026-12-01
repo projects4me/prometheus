@@ -14,6 +14,21 @@ export default function (assert) {
 
                 assert.equal(projectRows.length, expectedCountOfProjects, `${expectedCountOfProjects} are present inside list view`);
             })
+            .given('project $projectId has no short code', async function (projectId) {
+                server.schema.projects.find(projectId).update({ shortCode: '' });
+                assert.ok(true, `project ${projectId} has no short code`);
+            })
+            .then('all $expectedCount projects are listed', async function (expectedCount) {
+                let projectRows = document.querySelectorAll('[data-test-projects-list] tr[data-test-data-table-row]');
+                assert.equal(projectRows.length, Number(expectedCount), `${expectedCount} projects are listed`);
+            })
+            .then('the name of project $projectId is shown without a link', async function (projectId) {
+                let name = server.schema.projects.find(projectId).name;
+                let cells = [...document.querySelectorAll('[data-test-projects-list] [data-test-project-name]')];
+                let cell = cells.find((c) => c.textContent.includes(name));
+                assert.ok(cell, 'the project name is rendered');
+                assert.notOk(cell.querySelector('a'), 'the project name is not a link');
+            })
             .given('5 users are created and attached as members to project 1', async function () {
                 let project = server.schema.projects.find(1);
                 let users = server.createList('user', 5);
