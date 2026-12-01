@@ -1,6 +1,6 @@
 // Layer: utilities (aprom-5078, phase 3b of aprom-4999).
 // Single-purpose utility classes; the last layer, so they win over every other layer.
-// Layer order (app.scss): settings, base, vendor, legacy, layout, components, modules, pages, utilities.
+// Layer order (app.scss): settings, base, vendor, layout, components, modules, pages, utilities.
 
 // Print overrides: colour reset and foundation shell (aprom-5103)
 @import 'print';

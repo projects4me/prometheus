@@ -11,7 +11,7 @@ structure, fills the `components/` layer with the new components, moves the them
 `app/styles/app.scss` declares the order and imports one `_index.scss` per layer; nothing else.
 
 ```scss
-@layer settings, base, vendor, legacy, layout, components, modules, pages, utilities;
+@layer settings, base, vendor, layout, components, modules, pages, utilities;
 ```
 
 A later layer wins whatever the selector's specificity. Inside a layer, specificity and source order decide.

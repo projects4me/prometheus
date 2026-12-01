@@ -370,7 +370,7 @@ pre code {
 
 // Reduced motion (design-system sec. 4.9): no movement, only opacity. Every duration comes from a token,
 // so the tokens drop to the minimum and transitions stop; fades stay. No !important: it is not allowed
-// outside vendor/ and legacy/. Busy indicators (spinning icons) are left running: a frozen spinner
+// outside vendor/. Busy indicators (spinning icons) are left running: a frozen spinner
 // would hide that a request is in flight.
 @media (prefers-reduced-motion: reduce) {
   :root {

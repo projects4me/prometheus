@@ -23,7 +23,7 @@
   settings/ stay visible inside it, but variables a nested file defines stay local to its block).
   Each index imports its owner files.
 */
-@layer settings, base, vendor, legacy, layout, components, modules, pages, utilities;
+@layer settings, base, vendor, layout, components, modules, pages, utilities;
 
 // The Inter font (D2) is self-hosted: base/_fonts.scss.
 
@@ -41,10 +41,6 @@
 
 @layer layout {
   @import 'layout/index';
-}
-
-@layer legacy {
-  @import 'legacy/index';
 }
 
 @layer components {

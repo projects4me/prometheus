@@ -19,8 +19,8 @@ export const GENERIC_CLASSES = [
 export const GUARDS = {
   important: {
     label: '!important',
-    // Outside vendor/ and legacy/ the layer check already fails every !important, so the ratchet counts only these.
-    only: ['vendor', 'legacy'],
+    // Outside vendor/ the layer check already fails every !important, so the ratchet counts only these.
+    only: ['vendor'],
   },
   genericClasses: {
     label: 'bare generic class selector(s)',

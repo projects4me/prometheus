@@ -1,7 +1,7 @@
 /*
   Brand colours for Bootstrap's .btn-success (aprom-5101, from modules/module.scss). Used on several pages
   (app/settings/services, Idea::PlanBox, Issue::IssueDetails), so it stays a shared module rule: in the modules
-  layer it keeps winning over legacy/components/_buttons.scss as it did.
+  layer it keeps winning over the old legacy button rules as it did.
 */
 .btn-success,
 .btn-success[disabled] {

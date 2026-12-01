@@ -1,6 +1,6 @@
 // Layer: modules (aprom-5078, aprom-5081, phase 3b of aprom-4999).
 // Styles scoped under a module's class (app/styles/modules/<module>.scss), grouped by owner file modules/<group>/_index.scss.
-// Layer order (app.scss): settings, base, vendor, legacy, layout, components, modules, pages, utilities.
+// Layer order (app.scss): settings, base, vendor, layout, components, modules, pages, utilities.
 // Owner files are imported in an order that keeps the relative order of every pair of files sharing a class and a property.
 // One file stays imported directly, in today's position, because it sits between groups: uploads.scss (between
 // idea and board; no Phase 3b issue moves it). modules/module.scss was split into setting-misc/ (aprom-5101); its
