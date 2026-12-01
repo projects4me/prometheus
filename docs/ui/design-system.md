@@ -125,9 +125,11 @@ source, for cross-reference only.
 | `--p4m-color-text-muted` | `--muted` | `#55555F` | `#A6A6B0` | Secondary text, icons |
 | `--p4m-color-text-faint` | `--faint` | `#6B6B75` | `#9494A0` | Meta text, placeholders, captions (still 4.5:1 on surface) |
 | `--p4m-color-brand` | `--accent` | `#B3244F` | `#C2335D` | Primary buttons, focus, selection, active tab |
-| `--p4m-color-brand-hover` | `--accent-h` | `#9C1F45` | `#D0446E` | Primary hover |
+| `--p4m-color-brand-hover` | `--accent-h` | `#9C1F45` | `#D0446E` | Link hover. The primary button darkens `brand` itself (see `on-brand`) |
 | `--p4m-color-brand-subtle` | `--accent-soft` | `#FBEAF0` | `#3A1624` | Selected row/nav, unread, code chip |
 | `--p4m-color-brand-text` | `--accent-text` | `#9C1F45` | `#F08AA8` | Crimson text on surfaces |
+| `--p4m-color-on-brand` | new | `#FFFFFF` | `#FFFFFF` | Label and icon on a solid brand fill (6.4:1 rest, 7.8:1 hover light; 5.4:1 rest, 6.3:1 hover dark). Never `brand-text` on a brand fill |
+| `--p4m-color-on-danger` | new | `#FFFFFF` | `#0F0F12` | Label and icon on a solid danger fill (6.6:1 light, 9.5:1 dark) |
 | `--p4m-color-brand-strong` | `--plum` | `#6D28D9` | `#BBA0F6` | Agents, milestones (plum role) |
 | `--p4m-color-link` | `--link` | `#1B6FA8` | `#6CB4E8` | Links |
 
