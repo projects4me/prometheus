@@ -12,3 +12,10 @@
   gap: var(--p4m-space-12);
   min-width: 0;
 }
+
+// The floating quick view starts below the fixed app header, and stacks above the search bar's z-index
+// (aprom-5195); other modals and the header still win.
+.board > .issue-quick-view--floating {
+  inset-block-start: var(--p4m-space-50);
+  z-index: var(--p4m-z-dropdown-raised);
+}
