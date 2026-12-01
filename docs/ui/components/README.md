@@ -95,3 +95,13 @@ Build screens only from these. If a screen needs something none of them does, as
 | [Gantt bar](gantt-bar.md) | `AppUi::GanttChart::GanttBar` | Restyle |
 | [Comment](comment.md) | `ConversationUi::CommentItem` | Restyle |
 | [Tags editor](tags-editor.md) | `Tags::EditModal`, `Tags::RenamePanel` | Restyle |
+
+## Still without a page
+
+Screens use these and the canvas library has no card for them. Write the page when the component's issue lands (rule R6):
+
+- A log / preformatted JSON viewer (workflow run).
+- A calendar month grid and agenda list (none exists).
+- The feature components of ideas and threads (`Idea::*`, `Conversation::*`, `ConversationUi::*`).
+
+The gaps and new features per screen are in each screen spec ("Change from today", "New (needs its own issue)").

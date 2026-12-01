@@ -3,8 +3,7 @@
 > **In force (Phase 4).** Replaces §11 "Where styles go" of the earlier design system (aprom-5109).
 
 Phase 3b (aprom-5078 and its children) already put every stylesheet into cascade layers. Phase 4 keeps that
-structure, fills the `components/` layer with the new components, moves the theme into `settings/`, and deletes
-`legacy/` once nothing uses it. This file is the rulebook for where a rule goes.
+structure, fills the `components/` layer with the new components, and moves the theme into `settings/`. This file is the rulebook for where a rule goes.
 
 ## 1. Layers
 
@@ -21,12 +20,11 @@ A later layer wins whatever the selector's specificity. Inside a layer, specific
 | `settings/` | `tokens.scss` (light and dark values), `variables.scss` (breakpoints, shell widths), `mixins.scss` | No CSS output except the token blocks | Add the v2 semantic tokens, the `[data-theme="dark"]` block, breakpoint variables and the `respond-below` / `container` mixins |
 | `base/` | Reset, typography, links, focus ring, animations | Element selectors only | Font family and sizes from the type tokens; `overflow-wrap: anywhere` for user content containers; `:focus-visible` ring |
 | `vendor/` | Third-party CSS and our overrides (power-select, tippy, Toast UI editor, Messenger, pace, twemoji) | The library's own classes | Restyle the overrides with tokens; Messenger goes when `AppUi::Toast` lands |
-| `legacy/` | The Bootstrap/AdminLTE compatibility classes and grid | As today | **Shrinks to nothing.** Every Phase 4 component issue removes the legacy classes it replaces; the last issue deletes the folder and its layer |
 | `layout/` | The app shell: header, sidebar, content frame, footer, page container (`app-layouts-application-content__page` and its `--wide` / `--narrow` modifiers, `layout/page-container.scss`), page head | Shell classes only | Rebuilt to the v2 shell |
 | `components/` | One file per component, mirroring `app/components/` | The component's root class only | One file per component in [`components/`](components/README.md) |
 | `modules/` | Declarations shared by two or more pages of one module | Under the module class | Shrinks as pages move onto components |
 | `pages/<module>/` | Styles one page needs | Under the page's root class | Shrinks the same way |
-| `utilities/` | Single-purpose helpers (`.sr-only`, `.u-truncate`, `.u-num`) | One class, one job | Replaces the deprecated legacy utilities that are still needed |
+| `utilities/` | Single-purpose helpers (`.sr-only`, `.u-truncate`, `.u-num`) | One class, one job | Replaces the old Bootstrap/AdminLTE utilities |
 
 `custom/styles` (deployment customisations) stays unlayered and last, so it still wins.
 
@@ -40,7 +38,7 @@ A later layer wins whatever the selector's specificity. Inside a layer, specific
 5. Only one page? → `pages/<module>/<page>.scss`, under that page's root class.
 6. A one-job helper used across modules? → `utilities/`.
 
-Never add a file outside the layers, never add to `legacy/`, never add `!important` outside `vendor/`.
+Never add a file outside the layers, never add `!important` outside `vendor/`.
 
 `!important` reverses the layer order (an `!important` in an earlier layer beats one in a later layer), so never use it to fix
 ordering: fix the layer, or raise the specificity inside the right layer. Third-party overrides are the one case,
@@ -106,18 +104,14 @@ the component or screen that uses it.
 
 ## 8. Guards
 
-The CI style check from Phase 3b (files outside layers, `!important` outside `vendor/`, hex colours, new
-`legacy/` files) stays. Phase 4 adds to it:
+The CI style check from Phase 3b (files outside layers, `!important` outside `vendor/`, hex colours) stays. Phase 4 adds to it:
 
 - raw `z-index` numbers and raw `border-radius` values in our files;
 - bare generic class selectors from the list in §3;
-- the template-lint rule `p4m/no-compat-classes` moves each legacy class from `warn` to `error` once its
-  replacement component has landed (`lib/template-lint/compat-classes.mjs`);
+- the template-lint rule `p4m/no-compat-classes` reports the old Bootstrap/AdminLTE class names as errors
+  (`lib/template-lint/compat-classes.mjs`);
 - the **`!important` ratchet**: the count in each file may only go down, and an issue removes the ones in the files
-  it rebuilds. Today there are 87 occurrences of the string in `app/styles/`: 67 lines in `legacy/` and 6 in `vendor/`
-  (63 and 5 declarations, the rest comments), and 14 comments elsewhere (the declarations outside those two layers
-  were removed by aprom-5105 and the Phase 3b issues before it); the check allows declarations only in `legacy/` and
-  `vendor/`.
+  it rebuilds; the check allows declarations only in `vendor/`.
 
 These guards are in force (aprom-5112): `npm run lint:styles` runs them in CI through `scripts/style-guards.mjs`.
 Today's hits of each (bare generic classes, stacked variants, raw `z-index`, raw `border-radius`, `!important`) are
@@ -127,7 +121,7 @@ what each guard sees: [docs/ci/lint.md, "Phase 4 guards"](../ci/lint.md#phase-4-
 
 ## 9. Who owns which file (parallel Phase 4 component issues)
 
-Component issues of migration step 5 and 6 run in parallel, so each edits only the files it owns here (aprom-5113).
+Component issues run in parallel, so each edits only the files it owns here (aprom-5113).
 The only shared files are `components/_index.scss`, `components/_phase4.scss` and `translations/en-us.json`; an issue
 touches them only to fill its own placeholder or its own translation block, never another row's. If an issue needs a
 file owned by another row, it asks that issue's owner.
@@ -167,23 +161,3 @@ edits it in place. The translation block is the namespace under `components` in 
 | Issue quick view | `issue/quick-view.scss` (new) | `quickView` |
 | Toast | `app-ui/toast.scss` (new, aprom-5119; the toast and `AppUi::ToastHost`) | `toast` |
 | Banner | `app-ui/banner.scss` (new) | `banner` |
-
-### 9.2 `lib/template-lint/compat-classes.mjs` blocks
-
-Every block has one owner, who is the only issue that edits it. Where a block mixes classes of several components, the
-owner moves the entries when their component has landed, and the other component issue leaves the file alone.
-
-| Block (legacy file) | Owner | Mixed classes |
-|---|---|---|
-| `components/_buttons.scss` | Button | `btn-group*` go with the same issue |
-| `components/_box.scss` | Box | |
-| `components/_labels.scss` | Status, tag, label, priority | `.label-*` and `.badge.<status>` are D7 tints (aprom-5131); `alert*`, `callout*`, `info-box*` and `progress*` stay until templates stop using them (they still do) |
-| `components/_forms.scss` | Text, textarea, masked fields | `checkbox*`, `icheck` follow the Date, checkbox, switch issue |
-| `components/_tables.scss` | Data table | |
-| `components/_nav.scss` | Tabs, breadcrumb | `pagination` follows the Pager issue |
-| `components/_dropdown.scss` | Dropdown | |
-| `components/_modal.scss` | Modal | |
-| `components/_widgets.scss` | Comment | `timeline*` follows the Key-value, timeline issue; `login-box*`, `error-*` follow the screens in step 7 |
-| `components/_utilities.scss` | Retire `legacy/` (step 8) | Utilities are replaced screen by screen |
-| `_grid.scss` | Retire `legacy/` (step 8) | |
-| `_third-party.scss` | Retire `legacy/` (step 8) | |

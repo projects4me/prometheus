@@ -2,7 +2,7 @@
 
 > **Phase 4 spec, in force.** One spec per screen, with desktop and phone images (tablet for the key screens). Each spec names its route, today's template, the components it uses, its states and edge cases, what changes from today, and what is new.
 
-Today's reference shots are kept in [`current/`](current/) until step 8 of [the migration](../migration.md), then dropped; the visual baseline in [`../baseline/`](../baseline/README.md) stays. Images here are the target for the rebuilt screen. The sample names and numbers in them are illustrative.
+The visual baseline in [`../baseline/`](../baseline/README.md) stays. Images here are the target for the rebuilt screen. The sample names and numbers in them are illustrative.
 
 
 ## Shell, sign-in and errors
