@@ -1,6 +1,6 @@
 // Layer: components (aprom-5078, phase 3b of aprom-4999).
 // One file per component (app/components), scoped under the component's class.
-// Layer order (app.scss): settings, base, vendor, legacy, layout, components, modules, pages, utilities.
+// Layer order (app.scss): settings, base, vendor, layout, components, modules, pages, utilities.
 // The owner files group the component files by area. Files that share a selector keep the order set here.
 @import 'form-fields';
 

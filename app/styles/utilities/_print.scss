@@ -6,8 +6,8 @@
 // the shell's state rules (collapsed, phone drawer, fixed header) in layout/. They lose only to inline styles and to
 // an !important in an earlier layer. For the shell rules no earlier-layer !important or inline style sets these
 // properties (the open notifications sidebar's margin-right is not reset in print, as before). The colour reset loses
-// to the !important colours in legacy/ (.label-*, .text-*, .bg-*, table cells) and in components/, and to inline
-// colours, so those still print in colour until Phase 4 of aprom-4999 removes legacy/ (agreed on aprom-5103).
+// to the !important colours in the old legacy/ layer (.label-*, .text-*, .bg-*, table cells) and in components/, and to inline
+// colours, so those still print in colour as agreed on aprom-5103.
 
 @media print {
   *,

@@ -1,7 +1,7 @@
 // ConversationUi::CommentItem: the tool buttons of a comment and the delete confirmation's text.
 .conversation-ui-comment-item {
   &__tool {
-    // The components layer comes after base/ and legacy/, so these win over the button and .btn rules.
+    // The components layer comes after base/, so these win over the button and .btn rules.
     padding: var(--p4m-space-5);
     outline: none;
     border: none;

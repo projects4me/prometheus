@@ -2,7 +2,7 @@
 // Checks the stylesheet layer rules (aprom-4999 phase 3b). No dependencies. Run it with `npm run lint:styles`.
 // Rules: docs/ci/lint.md, sections "Stylesheet layers" and "Phase 4 guards" (aprom-5112).
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { basename, dirname, join, relative, sep } from 'node:path';
+import { join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { compareGuards, findGuardHits } from './style-guards.mjs';
 
@@ -10,7 +10,6 @@ export const LAYERS = [
   'settings',
   'base',
   'vendor',
-  'legacy',
   'layout',
   'components',
   'modules',
@@ -22,7 +21,6 @@ const IMPORT_BLOCKS = [
   'vendor',
   'base',
   'layout',
-  'legacy',
   'components',
   'modules',
   'pages',
@@ -52,11 +50,6 @@ function listFiles(dir) {
     else out.push(path);
   }
   return out;
-}
-
-function lineCount(text) {
-  if (text === '') return 0;
-  return text.replace(/\r?\n$/, '').split(/\r?\n/).length;
 }
 
 /** The app.scss rule: only the layer order, the layer index imports and the custom import. */
@@ -111,28 +104,17 @@ export function checkAppScss(text) {
   return problems;
 }
 
-/** The guard record that sits next to the legacy record. */
-export function guardsPathFor(recordPath) {
-  return join(dirname(recordPath), 'style-guards.json');
-}
-
 function readJson(path) {
   return existsSync(path) ? JSON.parse(readFileSync(path, 'utf8')) : {};
 }
 
 /**
- * Checks the styles under `<root>/app/styles` against the legacy record at `recordPath` and the guard record at
- * `guardsPath`. Returns { problems, record, guards, … } where record and guards are what the two files should hold
- * (lower where a file shrank).
+ * Checks the styles under `<root>/app/styles` against the guard record at `guardsPath`. Returns
+ * { problems, guards, guardsRecorded } where guards is what the record should hold (lower where a file shrank).
  */
-export function checkStyles(
-  root,
-  recordPath,
-  guardsPath = guardsPathFor(recordPath),
-) {
+export function checkStyles(root, guardsPath) {
   const stylesDir = join(root, 'app', 'styles');
   const problems = [];
-  const legacyNow = {};
   const guardHits = {};
 
   for (const file of listFiles(stylesDir).sort()) {
@@ -150,26 +132,24 @@ export function checkStyles(
       else problems.push(...checkAppScss(text));
       continue;
     }
+    if (layer === 'legacy') {
+      problems.push(
+        `${rel}: legacy/ is gone (aprom-5174); put the style in a layer (${LAYERS.join(', ')})`,
+      );
+      continue;
+    }
     if (!LAYERS.includes(layer)) {
       problems.push(
         `${rel}: "${layer}" is not a layer folder (${LAYERS.join(', ')})`,
       );
       continue;
     }
-    if (layer === 'legacy') legacyNow[rel] = lineCount(text);
-
     const code = stripComments(text);
     guardHits[rel] = findGuardHits(layer, code);
     const lineOf = (index) => code.slice(0, index).split(/\r?\n/).length;
     code.split(/\r?\n/).forEach((line, i) => {
-      if (
-        layer !== 'vendor' &&
-        layer !== 'legacy' &&
-        /!\s*important/i.test(line)
-      ) {
-        problems.push(
-          `${rel}:${i + 1}: !important is only allowed in vendor/ and legacy/`,
-        );
+      if (layer !== 'vendor' && /!\s*important/i.test(line)) {
+        problems.push(`${rel}:${i + 1}: !important is only allowed in vendor/`);
       }
     });
     if (layer !== 'settings' && layer !== 'vendor') {
@@ -186,34 +166,16 @@ export function checkStyles(
     }
   }
 
-  const recorded = readJson(recordPath);
-  const record = {};
-  for (const [rel, n] of Object.entries(legacyNow)) {
-    if (!(rel in recorded)) {
-      problems.push(
-        `${rel}: new file in legacy/; legacy only shrinks (Phase 4 deletes it), put it in a layer`,
-      );
-      continue;
-    }
-    if (n > recorded[rel])
-      problems.push(
-        `${rel}: legacy file grew from ${recorded[rel]} to ${n} lines`,
-      );
-    record[rel] = Math.min(n, recorded[rel]);
-  }
   const guardsRecorded = readJson(guardsPath);
   const { problems: guardProblems, record: guards } = compareGuards(
     guardHits,
     guardsRecorded,
   );
   problems.push(...guardProblems);
-  return { problems, record, recorded, legacyNow, guards, guardsRecorded };
+  return { problems, guards, guardsRecorded };
 }
 
-/** A record file named by its folder and file, as in scripts/style-guards.json. */
-const recordName = (path) => `${basename(dirname(path))}/${basename(path)}`;
-
-/** Flattens a record ({ file: n } or { guard: { file: n } }) to { "guard/file": n }. */
+/** Flattens a record ({ guard: { file: n } }) to { "guard/file": n }. */
 function flatten(record, prefix = '') {
   const out = {};
   for (const [key, value] of Object.entries(record ?? {})) {
@@ -234,45 +196,26 @@ function raised(want, have) {
 
 /**
  * Runs the check. A record that can be lowered (counts went down) is a note, not a problem, so parallel PRs that
- * each remove legacy uses don't fail each other; a higher count or a new entry (e.g. a new vendor/ file's
- * !important) is a problem. `update` writes the records (lint never does).
+ * each remove uses don't fail each other; a higher count or a new entry (e.g. a new vendor/ file's !important) is
+ * a problem. `update` writes the record (lint never does).
  */
-export function runCheck(
-  root,
-  recordPath,
-  update = false,
-  guardsPath = guardsPathFor(recordPath),
-) {
-  const { problems, record, recorded, guards, guardsRecorded } = checkStyles(
-    root,
-    recordPath,
-    guardsPath,
-  );
-  const stale = [
-    [recordPath, record, recorded],
-    [guardsPath, guards, guardsRecorded],
-  ]
-    .map(([path, want, have]) => [path, recordName(path), want, have])
-    .filter(
-      ([, , want, have]) => JSON.stringify(want) !== JSON.stringify(have),
-    );
+export function runCheck(root, guardsPath, update = false) {
+  const { problems, guards, guardsRecorded } = checkStyles(root, guardsPath);
+  const stale = JSON.stringify(guards) !== JSON.stringify(guardsRecorded);
   let message = 'lint:styles: ok';
-  if (!problems.length && stale.length) {
-    const names = stale.map(([, name]) => name).join(' and ');
+  if (!problems.length && stale) {
     if (update) {
-      for (const [path, , want] of stale)
-        writeFileSync(path, JSON.stringify(want, null, 2) + '\n');
-      message = `lint:styles: ${names} updated (commit it).`;
+      writeFileSync(guardsPath, JSON.stringify(guards, null, 2) + '\n');
+      message = 'lint:styles: style-guards.json updated (commit it).';
     } else {
-      for (const [, name, want, have] of stale) {
-        const up = raised(want, have);
-        if (up.length)
-          problems.push(
-            `${name}: new or higher entries to record (${up.join(', ')}): run \`npm run lint:styles -- --update\` and commit it`,
-          );
-      }
-      if (!problems.length)
-        message = `lint:styles: ok. Note: ${names} can be lowered: run \`npm run lint:styles -- --update\` and commit it`;
+      const up = raised(guards, guardsRecorded);
+      if (up.length)
+        problems.push(
+          `style-guards.json: new or higher entries to record (${up.join(', ')}): run \`npm run lint:styles -- --update\` and commit it`,
+        );
+      else
+        message =
+          'lint:styles: ok. Note: style-guards.json can be lowered: run `npm run lint:styles -- --update` and commit it';
     }
   }
   return { problems, message };
@@ -280,10 +223,10 @@ export function runCheck(
 
 function main() {
   const root = join(fileURLToPath(import.meta.url), '..', '..');
-  const recordPath = join(root, 'scripts', 'legacy-styles.json');
+  const guardsPath = join(root, 'scripts', 'style-guards.json');
   const { problems, message } = runCheck(
     root,
-    recordPath,
+    guardsPath,
     process.argv.includes('--update'),
   );
   if (problems.length) {

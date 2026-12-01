@@ -22,17 +22,13 @@ describe('!important ratchet', () => {
   it('fails when a recorded file gains one, and names the lines', () => {
     const css = '.a { color: red !important; }\n.b { top: 0 !important; }';
     assert.deepEqual(
-      problems('legacy', css, { important: { 'legacy/a.scss': 1 } }),
-      ['legacy/a.scss: 2 !important (line 1, 2), the record allows 1'],
+      problems('vendor', css, { important: { 'vendor/a.scss': 1 } }),
+      ['vendor/a.scss: 2 !important (line 1, 2), the record allows 1'],
     );
   });
 
-  it('fails a legacy file gaining its first, but records a new vendor file', () => {
+  it('records a new vendor file with its first', () => {
     const css = '.a { color: red !important; }';
-    assert.match(
-      problems('legacy', css).join(),
-      /legacy\/a\.scss: 1 !important .*the record allows none/,
-    );
     const { problems: p, record } = compareGuards({
       'vendor/a.scss': hits('vendor', css),
     });
@@ -50,19 +46,16 @@ describe('!important ratchet', () => {
 
   it('ignores !important inside a string', () => {
     assert.deepEqual(
-      hits('legacy', '.a::after { content: "!important"; }').important,
+      hits('vendor', '.a::after { content: "!important"; }').important,
       [],
     );
   });
 
   it('ignores comments, and leaves other layers to the layer check', () => {
-    assert.deepEqual(hits('legacy', '// !important\n.a { color: red; }'), {
-      important: [],
-      genericClasses: [],
-      stackedVariants: [],
-      zIndex: [],
-      borderRadius: [],
-    });
+    assert.deepEqual(
+      hits('vendor', '// !important\n.a { color: red; }').important,
+      [],
+    );
     assert.equal(
       hits('modules', '.a { color: red !important; }').important,
       undefined,
@@ -71,11 +64,11 @@ describe('!important ratchet', () => {
 
   it('lowers the record when a file shrinks or loses them all', () => {
     const { problems: p, record } = compareGuards(
-      { 'legacy/a.scss': hits('legacy', '.a { color: red !important; }') },
-      { important: { 'legacy/a.scss': 3, 'legacy/b.scss': 2 } },
+      { 'vendor/a.scss': hits('vendor', '.a { color: red !important; }') },
+      { important: { 'vendor/a.scss': 3, 'vendor/b.scss': 2 } },
     );
     assert.deepEqual(p, []);
-    assert.deepEqual(record.important, { 'legacy/a.scss': 1 });
+    assert.deepEqual(record.important, { 'vendor/a.scss': 1 });
   });
 });
 
@@ -151,7 +144,7 @@ describe('raw z-index', () => {
   it('allows tokens and keywords', () => {
     const css =
       '.a { z-index: var(--p4m-z-modal); }\n.b { z-index: auto; }\n.c { z-index: inherit !important; }';
-    assert.deepEqual(hits('legacy', css).zIndex, []);
+    assert.deepEqual(hits('components', css).zIndex, []);
   });
 
   it('fails a token with a raw fallback or arithmetic', () => {
@@ -206,20 +199,18 @@ describe('the guard record', () => {
     const path = join(root, 'app', 'styles', 'components', 'a.scss');
     mkdirSync(dirname(path), { recursive: true });
     writeFileSync(path, '.a { z-index: 1; }\n');
-    const recordPath = join(root, 'legacy-styles.json');
     const guardsPath = join(root, 'style-guards.json');
-    writeFileSync(recordPath, '{}');
     writeFileSync(
       guardsPath,
       JSON.stringify({ zIndex: { 'components/a.scss': 2 } }),
     );
     // app.scss is missing in this tree, so only the record matters: check the note, then update.
     const before = readFileSync(guardsPath, 'utf8');
-    const { problems: p, message } = runCheck(root, recordPath);
+    const { problems: p, message } = runCheck(root, guardsPath);
     assert.deepEqual(p, []);
     assert.match(message, /style-guards\.json can be lowered/);
     assert.equal(readFileSync(guardsPath, 'utf8'), before);
-    runCheck(root, recordPath, true);
+    runCheck(root, guardsPath, true);
     assert.deepEqual(JSON.parse(readFileSync(guardsPath, 'utf8')).zIndex, {
       'components/a.scss': 1,
     });
@@ -229,7 +220,7 @@ describe('the guard record', () => {
     const root = join(fileURLToPath(import.meta.url), '..', '..');
     const { problems: p } = runCheck(
       root,
-      join(root, 'scripts', 'legacy-styles.json'),
+      join(root, 'scripts', 'style-guards.json'),
     );
     assert.deepEqual(p, []);
   });

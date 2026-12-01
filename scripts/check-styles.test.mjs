@@ -12,7 +12,7 @@ import { after, describe, it } from 'node:test';
 import { checkStyles, runCheck } from './check-styles.mjs';
 
 const APP = `@use 'sass:meta';
-@layer settings, base, vendor, legacy, layout, components, modules, pages, utilities;
+@layer settings, base, vendor, layout, components, modules, pages, utilities;
 @import url(https://fonts.googleapis.com/css?family=Source+Sans+Pro:300);
 @import 'settings/index';
 @layer vendor {
@@ -23,9 +23,6 @@ const APP = `@use 'sass:meta';
 }
 @layer layout {
   @import 'layout/index';
-}
-@layer legacy {
-  @import 'legacy/index';
 }
 @layer components {
   @import 'components/index';
@@ -44,7 +41,7 @@ const APP = `@use 'sass:meta';
 
 const dirs = [];
 /** Builds a tree under a temp dir: the valid app.scss plus `files` (path under app/styles -> content). */
-function fixture(files = {}, record = {}, app = APP, guards = {}) {
+function fixture(files = {}, app = APP, guards = {}) {
   const root = mkdtempSync(join(tmpdir(), 'check-styles-'));
   dirs.push(root);
   const all = {
@@ -57,14 +54,13 @@ function fixture(files = {}, record = {}, app = APP, guards = {}) {
     mkdirSync(dirname(path), { recursive: true });
     writeFileSync(path, content);
   }
-  const recordPath = join(root, 'legacy-styles.json');
-  writeFileSync(recordPath, JSON.stringify(record));
-  writeFileSync(join(root, 'style-guards.json'), JSON.stringify(guards));
-  return { root, recordPath };
+  const guardsPath = join(root, 'style-guards.json');
+  writeFileSync(guardsPath, JSON.stringify(guards));
+  return { root, guardsPath };
 }
-const run = (files, record, app, guards) => {
-  const f = fixture(files, record, app, guards);
-  return checkStyles(f.root, f.recordPath);
+const run = (files, app, guards) => {
+  const f = fixture(files, app, guards);
+  return checkStyles(f.root, f.guardsPath);
 };
 
 after(() => dirs.forEach((d) => rmSync(d, { recursive: true, force: true })));
@@ -90,21 +86,19 @@ describe('check-styles', () => {
     );
   });
 
-  it('fails !important in a layer, not in vendor or legacy or comments', () => {
+  it('fails !important in a layer, not in vendor or comments', () => {
     const { problems } = run(
       {
         'modules/a.scss': '.a { color: red !important; }',
         'vendor/a.scss': '.a { color: red !important; }',
-        'legacy/a.scss': '.a { color: red !important; }',
         'pages/a.scss':
           '// no !important here\n/* nor !important here */\n.a { color: red; }',
       },
-      { 'legacy/a.scss': 1 },
       APP,
-      { important: { 'legacy/a.scss': 1 } },
+      { important: { 'vendor/a.scss': 1 } },
     );
     assert.deepEqual(problems, [
-      'modules/a.scss:1: !important is only allowed in vendor/ and legacy/',
+      'modules/a.scss:1: !important is only allowed in vendor/',
     ]);
   });
 
@@ -122,39 +116,20 @@ describe('check-styles', () => {
     ]);
   });
 
-  it('fails a legacy file that is not in the record', () => {
+  it('fails any file in legacy/', () => {
     const { problems } = run({ 'legacy/new.scss': '.a { color: red; }\n' });
-    assert.match(problems.join(), /legacy\/new\.scss: new file in legacy/);
-  });
-
-  it('fails a legacy file that grew', () => {
-    const { problems } = run(
-      { 'legacy/a.scss': 'a\nb\nc\n' },
-      { 'legacy/a.scss': 2 },
-    );
-    assert.match(
-      problems.join(),
-      /legacy\/a\.scss: legacy file grew from 2 to 3 lines/,
-    );
-  });
-
-  it('lets a legacy file shrink and returns the lower record', () => {
-    const { problems, record } = run(
-      { 'legacy/a.scss': 'a\n' },
-      { 'legacy/a.scss': 2, 'legacy/gone.scss': 4 },
-    );
-    assert.deepEqual(problems, []);
-    assert.deepEqual(record, { 'legacy/a.scss': 1 });
+    assert.deepEqual(problems, [
+      'legacy/new.scss: legacy/ is gone (aprom-5174); put the style in a layer (settings, base, vendor, layout, components, modules, pages, utilities)',
+    ]);
   });
 
   it('fails app.scss with a style rule in it', () => {
-    const { problems } = run({}, {}, APP + '.a { color: red; }\n');
+    const { problems } = run({}, APP + '.a { color: red; }\n');
     assert.match(problems.join(), /app\.scss:\d+: only the layer order/);
   });
 
   it('fails app.scss with a wrong layer order', () => {
     const { problems } = run(
-      {},
       {},
       APP.replace('settings, base, vendor', 'base, settings, vendor'),
     );
@@ -163,7 +138,6 @@ describe('check-styles', () => {
 
   it('fails app.scss importing another layer inside a layer block', () => {
     const { problems } = run(
-      {},
       {},
       APP.replace("@import 'base/index';", "@import 'pages/index';"),
     );
@@ -174,7 +148,7 @@ describe('check-styles', () => {
   });
 
   it('fails app.scss importing a layer index outside its block', () => {
-    const { problems } = run({}, {}, APP + "@import 'pages/index';\n");
+    const { problems } = run({}, APP + "@import 'pages/index';\n");
     assert.match(problems.join(), /must be imported inside @layer pages/);
   });
 
@@ -197,28 +171,29 @@ describe('check-styles', () => {
   });
 
   it('runCheck notes a lowerable record without failing or writing, and --update lowers it', () => {
-    const f = fixture({ 'legacy/a.scss': 'a\n' }, { 'legacy/a.scss': 2 });
-    const before = readFileSync(f.recordPath, 'utf8');
-    const r = runCheck(f.root, f.recordPath);
+    const f = fixture(
+      { 'vendor/a.scss': '.a { color: red !important; }\n' },
+      APP,
+      { important: { 'vendor/a.scss': 2 } },
+    );
+    const before = readFileSync(f.guardsPath, 'utf8');
+    const r = runCheck(f.root, f.guardsPath);
     assert.deepEqual(r.problems, []);
     assert.match(r.message, /can be lowered/);
-    assert.equal(readFileSync(f.recordPath, 'utf8'), before);
-    assert.deepEqual(runCheck(f.root, f.recordPath, true).problems, []);
-    assert.deepEqual(JSON.parse(readFileSync(f.recordPath, 'utf8')), {
-      'legacy/a.scss': 1,
+    assert.equal(readFileSync(f.guardsPath, 'utf8'), before);
+    assert.deepEqual(runCheck(f.root, f.guardsPath, true).problems, []);
+    assert.deepEqual(JSON.parse(readFileSync(f.guardsPath, 'utf8')).important, {
+      'vendor/a.scss': 1,
     });
-    assert.deepEqual(runCheck(f.root, f.recordPath).problems, []);
+    assert.deepEqual(runCheck(f.root, f.guardsPath).problems, []);
   });
 
-  it('runCheck fails a count that went up and a new vendor/ !important, but not a lower count', () => {
-    const up = fixture({ 'legacy/a.scss': 'a\nb\n' }, { 'legacy/a.scss': 1 });
-    assert.match(runCheck(up.root, up.recordPath).problems.join(), /grew/);
-    const vendor = fixture(
-      { 'vendor/v.scss': '.a { color: red !important; }\n' },
-      {},
-    );
+  it('runCheck fails a new vendor/ !important, but not a lower count', () => {
+    const vendor = fixture({
+      'vendor/v.scss': '.a { color: red !important; }\n',
+    });
     assert.match(
-      runCheck(vendor.root, vendor.recordPath).problems.join(),
+      runCheck(vendor.root, vendor.guardsPath).problems.join(),
       /new or higher entries to record \(important\/vendor\/v\.scss\)/,
     );
   });

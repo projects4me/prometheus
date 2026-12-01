@@ -110,12 +110,12 @@ The rule's tests are `lib/template-lint/*.test.mjs` on `node:test`; CI runs them
 `npm run lint:styles` (`scripts/check-styles.mjs`, no dependencies) checks the layer rules of `app/styles/` (aprom-4999, Phase 3b). CI runs it after the template lint. It fails on:
 
 - a `.scss` or `.css` file outside the layer folders (only `app.scss` sits at the root);
-- `!important` outside `vendor/` and `legacy/` (legacy is exempt because Phase 4 deletes it);
+- `!important` outside `vendor/`;
 - a hex colour in a declaration outside `settings/` and `vendor/` (use a Sass variable or a `--p4m-` token);
-- a file in `legacy/` that is not in `scripts/legacy-styles.json`, or one that grew past its recorded line count;
+- any file in `legacy/` (the folder and its layer were deleted in aprom-5174);
 - an `app.scss` that holds more than the layer order, the layer index imports and the custom import.
 
-Comments are ignored. Legacy files may shrink: the check then passes with a note ("can be lowered"), so parallel PRs that each remove uses do not fail each other; run `npm run lint:styles -- --update`, which lowers the record in `scripts/legacy-styles.json` (never raises it); commit that file with the change. The check itself never writes. A new file in `legacy/` is never allowed; put it in a layer.
+Comments are ignored.
 
 The script's tests are `scripts/check-styles.test.mjs` on `node:test` (one fixture per rule); CI runs them as `npm run test:lint-styles`.
 
@@ -128,7 +128,7 @@ today's counts, one section per guard, and a file's count may only go down: a fi
 
 | Guard (record section) | Counts | Where |
 |---|---|---|
-| `!important` ratchet (`important`) | each `!important` | `legacy/` and `vendor/` (elsewhere the layer check above already fails every one). A new file in `vendor/` may have its own; `--update` records it. |
+| `!important` ratchet (`important`) | each `!important` | `vendor/` only (elsewhere the layer check above already fails every one). A new file in `vendor/` may have its own; `--update` records it. |
 | Bare generic classes (`genericClasses`) | `.active`, `.selected`, `.open`, `.side`, `.empty`, `.opt`, `.main`, `.search`, `.header` used as a class in a selector, alone or compound (`li.active`, `&.open`) | every layer but `vendor/` (library class names) |
 | Stacked variants (`stackedVariants`) | a compound selector where one class extends another with `-` (`.box.box-primary`, `.btn.btn-lg`); `.root.root--variant` and `.x.is-active` are fine | every layer but `vendor/` |
 | Raw `z-index` (`zIndex`) | a `z-index` value that is not a `var(--p4m-…)` token or `auto`/`inherit`/`initial`/`unset`/`revert`: numbers, Sass variables, `calc()`, a token with a fallback | every layer but `settings/` and `vendor/` |
@@ -140,8 +140,7 @@ either; the review catches those. The record is a count per file, so swapping on
 passes; review catches that too.
 
 **Shrinking.** When you remove hits (the Phase 4 issues do, file by file), the check passes with a note ("can be lowered")
-and you run `npm run lint:styles -- --update`, which lowers `scripts/style-guards.json` (and
-`scripts/legacy-styles.json`); commit them with the change. `--update` only writes when there is no other problem, and
+and you run `npm run lint:styles -- --update`, which lowers `scripts/style-guards.json`; commit it with the change. `--update` only writes when there is no other problem, and
 never raises a count, with one exception: a new file in `vendor/` gets its `!important` count recorded (the check
 fails until you do), so review any new `vendor/` file's `!important` in the PR.
 
