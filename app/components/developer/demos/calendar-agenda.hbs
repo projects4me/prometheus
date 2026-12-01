@@ -1,0 +1,16 @@
+<Developer::EntryHeader @entry={{@entry}} />
+<Developer::Entry @onReset={{this.reset}}>
+  <:demo as |log|>
+    <div class="developer-calendar-agenda-demo" data-test-demo-calendar-agenda>
+      <AppUi::Calendar::Agenda @date="2026-11-15" @events={{this.events}} @onSelectEvent={{fn this.selectEvent log}} />
+    </div>
+  </:demo>
+  <:controls>
+    <FormFields::FieldCheckbox @label="Empty month" @checked={{this.empty}} @select={{fn this.toggle "empty"}} data-control-empty />
+    <FormFields::FieldCheckbox @label="Long subjects" @checked={{this.longSubjects}} @select={{fn this.toggle "longSubjects"}} data-control-long-subjects />
+    <p class="developer-calendar-agenda-demo__note">November 2026. Tap a row; issues that may be edited report the choice in the event log.</p>
+  </:controls>
+  <:docs>
+    <Developer::Docs @doc="app-ui-calendar-agenda.md" />
+  </:docs>
+</Developer::Entry>

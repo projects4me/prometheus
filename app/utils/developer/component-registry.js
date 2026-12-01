@@ -241,6 +241,16 @@ export const ENTRIES = [
         doc: 'app-ui-calendar-month.md'
     },
     {
+        name: 'calendar-agenda',
+        label: 'Calendar::Agenda',
+        group: 'Display',
+        status: 'experimental',
+        summary: 'AppUi::Calendar::Agenda, the phone view of the calendar: one tappable row per event in date order with the day, "#N subject", status, assignee and dates; a multi-day issue is listed once, on its first day of the month.',
+        usedIn: [],
+        demo: 'developer/demos/calendar-agenda',
+        doc: 'app-ui-calendar-agenda.md'
+    },
+    {
         name: 'stat-tile',
         label: 'StatTile',
         group: 'Display',
