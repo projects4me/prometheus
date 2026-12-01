@@ -80,6 +80,28 @@ export default class ModuleRoute extends App {
     @service('query-schema') querySchemaService;
 
     /**
+     * Rejects URLs whose first segment is not a module with list metadata, so that an unknown /app/<segment> renders
+     * the 404 page of app.error instead of an empty module list.
+     *
+     * @method beforeModel
+     * @param {Transition} transition
+     * @private
+     */
+    beforeModel(transition) {
+        super.beforeModel(transition);
+        // The parent may have redirected (sign-in, loading assets): then there is nothing to reject yet.
+        if (transition.isAborted) {
+            return;
+        }
+        let name = capitalize(transition.to.params.module);
+        if (!MD.create().getViewMeta(name, 'list')) {
+            let error = new Error(`Unknown module ${name}`);
+            error.statusCode = '404';
+            throw error;
+        }
+    }
+
+    /**
      * The setup controller function that will be called every time the user visits
      * the module route, this function is responsible for loading the required data
      * for the route
