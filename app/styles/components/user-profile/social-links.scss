@@ -1,7 +1,7 @@
 // SocialLinks (app/components/user-profile/social-links.hbs). Owner: aprom-5100.
 
 .user-social-links {
-    .fa {
+    .app-ui-icon {
         width: 2.5rem;
     }
 
@@ -15,11 +15,11 @@
         cursor: pointer;
     }
 
-    .fa-skype {
+    [data-icon="skype"] {
         color: var(--p4m-blue-530);
     }
 
-    .fa-linkedin {
+    [data-icon="linkedin"] {
         color: var(--p4m-blue-590);
     }
 

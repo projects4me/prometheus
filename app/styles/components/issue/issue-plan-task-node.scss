@@ -15,7 +15,7 @@
       font-weight: var(--p4m-font-weight-700);
     }
 
-    i.fa-spinner {
+    i[data-icon="spinner"] {
       animation: pace-spinner 2s linear infinite;
     }
 

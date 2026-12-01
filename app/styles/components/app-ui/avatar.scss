@@ -105,11 +105,11 @@ $avatarColors: var(--p4m-color-brand), var(--p4m-color-brand-strong), var(--p4m-
     line-height: 1;
     user-select: none;
 
-    > .fa-user { font-size: 20px; }
+    > [data-icon="user"] { font-size: 20px; }
   }
 
   .app-ui-avatar-text,
-  .app-ui-avatar-initials > .fa {
+  .app-ui-avatar-initials > .app-ui-icon {
     position: relative;
   }
 
@@ -130,10 +130,10 @@ $avatarColors: var(--p4m-color-brand), var(--p4m-color-brand-strong), var(--p4m-
     .app-ui-avatar--a#{$i} { background: $color; border-color: $color; }
   }
 
-  &.app-ui-avatar-xs .app-ui-avatar-initials { font-size: 10px; > .fa-user { font-size: 11px; } }
-  &.app-ui-avatar-s .app-ui-avatar-initials { font-size: 13px; > .fa-user { font-size: 16px; } }
-  &.app-ui-avatar-ml .app-ui-avatar-initials { font-size: 25px; > .fa-user { font-size: 32px; } }
-  &.app-ui-avatar-l .app-ui-avatar-initials { font-size: 38px; > .fa-user { font-size: 48px; } }
+  &.app-ui-avatar-xs .app-ui-avatar-initials { font-size: 10px; > [data-icon="user"] { font-size: 11px; } }
+  &.app-ui-avatar-s .app-ui-avatar-initials { font-size: 13px; > [data-icon="user"] { font-size: 16px; } }
+  &.app-ui-avatar-ml .app-ui-avatar-initials { font-size: 25px; > [data-icon="user"] { font-size: 32px; } }
+  &.app-ui-avatar-l .app-ui-avatar-initials { font-size: 38px; > [data-icon="user"] { font-size: 48px; } }
   &.app-ui-avatar-xs .app-ui-avatar-pattern--ring { border-width: 2px; }
   &.app-ui-avatar-ml .app-ui-avatar-pattern--ring { border-width: 4px; }
   &.app-ui-avatar-l .app-ui-avatar-pattern--ring { border-width: 6px; }

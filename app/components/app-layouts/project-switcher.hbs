@@ -8,7 +8,8 @@
       @noMatchesMessage={{t "views.nav.noprojectsfound"}}
       @onChange={{this.projectChanged}}
       @afterOptionsComponent={{component "app-layouts/project-switcher-footer"}}
-      as |project|>
+      as |project select|>
+    {{#if (eq select.selected project)}}<AppUi::Icon @name="check" class="project-switcher-check" />{{/if}}
     <span class="project-switcher-name">{{project.label}}</span>
     <span class="project-switcher-code">{{project.code}}</span>
   </AppUi::Select>

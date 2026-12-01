@@ -42,7 +42,7 @@
     overflow-wrap: anywhere;
   }
 
-  // @layer components outranks the legacy `.timeline > li > .fa` rule whatever its specificity.
+  // @layer components outranks the legacy timeline icon rule whatever its specificity.
   &__icon {
     position: absolute;
     top: 0;

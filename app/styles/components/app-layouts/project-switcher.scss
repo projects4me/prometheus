@@ -96,9 +96,7 @@
   color: inherit;
 }
 
-.ember-power-select-option[aria-selected="true"]::before {
-  content: "\f00c";
-  font-family: FontAwesome;
+.project-switcher-check {
   margin-right: 0.6rem;
 }
 

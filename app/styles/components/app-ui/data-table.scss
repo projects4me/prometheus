@@ -215,8 +215,8 @@ $app-ui-data-table-main-min: 22rem;
 .app-ui-data-table__more {
   text-align: left;
 
-  .app-ui-dropdown__trigger .fa-caret-down,
-  .app-ui-dropdown__trigger .fa-caret-up {
+  .app-ui-dropdown__trigger [data-icon="caret-down"],
+  .app-ui-dropdown__trigger [data-icon="caret-up"] {
     display: none;
   }
 }
