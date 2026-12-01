@@ -7,6 +7,7 @@ It draws the Projects4Me line icon set (design system D3, `app/utils/icon-set.js
 - **Name**: one of the set's names, which are today's Font Awesome 4 names (`users`, `cog`). A name that starts with `fa-` (built for the old markup) has the prefix removed, so `fa-users` gives the same icon. A few Font Awesome synonyms share a drawing (`trash-o` is `trash`, `warning` is `exclamation-triangle`).
 - **Unknown name**: a name the set doesn't have draws a box with a question mark, carries `data-icon-unknown="true"` and logs a warning in development. Draw the icon in `app/utils/icon-set.js` and add its name to the list in `tests/integration/components/app-ui/icon-test.js`.
 - **Label**: an icon that is the only content of a button or link needs `@label`. The icon is then not hidden, and holds a screen-reader-only span with the text; the SVG itself stays `aria-hidden`.
+- **Test selector**: the `i` element carries `data-icon="<bare name>"` (`cog` for `fa-cog`, absent without a name). Select icons in tests with `[data-icon="cog"]` or `.app-ui-icon`, not with a Font Awesome class.
 - **Extra attributes**: classes (`text-danger`, `pull-right`), a title, `data-test-*` selectors and modifiers such as `on` go on the `i` element. A passed `aria-hidden` replaces the default.
 
 ## Arguments

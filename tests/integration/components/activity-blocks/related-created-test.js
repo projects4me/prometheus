@@ -27,7 +27,7 @@ module('Integration | Component | activity-blocks/related-created', function (ho
             />
         `);
 
-        assert.dom('i').hasClass('fa-check');
+        assert.dom('.app-ui-icon').hasAttribute('data-icon', 'check');
         assert.dom('[data-activity="dateCreated"]').hasText('2 months ago');
         assert.dom('[data-activity="activityInfo"]').hasText('Rana Nouman marked completed a Milestone');
         assert.dom('[data-activity="description"]').hasText(activity.description);

@@ -27,7 +27,7 @@ module('Integration | Component | activity-blocks/related-deleted', function (ho
             />
         `);
 
-        assert.dom('i').hasClass('fa-trash-o');
+        assert.dom('.app-ui-icon').hasAttribute('data-icon', 'trash-o');
         assert.dom('[data-activity="dateCreated"]').hasText('4 days ago');
         assert.dom('[data-activity="activityInfo"]').hasText('Rana Nouman deleted a File');
         assert.dom('[data-activity="description"]').hasText(activity.description);

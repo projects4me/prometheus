@@ -27,7 +27,7 @@ module('Integration | Component | activity-blocks/issue/deleted', function (hook
             />
         `);
 
-        assert.dom('i').hasClass('fa-trash');
+        assert.dom('.app-ui-icon').hasAttribute('data-icon', 'trash');
         assert.dom('[data-activity="dateCreated"]').hasText('15 days ago');
         assert.dom('[data-activity="activityInfo"]').hasText(`Rana Nouman deleted the Issue`);
         assert.dom('[data-activity="description"]').hasText(activity.description);

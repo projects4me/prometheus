@@ -27,7 +27,7 @@ module('Integration | Component | activity-blocks/related-attached', function (h
             />
         `);
 
-        assert.dom('i').hasClass('fa-paperclip');
+        assert.dom('.app-ui-icon').hasAttribute('data-icon', 'paperclip');
         assert.dom('[data-activity="dateCreated"]').hasText('2 months ago');
         assert.dom('[data-activity="activityInfo"]').hasText('Rana Nouman added a File');
         assert.dom('[data-activity="description"]').hasText(activity.description);

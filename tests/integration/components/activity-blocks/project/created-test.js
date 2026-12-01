@@ -27,7 +27,7 @@ module('Integration | Component | activity-blocks/project/created', function (ho
             />
         `);
 
-        assert.dom('i').hasClass('fa-briefcase');
+        assert.dom('.app-ui-icon').hasAttribute('data-icon', 'briefcase');
         assert.dom('[data-activity="dateCreated"]').hasText('05 days ago');
         assert.dom('[data-activity="activityInfo"]').hasText(`Rana Nouman created the Project`);
         assert.dom('[data-activity="description"]').hasText(activity.description);

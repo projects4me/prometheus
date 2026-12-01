@@ -27,7 +27,7 @@ module('Integration | Component | activity-blocks/project/updated', function (ho
             />
         `);
 
-        assert.dom('i').hasClass('fa-bolt');
+        assert.dom('.app-ui-icon').hasAttribute('data-icon', 'bolt');
         assert.dom('[data-activity="dateCreated"]').hasText('01 week ago');
         assert.dom('[data-activity="activityInfo"]').hasText(`Rana Nouman updated the Project`);
         assert.dom('[data-activity="description"]').hasText(activity.description);

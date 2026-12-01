@@ -27,7 +27,7 @@ module('Integration | Component | activity-blocks/issue/updated', function (hook
             />
         `);
 
-        assert.dom('i').hasClass('fa-pencil');
+        assert.dom('.app-ui-icon').hasAttribute('data-icon', 'pencil');
         assert.dom('[data-activity="dateCreated"]').hasText('01 month ago');
         assert.dom('[data-activity="activityInfo"]').hasText(`Rana Nouman updated the Issue`);
         assert.dom('[data-activity="description"]').hasText(activity.description);

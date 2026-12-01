@@ -116,6 +116,18 @@ module('Integration | Component | app-ui/icon', function (hooks) {
     );
   });
 
+  test('it carries the bare icon name as data-icon', async function (assert) {
+    this.set('name', 'fa-cog');
+    await render(hbs`<AppUi::Icon @name={{this.name}} />`);
+    assert.dom('i').hasAttribute('data-icon', 'cog');
+
+    this.set('name', 'trash-o');
+    assert.dom('i').hasAttribute('data-icon', 'trash-o');
+
+    this.set('name', null);
+    assert.dom('i').doesNotHaveAttribute('data-icon');
+  });
+
   test('@fixedWidth adds fa-fw', async function (assert) {
     await render(hbs`<AppUi::Icon @name="users" @fixedWidth={{true}} />`);
     assert.dom('i').hasClass('fa-fw');

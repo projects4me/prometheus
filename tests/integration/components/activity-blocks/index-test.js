@@ -25,7 +25,7 @@ module('Integration | Component | activity-blocks/index', function (hooks) {
             />
         `);
 
-        assert.dom('i').hasClass('fa-bell-o');
+        assert.dom('.app-ui-icon').hasAttribute('data-icon', 'bell-o');
         assert.dom('[data-activity="dateCreated"]').hasText('05 days ago');
         assert.dom('[data-activity="description"]').hasText(`Some activity was performed`);
     });

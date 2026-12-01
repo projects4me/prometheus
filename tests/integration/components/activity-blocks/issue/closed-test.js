@@ -27,7 +27,7 @@ module('Integration | Component | activity-blocks/issue/closed', function (hooks
             />
         `);
 
-        assert.dom('i').hasClass('fa-check-circle');
+        assert.dom('.app-ui-icon').hasAttribute('data-icon', 'check-circle');
         assert.dom('[data-activity="dateCreated"]').hasText('5 days ago');
         assert.dom('[data-activity="activityInfo"]').hasText(`Rana Nouman closed the Issue`);
         assert.dom('[data-activity="description"]').hasText(activity.description);
