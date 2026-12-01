@@ -100,7 +100,8 @@
     display: block;
   }
 
-  a {
+  a,
+  .app-header-new-item-disabled {
     display: block;
     padding: var(--p4m-space-6) var(--p4m-space-8);
     border-radius: var(--p4m-radius-control);
@@ -115,7 +116,7 @@
   }
 }
 
-.app-header-new-item-disabled {
+.app-header-new-menu .app-header-new-item-disabled {
   color: var(--p4m-color-text-faint);
   pointer-events: none;
 }

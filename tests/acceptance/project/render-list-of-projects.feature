@@ -20,3 +20,14 @@ Feature: Project | render list of projects
     When User navigates to app/project
     Then 4 member avatars are visible in the first project row
     And the overflow count shows +1 in the first project row
+
+  Scenario: A project without a short code does not blank the list
+
+    Given There is no pre-existing data
+    And default scenario is loaded
+    And User_1 is logged in
+    And There are 3 projects in system
+    And project 1 has no short code
+    When User navigates to app/project
+    Then all 3 projects are listed
+    And the name of project 1 is shown without a link

@@ -68,12 +68,12 @@
           <:cell as |project column|>
             {{#if (eq column.key "name")}}
               <span class="projects-list__name" data-test-project-name>
-                <LinkTo @route="app.project" @model={{project.shortCode}}>{{project.name}}</LinkTo>
+                {{#if project.shortCode}}<LinkTo @route="app.project" @model={{project.shortCode}}>{{project.name}}</LinkTo>{{else}}{{project.name}}{{/if}}
                 <code class="projects-list__code">{{project.shortCode}}</code>
               </span>
             {{else if (eq column.key "workspace")}}
               {{#if project.workspace.id}}
-                <LinkTo @route="app.workspace" @model={{project.workspace.shortCode}}>{{project.workspace.name}}</LinkTo>
+                {{#if project.workspace.shortCode}}<LinkTo @route="app.workspace" @model={{project.workspace.shortCode}}>{{project.workspace.name}}</LinkTo>{{else}}{{project.workspace.name}}{{/if}}
                 {{#if (eq project.workspace.projectCount 1)}}<em class="projects-list__muted">{{t "views.app.project.list.onlyProject"}}</em>{{/if}}
               {{else}}
                 <span class="projects-list__muted">&mdash;</span>
