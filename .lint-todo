@@ -48,7 +48,6 @@ add|ember-template-lint|no-at-ember-render-modifiers|2|64|2|64|1b4e4a03624573353
 add|ember-template-lint|no-at-ember-render-modifiers|2|102|2|102|fb8f8ed34b021b6ee99600f796e06f9e2e7247be|1794614400000|||app/components/canvas/progress-circle.hbs
 add|ember-template-lint|no-curly-component-invocation|35|88|35|88|b9a40b21ac3748e121c896a78bd150f1d072d284|1794614400000|||app/components/conversation/thread-box.hbs
 add|ember-template-lint|no-curly-component-invocation|13|21|13|21|dfecf47d48949b0a19a5c9be0bd36df365ef73b6|1794614400000|||app/components/conversation-ui/comment-frame.hbs
-add|ember-template-lint|no-at-ember-render-modifiers|1|24|1|24|d87b024058ca529b769f2a6a77e578c688c04f05|1794614400000|||app/components/exceptions/nothing-found.hbs
 add|ember-template-lint|no-at-ember-render-modifiers|1|38|1|38|6e4b652ecf6082e3320e0b76bef8d699633fac4f|1794614400000|||app/components/ez-search/index.hbs
 add|ember-template-lint|no-at-ember-render-modifiers|39|33|39|33|1ec5b84954d6a2ce8eb6055dfbca6fe47f73cf62|1794614400000|||app/components/ez-search/index.hbs
 add|ember-template-lint|no-nested-interactive|30|10|30|10|76bb27f04af873a974180e3e7a3d3ba17e46af3b|1794614400000|||app/components/ez-search/search-bar.hbs

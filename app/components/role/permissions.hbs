@@ -62,8 +62,8 @@
           {{/let}}
         {{/each}}
       {{else}}
-        <Exceptions::NothingFound
-          @description={{t "views.app.role.tabs.permission.noActions"}}
+        <AppUi::EmptyState
+          @message={{t "views.app.role.tabs.permission.noActions"}}
         />
       {{/if}}
     </ui.pane>
@@ -131,8 +131,8 @@
           {{/let}}
         {{/each}}
       {{else}}
-        <Exceptions::NothingFound
-          @description={{t "views.app.role.tabs.permission.noFields"}}
+        <AppUi::EmptyState
+          @message={{t "views.app.role.tabs.permission.noFields"}}
         />
       {{/if}}
     </ui.pane>

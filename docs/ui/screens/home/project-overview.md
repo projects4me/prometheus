@@ -5,7 +5,7 @@
 | | |
 |---|---|
 | Route | `app.project.index` (`/app/project/:shortcode`): from `app/router.js` (implicit index of `app.project`) |
-| Today | `app/templates/app/project/index.hbs` (+ `Project::Milestones`, `ChartIssueratio`, `ChartEstimatedspent`, `AppUi::Timeline`, `AppUi::Pager`, `Exceptions::NothingFound`, `AppUi::Modal`); wrapper `app/templates/app/project.hbs`; loading `index-loading.hbs` |
+| Today | `app/templates/app/project/index.hbs` (+ `Project::Milestones`, `ChartIssueratio`, `ChartEstimatedspent`, `AppUi::Timeline`, `AppUi::Pager`, `AppUi::EmptyState`, `AppUi::Modal`); wrapper `app/templates/app/project.hbs`; loading `index-loading.hbs` |
 | Page pattern | detail (main column + side column) |
 | Change | layout change |
 

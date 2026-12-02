@@ -11,9 +11,9 @@
         <AppUi::Icon @name="spinner" @spin={{true}} />
       </div>
     {{else if this.loadFailed}}
-      <Exceptions::NothingFound @description={{t "views.app.issue.detail.linkedIssues.loadFailed"}} />
+      <AppUi::ErrorState @message={{t "views.app.issue.detail.linkedIssues.loadFailed"}} />
     {{else if this.isEmpty}}
-      <div data-test-linked-issues-empty><Exceptions::NothingFound @description={{t "views.app.issue.detail.linkedIssues.empty"}} /></div>
+      <div data-test-linked-issues-empty><AppUi::EmptyState @message={{t "views.app.issue.detail.linkedIssues.empty"}} /></div>
     {{else}}
       <AppUi::DataTable
         @columns={{this.columns}}

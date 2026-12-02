@@ -70,7 +70,7 @@ With @groupKey in a tree, groups sit where their first row appears, and a row wh
 - moreActions: extra row actions in an AppUi::Dropdown (aligned to the end) behind an ellipsis-v button; yields the record. Put plain buttons or links in it.
 - groupHeading: replaces a group heading label; yields the group.
 - rowActions: the last cell of every row; yields the record. Use icon-only `btn btn-box-tool` buttons with a title and aria-label, and put AccessControl around each, as on the other list pages.
-- empty: shown across the table when there are no rows; use Exceptions::NothingFound.
+- empty: shown across the table when there are no rows; use AppUi::EmptyState.
 
 ## Events
 

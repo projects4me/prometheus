@@ -95,7 +95,7 @@
             </AccessControl>
           </:moreActions>
           <:empty>
-            <Exceptions::NothingFound @description={{t "views.app.user.management.list.noUsersFound"}} />
+            <AppUi::EmptyState @message={{t "views.app.user.management.list.noUsersFound"}} />
           </:empty>
         </AppUi::DataTable>
       </:body>

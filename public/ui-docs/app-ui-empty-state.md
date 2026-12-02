@@ -1,6 +1,6 @@
 ## Overview
 
-`AppUi::EmptyState` is the message a box or list shows when there is nothing to show. It matches the QuickList empty state: grey text, an info icon and an action inline after the message. QuickList and AppUi::DataTable use it for their default empty state. Extra attributes go on the outer element.
+`AppUi::EmptyState` is the message a box or list shows when there is nothing to show. It matches the QuickList empty state: grey text, an info icon and an action stacked under the message. QuickList and AppUi::DataTable use it for their default empty state. Extra attributes go on the outer element.
 
 ## Arguments
 
@@ -8,10 +8,11 @@
 |---|---|---|---|
 | @icon | String | info-circle | An icon name |
 | @message | String | none | The text, already translated |
+| @title | String | none | A short bold heading above the message |
 
 ## Blocks
 
-- action: a link or button, such as `<AppUi::Button @variant="link" />`, shown after the message.
+- action: a link or button, such as `<AppUi::Button @variant="link" />`, shown below the message.
 
 ## Events
 

@@ -35,7 +35,7 @@
     </li>
   </ul>
 {{else}}
-  <Exceptions::NothingFound
-    @description={{t "views.app.components.timeline.noActivitiesFound"}}
+  <AppUi::EmptyState
+    @message={{t "views.app.components.timeline.noActivitiesFound"}}
   />
 {{/if}}

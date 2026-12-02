@@ -1,12 +1,13 @@
-// AppUi::EmptyState and AppUi::ErrorState (aprom-5145): what a region shows when it has nothing or failed.
-// Both say what happened and offer the next step; the error one uses the danger colour.
+// AppUi::EmptyState and AppUi::ErrorState (aprom-5145, restyled to the Component Library by aprom-5242): what a
+// region shows when it has nothing or failed. A centred stack: a round icon, an optional title, the message and the
+// next step; the error one uses the danger colour for the icon.
 .app-ui-empty-state,
 .app-ui-error-state {
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: var(--p4m-space-6) var(--p4m-space-8);
+  gap: var(--p4m-space-8);
   box-sizing: border-box;
   margin: var(--p4m-space-0);
   padding: var(--p4m-space-20) var(--p4m-space-15);
@@ -15,16 +16,40 @@
   text-align: center;
   overflow-wrap: anywhere;
 
+  &__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: content-box;
+    width: var(--p4m-space-20);
+    height: var(--p4m-space-20);
+    padding: var(--p4m-space-6);
+    border-radius: var(--p4m-radius-round);
+    background: var(--p4m-color-surface-muted);
+    font-size: var(--p4m-font-size-lg);
+  }
+
+  &__title,
   &__message {
     min-width: 0;
+    margin: var(--p4m-space-0);
+  }
+
+  &__title {
+    color: var(--p4m-color-text);
+    font-size: var(--p4m-font-size-section);
+    font-weight: var(--p4m-font-weight-600);
   }
 
   &__action {
-    display: inline-flex;
+    display: flex;
     align-items: center;
+    justify-content: center;
+    margin-top: var(--p4m-space-4);
   }
 }
 
-.app-ui-error-state {
+.app-ui-error-state__icon {
+  background: var(--p4m-color-danger-bg);
   color: var(--p4m-color-danger);
 }
