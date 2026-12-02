@@ -3,7 +3,7 @@
  */
 
 import AppComponent from 'prometheus/components/app';
-import { tracked } from '@glimmer/tracking';
+import { cached, tracked } from '@glimmer/tracking';
 import { action } from '@ember/object';
 import { insertAtIfMissing } from 'prometheus/utils/live/collection';
 
@@ -313,6 +313,46 @@ export default class TaskBoardComponent extends AppComponent {
 	@action
 	selectMilestoneByKey(key) {
 		this.changeMilestone((this.args.milestones || []).find((item) => milestoneKey(item) === String(key)));
+	}
+
+	/**
+	 * The options of the phone milestone dropdown: one per milestone (Backlog included), "name (count)"
+	 *
+	 * @property milestoneOptions
+	 * @type Array
+	 * @public
+	 */
+	@cached
+	get milestoneOptions() {
+		return (this.args.milestones || []).map((milestone) => ({
+			value: milestoneKey(milestone),
+			label: `${this.milestoneLabel(milestone)} (${milestone.issues?.length ?? 0})`
+		}));
+	}
+
+	/**
+	 * The option of the open milestone
+	 *
+	 * @property selectedMilestoneOption
+	 * @type Object
+	 * @public
+	 */
+	get selectedMilestoneOption() {
+		return this.milestoneOptions.find((option) => option.value === this.activeMilestoneKey);
+	}
+
+	/**
+	 * Dropdown change: opens the picked milestone, like a tab click
+	 *
+	 * @method selectMilestoneOption
+	 * @param {Object} option An item of milestoneOptions
+	 * @public
+	 */
+	@action
+	selectMilestoneOption(option) {
+		if (option) {
+			this.selectMilestoneByKey(option.value);
+		}
 	}
 
 	/**
