@@ -3,6 +3,8 @@
  */
 
 import App from 'prometheus/routes/app';
+import { hashSettled } from 'rsvp';
+import { service } from '@ember/service';
 import UrlState from 'prometheus/utils/state/url-state';
 import { CALENDAR_PARAMS } from 'prometheus/utils/calendar/url-params';
 
@@ -26,15 +28,70 @@ export default class CalendarRoute extends App {
     queryParams = UrlState.queryParamsConfig(CALENDAR_PARAMS);
 
     /**
+     * The ezSearch schema builder.
+     *
+     * @property querySchema
+     * @type Ember.Service
+     */
+    @service('query-schema') querySchema;
+
+    /**
+     * The saved searches loader.
+     *
+     * @property savedSearch
+     * @type Ember.Service
+     */
+    @service('saved-search') savedSearch;
+
+    /**
+     * The search schema and saved searches of the project, kept for the visit.
+     *
+     * @property searchData
+     * @type Object
+     * @private
+     */
+    searchData = null;
+
+    /**
+     * Loads the ezSearch schema and the saved searches of the issues once per visit; a failure only drops the search.
+     *
+     * @method afterModel
+     * @return {Promise}
+     */
+    async afterModel() {
+        let projectId = this.trackedProject.getProjectId();
+        if (this.searchData?.projectId === projectId) {
+            return;
+        }
+        let results = await hashSettled({
+            schema: this.querySchema.load('Issue', { projectId }),
+            savedsearches: this.savedSearch.load('issue', projectId)
+        });
+        if (results.schema.state === 'rejected') {
+            this.errorManager.handleError(results.schema.reason, { moduleName: 'issue' });
+        }
+        if (results.savedsearches.state === 'rejected') {
+            this.errorManager.handleError(results.savedsearches.reason, { moduleName: 'savedsearch' });
+        }
+        let failed = results.schema.state === 'rejected' || results.savedsearches.state === 'rejected';
+        this.searchData = {
+            // a failed load is not cached, so the next refresh retries it
+            projectId: failed ? null : projectId,
+            schema: results.schema.state === 'fulfilled' ? results.schema.value : null,
+            savedsearches: results.savedsearches.state === 'fulfilled' ? results.savedsearches.value : []
+        };
+    }
+
+    /**
      * Loads the visible range of the project.
      *
      * @method setupController
      * @param {Prometheus.Controllers.AppProjectCalendarController} controller
-     * @param {*} model
      * @private
      */
-    setupController(controller, model) {
-        super.setupController(controller, model);
+    setupController(controller) {
+        controller.querySchema = this.searchData?.schema ?? null;
+        controller.savedsearches = this.searchData?.savedsearches ?? [];
         controller.load();
     }
 
@@ -52,5 +109,8 @@ export default class CalendarRoute extends App {
         super.resetController(controller, isExiting, transition);
         UrlState.resetController(controller);
         controller.reset();
+        if (isExiting) {
+            this.searchData = null;
+        }
     }
 }

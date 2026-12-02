@@ -15,5 +15,6 @@ import { DEFAULT_VIEW } from 'prometheus/utils/calendar/range';
 export const CALENDAR_PARAMS = Object.freeze({
 	view: { default: DEFAULT_VIEW, type: 'string' },
 	date: { default: '', type: 'string' },
-	query: { default: '', type: 'string' }
+	query: { default: '', type: 'string' },
+	searchId: { default: '', type: 'string' }
 });

@@ -5,11 +5,12 @@
 import PrometheusController from 'prometheus/controllers/prometheus';
 import { action } from '@ember/object';
 import { tracked } from '@glimmer/tracking';
+import { service } from '@ember/service';
 import UrlState from 'prometheus/utils/state/url-state';
 import AsyncResource from 'prometheus/utils/state/async-resource';
 import { toArray } from 'prometheus/utils/array/to-array';
 import { CALENDAR_PARAMS } from 'prometheus/utils/calendar/url-params';
-import { DEFAULT_VIEW, normalizeView, toCalendarDate, today, visibleRange } from 'prometheus/utils/calendar/range';
+import { DEFAULT_VIEW, VIEWS, addDays, normalizeView, toCalendarDate, today, visibleRange } from 'prometheus/utils/calendar/range';
 import { calendarEvents } from 'prometheus/utils/calendar/events';
 import { issueRangeQuery, milestoneRangeQuery } from 'prometheus/utils/calendar/queries';
 
@@ -53,6 +54,54 @@ export default class AppProjectCalendarController extends PrometheusController {
      * @type String
      */
     @tracked query = '';
+
+    /**
+     * The saved search in the URL.
+     *
+     * @property searchId
+     * @type String
+     */
+    @tracked searchId = '';
+
+    /**
+     * The ezSearch schema of the issues, set by the route; null when it failed to load.
+     *
+     * @property querySchema
+     * @type Object
+     */
+    @tracked querySchema = null;
+
+    /**
+     * The saved searches of the project's issues, set by the route.
+     *
+     * @property savedsearches
+     * @type Array
+     */
+    @tracked savedsearches = [];
+
+    /**
+     * The viewport service: at 860px or less the agenda replaces the grid.
+     *
+     * @property viewport
+     * @type Ember.Service
+     */
+    @service viewport;
+
+    /**
+     * The router, to open an issue.
+     *
+     * @property router
+     * @type Ember.Service
+     */
+    @service router;
+
+    /**
+     * The views of the segmented group.
+     *
+     * @property views
+     * @type Array
+     */
+    views = VIEWS;
 
     /**
      * The typed URL state of the view, date and search.
@@ -114,6 +163,57 @@ export default class AppProjectCalendarController extends PrometheusController {
      */
     get events() {
         return calendarEvents(this.calendar.value ?? {}, { projectCode: this.trackedProject.shortCode ?? null });
+    }
+
+    /**
+     * The title of the visible period: "November 2026", "9 – 15 Nov 2026" or "Wed 11 Nov 2026".
+     *
+     * @property rangeTitle
+     * @type String
+     */
+    get rangeTitle() {
+        let { view, date, first, last } = this.range;
+        let format = (day, options) =>
+            new Intl.DateTimeFormat(this.intl.primaryLocale, { ...options, timeZone: 'UTC' }).format(new Date(`${day}T00:00:00Z`));
+        if (view === 'month') {
+            return format(date, { month: 'long', year: 'numeric' });
+        }
+        if (view === 'day') {
+            return format(date, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+        }
+        let sameMonth = first.slice(0, 7) === last.slice(0, 7);
+        let start = format(first, sameMonth ? { day: 'numeric' } : { day: 'numeric', month: 'short' });
+        return `${start} – ${format(last, { day: 'numeric', month: 'short', year: 'numeric' })}`;
+    }
+
+    /**
+     * Whether the agenda shows instead of the grid (860px or less).
+     *
+     * @property useAgenda
+     * @type Boolean
+     */
+    get useAgenda() {
+        return this.viewport.isPhone || this.viewport.isTablet;
+    }
+
+    /**
+     * Whether the first load is still running: nothing is loaded yet to keep on screen.
+     *
+     * @property isFirstLoad
+     * @type Boolean
+     */
+    get isFirstLoad() {
+        return this.calendar.isLoading && !this.calendar.value;
+    }
+
+    /**
+     * Whether the load finished and the range has no event.
+     *
+     * @property isEmpty
+     * @type Boolean
+     */
+    get isEmpty() {
+        return Boolean(this.calendar.value) && !this.calendar.isLoading && !this.loadError && this.events.length === 0;
     }
 
     /**
@@ -209,6 +309,66 @@ export default class AppProjectCalendarController extends PrometheusController {
     @action setDate(date) {
         let day = toCalendarDate(date);
         this.urlState.set({ date: !day || day === today() ? '' : day });
+    }
+
+    /**
+     * Moves the date by a month, a week or a day, as the view says.
+     *
+     * @method step
+     * @param {Number} direction `-1` for the previous period, `1` for the next
+     */
+    @action step(direction) {
+        let { view, date } = this.range;
+        if (view !== 'month') {
+            this.setDate(addDays(date, direction * (view === 'week' ? 7 : 1)));
+            return;
+        }
+        let [year, month, day] = date.split('-').map(Number);
+        let target = new Date(Date.UTC(year, month - 1 + direction, 1));
+        let lastDay = new Date(Date.UTC(target.getUTCFullYear(), target.getUTCMonth() + 1, 0)).getUTCDate();
+        let pad = (n) => String(n).padStart(2, '0');
+        this.setDate(`${target.getUTCFullYear()}-${pad(target.getUTCMonth() + 1)}-${pad(Math.min(day, lastDay))}`);
+    }
+
+    /**
+     * Jumps to today.
+     *
+     * @method goToday
+     */
+    @action goToday() {
+        this.setDate(today());
+    }
+
+    /**
+     * Runs a query from ezSearch; the range loads again with it ANDed in.
+     *
+     * @method applyQuery
+     * @param {String} query The Gaia query, empty for none
+     */
+    @action applyQuery(query) {
+        this.urlState.set({ query: query || '' });
+    }
+
+    /**
+     * Marks a saved search as the active one, or clears the mark.
+     *
+     * @method selectSavedSearch
+     * @param {Object|null} search The picked item or null
+     */
+    @action selectSavedSearch(search) {
+        this.urlState.set({ searchId: search ? String(search.id) : '' });
+    }
+
+    /**
+     * Opens the issue page of an event (the edit sheet comes later); milestones have no page here.
+     *
+     * @method openEvent
+     * @param {Object} event The calendar event
+     */
+    @action openEvent(event) {
+        if (event?.kind === 'issue' && event.number != null) {
+            this.router.transitionTo('app.project.issue.page', event.number);
+        }
     }
 
     /**
