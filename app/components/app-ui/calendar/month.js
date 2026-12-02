@@ -352,6 +352,7 @@ export default class AppUiCalendarMonthComponent extends Component {
 			moreLabel: this.intl.t('components.calendarMonth.more', { count: day.hiddenCount }),
 			showLabel: this.intl.t('components.calendarMonth.show', { day: label, count }),
 			rows: day.events.map((event) => ({ event, text: this.eventText(event), tooltip: this.eventTooltip(event) })),
+			count,
 			hasEvents: count > 0
 		};
 	}

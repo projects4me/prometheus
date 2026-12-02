@@ -56,6 +56,7 @@
                 </AppUi::Button>
                 <h2 class="calendar__title" data-test-calendar-title>{{this.rangeTitle}}</h2>
                 <AppUi::Button @variant="default" @size="sm" data-test-calendar-today @onClick={{this.goToday}}>{{t "views.app.calendar.today"}}</AppUi::Button>
+                <span class="calendar__totals" data-test-calendar-totals>{{t "views.app.calendar.totals" issues=this.totals.issues milestones=this.totals.milestones}}</span>
               </div>
               <AppUi::Button @variant="default" @size="sm" class="calendar__calendars-button" data-test-calendar-calendars-button @onClick={{this.openCalendars}}>{{t "views.app.calendar.calendars.button" count=this.calendarCount}}</AppUi::Button>
               <div class="app-ui-button-group app-ui-button-group--segmented calendar__views" role="group" aria-label={{t "views.app.calendar.views.label"}} data-test-calendar-views>

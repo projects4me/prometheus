@@ -286,4 +286,16 @@ module('Integration | Component | app-ui/calendar/month', function (hooks) {
 		assert.ok(Math.abs(height(number) - before) <= 1, 'the number row keeps its height');
 		assert.ok(Math.abs(height('[data-test-calendar-week="2026-11-09"]') - full) <= 1, 'the week keeps its height');
 	});
+
+	test('each day shows its total, an issue counts on every day it spans, and the label carries it (aprom-5252)', async function (assert) {
+		this.events = [issue(1, '2026-11-10', '2026-11-12'), issue(2, '2026-11-11'), MILESTONE];
+		await render(MONTH);
+		let count = (date) => document.querySelector(`[data-test-calendar-day="${date}"] [data-test-calendar-day-count]`);
+		assert.strictEqual(count('2026-11-10').textContent.trim(), '1');
+		assert.strictEqual(count('2026-11-11').textContent.trim(), '2');
+		assert.strictEqual(count('2026-11-12').textContent.trim(), '1');
+		assert.strictEqual(count('2026-11-28').textContent.trim(), '1', 'a milestone counts');
+		assert.strictEqual(count('2026-11-13').textContent.trim(), '', 'a day without events shows no number');
+		assert.ok(document.querySelector('[data-test-calendar-day="2026-11-11"]').getAttribute('aria-label').includes('2 events'));
+	});
 });

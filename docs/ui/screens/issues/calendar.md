@@ -44,6 +44,9 @@ projects of the workspace next to this one.
    3. **Month grid** (`role="grid"`, `aria-label` = the month): seven equal columns, Monday first, a header row
       Mon … Sun (12px, muted, centred), six week rows, each day cell at least 118px high. The day number sits top
       left (12px, tabular figures); days outside the month are faint; today's number is in an accent circle.
+      **Built (aprom-5252):** each day's total (issues + milestones; an issue counts on every day it spans) sits top
+      right of the number row (muted caption, tabular figures), clear of the + and in the day's aria-label; the toolbar
+      shows "612 issues · 4 milestones" after Today in every view.
       - **Issues are bars** from start date to end date. A bar that crosses a week boundary ends at the row edge
         and **continues on the next week row** (flat edge on the continuing side). An issue with only an end date
         shows on that day (a one-day bar). An issue with neither date doesn't show.

@@ -32,6 +32,7 @@
           data-test-calendar-day={{day.date}}
         >
           <span class="app-ui-calendar-month__number" aria-hidden="true" data-test-calendar-day-number>{{day.day}}</span>
+          <span class="app-ui-calendar-month__count" aria-hidden="true" data-test-calendar-day-count>{{if day.count day.count}}</span>
           {{#if @onAddIssue}}
             <AppUi::Button
               @variant="ghost"

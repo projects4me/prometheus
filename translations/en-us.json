@@ -2929,6 +2929,7 @@
         "previous": "Previous",
         "next": "Next",
         "today": "Today",
+        "totals": "{issues, plural, one {# issue} other {# issues}} · {milestones, plural, one {# milestone} other {# milestones}}",
         "views": {
           "label": "Calendar view",
           "day": "Day",
