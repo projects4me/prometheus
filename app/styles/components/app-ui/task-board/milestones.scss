@@ -317,6 +317,8 @@
 
 // An issue card
 .task-card {
+  --task-card-action-size: calc(var(--p4m-space-12) * 2);
+
   position: relative;
   box-sizing: border-box;
   max-width: 100%;
@@ -363,12 +365,24 @@
   font-weight: var(--p4m-font-weight-600);
 }
 
-.task-card__move {
+// Priority and Move share one box size; the parent row centres them on the number's line
+.task-card__priority {
   display: inline-flex;
+  flex: none;
   align-items: center;
   justify-content: center;
-  min-width: var(--p4m-tap-sm);
-  min-height: var(--p4m-tap-sm);
+  width: var(--task-card-action-size);
+  height: var(--task-card-action-size);
+}
+
+.task-card__move {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--task-card-action-size);
+  height: var(--task-card-action-size);
   padding: 0;
   background: transparent;
   border: 0;
@@ -378,6 +392,19 @@
 
   &:hover {
     background-color: var(--p4m-color-surface-hover);
+  }
+
+  // Touch widths: a 44px hit area around the 24px box, so the icon stays on the line
+  @include respond-below($p4m-bp-tablet) {
+    &::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: var(--p4m-tap);
+      height: var(--p4m-tap);
+      transform: translate(-50%, -50%);
+    }
   }
 }
 
