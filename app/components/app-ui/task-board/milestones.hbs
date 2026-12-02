@@ -2,6 +2,31 @@
   <div class="task-board__totals">
     <span data-milestone-time="spent">{{t "views.app.board.spent"}} {{this.spent.hours}} {{t "views.app.board.hours"}} {{this.spent.minutes}} {{t "views.app.board.minutes"}}</span>
     <span data-milestone-time="estimated">{{t "views.app.board.estimated"}} {{this.estimated.hours}} {{t "views.app.board.hours"}} {{this.estimated.minutes}} {{t "views.app.board.minutes"}}</span>
+    <div class="task-board__totals-end">
+      <div class="task-board__progress" data-milestone-progress>
+        <AppUi::StatTile::Progress
+          @value={{this.milestoneProgress}}
+          @label={{t "views.app.project.detail.milestone.progress" closed=this.completedIssuesCount total=this.milestone.issues.length}}
+          class="task-board__progress-bar"
+        />
+        <span class="task-board__progress-value">{{this.milestoneProgress}}%</span>
+        <span data-milestone-count>{{this.completedIssuesCount}}/{{this.milestone.issues.length}} {{t "global.module.plural.issue"}}</span>
+      </div>
+      {{#if (and this.milestone.startDate this.milestone.endDate (not-eq this.milestone.milestoneType "backlog"))}}
+        <span data-milestone-dates>{{date-format this.milestone.startDate "Do MMM. YYYY"}} - {{date-format this.milestone.endDate "Do MMM. YYYY"}}</span>
+      {{/if}}
+      {{#if (not-eq this.milestone.milestoneType "backlog")}}
+        <AppUi::Button
+          class="task-board__complete"
+          @size="sm"
+          @onClick={{@onComplete}}
+          title={{t "views.app.board.milestone.markComplete.confirm"}}
+        >
+          <AppUi::Icon @name="check" />
+          {{t "views.app.board.milestone.markComplete.confirm"}}
+        </AppUi::Button>
+      {{/if}}
+    </div>
   </div>
 
   <div class="task-board__chips" data-lane-status-bar aria-label={{t "views.app.board.laneStatusBar"}}>

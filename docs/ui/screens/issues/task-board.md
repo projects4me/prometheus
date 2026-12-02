@@ -24,9 +24,8 @@ and complete the milestone.
    width.
 2. **Milestone bar** ([Box](../../components/box.md), no padding):
    1. Milestone [Tabs](../../components/tabs-and-breadcrumb.md) (`AppUi::Tabs`): one tab per open milestone (in
-      progress and planned) plus Backlog, each with its issue count. Tools at the right end: the active milestone's
-      progress bar with its percentage ([Progress](../../components/stat-tile-progress-chart.md), 220px) and a
-      Complete milestone button (hidden on Backlog). The tabs also stay drop targets (drop a card on a tab to move it
+      progress and planned) plus Backlog, each with its issue count. The bar holds only the tabs and the search; progress and Complete milestone are on
+      the milestone's spent/estimated line (Region 3). The tabs also stay drop targets (drop a card on a tab to move it
       to that milestone, as today's `drop-zone-area`).
    2. Search: [Search and filters](../../components/search-and-filters.md) (`EzSearch`) with the saved-search picker.
 3. **Lanes.** One horizontal scroll area (the page itself does not scroll sideways), 12px gaps, scroll-snap to lane
@@ -103,7 +102,7 @@ and complete the milestone.
 - **≤860px:** the quick view becomes the peek bar and full sheet ([Issue list](issue-list.md#phone-and-tablet)).
   Lanes keep 280px and scroll sideways.
 - **≤600px:** each lane is 86% of the viewport wide with mandatory snap, so one lane shows with the next one peeking.
-  Milestone tabs scroll sideways (canvas), and the progress bar and Complete milestone move below the tabs. Drag is
+  Milestone tabs scroll sideways (canvas), and the spent/estimated line wraps into rows: times; progress bar with % and count; dates and Complete milestone. Drag is
   replaced by Move on touch (long-press starts a drag only if the sortable setup supports it). The assignee picker
   opens as a bottom sheet. Taps are 44px.
 
@@ -121,7 +120,7 @@ and complete the milestone.
 ## Change from today
 Built in aprom-5152.
 - The side panel / phone modal (`Issue::IssueDetails` with the collapse-board divider) is now the floating `Issue::QuickView`; the board no longer shrinks when an issue opens and the divider is gone.
-- The page head holds the title and New issue; the milestone bar is a `Box` with `AppUi::Tabs` (counts, New milestone at the end, the open milestone's progress and Complete milestone as tools) and the search. Phones: today's milestone dropdown is gone, the tabs scroll.
+- The page head holds the title and New issue; the milestone bar is a `Box` with `AppUi::Tabs` (counts, New milestone at the end) and the search. The open milestone's progress bar (180px, [Progress](../../components/stat-tile-progress-chart.md)), %, closed/total Issues, dates and a small Complete milestone button sit at the right of the spent/estimated line (hidden for Backlog). Phones: today's milestone dropdown is gone, the tabs scroll.
 - Complete milestone confirms in the default tone: "<n> open issues will move to the next milestone." (the next milestone's name is not shown: the board does not know which one the server picks).
 - Card: priority shows icon only; the subject is a button (Ctrl/Cmd-click opens the issue page); a blocked card has a red edge; the card open in the quick view stays outlined.
 - Classes follow the naming convention (`.task-board__*`, `.task-card__*`); the drag hooks the modifiers use are the same names.

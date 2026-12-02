@@ -10,7 +10,7 @@ import { hbs } from 'ember-cli-htmlbars';
 module('Integration | Component | app-ui/task-board layout', function (hooks) {
     setupRenderingTest(hooks);
 
-    test('the milestone bar holds the tabs, the progress and the search', async function (assert) {
+    test('the milestone bar holds the tabs and the search, the progress is on the totals line', async function (assert) {
         this.set('milestones', Array.from({ length: 8 }, (_, i) => ({
             id: i + 1,
             name: `Milestone number ${i + 1}`,
@@ -30,7 +30,9 @@ module('Integration | Component | app-ui/task-board layout', function (hooks) {
 
         assert.dom('[data-test-task-board-bar] [data-milestone-tab]').exists({ count: 8 }, 'all tabs are in the bar');
         assert.dom('[data-test-task-board-bar] [data-milestones-taskboard-search]').exists('the search is in the bar');
-        assert.dom('[data-test-task-board-bar] [data-milestone-progress]').exists('the open milestone shows its progress');
+        assert.dom('[data-test-task-board-bar] [data-milestone-progress]').doesNotExist('the bar holds no progress');
+        assert.dom('[data-milestone-details] .task-board__totals [data-milestone-progress]').exists('the open milestone shows its progress on the totals line');
+        assert.dom('.task-board__totals .task-board__complete').exists('Complete milestone is on the totals line');
         assert.dom('[data-test-task-board-bar] [data-add="milestone-create"]').exists('New milestone ends the tabs');
     });
 

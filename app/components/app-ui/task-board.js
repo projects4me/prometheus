@@ -389,19 +389,6 @@ export default class TaskBoardComponent extends AppComponent {
 	}
 
 	/**
-	 * This computed property returns the progress percentage for the active milestone.
-	 *
-	 * @property milestoneProgress
-	 * @type Number
-	 * @for TaskBoard
-	 * @public
-	 */
-	get milestoneProgress() {
-		if (!this.activeMilestone) return 0;
-		return this.args.getMilestoneProgress(this.activeMilestone);
-	}
-
-	/**
 	 * Opens the first milestone on the board, after the open one was marked as complete.
 	 *
 	 * @method setNewActiveMilestone
