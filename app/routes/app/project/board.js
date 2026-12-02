@@ -297,6 +297,7 @@ export default class BoardRoute extends App {
             controller.milestone = null;
             controller.issue = null;
             controller.selectedIssue = null;
+            controller.createMilestoneOpen = false;
             this.searchData = null;
         }
     }

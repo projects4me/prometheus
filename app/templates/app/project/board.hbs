@@ -1,12 +1,15 @@
 <div class="board">
   <AppUi::PageHead @title={{t "views.app.board.taskBoard"}} data-test-board-head>
     <:actions>
-      <AccessControl @aclContext="issue.create">
-        <LinkTo @route="app.project.issue.create" @model={{this.trackedProject.shortCode}} class="app-ui-button app-ui-button--primary" data-test-board-new-issue>
-          <AppUi::Icon @name="plus" />
-          {{t "views.app.board.issue.create"}}
-        </LinkTo>
-      </AccessControl>
+      <AppUi::Button
+        @variant="primary"
+        @aclContext="project.create"
+        @onClick={{this.openCreateMilestone}}
+        data-test-board-new-milestone
+      >
+        <AppUi::Icon @name="plus" />
+        {{t "views.app.board.milestone.create"}}
+      </AppUi::Button>
     </:actions>
   </AppUi::PageHead>
 
@@ -24,6 +27,8 @@
     @milestones={{this.milestoneList}}
     @activeMilestoneId={{this.milestone}}
     @onMilestoneChange={{this.changeMilestone}}
+    @createMilestoneOpen={{this.createMilestoneOpen}}
+    @onCreateMilestoneClose={{this.closeCreateMilestone}}
     @onLanesChange={{this.lanesChanged}}
     @statuses={{this.statuses}}
     @statusClass={{this.statusClass}}

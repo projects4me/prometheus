@@ -1,4 +1,4 @@
-<div class="task-board" {{initialize-sortable group=@group scroll=@scroll scrollSensitivity=@scrollSensitivity scrollSpeed=@scrollSpeed sort=@sort forceFallback=@forceFallback disableSortable=@disableSortable animationSpeed=@animationSpeed dragClass=@dragClass chosenClass=@chosenClass updateIssue=@updateIssue paramsQuery=@paramsQuery creatingIssue=this.creatingIssue newMilestoneAdded=this.newMilestoneAdded milestones=@milestones activeMilestoneId=this.activeMilestoneKey}}>
+<div class="task-board" {{on-update @createMilestoneOpen this.syncCreateMilestone}} {{initialize-sortable group=@group scroll=@scroll scrollSensitivity=@scrollSensitivity scrollSpeed=@scrollSpeed sort=@sort forceFallback=@forceFallback disableSortable=@disableSortable animationSpeed=@animationSpeed dragClass=@dragClass chosenClass=@chosenClass updateIssue=@updateIssue paramsQuery=@paramsQuery creatingIssue=this.creatingIssue newMilestoneAdded=this.newMilestoneAdded milestones=@milestones activeMilestoneId=this.activeMilestoneKey}}>
   <AppUi::Box @noPadding={{true}} class="task-board__bar" data-test-task-board-bar>
     <:top>
       <AppUi::Tabs @active={{this.activeMilestoneKey}} @onChange={{this.selectMilestoneByKey}} class="task-board__tabs">
@@ -16,17 +16,6 @@
               <span class="task-board__drop-zone"></span>
             </tabs.tab>
           {{/each}}
-          <AppUi::Button
-            class="task-board__new-milestone task-board__tab--fixed"
-            @variant="ghost"
-            @aclContext="project.create"
-            @onClick={{this.showCreateMilestoneDialog}}
-            title={{t "views.app.board.milestone.create"}}
-            data-add="milestone-create"
-          >
-            <AppUi::Icon @name="plus" />
-            {{t "views.app.board.milestone.create"}}
-          </AppUi::Button>
         </:tabs>
         <:panes></:panes>
       </AppUi::Tabs>

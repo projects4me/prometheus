@@ -357,6 +357,38 @@ export default class AppProjectBoardController extends ProjectRelated {
     @tracked saveSearchDialog = false;
 
     /**
+     * Whether the create milestone dialog is open; the page head button sets it and the task board shows the dialog.
+     *
+     * @property createMilestoneOpen
+     * @type Boolean
+     * @for AppProjectBoardController
+     * @public
+     */
+    @tracked createMilestoneOpen = false;
+
+    /**
+     * Opens the create milestone dialog.
+     *
+     * @method openCreateMilestone
+     * @public
+     */
+    @action
+    openCreateMilestone() {
+        this.createMilestoneOpen = true;
+    }
+
+    /**
+     * Closes the create milestone dialog.
+     *
+     * @method closeCreateMilestone
+     * @public
+     */
+    @action
+    closeCreateMilestone() {
+        this.createMilestoneOpen = false;
+    }
+
+    /**
      * The query the save dialog shows
      *
      * @property saveSearchQuery

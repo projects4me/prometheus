@@ -17,6 +17,15 @@ module("Unit | Controller | app/project/board", function (hooks) {
     });
   }
 
+  test("openCreateMilestone and closeCreateMilestone toggle the dialog flag", function (assert) {
+    let controller = this.owner.lookup("controller:app/project/board");
+    assert.false(controller.createMilestoneOpen);
+    controller.openCreateMilestone();
+    assert.true(controller.createMilestoneOpen);
+    controller.closeCreateMilestone();
+    assert.false(controller.createMilestoneOpen);
+  });
+
   test("milestoneList keeps the issues when no statuses are loaded", function (assert) {
     let controller = this.owner.lookup("controller:app/project/board");
     let milestone = milestoneWith("new", "done");

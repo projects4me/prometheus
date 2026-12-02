@@ -174,6 +174,24 @@ export default class TaskBoardComponent extends AppComponent {
 	}
 
 	/**
+	 * Opens the create milestone dialog when the page sets the createMilestoneOpen argument.
+	 *
+	 * @method syncCreateMilestone
+	 * @param {Boolean} open The createMilestoneOpen argument
+	 * @public
+	 */
+	@action
+	async syncCreateMilestone(open) {
+		if (open && !this.addMilestoneDialog) {
+			// The modifier runs while rendering: open the dialog once the render is done
+			await Promise.resolve();
+			if (!this.isDestroying && !this.isDestroyed) {
+				this.showCreateMilestoneDialog();
+			}
+		}
+	}
+
+	/**
 	 * This action is used to hide the add milestone modal dialog box
 	 *
 	 * @method removeAddMilestoneModal
@@ -183,6 +201,9 @@ export default class TaskBoardComponent extends AppComponent {
 	removeAddMilestoneModal() {
 		if (this.isDestroyed || this.isDestroying) return;
 		this.addMilestoneDialog = false;
+		if (this.args.onCreateMilestoneClose) {
+			this.args.onCreateMilestoneClose();
+		}
 	}
 
 	/**
