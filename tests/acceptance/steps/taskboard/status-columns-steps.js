@@ -41,8 +41,8 @@ export default function (assert) {
         .then('The $name column header shows the label $label', function (name, label) {
             assert.equal(columnHeader(name).innerText.replace(/\d+\s*$/, '').trim(), label);
         })
-        .then('The issue status badge is coloured $color', function (color) {
+        .then('The issue status badge has no inline colour', function () {
             let badge = document.querySelector('[data-field="issue.status"].app-ui-status-label');
-            assert.equal(hexOf(getComputedStyle(badge).backgroundColor), color);
+            assert.notOk(badge.getAttribute('style'));
         });
 }

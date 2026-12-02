@@ -42,7 +42,7 @@ Feature: task board columns follow the issue statuses
     And The new column header shows the label New
     And The on_hold_upstream column header shows the label on_hold_upstream
 
-  Scenario: Issue status badge is painted with the colour of the status
+  Scenario: Issue status badge carries no inline colour
 
     Given There is no pre-existing data
     And default scenario is loaded
@@ -70,7 +70,7 @@ Feature: task board columns follow the issue statuses
     ------------------------------------------------------------------------
     And There is custom callback for board issues
     When User navigates to app/project/project_1/issue
-    Then The issue status badge is coloured #123456
+    Then The issue status badge has no inline colour
 
   Scenario: A label added in Settings shows on the board without a reload
 

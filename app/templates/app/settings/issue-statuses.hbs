@@ -22,7 +22,7 @@
                 <AccessControl @aclContext="setting.update">
                   <span class="settings-drag-handle" title={{t "views.app.settings.issueStatuses.drag"}}><AppUi::Icon @name="bars" /></span>
                 </AccessControl>
-                <span data-column="label"><span class="settings-status-label" style={{row.style}}>{{row.label}}</span></span>
+                <span data-column="label"><AppUi::StatusLabel @status={{row.status.name}}>{{row.label}}</AppUi::StatusLabel></span>
               {{else if (eq column.key "value")}}
                 <code data-column="value">{{row.status.name}}</code>
               {{else if (eq column.key "done")}}

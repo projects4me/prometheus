@@ -1,6 +1,6 @@
 ## Overview
 
-`AppUi::StatusLabel` renders an issue status as a badge: the translated status name, painted with the colour of the status. It wraps the `status-label` and `status-style` helpers and the status class, so a page never renders a raw status value.
+`AppUi::StatusLabel` renders an issue status as a badge: the translated status name, tinted by the status token pair. It wraps the `status-label` helper and the status class; an optional block replaces the translated name with a saved label, so a page never renders a raw status value.
 
 Pass the status name (`issue.status`). Extra attributes, such as a `data-test-*` selector or a `data-toggle`, go on the badge.
 
