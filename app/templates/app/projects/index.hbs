@@ -93,7 +93,7 @@
             {{/if}}
           </:cell>
           <:empty>
-            <Exceptions::NothingFound @description={{t "views.app.user.page.latestProjects.noProject"}} />
+            <AppUi::EmptyState @message={{t "views.app.user.page.latestProjects.noProject"}} />
           </:empty>
         </AppUi::DataTable>
       </:body>

@@ -68,6 +68,6 @@ module('Integration | Component | user-profile/latest-issues', function (hooks) 
             />
         `);
 
-        assert.dom('div.no-content div.description').hasText('No Issues found');
+        assert.dom('[data-test-empty-state-message]').hasText('No Issues found');
     });
 });

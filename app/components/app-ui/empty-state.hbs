@@ -1,9 +1,12 @@
 <div class="app-ui-empty-state" role="status" data-test-empty-state ...attributes>
   <AppUi::Icon @name={{if @icon @icon "info-circle"}} class="app-ui-empty-state__icon" data-test-empty-state-icon />
-  <span class="app-ui-empty-state__message" data-test-empty-state-message>{{@message}}</span>
+  {{#if @title}}
+    <p class="app-ui-empty-state__title" data-test-empty-state-title>{{@title}}</p>
+  {{/if}}
+  <p class="app-ui-empty-state__message" data-test-empty-state-message>{{@message}}</p>
   {{#if (has-block "action")}}
-    <span class="app-ui-empty-state__action" data-test-empty-state-action>
+    <div class="app-ui-empty-state__action" data-test-empty-state-action>
       {{yield to="action"}}
-    </span>
+    </div>
   {{/if}}
 </div>

@@ -21,6 +21,14 @@ module('Integration | Component | app-ui/empty-state', function (hooks) {
         assert.dom('[data-test-empty-state-action]').hasText('Add one');
     });
 
+    test('it shows a title only when given', async function (assert) {
+        await render(hbs`<AppUi::EmptyState @title="No items" @message="Empty" />`);
+        assert.dom('[data-test-empty-state-title]').hasText('No items');
+
+        await render(hbs`<AppUi::EmptyState @message="Empty" />`);
+        assert.dom('[data-test-empty-state-title]').doesNotExist();
+    });
+
     test('icon defaults to info-circle and action is optional', async function (assert) {
         await render(hbs`<AppUi::EmptyState @message="Empty" />`);
 

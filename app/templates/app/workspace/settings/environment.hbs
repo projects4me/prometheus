@@ -65,7 +65,7 @@
         {{/if}}
       </:cell>
       <:empty>
-        <Exceptions::NothingFound @description={{t "views.app.workspace.settings.environment.empty"}} />
+        <AppUi::EmptyState @message={{t "views.app.workspace.settings.environment.empty"}} />
       </:empty>
     </AppUi::DataTable>
   </:body>

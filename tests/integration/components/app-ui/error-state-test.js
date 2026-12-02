@@ -19,6 +19,14 @@ module('Integration | Component | app-ui/error-state', function (hooks) {
         assert.verifySteps(['retry']);
     });
 
+    test('it shows a title only when given', async function (assert) {
+        await render(hbs`<AppUi::ErrorState @title="Oops" @message="Failed" />`);
+        assert.dom('[data-test-error-state-title]').hasText('Oops');
+
+        await render(hbs`<AppUi::ErrorState @message="Failed" />`);
+        assert.dom('[data-test-error-state-title]').doesNotExist();
+    });
+
     test('it has a default message and no retry without a handler', async function (assert) {
         await render(hbs`<AppUi::ErrorState />`);
 

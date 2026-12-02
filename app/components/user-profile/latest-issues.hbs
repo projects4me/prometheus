@@ -30,8 +30,8 @@
   {{/each}}
 
 {{else}}
-  <Exceptions::NothingFound
-    @description={{t "views.app.user.page.latestIssues.noIssues"}}
+  <AppUi::EmptyState
+    @message={{t "views.app.user.page.latestIssues.noIssues"}}
   />
 {{/if}}
 

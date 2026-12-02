@@ -6,8 +6,8 @@
   </AppUi::Timeline>
 
 {{else}}
-  <Exceptions::NothingFound
-    @description={{t "views.app.user.page.recentActivities.noActivity"}}
+  <AppUi::EmptyState
+    @message={{t "views.app.user.page.recentActivities.noActivity"}}
   />
 {{/if}}
 </div>

@@ -1,7 +1,7 @@
 // Layer: modules, group: setting-misc (aprom-5081, phase 3b of aprom-4999).
 // Owner file for the setting-misc group: its shared module files (aprom-5101, split from modules/module.scss).
 // The sign-in and settings styles moved to pages/setting-misc/, the empty-state styles to
-// components/exceptions/nothing-found.scss. modules/search.scss held only jQuery UI datepicker rules, which no
+// components/app-ui/empty-state.scss. modules/search.scss held only jQuery UI datepicker rules, which no
 // template or dependency renders (jQuery UI is not installed); it was deleted.
 @import 'btn-success.scss';
 @import 'list-search.scss';

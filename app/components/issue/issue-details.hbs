@@ -546,10 +546,8 @@
             </div>
         {{/each}}
       {{else}}
-        <Exceptions::NothingFound
-          @infoIcon={{false}}
-          @fontStyle='italic'
-          @description={{t "views.app.issue.watcher.noAvailableMembers"}}
+        <AppUi::EmptyState
+          @message={{t "views.app.issue.watcher.noAvailableMembers"}}
         />
       {{/if}}
     </div>

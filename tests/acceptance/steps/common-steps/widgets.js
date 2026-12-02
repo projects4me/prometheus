@@ -154,7 +154,7 @@ export const then = function () {
 				async function (modelType, widget) {
 					assert
 						.dom(
-							`${selectors[widget].selector} .no-content .description`
+							`${selectors[widget].selector} [data-test-empty-state-message]`
 						)
 						.hasText(selectors[widget].noContent.message);
 				}

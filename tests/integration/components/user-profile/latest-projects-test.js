@@ -68,7 +68,7 @@ module('Integration | Component | user-profile/latest-projects', function (hooks
             />
         `);
 
-        assert.dom('div.no-content div.description').hasText('No Projects found');
+        assert.dom('[data-test-empty-state-message]').hasText('No Projects found');
     });
 
     test('it renders the description as plain text, never as html', async function (assert) {

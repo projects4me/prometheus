@@ -37,7 +37,7 @@
             {{/if}}
           </:cell>
           <:empty>
-            <Exceptions::NothingFound @description={{t "views.app.workspace.settings.projects.empty"}} />
+            <AppUi::EmptyState @message={{t "views.app.workspace.settings.projects.empty"}} />
           </:empty>
         </AppUi::DataTable>
         {{/if}}
@@ -85,7 +85,7 @@
             {{/if}}
           </:cell>
           <:empty>
-            <Exceptions::NothingFound @description={{t "views.app.workspace.settings.members.empty"}} />
+            <AppUi::EmptyState @message={{t "views.app.workspace.settings.members.empty"}} />
           </:empty>
         </AppUi::DataTable>
         {{/if}}

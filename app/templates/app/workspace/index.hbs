@@ -106,7 +106,7 @@
                   {{/if}}
                 </:cell>
                 <:empty>
-                  <Exceptions::NothingFound @description={{t "views.app.workspace.detail.noProjects"}} />
+                  <AppUi::EmptyState @message={{t "views.app.workspace.detail.noProjects"}} />
                 </:empty>
               </AppUi::DataTable>
             </:body>
@@ -170,7 +170,7 @@
                     </li>
                   {{/each}}
                 {{else}}
-                  <Exceptions::NothingFound @description={{t "views.app.workspace.detail.noMembers"}} />
+                  <li><AppUi::EmptyState @message={{t "views.app.workspace.detail.noMembers"}} /></li>
                 {{/if}}
               </ul>
               <div class="workspace-overview__more" data-members-manage>

@@ -38,7 +38,7 @@
             <button type="button" class="app-ui-button app-ui-button--default app-ui-button--sm" title="Edit" aria-label="Edit"><AppUi::Icon @name="pencil" /></button>
           </:rowActions>
           <:empty>
-            <Exceptions::NothingFound @description="No agents found." />
+            <AppUi::EmptyState @message="No agents found." />
           </:empty>
         </AppUi::DataTable>
       </:body>

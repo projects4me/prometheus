@@ -5,6 +5,7 @@
   "description": "The centred grey message shown when a box or list has nothing to show, with an optional icon and action.",
   "arguments": {
     "icon": { "type": "string", "required": false, "description": "An icon name such as info-circle" },
+    "title": { "type": "string", "required": false, "description": "A bold heading above the message, already translated" },
     "message": { "type": "string", "required": true, "description": "The text, already translated" }
   },
   "events": {},
