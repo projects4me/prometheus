@@ -127,7 +127,7 @@ $skeleton-highlight: var(--p4m-slate-35);
   }
 
   .skeleton-box-header {
-    padding: 1rem 1.5rem;
+    padding: var(--p4m-space-16);
   }
 
   .skeleton-toolbar {
@@ -138,7 +138,7 @@ $skeleton-highlight: var(--p4m-slate-35);
   }
 
   .skeleton-box-body {
-    padding: 1.5rem;
+    padding: var(--p4m-space-16);
   }
 
   .skeleton-box-body--flush {
