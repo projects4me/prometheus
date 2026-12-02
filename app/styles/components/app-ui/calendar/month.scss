@@ -259,3 +259,22 @@
   pointer-events: none;
   transform: translate(var(--p4m-space-8), var(--p4m-space-8));
 }
+
+// The + to add an issue: top right of the cell, shown on hover and when the cell or the button has focus
+.app-ui-calendar-month__add {
+  grid-row: 1;
+  justify-self: end;
+  opacity: 0;
+}
+
+.app-ui-calendar-month__day:hover .app-ui-calendar-month__add,
+.app-ui-calendar-month__day:focus-within .app-ui-calendar-month__add {
+  opacity: 1;
+}
+
+// Touch has no hover: keep the + visible
+@media (hover: none) {
+  .app-ui-calendar-month__add {
+    opacity: 1;
+  }
+}

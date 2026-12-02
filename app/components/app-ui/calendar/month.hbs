@@ -32,6 +32,21 @@
           data-test-calendar-day={{day.date}}
         >
           <span class="app-ui-calendar-month__number" aria-hidden="true" data-test-calendar-day-number>{{day.day}}</span>
+          {{#if @onAddIssue}}
+            <AppUi::Button
+              @variant="ghost"
+              @size="xs"
+              @iconOnly={{true}}
+              @aclContext="issue.create"
+              class="app-ui-calendar-month__add"
+              aria-label={{t "components.calendarMonth.addIssue" day=day.label}}
+              @onClick={{fn this.addIssue day.date}}
+              data-calendar-add
+              data-test-calendar-add={{day.date}}
+            >
+              <AppUi::Icon @name="plus" />
+            </AppUi::Button>
+          {{/if}}
           {{#if day.hasEvents}}
             <AppUi::Dropdown
               class="app-ui-calendar-month__more {{unless day.hiddenCount 'app-ui-calendar-month__more--quiet'}}"

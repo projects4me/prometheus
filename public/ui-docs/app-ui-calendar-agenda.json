@@ -8,6 +8,10 @@
     "events": { "type": "array", "required": false, "default": [], "description": "The events of utils/calendar/events.js: { id, kind, number, subject, status, start, end, assignee, milestone, projectCode, readOnly }, in date order" }
   },
   "events": {
+    "onAddIssue": {
+      "payload": [{ "name": "date", "type": "string", "description": "The day, YYYY-MM-DD" }],
+      "description": "The + of a day was pressed to add an issue on it; without it no + shows"
+    },
     "onSelectEvent": {
       "payload": [{ "name": "event", "type": "object", "description": "The event of the row that was tapped" }],
       "description": "A row that is not a link was tapped (read-only issues link to their page instead)"

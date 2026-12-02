@@ -40,6 +40,20 @@
               </span>
             </AppUi::Button>
           {{/if}}
+          {{#if (and @onAddIssue row.firstOfDay)}}
+            <AppUi::Button
+              @variant="ghost"
+              @size="xs"
+              @iconOnly={{true}}
+              @aclContext="issue.create"
+              class="app-ui-calendar-agenda__add"
+              aria-label={{t "components.calendarAgenda.addIssue" day=row.day}}
+              @onClick={{fn this.addIssue row.date}}
+              data-test-calendar-add={{row.date}}
+            >
+              <AppUi::Icon @name="plus" />
+            </AppUi::Button>
+          {{/if}}
         </li>
       {{/each}}
     </ul>

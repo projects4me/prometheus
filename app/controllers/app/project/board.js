@@ -14,6 +14,7 @@ import { issueStatusLabel } from 'prometheus/utils/issue-status/label';
 
 import { objectAt } from 'prometheus/utils/array/object-at';
 import { loadCollapsedLanes } from 'prometheus/utils/board/collapsed-lanes';
+import { issueCreateSection } from 'prometheus/utils/issue/create-metadata';
 import { pushRecords, removeRecord } from 'prometheus/utils/array/record-list';
 const SAVED_SEARCH_MESSAGES = 'views.app.issue.list.savedsearch';
 
@@ -108,103 +109,7 @@ export default class AppProjectBoardController extends ProjectRelated {
      */
     metadata = {
         sections: [
-            {
-                name: "issueCreate",
-                fields: [
-                    {
-                        name: "subject",
-                        validations: {
-                            default: {
-                                type: "string",
-                                rules: [
-                                    {
-                                        name: "required"
-                                    }
-                                ]
-                            }
-                        }
-                    },
-                    {
-                        name: "typeId",
-                        validations: {
-                            default: {
-                                type: "string",
-                                rules: [
-                                    {
-                                        name: "required"
-                                    }
-                                ]
-                            }
-                        }
-                    },
-                    {
-                        name: "statusId",
-                        validations: {
-                            default: {
-                                type: "string",
-                                rules: [
-                                    {
-                                        name: "required"
-                                    }
-                                ]
-                            }
-                        }
-                    },
-                    {
-                        name: "priority",
-                        validations: {
-                            default: {
-                                type: "string",
-                                rules: [
-                                    {
-                                        name: "required"
-                                    }
-                                ]
-                            }
-                        }
-                    },
-                    {
-                        name: "startDate",
-                        validations: {
-                            default: {
-                                type: "string",
-                                rules: [
-                                    {
-                                        name: "required"
-                                    }
-                                ]
-                            }
-                        }
-                    },
-                    {
-                        name: "endDate",
-                        validations: {
-                            default: {
-                                type: "string",
-                                rules: [
-                                    {
-                                        name: "required"
-                                    },
-                                    {
-                                        name: "test",
-                                        value: [
-                                            'end-date-greater-than-start-date',
-                                            this.intl.t(
-                                                'views.app.issue.create.validations.endDateGreaterThanStartDate'
-                                            ),
-                                            function(value) {
-                                                const endDate = new Date(value);
-                                                const startDate = new Date(this.parent.startDate);
-                                                return endDate > startDate;
-                                            }
-                                        ]
-                                    }
-                                ]
-                            }
-                        }
-                    }
-                ]
-            },
+            issueCreateSection(this.intl),
             {
                 name: "milestoneCreate",
                 fields: [

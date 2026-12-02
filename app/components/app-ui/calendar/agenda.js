@@ -58,8 +58,11 @@ export default class AppUiCalendarAgendaComponent extends Component {
 	 */
 	@cached
 	get rows() {
-		return agendaRows(this.date, this.args.events).map(({ event, date }) => ({
+		return agendaRows(this.date, this.args.events).map(({ event, date }, index, all) => ({
 			event,
+			date,
+			// The + to add an issue sits on the first row of each date
+			firstOfDay: index === 0 || all[index - 1].date !== date,
 			key: `${event.kind}-${event.id}-${event.start}`,
 			day: this.dayLabel(date),
 			text: event.number == null ? this.subjectText(event) : `#${event.number} ${event.subject}`,
@@ -68,6 +71,18 @@ export default class AppUiCalendarAgendaComponent extends Component {
 			isLink: event.kind === 'issue' && Boolean(event.readOnly) && Boolean(event.projectCode) && event.number != null,
 			projectCode: String(event.projectCode ?? '').toLowerCase()
 		}));
+	}
+
+	/**
+	 * Asks to add an issue on a date: the + of a date group.
+	 *
+	 * @method addIssue
+	 * @param {String} date `YYYY-MM-DD`
+	 * @action
+	 */
+	@action
+	addIssue(date) {
+		this.args.onAddIssue?.(date);
 	}
 
 	/**

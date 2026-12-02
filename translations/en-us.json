@@ -695,6 +695,7 @@
       "dismiss": "Dismiss message"
     },
     "calendarMonth": {
+      "addIssue": "Add an issue on {day}",
       "more": "+{count} more",
       "show": "Show the {count, plural, one {event} other {# events}} of {day}",
       "dayEvents": "{day}, {count, plural, one {# event} other {# events}}",
@@ -705,9 +706,11 @@
       "dates": "{start} – {end}"
     },
     "calendarAgenda": {
+      "addIssue": "Add an issue on {day}",
       "empty": "Nothing scheduled this month."
     },
     "calendarTimeGrid": {
+      "addIssue": "Add an issue on {day}",
       "allDay": "All day",
       "range": "{start} – {end}",
       "milestoneDue": "{name} due",

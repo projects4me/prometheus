@@ -2,17 +2,18 @@
  * Projects4Me Copyright (c) 2017. Licensing : http://legal.projects4.me/LICENSE.txt. Do not remove this line
  */
 
-import PrometheusController from 'prometheus/controllers/prometheus';
+import ProjectRelated from 'prometheus/controllers/prometheus/projectrelated';
 import { action } from '@ember/object';
+import { inject as controller } from '@ember/controller';
 import { tracked } from '@glimmer/tracking';
 import { service } from '@ember/service';
-import { inject as controller } from '@ember/controller';
 import UrlState from 'prometheus/utils/state/url-state';
 import AsyncResource from 'prometheus/utils/state/async-resource';
 import { toArray } from 'prometheus/utils/array/to-array';
 import { CALENDAR_PARAMS } from 'prometheus/utils/calendar/url-params';
 import { DEFAULT_VIEW, VIEWS, addDays, normalizeView, toCalendarDate, today, visibleRange } from 'prometheus/utils/calendar/range';
 import { calendarEvents, issueEventId } from 'prometheus/utils/calendar/events';
+import { issueCreateSection } from 'prometheus/utils/issue/create-metadata';
 import { issueRangeQuery, milestoneRangeQuery } from 'prometheus/utils/calendar/queries';
 import { shiftIssueDates } from 'prometheus/utils/calendar/shift-dates';
 import { formatCalendarDate } from 'prometheus/utils/calendar/format-date';
@@ -27,7 +28,7 @@ import { formatCalendarDate } from 'prometheus/utils/calendar/format-date';
  * @extends Prometheus
  * @author Hammad Hassan <gollomer@gmail.com>
  */
-export default class AppProjectCalendarController extends PrometheusController {
+export default class AppProjectCalendarController extends ProjectRelated {
     /**
      * @property queryParams
      * @type Array
@@ -115,6 +116,15 @@ export default class AppProjectCalendarController extends PrometheusController {
     @tracked savingEventIds = new Set();
 
     /**
+     * The validation metadata of the fields of the Add Issue dialog.
+     *
+     * @property metadata
+     * @type Object
+     * @protected
+     */
+    metadata = { sections: [issueCreateSection(this.intl)] };
+
+    /**
      * The project controller, for the members the edit sheet offers.
      *
      * @property projectController
@@ -165,6 +175,7 @@ export default class AppProjectCalendarController extends PrometheusController {
 
     constructor() {
         super(...arguments);
+        this.setupSchema();
         this.urlState.onChange(() => this.load());
     }
 
@@ -354,6 +365,7 @@ export default class AppProjectCalendarController extends PrometheusController {
     reset() {
         this.calendar.reset();
         this.editIssue = null;
+        this.addIssueDefaults = null;
         this.savingEventIds = new Set();
     }
 
@@ -521,6 +533,53 @@ export default class AppProjectCalendarController extends PrometheusController {
         let format = (day) => day && formatCalendarDate(this.intl.primaryLocale || 'en-us', day, { day: 'numeric', month: 'short', year: 'numeric' });
         let [start, end] = [issue.startDate, issue.endDate].map((value) => format(toCalendarDate(value)));
         return start && end && start !== end ? `${start} – ${end}` : (start ?? end);
+    }
+
+    /**
+     * The defaults of the issue the Add Issue dialog creates, or null when it is closed: the day clicked is its
+     * start and its end.
+     *
+     * @property addIssueDefaults
+     * @type Object
+     * @public
+     */
+    @tracked addIssueDefaults = null;
+
+    /**
+     * Opens the Add Issue dialog for a day.
+     *
+     * @method addIssue
+     * @param {String} date `YYYY-MM-DD`
+     * @action
+     */
+    @action addIssue(date) {
+        // The dialog's status field is read-only: a new issue starts in the first status of the workflow
+        let [status] = toArray(this.statuses).sort((a, b) => a.sortOrder - b.sortOrder);
+        this.addIssueDefaults = { startDate: date, endDate: date, statusId: status?.id, status: status?.name };
+    }
+
+    /**
+     * Closes the Add Issue dialog.
+     *
+     * @method closeAddIssue
+     * @action
+     */
+    @action closeAddIssue() {
+        this.addIssueDefaults = null;
+    }
+
+    /**
+     * Adds the issue the dialog created to the calendar, so it shows without a reload.
+     *
+     * @method issueCreated
+     * @param {Object} issue
+     * @action
+     */
+    @action issueCreated(issue) {
+        let value = this.calendar.value;
+        if (value) {
+            this.calendar.value = { ...value, issues: [...value.issues, issue] };
+        }
     }
 
     /**
