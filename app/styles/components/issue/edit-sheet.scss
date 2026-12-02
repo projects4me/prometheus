@@ -1,0 +1,61 @@
+// Issue::EditSheet (aprom-5210, lifted from the Gantt's edit sheet of aprom-5134): an AppUi::Modal that is a bottom
+// sheet on phones. From the tablet breakpoint down it is pinned to the bottom edge, as high as its content up to 90%
+// of the screen, and scrolls as one; above it, it is the normal modal. Scoped on the modal's root class, so it
+// overrides AppUi::Modal's phone layout (full screen).
+
+.app-ui-modal.issue-edit-sheet {
+  @include respond-below($p4m-bp-tablet) {
+    .app-ui-modal__dialog {
+      position: fixed;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      width: auto;
+      height: auto;
+      max-height: 90vh;
+      max-height: 90dvh;
+      margin: 0;
+      overflow-y: auto;
+    }
+
+    .app-ui-modal__content {
+      height: auto;
+      border-radius: var(--p4m-radius-card) var(--p4m-radius-card) var(--p4m-radius-none) var(--p4m-radius-none);
+    }
+
+    .app-ui-modal__body {
+      overflow-y: visible;
+    }
+  }
+
+  .issue-edit-sheet__subject {
+    margin-top: var(--p4m-space-5);
+    font-weight: var(--p4m-font-weight-600);
+    overflow-wrap: anywhere;
+  }
+
+  .issue-edit-sheet__dates {
+    display: flex;
+    gap: var(--p4m-space-10);
+
+    .form-field {
+      flex: 1;
+    }
+  }
+
+  .issue-edit-sheet__shift {
+    display: flex;
+    gap: var(--p4m-space-5);
+    margin: var(--p4m-space-10) 0 var(--p4m-space-5);
+
+    .app-ui-button {
+      flex: 1;
+      padding-right: var(--p4m-space-4);
+      padding-left: var(--p4m-space-4);
+    }
+  }
+
+  .issue-edit-sheet__muted {
+    color: var(--p4m-color-text-muted);
+  }
+}

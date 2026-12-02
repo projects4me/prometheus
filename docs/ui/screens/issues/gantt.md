@@ -104,7 +104,7 @@ and below the link handles.
   from a bar's handle to another bar, then pick how they relate." For the selected issue it opens today's
   `Issue::LinkIssueModal` (search and pick the other issue).
 - **Edit dates** (pencil in the left grid): opens the **Edit dates · #N** modal (`AppUi::Modal @size="sm"`; on phones
-  today's `AppUi::GanttChart::EditSheet` as a [bottom sheet](../../components/large-modal-and-bottom-sheet.md)):
+  today's `AppUi::GanttChart::EditSheet`, built on `Issue::EditSheet`, as a [bottom sheet](../../components/large-modal-and-bottom-sheet.md)):
   Start date and End date (`FormFields::FieldDate`), a warning callout when moving the end date moves dependent
   issues ("Moving the end date also moves #N, which is blocked by this issue."), a "Blocked by" list with Remove
   blocker (×) per row, and Save dates.

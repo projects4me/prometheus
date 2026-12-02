@@ -1,0 +1,40 @@
+<Developer::EntryHeader @entry={{@entry}} />
+<Developer::Entry @onReset={{this.reset}}>
+  <:demo as |log|>
+    <AppUi::Button @variant="primary" @onClick={{this.open}} data-test-demo-edit-sheet-open>Open edit sheet</AppUi::Button>
+    {{#if this.isOpen}}
+      <Issue::EditSheet
+        @issue={{this.issue}}
+        @statuses={{this.statuses}}
+        @members={{this.members}}
+        @milestones={{this.milestones}}
+        @datesOnly={{this.datesOnly}}
+        @progress={{if this.datesOnly 40}}
+        @onSave={{fn this.saveIssue log}}
+        @onComment={{fn this.comment log}}
+        @onSaved={{fn this.saved log}}
+        @onOpenIssue={{fn this.openIssue log}}
+        @onClose={{fn this.closed log}}
+        data-test-demo-edit-sheet
+      >
+        <:extra>
+          {{#if this.datesOnly}}
+            <AppUi::Box>
+              <:header>Caller section</:header>
+              <:body><p>The Gantt puts its Depends on and Blocks boxes here.</p></:body>
+            </AppUi::Box>
+          {{/if}}
+        </:extra>
+      </Issue::EditSheet>
+    {{/if}}
+  </:demo>
+  <:controls>
+    <div class="developer-field">
+      <label>state</label>
+      <Developer::StateSwitch @states={{this.states}} @value={{this.state}} @onChange={{this.setState}} />
+    </div>
+  </:controls>
+  <:docs>
+    <Developer::Docs @doc="issue-edit-sheet.md" />
+  </:docs>
+</Developer::Entry>

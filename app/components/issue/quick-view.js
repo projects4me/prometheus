@@ -9,7 +9,7 @@ import { service } from '@ember/service';
 import { modifier } from 'ember-modifier';
 import { toArray } from 'prometheus/utils/array/to-array';
 import format from 'prometheus/utils/data/format';
-import { issueStatusLabel } from 'prometheus/utils/issue-status/label';
+import { statusOptions, assigneeOptions, milestoneOptions } from 'prometheus/utils/issue/issue-field-options';
 import QuickViewData, { COMMENT_LIMIT, LINK_LIMIT } from 'prometheus/utils/issue/quick-view-data';
 import {
     QUICK_VIEW_FIELDS, SAVED_FIELDS, readField, applyField, snapshotField, restoreField, isLinkConflict
@@ -317,7 +317,7 @@ export default class IssueQuickViewComponent extends Component {
      * @public
      */
     get statusOptions() {
-        return this.statuses.map((status) => ({ value: status.name, label: issueStatusLabel(this.intl, status.name) }));
+        return statusOptions(this.intl, this.statuses);
     }
 
     /**
@@ -328,9 +328,7 @@ export default class IssueQuickViewComponent extends Component {
      * @public
      */
     get assigneeOptions() {
-        return toArray(this.args.members)
-            .filter((member) => !member.accountStatus || member.accountStatus === 'active')
-            .map((member) => ({ value: String(member.id), label: member.name, isAgent: member.type === 'agent' }));
+        return assigneeOptions(this.args.members);
     }
 
     /**
@@ -348,7 +346,7 @@ export default class IssueQuickViewComponent extends Component {
      * @public
      */
     get milestoneOptions() {
-        return toArray(this.args.milestones).map((milestone) => ({ value: String(milestone.id), label: milestone.name }));
+        return milestoneOptions(this.args.milestones);
     }
 
     /**

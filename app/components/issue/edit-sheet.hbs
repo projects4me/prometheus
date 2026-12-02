@@ -1,0 +1,85 @@
+<AppUi::Modal
+  @title="components.issueEditSheet.title"
+  @titleParams={{hash number=@issue.issueNumber}}
+  @closeLabel="global.form.cancel"
+  @confirmLabel={{or @saveLabel "components.issueEditSheet.save"}}
+  @confirm={{this.save}}
+  @disableSaveBtn={{this.cannotSave}}
+  @leftLabel="components.issueEditSheet.openIssue"
+  @leftAction={{this.openIssue}}
+  @onClose={{@onClose}}
+  @containerClass={{this.containerClass}}
+  data-test-issue-edit-sheet
+  ...attributes
+>
+  <div class="issue-edit-sheet__head">
+    <AppUi::StatusLabel @status={{@issue.status}} />
+    {{#if @progress}}
+      <span class="issue-edit-sheet__muted" data-test-issue-edit-progress>{{t "components.issueEditSheet.done" percent=@progress}}</span>
+    {{/if}}
+    <div class="issue-edit-sheet__subject" data-test-issue-edit-subject>{{@issue.subject}}</div>
+  </div>
+
+  {{#if this.message}}
+    <AppUi::Callout @variant="danger" data-test-issue-edit-error>{{this.message}}</AppUi::Callout>
+  {{/if}}
+
+  <div class="issue-edit-sheet__dates">
+    <FormFields::FieldDate @value={{this.startDate}} @update={{this.setStart}} @label={{t "components.issueEditSheet.start"}} @data-field="issueEdit.startDate" />
+    <FormFields::FieldDate @value={{this.endDate}} @update={{this.setEnd}} @label={{t "components.issueEditSheet.end"}} @data-field="issueEdit.endDate" />
+  </div>
+  <div class="issue-edit-sheet__shift">
+    {{#each this.shifts as |shift|}}
+      <AppUi::Button @variant="default" data-test-issue-edit-shift={{shift.days}} @onClick={{fn this.shift shift.days}}>{{t (concat "components.issueEditSheet." shift.key)}}</AppUi::Button>
+    {{/each}}
+  </div>
+  <p class="issue-edit-sheet__muted" data-test-issue-edit-duration>{{this.duration}}</p>
+
+  {{#if this.showFields}}
+    <div class="issue-edit-sheet__fields">
+      <FormFields::FieldRelate
+        @label={{t "components.issueEditSheet.status"}}
+        @placeholder={{t "components.issueEditSheet.status"}}
+        @options={{this.statusOptions}}
+        @selected={{this.selectedStatus}}
+        @searchField="label"
+        @onchange={{fn this.setOption "status"}}
+        @relateType="relate-status"
+        @data-field="issueEdit.status"
+      />
+      <FormFields::FieldRelate
+        @label={{t "components.issueEditSheet.assignee"}}
+        @placeholder={{t "components.issueEditSheet.selectAssignee"}}
+        @options={{this.assigneeOptions}}
+        @selected={{this.selectedAssignee}}
+        @searchEnabled={{true}}
+        @searchField="label"
+        @allowClear={{true}}
+        @onchange={{fn this.setOption "assignee"}}
+        @relateType="relate-user"
+        @data-field="issueEdit.assignee"
+      />
+      <FormFields::FieldRelate
+        @label={{t "components.issueEditSheet.milestone"}}
+        @placeholder={{t "components.issueEditSheet.selectMilestone"}}
+        @options={{this.milestoneOptions}}
+        @selected={{this.selectedMilestone}}
+        @searchEnabled={{true}}
+        @searchField="label"
+        @allowClear={{true}}
+        @onchange={{fn this.setOption "milestone"}}
+        @relateType="relate-simple"
+        @data-field="issueEdit.milestone"
+      />
+      <FormFields::FieldTextArea
+        @label={{t "components.issueEditSheet.comment"}}
+        @placeholder={{t "components.issueEditSheet.commentPlaceholder"}}
+        @value={{this.comment}}
+        @onInput={{this.setComment}}
+        @data-field="issueEdit.comment"
+      />
+    </div>
+  {{/if}}
+
+  {{yield to="extra"}}
+</AppUi::Modal>

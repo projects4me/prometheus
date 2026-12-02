@@ -1,59 +1,7 @@
-// AppUi::GanttChart::EditSheet (aprom-5134): an AppUi::Modal that is a bottom sheet on phones. From the tablet
-// breakpoint down it is pinned to the bottom edge, as high as its content up to 90% of the screen, and scrolls as
-// one; above it, it is the normal modal. Scoped on the modal's root class, so it overrides AppUi::Modal's phone
-// layout (full screen).
+// AppUi::GanttChart::EditSheet (aprom-5134): the Depends on / Blocks sections it puts in Issue::EditSheet's
+// <:extra> block. The sheet itself is styled by components/issue/edit-sheet.scss.
 
 .app-ui-modal.gantt-edit-sheet {
-  @include respond-below($p4m-bp-tablet) {
-    .app-ui-modal__dialog {
-      position: fixed;
-      right: 0;
-      bottom: 0;
-      left: 0;
-      width: auto;
-      height: auto;
-      max-height: 90vh;
-      max-height: 90dvh;
-      margin: 0;
-      overflow-y: auto;
-    }
-
-    .app-ui-modal__content {
-      height: auto;
-      border-radius: var(--p4m-radius-card) var(--p4m-radius-card) var(--p4m-radius-none) var(--p4m-radius-none);
-    }
-
-    .app-ui-modal__body {
-      overflow-y: visible;
-    }
-  }
-
-  .gantt-edit-sheet-subject {
-    margin-top: var(--p4m-space-5);
-    font-weight: 600;
-  }
-
-  .gantt-edit-sheet-dates {
-    display: flex;
-    gap: 10px;
-
-    .form-field {
-      flex: 1;
-    }
-  }
-
-  .gantt-edit-sheet-shift {
-    display: flex;
-    gap: 5px;
-    margin: 10px 0 5px;
-
-    .app-ui-button {
-      flex: 1;
-      padding-right: 4px;
-      padding-left: 4px;
-    }
-  }
-
   .gantt-edit-sheet-muted {
     color: var(--p4m-color-text-muted);
   }
@@ -62,6 +10,6 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 3px 0;
+    padding: var(--p4m-space-3) 0;
   }
 }

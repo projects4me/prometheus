@@ -1,67 +1,46 @@
-<AppUi::Modal
-  @title="views.app.gantt.editSheet.title"
-  @titleParams={{hash number=@issue.issueNumber}}
-  @closeLabel="global.form.cancel"
-  @confirmLabel="views.app.gantt.editSheet.save"
-  @confirm={{this.save}}
-  @disableSaveBtn={{this.cannotSave}}
-  @leftLabel="views.app.gantt.editSheet.openIssue"
-  @leftAction={{this.openIssue}}
+<Issue::EditSheet
+  @issue={{@issue}}
+  @datesOnly={{true}}
+  @progress={{this.progress}}
+  @saveLabel="views.app.gantt.editSheet.save"
+  @error={{this.error}}
+  @onSave={{this.saveDates}}
+  @saveErrorKey="views.app.gantt.issue.updateError"
+  @onOpenIssue={{@onOpenIssue}}
   @onClose={{@onClose}}
   @containerClass="gantt-edit-sheet"
   data-test-gantt-edit-sheet
 >
-  <div class="gantt-edit-sheet-head">
-    <AppUi::StatusLabel @status={{@issue.status}} />
-    {{#if this.progress}}
-      <span class="gantt-edit-sheet-muted" data-test-gantt-edit-progress>{{t "views.app.gantt.editSheet.done" percent=this.progress}}</span>
-    {{/if}}
-    <div class="gantt-edit-sheet-subject" data-test-gantt-edit-subject>{{@issue.subject}}</div>
-  </div>
-
-  {{#if this.error}}
-    <AppUi::Callout @variant="danger" data-test-gantt-edit-error>{{this.error}}</AppUi::Callout>
-  {{/if}}
-
-  <div class="gantt-edit-sheet-dates">
-    <FormFields::FieldDate @value={{this.startDate}} @update={{this.setStart}} @label={{t "views.app.gantt.editSheet.start"}} @data-field="ganttEdit.startDate" />
-    <FormFields::FieldDate @value={{this.endDate}} @update={{this.setEnd}} @label={{t "views.app.gantt.editSheet.end"}} @data-field="ganttEdit.endDate" />
-  </div>
-  <div class="gantt-edit-sheet-shift">
-    {{#each this.shifts as |shift|}}
-      <AppUi::Button @variant="default" data-test-gantt-edit-shift={{shift.days}} @onClick={{fn this.shift shift.days}}>{{t (concat "views.app.gantt.editSheet." shift.key)}}</AppUi::Button>
-    {{/each}}
-  </div>
-  <p class="gantt-edit-sheet-muted" data-test-gantt-edit-duration>{{this.duration}}</p>
-
-  <AppUi::Box class="gantt-edit-sheet-depends">
-    <:header>{{t "views.app.gantt.editSheet.dependsOn"}}</:header>
-    <:body>
-      {{#each this.blockers key="link.id" as |row|}}
-        <div class="gantt-edit-sheet-link" data-test-gantt-edit-blocker={{row.issue.id}}>
-          <span><strong>{{call this.label row.issue}}</strong> {{row.issue.subject}}</span>
-          <AppUi::Button @variant="ghost" @size="xs" @iconOnly={{true}} aria-label={{t "views.app.gantt.editSheet.removeDependency"}} data-test-gantt-edit-remove={{row.issue.id}} @onClick={{fn this.remove row.link}}><AppUi::Icon @name="times" /></AppUi::Button>
-        </div>
-      {{else}}
-        <p class="gantt-edit-sheet-muted" data-test-gantt-edit-no-blockers>{{t "views.app.gantt.editSheet.noBlockers"}}</p>
-      {{/each}}
-      <AppUi::Button @variant="default" data-test-gantt-edit-add @onClick={{this.openLink}}>{{t "views.app.gantt.editSheet.addDependency"}}</AppUi::Button>
-    </:body>
-  </AppUi::Box>
-
-  {{#if this.blocked.length}}
-    <AppUi::Box class="gantt-edit-sheet-blocks">
-      <:header>{{t "views.app.gantt.editSheet.blocks"}}</:header>
+  <:extra>
+    <AppUi::Box class="gantt-edit-sheet-depends">
+      <:header>{{t "views.app.gantt.editSheet.dependsOn"}}</:header>
       <:body>
-        {{#each this.blocked as |issue|}}
-          <div class="gantt-edit-sheet-link" data-test-gantt-edit-blocked={{issue.id}}>
-            <span><strong>{{call this.label issue}}</strong> {{issue.subject}}</span>
+        {{#each this.blockers key="link.id" as |row|}}
+          <div class="gantt-edit-sheet-link" data-test-gantt-edit-blocker={{row.issue.id}}>
+            <span><strong>{{call this.label row.issue}}</strong> {{row.issue.subject}}</span>
+            <AppUi::Button @variant="ghost" @size="xs" @iconOnly={{true}} aria-label={{t "views.app.gantt.editSheet.removeDependency"}} data-test-gantt-edit-remove={{row.issue.id}} @onClick={{fn this.remove row.link}}><AppUi::Icon @name="times" /></AppUi::Button>
           </div>
+        {{else}}
+          <p class="gantt-edit-sheet-muted" data-test-gantt-edit-no-blockers>{{t "views.app.gantt.editSheet.noBlockers"}}</p>
         {{/each}}
+        <AppUi::Button @variant="default" data-test-gantt-edit-add @onClick={{this.openLink}}>{{t "views.app.gantt.editSheet.addDependency"}}</AppUi::Button>
       </:body>
     </AppUi::Box>
-  {{/if}}
-</AppUi::Modal>
+
+    {{#if this.blocked.length}}
+      <AppUi::Box class="gantt-edit-sheet-blocks">
+        <:header>{{t "views.app.gantt.editSheet.blocks"}}</:header>
+        <:body>
+          {{#each this.blocked as |issue|}}
+            <div class="gantt-edit-sheet-link" data-test-gantt-edit-blocked={{issue.id}}>
+              <span><strong>{{call this.label issue}}</strong> {{issue.subject}}</span>
+            </div>
+          {{/each}}
+        </:body>
+      </AppUi::Box>
+    {{/if}}
+  </:extra>
+</Issue::EditSheet>
 
 {{#if this.showLink}}
   <Issue::LinkIssueModal @issue={{@issue}} @relation="blockedBy" @onLinked={{this.linked}} @onClose={{this.closeLink}} />
