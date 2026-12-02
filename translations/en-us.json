@@ -877,7 +877,8 @@
         "error": "An error occurred while sending the email, please try again",
         "success": "Reset link has been sent to your email address",
         "sendLink": "Send Reset Link",
-        "backToSignin": "Back to Sign in"
+        "backToSignin": "Back to Sign in",
+        "linkExpired": "That reset link has expired. Ask for a new one."
       },
       "resetPassword": {
         "heading": "Choose a new password",

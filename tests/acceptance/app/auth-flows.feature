@@ -44,3 +44,14 @@ Feature: App | auth flows
     And The app is reloaded at the root URL
     When User navigates to authenticated route
     Then User is redirected to signin route
+
+  Scenario: An invalid reset link shows the expired-link message and a way to request a new one
+
+    Given There is no pre-existing data
+    And default scenario is loaded
+    And User is not logged in
+    And The API rejects the reset token with a 401
+    When User opens the reset password link with an invalid token
+    Then User is sent to the signin route
+    And The expired reset link message is shown
+    And The reset link request form is open

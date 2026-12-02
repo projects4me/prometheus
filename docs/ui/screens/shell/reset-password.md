@@ -82,8 +82,8 @@ Both steps use the same card as [Sign in](sign-in.md): the brand row, a [Box](..
 
 **Built (aprom-5166).** Both steps use the sign-in card (`AppUi::Box`, `.auth-page`). The request step is still the
 `forgetPassword` state of `signin`; the set step is `reset-password.hbs`. Success and failure still use the Messenger
-posts from the controllers; the success and error callouts, the "Sending…" state and the expired-link info callout
-are not built yet.
+posts from the controllers; the success and error callouts and the "Sending…" state are not built yet.
+The expired-link info callout is built (aprom-5236): the request step opens with it.
 
 ## New (needs its own issue)
 None.

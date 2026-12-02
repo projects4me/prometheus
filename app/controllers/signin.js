@@ -70,6 +70,17 @@ export default class SignInController extends PrometheusCreateController {
     @tracked forgetPassword = false;
 
     /**
+     * Whether the user arrived from a reset link that is invalid or expired.
+     * Shows the info callout on the request step. Cleared when the step closes.
+     *
+     * @property resetLinkExpired
+     * @type Boolean
+     * @for SigninController
+     * @public
+     */
+    @tracked resetLinkExpired = false;
+
+    /**
      * This property is used to store user's forget password email.
      *
      * @property email
@@ -301,6 +312,7 @@ export default class SignInController extends PrometheusCreateController {
     @action toggleForgetPassword(event) {
         event?.preventDefault?.();
         this.forgetPassword = !this.forgetPassword;
+        this.resetLinkExpired = false;
     }
 
     /**
