@@ -275,3 +275,8 @@
     opacity: 1;
   }
 }
+
+// A shared calendar's issue (another project of the workspace): faint and read-only (aprom-5215).
+.app-ui-calendar-time-grid__event--shared {
+  opacity: 0.6;
+}

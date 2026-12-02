@@ -16,53 +16,70 @@
     {{/if}}
     <AppUi::Box @variant="primary" @noPadding={{true}}>
       <:body>
-        {{#if this.querySchema}}
-          <div class="calendar__search" data-test-calendar-search>
-            <SavedSearch::CompactBar
-              @linear={{true}}
-              @schema={{this.querySchema}}
-              @query={{this.query}}
-              @savedSearches={{this.savedsearches}}
-              @activeSavedSearchId={{this.searchId}}
-              @relatedTo="issue"
-              @projectId={{this.trackedProject.id}}
-              @aclContext="issue.read"
-              @onApply={{this.applyQuery}}
-              @onSavedSearchChange={{this.selectSavedSearch}}
+        <div class="calendar__layout">
+          <aside class="calendar__calendars" aria-label={{t "views.app.calendar.calendars.label"}} data-test-calendar-side-list>
+            <Calendar::WorkspaceCalendars
+              @ownCalendar={{this.ownCalendar}}
+              @rows={{this.calendarRows}}
+              @page={{this.calendarsPage}}
+              @listError={{this.calendarsListError}}
+              @onToggle={{this.toggleCalendar}}
+              @onRetry={{this.retryCalendar}}
+              @onRetryList={{this.retryCalendars}}
+              @onPageChange={{this.changeCalendarsPage}}
             />
+          </aside>
+          <div class="calendar__content">
+            {{#if this.querySchema}}
+              <div class="calendar__search" data-test-calendar-search>
+                <SavedSearch::CompactBar
+                  @linear={{true}}
+                  @schema={{this.querySchema}}
+                  @query={{this.query}}
+                  @savedSearches={{this.savedsearches}}
+                  @activeSavedSearchId={{this.searchId}}
+                  @relatedTo="issue"
+                  @projectId={{this.trackedProject.id}}
+                  @aclContext="issue.read"
+                  @onApply={{this.applyQuery}}
+                  @onSavedSearchChange={{this.selectSavedSearch}}
+                />
+              </div>
+            {{/if}}
+            <div class="calendar__toolbar" data-test-calendar-toolbar>
+              <div class="calendar__nav">
+                <AppUi::Button @variant="ghost" @iconOnly={{true}} aria-label={{t "views.app.calendar.previous"}} data-test-calendar-previous @onClick={{fn this.step -1}}>
+                  <AppUi::Icon @name="chevron-left" />
+                </AppUi::Button>
+                <AppUi::Button @variant="ghost" @iconOnly={{true}} aria-label={{t "views.app.calendar.next"}} data-test-calendar-next @onClick={{fn this.step 1}}>
+                  <AppUi::Icon @name="chevron-right" />
+                </AppUi::Button>
+                <h2 class="calendar__title" data-test-calendar-title>{{this.rangeTitle}}</h2>
+                <AppUi::Button @variant="default" @size="sm" data-test-calendar-today @onClick={{this.goToday}}>{{t "views.app.calendar.today"}}</AppUi::Button>
+              </div>
+              <AppUi::Button @variant="default" @size="sm" class="calendar__calendars-button" data-test-calendar-calendars-button @onClick={{this.openCalendars}}>{{t "views.app.calendar.calendars.button" count=this.calendarCount}}</AppUi::Button>
+              <div class="app-ui-button-group app-ui-button-group--segmented calendar__views" role="group" aria-label={{t "views.app.calendar.views.label"}} data-test-calendar-views>
+                {{#each this.views as |name|}}
+                  <AppUi::Button @variant="default" @size="sm" class={{if (eq this.activeView name) "is-selected"}} aria-pressed={{if (eq this.activeView name) "true" "false"}} data-test-calendar-view={{name}} @onClick={{fn this.setView name}}>{{t (concat "views.app.calendar.views." name)}}</AppUi::Button>
+                {{/each}}
+              </div>
+            </div>
+            <div class="calendar__view {{if this.isLoading 'calendar__view--loading'}}" aria-busy={{if this.isLoading "true" "false"}} data-test-calendar-view-area>
+              {{#if this.loadError}}
+                <AppUi::EmptyState @icon="exclamation-triangle" @message={{t "views.app.calendar.error"}} data-test-calendar-error>
+                  <:action>
+                    <AppUi::Button @variant="default" @size="sm" data-test-calendar-retry @onClick={{this.retry}}>{{t "views.app.calendar.retry"}}</AppUi::Button>
+                  </:action>
+                </AppUi::EmptyState>
+              {{else if this.useAgenda}}
+                <AppUi::Calendar::Agenda @date={{this.activeDate}} @events={{this.events}} @onSelectEvent={{this.openEvent}} @onAddIssue={{this.addIssue}} />
+              {{else if (eq this.activeView "month")}}
+                <AppUi::Calendar::Month @date={{this.activeDate}} @events={{this.events}} @onSelectEvent={{this.openEvent}} @onMoveEvent={{this.moveEvent}} @onAddIssue={{this.addIssue}} />
+              {{else}}
+                <AppUi::Calendar::TimeGrid @days={{if (eq this.activeView "week") 7 1}} @date={{this.activeDate}} @events={{this.events}} @onSelectEvent={{this.openEvent}} @onMoveEvent={{this.moveEvent}} @onAddIssue={{this.addIssue}} />
+              {{/if}}
+            </div>
           </div>
-        {{/if}}
-        <div class="calendar__toolbar" data-test-calendar-toolbar>
-          <div class="calendar__nav">
-            <AppUi::Button @variant="ghost" @iconOnly={{true}} aria-label={{t "views.app.calendar.previous"}} data-test-calendar-previous @onClick={{fn this.step -1}}>
-              <AppUi::Icon @name="chevron-left" />
-            </AppUi::Button>
-            <AppUi::Button @variant="ghost" @iconOnly={{true}} aria-label={{t "views.app.calendar.next"}} data-test-calendar-next @onClick={{fn this.step 1}}>
-              <AppUi::Icon @name="chevron-right" />
-            </AppUi::Button>
-            <h2 class="calendar__title" data-test-calendar-title>{{this.rangeTitle}}</h2>
-            <AppUi::Button @variant="default" @size="sm" data-test-calendar-today @onClick={{this.goToday}}>{{t "views.app.calendar.today"}}</AppUi::Button>
-          </div>
-          <div class="app-ui-button-group app-ui-button-group--segmented calendar__views" role="group" aria-label={{t "views.app.calendar.views.label"}} data-test-calendar-views>
-            {{#each this.views as |name|}}
-              <AppUi::Button @variant="default" @size="sm" class={{if (eq this.activeView name) "is-selected"}} aria-pressed={{if (eq this.activeView name) "true" "false"}} data-test-calendar-view={{name}} @onClick={{fn this.setView name}}>{{t (concat "views.app.calendar.views." name)}}</AppUi::Button>
-            {{/each}}
-          </div>
-        </div>
-        <div class="calendar__view {{if this.isLoading 'calendar__view--loading'}}" aria-busy={{if this.isLoading "true" "false"}} data-test-calendar-view-area>
-          {{#if this.loadError}}
-            <AppUi::EmptyState @icon="exclamation-triangle" @message={{t "views.app.calendar.error"}} data-test-calendar-error>
-              <:action>
-                <AppUi::Button @variant="default" @size="sm" data-test-calendar-retry @onClick={{this.retry}}>{{t "views.app.calendar.retry"}}</AppUi::Button>
-              </:action>
-            </AppUi::EmptyState>
-          {{else if this.useAgenda}}
-            <AppUi::Calendar::Agenda @date={{this.activeDate}} @events={{this.events}} @onSelectEvent={{this.openEvent}} @onAddIssue={{this.addIssue}} />
-          {{else if (eq this.activeView "month")}}
-            <AppUi::Calendar::Month @date={{this.activeDate}} @events={{this.events}} @onSelectEvent={{this.openEvent}} @onMoveEvent={{this.moveEvent}} @onAddIssue={{this.addIssue}} />
-          {{else}}
-            <AppUi::Calendar::TimeGrid @days={{if (eq this.activeView "week") 7 1}} @date={{this.activeDate}} @events={{this.events}} @onSelectEvent={{this.openEvent}} @onMoveEvent={{this.moveEvent}} @onAddIssue={{this.addIssue}} />
-          {{/if}}
         </div>
       </:body>
     </AppUi::Box>
@@ -82,6 +99,20 @@
       @onCreated={{this.issueCreated}}
       @onClose={{this.closeAddIssue}}
     />
+  {{/if}}
+  {{#if this.calendarsOpen}}
+    <AppUi::Modal @title="views.app.calendar.calendars.title" @closeLabel="global.form.close" @onClose={{this.closeCalendars}} data-test-calendar-calendars-sheet>
+      <Calendar::WorkspaceCalendars
+        @ownCalendar={{this.ownCalendar}}
+        @rows={{this.calendarRows}}
+        @page={{this.calendarsPage}}
+        @listError={{this.calendarsListError}}
+        @onToggle={{this.toggleCalendar}}
+        @onRetry={{this.retryCalendar}}
+        @onRetryList={{this.retryCalendars}}
+        @onPageChange={{this.changeCalendarsPage}}
+      />
+    </AppUi::Modal>
   {{/if}}
   {{#if this.editIssue}}
     <Issue::EditSheet

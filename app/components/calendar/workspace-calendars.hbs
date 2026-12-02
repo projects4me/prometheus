@@ -1,0 +1,53 @@
+<div class="calendar-workspace-calendars" data-test-calendar-workspace-calendars ...attributes>
+  <p class="calendar-workspace-calendars__label">{{t "components.calendarWorkspaceCalendars.thisProject"}}</p>
+  <div class="calendar-workspace-calendars__row" data-test-calendar-own-calendar>
+    <FormFields::FieldCheckbox
+      @size="sm"
+      @label={{t "components.calendarWorkspaceCalendars.project" name=@ownCalendar.name code=@ownCalendar.code}}
+      @checked={{true}}
+      @disabled={{true}}
+    />
+  </div>
+  {{#if (or @rows.length @listError)}}
+    <p class="calendar-workspace-calendars__label">{{t "components.calendarWorkspaceCalendars.workspace"}}</p>
+    <ul class="calendar-workspace-calendars__list">
+      {{#each @rows key="code" as |row|}}
+        <li class="calendar-workspace-calendars__row" data-test-calendar-shared-row={{row.code}}>
+          <FormFields::FieldCheckbox
+            @size="sm"
+            @label={{t "components.calendarWorkspaceCalendars.project" name=row.name code=row.code}}
+            @checked={{row.checked}}
+            @select={{fn this.toggle row.code}}
+            data-test-calendar-shared-toggle={{row.code}}
+          />
+          {{#if (and row.checked row.failed)}}
+            <AppUi::Callout @variant="warning" data-test-calendar-shared-error={{row.code}}>
+              <:default>{{t "components.calendarWorkspaceCalendars.failed" code=row.code}}</:default>
+              <:actions>
+                <AppUi::Button @variant="link" @size="xs" @onClick={{fn @onRetry row.code}} data-test-calendar-shared-retry={{row.code}}>{{t "components.calendarWorkspaceCalendars.retry"}}</AppUi::Button>
+              </:actions>
+            </AppUi::Callout>
+          {{/if}}
+        </li>
+      {{/each}}
+    </ul>
+    {{#if @listError}}
+      <AppUi::Callout @variant="warning" data-test-calendar-shared-list-error>
+        <:default>{{t "components.calendarWorkspaceCalendars.listFailed"}}</:default>
+        <:actions>
+          <AppUi::Button @variant="link" @size="xs" @onClick={{@onRetryList}} data-test-calendar-shared-list-retry>{{t "components.calendarWorkspaceCalendars.retry"}}</AppUi::Button>
+        </:actions>
+      </AppUi::Callout>
+    {{/if}}
+    {{#if this.hasPages}}
+      <AppUi::Pager
+        @offset={{@page.offset}}
+        @limit={{@page.limit}}
+        @hasMore={{@page.hasMore}}
+        @count={{@page.count}}
+        @onPageChange={{@onPageChange}}
+        data-test-calendar-shared-pager
+      />
+    {{/if}}
+  {{/if}}
+</div>

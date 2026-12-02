@@ -2,7 +2,7 @@
   {{#if this.rows.length}}
     <ul class="app-ui-calendar-agenda__list">
       {{#each this.rows key="key" as |row|}}
-        <li class="app-ui-calendar-agenda__item" data-test-calendar-agenda-row={{row.event.id}}>
+        <li class="app-ui-calendar-agenda__item {{if row.event.shared 'app-ui-calendar-agenda__item--shared'}}" data-test-calendar-agenda-row={{row.event.id}}>
           {{#if row.isLink}}
             <LinkTo @route="app.project.issue.page" @models={{array row.projectCode row.event.number}} class="app-ui-calendar-agenda__row" data-test-calendar-agenda-link={{row.event.id}}>
               <span class="app-ui-calendar-agenda__day" data-test-calendar-agenda-day>{{row.day}}</span>

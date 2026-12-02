@@ -10,6 +10,7 @@ import { htmlSafe } from '@ember/template';
 import { toCalendarDate, today } from 'prometheus/utils/calendar/range';
 import { TIME_GRID_HOURS, plannedSchedule, timeGridDays, timeLayout } from 'prometheus/utils/calendar/time-layout';
 import { eventTint } from 'prometheus/utils/calendar/status-tint';
+import { issueEventText } from 'prometheus/utils/calendar/events';
 import { WORK_DAY_START_HOUR, dayStart, isWorkingDay } from 'prometheus/utils/gantt/working-time';
 import { issueStatusLabel } from 'prometheus/utils/issue-status/label';
 import { formatCalendarDate } from 'prometheus/utils/calendar/format-date';
@@ -284,7 +285,8 @@ export default class AppUiCalendarTimeGridComponent extends Component {
 	}
 
 	/**
-	 * The one-line text of an event: "#N subject" for an issue, "<name> due" for a milestone.
+	 * The one-line text of an event: "#N subject" for an issue ("CODE-N subject" for a shared calendar's), "<name>
+	 * due" for a milestone.
 	 *
 	 * @method eventText
 	 * @param {Object} event
@@ -295,7 +297,7 @@ export default class AppUiCalendarTimeGridComponent extends Component {
 		if (event.kind === 'milestone') {
 			return this.intl.t('components.calendarTimeGrid.milestoneDue', { name: event.subject });
 		}
-		return event.number === null || event.number === undefined ? event.subject : `#${event.number} ${event.subject}`;
+		return issueEventText(event);
 	}
 
 	/**
@@ -311,6 +313,9 @@ export default class AppUiCalendarTimeGridComponent extends Component {
 	eventTooltip(event, plan) {
 		let t = (key, values) => this.intl.t(`components.calendarTimeGrid.${key}`, values);
 		let lines = [this.eventText(event)];
+		if (event.shared && event.projectName) {
+			lines.push(t('project', { name: event.projectName }));
+		}
 		if (event.status) {
 			lines.push(t('status', { status: issueStatusLabel(this.intl, event.status) }));
 		}

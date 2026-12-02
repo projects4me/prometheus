@@ -703,7 +703,16 @@
       "status": "Status: {status}",
       "assignee": "Assignee: {name}",
       "milestone": "Milestone: {name}",
-      "dates": "{start} – {end}"
+      "dates": "{start} – {end}",
+      "project": "Project: {name}"
+    },
+    "calendarWorkspaceCalendars": {
+      "thisProject": "This project",
+      "workspace": "Workspace calendars",
+      "project": "{name} ({code})",
+      "failed": "Couldn't load the calendar of {code}.",
+      "listFailed": "Couldn't load the projects of the workspace.",
+      "retry": "Try again"
     },
     "calendarAgenda": {
       "addIssue": "Add an issue on {day}",
@@ -719,7 +728,8 @@
       "milestone": "Milestone: {name}",
       "dates": "{start} – {end}",
       "planned": "Planned: {start} – {end}",
-      "unplanned": "Not planned"
+      "unplanned": "Not planned",
+      "project": "Project: {name}"
     },
     "splitView": {
       "back": "Back",
@@ -2926,6 +2936,11 @@
         "empty": "Nothing is scheduled in this range. Issues and milestones with dates show up here.",
         "error": "Couldn't load the calendar",
         "retry": "Try again",
+        "calendars": {
+          "label": "Calendars",
+          "title": "Calendars",
+          "button": "Calendars ({count})"
+        },
         "move": {
           "saving": "Moving issue #{issueNumber}...",
           "saved": "Issue #{issueNumber} moved to {dates}",

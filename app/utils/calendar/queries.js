@@ -59,6 +59,60 @@ function isBalanced(search) {
 }
 
 /**
+ * A value put into a workspace project query as is: an id or a project code. Anything else would change the
+ * query, so it throws.
+ *
+ * @function queryToken
+ * @param {String|Number} value
+ * @returns {String}
+ * @private
+ */
+function queryToken(value) {
+	let token = String(value ?? '');
+	if (!/^[A-Za-z0-9_-]+$/.test(token)) {
+		throw new Error(`Not a valid id or project code: ${token}`);
+	}
+	return token;
+}
+
+/**
+ * One page of the other projects of a workspace, by name, for the shared calendars list. Gaia returns only the
+ * projects the user may read.
+ *
+ * @function workspaceProjectsQuery
+ * @param {String} workspaceId
+ * @param {String} projectId this project, left out
+ * @param {Number} [page=1]
+ * @returns {Object} the `store.query('project', …)` options, without the limit
+ */
+export function workspaceProjectsQuery(workspaceId, projectId, page = 1) {
+	return {
+		query: `((Project.workspaceId : ${queryToken(workspaceId)}) AND (Project.id !: ${queryToken(projectId)}))`,
+		fields: 'Project.id,Project.name,Project.shortCode,Project.workspaceId',
+		sort: 'Project.name',
+		order: 'asc',
+		page: Math.max(1, Number(page) || 1)
+	};
+}
+
+/**
+ * The project of the workspace with a code, for a ticked shared calendar that is not on the loaded page of the
+ * list. The ids and the code may only hold letters, digits, `_` and `-`; anything else throws.
+ *
+ * @function workspaceProjectByCodeQuery
+ * @param {String} workspaceId
+ * @param {String} code
+ * @returns {Object} the `store.query('project', …)` options
+ */
+export function workspaceProjectByCodeQuery(workspaceId, code) {
+	return {
+		query: `((Project.workspaceId : ${queryToken(workspaceId)}) AND (Project.shortCode : ${queryToken(code)}))`,
+		fields: 'Project.id,Project.name,Project.shortCode,Project.workspaceId',
+		limit: 1
+	};
+}
+
+/**
  * The milestones of a project whose end (due) date is in the range.
  *
  * @function milestoneRangeQuery

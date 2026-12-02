@@ -9,13 +9,16 @@ import { toCalendarDate } from 'prometheus/utils/calendar/range';
  * hasOne relations included) and never queries anything. Dates are calendar dates (`YYYY-MM-DD`) taken
  * from the text of the record, so they are never shifted by the viewer's time zone.
  *
- * An event is `{ id, kind, number, subject, status, start, end, assignee, milestone, projectCode, readOnly }`:
+ * An event is `{ id, kind, number, subject, status, start, end, assignee, milestone, projectCode, projectName, shared,
+ * readOnly }`:
  * - `kind`: `issue` or `milestone`;
  * - `start`/`end`: the first and last day, both included; an issue with only one date shows on that day, a
  *   milestone shows on its due (end) date;
  * - `assignee`/`milestone`: `{ id, name }` of the loaded relation, or null;
  * - `readOnly`: a milestone is never moved from the calendar; an issue is read-only unless the caller says
- *   it may be edited.
+ *   it may be edited;
+ * - `shared`: the issue belongs to another project of the workspace (a shared calendar): it is read-only, has no
+ *   assignee and its number reads with the project code (`CODE-12`).
  *
  * @module Utils.Calendar
  */
@@ -29,7 +32,9 @@ import { toCalendarDate } from 'prometheus/utils/calendar/range';
  * @param {Array} [data.milestones]
  * @param {Object} [options]
  * @param {String} [options.projectCode] the project's short code, for the event links
+ * @param {String} [options.projectName] the project's name, for the tooltips of shared events
  * @param {Boolean} [options.issuesEditable=false] whether issue events may be moved
+ * @param {Boolean} [options.shared=false] whether the issues belong to another project of the workspace
  * @returns {Array} the events
  */
 export function calendarEvents({ issues = [], milestones = [] } = {}, options = {}) {
@@ -48,7 +53,7 @@ export function calendarEvents({ issues = [], milestones = [] } = {}, options = 
  * @param {Object} [options] see `calendarEvents`
  * @returns {Object|null}
  */
-export function issueEvent(issue, { projectCode = null, issuesEditable = false } = {}) {
+export function issueEvent(issue, { projectCode = null, projectName = null, issuesEditable = false, shared = false } = {}) {
 	let span = dateSpan(read(issue, 'startDate'), read(issue, 'endDate'));
 	if (!span) {
 		return null;
@@ -62,10 +67,12 @@ export function issueEvent(issue, { projectCode = null, issuesEditable = false }
 		status: read(issue, 'status') ?? null,
 		start: span.start,
 		end: span.end,
-		assignee: reference(relation(issue, 'assignedTo')),
+		assignee: shared ? null : reference(relation(issue, 'assignedTo')),
 		milestone: reference(relation(issue, 'issuemilestone')),
 		projectCode,
-		readOnly: !issuesEditable
+		projectName: shared ? projectName : null,
+		shared: Boolean(shared),
+		readOnly: shared || !issuesEditable
 	};
 }
 
@@ -104,6 +111,8 @@ export function milestoneEvent(milestone, { projectCode = null } = {}) {
 		assignee: null,
 		milestone: { id: String(read(milestone, 'id')), name: read(milestone, 'name') ?? '' },
 		projectCode,
+		projectName: null,
+		shared: false,
 		readOnly: true
 	};
 }
@@ -123,9 +132,41 @@ function dateSpan(startValue, endValue) {
 }
 
 /**
- * Events by start, then end, milestones before issues on the same days, then by number and subject.
+ * The number an issue event reads with: `#12` for this project, `CODE-12` for a shared calendar's issue (as the
+ * Gantt's other-project rows); empty when the event has no number.
+ *
+ * @function eventNumberText
+ * @param {Object} event
+ * @returns {String}
  */
-function compareEvents(a, b) {
+export function eventNumberText(event) {
+	if (event?.number === null || event?.number === undefined) {
+		return '';
+	}
+	return event.shared && event.projectCode ? `${String(event.projectCode).toUpperCase()}-${event.number}` : `#${event.number}`;
+}
+
+/**
+ * The one-line text of an issue event: its number (see `eventNumberText`) and subject, or the subject alone.
+ *
+ * @function issueEventText
+ * @param {Object} event
+ * @returns {String}
+ */
+export function issueEventText(event) {
+	let number = eventNumberText(event);
+	return number ? `${number} ${event.subject}` : (event?.subject ?? '');
+}
+
+/**
+ * Events by start, then end, milestones before issues on the same days, then by number and subject.
+ *
+ * @function compareEvents
+ * @param {Object} a
+ * @param {Object} b
+ * @returns {Number}
+ */
+export function compareEvents(a, b) {
 	return (
 		a.start.localeCompare(b.start) ||
 		a.end.localeCompare(b.end) ||

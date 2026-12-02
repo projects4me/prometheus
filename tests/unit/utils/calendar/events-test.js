@@ -1,11 +1,34 @@
 import { module, test } from 'qunit';
-import { calendarEvents, issueEvent, milestoneEvent } from 'prometheus/utils/calendar/events';
+import { calendarEvents, eventNumberText, issueEvent, issueEventText, milestoneEvent } from 'prometheus/utils/calendar/events';
 
 function issue(attrs = {}) {
 	return { id: '10', issueNumber: '42', subject: 'Fix the login', status: 'in_progress', startDate: '2026-11-02', endDate: '2026-11-04', ...attrs };
 }
 
 module('Unit | Utility | calendar/events', function () {
+	test('a shared calendar issue is read-only, has no assignee and reads with its project code', function (assert) {
+		let event = issueEvent(issue({ assignedTo: { id: 7, name: 'Rana' } }), {
+			projectCode: 'agaia',
+			projectName: 'Gaia',
+			issuesEditable: true,
+			shared: true
+		});
+		assert.true(event.shared);
+		assert.true(event.readOnly);
+		assert.strictEqual(event.assignee, null);
+		assert.strictEqual(event.projectName, 'Gaia');
+		assert.strictEqual(eventNumberText(event), 'AGAIA-42');
+		assert.strictEqual(issueEventText(event), 'AGAIA-42 Fix the login');
+	});
+
+	test("this project's issues read with #number", function (assert) {
+		let event = issueEvent(issue(), { projectCode: 'aprom', issuesEditable: true });
+		assert.false(event.shared);
+		assert.false(event.readOnly);
+		assert.strictEqual(issueEventText(event), '#42 Fix the login');
+		assert.strictEqual(eventNumberText({ number: null }), '');
+	});
+
 	test('an issue maps to an event with its dates, assignee and milestone', function (assert) {
 		let event = issueEvent(issue({ assignedTo: { id: 7, name: 'Rana' }, issuemilestone: { id: 3, name: 'Sprint 4' } }), {
 			projectCode: 'aprom'
@@ -21,6 +44,8 @@ module('Unit | Utility | calendar/events', function () {
 			assignee: { id: '7', name: 'Rana' },
 			milestone: { id: '3', name: 'Sprint 4' },
 			projectCode: 'aprom',
+			projectName: null,
+			shared: false,
 			readOnly: true
 		});
 	});
@@ -78,6 +103,8 @@ module('Unit | Utility | calendar/events', function () {
 			assignee: null,
 			milestone: { id: '3', name: 'Sprint 4' },
 			projectCode: 'aprom',
+			projectName: null,
+			shared: false,
 			readOnly: true
 		});
 		assert.strictEqual(milestoneEvent({ id: 4, name: 'Later', endDate: null }), null);

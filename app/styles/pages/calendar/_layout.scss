@@ -1,9 +1,43 @@
 // Layer: pages, group: calendar (aprom-5209).
-// Calendar page layout only: the search band, the toolbar row and the view area. Tokens only.
+// Calendar page layout only: the shared calendars column, the search band, the toolbar row and the view area.
 
 .calendar {
   .app-ui-callout {
     margin-bottom: var(--p4m-space-12);
+  }
+
+  // From 1180px the shared calendars list is a column left of the calendar; below it opens from the Calendars button
+  .calendar__layout {
+    display: grid;
+    grid-template-columns: 220px minmax(0, 1fr);
+  }
+
+  .calendar__calendars {
+    padding: var(--p4m-space-12);
+    border-right: var(--p4m-border-width-1) solid var(--p4m-color-border);
+  }
+
+  .calendar__content {
+    min-width: 0;
+  }
+
+  .calendar__calendars-button {
+    display: none;
+    margin-left: auto;
+  }
+
+  @media (max-width: #{$p4m-bp-laptop - 1px}) {
+    .calendar__layout {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .calendar__calendars {
+      display: none;
+    }
+
+    .calendar__calendars-button {
+      display: inline-flex;
+    }
   }
 
   .calendar__search {

@@ -56,6 +56,7 @@
             @variant="link"
             class="app-ui-calendar-time-grid__chip app-ui-calendar-time-grid__event--{{chip.tint}}
               {{if chip.movable 'app-ui-calendar-time-grid__event--movable'}}
+              {{if chip.event.shared 'app-ui-calendar-time-grid__event--shared'}}
               {{if chip.event.saving 'app-ui-calendar-time-grid__event--saving'}}
               {{if (eq chip.event.id this.drag.event.id) 'app-ui-calendar-time-grid__event--dragging'}}"
             @onClick={{fn this.selectEvent chip.event}}
@@ -97,6 +98,7 @@
               {{if block.startsBefore 'app-ui-calendar-time-grid__block--continues-before'}}
               {{if block.endsAfter 'app-ui-calendar-time-grid__block--continues-after'}}
               {{if block.movable 'app-ui-calendar-time-grid__event--movable'}}
+              {{if block.event.shared 'app-ui-calendar-time-grid__event--shared'}}
               {{if block.event.saving 'app-ui-calendar-time-grid__event--saving'}}
               {{if (eq block.event.id this.drag.event.id) 'app-ui-calendar-time-grid__event--dragging'}}"
             style={{block.style}}
