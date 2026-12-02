@@ -31,11 +31,20 @@
         <:tools>
           {{#if this.activeMilestone}}
             <div class="task-board__progress" data-milestone-progress>
-              <AppUi::StatTile::Progress
-                @value={{this.milestoneProgress}}
-                @label={{t "views.app.project.detail.milestone.progress" closed=this.completedIssuesCount total=this.activeMilestone.issues.length}}
-              />
-              <span class="task-board__progress-value">{{this.milestoneProgress}}%</span>
+              <div class="task-board__progress-row">
+                <AppUi::StatTile::Progress
+                  @value={{this.milestoneProgress}}
+                  @label={{t "views.app.project.detail.milestone.progress" closed=this.completedIssuesCount total=this.activeMilestone.issues.length}}
+                  class="task-board__progress-bar"
+                />
+                <span class="task-board__progress-value">{{this.milestoneProgress}}%</span>
+              </div>
+              <div class="task-board__progress-meta">
+                <span data-milestone-count>{{this.completedIssuesCount}}/{{this.activeMilestone.issues.length}} {{t "views.app.plural.issue"}}</span>
+                {{#if (and this.activeMilestone.startDate this.activeMilestone.endDate (not-eq this.activeMilestone.milestoneType "backlog"))}}
+                  <span data-milestone-dates>{{date-format this.activeMilestone.startDate "Do MMM. YYYY"}} - {{date-format this.activeMilestone.endDate "Do MMM. YYYY"}}</span>
+                {{/if}}
+              </div>
             </div>
             {{#if (not-eq this.activeMilestone.milestoneType "backlog")}}
               <AppUi::Button

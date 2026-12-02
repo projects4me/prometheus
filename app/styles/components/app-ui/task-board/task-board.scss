@@ -69,9 +69,31 @@
 
 .task-board__progress {
   display: flex;
+  flex-direction: column;
+  gap: var(--p4m-space-4);
+  width: 22rem;
+  min-width: 14rem;
+}
+
+.task-board__progress-row {
+  display: flex;
   align-items: center;
   gap: var(--p4m-space-8);
-  width: 22rem;
+}
+
+// The bar fills what the percentage leaves (a flex item has no width of its own)
+.task-board__progress-bar {
+  flex: 1 1 auto;
+  min-width: 6rem;
+}
+
+.task-board__progress-meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--p4m-space-4) var(--p4m-space-8);
+  font-size: var(--p4m-font-size-small);
+  color: var(--p4m-color-text-muted);
 }
 
 .task-board__progress-value {

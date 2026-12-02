@@ -48,4 +48,31 @@ module('Integration | Component | app-ui/task-board layout', function (hooks) {
         let counts = [...this.element.querySelectorAll('[data-milestone-tab] [data-tab-count]')];
         assert.deepEqual(counts.map((el) => el.textContent.trim()), ['2', '0'], 'counts are shown');
     });
+    test('tabs are labelled with the milestone name, the Backlog without "undefined"', async function (assert) {
+        this.set('milestones', [
+            { id: null, milestoneType: 'backlog', issues: [{ id: 1 }] },
+            { id: 5, name: 'Claude-v1', milestoneType: 'milestone', issues: [] }
+        ]);
+        this.set('noop', () => 0);
+
+        await render(hbs`<AppUi::TaskBoard @milestones={{this.milestones}} @statuses={{(array)}} @statusClass={{(hash)}} @selectIssue={{this.noop}} @getMilestoneProgress={{this.noop}} @getCompletedIssuesCount={{this.noop}} />`);
+
+        let names = [...this.element.querySelectorAll('[data-milestone-tab-name]')].map((el) => el.textContent.trim());
+        assert.deepEqual(names, ['Backlog', 'Claude-v1']);
+    });
+
+    test('the progress bar has a width and the count and dates show', async function (assert) {
+        this.set('milestones', [
+            { id: 5, name: 'Sprint 1', milestoneType: 'sprint', startDate: '2026-11-01', endDate: '2026-11-30', issues: [{ id: 1 }, { id: 2 }] }
+        ]);
+        this.set('noop', () => 0);
+        this.set('progress', () => 50);
+        this.set('completed', () => 1);
+
+        await render(hbs`<div class="board"><AppUi::TaskBoard @milestones={{this.milestones}} @statuses={{(array)}} @statusClass={{(hash)}} @selectIssue={{this.noop}} @getMilestoneProgress={{this.progress}} @getCompletedIssuesCount={{this.completed}} /></div>`);
+
+        assert.ok(this.element.querySelector('[data-milestone-progress] [role="progressbar"]').getBoundingClientRect().width > 50, 'the bar has a width');
+        assert.dom('[data-milestone-count]').includesText('1/2');
+        assert.dom('[data-milestone-dates]').exists();
+    });
 });
