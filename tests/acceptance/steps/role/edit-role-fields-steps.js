@@ -1,6 +1,16 @@
 import steps from '../steps';
 import { click, fillIn } from '@ember/test-helpers';
 
+export const given = function () {
+    return [
+        {
+            "Role $roleIndex has no creator name": () => async function (roleIndex) {
+                server.schema.roles.find(parseInt(roleIndex)).update({ createdUserName: null });
+            }
+        }
+    ];
+}
+
 export const when = function () {
     return [
         {
@@ -46,6 +56,13 @@ export const then = function () {
         {
             "The role description shows $description": (assert) => async function (description) {
                 assert.dom('[data-role-field="description"] .app-ui-inline-editable__display-value').hasText(description);
+            }
+        },
+        {
+            "The role audit line has no dangling by": (assert) => async function () {
+                let text = document.querySelector('[data-role-field="audit"]').textContent.replace(/\s+/g, ' ').trim();
+                assert.ok(text.startsWith('Created'), 'audit line shows the created date');
+                assert.notOk(/\bby\b/.test(text), 'no "by" without a creator name');
             }
         },
         {

@@ -43,3 +43,17 @@ Feature: Role | edit role fields
     When User opens the roles page
     And User selects role 2
     Then The role record box shows the initials, access, members and actions facts
+
+
+  Scenario: The role audit line omits "by" when the creator has no name
+
+    Given There is no pre-existing data
+    And default scenario is loaded
+    And There are 10 roles in system
+    And There are 10 projects in system
+    And There are 10 memberships in system
+    And Role 2 has no creator name
+    And User_1 is logged in
+    When User opens the roles page
+    And User selects role 2
+    Then The role audit line has no dangling by

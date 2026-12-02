@@ -14,7 +14,15 @@ module(
 
 			assert
 				.dom('[data-footer="copyright"]')
-				.hasText(`Copyright © ${currentYear} Projects4Me Inc..`);
+				.hasText(`Copyright © ${currentYear} Projects4Me Inc.`);
+		});
+
+		test('the copyright line ends in a single period', async function (assert) {
+			await render(hbs`<AppLayouts::ApplicationFooter />`);
+
+			assert
+				.dom('[data-test-application-footer] p')
+				.doesNotIncludeText('..');
 		});
 	}
 );
