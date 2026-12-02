@@ -39,6 +39,7 @@ Router.map(function() {
     this.route('project',{ path: "project/:shortcode" },function(){
         this.route('docs',function(){
             this.route('index',{path:'/'});
+            this.route('doc',{path:'/:doc_id'});
         });
         this.route('wiki',function(){
             this.route('index',{path:'/'});

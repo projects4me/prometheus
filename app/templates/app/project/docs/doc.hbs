@@ -1,0 +1,45 @@
+<div class="docs-doc" data-test-docs-doc>
+  {{#if this.isNotFound}}
+    <AppUi::Callout @variant="warning" data-test-docs-notfound>
+      <:default>
+        {{t "views.app.docs.notfound"}}
+        <LinkTo @route="app.project.docs.index" data-test-docs-back>{{t "views.app.docs.back"}}</LinkTo>
+      </:default>
+    </AppUi::Callout>
+  {{else if this.hasFailed}}
+    <AppUi::Callout @variant="danger" data-test-docs-doc-error>
+      <:default>{{t "views.app.docs.doc.error"}}</:default>
+      <:actions>
+        <AppUi::Button @size="sm" @onClick={{this.retry}} data-test-docs-doc-retry>{{t "views.app.docs.retry"}}</AppUi::Button>
+      </:actions>
+    </AppUi::Callout>
+  {{else}}
+    <div class="docs-doc__toolbar" data-test-docs-toolbar>
+      {{#if this.doc.locked}}
+        <AppUi::Icon @name="lock" class="docs-doc__lock" aria-label={{t "views.app.docs.doc.locked"}} {{tooltip (t "views.app.docs.doc.locked")}} data-test-docs-lock="locked" />
+      {{else}}
+        <AppUi::Icon @name="unlock" class="docs-doc__lock" aria-label={{t "views.app.docs.doc.unlocked"}} {{tooltip (t "views.app.docs.doc.unlocked")}} data-test-docs-lock="unlocked" />
+      {{/if}}
+    </div>
+    <article class="docs-doc__paper" data-test-docs-paper>
+      <div class="docs-doc__meta">
+        <div class="docs-doc__tags">
+          {{#each this.model.tags as |tagged|}}
+            <AppUi::Tag @colorKey={{tagged.tag.tag}} data-test-docs-tag>{{tagged.tag.tag}}</AppUi::Tag>
+          {{/each}}
+        </div>
+      </div>
+      <h1 class="docs-doc__title" data-test-docs-title>{{this.doc.title}}</h1>
+      <div class="docs-doc__byline" data-test-docs-byline>
+        <AppUi::Avatar @user={{this.modifier}} @size="xs" />
+        <span class="docs-doc__author">{{this.doc.modifiedUserName}}</span>
+        <span class="docs-doc__edited">{{t "views.app.docs.doc.edited" time=(format-date-time date=this.doc.dateModified humanize=true)}}</span>
+      </div>
+      {{#if this.html}}
+        <div class="docs-doc__body" data-test-docs-body>{{sanitize-html this.html}}</div>
+      {{else}}
+        <p class="docs-doc__empty" data-test-docs-no-content>{{t "views.app.docs.doc.nocontent"}}</p>
+      {{/if}}
+    </article>
+  {{/if}}
+</div>

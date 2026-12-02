@@ -1,0 +1,55 @@
+@setupApplicationTest
+Feature: Docs | Read-only doc page
+
+  Background:
+    Given There is no pre-existing data
+    And default scenario is loaded
+    And User_1 is logged in
+    And User selects Project 1
+
+  Scenario: A doc shows its title, byline, tags, lock and content
+
+    Given A locked doc "Release plan" with the content "<p>Ship it on Friday.</p>" and the tag "planning"
+    When User opens that doc
+    Then The doc page shows the title "Release plan"
+    And The doc page shows the content "Ship it on Friday."
+    And The doc page shows the tag "planning"
+    And The doc page shows the lock as locked
+    And The doc is highlighted in the list
+
+  Scenario: Script in the content is not rendered
+
+    Given A doc "Unsafe" with the content "<p>Hello</p><script>window.docsHacked = true</script>" and no tags
+    When User opens that doc
+    Then The doc page shows the content "Hello"
+    And The doc page has no script in the body
+
+  Scenario: A doc without content says so
+
+    Given A doc "Empty doc" without content
+    When User opens that doc
+    Then The doc page says it has no content yet
+
+  Scenario: A doc that does not exist
+
+    When User opens the doc "9999"
+    Then The doc page says the doc was not found with a link back to Docs
+
+  Scenario: A failed load shows an error with Retry
+
+    Given A doc "Flaky doc" with the content "<p>Back again.</p>" and no tags
+    And The doc request fails
+    When User opens that doc
+    Then The doc page shows the error
+    When The doc request succeeds again
+    And User retries loading the doc
+    Then The doc page shows the content "Back again."
+
+  Scenario: The doc page shows a skeleton while loading
+
+    Given A doc "Slow doc" with the content "<p>Finally.</p>" and no tags
+    And The doc request is held
+    When User opens that doc without waiting
+    Then The doc page shows the skeleton
+    When The doc request is released
+    Then The doc page shows the content "Finally."
