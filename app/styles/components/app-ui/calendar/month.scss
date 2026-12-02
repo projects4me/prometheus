@@ -204,45 +204,6 @@
   white-space: nowrap;
 }
 
-.app-ui-calendar-month__popover {
-  min-width: var(--p4m-space-200);
-  max-width: var(--p4m-space-280);
-}
-
-.app-ui-calendar-month__popover-title {
-  margin: 0 0 var(--p4m-space-4);
-  color: var(--p4m-color-text-muted);
-  font-size: var(--p4m-font-size-12);
-  font-weight: var(--p4m-font-weight-medium);
-}
-
-.app-ui-calendar-month__list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.app-ui-calendar-month__row {
-  display: flex;
-  align-items: center;
-  gap: var(--p4m-space-6);
-  min-width: 0;
-  padding: var(--p4m-space-3) 0;
-}
-
-.app-ui-calendar-month__row-icon {
-  color: var(--p4m-color-status-feedback);
-}
-
-.app-ui-calendar-month__row-text {
-  overflow: hidden;
-  flex: 1 1 auto;
-  min-width: 0;
-  text-align: left;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
 // Drag (aprom-5212): a movable bar shows the grab cursor; while dragging, the page text can't be selected, the
 // dragged bar is faded, the day under the pointer is highlighted and a ghost follows the pointer.
 .app-ui-calendar-month--dragging {

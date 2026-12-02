@@ -1,0 +1,58 @@
+{{! Esc and the arrow keys are handled by the AppUi::Dropdown this sits in. }}
+<div class="app-ui-calendar-day-popover" data-test-calendar-popover={{@date}} ...attributes>
+  <div class="app-ui-calendar-day-popover__head">
+    <div class="app-ui-calendar-day-popover__heading">
+      <p class="app-ui-calendar-day-popover__title" data-test-day-popover-title>{{@title}}</p>
+      <p class="app-ui-calendar-day-popover__total" data-test-day-popover-total>{{t "components.calendarDayPopover.total" count=this.total}}</p>
+    </div>
+    <AppUi::Button @variant="ghost" @size="xs" @iconOnly={{true}} aria-label={{t "components.calendarDayPopover.close"}} @onClick={{this.close}} data-test-day-popover-close>
+      <AppUi::Icon @name="times" />
+    </AppUi::Button>
+  </div>
+  <FormFields::FieldSearch @placeholder={{t "components.calendarDayPopover.filter"}} @onInput={{this.setQuery}} />
+  <div class="app-ui-button-group app-ui-button-group--segmented app-ui-calendar-day-popover__segments" role="group" aria-label={{t "components.calendarDayPopover.segments"}}>
+    {{#each this.segments as |segment|}}
+      <AppUi::Button
+        @variant="default"
+        @size="sm"
+        class={{if segment.selected "is-selected"}}
+        aria-pressed={{if segment.selected "true" "false"}}
+        @onClick={{fn this.selectSegment segment.name}}
+        data-test-day-popover-segment={{segment.name}}
+      >{{segment.label}} <span data-test-day-popover-segment-count>{{segment.count}}</span></AppUi::Button>
+    {{/each}}
+  </div>
+  <div class="app-ui-calendar-day-popover__list" data-test-day-popover-list>
+    {{#each this.groups key="key" as |group|}}
+      <section class="app-ui-calendar-day-popover__group" data-test-day-popover-group={{group.key}}>
+        <h3 class="app-ui-calendar-day-popover__group-title">{{t "components.calendarDayPopover.group" title=group.title count=group.events.length}}</h3>
+        <ul class="app-ui-calendar-day-popover__rows">
+          {{#each group.events key="id" as |event|}}
+            <li class="app-ui-calendar-day-popover__row" data-test-calendar-popover-row={{event.id}}>
+              {{#if (eq event.kind "milestone")}}
+                <AppUi::Icon @name="flag" class="app-ui-calendar-day-popover__row-icon" />
+              {{else}}
+                <AppUi::StatusLabel @status={{event.status}} />
+              {{/if}}
+              <AppUi::Button
+                @variant="link"
+                class="app-ui-calendar-day-popover__row-text"
+                @onClick={{fn this.select event}}
+                {{tooltip (call @eventTooltip event)}}
+                data-test-calendar-popover-select={{event.id}}
+              >{{call @eventText event}}</AppUi::Button>
+              {{#if event.assignee}}
+                <AppUi::Avatar @user={{event.assignee}} @size="xs" />
+              {{/if}}
+            </li>
+          {{/each}}
+        </ul>
+      </section>
+    {{else}}
+      <AppUi::EmptyState @message={{this.emptyMessage}} data-test-day-popover-empty />
+    {{/each}}
+  </div>
+  <p class="app-ui-calendar-day-popover__footer" data-test-day-popover-footer>
+    {{#if this.isFiltered}}{{t "components.calendarDayPopover.showing" shown=this.shownCount total=this.segmentCount}}{{/if}}
+  </p>
+</div>

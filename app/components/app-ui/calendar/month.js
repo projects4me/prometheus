@@ -28,7 +28,8 @@ const ARROW_STEPS = Object.freeze({ ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, A
 /**
  * The month view of the calendar: seven columns, Monday first, six week rows. Issues are bars from their start to
  * their end day that continue on the next week row; milestones are one-day "<name> due" bars. Each day shows three
- * lanes; a crowded day shows "+N more", an `AppUi::Dropdown` listing every event of the day. Lanes and overflow come
+ * lanes; a crowded day shows "+N more", an `AppUi::Dropdown` holding `AppUi::Calendar::DayPopover` (the day's events
+ * split, filtered and grouped by status; pass `@statusOrder`, the project's status names in order). Lanes and overflow come
  * from `utils/calendar/month-layout.js`.
  *
  * Data in, events out: it takes the events of `utils/calendar/events.js` and calls `@onSelectEvent(event)` when a
@@ -211,6 +212,19 @@ export default class AppUiCalendarMonthComponent extends Component {
 	}
 
 	/**
+	 * Chooses an event from a day popover's row: closes the popover, then selects it.
+	 *
+	 * @method selectFromPopover
+	 * @param {Function} close closes the popover
+	 * @param {Object} event the calendar event
+	 * @action
+	 */
+	@action
+	selectFromPopover(close, event) {
+		this.selectEvent(event, close);
+	}
+
+	/**
 	 * A click on a bar chooses its event; a click elsewhere in a day (not on its popover) moves the tab stop there
 	 * and, when the day has no events, selects it.
 	 *
@@ -301,7 +315,7 @@ export default class AppUiCalendarMonthComponent extends Component {
 		if (trigger.getAttribute('aria-expanded') !== 'true') {
 			trigger.click();
 		}
-		cell.querySelector('.app-ui-dropdown__menu button')?.focus({ preventScroll: true });
+		cell.querySelector('.app-ui-dropdown__menu [data-test-calendar-popover-select]')?.focus({ preventScroll: true });
 	}
 
 	/**
@@ -335,7 +349,7 @@ export default class AppUiCalendarMonthComponent extends Component {
 	}
 
 	/**
-	 * What a day cell draws: its accessible name, the "+N more" label and the popover rows.
+	 * What a day cell draws: its accessible name, the "+N more" label and the popover's title.
 	 *
 	 * @method dayView
 	 * @param {Object} day a day of `layoutWeek`
@@ -351,7 +365,7 @@ export default class AppUiCalendarMonthComponent extends Component {
 			cellLabel: count ? this.intl.t('components.calendarMonth.dayEvents', { day: label, count }) : label,
 			moreLabel: this.intl.t('components.calendarMonth.more', { count: day.hiddenCount }),
 			showLabel: this.intl.t('components.calendarMonth.show', { day: label, count }),
-			rows: day.events.map((event) => ({ event, text: this.eventText(event), tooltip: this.eventTooltip(event) })),
+			popoverTitle: this.format(day.date, { weekday: 'short', day: 'numeric', month: 'long' }),
 			count,
 			hasEvents: count > 0
 		};
@@ -388,8 +402,9 @@ export default class AppUiCalendarMonthComponent extends Component {
 	 * @method eventText
 	 * @param {Object} event
 	 * @returns {String}
-	 * @private
+	 * @action
 	 */
+	@action
 	eventText(event) {
 		if (event.kind === 'milestone') {
 			return this.intl.t('components.calendarMonth.milestoneDue', { name: event.subject });
@@ -404,8 +419,9 @@ export default class AppUiCalendarMonthComponent extends Component {
 	 * @method eventTooltip
 	 * @param {Object} event
 	 * @returns {String}
-	 * @private
+	 * @action
 	 */
+	@action
 	eventTooltip(event) {
 		let t = (key, values) => this.intl.t(`components.calendarMonth.${key}`, values);
 		let lines = [this.eventText(event)];

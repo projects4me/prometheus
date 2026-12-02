@@ -57,30 +57,16 @@
             >
               <:button>{{if day.hiddenCount day.moreLabel day.showLabel}}</:button>
               <:content as |close|>
-                <div class="app-ui-calendar-month__popover" data-test-calendar-popover={{day.date}}>
-                  <p class="app-ui-calendar-month__popover-title">{{day.label}}</p>
-                  <ul class="app-ui-calendar-month__list">
-                    {{#each day.rows key="event.id" as |row|}}
-                      <li class="app-ui-calendar-month__row" data-test-calendar-popover-row={{row.event.id}}>
-                        {{#if (eq row.event.kind "milestone")}}
-                          <AppUi::Icon @name="flag" class="app-ui-calendar-month__row-icon" />
-                        {{else}}
-                          <AppUi::StatusLabel @status={{row.event.status}} />
-                        {{/if}}
-                        <AppUi::Button
-                          @variant="link"
-                          class="app-ui-calendar-month__row-text"
-                          @onClick={{fn this.selectEvent row.event close}}
-                          {{tooltip row.tooltip}}
-                          data-test-calendar-popover-select={{row.event.id}}
-                        >{{row.text}}</AppUi::Button>
-                        {{#if row.event.assignee}}
-                          <AppUi::Avatar @user={{row.event.assignee}} @size="xs" />
-                        {{/if}}
-                      </li>
-                    {{/each}}
-                  </ul>
-                </div>
+                <AppUi::Calendar::DayPopover
+                  @date={{day.date}}
+                  @title={{day.popoverTitle}}
+                  @events={{day.events}}
+                  @statusOrder={{@statusOrder}}
+                  @eventText={{this.eventText}}
+                  @eventTooltip={{this.eventTooltip}}
+                  @onSelect={{fn this.selectFromPopover close}}
+                  @onClose={{close}}
+                />
               </:content>
             </AppUi::Dropdown>
           {{/if}}

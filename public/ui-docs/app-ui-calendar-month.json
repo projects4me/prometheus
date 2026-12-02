@@ -6,7 +6,8 @@
   "arguments": {
     "date": { "type": "string", "required": false, "description": "Any day of the month to show, YYYY-MM-DD; today by default" },
     "today": { "type": "string", "required": false, "description": "Today, YYYY-MM-DD, for the accent circle; the viewer's today by default" },
-    "events": { "type": "array", "required": false, "default": [], "description": "The events of utils/calendar/events.js: { id, kind, number, subject, status, start, end, assignee, milestone }, in date order" }
+    "events": { "type": "array", "required": false, "default": [], "description": "The events of utils/calendar/events.js: { id, kind, number, subject, status, start, end, assignee, milestone }, in date order" },
+    "statusOrder": { "type": "array", "required": false, "default": [], "description": "The project's status names in display order; the day popover groups issues by status in this order, unknown statuses last. Without it, statuses are listed in the order first met" }
   },
   "events": {
     "onAddIssue": {

@@ -386,6 +386,16 @@ export default class AppProjectCalendarController extends ProjectRelated {
     }
 
     /**
+     * The names of the project's issue statuses in the order set in Settings: the order of the day popover's groups.
+     *
+     * @property statusOrder
+     * @type Array
+     */
+    get statusOrder() {
+        return [...toArray(this.statuses)].sort((a, b) => a.sortOrder - b.sortOrder).map((status) => status.name);
+    }
+
+    /**
      * The members the edit sheet offers as assignees.
      *
      * @property members
