@@ -1,0 +1,31 @@
+<Developer::EntryHeader @entry={{@entry}} />
+<Developer::Entry @onReset={{this.reset}}>
+  <:demo as |log|>
+    <AppUi::Button @variant="primary" @onClick={{this.open}} data-test-demo-quick-create-open>Open Add Issue</AppUi::Button>
+    {{#if this.isOpen}}
+      <Issue::QuickCreateModal
+        @defaults={{this.defaults}}
+        @statuses={{this.statuses}}
+        @issueTypes={{this.issueTypes}}
+        @membersList={{this.members}}
+        @search={{this.search}}
+        @message={{this.message}}
+        @validateField={{this.validateField}}
+        @selectStatic={{this.selectStatic}}
+        @selectRelated={{this.selectRelated}}
+        @save={{fn this.save log}}
+        @onCreated={{fn this.created log}}
+        @onClose={{fn this.closed log}}
+      />
+    {{/if}}
+  </:demo>
+  <:controls>
+    <div class="developer-field">
+      <label>state</label>
+      <Developer::StateSwitch @states={{this.states}} @value={{this.state}} @onChange={{this.setState}} />
+    </div>
+  </:controls>
+  <:docs>
+    <Developer::Docs @doc="issue-quick-create-modal.md" />
+  </:docs>
+</Developer::Entry>

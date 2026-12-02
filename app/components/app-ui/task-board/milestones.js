@@ -7,7 +7,6 @@ import { action } from '@ember/object';
 import { tracked } from '@glimmer/tracking';
 import { htmlSafe } from '@ember/template';
 import DateUtils from 'prometheus/utils/date';
-import format from 'prometheus/utils/data/format';
 import * as dates from 'prometheus/utils/date';
 import { pushRecords } from 'prometheus/utils/array/record-list';
 import { loadCollapsedLanes, saveCollapsedLanes } from 'prometheus/utils/board/collapsed-lanes';
@@ -85,27 +84,6 @@ export default class TaskBoardMilestonesComponent extends AppComponent {
 		}
 		return saved;
 	}
-
-	/**
-	 * This flag is used to show or hide the modal dialog box
-	 * for adding issues
-	 *
-	 * @property addIssueDialog
-	 * @type boolean
-	 * @for TaskBoardMilestones
-	 * @protected
-	 */
-	@tracked addIssueDialog = false;
-
-	/**
-	 * This is the new issue model for the modal form
-	 *
-	 * @property newIssue
-	 * @type Object
-	 * @for TaskBoardMilestones
-	 * @protected
-	 */
-	@tracked newIssue = null;
 
 	/**
 	 * This property returns the progress of the milestone
@@ -305,33 +283,37 @@ export default class TaskBoardMilestonesComponent extends AppComponent {
 	}
 
 	/**
+	 * The presets of the Add Issue dialog: the status of the lane it was opened from and this milestone
+	 *
+	 * @property issueDefaults
+	 * @type Object
+	 * @protected
+	 */
+	@tracked issueDefaults = null;
+
+	/**
+	 * This flag is used to show or hide the Add Issue dialog
+	 *
+	 * @property addIssueDialog
+	 * @type boolean
+	 * @protected
+	 */
+	@tracked addIssueDialog = false;
+
+	/**
 	 * This function is used to show the add issue modal dialog box
 	 *
 	 * @method showAddIssueDialog
+	 * @param {String} statusName The lane the dialog was opened from
 	 * @public
 	 */
 	@action showAddIssueDialog(statusName) {
-		let status = this.args.statuses.find(
-			(status) => status.name === statusName
-		);
-		let milestone = this.args.milestone;
-		if (this.newIssue === null) {
-			this.newIssue = this.store.createRecord('issue', {
-				owner: this.currentUser.user.id,
-				assignee: this.currentUser.user.id,
-				reportedUser: this.currentUser.user.id,
-				projectId: this.trackedProject.getProjectId(),
-				projectShortcode: this.trackedProject.shortCode,
-				assignedTo: this.currentUser.user
-			});
-		}
-
-		if (this.newIssue) {
-			this.newIssue.statusId = status.id;
-			this.newIssue.status = status.name;
-			this.newIssue.milestoneId = milestone.id;
-		}
-
+		let status = this.args.statuses.find((status) => status.name === statusName);
+		this.issueDefaults = {
+			statusId: status.id,
+			status: status.name,
+			milestoneId: this.args.milestone.id
+		};
 		this.addIssueDialog = true;
 	}
 
@@ -347,78 +329,14 @@ export default class TaskBoardMilestonesComponent extends AppComponent {
 	}
 
 	/**
-	 * This function is used to save the new issue
+	 * Adds the issue the dialog created to the milestone
 	 *
-	 * @method saveIssue
+	 * @method issueCreated
+	 * @param {Object} issue
 	 * @public
 	 */
-	@action async saveIssue() {
-		let toast = this.toasts.show({
-			text: this.intl.t('views.app.board.issue.creating'),
-			kind: 'info',
-			duration: 0
-		});
-		try {
-			await this.args.save('issueCreate', 'issue', this.newIssue, false);
-			
-			//set issue type
-			this.newIssue.issuetype = this.store.peekRecord('issuetype', this.newIssue.typeId);
-
-			toast.update({
-				text: this.intl.t('views.app.board.issue.created', {
-					subject: this.newIssue.subject
-				}),
-				kind: 'success',
-				duration: 3000
-			});
-			pushRecords(this.milestone.issues, [this.newIssue]);
-			this.removeAddIssueModal();
-			this.newIssue = null;
-		} catch (error) {
-			toast.update({
-				text: this.intl.t('views.app.board.issue.error'),
-				kind: 'error',
-				duration: 3000
-			});
-			Logger.error(
-				'TaskBoardMilestonesComponent::saveIssue - Error:',
-				error
-			);
-		}
-	}
-
-	/**
-	 * This property returns the list of issue statuses
-	 *
-	 * @property issueStatusList
-	 * @type Array
-	 * @for TaskBoardMilestones
-	 * @public
-	 */
-	get issueStatusList() {
-		return new format(this).getIssueStatusList(this.args.statuses);
-	}
-
-	/**
-	 * This property returns the list of issue types
-	 *
-	 * @property typeList
-	 * @type Array
-	 * @for TaskBoardMilestones
-	 */
-	get typeList() {
-		return new format(this).getIssueTypeList(this.args.issueTypes);
-	}
-
-	/**
-	 * This property returns the list of priorities
-	 *
-	 * @property priority
-	 * @type Array
-	 * @for TaskBoardMilestones
-	 */
-	get priority() {
-		return new format(this).getList('views.app.issue.lists.priority');
+	@action issueCreated(issue) {
+		pushRecords(this.milestone.issues, [issue]);
 	}
 
 	/**
