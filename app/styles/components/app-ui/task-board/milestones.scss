@@ -94,7 +94,8 @@
   gap: var(--p4m-space-8);
   width: 28rem;
   height: var(--p4m-space-40);
-  padding: 0 var(--p4m-space-12);
+  // Same left inset as a collapsed head, so the toggle stays in one place when a lane collapses
+  padding: 0 var(--p4m-space-6);
   background-color: var(--p4m-color-surface);
   border: 1px solid var(--p4m-color-border);
   border-top: 3px solid var(--lane-color);
@@ -140,10 +141,7 @@
 
 // A collapsed lane is a 48px strip: the expand button and the label written vertically
 .task-board__head--collapsed {
-  flex-direction: column;
-  justify-content: flex-start;
   width: var(--p4m-space-44);
-  padding: 0;
 
   .task-board__head-title {
     flex: 0 1 auto;
@@ -153,7 +151,8 @@
     top: 100%;
     left: 50%;
     transform: translateX(-50%);
-    padding-top: var(--p4m-space-8);
+    // Starts level with the first card of an open lane (the cards' padding plus their border)
+    padding-top: calc(var(--p4m-space-12) + var(--p4m-space-2));
   }
 }
 
@@ -217,7 +216,6 @@
 
 .task-board__head--collapsed.task-board__lane--peek {
   width: 28rem;
-  flex-direction: row;
 
   .task-board__head-title {
     flex: 1;
