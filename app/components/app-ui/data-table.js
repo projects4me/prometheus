@@ -38,9 +38,9 @@ const SKELETON_ROWS = 5;
  *
  * A column is `{ key, label, sortable, sortKey, cell, class, subKey, role }`. `role` is `main` (the record's name,
  * one per table; wraps, sticky when the table scrolls sideways, the card title on phones), `opt` (hidden on phones
- * except in the card's meta line), `lo` (hidden when the table's container is 980px or narrower) or `end` (right
+ * except in the card's meta line), `lo` (hidden when the table's container is 700px or narrower) or `end` (right
  * aligned); any other value is a default column (short facts that never wrap). Without a `main` column the first
- * column is main. Below 600px of container width the rows become cards and a sort control replaces the header row.
+ * column is main. At 480px or less of container width the rows become cards and a sort control replaces the header row.
  * `@isLoading` shows skeleton rows in the shape of the columns. A cell renders the `cell` component when the
  * column names one, else the `<:cell>` block when the caller gives it, else the record's `key` value.
  *

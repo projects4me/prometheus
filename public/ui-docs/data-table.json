@@ -84,7 +84,7 @@
         "cell": { "type": "string", "required": false, "description": "A component that draws the cell, called with @record and @column" },
         "subKey": { "type": "string", "required": false, "description": "The record field shown as a muted second line under the cell" },
         "class": { "type": "string", "required": false, "description": "The class of the column's cells" },
-        "role": { "type": "string", "required": false, "description": "main (the record's name, one per table; the first column when none is), opt (no label on phone cards), lo (hidden at a container width of 980px or less) or end (right-aligned); anything else is a default column" }
+        "role": { "type": "string", "required": false, "description": "main (the record's name, one per table; the first column when none is), opt (no label on phone cards), lo (hidden at a container width of 700px or less) or end (right-aligned); anything else is a default column" }
       }
     },
     "rows": {
