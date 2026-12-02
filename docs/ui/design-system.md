@@ -196,7 +196,8 @@ Cards are flat (border, no shadow).
 ### 4.7 Layers
 
 The existing tokens, in this order: `--p4m-z-sticky` (sticky headers, form action bars) → `--p4m-z-dropdown`
-(menus, selects, popovers) → `--p4m-z-drawer` (phone sidebar, docked panels) → `--p4m-z-modal-backdrop` /
+(selects, header menus) → `--p4m-z-dropdown-menu` (`AppUi::Dropdown` menus, above sticky bars) →
+`--p4m-z-drawer` (phone sidebar, docked panels) → `--p4m-z-modal-backdrop` /
 `--p4m-z-modal` → `--p4m-z-toast` (toasts, banners) → `--p4m-z-tooltip`. The floating quick view sits at
 `--p4m-z-drawer`. Never a raw number.
 

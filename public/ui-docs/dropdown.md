@@ -3,12 +3,13 @@
 `AppUi::Dropdown` is a button that opens a menu of actions. The menu is an **anchored popover**
 (`docs/ui/patterns/anchored-popovers.md`): it is fixed to the window and placed against the button when it opens, so a
 scrolling parent (a table, a board lane, the gantt) never clips it, and it sits on the dropdown layer
-(`--p4m-z-dropdown`). It lines up with the button's left edge (or right edge, see `@align`), flips to the other edge
+(`--p4m-z-dropdown-menu`). It lines up with the button's left edge (or right edge, see `@align`), flips to the other edge
 at the window's left and right edges, opens above the button when there is no room below, and is clamped into the
 window, so it never makes the page scroll sideways.
 
-It closes on a second click of the button, a click outside, Escape (the focus goes back to the button), scrolling
-anything outside the menu, or opening another dropdown: only one is open at a time. The arrow keys move the focus
+It closes on a second click of the button, a click outside, Escape (the focus goes back to the button), a scroll
+that takes the button out of view, or opening another dropdown: only one is open at a time. Other scrolls place the
+menu against the button again, and none closes it in the first 300 ms after it opens. The arrow keys move the focus
 between the items.
 
 The menu is 200–320px wide; longer labels cut off with "…". Over 320px tall it scrolls inside itself. Rows are the

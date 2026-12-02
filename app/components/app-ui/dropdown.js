@@ -7,6 +7,9 @@ import { tracked } from '@glimmer/tracking';
 import { action } from '@ember/object';
 import { menuPosition } from 'prometheus/utils/ui/menu-placement';
 
+// A scroll within this time of opening never closes the menu (the tapped trigger being scrolled into view).
+const SETTLE_MS = 300;
+
 /**
  * The dropdown that is open now: opening another one closes it, so only one menu is open at a time.
  *
@@ -20,8 +23,9 @@ let openDropdown = null;
  * A button that opens a menu of actions. The menu is an anchored popover (docs/ui/patterns/anchored-popovers.md):
  * it is fixed to the viewport and placed against the button, so a scrolling parent never clips it; it flips to the
  * other edge or above the button when there is no room, and is clamped into the window. It closes on a second click
- * of the button, a click outside, Escape (the focus goes back to the button), scrolling outside the menu, or opening
- * another dropdown. Arrow keys move between the items.
+ * of the button, a click outside, Escape (the focus goes back to the button), a scroll that takes the button out of
+ * view (other scrolls place the menu again; none closes it within SETTLE_MS of opening), or opening another
+ * dropdown. Arrow keys move between the items.
  *
  * @class AppUiDropdownComponent
  * @extends Component
@@ -63,6 +67,7 @@ export default class AppUiDropdownComponent extends Component {
 	@tracked opensUp = false;
 
 	trigger = null;
+	openedAt = 0;
 	menu = null;
 
 	/**
@@ -94,6 +99,7 @@ export default class AppUiDropdownComponent extends Component {
 		}
 		openDropdown = this;
 		this.trigger = trigger;
+		this.openedAt = performance.now();
 		this.menu = trigger.nextElementSibling;
 		this.menu.classList.add('is-open');
 		this.isOpen = true;
@@ -170,7 +176,9 @@ export default class AppUiDropdownComponent extends Component {
 	}
 
 	/**
-	 * Scrolling anything but the menu itself closes it, rather than leaving it floating away from its trigger.
+	 * Scrolling outside the menu keeps the menu against its trigger: it is placed again. It closes only once the
+	 * trigger has left the viewport. Scrolls right after opening (a phone scrolling the tapped trigger into view,
+	 * momentum) never close it.
 	 *
 	 * @method onScroll
 	 * @param {Event} event
@@ -180,8 +188,27 @@ export default class AppUiDropdownComponent extends Component {
 		if (this.menu && event.target instanceof Node && this.menu.contains(event.target)) {
 			return;
 		}
-		this.closeDropdown();
+		if (!this.isOpen) {
+			return;
+		}
+		if (performance.now() - this.openedAt >= SETTLE_MS && !this.triggerInView()) {
+			this.closeDropdown();
+			return;
+		}
+		this.measure();
 	};
+
+	/**
+	 * Whether any part of the trigger is inside the viewport.
+	 *
+	 * @method triggerInView
+	 * @return {boolean}
+	 * @private
+	 */
+	triggerInView() {
+		let box = this.trigger.getBoundingClientRect();
+		return box.bottom > 0 && box.top < window.innerHeight && box.right > 0 && box.left < window.innerWidth;
+	}
 
 	/**
 	 * Places the menu against the trigger in the viewport (see `menuPosition`): the preferred edge from @align,
