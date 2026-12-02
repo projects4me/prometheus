@@ -121,6 +121,13 @@ module('Unit | Modifier | initialize-sortable', function () {
         board.remove();
     });
 
+    test('only task cards drag, not the empty message or the lane-add button', function (assert) {
+        // The lane's other children (empty message, lane-add button) must not be picked up,
+        // so the draggable selector is the task card class used in task-board/milestones.hbs.
+        let options = InitializeSortable.prototype.getSortableOptions.call({});
+        assert.strictEqual(options.draggable, '.task-card', 'cards are the only draggable items');
+    });
+
     test('every milestone tab but the open one is a drop target, and the drop zones follow the open tab', function (assert) {
         let board = document.createElement('div');
         board.innerHTML = ['backlog', '5', '6'].map((id) =>

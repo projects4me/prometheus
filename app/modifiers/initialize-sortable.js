@@ -695,6 +695,7 @@ export default class InitializeSortable extends Modifier {
             delayOnTouchOnly: true,
             touchStartThreshold: FALLBACK_TOLERANCE,
             animation: _self.animationSpeed,
+            draggable: '.task-card',
             filter: '[data-issue-assignee-dropdown], [data-issue-move], [data-lane-add]',
             preventOnFilter: false,
             dragClass: _self.dragClass,
