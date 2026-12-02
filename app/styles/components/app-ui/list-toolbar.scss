@@ -8,8 +8,8 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--p4m-space-2);
-  padding: var(--p4m-space-3) var(--p4m-space-4);
+  gap: var(--p4m-space-8);
+  padding: var(--p4m-space-12) var(--p4m-space-16);
   border-bottom: var(--p4m-border-width-1) solid var(--p4m-color-border);
 }
 
@@ -22,7 +22,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--p4m-space-1);
+  gap: var(--p4m-space-4);
 }
 
 .app-ui-list-toolbar__controls {
@@ -30,8 +30,8 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--p4m-space-2);
-  padding: var(--p4m-space-2) var(--p4m-space-4);
+  gap: var(--p4m-space-8);
+  padding: var(--p4m-space-8) var(--p4m-space-16);
 }
 
 .app-ui-list-toolbar--bottom .app-ui-list-toolbar__controls {
@@ -42,13 +42,13 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--p4m-space-2);
+  gap: var(--p4m-space-8);
   min-width: 0;
 
   // With rows selected the bar replaces the actions: a tinted strip with the count, bulk actions and clear.
   &.is-active {
     flex: 1 1 auto;
-    padding: var(--p4m-space-1) var(--p4m-space-2);
+    padding: var(--p4m-space-4) var(--p4m-space-8);
     border-radius: var(--p4m-radius-control);
     background-color: var(--p4m-color-brand-subtle);
   }
@@ -69,13 +69,13 @@
   flex: 1 1 auto;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--p4m-space-1);
+  gap: var(--p4m-space-4);
 }
 
 .app-ui-list-toolbar__pager {
   display: flex;
   align-items: center;
-  gap: var(--p4m-space-2);
+  gap: var(--p4m-space-8);
   margin-left: auto;
 }
 

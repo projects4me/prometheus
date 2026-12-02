@@ -170,8 +170,9 @@ Numbers that line up (counts, dates, estimates, issue numbers) use `font-variant
 
 ### 4.4 Space
 
-`--p4m-space-1` … `-6` = 4, 8, 12, 16, 20, 24px (rem under the 10px root). Page padding 24px (16px on phones),
-card padding 16px, gap between cards 20px.
+`--p4m-space-N` is N pixels (`0.Nrem` under the 10px root): `--p4m-space-8` is 8px and `--p4m-space-2` is 2px. The tokens are named by pixels, not by step.
+Components use the steps 4, 8, 12, 16, 20, 24 and 32 (`--p4m-space-4`, `-8`, `-12`, `-16`, `-20`, `-24`, `-32`). Page padding 24px (16px on phones),
+card padding 16px, gap between cards 20px, table cell 8px 12px.
 
 ### 4.5 Radius (D1)
 
