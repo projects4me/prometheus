@@ -96,6 +96,44 @@ module('Integration | Component | app-ui/calendar/month', function (hooks) {
 		assert.dom(bar('milestone-1')[0]).hasText('aga-ui-loading due').hasClass('app-ui-calendar-month__bar--milestone');
 	});
 
+	test('each day sits under its weekday in one of seven equal columns and each bar spans its days (aprom-5250)', async function (assert) {
+		this.events = [issue(4710, '2026-11-24'), issue(4712, '2026-11-27', '2026-12-02'), issue(4714, '2026-11-10', '2026-11-12'), MILESTONE];
+		await render(MONTH);
+
+		let box = (selector) => document.querySelector(selector).getBoundingClientRect();
+		let near = (a, b) => Math.abs(a - b) <= 1;
+		let headers = Array.from(document.querySelectorAll('[data-test-calendar-weekday]')).map((el) => el.getBoundingClientRect());
+		let width = headers[0].width;
+		assert.ok(width > 0, 'the weekday columns have a width');
+		headers.forEach((header, index) => assert.ok(near(header.width, width), `weekday ${index + 1} is as wide as the first`));
+		assert.ok(document.querySelectorAll('[data-test-calendar-week="2026-11-09"] [data-test-calendar-bar]').length > 0, 'a week has bars');
+
+		document.querySelectorAll('[data-test-calendar-week]').forEach((week) => {
+			week.querySelectorAll('[data-test-calendar-day]').forEach((day) => {
+				let column = Number(day.dataset.calendarColumn);
+				let rect = day.getBoundingClientRect();
+				assert.ok(near(rect.left, headers[column - 1].left), `${day.dataset.testCalendarDay} is under its weekday`);
+				assert.ok(near(rect.width, width), `${day.dataset.testCalendarDay} is as wide as its weekday`);
+				assert.ok(near(rect.top, week.getBoundingClientRect().top), `${day.dataset.testCalendarDay} starts at the top of its row`);
+			});
+		});
+
+		document.querySelectorAll('[data-test-calendar-bar]').forEach((el) => {
+			let start = Number(el.dataset.testCalendarBarStart);
+			let span = Number(el.dataset.testCalendarBarSpan);
+			let rect = el.getBoundingClientRect();
+			// Within half a column of its edges: a bar one column off fails, its inset margin does not
+			assert.ok(Math.abs(rect.left - headers[start - 1].left) < width / 2, `${el.dataset.testCalendarBar} starts in column ${start}`);
+			assert.ok(Math.abs(rect.right - headers[start + span - 2].right) < width / 2, `${el.dataset.testCalendarBar} ends in column ${start + span - 1}`);
+		});
+
+		let weekRow = box('[data-test-calendar-week="2026-11-09"]');
+		let lane = box('[data-test-calendar-bar="issue-4714"]');
+		assert.ok(lane.top >= weekRow.top - 1, 'the bar starts inside its week row');
+		assert.ok(lane.bottom <= weekRow.bottom + 1, 'the bar ends inside its week row');
+		assert.ok(lane.top >= box('[data-test-calendar-day="2026-11-10"] [data-test-calendar-day-number]').bottom - 1, 'the bar is in a lane below the day number');
+	});
+
 	test('clicking a bar selects its event; clicking an empty day selects the day', async function (assert) {
 		this.events = [issue(4710, '2026-11-24')];
 		await render(MONTH);

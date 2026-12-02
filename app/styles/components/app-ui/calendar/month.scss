@@ -1,6 +1,6 @@
 // AppUi::Calendar::Month (app/components/app-ui/calendar/month.hbs). Owner: aprom-5206.
-// Each week row is a grid of seven columns: the day cells fill every row of it (a subgrid), the bars sit in the
-// lane rows across the columns they span, and the last lane holds "+N more" on a crowded day.
+// Each week row is a grid of seven columns: each day cell fills every row of its own column (a subgrid), the bars sit
+// in the lane rows across the columns they span, and the last lane holds "+N more" on a crowded day.
 
 .app-ui-calendar-month {
   --app-ui-calendar-month-lane-height: calc(var(--p4m-space-20) + var(--p4m-space-2));
@@ -47,9 +47,16 @@
   border-right: var(--p4m-border-width-1) solid var(--p4m-color-border);
   cursor: default;
 
-  &:last-child,
-  &:nth-child(7) {
+  &[data-calendar-column="7"] {
     border-right: 0;
+  }
+
+  // Each day is placed in its weekday's column: left to auto-placement, a day spanning every row is pushed past the
+  // bars, which are placed first.
+  @for $column from 1 through 7 {
+    &[data-calendar-column="#{$column}"] {
+      grid-column: $column;
+    }
   }
 
   &:focus-visible {
