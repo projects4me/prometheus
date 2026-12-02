@@ -1,4 +1,4 @@
-import { currentURL, fillIn, focus, settled, visit } from '@ember/test-helpers';
+import { currentURL, fillIn, focus, getContext, settled, visit } from '@ember/test-helpers';
 import steps from '../steps';
 import { runSearch } from '../ez-search-run';
 import { openList } from './open-details';
@@ -76,6 +76,14 @@ export const when = function () {
             }
         },
         {
+            "User opens the threads of the project on a phone": (assert, ctx) => async function () {
+                let project = ctx.get('currentProject');
+                getContext().owner.lookup('service:viewport').isPhone = true;
+                await visit(`/app/project/${project.shortCode}/conversations`);
+                assert.ok(true, 'User opens the threads of the project on a phone');
+            }
+        },
+        {
             "User opens the threads of the project with the thread $subject as c_id": (assert, ctx) => async function (subject) {
                 let project = ctx.get('currentProject');
                 let room = server.schema.conversationrooms.findBy({ subject });
@@ -121,6 +129,13 @@ export const then = function () {
         {
             "The thread list made $count count request": (assert, ctx) => async function (count) {
                 assert.equal((ctx.get('roomCountRequests') || []).length, Number(count), 'the counts came with one call');
+            }
+        },
+        {
+            "The thread list is shown and no thread is open": (assert) => async function () {
+                assert.ok(/\/conversations$/.test(currentURL()), `the url is the threads index: ${currentURL()}`);
+                assert.dom(`${BROWSER} .quick-list-item`).exists();
+                assert.dom('[data-conversation-empty]').exists();
             }
         },
         {

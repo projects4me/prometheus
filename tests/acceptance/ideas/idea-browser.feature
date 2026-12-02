@@ -378,3 +378,13 @@ Feature: Ideas | idea browser
     When The idea list loads again
     And User retries the idea list
     Then The idea browser lists the ideas Newest idea, Older idea
+
+  Scenario: On a phone the ideas index shows the list, and an empty list offers New idea
+
+    Given There is no pre-existing data
+    And default scenario is loaded
+    And User_1 is logged in
+    And User selects Project 1
+    When User opens the ideas of the project on a phone
+    Then The idea browser stays on the ideas list
+    And The empty idea list offers New idea

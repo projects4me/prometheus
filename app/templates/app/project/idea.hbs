@@ -71,7 +71,13 @@
                 </Item>
               </:item>
               <:empty>
-                <p class="quick-list__state quick-list__state--empty" data-test-quick-list-empty>{{t "views.app.idea.browser.empty"}}</p>
+                <p class="quick-list__state quick-list__state--empty" data-test-quick-list-empty>{{t "views.app.idea.browser.empty"}}
+                  <AccessControl @aclContext="idea.create">
+                    <AppUi::Button @variant="primary" @size="sm" @icon="plus" @onClick={{this.newIdea}} disabled={{this.isCreating}} class="quick-list__state-action" data-test-empty-new-idea>
+                      {{t "views.app.idea.browser.new"}}
+                    </AppUi::Button>
+                  </AccessControl>
+                </p>
               </:empty>
               <:footer>
                 {{#if this.hasArchivedToggle}}

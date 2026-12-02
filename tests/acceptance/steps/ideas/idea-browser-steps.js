@@ -1,5 +1,5 @@
 import wideTestContainer from '../../../helpers/wide-test-container';
-import { click, currentURL, visit } from '@ember/test-helpers';
+import { click, currentURL, getContext, visit } from '@ember/test-helpers';
 import steps from '../steps';
 
 const BROWSER = '[data-idea-browser]';
@@ -112,6 +112,14 @@ export const when = function () {
                 wideTestContainer();
                 await visit(`/app/project/${project.shortCode}/idea`);
                 assert.ok(true, 'User opens the ideas of the project');
+            }
+        },
+        {
+            "User opens the ideas of the project on a phone": (assert, ctx) => async function () {
+                let project = ctx.get('currentProject');
+                getContext().owner.lookup('service:viewport').isPhone = true;
+                await visit(`/app/project/${project.shortCode}/idea`);
+                assert.ok(true, 'User opens the ideas of the project on a phone');
             }
         },
         {
@@ -364,6 +372,18 @@ export const then = function () {
             "The stored idea browser state is reset": (assert) => async function () {
                 clearLayout();
                 assert.ok(true, 'The stored state is cleared');
+            }
+        },
+        {
+            "The idea browser stays on the ideas list": (assert) => async function () {
+                assert.ok(/\/idea$/.test(currentURL()), `the url is the ideas index: ${currentURL()}`);
+                assert.dom('[data-idea-empty]').exists();
+            }
+        },
+        {
+            "The empty idea list offers New idea": (assert) => async function () {
+                assert.dom('[data-test-quick-list-empty]').exists();
+                assert.dom('[data-test-quick-list-empty] [data-test-empty-new-idea]').exists();
             }
         },
         {
