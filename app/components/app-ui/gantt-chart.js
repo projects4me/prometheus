@@ -1179,7 +1179,7 @@ export default class GanttChartComponent extends AppComponent {
 			if (this.args.selectedIssue) {
 				this.scrollToIssue(this.args.selectedIssue);
 			} else if (this.viewport.isPhone) {
-				this.scrollToToday();
+				this.scrollToInitialWindow();
 			}
 			this.updateVisibleRange();
 		});
@@ -1774,13 +1774,64 @@ export default class GanttChartComponent extends AppComponent {
 			}
 			if (this.args.scrollTarget) {
 				this.showScrollTarget();
-			} else if (this.viewport.isPhone) {
-				this.scrollToToday();
 			} else {
-				this.scrollToFirstIssue();
+				this.scrollToInitialWindow();
 			}
 			this.updateVisibleRange();
 		});
+	}
+
+	/**
+	 * Where the timeline opens, as a scroll position: today (centred) when a dated bar overlaps today; otherwise the start of the earliest upcoming bar, else of the most recent one, so a bar is in view.
+	 * Null when no issue has a start date.
+	 *
+	 * @property initialWindow
+	 * @type {{ offset: Number, centre: Boolean }|null}
+	 * @for GanttChartComponent
+	 * @public
+	 */
+	get initialWindow() {
+		const bars = this.allIssues
+			.filter((issue) => issue?.startDate && Number.isFinite(this.timeAxis.dayOffset(issue.startDate)))
+			.map((issue) => {
+				const start = this.barStartOffset(issue);
+				const end = this.timeAxis.dayOffset(issue.endDate || issue.startDate);
+				return { start, end: Number.isFinite(end) ? Math.max(start, end) : start };
+			});
+		if (!bars.length) {
+			return null;
+		}
+		const today = this.timeAxis.dayOffset(dates.now());
+		if (!Number.isFinite(today)) {
+			return { offset: Math.min(...bars.map((bar) => bar.start)), centre: false };
+		}
+		if (bars.some((bar) => bar.start <= today && today <= bar.end)) {
+			return { offset: today, centre: true };
+		}
+		const upcoming = bars.filter((bar) => bar.start >= today).map((bar) => bar.start);
+		if (upcoming.length) {
+			return { offset: Math.min(...upcoming), centre: false };
+		}
+		return { offset: Math.max(...bars.map((bar) => bar.start)), centre: false };
+	}
+
+	/**
+	 * Opens the timeline on its initial window (see `initialWindow`).
+	 *
+	 * @method scrollToInitialWindow
+	 * @public
+	 */
+	@action
+	scrollToInitialWindow() {
+		const target = this.initialWindow;
+		if (!this.timelineContainerElement || !target) {
+			return;
+		}
+		const margin = this.timeScale === 'days' ? this.dayWidth : 4;
+		const left = target.centre
+			? (target.offset * this.dayWidth) - (this.timelineViewportWidth / 2)
+			: (target.offset * this.dayWidth) - margin;
+		this.timelineContainerElement.scrollTo({ left: Math.max(0, left), behavior: 'auto' });
 	}
 
 	/**
