@@ -55,3 +55,8 @@ Feature: Threads | thread browser
     When User opens the threads of the project
     Then The thread list made 1 count request
     And The thread Beta thread shows 2 comments
+
+  Scenario: On a phone the threads index shows the list, not the first thread
+
+    When User opens the threads of the project on a phone
+    Then The thread list is shown and no thread is open
