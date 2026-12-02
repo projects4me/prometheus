@@ -4,7 +4,7 @@ import { click } from '@ember/test-helpers';
 export default function (assert) {
 	return steps(assert)
 		.when('User clicks create milestone button', async function () {
-			await click('[data-add="milestone-create"]');
+			await click('[data-test-board-new-milestone]');
 			assert.ok(true, 'User clicks create milestone button');
 		})
 		.when('User clicks on save milestone button', async function () {

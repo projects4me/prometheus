@@ -20,7 +20,7 @@ Run a milestone: see its issues by status, drag them through the lanes, reassign
 and complete the milestone.
 
 ## Regions
-1. **Page head.** Title "Task board"; New issue (primary, `app.project.issue.create`). The page uses the wide page
+1. **Page head.** Title "Task board"; New milestone (primary, plus icon and label, also on phones; ACL `project.create`). The page uses the wide page
    width.
 2. **Milestone bar** ([Box](../../components/box.md), no padding):
    1. Milestone [Tabs](../../components/tabs-and-breadcrumb.md) (`AppUi::Tabs`): one tab per open milestone (in
@@ -92,7 +92,7 @@ and complete the milestone.
   its data is in.
 - **Empty milestone:** lanes show with count 0 and "No issues" centred in each lane; the `+` stays.
 - **No milestones and no backlog issues:** [Empty state](../../components/empty-error-and-loading.md) "No issues to
-  plan yet" with New issue and New milestone.
+  plan yet" with New issue.
 - **Error:** the lanes area shows the error state "Couldn't load the board" with Try again. A lane that failed in
   round 2 shows as empty, as today, with a small "Couldn't load this lane · Try again".
 - **Read-only** (no `issue.update`): cards don't drag, the assignee button is plain avatar, `+` hidden.
@@ -120,13 +120,13 @@ and complete the milestone.
 ## Change from today
 Built in aprom-5152.
 - The side panel / phone modal (`Issue::IssueDetails` with the collapse-board divider) is now the floating `Issue::QuickView`; the board no longer shrinks when an issue opens and the divider is gone.
-- The page head holds the title and New issue; the milestone bar is a `Box` with `AppUi::Tabs` (counts, New milestone at the end) and the search. The open milestone's progress bar (180px, [Progress](../../components/stat-tile-progress-chart.md)), %, closed/total Issues, dates and a small Complete milestone button sit at the right of the spent/estimated line (hidden for Backlog). Phones: today's milestone dropdown is gone, the tabs scroll.
+- The page head holds the title and New milestone (primary, `project.create`; opens the create-milestone dialog, which the task board renders); the milestone bar is a `Box` with `AppUi::Tabs` (counts) and the search. The open milestone's progress bar (180px, [Progress](../../components/stat-tile-progress-chart.md)), %, closed/total Issues, dates and a small Complete milestone button sit at the right of the spent/estimated line (hidden for Backlog). Phones: today's milestone dropdown is gone, the tabs scroll.
 - Complete milestone confirms in the default tone: "<n> open issues will move to the next milestone." (the next milestone's name is not shown: the board does not know which one the server picks).
 - Card: priority shows icon only; the subject is a button (Ctrl/Cmd-click opens the issue page); a blocked card has a red edge; the card open in the quick view stays outlined.
 - Classes follow the naming convention (`.task-board__*`, `.task-card__*`); the drag hooks the modifiers use are the same names.
 - **Kept gap:** the Move button on the card (`issue-card-move`).
 - **Kept gap:** the parent reference, estimated/spent, time-left chip, type badge, info tag and file count on the card. The milestone's spent/estimated totals stay in a line under the milestone bar.
-- **Kept gap:** New milestone, at the end of the tabs.
+- **Kept gap:** New milestone is in the page head, not at the end of the tabs.
 - **Kept gap:** the issue type's colour on the card (`laneitem-color`).
 - Lane heads stay a sticky strip above the lanes (today's `sticky-lane-headers`), 28rem wide; the 48px vertical strip for a collapsed lane is built, but the collapsed head keeps today's behaviour for dropping (lane peek).
 - Scroll snapping to lane starts is on phones only: on desktop a proximity snap fought programmatic and keyboard scrolling.

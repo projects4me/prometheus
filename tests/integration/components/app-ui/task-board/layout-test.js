@@ -33,7 +33,7 @@ module('Integration | Component | app-ui/task-board layout', function (hooks) {
         assert.dom('[data-test-task-board-bar] [data-milestone-progress]').doesNotExist('the bar holds no progress');
         assert.dom('[data-milestone-details] .task-board__totals [data-milestone-progress]').exists('the open milestone shows its progress on the totals line');
         assert.dom('.task-board__totals .task-board__complete').exists('Complete milestone is on the totals line');
-        assert.dom('[data-test-task-board-bar] [data-add="milestone-create"]').exists('New milestone ends the tabs');
+        assert.dom('[data-add="milestone-create"]').doesNotExist('no New milestone button in the tab row');
     });
 
     test('every milestone tab shows its issue count, 0 when empty', async function (assert) {
