@@ -183,8 +183,8 @@ event bar have no component today (see New).
 - Calendar components: month grid with span bars and lanes, week/day time grid, agenda list, event bar: no component
   today; plan as a component issue first.
 - Route: range queries, milestone due dates, URL state (`view`, `date`, `also`), fix of the `params.project_id` lookup.
-- `Issue::EditSheet` for the calendar (today only `AppUi::GanttChart::EditSheet` exists; the build issue decides
-  whether to reuse or lift it) and the shared add-issue dialog with preset dates (no shared dialog component today).
+- `Issue::EditSheet` for the calendar (built in aprom-5210, lifted from the Gantt's edit sheet; the calendar adopts it in
+  aprom-5211) and the shared add-issue dialog with preset dates (no shared dialog component today).
 - Drag to shift dates (desktop).
 - Workspace side list (`?also=`), including a way to list the workspace's projects.
 - Search band on the calendar (`SavedSearch::CompactBar`).

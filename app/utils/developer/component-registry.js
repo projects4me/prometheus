@@ -358,6 +358,17 @@ export const ENTRIES = [
         demo: 'developer/demos/issue-quick-view',
         doc: 'issue-quick-view.md',
         variants: ['floating', 'pinned', 'sheet', 'read only', 'deleted']
+    },
+    {
+        name: 'issue-edit-sheet',
+        label: 'Issue edit sheet',
+        group: 'Overlays',
+        status: 'experimental',
+        summary: 'Issue::EditSheet, the issue edit popup: dates with shift buttons, status, assignee, milestone and an optional comment. A modal on desktop, a bottom sheet on phones; callers add sections in <:extra>.',
+        usedIn: [{ label: 'Gantt' }],
+        demo: 'developer/demos/issue-edit-sheet',
+        doc: 'issue-edit-sheet.md',
+        variants: ['all fields', 'dates only', 'error']
     }
 ];
 

@@ -16,7 +16,7 @@
 | Pick a record | `AppUi::Select` / `FormFields::FieldRelate`; inside a scroll area, an [anchored popover](anchored-popovers.md) |
 | Look at an issue beside a board or list | [Issue quick view](issue-quick-view.md) (not a modal) |
 | A hint on hover/focus | `{{tooltip}}` |
-| Edit gantt dates on a phone | Bottom sheet (`AppUi::GanttChart::EditSheet`) |
+| Edit gantt dates on a phone | Bottom sheet (`Issue::EditSheet`, through `AppUi::GanttChart::EditSheet`) |
 
 ## Modal rules
 

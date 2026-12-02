@@ -49,24 +49,24 @@ module('Integration | Component | app-ui/gantt-chart/edit-sheet', function (hook
     test('shows the number, subject, duration and the blockers it depends on and blocks', async function (assert) {
         await renderSheet();
         assert.dom('.app-ui-modal__title').hasText('#5');
-        assert.dom('[data-test-gantt-edit-subject]').hasText('Subject 5');
-        assert.dom('[data-test-gantt-edit-duration]').hasText('4 days long');
+        assert.dom('[data-test-issue-edit-subject]').hasText('Subject 5');
+        assert.dom('[data-test-issue-edit-duration]').hasText('4 days long');
         assert.dom('[data-test-gantt-edit-blocker="2"]').hasText('#2 Subject 2');
         assert.dom('[data-test-gantt-edit-blocked="9"]').hasText('#9 Subject 9');
     });
 
     test('the shift buttons move both dates', async function (assert) {
         await renderSheet();
-        await click('[data-test-gantt-edit-shift="7"]');
-        await click('[data-test-gantt-edit-shift="-1"]');
-        assert.dom('[data-field="ganttEdit.startDate"] input').hasValue('2026-11-16');
-        assert.dom('[data-field="ganttEdit.endDate"] input').hasValue('2026-11-19');
-        assert.dom('[data-test-gantt-edit-duration]').hasText('4 days long');
+        await click('[data-test-issue-edit-shift="7"]');
+        await click('[data-test-issue-edit-shift="-1"]');
+        assert.dom('[data-field="issueEdit.startDate"] input').hasValue('2026-11-16');
+        assert.dom('[data-field="issueEdit.endDate"] input').hasValue('2026-11-19');
+        assert.dom('[data-test-issue-edit-duration]').hasText('4 days long');
     });
 
     test('Save dates calls the update with both dates', async function (assert) {
         await renderSheet();
-        await click('[data-test-gantt-edit-shift="1"]');
+        await click('[data-test-issue-edit-shift="1"]');
         await click('[data-btn="save"]');
         assert.deepEqual(this.saved, [['5', '2026-11-11', '2026-11-14']]);
     });
@@ -83,7 +83,7 @@ module('Integration | Component | app-ui/gantt-chart/edit-sheet', function (hook
         this.onSaveDates = () => Promise.reject({ errors: [{ detail: 'End before start' }] });
         await renderSheet();
         await click('[data-btn="save"]');
-        assert.dom('[data-test-gantt-edit-error]').hasText('End before start');
+        assert.dom('[data-test-issue-edit-error]').hasText('End before start');
         assert.dom('[data-test-gantt-edit-sheet]').exists();
     });
 });

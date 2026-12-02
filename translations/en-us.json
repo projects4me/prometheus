@@ -727,6 +727,28 @@
       "show": "Show {label}",
       "width": "{width}px"
     },
+    "issueEditSheet": {
+      "title": "#{number}",
+      "done": "{percent}% done",
+      "start": "Start date",
+      "end": "End date",
+      "minusWeek": "-1 week",
+      "minusDay": "-1 day",
+      "plusDay": "+1 day",
+      "plusWeek": "+1 week",
+      "duration": "{count, plural, one {# day} other {# days}} long",
+      "status": "Status",
+      "assignee": "Assignee",
+      "selectAssignee": "Select assignee",
+      "milestone": "Milestone",
+      "selectMilestone": "Select milestone",
+      "comment": "Comment",
+      "commentPlaceholder": "Add a comment (optional)",
+      "openIssue": "Open issue",
+      "save": "Save",
+      "saveError": "The issue could not be saved. Please try again.",
+      "commentError": "The issue was saved, but the comment could not be posted. Please try again."
+    },
     "quickView": {
       "close": "Close",
       "previous": "Previous issue",
@@ -2919,21 +2941,11 @@
           "updateError": "Failed to update issue dates"
         },
         "editSheet": {
-          "title": "#{number}",
-          "done": "{percent}% done",
-          "start": "Start date",
-          "end": "End date",
-          "minusWeek": "-1 week",
-          "minusDay": "-1 day",
-          "plusDay": "+1 day",
-          "plusWeek": "+1 week",
-          "duration": "{count, plural, one {# day} other {# days}} long",
           "dependsOn": "Depends on",
           "blocks": "Blocks",
           "noBlockers": "Nothing blocks this issue.",
           "addDependency": "Add dependency",
           "removeDependency": "Remove dependency",
-          "openIssue": "Open issue",
           "save": "Save dates"
         },
         "linkPicker": {

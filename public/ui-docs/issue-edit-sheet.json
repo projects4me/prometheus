@@ -1,0 +1,128 @@
+{
+  "name": "Issue::EditSheet",
+  "component": "issue/edit-sheet",
+  "doc": "issue-edit-sheet.md",
+  "description": "The issue edit popup: start and end dates with shift buttons and the duration, status, assignee, milestone and an optional comment, with Save, Cancel and Open issue. A modal on desktop, a bottom sheet on phones. Callers add their own sections in the extra block.",
+  "arguments": {
+    "issue": {
+      "type": "object",
+      "required": true,
+      "description": "The issue to edit"
+    },
+    "statuses": {
+      "type": "array",
+      "required": false,
+      "description": "The status options: issue status records (id, name)"
+    },
+    "members": {
+      "type": "array",
+      "required": false,
+      "description": "The assignee options: project members, people and agents"
+    },
+    "milestones": {
+      "type": "array",
+      "required": false,
+      "description": "The milestone options"
+    },
+    "datesOnly": {
+      "type": "boolean",
+      "required": false,
+      "default": false,
+      "description": "Hides status, assignee, milestone and comment"
+    },
+    "progress": {
+      "type": "number",
+      "required": false,
+      "description": "Percent done, shown next to the status"
+    },
+    "saveLabel": {
+      "type": "string",
+      "required": false,
+      "default": "components.issueEditSheet.save",
+      "description": "Translation key of the Save button"
+    },
+    "saveErrorKey": {
+      "type": "string",
+      "required": false,
+      "default": "components.issueEditSheet.saveError",
+      "description": "Translation key shown when a refused save carries no message from Gaia"
+    },
+    "error": {
+      "type": "string",
+      "required": false,
+      "description": "The caller's error (e.g. from its extra sections), shown when the sheet has none"
+    },
+    "containerClass": {
+      "type": "string",
+      "required": false,
+      "description": "Extra class on the modal root, to scope the caller's section styles"
+    }
+  },
+  "events": {
+    "onSave": {
+      "payload": [
+        "issue",
+        "values"
+      ],
+      "description": "Saves the issue instead of the sheet; values is { startDate, endDate } plus status, assignee, milestone unless datesOnly. Return a Promise; reject to keep the sheet open (roll the issue back first)"
+    },
+    "onComment": {
+      "payload": [
+        "issue",
+        "text"
+      ],
+      "description": "Posts the comment instead of the sheet (utils/issue/issue-comment-writer by default). Return a Promise; reject to keep the sheet open"
+    },
+    "onSaved": {
+      "payload": [
+        "issue"
+      ],
+      "description": "After the issue and the comment saved"
+    },
+    "onOpenIssue": {
+      "payload": [
+        "issue"
+      ],
+      "description": "The Open issue button"
+    },
+    "onClose": {
+      "payload": [],
+      "description": "Cancel, Esc, or after a successful Save"
+    }
+  },
+  "blocks": {
+    "extra": {
+      "description": "The caller's sections, below the fields",
+      "yields": []
+    }
+  },
+  "variants": [
+    {
+      "name": "all fields",
+      "description": "Dates, status, assignee, milestone and comment",
+      "arguments": [
+        "issue",
+        "statuses",
+        "members",
+        "milestones"
+      ]
+    },
+    {
+      "name": "dates only",
+      "description": "The Gantt's sheet: dates, with its Depends on / Blocks boxes in the extra block",
+      "arguments": [
+        "datesOnly"
+      ],
+      "blocks": [
+        "extra"
+      ]
+    },
+    {
+      "name": "error",
+      "description": "Gaia refused the save: the values go back and the message shows in the sheet",
+      "arguments": [
+        "issue"
+      ]
+    }
+  ]
+}

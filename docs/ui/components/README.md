@@ -71,7 +71,7 @@ Build screens only from these. If a screen needs something none of them does, as
 |---|---|---|
 | [Modal](modal.md) | `AppUi::Modal` | Restyle + new options |
 | [Confirm dialog](confirm-dialog.md) | `AppUi::Modal @tone=danger` | New component |
-| [Large modal and bottom sheet](large-modal-and-bottom-sheet.md) | `AppUi::Modal @size=lg`, `GanttChart::EditSheet` | Restyle |
+| [Large modal and bottom sheet](large-modal-and-bottom-sheet.md) | `AppUi::Modal @size=lg`, `Issue::EditSheet` | Restyle |
 | [Tooltip](tooltip.md) | `{{tooltip}} modifier (tippy, theme p4m)` | Restyle |
 
 ## Navigation
