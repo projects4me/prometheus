@@ -970,6 +970,8 @@
           "latestConversations": "Latest Threads",
           "noLatestConversations": "No threads found for the project",
           "viewallconversations": "View all threads",
+          "loadMore": "Load more",
+          "noActivities": "No activity yet.",
           "latestissues": "Latest Issues",
           "noLatestIssues": "No issues found for the project",
           "viewallissues": "View all issues",

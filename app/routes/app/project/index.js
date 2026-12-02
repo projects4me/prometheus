@@ -77,20 +77,11 @@ export default class ProjectIndexRoute extends App {
             limit: 5
         };
 
-        let _activityOptions = {
-            // Retrieving the activities related to a project
-            query: "((Activity.relatedId : " + projectId + ") AND (Activity.relatedTo : project))",
-            sort: "Activity.dateCreated",
-            order: 'DESC',
-            // Get all the activities
-            limit: -1
-        };
-
         let _issueOptions = {
             query: "(Issue.projectId : " + projectId + ")",
             sort: "Issue.dateModified",
             order: 'DESC',
-            rels: 'estimated,spent,project',
+            rels: 'estimated,spent,project,assignedTo',
             limit: -1
         };
 
@@ -105,7 +96,6 @@ export default class ProjectIndexRoute extends App {
         let results = await _self.bulk.query([
             { id: 'project', modelName: 'project', query: _projectOptions },
             { id: 'milestones', modelName: 'milestone', query: _milestoneOptions },
-            { id: 'activities', modelName: 'activity', query: _activityOptions },
             { id: 'issues', modelName: 'issue', query: _issueOptions },
             { id: 'conversations', modelName: 'conversationroom', query: _conversationOptions }
         ]);
@@ -147,7 +137,8 @@ export default class ProjectIndexRoute extends App {
         // Set issues
         controller.set('issuetime', model.issues);
 
-        this.loadActivities(model.activities, controller);
+        // The first page of the Activity box; "Load more" adds the next
+        controller.resetActivities();
         controller.set('chartMilestones', model.milestones.slice());
         controller.setDefaultMilestoneForEstimatedSpentChart();
 
@@ -160,26 +151,6 @@ export default class ProjectIndexRoute extends App {
         controller.set('conversations', model.conversations);
     }
 
-    /**
-     * This function is used to set the activities to the project controller.
-     * 
-     * @param {Prometheus.Models.Activity} activities 
-     * @param {Prometheus.Controller.Project} controller 
-     */
-    loadActivities(activities, controller) {
-        let updatedActivities = {};
-        // Group the activities with respect to the dateCreated
-        activities.forEach(function (activity) {
-            let dateCreated = activity.get('dateCreated').substring(0, 10);
-            if (updatedActivities[dateCreated] !== undefined) {
-                updatedActivities[dateCreated]['data'].push(activity);
-            }
-            else {
-                updatedActivities[dateCreated] = { dateCreated: dateCreated, data: [activity] };
-            }
-        });
-        controller.set('activities', updatedActivities);
-    }
     /**
      * This event is triggered when user attempt to transition to another route. In this we're unloading
      * array of issue model from the ember store. Because when user will navigate from this route to

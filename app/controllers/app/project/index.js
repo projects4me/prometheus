@@ -355,6 +355,159 @@ export default class AppProjectIndexController extends PrometheusCreateControlle
     }
 
     /**
+     * The activities of the project grouped by the day they were created on, for AppUi::Timeline.
+     *
+     * @property activityGroups
+     * @type Object
+     * @public
+     */
+    @tracked activityGroups = {};
+
+    /**
+     * Whether Gaia may have more activities than the loaded pages.
+     *
+     * @property hasMoreActivities
+     * @type Boolean
+     * @public
+     */
+    @tracked hasMoreActivities = false;
+
+    /**
+     * Whether a page of activities is loading.
+     *
+     * @property isActivitiesLoading
+     * @type Boolean
+     * @public
+     */
+    @tracked isActivitiesLoading = false;
+
+    /**
+     * The activities per page.
+     *
+     * @property activitiesPageSize
+     * @type Number
+     * @default 10
+     * @public
+     */
+    activitiesPageSize = 10;
+
+    /**
+     * The activities loaded so far, newest first.
+     *
+     * @property loadedActivities
+     * @type Array
+     * @private
+     */
+    loadedActivities = [];
+
+    /**
+     * The last page of activities loaded.
+     *
+     * @property activitiesPage
+     * @type Number
+     * @private
+     */
+    activitiesPage = 0;
+
+    /**
+     * Counts the resets, so a page requested before a reset is ignored when it arrives.
+     *
+     * @property activitiesGeneration
+     * @type Number
+     * @private
+     */
+    activitiesGeneration = 0;
+
+    /**
+     * Whether the project has any activity to show.
+     *
+     * @property hasActivities
+     * @type Boolean
+     * @public
+     */
+    get hasActivities() {
+        return Object.keys(this.activityGroups).length > 0;
+    }
+
+    /**
+     * Groups the activities by the date they were created on.
+     *
+     * @method groupActivities
+     * @param {Array} activities
+     * @return {Object}
+     * @private
+     */
+    groupActivities(activities) {
+        let groups = {};
+        activities.forEach((activity) => {
+            let dateCreated = activity.get('dateCreated').substring(0, 10);
+            groups[dateCreated] = groups[dateCreated] || { dateCreated, data: [] };
+            groups[dateCreated].data.push(activity);
+        });
+        return groups;
+    }
+
+    /**
+     * Drops the activities an earlier project left and loads the first page.
+     *
+     * @method resetActivities
+     * @return {Promise}
+     * @public
+     */
+    @action
+    resetActivities() {
+        this.activitiesGeneration += 1;
+        this.loadedActivities = [];
+        this.activitiesPage = 0;
+        this.activityGroups = {};
+        this.hasMoreActivities = false;
+        this.isActivitiesLoading = false;
+        return this.loadMoreActivities();
+    }
+
+    /**
+     * Loads the next page of activities (newest first) and adds it to the timeline.
+     *
+     * @method loadMoreActivities
+     * @return {Promise}
+     * @public
+     */
+    @action
+    async loadMoreActivities() {
+        let projectId = this.trackedProject.getProjectId();
+        if (!projectId || this.isActivitiesLoading) {
+            return;
+        }
+        let generation = this.activitiesGeneration;
+        this.isActivitiesLoading = true;
+        try {
+            let rows = await this.store.query('activity', {
+                query: `((Activity.relatedId : ${projectId}) AND (Activity.relatedTo : project))`,
+                sort: 'Activity.dateCreated',
+                order: 'DESC',
+                limit: this.activitiesPageSize,
+                page: this.activitiesPage + 1
+            });
+            if (this.isDestroying || this.isDestroyed || generation !== this.activitiesGeneration) {
+                // the controller moved to another project while this page was loading
+                return;
+            }
+            this.activitiesPage += 1;
+            let known = new Set(this.loadedActivities.map((activity) => activity.get('id')));
+            let fresh = rows.slice().filter((activity) => !known.has(activity.get('id')));
+            this.loadedActivities = [...this.loadedActivities, ...fresh];
+            this.activityGroups = this.groupActivities(this.loadedActivities);
+            this.hasMoreActivities = rows.length >= this.activitiesPageSize;
+        } catch (error) {
+            this.errorManager.handleLoadError(error, { moduleName: 'project' });
+        } finally {
+            if (!this.isDestroying && !this.isDestroyed && generation === this.activitiesGeneration) {
+                this.isActivitiesLoading = false;
+            }
+        }
+    }
+
+    /**
      * Loads a page of milestones and attaches to each the project issues the route already loaded.
      *
      * @method loadMilestonesPage
