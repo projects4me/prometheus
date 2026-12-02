@@ -36,35 +36,44 @@
 
   &__header {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: var(--p4m-space-10);
-    padding: var(--p4m-space-10) var(--p4m-space-15);
+    gap: var(--p4m-space-8) var(--p4m-space-10);
+    padding: var(--p4m-space-16);
     border-bottom: 1px solid var(--p4m-color-border);
   }
 
   // User text wraps anywhere (design-system §3); the tools keep their width on the right.
   &__title {
-    flex: 1 1 auto;
+    // 12rem is the least title width before the tools wrap below it.
+    flex: 1 1 12rem;
     min-width: 0;
     overflow-wrap: anywhere;
+    font-size: var(--p4m-font-size-section);
+    font-weight: var(--p4m-font-weight-section);
 
     .box-title {
       display: inline;
       margin: 0;
-      font-size: var(--p4m-font-size-section);
+      font-size: inherit;
+      font-weight: inherit;
     }
   }
 
   &__tools {
     display: flex;
-    flex: none;
+    flex: 0 1 auto;
+    flex-wrap: wrap;
+    margin-left: auto;
+    min-width: 0;
+    max-width: 100%;
     align-items: center;
     gap: var(--p4m-space-4);
   }
 
   &__body,
   &__footer {
-    padding: var(--p4m-space-15);
+    padding: var(--p4m-space-16);
   }
 
   &__body--flush {
@@ -77,7 +86,7 @@
 
   &__error {
     margin: 0;
-    padding: var(--p4m-space-8) var(--p4m-space-15);
+    padding: var(--p4m-space-8) var(--p4m-space-16);
     background: var(--p4m-color-danger-bg);
     color: var(--p4m-color-danger);
     font-size: var(--p4m-font-size-md);
