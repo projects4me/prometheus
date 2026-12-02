@@ -146,7 +146,7 @@
 .field-group {
   display: inline-flex;
   width: 100%;
-  margin-bottom: -3rem;
+  margin-bottom: var(--p4m-space-16);
 
   > .form-field {
     width: 100%;
