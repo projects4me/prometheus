@@ -14,7 +14,7 @@ Feature: Settings | area shell
     And The settings navigation shows the Users page
     And The settings navigation shows the Roles page
     And The settings navigation highlights the Users page
-    And The breadcrumb reads Dashboard > Settings > Users
+    And The breadcrumb reads Settings > Users
 
   Scenario: A user without the setting permission cannot reach the Settings area
 

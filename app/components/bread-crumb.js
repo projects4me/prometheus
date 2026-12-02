@@ -81,7 +81,7 @@ export default class BreadCrumbComponent extends Component {
         }
         
         // Always ensure 'app' (Dashboard) is first if we're in app routes
-        if (currentRoute.startsWith('app.') && !trail.some(item => item.route === 'app')) {
+        if (!this.args.omitProject && currentRoute.startsWith('app.') && !trail.some(item => item.route === 'app')) {
             const appMeta = this.breadcrumb.getBreadcrumb('app');
             if (appMeta) {
                 const appItem = this.breadcrumb.createBreadcrumbItem('app', appMeta);
@@ -91,9 +91,14 @@ export default class BreadCrumbComponent extends Component {
             }
         }
 
-        return this.args.omitProject && this.isProjectRoute(currentRoute)
-            ? trail.filter((item) => !PROJECT_CRUMB_ROUTES.includes(item.route))
-            : trail;
+        if (!this.args.omitProject) {
+            return trail;
+        }
+
+        // The header trail starts below the Dashboard, leaves out the project the switcher names and has no icons.
+        return trail
+            .filter((item) => item.route !== 'app' && !(this.isProjectRoute(currentRoute) && PROJECT_CRUMB_ROUTES.includes(item.route)))
+            .map((item) => ({ ...item, icon: null }));
     }
 
     /**

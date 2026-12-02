@@ -159,7 +159,7 @@ export default function (assert) {
         .then(
             'The workspace breadcrumb ends with "$label"',
             async function (label) {
-                assert.dom('.app-header-breadcrumb .bread-crumb__item:nth-child(2)').includesText('Workspaces', 'The trail goes through Workspaces');
+                assert.dom('.app-header-breadcrumb .bread-crumb__item:nth-child(1)').includesText('Workspaces', 'The trail goes through Workspaces');
                 assert.dom('.app-header-breadcrumb .bread-crumb__item:last-child').includesText(label, 'The trail ends with the workspace');
             }
         )

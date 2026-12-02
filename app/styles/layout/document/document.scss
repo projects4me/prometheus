@@ -254,12 +254,6 @@ span[id="#"]{
   pointer-events: none;
 }
 
-#btn-signin a.disabled {
-  cursor: not-allowed;
-  opacity: 0.65;
-  pointer-events: none;
-}
-
 .tui-editor-defaultUI {
   .tui-editor-contents {
     font-family: var(--p4m-font-family);

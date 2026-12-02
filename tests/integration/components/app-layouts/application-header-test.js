@@ -4,7 +4,7 @@
 
 import { module, test } from 'qunit';
 import { setupRenderingTest } from 'ember-qunit';
-import { click, render, settled } from '@ember/test-helpers';
+import { click, render, settled, triggerKeyEvent } from '@ember/test-helpers';
 import Service from '@ember/service';
 import { setupMirage } from 'ember-cli-mirage/test-support';
 import { hbs } from 'ember-cli-htmlbars';
@@ -33,7 +33,8 @@ module('Integration | Component | application-header', function (hooks) {
             />
         `);
 
-        assert.dom('div#btn-signout > a').hasText('Sign Out', 'signout button exists');
+        await click('[data-test-account-toggle] [data-test-dropdown-trigger]');
+        assert.dom('#btn-signout').hasText('Sign Out', 'signout button exists');
     });
 
     test('the sidebar toggle goes through the sidebar service', async function (assert) {
@@ -61,26 +62,27 @@ module('Integration | Component | application-header', function (hooks) {
             />
         `);
 
-        assert.dom('div#btn-signin > a').hasText('Sign In', 'signin button exists');
-        assert.dom('div#btn-signin > a').hasAttribute('aria-disabled', 'true');
-        assert.dom('div#btn-signin > a').hasClass('is-disabled');
+        await click('[data-test-account-toggle] [data-test-dropdown-trigger]');
+        assert.dom('#btn-signin').hasText('Sign In', 'signin button exists');
+        assert.dom('#btn-signin').hasAttribute('aria-disabled', 'true');
+        assert.dom('#btn-signin').isDisabled();
     });
 
     test('it shows the online dot on both avatars and the Online row in the profile menu', async function (assert) {
         await render(hbs`
             <AppLayouts::ApplicationHeader />
         `);
-        assert.dom('[data-test-account-toggle] .header-avatar-status .header-status-dot').exists('dot on the header avatar');
-        assert.dom('li.app-header-account-head .header-avatar-status .header-status-dot').exists('dot on the menu avatar');
-        assert.dom('li.app-header-account-status .app-header-account-status-label').hasText('Online');
-        assert.dom('li.app-header-account-status .app-header-account-status-hint').hasText('Visible to your team');
+        assert.dom('[data-test-account-toggle] .header-user-avatar-wrap .header-status-dot').exists('dot on the header avatar');
+        assert.dom('.app-header-account-head .header-avatar-status .header-status-dot').exists('dot on the menu avatar');
+        assert.dom('.app-header-account-status .app-header-account-status-label').hasText('Online');
+        assert.dom('.app-header-account-status .app-header-account-status-hint').hasText('Visible to your team');
     });
 
     test('it renders component with logged in user name and created date of that user', async function (assert) {
         await render(hbs`
             <AppLayouts::ApplicationHeader />
         `);
-        assert.dom('li.app-header-account-head p > small').hasText('Member since Feb 2022', 'date created matched');
+        assert.dom('.app-header-account-head p > small').hasText('Member since Feb 2022', 'date created matched');
     });
     test('it toggles the theme from the header and from the account menu', async function (assert) {
         let chosen = [];
@@ -113,17 +115,36 @@ module('Integration | Component | application-header', function (hooks) {
             <AppLayouts::ApplicationHeader />
         `);
         assert.dom('nav.navbar .app-header-search').exists('the search is in the navbar');
-        assert.dom('.app-header-new-button [data-icon="plus"]').exists('the compact New icon is rendered');
+        assert.dom('[data-test-header-new] [data-icon="plus"]').exists('the compact New icon is rendered');
     });
-    test('it renders module icons before the quick create entries', async function (assert) {
+    test('it lists the quick create entries in the New dropdown', async function (assert) {
         await render(hbs`
             <AppLayouts::ApplicationHeader />
         `);
-        const links = this.element.querySelectorAll('.app-header-new-menu > *');
-        assert.strictEqual(links.length, 3, 'three entries');
+        await click('[data-test-header-new] [data-test-dropdown-trigger]');
+        const rows = this.element.querySelectorAll('[data-test-header-new] [data-test-dropdown-menu] > :not(hr)');
+        assert.strictEqual(rows.length, 3, 'three entries');
+        assert.dom('[data-test-header-new] [data-test-dropdown-menu] hr').exists('a divider before Project');
         ['tasks', 'comments', 'briefcase'].forEach((icon, idx) => {
-            assert.strictEqual(links[idx].firstElementChild.getAttribute('data-icon'), icon, `${icon} is the first child`);
+            assert.dom(rows[idx].querySelector('[data-icon]')).hasAttribute('data-icon', icon);
         });
+    });
+
+    test('it labels the icon-only bell', async function (assert) {
+        await render(hbs`
+            <AppLayouts::ApplicationHeader />
+        `);
+        assert.dom('[data-test-bell]').hasAttribute('aria-label', 'Notifications');
+    });
+
+    test('Escape closes the account menu', async function (assert) {
+        await render(hbs`
+            <AppLayouts::ApplicationHeader />
+        `);
+        await click('[data-test-account-toggle] [data-test-dropdown-trigger]');
+        assert.dom('[data-test-account-toggle] [data-test-dropdown-trigger]').hasAttribute('aria-expanded', 'true');
+        await triggerKeyEvent('[data-test-account-toggle] [data-test-dropdown-menu]', 'keydown', 'Escape');
+        assert.dom('[data-test-account-toggle] [data-test-dropdown-trigger]').hasAttribute('aria-expanded', 'false');
     });
 });
 module('Integration | Component | application-header search task', function (hooks) {
