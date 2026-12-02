@@ -914,6 +914,7 @@
       "pageHeadBack": "Back",
       "createModule": "Create Module",
       "selectProject": "Please select a project first",
+      "selectProjectHint": "Select a project first",
       "createNewProjectDescription": "No projects are found, please create one by clicking on the button below",
       "contactAdminForProject": "No projects are found, to create one please contact administrator",
       "welcome": "Welcome to <b>Projects</b>4<b>Me</b>",
@@ -3058,7 +3059,9 @@
           "searchWordMatchesOnly": "Matching by meaning is unavailable; showing word matches only.",
           "searchFailed": "Search failed. Try again.",
           "toggleTheme": "Toggle dark mode",
-          "darkMode": "Dark mode"
+          "darkMode": "Dark mode",
+          "notificationsLabel": "Notifications",
+          "accountMenu": "Account menu"
         }
       },
       "workflow": {

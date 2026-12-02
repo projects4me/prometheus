@@ -19,7 +19,7 @@ Feature: Settings | issue types
     And The issue types table has the columns Label, Value, Description, Projects using
     And The issue type bug is listed with description Something broke and 4 projects using it
     And The issue types info note is shown
-    And The breadcrumb reads Dashboard > Settings > Issue Types
+    And The breadcrumb reads Settings > Issue Types
 
   Scenario: An admin adds a default issue type
 

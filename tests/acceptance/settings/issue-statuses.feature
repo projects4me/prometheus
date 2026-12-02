@@ -20,7 +20,7 @@ Feature: Settings | issue statuses
     And The issue statuses are listed in the order new, in_progress, done
     And The issue status new is listed, counting as done No and 220 issues
     And The issue status done is listed, counting as done Yes and 280 issues
-    And The breadcrumb reads Dashboard > Settings > Issue Statuses
+    And The breadcrumb reads Settings > Issue Statuses
 
   Scenario: An admin adds a global issue status
 

@@ -102,7 +102,10 @@ export default function(assert) {
                 `Breadcrumb item ${itemIndex} should be "${text}", but is "${itemText}"`
             );
         }).
-        then('Breadcrumb item $index should have icon "$iconName"', function (index, iconName) {
+        then('Breadcrumb should have no icons', function () {
+            assert.strictEqual(findAll(selectors.breadcrumbIcon).length, 0, 'no crumb has an icon');
+        })
+        .then('Breadcrumb item $index should have icon "$iconName"', function (index, iconName) {
             const breadcrumbItems = findAll(selectors.breadcrumbItem);
             const itemIndex = parseInt(index, 10);
             

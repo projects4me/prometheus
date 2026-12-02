@@ -65,60 +65,9 @@
 }
 
 /* New menu */
-.app-header-new {
-  position: relative;
-}
-
-.app-header-new-button {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: var(--p4m-space-5);
-  min-height: var(--p4m-space-34);
-  padding-inline: var(--p4m-space-10);
-  border: var(--p4m-border-width-0);
-  border-radius: var(--p4m-radius-control);
-  cursor: pointer;
-}
-
-.app-header-new-menu {
-  display: none;
-  position: absolute;
-  top: 100%;
-  right: 0;
-  z-index: var(--p4m-z-dropdown);
-  min-width: var(--p4m-space-175);
-  margin-top: var(--p4m-space-4);
-  padding: var(--p4m-space-4);
-  border: var(--p4m-border-width-1) solid var(--p4m-color-border);
-  border-radius: var(--p4m-radius-card);
-  background-color: var(--p4m-color-surface);
-  box-shadow: var(--p4m-shadow-2);
-  text-align: left;
-
-  &.show {
-    display: block;
-  }
-
-  a,
-  .app-header-new-item-disabled {
-    display: block;
-    padding: var(--p4m-space-6) var(--p4m-space-8);
-    border-radius: var(--p4m-radius-control);
-    color: var(--p4m-color-text);
-    font-size: var(--p4m-font-size-14);
-    text-decoration: none;
-
-    &:hover,
-    &:focus-visible {
-      background-color: var(--p4m-color-surface-hover);
-    }
-  }
-}
-
-.app-header-new-menu .app-header-new-item-disabled {
-  color: var(--p4m-color-text-faint);
-  pointer-events: none;
+.app-header-new-hint {
+  color: var(--p4m-color-text-muted);
+  font-size: var(--p4m-font-size-12);
 }
 
 /* Theme toggle and bell: icon-only ghost buttons. */
@@ -128,106 +77,53 @@
   min-height: var(--p4m-space-34);
 }
 
-/* Account */
-.app-header-account-toggle {
-  display: flex;
-  align-items: center;
-  gap: var(--p4m-space-5);
-  padding: var(--p4m-space-0);
-}
-
-.app-header-account {
-  position: relative;
-
-  // The dropdown-toggle modifier sets aria-expanded on the toggle while the menu is open.
-  &:has(> .app-header-account-toggle[aria-expanded='true']) > .app-header-account-menu {
-    display: block;
-  }
-}
-
-.app-header-account-foot .app-ui-button.is-disabled {
-  opacity: 0.65;
-  pointer-events: none;
-}
-
-.app-header-account-menu {
-  display: none;
-  position: absolute;
-  top: 100%;
-  right: 0;
-  left: auto;
-  z-index: var(--p4m-z-dropdown);
+/* Account: the dropdown trigger holds the avatar; the menu rows come from AppUi::Dropdown. */
+.app-header-account-dropdown .app-ui-dropdown__menu {
   width: var(--p4m-space-280);
-  max-width: calc(100vw - var(--p4m-space-20));
-  margin: var(--p4m-space-4) var(--p4m-space-0) var(--p4m-space-0);
-  padding: var(--p4m-space-0);
-  border: var(--p4m-border-width-1) solid var(--p4m-color-border);
-  border-radius: var(--p4m-radius-card);
-  background-color: var(--p4m-color-surface);
-  box-shadow: var(--p4m-shadow-2);
-  list-style: none;
-  overflow: hidden;
-}
 
-.app-header-account-head {
-  padding: var(--p4m-space-15) var(--p4m-space-10);
-  background-color: var(--p4m-color-surface-muted);
-  text-align: center;
-
-  p {
-    margin: var(--p4m-space-10) var(--p4m-space-0) var(--p4m-space-0);
-    color: var(--p4m-color-text);
-    font-size: var(--p4m-font-size-15);
-    overflow-wrap: anywhere;
+  // The head and status rows are display blocks, not clickable rows.
+  > .app-header-account-head,
+  > .app-header-account-status {
+    cursor: default;
   }
 
-  small {
-    display: block;
-    color: var(--p4m-color-text-muted);
-    font-size: var(--p4m-font-size-12);
-  }
-}
+  > .app-header-account-head {
+    flex-direction: column;
+    background-color: var(--p4m-color-surface-muted);
+    text-align: center;
 
-.app-header-account-status {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--p4m-space-8);
-  padding: var(--p4m-space-8) var(--p4m-space-15);
-  border-bottom: var(--p4m-border-width-1) solid var(--p4m-color-border);
+    &:hover {
+      background-color: var(--p4m-color-surface-muted);
+    }
+
+    p {
+      margin: var(--p4m-space-10) var(--p4m-space-0) var(--p4m-space-0);
+      color: var(--p4m-color-text);
+      font-size: var(--p4m-font-size-15);
+      overflow-wrap: anywhere;
+      white-space: normal;
+    }
+
+    small {
+      display: block;
+      color: var(--p4m-color-text-muted);
+      font-size: var(--p4m-font-size-12);
+    }
+  }
+
+  > .app-header-account-status:hover {
+    background-color: transparent;
+  }
+
+  // Dark mode is a phone-only row: the header toggle is hidden there.
+  > .app-header-account-theme {
+    display: none;
+  }
 }
 
 .app-header-account-status-hint {
   color: var(--p4m-color-text-muted);
   font-size: var(--p4m-font-size-12);
-}
-
-.app-header-account-theme {
-  display: none;
-  border-bottom: var(--p4m-border-width-1) solid var(--p4m-color-border);
-}
-
-.app-header-account-theme-button {
-  width: 100%;
-  min-height: var(--p4m-space-44);
-  padding: var(--p4m-space-0) var(--p4m-space-15);
-  border: var(--p4m-border-width-0);
-  background: transparent;
-  color: var(--p4m-color-text);
-  text-align: left;
-
-  &:hover,
-  &:focus-visible {
-    background-color: var(--p4m-color-surface-hover);
-  }
-}
-
-.app-header-account-foot {
-  display: flex;
-  justify-content: space-between;
-  gap: var(--p4m-space-8);
-  padding: var(--p4m-space-10);
-  background-color: var(--p4m-color-surface-muted);
 }
 
 /* Phone: the theme toggle moves into the account menu, New shows only its plus, the breadcrumb hides and the
@@ -239,20 +135,12 @@
 
   .app-header-breadcrumb,
   .app-header-actions-list > li.app-header-theme,
-  .app-header-new-label,
-  .app-header-new-caret {
+  .app-header-new-label {
     display: none;
   }
 
-  .app-header-account-theme {
-    display: block;
-  }
-
-  // Square icon button: the plus alone.
-  .app-header-new-button {
-    justify-content: center;
-    width: var(--p4m-space-34);
-    padding-inline: var(--p4m-space-0);
+  .app-header-account-dropdown .app-ui-dropdown__menu > .app-header-account-theme {
+    display: flex;
   }
 
   .app-header-search {

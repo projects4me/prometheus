@@ -5,12 +5,12 @@ export const when = function () {
     return [
         {
             "User clicks on user menu in navbar": (assert) => async function () {
-                await click('[data-test-account-toggle]');
+                await click('[data-test-account-toggle] [data-test-dropdown-trigger]');
                 assert.ok(true, `User clicks on user menu in navbar`);
             }
         }, { 
             "User clicks on signout button": (assert) => async function () {
-                await click('li.app-header-account-foot div#btn-signout > a');
+                await click('[data-test-account-signout]');
                 assert.ok(true, `User clicks on signout button`);
             }
         }, { 

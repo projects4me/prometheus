@@ -45,15 +45,20 @@
 
       {{!-- Create Modules e.g. Project,Issue,Conversation --}}
       <li>
-        <div class="app-header-new">
-          <button type="button" class="app-header-new-button app-ui-button app-ui-button--md app-ui-button--primary" data-test-header-new {{on "click" this.toggleCreateDropdown}}><AppUi::Icon @name="plus" class="app-header-new-icon" /><span class="app-header-new-label">{{t "global.form.new"}}</span><AppUi::Icon @name="caret-down" class="app-header-new-caret" />
-          <div class="app-header-new-menu {{if this.isCreateDropdownOpen 'show'}}">
-            {{#if this.trackedProject.shortCode}}<LinkTo {{on "click" this.closeCreateDropdown}} @route="app.project.issue.create" @model={{this.trackedProject.shortCode}}><AppUi::Icon @name="tasks" @fixedWidth={{true}} /> {{t "global.module.singular.issue"}}</LinkTo>{{else}}<span class="app-header-new-item-disabled"><AppUi::Icon @name="tasks" @fixedWidth={{true}} /> {{t "global.module.singular.issue"}}</span>{{/if}}
-            {{#if this.trackedProject.shortCode}}<LinkTo {{on "click" this.closeCreateDropdown}} @route="app.project.conversation" @model={{this.trackedProject.shortCode}}><AppUi::Icon @name="comments" @fixedWidth={{true}} /> {{t "global.module.singular.conversation"}}</LinkTo>{{else}}<span class="app-header-new-item-disabled"><AppUi::Icon @name="comments" @fixedWidth={{true}} /> {{t "global.module.singular.conversation"}}</span>{{/if}}
-            <LinkTo {{on "click" this.closeCreateDropdown}} @route="app.projects.create"><AppUi::Icon @name="briefcase" @fixedWidth={{true}} /> {{t "global.module.singular.project"}}</LinkTo>
-          </div>
-          </button>
-        </div>
+        <AppUi::Dropdown @isPrimary={{true}} @align="end" @title={{t "global.form.new"}} class="app-header-new" data-test-header-new>
+          <:button><AppUi::Icon @name="plus" class="app-header-new-icon" /><span class="app-header-new-label">{{t "global.form.new"}}</span></:button>
+          <:content as |close|>
+            {{#if this.trackedProject.shortCode}}
+              <LinkTo {{on "click" close}} @route="app.project.issue.create" @model={{this.trackedProject.shortCode}} data-test-new-issue><span><AppUi::Icon @name="tasks" @fixedWidth={{true}} /> {{t "global.module.singular.issue"}}</span></LinkTo>
+              <LinkTo {{on "click" close}} @route="app.project.conversation" @model={{this.trackedProject.shortCode}} data-test-new-thread><span><AppUi::Icon @name="comments" @fixedWidth={{true}} /> {{t "global.module.singular.conversation"}}</span></LinkTo>
+            {{else}}
+              <button type="button" disabled data-test-new-issue><span><AppUi::Icon @name="tasks" @fixedWidth={{true}} /> {{t "global.module.singular.issue"}}</span><small class="app-header-new-hint">{{t "views.app.selectProjectHint"}}</small></button>
+              <button type="button" disabled data-test-new-thread><span><AppUi::Icon @name="comments" @fixedWidth={{true}} /> {{t "global.module.singular.conversation"}}</span><small class="app-header-new-hint">{{t "views.app.selectProjectHint"}}</small></button>
+            {{/if}}
+            <hr>
+            <LinkTo {{on "click" close}} @route="app.projects.create" data-test-new-project><span><AppUi::Icon @name="briefcase" @fixedWidth={{true}} /> {{t "global.module.singular.project"}}</span></LinkTo>
+          </:content>
+        </AppUi::Dropdown>
       </li>
 
       {{!-- Theme toggle (D8); on phones it is in the account menu --}}
@@ -73,7 +78,7 @@
       {{!-- Notifications Menu --}}
       <li class="app-header-notifications">
         {{!-- Add a button to toggle the sidebar instead of dropdown --}}
-        <AppUi::Button type="button" class="toggle-notifications-sidebar" @onClick={{this.toggleNotificationsSidebar}}>
+        <AppUi::Button type="button" class="toggle-notifications-sidebar" aria-label={{t "views.app.application.header.notificationsLabel"}} data-test-bell @onClick={{this.toggleNotificationsSidebar}}>
           <AppUi::Icon @name={{if this.notifications.hasUnreadNotifications 'bell' 'bell-o'}} class="{{if this.notifications.hasUnreadNotifications 'notification-bell-unread'}} {{if this.notifications.isBellRinging 'notification-bell-ring'}}" />
         </AppUi::Button>
       </li>
@@ -81,56 +86,42 @@
 
       {{!-- User Account Menu --}}
       <li class="app-header-account" data-test-header-account>
-        {{!-- Menu Toggle Button --}}
-        <a href="#" class="app-header-account-toggle" data-test-account-toggle {{dropdown-toggle}}>
-          {{!-- The user image in the navbar--}}
-          <span class="header-avatar-status header-user-avatar-wrap"><AppUi::Avatar @user={{this.currentUser.user}} @size="s" class="header-user-avatar" /><i class="header-status-dot" aria-hidden="true"></i></span>
-        </a>
-        <ul class="app-header-account-menu">
-          {{!-- The user image in the menu --}}
-          <li class="app-header-account-head">
-            <span class="header-avatar-status header-menu-avatar-wrap"><AppUi::Avatar @user={{this.currentUser.user}} @size="l" class="header-menu-avatar" /><i class="header-status-dot" aria-hidden="true"></i></span>
-
-            <p>
-              {{this.currentUser.user.name}} - {{this.currentUser.user.title}}
-              <small>{{t "views.app.member"}}{{format-date date=this.currentUser.user.dateCreated format='MMM YYYY'}}</small>
-            </p>
-          </li>
-          <li class="app-header-account-status">
-            <span class="app-header-account-status-label"><i class="header-status-dot header-status-dot-inline" aria-hidden="true"></i>{{t "views.app.online"}}</span>
-            <span class="app-header-account-status-hint">{{t "views.app.visibleToTeam"}}</span>
-          </li>
-          <li class="app-header-account-theme">
-            <button type="button" class="app-header-account-theme-button" aria-pressed={{if this.isDark "true" "false"}} data-test-account-theme {{on "click" this.toggleTheme}}>
-              <AppUi::Icon @name={{if this.isDark "sun-o" "moon-o"}} @fixedWidth={{true}} /> {{t "views.app.application.header.darkMode"}}
+        <AppUi::Dropdown @align="end" @title={{t "views.app.application.header.accountMenu"}} class="app-header-account-dropdown" data-test-account-toggle>
+          <:button><span class="header-avatar-status header-user-avatar-wrap"><AppUi::Avatar @user={{this.currentUser.user}} @size="s" class="header-user-avatar" /><i class="header-status-dot" aria-hidden="true"></i></span></:button>
+          <:content as |close|>
+            <div class="app-header-account-head">
+              <span class="header-avatar-status header-menu-avatar-wrap"><AppUi::Avatar @user={{this.currentUser.user}} @size="l" class="header-menu-avatar" /><i class="header-status-dot" aria-hidden="true"></i></span>
+              <p>
+                {{this.currentUser.user.name}} - {{this.currentUser.user.title}}
+                <small>{{t "views.app.member"}}{{format-date date=this.currentUser.user.dateCreated format='MMM YYYY'}}</small>
+              </p>
+            </div>
+            <div class="app-header-account-status">
+              <span class="app-header-account-status-label"><i class="header-status-dot header-status-dot-inline" aria-hidden="true"></i>{{t "views.app.online"}}</span>
+              <span class="app-header-account-status-hint">{{t "views.app.visibleToTeam"}}</span>
+            </div>
+            <hr>
+            <LinkTo @route="app.user.page" @model={{this.currentUser.user.id}} {{on "click" close}} {{on "click" this.viewProfile}} data-test-account-profile><span>{{t "views.app.profile"}}</span></LinkTo>
+            <button type="button" class="app-header-account-theme" aria-pressed={{if this.isDark "true" "false"}} data-test-account-theme {{on "click" this.toggleTheme}} {{on "click" close}}>
+              <span><AppUi::Icon @name={{if this.isDark "sun-o" "moon-o"}} @fixedWidth={{true}} /> {{t "views.app.application.header.darkMode"}}</span>
             </button>
-          </li>
-          {{!-- Menu Footer--}}
-          <li class="app-header-account-foot">
-            <div>
-              <LinkTo @route="app.user.page" @model={{this.currentUser.user.id}} class="app-ui-button app-ui-button--md app-ui-button--default" {{on "click" this.viewProfile}}>{{t "views.app.profile"}}</LinkTo>
-            </div>
-            <div>
-              {{#if this.session.isAuthenticated}}
-                <div id="btn-signout">
-                  <a class="app-ui-button app-ui-button--md app-ui-button--default" href="javascript:void(0);" {{on "click" this.signOut}}>{{t "global.form.signout"}}</a>
-                </div>
-              {{else}}
-                <div id="btn-signin">
-                  <a
-                    class="app-ui-button app-ui-button--md app-ui-button--default {{unless this.isHeaderSignInEnabled 'is-disabled'}}"
-                    href="javascript:void(0)"
-                    role="button"
-                    aria-disabled={{if this.isHeaderSignInEnabled "false" "true"}}
-                    tabindex={{if this.isHeaderSignInEnabled "0" "-1"}}
-                    {{on "click" this.signIn}}
-                  >{{t "global.form.signin"}}</a>
-                </div>
-              {{/if}}
-            </div>
-          </li>
-        </ul>
-      </li> 
+            <hr>
+            {{#if this.session.isAuthenticated}}
+              <button type="button" id="btn-signout" {{on "click" close}} {{on "click" this.signOut}} data-test-account-signout><span>{{t "global.form.signout"}}</span></button>
+            {{else}}
+              <button
+                type="button"
+                id="btn-signin"
+                disabled={{not this.isHeaderSignInEnabled}}
+                aria-disabled={{if this.isHeaderSignInEnabled "false" "true"}}
+                {{on "click" close}}
+                {{on "click" this.signIn}}
+                data-test-account-signin
+              ><span>{{t "global.form.signin"}}</span></button>
+            {{/if}}
+          </:content>
+        </AppUi::Dropdown>
+      </li>
     </ul>
   </div>
 </nav>
