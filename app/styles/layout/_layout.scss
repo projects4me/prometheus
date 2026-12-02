@@ -359,34 +359,28 @@ body.hold-transition .main-header .logo {
   }
 }
 
-@media (max-width: $p4m-screen-xs-max) {
+@media (max-width: $p4m-bp-tablet) {
   .main-header {
     position: relative;
   }
 
-  .main-header .logo,
-  .main-header .navbar {
-    width: 100%;
-    float: none;
+  // The logo moves into the drawer's brand row: no logo bar above the header.
+  .main-header .logo {
+    display: none;
   }
 
   .main-header .navbar {
+    width: 100%;
+    float: none;
     margin: var(--p4m-space-0);
+  }
+
+  .sidebar-mini.sidebar-collapse .main-header .navbar {
+    margin-left: var(--p4m-space-0);
   }
 
   .main-header .navbar-custom-menu {
     float: right;
-  }
-
-  .skin-black-light .main-header > .logo {
-    background-color: var(--p4m-grey-865);
-    color: var(--p4m-grey-0);
-    border-bottom: var(--p4m-border-width-0) solid transparent;
-    border-right: none;
-  }
-
-  .skin-black-light .main-header > .logo:hover {
-    background-color: var(--p4m-grey-880);
   }
 
   .navbar-nav .open .dropdown-menu {

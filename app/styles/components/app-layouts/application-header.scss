@@ -238,7 +238,7 @@
   }
 
   .app-header-breadcrumb,
-  .app-header-theme,
+  .app-header-actions-list > li.app-header-theme,
   .app-header-new-label,
   .app-header-new-caret {
     display: none;
@@ -246,6 +246,13 @@
 
   .app-header-account-theme {
     display: block;
+  }
+
+  // Square icon button: the plus alone.
+  .app-header-new-button {
+    justify-content: center;
+    width: var(--p4m-space-34);
+    padding-inline: var(--p4m-space-0);
   }
 
   .app-header-search {
