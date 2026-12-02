@@ -6,15 +6,23 @@
 @import 'ember-basic-dropdown';
 @import 'ember-power-select';
 
+// The icon set's angle-down path (utils/icon-set.js), as a mask so the colour is a token.
+$chevron-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 10l5 5 5-5'/%3E%3C/svg%3E") center / contain no-repeat;
+
 .ember-basic-dropdown-content {
   z-index: 2000 !important;
 }
 
-// The trigger shares the bordered input look of the text field (D6); values and chips cut off with "...".
-.field-select__control .ember-power-select-trigger {
+// Every power-select trigger (fields, AppUi::Select, header search, switchers) shares the bordered input look of
+// the text field (D6): documented tap height, centred value, chevron from the icon set. Values and chips cut off with "...".
+.ember-power-select-trigger {
+  display: flex;
+  align-items: center;
   min-height: var(--p4m-tap);
+  height: auto;
   box-sizing: border-box;
   padding: 0 var(--p4m-space-10);
+  line-height: normal;
   font-family: var(--p4m-font-family);
   font-size: var(--p4m-font-size-body);
   color: var(--p4m-color-text);
@@ -43,10 +51,20 @@
     background-color: var(--p4m-color-surface-muted);
     border-color: var(--p4m-color-border);
     cursor: not-allowed;
+
+    .ember-power-select-status-icon {
+      background-color: var(--p4m-color-text-faint);
+    }
+  }
+
+  &.ember-power-select-multiple-trigger {
+    flex-wrap: wrap;
   }
 
   .ember-power-select-selected-item,
   .ember-power-select-placeholder {
+    flex: 1 1 auto;
+    min-width: 0;
     margin-left: 0;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -55,6 +73,30 @@
 
   .ember-power-select-placeholder {
     color: var(--p4m-color-text-faint);
+  }
+
+  // The angle-down of the icon set in place of the vendor CSS triangle.
+  .ember-power-select-status-icon {
+    position: static;
+    flex: 0 0 auto;
+    width: var(--p4m-space-16);
+    height: var(--p4m-space-16);
+    margin-left: var(--p4m-space-6);
+    border: 0;
+    transform: none;
+    background-color: var(--p4m-color-text-muted);
+    -webkit-mask: $chevron-mask;
+    mask: $chevron-mask;
+  }
+
+  &[aria-expanded="true"] .ember-power-select-status-icon {
+    transform: rotate(180deg);
+  }
+
+  .ember-power-select-clear-btn {
+    position: static;
+    margin-left: var(--p4m-space-6);
+    color: var(--p4m-color-text-muted);
   }
 }
 
@@ -80,9 +122,30 @@
   }
 
   .ember-power-select-option {
+    min-height: var(--p4m-tap-sm);
+    box-sizing: border-box;
+    padding: var(--p4m-space-6) var(--p4m-space-10);
+    line-height: var(--p4m-space-20);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+
+  .ember-power-select-option[aria-selected="true"] {
+    color: var(--p4m-color-text);
+    background-color: var(--p4m-color-surface-hover);
+  }
+
+  .ember-power-select-option[aria-current="true"] {
+    color: var(--p4m-color-brand-text);
+    background-color: var(--p4m-color-brand-subtle);
+  }
+
+  .ember-power-select-option[aria-disabled="true"],
+  .ember-power-select-option--no-matches-message,
+  .ember-power-select-option--search-message,
+  .ember-power-select-option--loading-message {
+    color: var(--p4m-color-text-faint);
   }
 }
 
@@ -117,6 +180,7 @@
 .global-search {
   .ember-power-select-trigger {
     height: 2.4rem;
+    min-height: 0;
     overflow: hidden;
   }
 
@@ -147,6 +211,11 @@
   font-size: 1.8rem;
   color: var(--p4m-color-surface);
   width: 20.8rem;
+  min-height: var(--p4m-tap-sm);
+
+  &:focus-visible {
+    outline-color: var(--p4m-color-surface);
+  }
 
   .ember-power-select-selected-item {
     overflow: hidden;
@@ -158,13 +227,14 @@
     color: var(--p4m-color-surface);
   }
   .ember-power-select-status-icon {
-    border-color: var(--p4m-color-surface) transparent transparent transparent;
+    background-color: var(--p4m-color-surface);
   }
 }
 
 /* Wiki detail */
 .wiki-detail .ember-power-select-trigger {
   line-height: 1.42857;
+  min-height: 0;
   padding: 0.6rem 1.2rem;
   border-color: var(--p4m-grey-200);
 
@@ -179,6 +249,7 @@
     line-height: 2.6rem;
     min-width: 30rem;
     height: 3.2rem;
+    min-height: 0;
   }
 
   .ember-power-select-multiple-option {
