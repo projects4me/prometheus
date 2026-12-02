@@ -1,0 +1,58 @@
+<div class="docs-wrapper">
+  <AccessControl @aclContext="doc.read">
+    <AppUi::PageHead @title={{t "views.app.docs.title"}} />
+    <div class="docs-split" data-docs-split>
+      <AppUi::SplitView @storageKey="app.project.docs" @flush={{true}} as |split|>
+        <split.pane @key="tree" @label={{t "views.app.docs.pages"}} @icon="sitemap" @count={{this.docs.length}} @width={{260}} @minWidth={{200}} @maxWidth={{400}} data-docs-pages-pane>
+          <:body>
+            <nav class="docs-pages" aria-label={{t "views.app.docs.pages"}} data-test-docs-pages>
+              <FormFields::FieldSearch @value={{this.search}} @placeholder={{t "views.app.docs.find"}} @onInput={{this.setSearch}} />
+              {{#if this.isLoading}}
+                <div class="docs-pages__skeleton" data-test-docs-skeleton aria-busy="true">
+                  {{#each (array 1 2 3 4 5 6)}}
+                    <span class="skeleton-line skeleton-line--medium docs-pages__skeleton-row"></span>
+                  {{/each}}
+                </div>
+              {{else if this.hasError}}
+                <AppUi::Callout @variant="danger" data-test-docs-error>
+                  <:default>{{t "views.app.docs.error"}}</:default>
+                  <:actions>
+                    <AppUi::Button @size="sm" @onClick={{this.reload}} data-test-docs-retry>{{t "views.app.docs.retry"}}</AppUi::Button>
+                  </:actions>
+                </AppUi::Callout>
+              {{else if this.isEmpty}}
+                <p class="docs-pages__state" data-test-docs-empty>{{t "views.app.docs.empty"}}</p>
+              {{else if this.hasNoMatch}}
+                <p class="docs-pages__state" data-test-docs-no-match>{{t "views.app.docs.nomatch"}}</p>
+              {{else}}
+                <ul class="docs-pages__list">
+                  {{#each this.filteredDocs as |doc|}}
+                    <li>
+                      <a
+                        href="/app/project/{{this.trackedProject.shortCode}}/docs/{{doc.id}}"
+                        class="docs-pages__item {{if (eq doc.id this.activeDocId) 'docs-pages__item--current'}}"
+                        aria-current={{if (eq doc.id this.activeDocId) 'page'}}
+                        data-test-docs-item={{doc.id}}
+                      >
+                        <AppUi::Icon @name="file-text-o" class="docs-pages__icon" />
+                        <span class="docs-pages__title" {{tooltip doc.title}} data-test-docs-item-title>{{doc.title}}</span>
+                      </a>
+                    </li>
+                  {{/each}}
+                </ul>
+              {{/if}}
+              <div class="docs-pages__new" data-docs-new-slot></div>
+            </nav>
+          </:body>
+        </split.pane>
+        <split.pane @key="doc" @label={{t "views.app.docs.title"}} @icon="file-text-o" @side={{false}} data-docs-doc-pane>
+          <:body>
+            <div class="docs-detail">
+              {{outlet}}
+            </div>
+          </:body>
+        </split.pane>
+      </AppUi::SplitView>
+    </div>
+  </AccessControl>
+</div>

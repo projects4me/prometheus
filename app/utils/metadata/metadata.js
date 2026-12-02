@@ -142,9 +142,10 @@ export default class MetadataMetadata extends EmberObject {
                 Docs: {
                     label: 'views.nav.menu.docs.label',
                     icon: 'book',
-                    route: 'app.project.wiki',
-                    anchorRoute: 'wiki',
+                    route: 'app.project.docs',
+                    anchorRoute: 'docs',
                     projectRelated: true,
+                    aclContext: 'doc.read',
                     order: 9
                 },
                 Conversation: {

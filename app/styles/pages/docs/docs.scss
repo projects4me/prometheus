@@ -1,0 +1,101 @@
+/*!
+ * Projects4Me Copyright (c) 2017. Licensing : http://legal.projects4.me/LICENSE.txt. Do not remove this line
+ */
+
+/**
+  The Docs route's own template (app/templates/app/project/docs.hbs and docs/index.hbs): the page head, then the
+  split view with the Pages list and the doc pane. Owner: aprom-5277.
+*/
+.docs-wrapper {
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - 14rem);
+  min-height: 48rem;
+
+  .docs-split {
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+
+  .docs-pages {
+    display: flex;
+    flex-direction: column;
+    gap: var(--p4m-space-8);
+    padding: var(--p4m-space-8);
+  }
+
+  .docs-pages__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .docs-pages__item {
+    align-items: center;
+    border-radius: var(--p4m-radius-3);
+    color: var(--p4m-color-text);
+    display: flex;
+    gap: var(--p4m-space-8);
+    min-height: 4.4rem;
+    padding: var(--p4m-space-4) var(--p4m-space-8);
+    text-decoration: none;
+
+    &:hover {
+      background: var(--p4m-color-surface-hover);
+    }
+  }
+
+  .docs-pages__item--current,
+  .docs-pages__item--current:hover {
+    background: var(--p4m-color-brand-subtle);
+    color: var(--p4m-color-brand-text);
+    font-weight: var(--p4m-font-weight-600);
+  }
+
+  .docs-pages__icon {
+    flex: 0 0 auto;
+  }
+
+  .docs-pages__title {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .docs-pages__skeleton {
+    display: flex;
+    flex-direction: column;
+    gap: var(--p4m-space-12);
+    padding: var(--p4m-space-8);
+  }
+
+  .docs-pages__skeleton-row {
+    width: 100%;
+  }
+
+  .docs-pages__state {
+    color: var(--p4m-color-text-muted);
+    margin: 0;
+    padding: var(--p4m-space-8);
+    overflow-wrap: anywhere;
+  }
+
+  .docs-pages__new:empty {
+    display: none;
+  }
+
+  .docs-detail {
+    min-width: 0;
+  }
+
+  .docs-index {
+    padding: var(--p4m-space-12);
+  }
+}
+
+@media print {
+  .docs-wrapper [data-docs-pages-pane] {
+    display: none;
+  }
+}

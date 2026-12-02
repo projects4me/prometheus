@@ -1,0 +1,7 @@
+<div class="docs-index" data-test-docs-index>
+  {{#if this.hasDocs}}
+    <AppUi::EmptyState @icon="file-text-o" @message={{t "views.app.docs.pick"}} data-test-docs-pick />
+  {{else}}
+    <AppUi::EmptyState @icon="book" @title={{t "views.app.docs.welcome.title"}} @message={{t "views.app.docs.welcome.message"}} data-test-docs-welcome />
+  {{/if}}
+</div>
