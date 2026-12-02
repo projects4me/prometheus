@@ -369,6 +369,17 @@ export const ENTRIES = [
         demo: 'developer/demos/issue-edit-sheet',
         doc: 'issue-edit-sheet.md',
         variants: ['all fields', 'dates only', 'error']
+    },
+    {
+        name: 'issue-quick-create-modal',
+        label: 'Issue quick create modal',
+        group: 'Overlays',
+        status: 'experimental',
+        summary: 'Issue::QuickCreateModal, the Add Issue dialog: subject, description, type, status, priority and dates, with status, milestone and dates preset through @defaults. Saves through the caller and reports @onCreated.',
+        usedIn: [{ label: 'Task board' }],
+        demo: 'developer/demos/issue-quick-create-modal',
+        doc: 'issue-quick-create-modal.md',
+        variants: ['saves', 'error']
     }
 ];
 

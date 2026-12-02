@@ -1,0 +1,33 @@
+{
+  "name": "Issue::QuickCreateModal",
+  "component": "issue/quick-create-modal",
+  "doc": "issue-quick-create-modal.md",
+  "description": "The Add Issue dialog: subject, description, type, status, priority and dates, presets through defaults. Saves through the caller, then reports the issue and closes.",
+  "arguments": {
+    "defaults": { "type": "object", "required": false, "description": "Fields to preset on the new issue: statusId, status, milestoneId, startDate, endDate" },
+    "statuses": { "type": "array", "required": false, "description": "The project's issue statuses" },
+    "issueTypes": { "type": "array", "required": false, "description": "The project's issue types" },
+    "membersList": { "type": "array", "required": false, "description": "Members offered for mentions in the description" },
+    "save": { "type": "function", "required": true, "description": "Saves the issue, called as (\"issueCreate\", \"issue\", issue, false). Return a Promise; reject to keep the dialog open" },
+    "validateField": { "type": "function", "required": true, "description": "The page's field validator" },
+    "selectStatic": { "type": "function", "required": true, "description": "Sets a plain value on the issue" },
+    "selectRelated": { "type": "function", "required": true, "description": "Sets a picked option's value on the issue" },
+    "message": { "type": "object", "required": false, "description": "The page's validation messages (issueCreate)" },
+    "search": { "type": "function", "required": false, "description": "Issue search for references in the description" }
+  },
+  "events": {
+    "onCreated": {
+      "payload": [{ "name": "issue", "type": "object", "description": "The saved issue" }],
+      "description": "After the issue saved"
+    },
+    "onClose": {
+      "payload": [],
+      "description": "Cancel, Esc, or after a successful save"
+    }
+  },
+  "blocks": {},
+  "variants": [
+    { "name": "saves", "description": "Preset lane status and milestone, the save succeeds", "arguments": ["defaults", "statuses"] },
+    { "name": "error", "description": "Gaia refuses the save: the dialog stays open and a toast shows", "arguments": ["defaults"] }
+  ]
+}
