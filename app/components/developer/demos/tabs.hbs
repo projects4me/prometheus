@@ -13,6 +13,18 @@
         {{/each}}
       </:panes>
     </AppUi::Tabs>
+    <AppUi::Tabs @active={{this.activeMany}} @onChange={{this.changeMany}} data-demo-tabs-many>
+      <:tabs as |t|>
+        {{#each this.many as |name|}}
+          <t.tab @name={{name}} data-test-demo-many-tab={{name}}>{{name}}</t.tab>
+        {{/each}}
+      </:tabs>
+      <:panes as |t|>
+        {{#each this.many as |name|}}
+          <t.pane @name={{name}}>Content of {{name}}</t.pane>
+        {{/each}}
+      </:panes>
+    </AppUi::Tabs>
     <AppUi::Tabs @active={{this.activeCounted}} @onChange={{this.changeCounted}} data-demo-tabs-counted>
       <:tabs as |t|>
         {{#each this.counted as |item|}}
@@ -28,7 +40,7 @@
     </AppUi::Tabs>
   </:demo>
   <:controls>
-    <p class="developer-muted">Click a tab: the demo sets the active name from the onChange event.</p>
+    <p class="developer-muted">Click a tab: the demo sets the active name from the onChange event. The third row has more tabs than fit: use the wheel or the scroll buttons.</p>
   </:controls>
   <:docs>
     <Developer::Docs @doc="tabs.md" />

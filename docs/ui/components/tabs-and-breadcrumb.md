@@ -33,7 +33,7 @@ The image shows, top to bottom: Tabs with counts and tools; Breadcrumb.
 
 | Case | Rule |
 |---|---|
-| More tabs than space | The tab row scrolls sideways inside itself, keeping the active tab in view. |
+| More tabs than space | The tab row scrolls sideways inside itself, keeping the active tab in view. A vertical wheel scrolls it sideways while it can move; a ‹ and › button (`app-ui-tabs__scroll`, `aria-label`, `AppUi::Icon`) shows at each end while the row overflows (dimmed when there is nothing more that way), scrolls by about a row width and is hidden at phone width. |
 
 ## Behaviour (as built, aprom-5143)
 

@@ -1,12 +1,28 @@
 <div class="app-ui-tabs" ...attributes>
   <div class="app-ui-tabs__bar">
+    {{#if this.overflows}}
+      <button type="button" class="app-ui-tabs__scroll app-ui-tabs__scroll--start" data-app-tabs-scroll="start"
+        aria-disabled={{if this.canScrollStart "false" "true"}}
+        aria-label={{t "components.tabs.scrollStart"}} {{on "click" (fn this.scroll -1)}}>
+        <AppUi::Icon @name="angle-left" />
+      </button>
+    {{/if}}
     {{! The keydown handler is the roving-focus keyboard support of the tablist. }}
     {{! template-lint-disable no-invalid-interactive }}
     <div class="app-ui-tabs__list" role="tablist" data-app-tabs-list
       {{on "keydown" this.onKeydown}}
-      {{reveal-active-tab @active}}>
+      {{reveal-active-tab @active}}
+      {{wheel-scroll-sideways}}
+      {{track-tab-overflow this.setOverflow}}>
       {{yield (hash tab=(component "app-ui/tabs/tab" active=@active onSelect=@onChange idPrefix=this.idPrefix) pane=(component "app-ui/tabs/pane" active=@active idPrefix=this.idPrefix)) to="tabs"}}
     </div>
+    {{#if this.overflows}}
+      <button type="button" class="app-ui-tabs__scroll app-ui-tabs__scroll--end" data-app-tabs-scroll="end"
+        aria-disabled={{if this.canScrollEnd "false" "true"}}
+        aria-label={{t "components.tabs.scrollEnd"}} {{on "click" (fn this.scroll 1)}}>
+        <AppUi::Icon @name="angle-right" />
+      </button>
+    {{/if}}
     {{#if (has-block "tools")}}
       <div class="app-ui-tabs__tools" data-app-tabs-tools>{{yield to="tools"}}</div>
     {{/if}}

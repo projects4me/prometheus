@@ -656,7 +656,10 @@
       "agentTitle": "{name} (agent)"
     },
     "userChip": {},
-    "tabs": {},
+    "tabs": {
+      "scrollStart": "Scroll tabs left",
+      "scrollEnd": "Scroll tabs right"
+    },
     "breadCrumb": {
       "label": "Breadcrumb"
     },

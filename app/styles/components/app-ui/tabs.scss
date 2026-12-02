@@ -1,6 +1,6 @@
 /*
   AppUi::Tabs (docs/ui/components/tabs-and-breadcrumb.md): a tab row above panes. The row scrolls sideways inside
-  itself when the tabs don't fit; the tools slot stays at the right.
+  itself when the tabs don't fit (wheel, or scroll buttons while there is more to see); the tools slot stays at the right.
 */
 .app-ui-tabs {
   display: flex;
@@ -19,7 +19,9 @@
   display: flex;
   flex: 1 1 auto;
   min-width: 0;
+  margin-bottom: calc(var(--p4m-border-width-1) * -1);
   overflow-x: auto;
+  overflow-y: hidden;
   overscroll-behavior-x: contain;
   scrollbar-width: none;
 
@@ -28,12 +30,51 @@
   }
 }
 
+.app-ui-tabs__scroll {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  align-self: stretch;
+  justify-content: center;
+  padding: var(--p4m-space-0) var(--p4m-space-8);
+  border: 0;
+  background: transparent;
+  color: var(--p4m-color-text-muted);
+  cursor: pointer;
+
+  &:hover:not([aria-disabled="true"]) {
+    background: var(--p4m-color-surface-hover);
+    color: var(--p4m-color-text);
+  }
+
+  &[aria-disabled="true"] {
+    color: var(--p4m-color-text-disabled);
+    cursor: default;
+  }
+
+  &:focus-visible {
+    outline: var(--p4m-border-width-2) solid var(--p4m-color-brand);
+    outline-offset: calc(var(--p4m-border-width-2) * -1);
+  }
+
+  @include respond-below($p4m-bp-phone) {
+    display: none;
+  }
+}
+
+.app-ui-tabs__scroll--start {
+  border-right: var(--p4m-border-width-1) solid var(--p4m-color-border);
+}
+
+.app-ui-tabs__scroll--end {
+  border-left: var(--p4m-border-width-1) solid var(--p4m-color-border);
+}
+
 .app-ui-tabs__tab {
   display: inline-flex;
   flex: 0 0 auto;
   align-items: center;
   gap: var(--p4m-space-6);
-  margin-bottom: calc(var(--p4m-border-width-1) * -1);
   padding: var(--p4m-space-8) var(--p4m-space-15);
   border-bottom: var(--p4m-border-width-2) solid transparent;
   color: var(--p4m-color-text-muted);
