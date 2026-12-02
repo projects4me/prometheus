@@ -28,7 +28,7 @@ $app-ui-data-table-main-min: 22rem;
 .app-ui-data-table__cell,
 .app-ui-data-table__select,
 .app-ui-data-table__actions {
-  padding: var(--p4m-space-2) var(--p4m-space-3);
+  padding: var(--p4m-space-8) var(--p4m-space-12);
   border-bottom: var(--p4m-border-width-1) solid var(--p4m-color-border);
   background-color: inherit;
   text-align: left;
@@ -51,7 +51,7 @@ $app-ui-data-table-main-min: 22rem;
 }
 
 .app-ui-data-table__sort {
-  padding: 0 var(--p4m-space-1);
+  padding: 0 var(--p4m-space-4);
   border: 0;
   border-radius: var(--p4m-radius-control);
   background: transparent;
@@ -146,15 +146,15 @@ $app-ui-data-table-main-min: 22rem;
 // app/components/app-ui/data-table.js.
 @for $depth from 2 through 8 {
   .app-ui-data-table__cell--depth-#{$depth} {
-    padding-left: calc(var(--p4m-space-3) + #{$depth - 1} * var(--p4m-space-4));
+    padding-left: calc(var(--p4m-space-12) + #{$depth - 1} * var(--p4m-space-16));
   }
 }
 
 .app-ui-data-table__toggle,
 .app-ui-data-table__toggle-spacer {
   display: inline-block;
-  width: var(--p4m-space-4);
-  margin-right: var(--p4m-space-1);
+  width: var(--p4m-space-16);
+  margin-right: var(--p4m-space-4);
   text-align: center;
   vertical-align: baseline;
 }
@@ -188,14 +188,14 @@ $app-ui-data-table-main-min: 22rem;
   text-align: right;
 
   > * + * {
-    margin-left: var(--p4m-space-1);
+    margin-left: var(--p4m-space-4);
   }
 
   .btn,
   .app-ui-button,
   .app-ui-dropdown__trigger {
     height: auto;
-    padding: var(--p4m-space-1);
+    padding: var(--p4m-space-4);
     border: 0;
     border-radius: var(--p4m-radius-control);
     background: transparent;
@@ -230,9 +230,9 @@ $app-ui-data-table-main-min: 22rem;
 .app-ui-data-table__group-heading {
   display: flex;
   align-items: center;
-  gap: var(--p4m-space-2);
+  gap: var(--p4m-space-8);
   width: 100%;
-  padding: var(--p4m-space-2) var(--p4m-space-3);
+  padding: var(--p4m-space-8) var(--p4m-space-12);
   border: 0;
   border-radius: 0;
   background: transparent;
@@ -245,7 +245,7 @@ $app-ui-data-table-main-min: 22rem;
 }
 
 .app-ui-data-table__group-count {
-  padding: 0 var(--p4m-space-2);
+  padding: 0 var(--p4m-space-8);
   border-radius: var(--p4m-radius-pill);
   background-color: var(--p4m-color-surface);
   color: var(--p4m-color-text-muted);
@@ -253,7 +253,7 @@ $app-ui-data-table-main-min: 22rem;
 }
 
 .app-ui-data-table__empty {
-  padding: var(--p4m-space-4);
+  padding: var(--p4m-space-16);
   white-space: normal;
 }
 
@@ -261,8 +261,8 @@ $app-ui-data-table-main-min: 22rem;
 .app-ui-data-table__sort-bar {
   display: none;
   align-items: center;
-  gap: var(--p4m-space-1);
-  padding: var(--p4m-space-2) var(--p4m-space-3);
+  gap: var(--p4m-space-4);
+  padding: var(--p4m-space-8) var(--p4m-space-12);
   border-bottom: var(--p4m-border-width-1) solid var(--p4m-color-border);
 }
 
@@ -300,9 +300,9 @@ $app-ui-data-table-main-min: 22rem;
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: var(--p4m-space-1) var(--p4m-space-3);
+    gap: var(--p4m-space-4) var(--p4m-space-12);
     position: relative;
-    padding: var(--p4m-space-3) var(--p4m-space-4);
+    padding: var(--p4m-space-12) var(--p4m-space-16);
     border-bottom: var(--p4m-border-width-1) solid var(--p4m-color-border);
 
     &::after {
@@ -314,7 +314,7 @@ $app-ui-data-table-main-min: 22rem;
   }
 
   .app-ui-data-table--selectable .app-ui-data-table__row {
-    padding-left: calc(var(--p4m-space-4) + var(--p4m-tap-sm));
+    padding-left: calc(var(--p4m-space-16) + var(--p4m-tap-sm));
   }
 
   .app-ui-data-table__row--current > td {
@@ -335,8 +335,8 @@ $app-ui-data-table-main-min: 22rem;
 
   .app-ui-data-table__select {
     position: absolute;
-    top: var(--p4m-space-3);
-    left: var(--p4m-space-2);
+    top: var(--p4m-space-12);
+    left: var(--p4m-space-8);
     width: var(--p4m-tap-sm);
   }
 
@@ -375,7 +375,7 @@ $app-ui-data-table-main-min: 22rem;
 
   @for $depth from 2 through 8 {
     .app-ui-data-table__cell--depth-#{$depth} {
-      padding-left: calc(#{$depth - 1} * var(--p4m-space-4));
+      padding-left: calc(#{$depth - 1} * var(--p4m-space-16));
     }
   }
 }

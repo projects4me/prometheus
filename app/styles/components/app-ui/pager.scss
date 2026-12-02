@@ -6,7 +6,7 @@
 .app-ui-pager {
   display: inline-flex;
   align-items: center;
-  gap: var(--p4m-space-2);
+  gap: var(--p4m-space-8);
 }
 
 .app-ui-pager__range {
@@ -18,5 +18,5 @@
 
 .app-ui-pager__buttons {
   display: inline-flex;
-  gap: var(--p4m-space-1);
+  gap: var(--p4m-space-4);
 }
