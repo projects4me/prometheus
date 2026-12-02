@@ -14,7 +14,7 @@
    Logo and navbar offsets follow $sidebarWidth; the page container's are in layout/page-container.scss.
    Both follow $sidebarWidth (settings/variables.scss). */
 
-@media (min-width: 768px) {
+@media (min-width: #{$p4m-bp-tablet + 1}) {
   .main-header .logo {
     width: $sidebarWidth;
   }

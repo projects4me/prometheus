@@ -14,7 +14,9 @@
   display: inline-block;
   vertical-align: top;
   padding: 0;
+  flex: 0 1 var(--p4m-space-250);
   width: var(--p4m-space-250);
+  min-width: var(--p4m-space-100);
   max-width: var(--p4m-space-250);
 
   .ember-power-select-trigger {

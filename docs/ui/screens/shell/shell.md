@@ -165,8 +165,8 @@ The shell is a sidebar on the left and a column on the right: header, optional b
   - The notifications panel takes the full width.
   - Popovers are full width with a 16px gutter.
 - Every header control is at least 44×44px on touch.
-- Today's breakpoint is 768px (`services/viewport.js`, `isPhone`). Phase 4 moves the drawer breakpoint to 860px
-  (see [Layers and breakpoints](../../components/layers-and-breakpoints.md)).
+- The drawer breakpoint is 860px (`TABLET_MAX_WIDTH` in `services/viewport.js`, `$p4m-bp-tablet`; see
+  [Layers and breakpoints](../../components/layers-and-breakpoints.md)).
 
 ## Edge cases
 - **Long project name**: the chip cuts off at 240px with an ellipsis and a tooltip with the full name. In the

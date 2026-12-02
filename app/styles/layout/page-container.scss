@@ -7,8 +7,8 @@
 //   at the bottom of short pages. The page (body) is the one scroll region.
 // - The header and the sidebar are position: fixed, out of the flow; the content and footer are the flex items,
 //   offset by the sidebar width ($sidebarWidth, $sidebarCollapsedWidth while the wrapper is --sidebar-mini) and, for
-//   the content, the header height. The drawer breakpoint is still $p4m-screen-xs-max, as services/viewport.js and
-//   the sidebar: below it the sidebar floats over the page and nothing is offset.
+//   the content, the header height. The drawer breakpoint is $p4m-bp-tablet (860px), as the sidebar: at or below it the sidebar floats over
+//   the page and nothing is offset.
 // - The page root is centred and capped at --p4m-page-width (--wide: no cap; --narrow: --p4m-page-width-narrow),
 //   with the page gutter around it (16px on phones).
 
@@ -41,7 +41,7 @@ $p4m-page-slide: var(--p4m-duration) var(--p4m-ease-in-out);
     transition: none;
   }
 
-  @media (max-width: $p4m-screen-xs-max) {
+  @media (max-width: $p4m-bp-tablet) {
     margin-left: 0;
 
     .app-layouts-application-wrapper--sidebar-mini & {

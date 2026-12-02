@@ -1,6 +1,6 @@
 // AppLayouts::ApplicationSidebar (aprom-5117): the sidebar column. 240px wide, a 56px icon strip while collapsed on
-// desktop, and a 280px drawer over a scrim on phones (the drawer breakpoint is still 768px, as services/viewport.js;
-// design-system 4.8 moves it to 860px with the header issue). The content, footer, logo and navbar offsets for each
+// desktop, and a 280px drawer over a scrim at or below the tablet breakpoint ($p4m-bp-tablet, 860px;
+// design-system 4.8, services/viewport.js TABLET_MAX_WIDTH). The content, footer, logo and navbar offsets for each
 // state stay in layout/_layout.scss and layout/nav.scss, keyed by the sidebar-collapse and sidebar-open body classes
 // the sidebar-body-classes modifier sets.
 //
@@ -25,7 +25,10 @@ $app-layouts-application-sidebar-drawer-width: 280px;
 
   .fixed & {
     position: fixed;
+    top: 0;
     bottom: 0;
+    height: 100vh;
+    height: 100dvh;
   }
 
   &.is-collapsed {
@@ -91,7 +94,7 @@ body.hold-transition .app-layouts-application-sidebar {
   background: color-mix(in srgb, var(--p4m-color-text) 50%, transparent);
 }
 
-@media (max-width: $p4m-screen-xs-max) {
+@media (max-width: $p4m-bp-tablet) {
   .app-layouts-application-sidebar {
     width: $app-layouts-application-sidebar-drawer-width;
     padding-top: var(--p4m-space-100);
