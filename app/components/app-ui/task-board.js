@@ -295,7 +295,7 @@ export default class TaskBoardComponent extends AppComponent {
 	}
 
 	/**
-	 * The label of a milestone's tab: its type and name
+	 * The label of a milestone's tab: its name, or "Backlog" for the Backlog (which has no name)
 	 *
 	 * @method milestoneLabel
 	 * @param {Object} milestone
@@ -304,7 +304,10 @@ export default class TaskBoardComponent extends AppComponent {
 	 */
 	@action
 	milestoneLabel(milestone) {
-		return `${this.intl.t(`views.app.milestone.lists.type.${milestone.milestoneType}`)} ${milestone.name}`;
+		if (milestone.milestoneType === 'backlog' || !milestone.name) {
+			return this.intl.t('views.app.board.backlog');
+		}
+		return milestone.name;
 	}
 
 	/**

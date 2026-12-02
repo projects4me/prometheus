@@ -33,5 +33,5 @@ Feature: Create milestone | Taskboard
     And User selects option 2 of milestone status
     And User enters "This is a description of the sprint v0.4.9" in milestone description textarea field
     And User clicks on save milestone button
-    Then There is a new milestone created with Sprint v0.4.9
+    Then There is a new milestone created with v0.4.9
     And That milestone tab is active
