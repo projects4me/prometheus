@@ -16,7 +16,7 @@
     grid-area: label;
     display: flex;
     align-items: baseline;
-    gap: var(--p4m-space-6);
+    gap: var(--p4m-space-8);
     margin-bottom: var(--p4m-space-4);
     font-size: var(--p4m-font-size-small);
     font-weight: var(--p4m-font-weight-medium);
@@ -51,7 +51,7 @@
     min-width: 0;
     height: var(--p4m-tap);
     margin: 0;
-    padding: var(--p4m-space-6) var(--p4m-space-10);
+    padding: var(--p4m-space-4) var(--p4m-space-12);
     font-family: var(--p4m-font-family);
     font-size: var(--p4m-font-size-body);
     font-weight: var(--p4m-font-weight-body);

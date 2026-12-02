@@ -8,7 +8,7 @@
 
   .field-search__icon {
     position: absolute;
-    left: var(--p4m-space-10);
+    left: var(--p4m-space-12);
     display: inline-flex;
     color: var(--p4m-color-text-muted);
     pointer-events: none;
@@ -20,7 +20,7 @@
     min-width: 0;
     height: var(--p4m-tap-sm);
     margin: 0;
-    padding: var(--p4m-space-4) var(--p4m-space-10) var(--p4m-space-4) var(--p4m-space-30);
+    padding: var(--p4m-space-4) var(--p4m-space-12) var(--p4m-space-4) var(--p4m-space-32);
     font-family: var(--p4m-font-family);
     font-size: var(--p4m-font-size-body);
     color: var(--p4m-color-text);
