@@ -251,4 +251,39 @@ module('Integration | Component | app-ui/calendar/month', function (hooks) {
 		await click(segment);
 		assert.deepEqual(this.selected, ['issue-7']);
 	});
+	test('every week has the same height and the number row does not change when the + shows (aprom-5251)', async function (assert) {
+		this.onAddIssue = () => {};
+		this.events = [
+			issue(1, '2026-11-10'),
+			issue(2, '2026-11-10'),
+			issue(3, '2026-11-10'),
+			issue(4, '2026-11-10'),
+			issue(5, '2026-11-10')
+		];
+		await render(hbs`
+      <AppUi::Calendar::Month
+        @date="2026-11-15"
+        @today="2026-11-28"
+        @events={{this.events}}
+        @onSelectEvent={{this.onSelectEvent}}
+        @onSelectDay={{this.onSelectDay}}
+        @onAddIssue={{this.onAddIssue}}
+      />
+    `);
+
+		// offsetHeight: the test container is scaled, getBoundingClientRect would report scaled pixels
+		let height = (selector) => document.querySelector(selector).offsetHeight;
+		let empty = height('[data-test-calendar-week="2026-11-16"]');
+		let full = height('[data-test-calendar-week="2026-11-09"]');
+		assert.ok(empty >= 118, 'a week is at least 118px high');
+		assert.ok(Math.abs(empty - full) <= 1, `a full week (${full}) is as high as an empty one (${empty})`);
+
+		let number = '[data-test-calendar-day="2026-11-10"] [data-test-calendar-day-number]';
+		let before = height(number);
+		let add = document.querySelector('[data-test-calendar-add="2026-11-10"]');
+		assert.strictEqual(getComputedStyle(add).position, 'absolute', 'the + is laid over the cell');
+		await focus(add);
+		assert.ok(Math.abs(height(number) - before) <= 1, 'the number row keeps its height');
+		assert.ok(Math.abs(height('[data-test-calendar-week="2026-11-09"]') - full) <= 1, 'the week keeps its height');
+	});
 });
