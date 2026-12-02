@@ -8,13 +8,14 @@
         @events={{this.events}}
         @onSelectEvent={{fn this.selectEvent log}}
         @onSelectDay={{fn this.selectDay log}}
+        @onMoveEvent={{fn this.moveEvent log}}
       />
     </div>
   </:demo>
   <:controls>
     <FormFields::FieldCheckbox @label="Crowded day (+N more)" @checked={{this.crowded}} @select={{fn this.toggle "crowded"}} data-control-crowded />
     <FormFields::FieldCheckbox @label="Long subjects" @checked={{this.longSubjects}} @select={{fn this.toggle "longSubjects"}} data-control-long-subjects />
-    <p class="developer-calendar-month-demo__note">November 2026, with Saturday 28 as today. Click a bar or a day, or focus the grid and use the arrow keys and Enter.</p>
+    <p class="developer-calendar-month-demo__note">November 2026, with Saturday 28 as today. Click a bar or a day, drag a bar to another day (Esc cancels), or focus the grid and use the arrow keys and Enter.</p>
   </:controls>
   <:docs>
     <Developer::Docs @doc="app-ui-calendar-month.md" />

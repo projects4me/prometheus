@@ -99,6 +99,11 @@ export default class DeveloperDemosCalendarMonthComponent extends Component {
 	}
 
 	@action
+	moveEvent(log, event, days) {
+		log.log('moveEvent', event.id, days);
+	}
+
+	@action
 	reset() {
 		this.crowded = true;
 		this.longSubjects = false;

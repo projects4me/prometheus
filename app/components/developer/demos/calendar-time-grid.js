@@ -109,6 +109,11 @@ export default class DeveloperDemosCalendarTimeGridComponent extends Component {
 	}
 
 	@action
+	moveEvent(log, event, days) {
+		log.log('moveEvent', event.id, days);
+	}
+
+	@action
 	reset() {
 		this.dayView = false;
 		this.chained = true;

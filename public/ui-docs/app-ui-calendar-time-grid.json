@@ -15,6 +15,10 @@
     "onSelectEvent": {
       "payload": [{ "name": "event", "type": "object", "description": "The event of the block or all-day chip that was chosen" }],
       "description": "A block or an all-day chip was clicked or activated with Enter or Space"
+    },
+    "onMoveEvent": {
+      "payload": [{ "name": "event", "type": "object", "description": "The issue event that was dragged" }, { "name": "days", "type": "number", "description": "The days from the day pressed to the day dropped on, negative for earlier" }],
+      "description": "An issue was dragged to another day with the mouse or a pen; without it nothing drags. Milestones and read-only or saving events don't drag"
     }
   },
   "blocks": {},

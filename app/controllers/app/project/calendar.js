@@ -14,6 +14,8 @@ import { CALENDAR_PARAMS } from 'prometheus/utils/calendar/url-params';
 import { DEFAULT_VIEW, VIEWS, addDays, normalizeView, toCalendarDate, today, visibleRange } from 'prometheus/utils/calendar/range';
 import { calendarEvents, issueEventId } from 'prometheus/utils/calendar/events';
 import { issueRangeQuery, milestoneRangeQuery } from 'prometheus/utils/calendar/queries';
+import { shiftIssueDates } from 'prometheus/utils/calendar/shift-dates';
+import { formatCalendarDate } from 'prometheus/utils/calendar/format-date';
 
 /**
  * The calendar page's state: the view and date from the URL, the visible range they give, and the issues
@@ -95,6 +97,22 @@ export default class AppProjectCalendarController extends PrometheusController {
      * @type Ember.Service
      */
     @service router;
+
+    /**
+     * The toasts service, for the progress and result of a drag's save.
+     *
+     * @property toasts
+     * @type Ember.Service
+     */
+    @service toasts;
+
+    /**
+     * The ids of the events whose dragged dates are being saved; they show a saving state and can't be dragged.
+     *
+     * @property savingEventIds
+     * @type Set
+     */
+    @tracked savingEventIds = new Set();
 
     /**
      * The project controller, for the members the edit sheet offers.
@@ -187,7 +205,9 @@ export default class AppProjectCalendarController extends PrometheusController {
      * @type Array
      */
     get events() {
-        return calendarEvents(this.calendar.value ?? {}, { projectCode: this.trackedProject.shortCode ?? null, issuesEditable: true });
+        let events = calendarEvents(this.calendar.value ?? {}, { projectCode: this.trackedProject.shortCode ?? null, issuesEditable: true });
+        let saving = this.savingEventIds;
+        return saving.size ? events.map((event) => (saving.has(event.id) ? { ...event, saving: true } : event)) : events;
     }
 
     /**
@@ -334,6 +354,7 @@ export default class AppProjectCalendarController extends PrometheusController {
     reset() {
         this.calendar.reset();
         this.editIssue = null;
+        this.savingEventIds = new Set();
     }
 
     /**
@@ -438,6 +459,68 @@ export default class AppProjectCalendarController extends PrometheusController {
      */
     issueOf(event) {
         return (this.calendar.value?.issues ?? []).find((issue) => issueEventId(issue.id) === event.id) ?? null;
+    }
+
+    /**
+     * Moves a dragged issue by a number of days, keeping its length, and saves it at once. A toast shows the
+     * progress and the result; a failed save restores the issue's dates, so the event goes back.
+     *
+     * @method moveEvent
+     * @param {Object} event The calendar event that was dragged
+     * @param {Number} days The days to move, negative for earlier
+     * @return {Promise}
+     */
+    @action async moveEvent(event, days) {
+        let issue = event?.kind === 'issue' && !event.readOnly && !event.saving && !this.savingEventIds.has(event.id) ? this.issueOf(event) : null;
+        let moved = issue && days ? shiftIssueDates({ startDate: issue.startDate, endDate: issue.endDate }, days) : null;
+        if (!moved) {
+            return;
+        }
+        let issueNumber = issue.issueNumber;
+        let toast = this.toasts.show({ kind: 'info', text: this.intl.t('views.app.calendar.move.saving', { issueNumber }), duration: 0 });
+        this.setSaving(event.id, true);
+        try {
+            issue.setProperties(moved);
+            await issue.save();
+            toast.update({ kind: 'success', text: this.intl.t('views.app.calendar.move.saved', { issueNumber, dates: this.datesText(issue) }) });
+        } catch {
+            issue.rollbackAttributes();
+            toast.update({ kind: 'error', text: this.intl.t('views.app.calendar.move.failed', { issueNumber }) });
+        } finally {
+            this.setSaving(event.id, false);
+        }
+    }
+
+    /**
+     * Marks an event as being saved, or not.
+     *
+     * @method setSaving
+     * @param {String} id The event id
+     * @param {Boolean} saving
+     * @private
+     */
+    setSaving(id, saving) {
+        let ids = new Set(this.savingEventIds);
+        if (saving) {
+            ids.add(id);
+        } else {
+            ids.delete(id);
+        }
+        this.savingEventIds = ids;
+    }
+
+    /**
+     * An issue's dates for a toast: "9 Dec 2026", or "9 Dec 2026 – 10 Dec 2026".
+     *
+     * @method datesText
+     * @param {Prometheus.Models.Issue} issue
+     * @return {String}
+     * @private
+     */
+    datesText(issue) {
+        let format = (day) => day && formatCalendarDate(this.intl.primaryLocale || 'en-us', day, { day: 'numeric', month: 'short', year: 'numeric' });
+        let [start, end] = [issue.startDate, issue.endDate].map((value) => format(toCalendarDate(value)));
+        return start && end && start !== end ? `${start} – ${end}` : (start ?? end);
     }
 
     /**

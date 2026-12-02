@@ -215,3 +215,47 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+// Drag (aprom-5212): a movable bar shows the grab cursor; while dragging, the page text can't be selected, the
+// dragged bar is faded, the day under the pointer is highlighted and a ghost follows the pointer.
+.app-ui-calendar-month--dragging {
+  cursor: grabbing;
+  user-select: none;
+}
+
+.app-ui-calendar-month__bar--movable {
+  cursor: grab;
+}
+
+.app-ui-calendar-month__bar--dragging,
+.app-ui-calendar-month__bar--saving {
+  opacity: 0.5;
+}
+
+.app-ui-calendar-month__bar--saving {
+  cursor: progress;
+}
+
+.app-ui-calendar-month__day--drop-target {
+  background: var(--p4m-color-brand-subtle);
+  box-shadow: inset 0 0 0 var(--p4m-border-width-2) var(--p4m-color-brand);
+}
+
+.app-ui-calendar-month__ghost {
+  position: fixed;
+  top: var(--app-ui-calendar-month-ghost-y);
+  left: var(--app-ui-calendar-month-ghost-x);
+  z-index: var(--p4m-z-overlay);
+  overflow: hidden;
+  max-width: calc(var(--p4m-space-200) + var(--p4m-space-40));
+  padding: var(--p4m-space-4) var(--p4m-space-8);
+  border-radius: var(--p4m-radius-4);
+  background: var(--p4m-color-surface);
+  box-shadow: var(--p4m-shadow-dropdown);
+  color: var(--p4m-color-text);
+  font-size: var(--p4m-font-size-12);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  pointer-events: none;
+  transform: translate(var(--p4m-space-8), var(--p4m-space-8));
+}

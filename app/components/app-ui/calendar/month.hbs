@@ -1,12 +1,14 @@
 {{! The grid handles clicks and keys for its days and bars in one place: the roving-focus keyboard support of the grid (see onClick, onKeydown). }}
-{{! template-lint-disable no-invalid-interactive }}
+{{! A drag starts on pointerdown; it follows pointermove and ends on pointerup (see utils/calendar/event-drag.js). }}
+{{! template-lint-disable no-invalid-interactive no-pointer-down-event-binding }}
 <div
-  class="app-ui-calendar-month"
+  class="app-ui-calendar-month {{if this.drag.isDragging 'app-ui-calendar-month--dragging'}}"
   role="grid"
   aria-label={{this.monthLabel}}
   data-test-calendar-month={{this.monthLabel}}
   {{on "click" this.onClick}}
   {{on "keydown" this.onKeydown}}
+  {{on "pointerdown" this.drag.start}}
   ...attributes
 >
   <div class="app-ui-calendar-month__head" role="row">
@@ -18,12 +20,13 @@
     <div class="app-ui-calendar-month__week" role="row" data-test-calendar-week={{week.key}}>
       {{#each week.days key="date" as |day|}}
         <div
-          class="app-ui-calendar-month__day {{unless day.inMonth 'app-ui-calendar-month__day--outside'}} {{if day.isToday 'app-ui-calendar-month__day--today'}}"
+          class="app-ui-calendar-month__day {{unless day.inMonth 'app-ui-calendar-month__day--outside'}} {{if day.isToday 'app-ui-calendar-month__day--today'}} {{if (eq day.date this.drag.dropDate) 'app-ui-calendar-month__day--drop-target'}}"
           role="gridcell"
           tabindex={{if (eq day.date this.activeDate) "0" "-1"}}
           aria-label={{day.cellLabel}}
           aria-current={{if day.isToday "date"}}
           data-calendar-day={{day.date}}
+          data-calendar-drop={{day.date}}
           data-calendar-column={{day.column}}
           data-calendar-has-events={{if day.hasEvents "true"}}
           data-test-calendar-day={{day.date}}
@@ -72,7 +75,10 @@
         <div
           class="app-ui-calendar-month__bar app-ui-calendar-month__bar--{{segment.tint}}
             {{if segment.startsBefore 'app-ui-calendar-month__bar--continues-before'}}
-            {{if segment.endsAfter 'app-ui-calendar-month__bar--continues-after'}}"
+            {{if segment.endsAfter 'app-ui-calendar-month__bar--continues-after'}}
+            {{if segment.movable 'app-ui-calendar-month__bar--movable'}}
+            {{if segment.event.saving 'app-ui-calendar-month__bar--saving'}}
+            {{if (eq segment.event.id this.drag.event.id) 'app-ui-calendar-month__bar--dragging'}}"
           style={{segment.style}}
           aria-hidden="true"
           data-calendar-event={{segment.event.id}}
@@ -90,4 +96,7 @@
       {{/each}}
     </div>
   {{/each}}
+  {{#if this.drag.isDragging}}
+    <div class="app-ui-calendar-month__ghost" style={{this.ghostStyle}} aria-hidden="true" data-test-calendar-drag-ghost>{{this.ghostText}}</div>
+  {{/if}}
 </div>

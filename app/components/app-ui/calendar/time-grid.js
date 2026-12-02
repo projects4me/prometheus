@@ -13,6 +13,7 @@ import { eventTint } from 'prometheus/utils/calendar/status-tint';
 import { WORK_DAY_START_HOUR, dayStart, isWorkingDay } from 'prometheus/utils/gantt/working-time';
 import { issueStatusLabel } from 'prometheus/utils/issue-status/label';
 import { formatCalendarDate } from 'prometheus/utils/calendar/format-date';
+import CalendarEventDrag, { isMovableEvent } from 'prometheus/utils/calendar/event-drag';
 
 /**
  * The Week and Day views of the calendar: a time grid from 09:00 to 18:00 with an hour gutter, one column per day
@@ -24,12 +25,16 @@ import { formatCalendarDate } from 'prometheus/utils/calendar/format-date';
  * Data in, events out: it takes the events of `utils/calendar/events.js`, the "blocks" links and the estimates, and
  * calls `@onSelectEvent(event)` when a block or an all-day chip is chosen.
  *
+ * Drag: with `@onMoveEvent`, an issue block or chip that is not read-only can be dragged with the mouse to another
+ * day column; only the day counts (the hours come from the plan). A ghost follows the pointer, the target column is
+ * highlighted and Esc cancels. The drop calls `@onMoveEvent(event, days)` (see `utils/calendar/event-drag.js`).
+ *
  * @class AppUiCalendarTimeGridComponent
  * @namespace Prometheus.Components
  * @extends Glimmer.Component
  *
  * @example
- * <AppUi::Calendar::TimeGrid @days={{7}} @date="2026-11-11" @events={{this.events}} @blocksLinks={{this.links}} @estimates={{this.estimates}} @onSelectEvent={{this.open}} />
+ * <AppUi::Calendar::TimeGrid @days={{7}} @date="2026-11-11" @events={{this.events}} @blocksLinks={{this.links}} @estimates={{this.estimates}} @onSelectEvent={{this.open}} @onMoveEvent={{this.move}} />
  */
 export default class AppUiCalendarTimeGridComponent extends Component {
 	/**
@@ -41,6 +46,44 @@ export default class AppUiCalendarTimeGridComponent extends Component {
 	 * @private
 	 */
 	@service intl;
+
+	/**
+	 * Dragging a block or chip to another day.
+	 *
+	 * @property drag
+	 * @type CalendarEventDrag
+	 * @for AppUiCalendarTimeGridComponent
+	 * @public
+	 */
+	drag = new CalendarEventDrag(this, {
+		findEvent: (id) => Array.from(this.args.events ?? []).find((event) => event && String(event.id) === id),
+		moveHandler: () => this.args.onMoveEvent
+	});
+
+	/**
+	 * The ghost's place at the pointer while dragging.
+	 *
+	 * @property ghostStyle
+	 * @type SafeString
+	 * @for AppUiCalendarTimeGridComponent
+	 * @public
+	 */
+	get ghostStyle() {
+		// Numbers only, so the style is safe
+		return htmlSafe(`--app-ui-calendar-time-grid-ghost-x: ${Number(this.drag.x)}px; --app-ui-calendar-time-grid-ghost-y: ${Number(this.drag.y)}px;`);
+	}
+
+	/**
+	 * The text of the dragged event, for the ghost.
+	 *
+	 * @property ghostText
+	 * @type String
+	 * @for AppUiCalendarTimeGridComponent
+	 * @public
+	 */
+	get ghostText() {
+		return this.drag.event ? this.eventText(this.drag.event) : '';
+	}
 
 	/**
 	 * The hour rows, with their gutter labels ("09:00").
@@ -167,7 +210,22 @@ export default class AppUiCalendarTimeGridComponent extends Component {
 	 */
 	@action
 	selectEvent(event) {
+		if (this.drag.consumeClick()) {
+			return;
+		}
 		this.args.onSelectEvent?.(event);
+	}
+
+	/**
+	 * Whether an event can be dragged here: the page lets events move and the event is a movable issue.
+	 *
+	 * @method isMovable
+	 * @param {Object} event
+	 * @returns {Boolean}
+	 * @private
+	 */
+	isMovable(event) {
+		return Boolean(this.args.onMoveEvent) && isMovableEvent(event);
 	}
 
 	/**
@@ -180,7 +238,13 @@ export default class AppUiCalendarTimeGridComponent extends Component {
 	 * @private
 	 */
 	chipView(event, plan) {
-		return { event, text: this.eventText(event), tint: eventTint(event), tooltip: this.eventTooltip(event, plan) };
+		return {
+			event,
+			text: this.eventText(event),
+			tint: eventTint(event),
+			tooltip: this.eventTooltip(event, plan),
+			movable: this.isMovable(event)
+		};
 	}
 
 	/**
@@ -199,6 +263,7 @@ export default class AppUiCalendarTimeGridComponent extends Component {
 			text: this.eventText(event),
 			tint: eventTint(event),
 			tooltip: this.eventTooltip(event, plan),
+			movable: this.isMovable(event),
 			// Numbers only, so the style is safe
 			style: htmlSafe(
 				`--app-ui-calendar-time-grid-top: ${Number(block.start - WORK_DAY_START_HOUR)}; --app-ui-calendar-time-grid-length: ${Number(block.end - block.start)}; --app-ui-calendar-time-grid-column: ${Number(block.column)}; --app-ui-calendar-time-grid-columns: ${Number(block.columns)};`
