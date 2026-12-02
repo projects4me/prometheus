@@ -1501,6 +1501,20 @@
           "cost": "Total cost"
         }
       },
+      "docs": {
+        "title": "Docs",
+        "pages": "Pages",
+        "find": "Find a doc",
+        "empty": "No docs yet",
+        "nomatch": "No docs match",
+        "error": "The docs could not be loaded.",
+        "retry": "Retry",
+        "pick": "Pick a doc from the list",
+        "welcome": {
+          "title": "Welcome to Docs",
+          "message": "Write and keep your project's documents here. Docs you create appear in the list."
+        }
+      },
       "wiki": {
         "title": "Docs",
         "nopages": "No pages yet",

@@ -75,7 +75,7 @@ module('Integration | Component | nav-bar', function (hooks) {
         let href = (item) => this.element.querySelector(`[data-navigation-module="${item}"] a`).getAttribute('href');
         assert.ok(href('Overview').endsWith('/project/aprom/'), href('Overview'));
         assert.ok(href('Calendar').endsWith('/project/aprom/calendar'), href('Calendar'));
-        assert.ok(href('Docs').endsWith('/project/aprom/wiki'), href('Docs'));
+        assert.ok(href('Docs').endsWith('/project/aprom/docs'), href('Docs'));
         assert.ok(href('Workspaces').endsWith('/workspace'), href('Workspaces'));
         assert.ok(href('Agents').endsWith('/agent'), href('Agents'));
         assert.ok(href('Workflows').endsWith('/workflow'), href('Workflows'));
