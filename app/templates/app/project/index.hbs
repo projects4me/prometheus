@@ -94,7 +94,7 @@
               @title={{t "views.app.project.detail.milestone.add"}}
               @onClick={{this.showMilestoneDialog}}
               @data-add="milestone"
-              @aclContext="membership.create"
+              @aclContext="milestone.create"
             />
           </:tools>
           <:body>
@@ -121,7 +121,7 @@
                   <AppUi::Button
                     @variant="link"
                     @onClick={{this.showMilestoneDialog}}
-                    @aclContext="membership.create"
+                    @aclContext="milestone.create"
                   >{{t
                       "views.app.project.detail.milestone.add"
                     }}</AppUi::Button>
@@ -217,14 +217,31 @@
         >
           <:header>{{t "views.app.project.detail.projectactivities"}}</:header>
           <:body>
-            <div class="project-activities">
-              <AppUi::Timeline
-                @activities={{this.activities}}
-                @dataKey="data"
-                as |key|
-              >
-                {{date-format key "Do MMM. YYYY"}}
-              </AppUi::Timeline>
+            <div class="project-activities" data-test-activities>
+              {{#if this.hasActivities}}
+                <AppUi::Timeline
+                  @activities={{this.activityGroups}}
+                  @dataKey="data"
+                  as |key|
+                >
+                  {{date-format key "Do MMM. YYYY"}}
+                </AppUi::Timeline>
+                {{#if this.hasMoreActivities}}
+                  <div class="project-overview__more" data-test-activities-more>
+                    <AppUi::Button
+                      @variant="link"
+                      @onClick={{this.loadMoreActivities}}
+                    >{{t "views.app.project.detail.loadMore"}}</AppUi::Button>
+                  </div>
+                {{/if}}
+              {{else if this.isActivitiesLoading}}
+                <AppUi::Loader />
+              {{else}}
+                <AppUi::EmptyState
+                  @icon="clock-o"
+                  @message={{t "views.app.project.detail.noActivities"}}
+                />
+              {{/if}}
             </div>
           </:body>
         </AppUi::Box>
@@ -487,7 +504,9 @@
               />
             </div>
             {{#if this.hasEstimatedSpentChartData}}
-              <ChartEstimatedspent @issues={{this.estimatedSpentChartIssues}} />
+              <div class="project-estimated-spent">
+                <ChartEstimatedspent @issues={{this.estimatedSpentChartIssues}} />
+              </div>
             {{else}}
               <AppUi::EmptyState
                 @icon="clock-o"

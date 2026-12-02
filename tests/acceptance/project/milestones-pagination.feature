@@ -87,3 +87,15 @@ Feature: Project dashboard | milestones box pages from the server
     And The dashboard requests are recorded
     When User opens the dashboard of the project
     Then The dashboard sent one bulk request and no separate box requests
+
+  Scenario: The Activity box shows one page and loads more
+
+    Given There is no pre-existing data
+    And default scenario is loaded
+    And User_1 is logged in
+    And User selects Project 1
+    And The project has 12 activities
+    When User opens the dashboard of the project
+    Then The Activity box lists 10 activities
+    When User loads more project activities
+    Then The Activity box lists 12 activities

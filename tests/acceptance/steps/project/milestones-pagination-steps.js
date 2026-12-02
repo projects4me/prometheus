@@ -47,6 +47,21 @@ export const given = function () {
             }
         },
         {
+            "The project has $count activities": (assert, ctx) => async function (count) {
+                let project = ctx.get('currentProject');
+                for (let i = 1; i <= Number(count); i++) {
+                    server.create('activity', {
+                        relatedTo: 'project',
+                        relatedId: project.id,
+                        type: 'related',
+                        description: `Activity ${i}`,
+                        dateCreated: `2026-01-${String(i).padStart(2, '0')} 10:00:00`
+                    });
+                }
+                assert.ok(true, `${count} activities exist`);
+            }
+        },
+        {
             "The second page of milestones fails to load": (assert, ctx) => async function () {
                 ctx.set('milestonePageFails', true);
                 assert.ok(true, 'page 2 requests fail');
@@ -71,6 +86,12 @@ export const when = function () {
             }
         },
         {
+            "User loads more project activities": (assert) => async function () {
+                await click('.project-activities-section [data-test-activities-more] button');
+                assert.ok(true, 'User loads more activities');
+            }
+        },
+        {
             "User pages the milestones box forward": (assert) => async function () {
                 await click(`${BOX} [data-test-pager-next]`);
                 assert.ok(true, 'User pages forward');
@@ -88,12 +109,17 @@ export const when = function () {
 export const then = function () {
     return [
         {
+            "The Activity box lists $count activities": (assert) => async function (count) {
+                assert.dom('.project-activities-section li[data-activity-block-type]').exists({ count: Number(count) });
+            }
+        },
+        {
             "The dashboard sent one bulk request and no separate box requests": (assert, ctx) => async function () {
                 let sent = ctx.get('dashboardRequests') || [];
                 let count = (verb, model) => sent.filter((r) => r === `${verb} ${model}` || r.endsWith(`/${model}`) && r.startsWith(verb)).length;
                 assert.strictEqual(sent.filter((r) => r.startsWith('POST') && r.endsWith('/bulk')).length, 1, sent.join(' | '));
-                // the milestones box pages itself (limit 5) and is out of the bulk; the rest come through bulk
-                ['activity', 'conversationroom'].forEach((model) => {
+                // the milestones and Activity boxes page themselves and are out of the bulk; the rest come through bulk
+                ['conversationroom'].forEach((model) => {
                     assert.strictEqual(count('GET', model), 0, sent.join(' | '));
                 });
             }

@@ -24,6 +24,14 @@ export function register(server, ctx) {
 				.sort((a, b) => String(b.dateCreated).localeCompare(String(a.dateCreated)));
 			return paginate(new Collection('activity', rows), request.queryParams);
 		}
+		let project = (request.queryParams.query || '').match(/Activity\.relatedId : ([^)\s]+)\) AND \(Activity\.relatedTo : project\)/);
+		if (project) {
+			// The activities of one project, newest first, paged like Gaia
+			let rows = model.models
+				.filter((activity) => activity.relatedTo === 'project' && String(activity.relatedId) === project[1])
+				.sort((a, b) => String(b.dateCreated).localeCompare(String(a.dateCreated)));
+			return paginate(new Collection('activity', rows), request.queryParams);
+		}
 		if (ctx.get('paginateActivities')) {
 			const paginatedModels = paginate(model, request.queryParams);
 			return paginatedModels;
