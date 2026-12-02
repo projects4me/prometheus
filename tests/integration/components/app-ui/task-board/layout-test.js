@@ -73,6 +73,8 @@ module('Integration | Component | app-ui/task-board layout', function (hooks) {
 
         assert.ok(this.element.querySelector('[data-milestone-progress] [role="progressbar"]').getBoundingClientRect().width > 50, 'the bar has a width');
         assert.dom('[data-milestone-count]').includesText('1/2');
+        assert.dom('[data-milestone-count]').includesText('Issues', 'the count is labelled');
+        assert.dom('[data-milestone-count]').doesNotIncludeText('Missing translation');
         assert.dom('[data-milestone-dates]').exists();
     });
 });
