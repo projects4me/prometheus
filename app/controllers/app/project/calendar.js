@@ -18,6 +18,7 @@ import { issueRangeQuery, milestoneRangeQuery, workspaceProjectsQuery } from 'pr
 import SharedCalendars from 'prometheus/utils/calendar/shared-calendars';
 import ListLoader from 'prometheus/utils/state/list-loader';
 import { shiftIssueDates } from 'prometheus/utils/calendar/shift-dates';
+import { eventTotals } from 'prometheus/utils/calendar/counts';
 import { formatCalendarDate } from 'prometheus/utils/calendar/format-date';
 
 /**
@@ -273,6 +274,16 @@ export default class AppProjectCalendarController extends ProjectRelated {
         }
         let shared = this.shared.events;
         return shared.length ? [...events, ...shared].sort(compareEvents) : events;
+    }
+
+    /**
+     * The issues and milestones of the loaded events, for the toolbar: `{ issues, milestones }`.
+     *
+     * @property totals
+     * @type Object
+     */
+    get totals() {
+        return eventTotals(this.events);
     }
 
     /**

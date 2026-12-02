@@ -69,6 +69,13 @@
     overflow-wrap: anywhere;
   }
 
+  .calendar__totals {
+    color: var(--p4m-color-text-muted);
+    font-size: var(--p4m-font-size-caption);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
   // The grid keeps its size while the next range loads; it just stops taking input
   .calendar__view--loading {
     pointer-events: none;

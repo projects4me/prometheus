@@ -92,6 +92,21 @@
   text-align: center;
 }
 
+// The day's total: top right of the number row. The right margin is the room the + takes when it appears over the
+// corner, so the count never moves.
+.app-ui-calendar-month__count {
+  grid-row: 1;
+  grid-column: 1 / -1;
+  justify-self: end;
+  min-width: 0;
+  margin-right: calc(var(--p4m-space-20) + var(--p4m-space-8));
+  height: var(--app-ui-calendar-month-lane-height);
+  color: var(--p4m-color-text-muted);
+  font-size: var(--p4m-font-size-caption);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--app-ui-calendar-month-lane-height);
+}
+
 // "+N more": the Dropdown's trigger as link-coloured text in the last lane (as the data table's row menu does).
 .app-ui-calendar-month__more {
   grid-row: 4;
