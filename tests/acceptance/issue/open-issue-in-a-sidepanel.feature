@@ -16,4 +16,4 @@ Feature: open issue in a sidepanel
     And User clicks on issue 1 from issues list
     Then The sidepanel should be rendered
     And User should see the issue 1 details in the sidepanel
-
+    And The sidepanel header should not be covered by the app header
