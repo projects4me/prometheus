@@ -1,6 +1,5 @@
 // AppUi::Button (aprom-5127): every clickable action. Variant, size, icon-only, block and busy are modifiers on the
-// root class. A button without @variant or @size gets no modifier, so one that still carries legacy btn classes
-// looks as before until its template moves over.
+// root class. A button without @variant gets the default variant.
 .app-ui-button {
   display: inline-flex;
   align-items: center;
@@ -80,18 +79,19 @@
     background: var(--p4m-color-surface);
     color: var(--p4m-color-text);
     font-size: var(--p4m-font-size-md);
+    font-weight: var(--p4m-font-weight-medium);
     padding: var(--p4m-space-6) var(--p4m-space-12);
   }
 
   // Sizes set padding and type after the variants so a variant plus a size is sized by the size
   &--md {
-    min-height: var(--p4m-space-36);
+    min-height: var(--p4m-tap);
     padding: var(--p4m-space-6) var(--p4m-space-12);
     font-size: var(--p4m-font-size-md);
   }
 
   &--sm {
-    min-height: var(--p4m-space-30);
+    min-height: var(--p4m-tap-sm);
     padding: var(--p4m-space-4) var(--p4m-space-10);
     font-size: var(--p4m-font-size-sm);
   }
@@ -168,15 +168,10 @@
     padding-left: var(--p4m-space-8);
   }
 
-  // Phones: 44px tall, 36px for small buttons
-  @include respond-below($p4m-bp-phone) {
-    &--md {
-      min-height: var(--p4m-space-44);
-    }
-
-    &--sm,
+  // Tablet and below: --p4m-tap is 44px and --p4m-tap-sm 36px (tokens.scss), so md and sm follow them; xs joins sm
+  @include respond-below($p4m-bp-tablet) {
     &--xs {
-      min-height: var(--p4m-space-36);
+      min-height: var(--p4m-tap-sm);
     }
   }
 }
@@ -205,14 +200,14 @@
     }
 
     &:focus-visible {
-      z-index: var(--p4m-z-local);
+      z-index: var(--p4m-z-local-1);
     }
   }
 
   &--segmented > .app-ui-button.is-selected {
     background: var(--p4m-color-brand-subtle);
     border-color: var(--p4m-color-brand);
-    color: var(--p4m-color-brand-strong);
+    color: var(--p4m-color-text);
   }
 }
 

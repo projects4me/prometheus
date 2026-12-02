@@ -32,13 +32,22 @@ module('Integration | Component | app-ui/button', function (hooks) {
         assert.dom('[data-test-b]').hasClass('app-ui-button--icon-only');
     });
 
-    test('without variant or size no modifier is added', async function (assert) {
+    test('without a variant the default applies and no size is added', async function (assert) {
         this.owner.register('service:acl', AclStub);
         this.set('noop', () => {});
 
         await render(hbs`<AppUi::Button class="extra" @onClick={{this.noop}} data-test-b />`);
 
-        assert.strictEqual(this.element.querySelector('[data-test-b]').className, 'app-ui-button extra');
+        assert.strictEqual(this.element.querySelector('[data-test-b]').className, 'app-ui-button app-ui-button--default extra');
+    });
+
+    test('an explicit variant replaces the default instead of adding to it', async function (assert) {
+        this.owner.register('service:acl', AclStub);
+        this.set('noop', () => {});
+
+        await render(hbs`<AppUi::Button @variant="primary" @onClick={{this.noop}} data-test-b />`);
+
+        assert.strictEqual(this.element.querySelector('[data-test-b]').className, 'app-ui-button app-ui-button--primary');
     });
 
     test('it is busy and disabled while an async click runs', async function (assert) {
