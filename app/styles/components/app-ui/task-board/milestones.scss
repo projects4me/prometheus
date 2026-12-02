@@ -7,6 +7,8 @@
 
 .task-board__milestone {
   min-width: 0;
+  // Lets the head strip (a sibling of the lanes) follow the lanes' scroll timeline
+  timeline-scope: --task-board-lanes;
 }
 
 // The milestone's time totals, under the milestone bar
@@ -67,10 +69,13 @@
   scrollbar-width: thin;
   // Keep the board's height when every lane is collapsed
   min-height: 45rem;
+  scroll-timeline: --task-board-lanes x;
 }
 
 // Lane heads sit in a strip of their own above the lanes. The strip is natively sticky (the sticky-lane-headers
-// modifier sets its top to the navbar's height); the row inside follows the lanes' horizontal scroll.
+// modifier sets its top to the navbar's height); the row inside follows the lanes' horizontal scroll. Where the
+// browser has scroll-driven animations the modifier adds --timeline and the row is moved by the lanes' scroll
+// timeline, in the same frame as the scroll itself; elsewhere the modifier moves it from the scroll event.
 .task-board__head-strip {
   position: sticky;
   top: 0;
@@ -84,6 +89,22 @@
   display: flex;
   gap: var(--p4m-space-12);
   will-change: transform;
+}
+
+// --task-board-scroll-range is the lanes' horizontal scroll range, set by the modifier on resize
+.task-board__head-strip--timeline .task-board__head-row {
+  animation: task-board-head-scroll linear both;
+  animation-timeline: --task-board-lanes;
+}
+
+@keyframes task-board-head-scroll {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+
+  to {
+    transform: translate3d(calc(-1 * var(--task-board-scroll-range, 0px)), 0, 0);
+  }
 }
 
 .task-board__head {
