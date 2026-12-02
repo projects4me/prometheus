@@ -6,12 +6,13 @@ import PrometheusController from 'prometheus/controllers/prometheus';
 import { action } from '@ember/object';
 import { tracked } from '@glimmer/tracking';
 import { service } from '@ember/service';
+import { inject as controller } from '@ember/controller';
 import UrlState from 'prometheus/utils/state/url-state';
 import AsyncResource from 'prometheus/utils/state/async-resource';
 import { toArray } from 'prometheus/utils/array/to-array';
 import { CALENDAR_PARAMS } from 'prometheus/utils/calendar/url-params';
 import { DEFAULT_VIEW, VIEWS, addDays, normalizeView, toCalendarDate, today, visibleRange } from 'prometheus/utils/calendar/range';
-import { calendarEvents } from 'prometheus/utils/calendar/events';
+import { calendarEvents, issueEventId } from 'prometheus/utils/calendar/events';
 import { issueRangeQuery, milestoneRangeQuery } from 'prometheus/utils/calendar/queries';
 
 /**
@@ -96,6 +97,30 @@ export default class AppProjectCalendarController extends PrometheusController {
     @service router;
 
     /**
+     * The project controller, for the members the edit sheet offers.
+     *
+     * @property projectController
+     * @type Ember.Controller
+     */
+    @controller('app.project') projectController;
+
+    /**
+     * The project's open milestones (planned or in progress), set by the route, for the edit sheet.
+     *
+     * @property milestones
+     * @type Array
+     */
+    @tracked milestones = [];
+
+    /**
+     * The issue whose edit sheet is open, or null.
+     *
+     * @property editIssue
+     * @type Prometheus.Models.Issue|null
+     */
+    @tracked editIssue = null;
+
+    /**
      * The views of the segmented group.
      *
      * @property views
@@ -162,7 +187,27 @@ export default class AppProjectCalendarController extends PrometheusController {
      * @type Array
      */
     get events() {
-        return calendarEvents(this.calendar.value ?? {}, { projectCode: this.trackedProject.shortCode ?? null });
+        return calendarEvents(this.calendar.value ?? {}, { projectCode: this.trackedProject.shortCode ?? null, issuesEditable: true });
+    }
+
+    /**
+     * The project's issue statuses the edit sheet offers.
+     *
+     * @property statuses
+     * @type Array
+     */
+    get statuses() {
+        return this.projectController.issueStatuses ?? [];
+    }
+
+    /**
+     * The members the edit sheet offers as assignees.
+     *
+     * @property members
+     * @type Array
+     */
+    get members() {
+        return this.projectController.members ?? [];
     }
 
     /**
@@ -288,6 +333,7 @@ export default class AppProjectCalendarController extends PrometheusController {
      */
     reset() {
         this.calendar.reset();
+        this.editIssue = null;
     }
 
     /**
@@ -360,15 +406,58 @@ export default class AppProjectCalendarController extends PrometheusController {
     }
 
     /**
-     * Opens the issue page of an event (the edit sheet comes later); milestones have no page here.
+     * Opens an event: an issue opens in the edit sheet, a milestone opens the board on it, and a read-only
+     * issue opens its issue page.
      *
      * @method openEvent
      * @param {Object} event The calendar event
      */
     @action openEvent(event) {
-        if (event?.kind === 'issue' && event.number != null) {
+        if (event?.kind === 'milestone' && event.milestone?.id) {
+            this.router.transitionTo('app.project.board', { queryParams: { milestone: event.milestone.id } });
+            return;
+        }
+        if (event?.kind !== 'issue') {
+            return;
+        }
+        let record = event.readOnly ? null : this.issueOf(event);
+        if (record) {
+            this.editIssue = record;
+        } else if (event.number != null) {
             this.router.transitionTo('app.project.issue.page', event.number);
         }
+    }
+
+    /**
+     * The loaded issue record of an issue event.
+     *
+     * @method issueOf
+     * @param {Object} event
+     * @return {Prometheus.Models.Issue|null}
+     * @private
+     */
+    issueOf(event) {
+        return (this.calendar.value?.issues ?? []).find((issue) => issueEventId(issue.id) === event.id) ?? null;
+    }
+
+    /**
+     * Closes the edit sheet; the event already shows what was saved.
+     *
+     * @method closeEditSheet
+     */
+    @action closeEditSheet() {
+        this.editIssue = null;
+    }
+
+    /**
+     * Goes from the edit sheet to the issue page.
+     *
+     * @method openIssuePage
+     * @param {Prometheus.Models.Issue} issue
+     */
+    @action openIssuePage(issue) {
+        this.editIssue = null;
+        this.router.transitionTo('app.project.issue.page', issue.issueNumber);
     }
 
     /**

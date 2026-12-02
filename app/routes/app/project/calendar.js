@@ -5,6 +5,7 @@
 import App from 'prometheus/routes/app';
 import { hashSettled } from 'rsvp';
 import { service } from '@ember/service';
+import { toArray } from 'prometheus/utils/array/to-array';
 import UrlState from 'prometheus/utils/state/url-state';
 import { CALENDAR_PARAMS } from 'prometheus/utils/calendar/url-params';
 
@@ -53,6 +54,15 @@ export default class CalendarRoute extends App {
     searchData = null;
 
     /**
+     * The open milestones of the edit sheet, kept for the visit.
+     *
+     * @property editOptions
+     * @type Object
+     * @private
+     */
+    editOptions = null;
+
+    /**
      * Loads the ezSearch schema and the saved searches of the issues once per visit; a failure only drops the search.
      *
      * @method afterModel
@@ -60,6 +70,18 @@ export default class CalendarRoute extends App {
      */
     async afterModel() {
         let projectId = this.trackedProject.getProjectId();
+        await Promise.all([this.loadEditOptions(projectId), this.loadSearchData(projectId)]);
+    }
+
+    /**
+     * Loads the ezSearch schema and the saved searches once per project; a failure only drops the search.
+     *
+     * @method loadSearchData
+     * @param {String} projectId
+     * @return {Promise}
+     * @private
+     */
+    async loadSearchData(projectId) {
         if (this.searchData?.projectId === projectId) {
             return;
         }
@@ -83,6 +105,37 @@ export default class CalendarRoute extends App {
     }
 
     /**
+     * Loads the open milestones the edit sheet offers, once per visit (as the Gantt loads them). A failure only leaves the sheet's list empty.
+     *
+     * @method loadEditOptions
+     * @param {String} projectId
+     * @return {Promise}
+     * @private
+     */
+    async loadEditOptions(projectId) {
+        if (this.editOptions?.projectId === projectId) {
+            return;
+        }
+        let milestones = [];
+        let failed = false;
+        try {
+            milestones = toArray(
+                await this.store.query('milestone', {
+                    query: `((Milestone.projectId : ${projectId}) AND ((Milestone.status : in_progress) OR (Milestone.status : planned)))`,
+                    sort: 'Milestone.startDate',
+                    order: 'ASC',
+                    limit: -1
+                })
+            );
+        } catch (error) {
+            failed = true;
+            this.errorManager.handleError(error, { moduleName: 'milestone' });
+        }
+        // a failed load is not cached, so the next visit retries it
+        this.editOptions = { projectId: failed ? null : projectId, milestones };
+    }
+
+    /**
      * Loads the visible range of the project.
      *
      * @method setupController
@@ -92,6 +145,7 @@ export default class CalendarRoute extends App {
     setupController(controller) {
         controller.querySchema = this.searchData?.schema ?? null;
         controller.savedsearches = this.searchData?.savedsearches ?? [];
+        controller.milestones = this.editOptions?.milestones ?? [];
         controller.load();
     }
 
@@ -111,6 +165,7 @@ export default class CalendarRoute extends App {
         controller.reset();
         if (isExiting) {
             this.searchData = null;
+            this.editOptions = null;
         }
     }
 }
