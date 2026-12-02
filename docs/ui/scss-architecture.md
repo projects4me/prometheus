@@ -163,3 +163,4 @@ edits it in place. The translation block is the namespace under `components` in 
 | Banner | `app-ui/banner.scss` (new) | `banner` |
 | Calendar month grid | `app-ui/calendar/month.scss` (new, aprom-5206) | `calendarMonth` |
 | Calendar agenda list | `app-ui/calendar/agenda.scss` (new, aprom-5207) | `calendarAgenda` |
+| Calendar week and day grid | `app-ui/calendar/time-grid.scss` (new, aprom-5208) | `calendarTimeGrid` |

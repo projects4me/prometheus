@@ -74,3 +74,33 @@ export function milestoneRangeQuery(projectId, { first, last }) {
 		limit: -1
 	};
 }
+
+/**
+ * The "blocks" links of a project's issues, for the planning of the Week and Day grid (as the Gantt loads its
+ * links): links whose source or target issue is in the project, filtered by type on the server. No relations are
+ * loaded; `blocksLinks` reads the issue ids from the link itself.
+ *
+ * @function blocksLinksQuery
+ * @param {String} projectId
+ * @returns {Object} the `store.query('issuelink', …)` options
+ */
+export function blocksLinksQuery(projectId) {
+	return {
+		query: `((Issuelink.type : blocks) AND ((Issuelink.projectId : ${projectId}) OR (Issuelink.targetProjectId : ${projectId})))`,
+		limit: -1
+	};
+}
+
+/**
+ * The `{ sourceId, targetId }` pairs of loaded "blocks" links, as `plannedSchedule` takes them: the source issue
+ * blocks the target issue. Links of other types or without both issue ids are left out.
+ *
+ * @function blocksLinks
+ * @param {Array} links issuelink records
+ * @returns {Array}
+ */
+export function blocksLinks(links = []) {
+	return Array.from(links ?? [])
+		.filter((link) => link?.type === 'blocks' && link.sourceIssueId && link.targetIssueId)
+		.map((link) => ({ sourceId: String(link.sourceIssueId), targetId: String(link.targetIssueId) }));
+}

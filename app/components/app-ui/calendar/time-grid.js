@@ -1,0 +1,316 @@
+/*
+ * Projects4Me Copyright (c) 2017. Licensing : http://legal.projects4.me/LICENSE.txt. Do not remove this line
+ */
+
+import Component from '@glimmer/component';
+import { cached } from '@glimmer/tracking';
+import { action } from '@ember/object';
+import { service } from '@ember/service';
+import { htmlSafe } from '@ember/template';
+import { toCalendarDate, today } from 'prometheus/utils/calendar/range';
+import { TIME_GRID_HOURS, plannedSchedule, timeGridDays, timeLayout } from 'prometheus/utils/calendar/time-layout';
+import { eventTint } from 'prometheus/utils/calendar/status-tint';
+import { WORK_DAY_START_HOUR, dayStart, isWorkingDay } from 'prometheus/utils/gantt/working-time';
+import { issueStatusLabel } from 'prometheus/utils/issue-status/label';
+import { formatCalendarDate } from 'prometheus/utils/calendar/format-date';
+
+/**
+ * The Week and Day views of the calendar: a time grid from 09:00 to 18:00 with an hour gutter, one column per day
+ * (seven, Monday first, or one) and an all-day row on top. Issues are blocks at their planned working hours, the
+ * planning the Gantt shows (`utils/gantt/schedule.js` through `utils/calendar/time-layout.js`): an issue planned
+ * over several days has one block per day. Milestones due that day and issues the plan can't place go in the
+ * all-day row. Overlapping blocks sit side by side. Weekend columns are muted and today's column is tinted.
+ *
+ * Data in, events out: it takes the events of `utils/calendar/events.js`, the "blocks" links and the estimates, and
+ * calls `@onSelectEvent(event)` when a block or an all-day chip is chosen.
+ *
+ * @class AppUiCalendarTimeGridComponent
+ * @namespace Prometheus.Components
+ * @extends Glimmer.Component
+ *
+ * @example
+ * <AppUi::Calendar::TimeGrid @days={{7}} @date="2026-11-11" @events={{this.events}} @blocksLinks={{this.links}} @estimates={{this.estimates}} @onSelectEvent={{this.open}} />
+ */
+export default class AppUiCalendarTimeGridComponent extends Component {
+	/**
+	 * Formats the days, the hours and the tooltips in the user's language.
+	 *
+	 * @property intl
+	 * @type Ember.Service
+	 * @for AppUiCalendarTimeGridComponent
+	 * @private
+	 */
+	@service intl;
+
+	/**
+	 * The hour rows, with their gutter labels ("09:00").
+	 *
+	 * @property hours
+	 * @type Array
+	 * @for AppUiCalendarTimeGridComponent
+	 * @public
+	 */
+	get hours() {
+		return TIME_GRID_HOURS.map((hour) => ({ hour, label: this.formatHour(hour) }));
+	}
+
+	/**
+	 * Today, `YYYY-MM-DD`: `@today` or the viewer's today.
+	 *
+	 * @property today
+	 * @type String
+	 * @for AppUiCalendarTimeGridComponent
+	 * @public
+	 */
+	get today() {
+		return toCalendarDate(this.args.today) ?? today();
+	}
+
+	/**
+	 * The day shown, or a day of the week shown: `@date`, or today.
+	 *
+	 * @property date
+	 * @type String
+	 * @for AppUiCalendarTimeGridComponent
+	 * @public
+	 */
+	get date() {
+		return toCalendarDate(this.args.date) ?? this.today;
+	}
+
+	/**
+	 * How many day columns: 1 when `@days` is 1, else 7.
+	 *
+	 * @property dayCount
+	 * @type Number
+	 * @for AppUiCalendarTimeGridComponent
+	 * @public
+	 */
+	get dayCount() {
+		return Number(this.args.days) === 1 ? 1 : 7;
+	}
+
+	/**
+	 * The grid's accessible name: the day ("Wednesday, 11 November 2026") or the week ("9 Nov 2026 – 15 Nov 2026").
+	 *
+	 * @property label
+	 * @type String
+	 * @for AppUiCalendarTimeGridComponent
+	 * @public
+	 */
+	get label() {
+		let days = timeGridDays(this.date, this.dayCount);
+		if (days.length === 1) {
+			return this.format(days[0], { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+		}
+		let options = { day: 'numeric', month: 'short', year: 'numeric' };
+		return this.intl.t('components.calendarTimeGrid.range', {
+			start: this.format(days[0], options),
+			end: this.format(days[days.length - 1], options)
+		});
+	}
+
+	/**
+	 * The column count for the styles (only a number, so the style is safe).
+	 *
+	 * @property style
+	 * @type SafeString
+	 * @for AppUiCalendarTimeGridComponent
+	 * @public
+	 */
+	get style() {
+		return htmlSafe(`--app-ui-calendar-time-grid-days: ${Number(this.dayCount)};`);
+	}
+
+	/**
+	 * Each event's planned working hours (event id → `{ plannedStart, plannedEnd }`), from the events, the "blocks"
+	 * links and the estimates.
+	 *
+	 * @property plan
+	 * @type Map
+	 * @for AppUiCalendarTimeGridComponent
+	 * @public
+	 */
+	@cached
+	get plan() {
+		return plannedSchedule(this.args.events, { blocksLinks: this.args.blocksLinks, estimates: this.args.estimates });
+	}
+
+	/**
+	 * The day columns with their header, all-day chips and blocks, ready to draw.
+	 *
+	 * @property days
+	 * @type Array
+	 * @for AppUiCalendarTimeGridComponent
+	 * @public
+	 */
+	@cached
+	get days() {
+		let plan = this.plan;
+		return timeLayout(timeGridDays(this.date, this.dayCount), this.args.events, plan).map((day) => ({
+			date: day.date,
+			weekday: this.format(day.date, { weekday: 'short' }),
+			number: Number(day.date.slice(8)),
+			isToday: day.date === this.today,
+			isWeekend: !isWorkingDay(dayStart(day.date)),
+			allDay: day.allDay.map((event) => this.chipView(event, plan)),
+			blocks: day.blocks.map((block) => this.blockView(block, plan))
+		}));
+	}
+
+	/**
+	 * Chooses an event: a block or an all-day chip was clicked.
+	 *
+	 * @method selectEvent
+	 * @param {Object} event the calendar event
+	 * @action
+	 */
+	@action
+	selectEvent(event) {
+		this.args.onSelectEvent?.(event);
+	}
+
+	/**
+	 * What an all-day chip draws.
+	 *
+	 * @method chipView
+	 * @param {Object} event
+	 * @param {Map} plan
+	 * @returns {Object}
+	 * @private
+	 */
+	chipView(event, plan) {
+		return { event, text: this.eventText(event), tint: eventTint(event), tooltip: this.eventTooltip(event, plan) };
+	}
+
+	/**
+	 * What a block draws: its text, tint, tooltip and place in the day column.
+	 *
+	 * @method blockView
+	 * @param {Object} block a block of `timeLayout`
+	 * @param {Map} plan
+	 * @returns {Object}
+	 * @private
+	 */
+	blockView(block, plan) {
+		let { event } = block;
+		return {
+			...block,
+			text: this.eventText(event),
+			tint: eventTint(event),
+			tooltip: this.eventTooltip(event, plan),
+			// Numbers only, so the style is safe
+			style: htmlSafe(
+				`--app-ui-calendar-time-grid-top: ${Number(block.start - WORK_DAY_START_HOUR)}; --app-ui-calendar-time-grid-length: ${Number(block.end - block.start)}; --app-ui-calendar-time-grid-column: ${Number(block.column)}; --app-ui-calendar-time-grid-columns: ${Number(block.columns)};`
+			)
+		};
+	}
+
+	/**
+	 * The one-line text of an event: "#N subject" for an issue, "<name> due" for a milestone.
+	 *
+	 * @method eventText
+	 * @param {Object} event
+	 * @returns {String}
+	 * @private
+	 */
+	eventText(event) {
+		if (event.kind === 'milestone') {
+			return this.intl.t('components.calendarTimeGrid.milestoneDue', { name: event.subject });
+		}
+		return event.number === null || event.number === undefined ? event.subject : `#${event.number} ${event.subject}`;
+	}
+
+	/**
+	 * The full text of an event for its tooltip: the text, the status, the assignee, the milestone, the dates and
+	 * the planned hours, joined with " · ".
+	 *
+	 * @method eventTooltip
+	 * @param {Object} event
+	 * @param {Map} plan
+	 * @returns {String}
+	 * @private
+	 */
+	eventTooltip(event, plan) {
+		let t = (key, values) => this.intl.t(`components.calendarTimeGrid.${key}`, values);
+		let lines = [this.eventText(event)];
+		if (event.status) {
+			lines.push(t('status', { status: issueStatusLabel(this.intl, event.status) }));
+		}
+		if (event.assignee?.name) {
+			lines.push(t('assignee', { name: event.assignee.name }));
+		}
+		if (event.kind === 'issue' && event.milestone?.name) {
+			lines.push(t('milestone', { name: event.milestone.name }));
+		}
+		let options = { day: 'numeric', month: 'short', year: 'numeric' };
+		let start = this.format(event.start, options);
+		let end = this.format(event.end, options);
+		lines.push(event.start === event.end ? start : t('dates', { start, end }));
+		let planned = plan.get(event.id);
+		if (planned) {
+			lines.push(t('planned', { start: this.formatMoment(planned.plannedStart), end: this.formatMoment(planned.plannedEnd) }));
+		} else if (event.kind === 'issue') {
+			lines.push(t('unplanned'));
+		}
+		return lines.join(' · ');
+	}
+
+	/**
+	 * Formats a calendar date in the user's language, never shifted by the time zone.
+	 *
+	 * @method format
+	 * @param {String} date `YYYY-MM-DD`
+	 * @param {Object} options `Intl.DateTimeFormat` options
+	 * @returns {String}
+	 * @private
+	 */
+	format(date, options) {
+		return formatCalendarDate(this.locale, date, options);
+	}
+
+	/**
+	 * Formats a whole hour of the day, e.g. "09:00".
+	 *
+	 * @method formatHour
+	 * @param {Number} hour
+	 * @returns {String}
+	 * @private
+	 */
+	formatHour(hour) {
+		return new Intl.DateTimeFormat(this.locale, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: 'UTC' }).format(
+			new Date(Date.UTC(2026, 0, 1, hour))
+		);
+	}
+
+	/**
+	 * Formats a planned moment (local time, as the schedule works), e.g. "Wed 11 Nov, 13:30".
+	 *
+	 * @method formatMoment
+	 * @param {Date} moment
+	 * @returns {String}
+	 * @private
+	 */
+	formatMoment(moment) {
+		return new Intl.DateTimeFormat(this.locale, {
+			weekday: 'short',
+			day: 'numeric',
+			month: 'short',
+			hour: '2-digit',
+			minute: '2-digit',
+			hourCycle: 'h23'
+		}).format(moment);
+	}
+
+	/**
+	 * The user's language for the formats.
+	 *
+	 * @property locale
+	 * @type String
+	 * @for AppUiCalendarTimeGridComponent
+	 * @private
+	 */
+	get locale() {
+		return this.intl.primaryLocale || 'en-us';
+	}
+}

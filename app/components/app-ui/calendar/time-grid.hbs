@@ -1,0 +1,98 @@
+<div
+  class="app-ui-calendar-time-grid app-ui-calendar-time-grid--{{if (eq this.dayCount 1) 'day' 'week'}}"
+  role="group"
+  aria-label={{this.label}}
+  style={{this.style}}
+  data-test-calendar-time-grid={{this.label}}
+  ...attributes
+>
+  <div class="app-ui-calendar-time-grid__row app-ui-calendar-time-grid__head">
+    <div class="app-ui-calendar-time-grid__gutter" aria-hidden="true"></div>
+    {{#each this.days key="date" as |day|}}
+      <div
+        class="app-ui-calendar-time-grid__day-head
+          {{if day.isWeekend 'app-ui-calendar-time-grid__day-head--weekend'}}
+          {{if day.isToday 'app-ui-calendar-time-grid__day-head--today'}}"
+        aria-current={{if day.isToday "date"}}
+        data-test-calendar-time-grid-day={{day.date}}
+      >
+        <span class="app-ui-calendar-time-grid__weekday">{{day.weekday}}</span>
+        <span class="app-ui-calendar-time-grid__number" data-test-calendar-time-grid-number>{{day.number}}</span>
+      </div>
+    {{/each}}
+  </div>
+  <div class="app-ui-calendar-time-grid__row app-ui-calendar-time-grid__all-day">
+    <div class="app-ui-calendar-time-grid__gutter app-ui-calendar-time-grid__gutter-label">{{t "components.calendarTimeGrid.allDay"}}</div>
+    {{#each this.days key="date" as |day|}}
+      <div
+        class="app-ui-calendar-time-grid__all-day-cell
+          {{if day.isWeekend 'app-ui-calendar-time-grid__column--weekend'}}
+          {{if day.isToday 'app-ui-calendar-time-grid__column--today'}}"
+        data-test-calendar-time-grid-all-day={{day.date}}
+      >
+        {{#each day.allDay key="event.id" as |chip|}}
+          <AppUi::Button
+            @variant="link"
+            class="app-ui-calendar-time-grid__chip app-ui-calendar-time-grid__event--{{chip.tint}}"
+            @onClick={{fn this.selectEvent chip.event}}
+            {{tooltip chip.tooltip}}
+            data-test-calendar-time-grid-chip={{chip.event.id}}
+          >
+            {{#if (eq chip.event.kind "milestone")}}
+              <AppUi::Icon @name="flag" />
+            {{/if}}
+            <span class="app-ui-calendar-time-grid__text">{{chip.text}}</span>
+          </AppUi::Button>
+        {{/each}}
+      </div>
+    {{/each}}
+  </div>
+  <div class="app-ui-calendar-time-grid__row app-ui-calendar-time-grid__body">
+    <div class="app-ui-calendar-time-grid__gutter" aria-hidden="true">
+      {{#each this.hours key="hour" as |slot|}}
+        <div class="app-ui-calendar-time-grid__hour-label" data-test-calendar-time-grid-hour>{{slot.label}}</div>
+      {{/each}}
+    </div>
+    {{#each this.days key="date" as |day|}}
+      <div
+        class="app-ui-calendar-time-grid__column
+          {{if day.isWeekend 'app-ui-calendar-time-grid__column--weekend'}}
+          {{if day.isToday 'app-ui-calendar-time-grid__column--today'}}"
+        data-test-calendar-time-grid-column={{day.date}}
+      >
+        {{#each this.hours key="hour"}}
+          <div class="app-ui-calendar-time-grid__slot" aria-hidden="true"></div>
+        {{/each}}
+        {{#each day.blocks key="event.id" as |block|}}
+          <AppUi::Button
+            @variant="link"
+            class="app-ui-calendar-time-grid__block app-ui-calendar-time-grid__event--{{block.tint}}
+              {{if block.startsBefore 'app-ui-calendar-time-grid__block--continues-before'}}
+              {{if block.endsAfter 'app-ui-calendar-time-grid__block--continues-after'}}"
+            style={{block.style}}
+            @onClick={{fn this.selectEvent block.event}}
+            {{tooltip block.tooltip}}
+            data-test-calendar-time-grid-block={{block.event.id}}
+            data-test-calendar-time-grid-block-start={{block.start}}
+            data-test-calendar-time-grid-block-end={{block.end}}
+            data-test-calendar-time-grid-block-column={{block.column}}
+            data-test-calendar-time-grid-block-columns={{block.columns}}
+          >
+            <span class="app-ui-calendar-time-grid__text app-ui-calendar-time-grid__subject" data-test-calendar-time-grid-block-subject>{{block.text}}</span>
+            <span class="app-ui-calendar-time-grid__meta">
+              {{#if block.event.status}}
+                <AppUi::StatusLabel @status={{block.event.status}} />
+              {{/if}}
+              {{#if block.event.assignee}}
+                <AppUi::Avatar @user={{block.event.assignee}} @size="xs" />
+              {{/if}}
+              {{#if block.event.milestone.name}}
+                <span class="app-ui-calendar-time-grid__text app-ui-calendar-time-grid__milestone" data-test-calendar-time-grid-block-milestone>{{block.event.milestone.name}}</span>
+              {{/if}}
+            </span>
+          </AppUi::Button>
+        {{/each}}
+      </div>
+    {{/each}}
+  </div>
+</div>

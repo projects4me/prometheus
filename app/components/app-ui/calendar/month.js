@@ -10,26 +10,8 @@ import { htmlSafe } from '@ember/template';
 import { addDays, toCalendarDate, today } from 'prometheus/utils/calendar/range';
 import { MONTH_LANES, monthLayout } from 'prometheus/utils/calendar/month-layout';
 import { issueStatusLabel } from 'prometheus/utils/issue-status/label';
-
-/**
- * The statuses with a tint of their own (the status tokens); any other status gets the neutral tint.
- *
- * @property STATUS_TINTS
- * @type Object
- * @final
- * @private
- */
-const STATUS_TINTS = Object.freeze({
-	new: 'new',
-	pending: 'pending',
-	in_progress: 'in-progress',
-	feedback: 'feedback',
-	in_review: 'in-review',
-	done: 'done',
-	complete: 'done',
-	closed: 'closed',
-	deferred: 'deferred'
-});
+import { eventTint } from 'prometheus/utils/calendar/status-tint';
+import { formatCalendarDate } from 'prometheus/utils/calendar/format-date';
 
 /**
  * The keys that move between days, and by how many days.
@@ -328,7 +310,7 @@ export default class AppUiCalendarMonthComponent extends Component {
 			...segment,
 			text: this.eventText(event),
 			tooltip: this.eventTooltip(event),
-			tint: event.kind === 'milestone' ? 'milestone' : (STATUS_TINTS[event.status] ?? 'neutral'),
+			tint: eventTint(event),
 			showAssignee: event.kind === 'issue' && Boolean(event.assignee) && segment.span > 1,
 			// Numbers only, so the style is safe
 			style: htmlSafe(
@@ -389,8 +371,6 @@ export default class AppUiCalendarMonthComponent extends Component {
 	 * @private
 	 */
 	format(date, options) {
-		let [year, month, day] = date.split('-').map(Number);
-		let locale = this.intl.primaryLocale || 'en-us';
-		return new Intl.DateTimeFormat(locale, { ...options, timeZone: 'UTC' }).format(new Date(Date.UTC(year, month - 1, day)));
+		return formatCalendarDate(this.intl.primaryLocale || 'en-us', date, options);
 	}
 }
