@@ -5,6 +5,7 @@
 import { module, test } from 'qunit';
 import { setupRenderingTest } from 'ember-qunit';
 import { render } from '@ember/test-helpers';
+import { chooseOption, selectedItemSelector } from 'prometheus/tests/helpers/select';
 import { hbs } from 'ember-cli-htmlbars';
 
 module('Integration | Component | app-ui/task-board layout', function (hooks) {
@@ -78,5 +79,24 @@ module('Integration | Component | app-ui/task-board layout', function (hooks) {
         assert.dom('[data-milestone-count]').includesText('Issues', 'the count is labelled');
         assert.dom('[data-milestone-count]').doesNotIncludeText('Missing translation');
         assert.dom('[data-milestone-dates]').exists();
+    });
+    test('the phone milestone dropdown lists every milestone with its count and switches the milestone like a tab', async function (assert) {
+        this.set('milestones', [
+            { id: null, name: 'Backlog', milestoneType: 'backlog', issues: [{ id: 1 }, { id: 2 }] },
+            { id: 5, name: 'Sprint 5', milestoneType: 'sprint', issues: [] }
+        ]);
+        this.set('statuses', []);
+        this.set('statusClass', {});
+        this.set('noop', () => 0);
+        this.set('activeMilestoneId', '5');
+        this.set('changeMilestone', (key) => assert.step(`change ${key}`));
+
+        await render(hbs`<AppUi::TaskBoard @milestones={{this.milestones}} @activeMilestoneId={{this.activeMilestoneId}} @onMilestoneChange={{this.changeMilestone}} @statuses={{this.statuses}} @statusClass={{this.statusClass}} @selectIssue={{this.noop}} @getMilestoneProgress={{this.noop}} @getCompletedIssuesCount={{this.noop}} />`);
+
+        assert.dom('[data-test-task-board-bar] [data-test-milestone-select]').exists('the dropdown is in the bar');
+        assert.dom(selectedItemSelector('[data-test-milestone-select]')).hasText('Sprint 5 (0)', 'the open milestone is selected');
+
+        await chooseOption('[data-test-milestone-select]', 'Backlog (2)');
+        assert.verifySteps(['change backlog'], 'picking reports the milestone key like a tab');
     });
 });

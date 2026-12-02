@@ -21,6 +21,18 @@
       </AppUi::Tabs>
     </:top>
     <:bottom>
+      <div class="task-board__milestone-select" data-test-milestone-select>
+        <FormFields::FieldRelate
+          @label={{t "views.app.board.milestone.label"}}
+          @options={{this.milestoneOptions}}
+          @selected={{this.selectedMilestoneOption}}
+          @searchField="label"
+          @searchEnabled={{false}}
+          @onchange={{this.selectMilestoneOption}}
+          @relateType="relate-simple"
+          @data-field="board.milestone"
+        />
+      </div>
       {{#if @querySchema}}
         <div class="task-board__search" data-milestones-taskboard-search>
           <EzSearchCompact

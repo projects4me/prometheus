@@ -57,6 +57,22 @@
   border-radius: var(--p4m-radius-control);
 }
 
+// Phones: the milestone dropdown replaces the tabs (tabs and their drop targets are desktop and tablet only)
+.task-board__milestone-select {
+  display: none;
+  padding: var(--p4m-space-8) var(--p4m-space-12) 0;
+}
+
+@include respond-below($p4m-bp-phone) {
+  .task-board__tabs {
+    display: none;
+  }
+
+  .task-board__milestone-select {
+    display: block;
+  }
+}
+
 .task-board__search {
   position: relative;
   padding: var(--p4m-space-8) var(--p4m-space-12);
