@@ -50,10 +50,10 @@
   flex: 0 0 auto;
   display: flex;
   align-items: center;
-  gap: var(--p4m-space-6);
+  gap: var(--p4m-space-8);
   width: 28rem;
   height: var(--p4m-space-40);
-  padding: 0 var(--p4m-space-10);
+  padding: 0 var(--p4m-space-12);
   background-color: var(--p4m-color-surface);
   border: 1px solid var(--p4m-color-border);
   border-top: 3px solid var(--lane-color);
@@ -83,7 +83,7 @@
   flex: 1;
   display: flex;
   align-items: center;
-  gap: var(--p4m-space-6);
+  gap: var(--p4m-space-8);
   min-width: 0;
   line-height: 1;
 }
@@ -112,7 +112,7 @@
     top: 100%;
     left: 50%;
     transform: translateX(-50%);
-    padding-top: var(--p4m-space-6);
+    padding-top: var(--p4m-space-8);
   }
 }
 
@@ -127,7 +127,7 @@
   box-sizing: border-box;
   height: 100%;
   min-height: 45rem;
-  padding: var(--p4m-space-10);
+  padding: var(--p4m-space-12);
   background-color: var(--p4m-color-surface-muted);
   border: 2px solid transparent;
   border-radius: var(--p4m-radius-card);
@@ -197,7 +197,7 @@
   align-items: center;
   justify-content: center;
   gap: var(--p4m-space-8);
-  padding: var(--p4m-space-40) var(--p4m-space-10);
+  padding: var(--p4m-space-40) var(--p4m-space-12);
   color: var(--p4m-color-text-muted);
   text-align: center;
 }
@@ -213,7 +213,7 @@
   display: flex;
   align-items: center;
   min-height: var(--p4m-tap);
-  padding: var(--p4m-space-10) var(--p4m-space-12);
+  padding: var(--p4m-space-12) var(--p4m-space-12);
   background: transparent;
   border: 0;
   border-bottom: 2px solid transparent;
@@ -260,11 +260,11 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: var(--p4m-space-6);
+    gap: var(--p4m-space-8);
     width: 100%;
     min-height: var(--p4m-tap);
     margin-bottom: var(--p4m-space-8);
-    padding: var(--p4m-space-10);
+    padding: var(--p4m-space-12);
     background: var(--p4m-color-surface);
     border: 1px dashed var(--p4m-color-border-strong);
     border-radius: var(--p4m-radius-control);
@@ -282,7 +282,7 @@
   box-sizing: border-box;
   max-width: 100%;
   margin-bottom: var(--p4m-space-8);
-  padding: var(--p4m-space-10);
+  padding: var(--p4m-space-12);
   background-color: var(--p4m-color-surface);
   border: 1px solid var(--p4m-color-border);
   border-left: 4px solid var(--p4m-color-border-strong);
@@ -349,7 +349,7 @@
   -webkit-line-clamp: 3;
   overflow: hidden;
   width: 100%;
-  margin: 0 0 var(--p4m-space-6);
+  margin: 0 0 var(--p4m-space-8);
   padding: 0;
   background: transparent;
   border: 0;
@@ -397,7 +397,7 @@
   justify-content: center;
   gap: var(--p4m-space-4);
   margin-bottom: var(--p4m-space-4);
-  padding: var(--p4m-space-2) var(--p4m-space-6);
+  padding: var(--p4m-space-4) var(--p4m-space-8);
   background-color: var(--p4m-color-surface-muted);
   border: 1px solid var(--p4m-color-border);
   border-radius: var(--p4m-radius-pill);
@@ -429,7 +429,7 @@
   justify-content: space-between;
   gap: var(--p4m-space-4) var(--p4m-space-8);
   margin-top: var(--p4m-space-4);
-  padding-top: var(--p4m-space-6);
+  padding-top: var(--p4m-space-8);
   border-top: 1px solid var(--p4m-color-border);
 }
 
@@ -438,13 +438,13 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--p4m-space-6);
+  gap: var(--p4m-space-8);
   min-width: 0;
   max-width: 100%;
 }
 
 .task-card__type {
-  padding: var(--p4m-space-2) var(--p4m-space-6);
+  padding: var(--p4m-space-4) var(--p4m-space-8);
   border: 1px solid transparent;
   border-radius: var(--p4m-radius-control);
   font-size: var(--p4m-font-size-xs);
@@ -452,7 +452,7 @@
 }
 
 .task-card__info-tag {
-  padding: var(--p4m-space-2) var(--p4m-space-6);
+  padding: var(--p4m-space-4) var(--p4m-space-8);
   background-color: var(--p4m-color-danger-bg);
   border: 1px solid var(--p4m-color-danger);
   border-radius: var(--p4m-radius-control);
@@ -464,7 +464,7 @@
   flex: 0 0 auto;
   display: flex;
   align-items: center;
-  gap: var(--p4m-space-6);
+  gap: var(--p4m-space-8);
   margin-left: auto;
 }
 
@@ -472,7 +472,7 @@
   display: inline-flex;
   align-items: center;
   gap: var(--p4m-space-4);
-  padding: 0 var(--p4m-space-6);
+  padding: 0 var(--p4m-space-8);
   background-color: var(--p4m-color-surface-muted);
   border: 1px solid var(--p4m-color-border);
   border-radius: var(--p4m-radius-control);

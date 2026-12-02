@@ -60,7 +60,7 @@ dialog.app-ui-modal {
   position: relative;
   box-sizing: border-box;
   width: calc(100% - 2 * var(--p4m-space-10));
-  margin: calc(var(--p4m-space-30) + var(--p4m-space-15)) auto var(--p4m-space-30);
+  margin: calc(var(--p4m-space-30) + var(--p4m-space-16)) auto var(--p4m-space-30);
   transform: translate(0, -2rem);
   transition: transform 0.3s ease-out;
 
@@ -88,8 +88,8 @@ dialog.app-ui-modal {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: var(--p4m-space-10);
-  padding: var(--p4m-space-15);
+  gap: var(--p4m-space-12);
+  padding: var(--p4m-space-16);
   border-bottom: var(--p4m-border-width-1) solid var(--p4m-color-border);
 }
 
@@ -116,17 +116,17 @@ dialog.app-ui-modal {
 
 .app-ui-modal__body {
   position: relative;
-  padding: var(--p4m-space-15);
+  padding: var(--p4m-space-16);
   overflow-wrap: anywhere;
 }
 
 .app-ui-modal__text {
-  margin: var(--p4m-space-0) var(--p4m-space-0) var(--p4m-space-10);
+  margin: var(--p4m-space-0) var(--p4m-space-0) var(--p4m-space-12);
 }
 
 .app-ui-modal__type-name {
   display: block;
-  margin-top: var(--p4m-space-10);
+  margin-top: var(--p4m-space-12);
 
   span {
     display: block;
@@ -136,7 +136,7 @@ dialog.app-ui-modal {
 
 .app-ui-modal__type-name-input {
   width: 100%;
-  padding: var(--p4m-space-6) var(--p4m-space-8);
+  padding: var(--p4m-space-8) var(--p4m-space-8);
   border: var(--p4m-border-width-1) solid var(--p4m-color-border-strong);
   border-radius: var(--p4m-radius-control);
   background: var(--p4m-color-surface);
@@ -149,7 +149,7 @@ dialog.app-ui-modal {
   align-items: center;
   justify-content: flex-end;
   gap: var(--p4m-space-8);
-  padding: var(--p4m-space-15);
+  padding: var(--p4m-space-16);
   border-top: var(--p4m-border-width-1) solid var(--p4m-color-border);
 }
 
