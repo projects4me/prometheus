@@ -14,6 +14,14 @@ export default function (assert) {
             assert.dom('[data-test-issue-list-quick-view]').exists('The quick view is rendered');
             assert.dom('[data-test-issue-list] [data-test-data-table-row]').exists('The list stays in place');
         }).
+        then('The sidepanel header should not be covered by the app header', async function () {
+            let appHeader = document.querySelector('.main-header');
+            let close = document.querySelector('[data-test-issue-quick-view-close]');
+            assert.ok(appHeader && close, 'The app header and the close button exist');
+            let headerBottom = appHeader.getBoundingClientRect().bottom;
+            let rect = close.getBoundingClientRect();
+            assert.ok(rect.top >= headerBottom, `Close button top (${rect.top}) is at or below the app header bottom (${headerBottom})`);
+        }).
         then('User should see the issue $issueIndex details in the sidepanel', async function (issueIndex) {
             let issue = server.schema.issues.find(parseInt(issueIndex));
             assert.ok(currentURL().includes(`issue=${issue.issueNumber}`), 'The open issue is kept in the URL');
