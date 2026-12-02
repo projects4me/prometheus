@@ -23,9 +23,9 @@
   }
 
   @include respond-below($p4m-bp-phone) {
-    right: var(--p4m-space-10);
-    left: var(--p4m-space-10);
-    bottom: var(--p4m-space-10);
+    right: var(--p4m-space-12);
+    left: var(--p4m-space-12);
+    bottom: var(--p4m-space-12);
     align-items: stretch;
     width: auto;
   }
@@ -34,10 +34,10 @@
 .app-ui-toast {
   display: flex;
   align-items: flex-start;
-  gap: var(--p4m-space-10);
+  gap: var(--p4m-space-12);
   box-sizing: border-box;
   width: 100%;
-  padding: var(--p4m-space-12) var(--p4m-space-12) var(--p4m-space-12) var(--p4m-space-15);
+  padding: var(--p4m-space-12) var(--p4m-space-12) var(--p4m-space-12) var(--p4m-space-16);
   border-radius: var(--p4m-radius-card);
   background: var(--p4m-color-text);
   color: var(--p4m-color-surface);
@@ -46,7 +46,7 @@
   pointer-events: auto;
 
   &__icon {
-    margin-top: var(--p4m-space-2);
+    margin-top: var(--p4m-space-4);
   }
 
   &--ok &__icon {

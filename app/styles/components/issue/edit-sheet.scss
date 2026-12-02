@@ -29,14 +29,14 @@
   }
 
   .issue-edit-sheet__subject {
-    margin-top: var(--p4m-space-5);
+    margin-top: var(--p4m-space-4);
     font-weight: var(--p4m-font-weight-600);
     overflow-wrap: anywhere;
   }
 
   .issue-edit-sheet__dates {
     display: flex;
-    gap: var(--p4m-space-10);
+    gap: var(--p4m-space-12);
 
     .form-field {
       flex: 1;
@@ -45,8 +45,8 @@
 
   .issue-edit-sheet__shift {
     display: flex;
-    gap: var(--p4m-space-5);
-    margin: var(--p4m-space-10) 0 var(--p4m-space-5);
+    gap: var(--p4m-space-4);
+    margin: var(--p4m-space-12) 0 var(--p4m-space-4);
 
     .app-ui-button {
       flex: 1;

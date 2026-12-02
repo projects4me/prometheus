@@ -225,12 +225,12 @@ $skeleton-highlight: var(--p4m-slate-35);
 // -- Skeleton page layout (replaces the legacy grid columns) -------------------
 .skeleton-cols {
   display: grid;
-  gap: var(--p4m-space-15);
+  gap: var(--p4m-space-16);
   grid-template-columns: minmax(0, 1fr);
 
   &--tight {
-    gap: var(--p4m-space-6);
-    margin-bottom: var(--p4m-space-6);
+    gap: var(--p4m-space-8);
+    margin-bottom: var(--p4m-space-8);
   }
 
   &--week {

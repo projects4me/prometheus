@@ -12,9 +12,9 @@
 
   @include respond-below($p4m-bp-phone) {
     top: auto;
-    right: var(--p4m-space-10);
-    bottom: var(--p4m-space-10);
-    left: var(--p4m-space-10);
+    right: var(--p4m-space-12);
+    bottom: var(--p4m-space-12);
+    left: var(--p4m-space-12);
     transform: none;
     width: auto;
   }
@@ -24,10 +24,10 @@
   display: flex;
   flex-wrap: wrap;
   align-items: flex-start;
-  gap: var(--p4m-space-8) var(--p4m-space-10);
+  gap: var(--p4m-space-8) var(--p4m-space-12);
   box-sizing: border-box;
   width: 100%;
-  padding: var(--p4m-space-12) var(--p4m-space-12) var(--p4m-space-12) var(--p4m-space-15);
+  padding: var(--p4m-space-12) var(--p4m-space-12) var(--p4m-space-12) var(--p4m-space-16);
   border: 1px solid var(--p4m-color-border);
   border-left: var(--p4m-space-4) solid var(--p4m-color-warning);
   border-radius: var(--p4m-radius-card);
@@ -38,7 +38,7 @@
   pointer-events: auto;
 
   &__icon {
-    margin-top: var(--p4m-space-2);
+    margin-top: var(--p4m-space-4);
     color: var(--p4m-color-warning);
   }
 

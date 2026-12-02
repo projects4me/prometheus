@@ -79,7 +79,7 @@
 
 .app-ui-split-view__count {
   flex: none;
-  padding: 0 var(--p4m-space-6);
+  padding: 0 var(--p4m-space-8);
   border-radius: var(--p4m-radius-pill);
   background: var(--p4m-color-brand-subtle);
   color: var(--p4m-color-brand-text);
@@ -166,7 +166,7 @@
   top: var(--p4m-space-8);
   left: 50%;
   z-index: var(--p4m-z-local-2);
-  padding: var(--p4m-space-2) var(--p4m-space-6);
+  padding: var(--p4m-space-4) var(--p4m-space-8);
   border-radius: var(--p4m-radius-pill);
   background: var(--p4m-color-text);
   color: var(--p4m-color-surface);
