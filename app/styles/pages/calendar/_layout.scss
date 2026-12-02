@@ -1,0 +1,50 @@
+// Layer: pages, group: calendar (aprom-5209).
+// Calendar page layout only: the search band, the toolbar row and the view area. Tokens only.
+
+.calendar {
+  .app-ui-callout {
+    margin-bottom: var(--p4m-space-12);
+  }
+
+  .calendar__search {
+    padding: var(--p4m-space-8) var(--p4m-space-12);
+    border-bottom: var(--p4m-border-width-1) solid var(--p4m-color-border);
+  }
+
+  .calendar__toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--p4m-space-8);
+    padding: var(--p4m-space-8) var(--p4m-space-12);
+    border-bottom: var(--p4m-border-width-1) solid var(--p4m-color-border);
+  }
+
+  .calendar__nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--p4m-space-8);
+  }
+
+  .calendar__title {
+    margin: 0;
+    font-size: var(--p4m-font-size-15);
+    font-weight: bold;
+    overflow-wrap: anywhere;
+  }
+
+  // The grid keeps its size while the next range loads; it just stops taking input
+  .calendar__view--loading {
+    pointer-events: none;
+    cursor: progress;
+  }
+
+  // Phones: navigation and Today on the first row, the view group on the second
+  @media (max-width: 860px) {
+    .calendar__views {
+      width: 100%;
+    }
+  }
+}

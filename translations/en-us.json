@@ -2886,6 +2886,22 @@
           "description": "Description"
         }
       },
+      "calendar": {
+        "title": "Calendar",
+        "newIssue": "New issue",
+        "previous": "Previous",
+        "next": "Next",
+        "today": "Today",
+        "views": {
+          "label": "Calendar view",
+          "day": "Day",
+          "week": "Week",
+          "month": "Month"
+        },
+        "empty": "Nothing is scheduled in this range. Issues and milestones with dates show up here.",
+        "error": "Couldn't load the calendar",
+        "retry": "Try again"
+      },
       "gantt": {
         "title": "Gantt",
         "newIssue": "New issue",
