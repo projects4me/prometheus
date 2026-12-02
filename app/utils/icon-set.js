@@ -99,7 +99,7 @@ export const ICONS = {
   'level-up': { d: 'M5 20h9V5M9 9l5-5 5 5' },
   'external-link': { d: 'M14 4h6v6M20 4l-9 9M18 14v6H4V6h6' },
   undo: { d: 'M9 4L4 9l5 5M4 9h10a6 6 0 0 1 0 12h-3' },
-  refresh: { d: 'M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5' },
+  refresh: { d: 'M20 11a8 8 0 0 0-14-4.5M4 4v5h5M4 13a8 8 0 0 0 14 4.5M20 20v-5h-5' },
   history: { d: 'M4 12a8 8 0 1 0 2.3-5.7M4 4v5h5M12 8v4l3 2' },
 
   // Sorting

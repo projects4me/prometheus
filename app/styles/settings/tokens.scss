@@ -36,6 +36,7 @@
   --p4m-color-surface-hover: var(--p4m-slate-845);
   --p4m-color-border: var(--p4m-slate-820);
   --p4m-color-border-strong: var(--p4m-slate-755);
+  --p4m-color-border-control: var(--p4m-slate-560);
   --p4m-color-text: var(--p4m-slate-65);
   --p4m-color-text-muted: var(--p4m-slate-330);
   --p4m-color-text-faint: var(--p4m-slate-395);
@@ -285,6 +286,7 @@
   --p4m-slate-175: #cfcfd6;
   --p4m-slate-330: #a6a6b0;
   --p4m-slate-395: #9494a0;
+  --p4m-slate-440: #85858f;
   --p4m-slate-560: #6b6b75;
   --p4m-slate-645: #55555f;
   --p4m-slate-755: #3a3a43;
@@ -344,6 +346,7 @@
   --p4m-color-surface-hover: var(--p4m-slate-53);
   --p4m-color-border: var(--p4m-slate-98);
   --p4m-color-border-strong: var(--p4m-slate-175);
+  --p4m-color-border-control: var(--p4m-slate-440);
   --p4m-color-text: var(--p4m-slate-900);
   --p4m-color-text-muted: var(--p4m-slate-645);
   --p4m-color-text-faint: var(--p4m-slate-560);
@@ -470,7 +473,9 @@
   --p4m-space-44: 4.4rem;
   --p4m-space-50: 5rem;
   --p4m-space-60: 6rem;
+  --p4m-space-64: 6.4rem;
   --p4m-space-90: 9rem;
+  --p4m-space-96: 9.6rem;
   --p4m-space-100: 10rem;
   --p4m-space-175: 17.5rem;
   --p4m-space-180: 18rem;
@@ -512,6 +517,7 @@
   --p4m-font-family-glyphicons: "Glyphicons Halflings";
   // font sizes
   --p4m-font-size-0: 0;
+  --p4m-font-size-8: 0.8rem;
   --p4m-font-size-9: 0.9rem;
   --p4m-font-size-10: 1rem;
   --p4m-font-size-11: 1.1rem;
@@ -530,9 +536,12 @@
   --p4m-font-size-25: 2.5rem;
   --p4m-font-size-28: 2.8rem;
   --p4m-font-size-30: 3rem;
+  --p4m-font-size-32: 3.2rem;
   --p4m-font-size-35: 3.5rem;
   --p4m-font-size-36: 3.6rem;
+  --p4m-font-size-38: 3.8rem;
   --p4m-font-size-45: 4.5rem;
+  --p4m-font-size-48: 4.8rem;
   --p4m-font-size-100: 10rem;
   --p4m-font-size-1em: 1em;
   --p4m-font-size-2em: 2em;
@@ -595,6 +604,7 @@
   --p4m-border-width-3: 3px;
   --p4m-border-width-4: 4px;
   --p4m-border-width-5: 5px;
+  --p4m-border-width-6: 6px;
 
   /* ── Radius ───────────────────────────────────────────────────────────── */
   --p4m-radius-none: 0;
