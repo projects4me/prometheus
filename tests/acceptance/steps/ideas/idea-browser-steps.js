@@ -118,6 +118,9 @@ export const when = function () {
             "User opens the ideas of the project on a phone": (assert, ctx) => async function () {
                 let project = ctx.get('currentProject');
                 getContext().owner.lookup('service:viewport').isPhone = true;
+                // The viewport service makes the route a phone's, but the split view measures #ember-testing: an earlier
+                // scenario can leave it narrow enough to fold the list into a strip a frame after the visit settles
+                wideTestContainer();
                 await visit(`/app/project/${project.shortCode}/idea`);
                 assert.ok(true, 'User opens the ideas of the project on a phone');
             }
