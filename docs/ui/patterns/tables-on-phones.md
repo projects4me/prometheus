@@ -16,7 +16,7 @@ Every `AppUi::DataTable` column descriptor gets a role:
 | `main` | The record's name or subject (one per table) | Wraps (min 220px); becomes the card title on phones |
 | default | Short facts (status, assignee, dates, counts) | Never wraps |
 | `opt` | Optional facts (priority, type, milestone) | Never wraps; on phone cards they join the compact meta line. Some screen specs use this role name |
-| `lo` | Useful but secondary (created, updated, estimate) | Hidden when the **table's container** is ≤980px (container query) |
+| `lo` | Useful but secondary (created, updated, estimate) | Hidden when the **table's container** is ≤700px (container query) |
 | `end` | Row actions (kebab menu) | Right-aligned; top-right of the card on phones |
 
 Fold the record number into the main cell (`#4752 Subject`) rather than spending a column on it. Names become
@@ -24,11 +24,11 @@ avatar-only (with a tooltip) when the container is narrow.
 
 ## Behaviour by width
 
-1. **Container ≤980px:** `lo` columns hide. Nothing else changes.
+1. **Container ≤700px:** `lo` columns hide. Nothing else changes.
 2. **Still too wide:** the table scrolls sideways inside its card, with the main column sticky on the left. This is
    the last resort and should not happen at desktop width on any spec'd screen (the canvas check reports a table
    that scrolls sideways at 1440px as a defect).
-3. **≤600px:** rows become stacked cards:
+3. **≤480px:** rows become stacked cards:
    - checkbox on the left, actions (kebab) top-right;
    - the main column as the title (wraps), then the remaining columns as label/value pairs or a compact meta line;
    - group headings and the selected row span the full width;

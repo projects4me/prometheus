@@ -2,13 +2,14 @@
  * AppUi::DataTable (docs/ui/components/data-table.md, docs/ui/patterns/tables-on-phones.md).
  *
  * The root is a size container, so the table reacts to the width of the box it sits in, not the viewport:
- * - container 980px or narrower: `lo` columns hide;
+ * - container 700px or narrower: `lo` columns hide (the Settings frame leaves a table about 800px at 1440);
  * - still too wide: the table scrolls sideways inside the root, the select and `main` columns stay on the left;
- * - container 600px or narrower: rows become cards (check on the left, the main column as the title, actions on
+ * - container 480px or narrower (a phone; a half-width dashboard box of about 565px stays a table): rows become cards (check on the left, the main column as the title, actions on
  *   the right, the other columns as label/value pairs and `opt` ones as a meta line) and the sort bar replaces the
  *   header row.
  */
-$app-ui-data-table-lo-width: 980px;
+$app-ui-data-table-lo-width: 700px;
+$app-ui-data-table-card-width: 480px;
 $app-ui-data-table-main-min: 22rem;
 
 .app-ui-data-table {
@@ -185,6 +186,7 @@ $app-ui-data-table-main-min: 22rem;
 // Row actions: icon-only buttons, muted until hovered, right-aligned with one gap.
 .app-ui-data-table__actions {
   width: 1%;
+  padding-right: var(--p4m-space-16);
   text-align: right;
 
   > * + * {
@@ -277,7 +279,7 @@ $app-ui-data-table-main-min: 22rem;
   }
 }
 
-@container app-ui-data-table (max-width: #{$p4m-bp-phone}) {
+@container app-ui-data-table (max-width: #{$app-ui-data-table-card-width}) {
   .app-ui-data-table__sort-bar {
     display: flex;
   }
@@ -349,6 +351,22 @@ $app-ui-data-table-main-min: 22rem;
   .app-ui-data-table__actions {
     order: 2;
     margin-left: auto;
+  }
+
+  // The meta line: label (default columns only), value, then a dot between one fact and the next.
+  .app-ui-data-table__cell--default,
+  .app-ui-data-table__cell--opt,
+  .app-ui-data-table__cell--end {
+    &:has(~ .app-ui-data-table__cell--default, ~ .app-ui-data-table__cell--opt, ~ .app-ui-data-table__cell--end)::after {
+      content: '·';
+      margin-left: var(--p4m-space-12);
+      color: var(--p4m-color-text-faint);
+    }
+  }
+
+  .app-ui-data-table__sort-menu .app-ui-dropdown__trigger [data-icon="caret-down"],
+  .app-ui-data-table__sort-menu .app-ui-dropdown__trigger [data-icon="caret-up"] {
+    display: none;
   }
 
   .app-ui-data-table__cell--default,

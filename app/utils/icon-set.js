@@ -103,9 +103,9 @@ export const ICONS = {
   history: { d: 'M4 12a8 8 0 1 0 2.3-5.7M4 4v5h5M12 8v4l3 2' },
 
   // Sorting
-  sort: { d: 'M8 10l4-5 4 5zM8 14l4 5 4-5z', fill: 'M8 10l4-5 4 5zM8 14l4 5 4-5z' },
-  'sort-asc': { d: 'M8 10l4-5 4 5z', fill: 'M8 10l4-5 4 5z' },
-  'sort-desc': { d: 'M8 14l4 5 4-5z', fill: 'M8 14l4 5 4-5z' },
+  sort: { d: 'M8 9l4-4 4 4M8 15l4 4 4-4' },
+  'sort-asc': { d: 'M6 15l6-6 6 6' },
+  'sort-desc': { d: 'M6 9l6 6 6-6' },
   'sort-amount-asc': { d: 'M7 4v16M4 17l3 3 3-3M13 6h2M13 11h4M13 16h7' },
   'sort-amount-desc': { d: 'M7 4v16M4 17l3 3 3-3M13 6h7M13 11h4M13 16h2' },
 
