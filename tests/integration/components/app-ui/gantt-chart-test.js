@@ -134,6 +134,50 @@ module('Integration | Component | app-ui/gantt-chart', function (hooks) {
         assert.dom(`${GRID} [data-milestone-id="m1"] [data-test-gantt-milestone-count]`).hasText('0 / 2');
     });
 
+    test('it opens with a bar in view when today is outside the issues\' dates, and on today when inside', async function (assert) {
+        const barInView = () => {
+            const box = document.querySelector('.gantt-timeline-container').getBoundingClientRect();
+            return [...document.querySelectorAll('.gantt-timeline-row.task-row .gantt-bar')].some((bar) => {
+                const rect = bar.getBoundingClientRect();
+                return rect.right > box.left && rect.left < box.right;
+            });
+        };
+        const nextYear = new Date().getFullYear() + 1;
+        // all bars lie ahead of today, a long way from the start of the axis
+        this.milestones[0].issues.forEach((i) => { i.startDate = `${nextYear}-09-10`; i.endDate = `${nextYear}-09-12`; });
+        this.milestones[1].issues.forEach((i) => { i.startDate = `${nextYear}-10-10`; i.endDate = `${nextYear}-10-12`; });
+        this.set('timelineStart', `${nextYear - 1}-01-01`);
+        this.set('timelineEnd', `${nextYear}-12-31`);
+        await renderChart();
+        await waitUntil(barInView, { timeout: 1000 }).catch(() => {});
+        assert.ok(barInView(), 'a bar is in view when all bars are upcoming');
+    });
+
+    test('it opens on today when a bar overlaps today, and on a bar when today falls in a gap', async function (assert) {
+        const barInView = () => {
+            const box = document.querySelector('.gantt-timeline-container').getBoundingClientRect();
+            return [...document.querySelectorAll('.gantt-timeline-row.task-row .gantt-bar')].some((bar) => {
+                const rect = bar.getBoundingClientRect();
+                return rect.right > box.left && rect.left < box.right;
+            });
+        };
+        const year = new Date().getFullYear();
+        // a bar starting well before today and ending well after it: today is inside
+        this.milestones[0].issues.forEach((i) => { i.startDate = `${year - 1}-01-10`; i.endDate = `${year + 1}-12-12`; });
+        this.milestones[1].issues.forEach((i) => { i.startDate = `${year - 1}-01-10`; i.endDate = `${year - 1}-01-12`; });
+        this.set('timelineStart', `${year - 1}-01-01`);
+        this.set('timelineEnd', `${year + 1}-12-31`);
+        await renderChart();
+        await waitUntil(barInView, { timeout: 1000 }).catch(() => {});
+        assert.ok(barInView(), 'a bar is in view when a bar overlaps today');
+
+        // a gap: bars only far before and far after today
+        this.milestones[0].issues.forEach((i) => { i.startDate = `${year + 1}-11-10`; i.endDate = `${year + 1}-11-12`; });
+        await renderChart();
+        await waitUntil(barInView, { timeout: 1000 }).catch(() => {});
+        assert.ok(barInView(), 'a bar is in view when today falls in a gap');
+    });
+
     test('every grid row sits level with its timeline row, expanded, collapsed and scrolled', async function (assert) {
         this.state.ids = new Set(['m1', 'm2']);
         await renderChart();
@@ -549,9 +593,14 @@ module('Integration | Component | app-ui/gantt-chart', function (hooks) {
     });
 
     test('a search that changes the first issue scrolls to the new one', async function (assert) {
-        this.milestones[0].issues[0].startDate = '2026-11-05';
-        this.milestones[0].issues[1].startDate = '2026-11-25';
-        this.milestones[0].issues[1].endDate = '2026-11-27';
+        // both bars lie ahead of today, so it opens on the earlier one
+        const year = new Date().getFullYear() + 1;
+        this.milestones[0].issues[0].startDate = `${year}-01-05`;
+        this.milestones[0].issues[0].endDate = `${year}-01-07`;
+        this.milestones[0].issues[1].startDate = `${year}-01-25`;
+        this.milestones[0].issues[1].endDate = `${year}-01-27`;
+        this.set('timelineStart', `${year - 1}-12-01`);
+        this.set('timelineEnd', `${year}-02-28`);
         await renderChart();
         await nextFrame();
         const container = document.querySelector('.gantt-timeline-container');
