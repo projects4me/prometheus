@@ -247,18 +247,13 @@ export const then = function () {
             }
         },
         {
-            "The issue status $name is listed with colour $color, counting as done $done and $count issues": (assert) => async function (name, color, done, count) {
+            "The issue status $name is listed, counting as done $done and $count issues": (assert) => async function (name, done, count) {
                 let row = findRow(name);
                 assert.ok(row, `${name} is listed`);
-                assert.equal(hexOf(row.querySelector('[data-column="label"] .settings-status-label')), color);
+                // The list label is a token tint pair, never the database colour (aprom-5241).
+                assert.notOk(row.querySelector('[data-column="label"] .app-ui-status-label').getAttribute('style'), `${name} label has no inline colour`);
                 assert.equal(row.querySelector('[data-column="done"]').textContent.trim(), done);
                 assert.equal(row.querySelector('[data-column="issueCount"]').textContent.trim(), count);
-            }
-        },
-        {
-            "The issue status $name is listed with $tone label text": (assert) => async function (name, tone) {
-                let label = findRow(name).querySelector('[data-column="label"] .settings-status-label');
-                assert.equal(getComputedStyle(label).color, toneColor(tone), `${name} has ${tone} label text`);
             }
         },
         {

@@ -2,10 +2,10 @@
   "name": "AppUi::StatusLabel",
   "component": "app-ui/status-label",
   "doc": "app-ui-status-label.md",
-  "description": "An issue status as a badge: the translated name painted with the colour of the status.",
+  "description": "An issue status as a badge: the translated name tinted by the status.",
   "arguments": {
     "status": { "type": "string", "required": true, "description": "The name of the issue status" }
   },
   "events": {},
-  "blocks": {}
+  "blocks": { "default": { "description": "The label text; defaults to the translated status name", "yields": [] } }
 }

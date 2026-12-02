@@ -18,8 +18,8 @@ Feature: Settings | issue statuses
     When User opens app/settings/issue-statuses
     Then The issue statuses table has the columns Status, Value, Counts as done, Issues
     And The issue statuses are listed in the order new, in_progress, done
-    And The issue status new is listed with colour #80b5d3, counting as done No and 220 issues
-    And The issue status done is listed with colour #5ac594, counting as done Yes and 280 issues
+    And The issue status new is listed, counting as done No and 220 issues
+    And The issue status done is listed, counting as done Yes and 280 issues
     And The breadcrumb reads Dashboard > Settings > Issue Statuses
 
   Scenario: An admin adds a global issue status
@@ -37,7 +37,7 @@ Feature: Settings | issue statuses
     When User opens app/settings/issue-statuses
     And User adds the issue status labelled QA Review with colour #f7bf65 counting as done
     Then The issue statuses are listed in the order new, qa_review
-    And The issue status qa_review is listed with colour #f7bf65, counting as done Yes and 0 issues
+    And The issue status qa_review is listed, counting as done Yes and 0 issues
     And The issue status qa_review is listed with the label QA Review
     And One request created the issue status qa_review with the labels {"en-us": "QA Review"}
 
@@ -56,8 +56,7 @@ Feature: Settings | issue statuses
     And User picks the colour #6a3d9a with the colour picker
     Then The colour preview reads Blocked in colour #6a3d9a
     When User saves the issue status
-    Then The issue status blocked is listed with colour #6a3d9a, counting as done No and 0 issues
-    And The issue status blocked is listed with light label text
+    Then The issue status blocked is listed, counting as done No and 0 issues
     And One request created the issue status blocked with the colour #6a3d9a and the text colour light
 
   Scenario: An admin chooses dark label text for a status
@@ -73,7 +72,6 @@ Feature: Settings | issue statuses
     | new  | #fff3a0 | 0    | 1         | 3          |
     ------------------------------------------------------------
     When User opens app/settings/issue-statuses
-    Then The issue status new is listed with light label text
     When User starts editing the issue status new
     Then The colour picker reads #fff3a0
     And The text colour reads Light
@@ -81,7 +79,6 @@ Feature: Settings | issue statuses
     When User picks the text colour Dark
     Then The colour preview has dark text
     When User saves the issue status
-    Then The issue status new is listed with dark label text
     And The issue status new was saved with the text colour dark
 
   Scenario: Each status is listed with its saved label text colour
@@ -99,9 +96,6 @@ Feature: Settings | issue statuses
     | waiting | #fff3a0 | -         | 0    | 3         | 0          |
     ------------------------------------------------------------
     When User opens app/settings/issue-statuses
-    Then The issue status new is listed with dark label text
-    And The issue status blocked is listed with light label text
-    And The issue status waiting is listed with light label text
     When User starts editing the issue status new
     Then The colour picker reads #fff3a0
     And The text colour reads Dark
@@ -192,7 +186,7 @@ Feature: Settings | issue statuses
     ------------------------------------------------------------
     When User opens app/settings/issue-statuses
     And User changes the colour of the issue status new to #5ac594
-    Then The issue status new is listed with colour #5ac594, counting as done No and 3 issues
+    Then The issue status new is listed, counting as done No and 3 issues
     And The update of the issue status new sent no labels
 
   Scenario: An admin reorders the global issue statuses

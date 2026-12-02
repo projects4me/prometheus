@@ -2,7 +2,7 @@
   Issue status colours (aprom-5092): AppUi::StatusLabel (app/components/app-ui/status-label.hbs) renders
   span.app-ui-status-label.<status>; the
   task board's move-to dots (span.board-move-dot.<status>) use the same classes. The classes stay global because
-  those are not all badges. The inline status-style colour (an important declaration) wins over these when the status has one.
+  those are not all badges. The label never takes the database colour (aprom-5241): it is a token tint pair with a dot.
   No important flag: the modules and pages that paint a status their own way (.issue, the project dashboard, the
   calendar, the document links, the Gantt) are in a later layer.
 */
@@ -32,25 +32,36 @@
 
 /*
   D7: a status label is text on a light tint of the status colour (never colour alone: it always reads as a word).
-  Scoped to the label so the board's move-to dots keep the solid colour above. A custom status colour from the
-  status-style inline style still wins. The row wraps instead of cutting a status off.
+  Scoped to the label so the board's move-to dots keep the solid colour above. A status with no mapped class falls back to the Deferred pair. The row wraps instead of cutting a status off.
 */
 :where(.app-ui-status-label) {
-  background-color: var(--p4m-color-text-muted);
+  background-color: var(--p4m-color-status-deferred-bg);
+  color: var(--p4m-color-status-deferred);
 }
 
 .app-ui-status-label {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--p4m-space-6);
   min-width: var(--p4m-space-10);
   padding: var(--p4m-space-3) var(--p4m-space-7);
   font-size: var(--p4m-font-size-12);
   line-height: var(--p4m-line-height-1);
-  color: var(--p4m-grey-0);
   text-align: center;
   vertical-align: middle;
   white-space: normal;
   border-radius: var(--p4m-radius-4);
   font-weight: 600;
+
+  &::before {
+    content: '';
+    flex: none;
+    width: var(--p4m-space-6);
+    height: var(--p4m-space-6);
+    border-radius: var(--p4m-radius-round);
+    background-color: currentcolor;
+  }
 
   &:empty {
     display: none;
@@ -59,8 +70,7 @@
 
 @each $names, $name in (
   (done complete, done),
-  (closed, closed),
-  (deferred, deferred),
+  (closed deferred, deferred),
   (pending, pending),
   (feedback, feedback),
   (in_review, in-review),

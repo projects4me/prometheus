@@ -20,14 +20,14 @@ module('Integration | Component | app-ui/status-label', function (hooks) {
         assert.dom('[data-test-status]').hasText(/\S/);
     });
 
-    test('it paints the status colour from the store', async function (assert) {
+    test('it never paints the database colour', async function (assert) {
         this.owner.lookup('service:store').push({
             data: { id: '1', type: 'issuestatus', attributes: { name: 'done', color: '#00a65a' } }
         });
 
         await render(hbs`<AppUi::StatusLabel @status="done" data-test-status />`);
 
-        assert.dom('[data-test-status]').hasAttribute('style', /background-color/);
+        assert.dom('[data-test-status]').doesNotHaveAttribute('style');
     });
 
     test('it follows a changed status', async function (assert) {
