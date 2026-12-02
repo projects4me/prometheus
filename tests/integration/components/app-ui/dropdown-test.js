@@ -263,11 +263,26 @@ module('Integration | Component | app-ui/dropdown', function (hooks) {
 			assert.dom('[data-test-dropdown-menu] a').isFocused('one item: wraps onto itself');
 		});
 
-		test('scrolling outside the menu closes it', async function (assert) {
-			stub({ left: 10, top: 10, width: 50, height: 30 }, { left: 0, top: 0, width: 200, height: 100 });
+		test('scrolling right after opening keeps the menu open and places it again', async function (assert) {
+			let trigger = { left: 10, top: 10, width: 50, height: 30 };
+			stub(trigger, { left: 0, top: 0, width: 200, height: 100 });
+			await open.call(this);
+			trigger.top = 110;
+			await triggerEvent(document.querySelector('#ember-testing'), 'scroll');
+			assert.dom('[data-test-dropdown-menu]').hasClass('is-open', 'the scroll that follows the tap does not close it');
+			assert.strictEqual(parseFloat(document.querySelector('[data-test-dropdown-menu]').style.top), 140, 'it follows the trigger');
+		});
+
+		test('scrolling the trigger out of view closes the menu once the open has settled', async function (assert) {
+			let trigger = { left: 10, top: 10, width: 50, height: 30 };
+			stub(trigger, { left: 0, top: 0, width: 200, height: 100 });
 			await open.call(this);
 			await triggerEvent('[data-test-dropdown-menu]', 'scroll');
 			assert.dom('[data-test-dropdown-menu]').hasClass('is-open', 'scrolling the menu itself keeps it open');
+			await new Promise((resolve) => setTimeout(resolve, 350));
+			await triggerEvent(document.querySelector('#ember-testing'), 'scroll');
+			assert.dom('[data-test-dropdown-menu]').hasClass('is-open', 'the trigger is still in view');
+			trigger.top = -100;
 			await triggerEvent(document.querySelector('#ember-testing'), 'scroll');
 			assert.dom('[data-test-dropdown-menu]').doesNotHaveClass('is-open');
 		});
