@@ -14,7 +14,7 @@
   <AccessControl @aclContext="project.read">
     <AppUi::Box @listView={{true}} @noPadding={{true}} class="module projects project">
       <:top>
-        <AppUi::ListToolbar>
+        <AppUi::ListToolbar @selection={{this.pageSelection}} @rows={{this.model}}>
           <:search>
             {{#if this.querySchema}}
               <EzSearch
@@ -30,15 +30,13 @@
               />
             {{/if}}
           </:search>
-          <:selection>
+          <:actions>
+            <AppUi::Button data-btn="export-projects" @variant="default" @size="sm" @iconOnly={{true}} @icon="download" aria-label={{t "global.form.export"}} {{tooltip (t "global.form.export")}} @onClick={{this.showExportDialog}} />
+          </:actions>
+          <:bulkActions>
             <AppUi::Button data-btn="delete-projects" @variant="default" @size="sm" @iconOnly={{true}} @icon="trash-o" aria-label={{t "global.form.delete"}} {{tooltip (t "global.form.delete")}} @onClick={{this.deleteSelected}} @aclContext="project.delete" />
             <AppUi::Button data-btn="mass-update-projects" @variant="default" @size="sm" @iconOnly={{true}} @icon="pencil" aria-label={{t "global.form.massupdate"}} {{tooltip (t "global.form.massupdate")}} @onClick={{this.showMassUpdateDialog}} @aclContext="project.update" />
-            <AppUi::Button data-btn="export-projects" @variant="default" @size="sm" @iconOnly={{true}} @icon="download" aria-label={{t "global.form.export"}} {{tooltip (t "global.form.export")}} @onClick={{this.showExportDialog}} />
-          </:selection>
-          <:pager>
-            <span class="list-view-count">{{t "global.list.selectedCount" count=this.checkboxCount}}</span>
-            <AppUi::Pager @offset={{this.offset}} @limit={{this.pageSize}} @count={{this.model.length}} @hasMore={{if this.model.meta.links.next true false}} @onPageChange={{this.changeOffset}} />
-          </:pager>
+          </:bulkActions>
         </AppUi::ListToolbar>
         {{#if this.workspaceOptions.length}}
           <div class="projects-list__workspace" data-test-projects-workspace-filter>
@@ -64,7 +62,7 @@
         {{/if}}
       </:top>
       <:body>
-        <AppUi::DataTable @columns={{this.columns}} @rows={{this.model}} @sort={{this.sort}} @order={{this.order}} @selectable={{true}} @onSort={{this.sortData}} @onSelect={{this.selectRow}} @onSelectAll={{this.selectRows}}>
+        <AppUi::DataTable @columns={{this.columns}} @rows={{this.model}} @sort={{this.sort}} @order={{this.order}} @selectable={{true}} @onSort={{this.sortData}} @selection={{this.pageSelection}}>
           <:cell as |project column|>
             {{#if (eq column.key "name")}}
               <span class="projects-list__name" data-test-project-name>
@@ -97,6 +95,13 @@
           </:empty>
         </AppUi::DataTable>
       </:body>
+      <:bottom>
+        <AppUi::ListToolbar @position="bottom">
+          <:pager>
+            <AppUi::Pager @offset={{this.offset}} @limit={{this.pageSize}} @count={{this.model.length}} @hasMore={{if this.model.meta.links.next true false}} @onPageChange={{this.changeOffset}} />
+          </:pager>
+        </AppUi::ListToolbar>
+      </:bottom>
       <:footer>
         <span class="projects-list__note">{{t "views.app.project.list.workspaceNote"}}</span>
       </:footer>

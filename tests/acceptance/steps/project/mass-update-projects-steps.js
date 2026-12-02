@@ -11,9 +11,7 @@ export default function (assert) {
                 assert.ok(true, 'User confirms the delete action');
             })
             .then('the project list toolbar has the Delete, Mass Update and Export bulk actions', async function () {
-                const toolbars = document.querySelectorAll('[data-test-projects-list] .app-ui-list-toolbar__controls');
-                assert.equal(toolbars.length, 1, 'Projects list has one toolbar');
-                const titles = Array.from(toolbars[0].querySelectorAll('button[aria-label]'))
+                const titles = Array.from(document.querySelectorAll('[data-test-projects-list] .app-ui-list-toolbar button[aria-label]'))
                     .map((button) => button.getAttribute('aria-label') || '');
                 ['Delete', 'Mass Update', 'Export'].forEach((title) => {
                     assert.ok(titles.includes(title), `Toolbar includes ${title}`);

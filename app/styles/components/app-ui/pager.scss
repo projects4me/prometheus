@@ -1,7 +1,7 @@
 /*
   AppUi::Pager (docs/ui/components/list-toolbar-and-pager.md): the range ("1-20 / 20+") and the previous/next
-  buttons of a paged list. In a list toolbar it sits in the pager slot; QuickList lays it out as its footer
-  (quick-list/pagination.scss).
+  buttons of a paged list. It sits in the footer of the list (the bottom list toolbar, or QuickList's
+  quick-list/pagination.scss). The buttons are sm (28px) and 44px taps on a phone.
 */
 .app-ui-pager {
   display: inline-flex;
@@ -19,4 +19,15 @@
 .app-ui-pager__buttons {
   display: inline-flex;
   gap: var(--p4m-space-4);
+}
+
+.app-ui-pager__buttons {
+  gap: var(--p4m-space-8);
+
+  @include respond-below($p4m-bp-phone) {
+    .app-ui-button {
+      min-height: var(--p4m-tap);
+      min-width: var(--p4m-tap);
+    }
+  }
 }

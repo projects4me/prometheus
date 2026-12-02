@@ -10,6 +10,7 @@ Feature: Project | mass update projects
 
   Scenario: The list toolbar exposes the bulk actions
 
+    When User clicks on the "select all projects" button
     Then the project list toolbar has the Delete, Mass Update and Export bulk actions
 
   Scenario: Mass updating projects from the top toolbar

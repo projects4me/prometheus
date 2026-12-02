@@ -390,13 +390,14 @@ module('Integration | Component | ez-search', function (hooks) {
             assert.dom('[data-ez-search-clear]').hasAttribute('title').hasAttribute('aria-label');
         });
 
-        test('@narrow={{false}} keeps the labels', async function (assert) {
+        test('@narrow={{false}} still shows the icon-only buttons', async function (assert) {
             await render(hbs`<EzSearch @schema={{this.schema}} @savedSearches={{this.saved}} @narrow={{false}} @aclContext="issue.read" />`);
 
             assert.dom('[data-ez-search]').doesNotHaveClass('ez-search--narrow');
-            assert.dom('[data-ez-search-apply]').hasText('Search');
-            assert.dom('[data-ez-search-apply] [data-icon="search"]').doesNotExist();
-            assert.dom('[data-ez-search-clear]').hasText('Clear');
+            assert.dom('[data-ez-search-apply] [data-icon="search"]').exists();
+            assert.dom('[data-ez-search-apply]').hasAttribute('aria-label', 'Search');
+            assert.dom('[data-ez-search-clear]').hasAttribute('aria-label', 'Clear');
+            assert.dom('[data-ez-builder-toggle] span').doesNotExist();
         });
 
         test('without @narrow it follows its own width', async function (assert) {
@@ -407,7 +408,7 @@ module('Integration | Component | ez-search', function (hooks) {
 
             this.set('boxStyle', htmlSafe('width: 900px'));
             await waitUntil(() => !document.querySelector('[data-ez-search]').classList.contains('ez-search--narrow'));
-            assert.dom('[data-ez-search-apply]').hasText('Search');
+            assert.dom('[data-ez-search-apply] [data-icon="search"]').exists();
         });
     });
 });

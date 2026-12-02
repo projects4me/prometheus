@@ -65,9 +65,9 @@ module('Integration | Component | app-ui/pager', function (hooks) {
 		assert.dom('[data-test-pager-next]').isDisabled();
 	});
 
-	test('it always draws the small buttons with angle icons and the app tooltip', async function (assert) {
+	test('it always draws the sm buttons with angle icons and the app tooltip', async function (assert) {
 		await render(hbs`<AppUi::Pager @offset={{0}} @limit={{20}} @count={{3}} />`);
-		assert.dom('[data-test-pager-next]').hasClass('app-ui-button--xs');
+		assert.dom('[data-test-pager-next]').hasClass('app-ui-button--sm');
 		assert.dom('[data-test-pager-next]').hasAttribute('aria-label');
 		assert.dom('[data-test-pager-next]').doesNotHaveAttribute('data-toggle');
 		assert.dom('[data-test-pager-next]').doesNotHaveAttribute('title');

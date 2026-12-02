@@ -1,22 +1,20 @@
 <div class="ez-search {{if this.isNarrow 'ez-search--narrow'}}" data-ez-search {{observe-width this.onWidth}} {{did-update this.onActiveChange @activeSavedSearchId @savedSearches}} ...attributes>
   <div class="ez-search__toolbar">
     <div class="ez-search__saved" data-ez-saved>
-      <AppUi::Dropdown @align="start" @isPrimary={{true}}>
+      <AppUi::Dropdown @align="start" @isPrimary={{if this.pickedSearch true false}}>
         <:button>
           {{#if this.isNarrow}}
             <AppUi::Icon @name="bookmark" title={{this.savedTitle}} data-ez-saved-icon />
             <span class="sr-only">{{this.savedTitle}}</span>
           {{else}}
-            <AppUi::Icon @name="bookmark" class="ez-search__phone-only" />
-            <span class="sr-only ez-search__phone-only">{{t "views.app.issue.list.savedsearch.label"}}</span>
+            <AppUi::Icon @name={{if this.pickedSearch "bookmark" "bookmark-o"}} />
             {{#if this.pickedSearch}}
               <span class="ez-search__saved-name ez-search__wide-only" title={{this.pickedSearch.name}} data-ez-saved-name>{{this.pickedSearch.name}}</span>
               {{#if this.isEdited}}
                 <span class="ez-search__saved-edited ez-search__wide-only" data-ez-saved-edited>&middot; {{t "components.ezSearch.savedSearch.edited"}}</span>
               {{/if}}
-            {{else}}
-              <span class="ez-search__wide-only">{{t "views.app.issue.list.savedsearch.label"}}</span>
             {{/if}}
+            <span class="sr-only">{{t "views.app.issue.list.savedsearch.label"}}</span>
           {{/if}}
         </:button>
         <:content>
@@ -60,7 +58,7 @@
 
     <button
       type="button"
-      class="app-ui-button app-ui-button--default ez-search__builder {{if this.builderOpen 'is-active'}}"
+      class="app-ui-button app-ui-button--default app-ui-button--sm app-ui-button--icon-only ez-search__builder {{if this.builderOpen 'is-active'}}"
       title={{t "components.ezSearch.builderToggle"}}
       aria-label={{t "components.ezSearch.builderToggle"}}
       aria-pressed={{if this.builderOpen "true" "false"}}
@@ -68,22 +66,21 @@
       {{on "click" this.toggleBuilder}}
     >
       <AppUi::Icon @name="sliders" />
-      {{#unless this.isNarrow}}
-        <span class="ez-search__wide-only">{{t "components.ezSearch.builderToggle"}}</span>
-      {{/unless}}
     </button>
 
     <div class="ez-search__actions">
       <AppUi::Button
         @variant="primary"
+        @size="sm"
+        @iconOnly={{true}}
         @onClick={{this.apply}}
         @aclContext={{@aclContext}}
         disabled={{this.hasErrors}}
         title={{t "components.ezSearch.searchBar.searchTitle"}}
         aria-label={{t "global.form.search"}}
         data-ez-search-apply
-      >{{#if this.isNarrow}}<AppUi::Icon @name="search" />{{else}}{{t "global.form.search"}}{{/if}}</AppUi::Button>
-      <AppUi::Button @variant="default" @onClick={{this.clear}} title={{t "global.form.clear"}} aria-label={{t "global.form.clear"}} data-ez-search-clear>{{#if this.isNarrow}}<AppUi::Icon @name="times" />{{else}}{{t "global.form.clear"}}{{/if}}</AppUi::Button>
+      ><AppUi::Icon @name="search" /></AppUi::Button>
+      <AppUi::Button @variant="default" @size="sm" @iconOnly={{true}} @onClick={{this.clear}} title={{t "global.form.clear"}} aria-label={{t "global.form.clear"}} data-ez-search-clear><AppUi::Icon @name="times" /></AppUi::Button>
     </div>
   </div>
 
