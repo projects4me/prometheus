@@ -50,6 +50,8 @@ import * as Agentcredential from './route-handlers/agentcredential';
 import * as Useridentity from './route-handlers/useridentity';
 import * as Userskill from './route-handlers/userskill';
 import * as Userqualification from './route-handlers/userqualification';
+import * as Doc from './route-handlers/doc';
+import * as Doccontent from './route-handlers/doccontent';
 import * as Idea from './route-handlers/idea';
 import * as Ideamessage from './route-handlers/ideamessage';
 import * as Ideaplan from './route-handlers/ideaplan';
@@ -127,6 +129,8 @@ function routes() {
     Useridentity.register(this);
     Userskill.register(this);
     Userqualification.register(this);
+    Doc.register(this);
+    Doccontent.register(this);
     Idea.register(this, ctx);
     Ideamessage.register(this, ctx);
     Ideaplan.register(this, ctx);
