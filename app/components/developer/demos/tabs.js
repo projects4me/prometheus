@@ -43,6 +43,33 @@ export default class DeveloperDemosTabsComponent extends Component {
     @tracked activeCounted = 'Open';
 
     /**
+     * Many tabs, more than fit in the demo, to show the scrolling row
+     *
+     * @property many
+     * @type Array
+     */
+    many = Array.from({ length: 24 }, (_, i) => `Milestone ${i + 1}`);
+
+    /**
+     * The name of the active tab of the many-tabs demo
+     *
+     * @property activeMany
+     * @type String
+     */
+    @tracked activeMany = 'Milestone 1';
+
+    /**
+     * Makes the named tab of the many-tabs demo active
+     *
+     * @method changeMany
+     * @param {String} name
+     */
+    @action
+    changeMany(name) {
+        this.activeMany = name;
+    }
+
+    /**
      * The click handler of the demo's buttons, which only show how they look.
      *
      * @method noop
@@ -91,5 +118,6 @@ export default class DeveloperDemosTabsComponent extends Component {
     reset() {
         this.active = 'First';
         this.activeCounted = 'Open';
+        this.activeMany = 'Milestone 1';
     }
 }
