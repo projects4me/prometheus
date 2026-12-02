@@ -25,8 +25,8 @@
   &__header {
     display: flex;
     align-items: center;
-    gap: var(--p4m-space-10);
-    padding: var(--p4m-space-10) var(--p4m-space-15);
+    gap: var(--p4m-space-12);
+    padding: var(--p4m-space-12) var(--p4m-space-16);
     border-bottom: 1px solid var(--p4m-color-border);
   }
 
@@ -99,7 +99,7 @@
   }
 
   &__skeleton {
-    padding: var(--p4m-space-10) var(--p4m-space-15);
+    padding: var(--p4m-space-12) var(--p4m-space-16);
     border-bottom: 1px solid var(--p4m-color-border);
 
     .skeleton-line:last-child {
@@ -110,12 +110,12 @@
   // The list states (empty and error); the empty state is shared with AppUi::EmptyState.
   &__state {
     margin: 0;
-    padding: var(--p4m-space-20) var(--p4m-space-15);
+    padding: var(--p4m-space-20) var(--p4m-space-16);
     text-align: center;
     overflow-wrap: anywhere;
 
     .app-ui-icon {
-      margin-right: var(--p4m-space-5);
+      margin-right: var(--p4m-space-4);
     }
 
     &--empty {
@@ -128,7 +128,7 @@
   }
 
   &__state-action {
-    padding: 0 0 0 var(--p4m-space-5);
+    padding: 0 0 0 var(--p4m-space-4);
     vertical-align: baseline;
   }
 }
@@ -136,7 +136,7 @@
 // QuickList::Item: one row. A route row is a link; the active row has the brand line on the left (is-active).
 .quick-list-item {
   display: block;
-  padding: var(--p4m-space-10) var(--p4m-space-15) var(--p4m-space-10) var(--p4m-space-12);
+  padding: var(--p4m-space-12) var(--p4m-space-16) var(--p4m-space-12) var(--p4m-space-12);
   border-left: 3px solid transparent;
   color: var(--p4m-color-text);
 
@@ -171,7 +171,7 @@
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
-    gap: var(--p4m-space-6);
+    gap: var(--p4m-space-8);
     font-weight: var(--p4m-font-weight-600);
     overflow-wrap: anywhere;
 

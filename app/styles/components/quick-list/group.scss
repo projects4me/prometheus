@@ -2,9 +2,9 @@
 .quick-list__group-heading {
   display: flex;
   align-items: center;
-  gap: var(--p4m-space-6);
+  gap: var(--p4m-space-8);
   width: 100%;
-  padding: var(--p4m-space-6) var(--p4m-space-10);
+  padding: var(--p4m-space-8) var(--p4m-space-12);
   border: 0;
   border-bottom: 1px solid var(--p4m-color-border);
   border-radius: 0;
@@ -32,7 +32,7 @@
 
 .quick-list__group-count {
   flex: none;
-  padding: 0 var(--p4m-space-6);
+  padding: 0 var(--p4m-space-8);
   border-radius: var(--p4m-radius-pill);
   background: var(--p4m-color-surface-hover);
   color: var(--p4m-color-text-muted);

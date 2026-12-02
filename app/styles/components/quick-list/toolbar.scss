@@ -7,7 +7,7 @@
   gap: var(--p4m-space-8);
   min-width: 0;
   max-width: 100%;
-  padding: var(--p4m-space-5) var(--p4m-space-10);
+  padding: var(--p4m-space-4) var(--p4m-space-12);
 
   .quick-list__toolbar-start {
     min-width: 0;
@@ -46,7 +46,7 @@
     display: flex;
     justify-content: space-between;
     width: 100%;
-    padding: var(--p4m-space-4) var(--p4m-space-15);
+    padding: var(--p4m-space-4) var(--p4m-space-16);
     border: 0;
     border-radius: var(--p4m-radius-control);
     background: none;

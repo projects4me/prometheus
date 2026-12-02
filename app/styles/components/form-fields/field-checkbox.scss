@@ -25,8 +25,8 @@
     position: relative;
     flex: none;
     box-sizing: border-box;
-    width: var(--p4m-space-17);
-    height: var(--p4m-space-17);
+    width: var(--p4m-space-16);
+    height: var(--p4m-space-16);
     margin-top: var(--p4m-space-1);
     background-color: var(--p4m-color-surface);
     border: var(--p4m-border-width-1) solid var(--p4m-color-border-control);
@@ -81,7 +81,7 @@
 
   // @size="sm": a 14px box, matching the list checkboxes
   &.field-checkbox--sm {
-    gap: var(--p4m-space-6);
+    gap: var(--p4m-space-8);
 
     .field-checkbox__box {
       width: 14px;

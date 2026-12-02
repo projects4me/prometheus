@@ -16,7 +16,7 @@
   .quick-list-item__wrap > .quick-list-item--with-trailing {
     flex: 1 1 auto;
     min-width: 0;
-    padding-right: var(--p4m-space-6);
+    padding-right: var(--p4m-space-8);
   }
 
   .quick-list-item__trailing {
@@ -24,7 +24,7 @@
     display: flex;
     flex: 0 0 auto;
     gap: var(--p4m-space-4);
-    padding-right: var(--p4m-space-15);
+    padding-right: var(--p4m-space-16);
 
     .btn {
       border-radius: var(--p4m-radius-control);
