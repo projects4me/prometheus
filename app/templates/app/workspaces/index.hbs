@@ -23,9 +23,6 @@
             />
           {{/if}}
         </:search>
-        <:pager>
-          <AppUi::Pager @offset={{this.offset}} @limit={{this.pageSize}} @count={{this.model.length}} @hasMore={{if this.model.meta.links.next true false}} @onPageChange={{this.changeOffset}} />
-        </:pager>
       </AppUi::ListToolbar>
       </:top>
       <:body>
@@ -46,6 +43,13 @@
           </:empty>
         </AppUi::DataTable>
       </:body>
+      <:bottom>
+        <AppUi::ListToolbar @position="bottom">
+          <:pager>
+            <AppUi::Pager @offset={{this.offset}} @limit={{this.pageSize}} @count={{this.model.length}} @hasMore={{if this.model.meta.links.next true false}} @onPageChange={{this.changeOffset}} />
+          </:pager>
+        </AppUi::ListToolbar>
+      </:bottom>
     </AppUi::Box>
   </AccessControl>
 </div>

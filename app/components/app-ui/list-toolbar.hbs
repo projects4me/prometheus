@@ -1,6 +1,12 @@
 <div class="app-ui-list-toolbar {{if (eq @position "bottom") "app-ui-list-toolbar--bottom"}} {{if this.narrow "is-narrow"}}" data-test-list-toolbar-root data-narrow={{if this.narrow "true" "false"}} {{observe-width this.measure}}>
-{{#if (and (not-eq @position "bottom") (or (has-block "search") (has-block "actions")))}}
+{{#if (and (not-eq @position "bottom") (or (has-block "search") (has-block "actions") this.showIdleSelectAll))}}
   <div class="app-ui-list-toolbar__header" data-test-list-toolbar-header>
+    {{#if this.showIdleSelectAll}}
+      <div class="app-ui-list-toolbar__select-all" data-test-list-toolbar-idle>
+        <QuickList::SelectAll @state={{this.state}} @onToggle={{this.toggleAll}} />
+        <span class="sr-only" data-test-list-toolbar-hint>{{t "components.listToolbar.hint"}}</span>
+      </div>
+    {{/if}}
     <div class="app-ui-list-toolbar__search" data-test-list-toolbar-search>
       {{yield this.narrow to="search"}}
     </div>
@@ -11,6 +17,7 @@
     {{/if}}
   </div>
 {{/if}}
+{{#if (or this.showControls (has-block "pager") (and (not this.selection) (has-block "selection")))}}
 <div class="app-ui-list-toolbar__controls" data-test-list-toolbar data-test-list-toolbar-position={{if (eq @position "bottom") "bottom" "top"}} ...attributes>
   {{#if this.selection}}
     {{#if (gt this.count 0)}}
@@ -37,11 +44,6 @@
           aria-label={{t "components.quickList.selection.clear"}}
         />
       </div>
-    {{else}}
-      <div class="app-ui-list-toolbar__selection" data-test-list-toolbar-idle>
-        <QuickList::SelectAll @state={{this.state}} @onToggle={{this.toggleAll}} />
-        <span class="app-ui-list-toolbar__hint" data-test-list-toolbar-hint>{{t "components.listToolbar.hint"}}</span>
-      </div>
     {{/if}}
   {{else}}
     {{yield to="selection"}}
@@ -52,4 +54,5 @@
     </div>
   {{/if}}
 </div>
+{{/if}}
 </div>

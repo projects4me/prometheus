@@ -11,6 +11,7 @@ import { service } from '@ember/service';
 import { tracked } from '@glimmer/tracking';
 import ENV from 'prometheus/config/environment';
 import { scheduleOnce } from '@ember/runloop';
+import PageSelection from 'prometheus/utils/state/page-selection';
 
 /**
  * This controller provides the base
@@ -546,45 +547,57 @@ export default class PrometheusListController extends PrometheusController {
      * @public
      */
     @action selectRow(id, isChecked) {
-        let currentPage = this.page.toString();
-        
-        Logger.debug('Prometheus.Controllers.List::select');
-        
-        // Initialize the array for current page if not exists
-        if (!this.selectedIds[currentPage]) {
-            this.selectedIds[currentPage] = [];
+        this.setRowsSelected([String(id)], isChecked);
+    }
+
+    /**
+     * The selection of this list as the shared `Selection` interface, for `<AppUi::ListToolbar @selection>` and
+     * `<AppUi::DataTable @selection>`. It reads and writes `selectedIds`.
+     *
+     * @property pageSelection
+     * @type Prometheus.Utils.State.PageSelection
+     * @public
+     */
+    get pageSelection() {
+        return (this._pageSelection ??= new PageSelection(this));
+    }
+
+    /**
+     * Updates the current page's selected ids in one pass, then the counts. The table draws buttons, not
+     * checkboxes, so `isAllSelected` (every row of the page selected) is counted from the ids, not the DOM.
+     *
+     * @method setRowsSelected
+     * @param {Array} ids the ids to select or deselect
+     * @param {Boolean} isChecked whether they are now selected
+     * @public
+     */
+    setRowsSelected(ids, isChecked) {
+        let page = this.page.toString();
+        let current = this.selectedIds[page] || [];
+        let next = isChecked ? [...new Set([...current, ...ids])] : current.filter((item) => !ids.includes(item));
+        let selectedIds = { ...this.selectedIds };
+
+        if (next.length) {
+            selectedIds[page] = next;
+        } else {
+            delete selectedIds[page];
         }
-        
-        // uncheck the select all checkbox, if an item was deselected and the select all checkbox was checked
-        if (!isChecked) {
-            let selectAll = $('[data-select=all]').prop('checked');
-            if (selectAll) {
-                this.isAllSelected = false;
-            }
-            // Remove the id from the current page's selected ids
-            this.selectedIds[currentPage] = this.selectedIds[currentPage].filter((item) => item !== id);
-            
-            // Remove the page entry if empty
-            if (this.selectedIds[currentPage].length === 0) {
-                delete this.selectedIds[currentPage];
-            }
-        }
-        // If all the items in the list were selected then check the select all checkbox as well
-        else {
-            // Add the id to the current page's selected ids if not already there
-            if (!this.selectedIds[currentPage].includes(id)) {
-                this.selectedIds[currentPage].push(id);
-            }
-            
-            // if checked boxes are equal to total boxes then enable check all box
-            if ($('.list-view input[type=checkbox]:checked').not('[data-select=all], [data-input-type=switch]').length === $('.list-view input[type=checkbox]').not('[data-select=all], [data-input-type=switch]').length) {
-                this.isAllSelected = true;
-            }
-        }
-        
-        // Update total selected count across all pages
+        this.selectedIds = selectedIds;
+        let shown = Array.from(this.model).map((row) => String(row.id));
+        this.isAllSelected = shown.length > 0 && shown.every((id) => next.includes(id));
         this.selectedCount = this.getTotalSelectedCount();
-        Logger.debug('-Prometheus.Controllers.List::select');
+    }
+
+    /**
+     * Drops the selection of every page.
+     *
+     * @method clearSelection
+     * @public
+     */
+    clearSelection() {
+        this.selectedIds = {};
+        this.isAllSelected = false;
+        this.selectedCount = 0;
     }
 
     /**

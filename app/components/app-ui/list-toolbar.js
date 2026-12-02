@@ -38,6 +38,28 @@ export default class AppUiListToolbarComponent extends Component {
 		return this.args.selection || null;
 	}
 
+	/**
+	 * Whether the select-all box shows in the header row: top position, a selection and nothing selected yet.
+	 * Once rows are selected the selection bar has its own select-all.
+	 *
+	 * @property showIdleSelectAll
+	 * @type Boolean
+	 */
+	get showIdleSelectAll() {
+		return this.args.position !== 'bottom' && !!this.selection && this.count === 0;
+	}
+
+	/**
+	 * Whether the selection bar (or the bottom position) needs the controls row; the template adds the pager
+	 * and the old `<:selection>` blocks.
+	 *
+	 * @property showControls
+	 * @type Boolean
+	 */
+	get showControls() {
+		return this.args.position === 'bottom' || this.count > 0;
+	}
+
 	get count() {
 		return this.selection ? this.selection.count : 0;
 	}

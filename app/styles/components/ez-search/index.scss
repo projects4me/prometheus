@@ -64,15 +64,9 @@
   white-space: nowrap;
 }
 
-// Labels shown from 768px up (the phone shows the icon alone), and the phone's own icon label.
+// Labels shown from 768px up (the phone shows the icon alone).
 .ez-search__wide-only {
   @media (max-width: 767px) {
-    display: none;
-  }
-}
-
-.ez-search__phone-only {
-  @media (min-width: 768px) {
     display: none;
   }
 }

@@ -13,7 +13,7 @@
   <AccessControl @aclContext="workflow.read">
     <AppUi::Box @variant="primary" @listView={{true}} @noPadding={{true}} class="module workflows">
       <:top>
-        <AppUi::ListToolbar>
+        <AppUi::ListToolbar @selection={{this.pageSelection}} @rows={{this.rows}}>
           <:search>
             {{#if this.querySchema}}
               <EzSearch
@@ -27,20 +27,18 @@
               />
             {{/if}}
           </:search>
-          <:selection>
+          <:actions>
+            <AppUi::Button data-test-list-action="export" @variant="default" @size="sm" @iconOnly={{true}} @icon="download" aria-label={{t "views.app.module.list.export.label"}} {{tooltip (t "views.app.module.list.export.label")}} @onClick={{this.exportSelected}} @aclContext="workflow.read" />
+          </:actions>
+          <:bulkActions>
             <AppUi::Button data-test-list-action="delete" @variant="default" @size="sm" @iconOnly={{true}} @icon="trash-o" aria-label={{t "global.form.delete"}} {{tooltip (t "global.form.delete")}} @onClick={{this.deleteSelected}} @aclContext="workflow.delete" />
             <AppUi::Button data-test-list-action="activate" @variant="default" @size="sm" @iconOnly={{true}} @icon="toggle-on" aria-label={{t "views.app.module.list.activation.activate"}} {{tooltip (t "views.app.module.list.activation.activate")}} @onClick={{fn this.setSelectedActive true}} @aclContext="workflow.update" />
             <AppUi::Button data-test-list-action="deactivate" @variant="default" @size="sm" @iconOnly={{true}} @icon="toggle-off" aria-label={{t "views.app.module.list.activation.deactivate"}} {{tooltip (t "views.app.module.list.activation.deactivate")}} @onClick={{fn this.setSelectedActive false}} @aclContext="workflow.update" />
-            <AppUi::Button data-test-list-action="export" @variant="default" @size="sm" @iconOnly={{true}} @icon="download" aria-label={{t "views.app.module.list.export.label"}} {{tooltip (t "views.app.module.list.export.label")}} @onClick={{this.exportSelected}} @aclContext="workflow.read" />
-          </:selection>
-          <:pager>
-            <span class="list-view-count">{{t "global.list.selectedCount" count=this.checkboxCount}}</span>
-            <AppUi::Pager @offset={{this.offset}} @limit={{this.pageSize}} @count={{this.model.length}} @hasMore={{if this.model.meta.links.next true false}} @onPageChange={{this.changeOffset}} />
-          </:pager>
+          </:bulkActions>
         </AppUi::ListToolbar>
       </:top>
       <:body>
-        <AppUi::DataTable @columns={{this.columns}} @rows={{this.rows}} @sort={{this.sort}} @order={{this.order}} @selectable={{true}} @onSort={{this.sortData}} @onSelect={{this.selectRow}}>
+        <AppUi::DataTable @columns={{this.columns}} @rows={{this.rows}} @sort={{this.sort}} @order={{this.order}} @selectable={{true}} @onSort={{this.sortData}} @selection={{this.pageSelection}}>
           <:cell as |row column|>
             {{#if (eq column.key "workflow")}}
               <LinkTo @route="app.workflow.page" @model={{row.id}} data-test-workflow-name>{{row.workflow.name}}</LinkTo>
@@ -106,6 +104,13 @@
           </:empty>
         </AppUi::DataTable>
       </:body>
+      <:bottom>
+        <AppUi::ListToolbar @position="bottom">
+          <:pager>
+            <AppUi::Pager @offset={{this.offset}} @limit={{this.pageSize}} @count={{this.model.length}} @hasMore={{if this.model.meta.links.next true false}} @onPageChange={{this.changeOffset}} />
+          </:pager>
+        </AppUi::ListToolbar>
+      </:bottom>
     </AppUi::Box>
   </AccessControl>
 </div>

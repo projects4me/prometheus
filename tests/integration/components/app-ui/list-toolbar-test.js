@@ -45,7 +45,8 @@ module('Integration | Component | app-ui/list-toolbar', function (hooks) {
 		this.set('selection', new Selection());
 		this.set('rows', [{ id: '1' }, { id: '2' }]);
 		await render(hbs`<AppUi::ListToolbar @selection={{this.selection}} @rows={{this.rows}} />`);
-		assert.dom('[data-test-list-toolbar-idle] [data-quick-list-select-all]').exists();
+		assert.dom('[data-test-list-toolbar-header] [data-test-list-toolbar-idle] [data-quick-list-select-all]').exists();
+		assert.dom('[data-test-list-toolbar]').doesNotExist();
 		assert.dom('[data-test-list-toolbar-hint]').exists();
 		assert.dom('[data-test-list-toolbar-selection-bar]').doesNotExist();
 	});

@@ -13,9 +13,15 @@
   border-bottom: var(--p4m-border-width-1) solid var(--p4m-color-border);
 }
 
+.app-ui-list-toolbar__select-all {
+  display: flex;
+  align-items: center;
+  flex: 0 0 auto;
+}
+
 .app-ui-list-toolbar__search {
-  flex: 1 1 22rem;
-  min-width: 22rem;
+  flex: 1 1 18rem;
+  min-width: 0;
 }
 
 .app-ui-list-toolbar__actions {
