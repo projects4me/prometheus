@@ -170,4 +170,16 @@ $p4m-page-slide: var(--p4m-duration) var(--p4m-ease-in-out);
   align-items: center;
   gap: var(--p4m-space-8);
   margin-left: auto;
+
+  // Phones: the actions take the full row under the title and each button shares it (design-system §5).
+  @include respond-below($p4m-bp-phone) {
+    flex: 1 1 100%;
+    margin-left: 0;
+
+    > .app-ui-button {
+      flex: 1 1 auto;
+      justify-content: center;
+      min-width: 0;
+    }
+  }
 }
