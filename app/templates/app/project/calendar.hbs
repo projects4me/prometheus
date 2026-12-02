@@ -57,15 +57,31 @@
               </:action>
             </AppUi::EmptyState>
           {{else if this.useAgenda}}
-            <AppUi::Calendar::Agenda @date={{this.activeDate}} @events={{this.events}} @onSelectEvent={{this.openEvent}} />
+            <AppUi::Calendar::Agenda @date={{this.activeDate}} @events={{this.events}} @onSelectEvent={{this.openEvent}} @onAddIssue={{this.addIssue}} />
           {{else if (eq this.activeView "month")}}
-            <AppUi::Calendar::Month @date={{this.activeDate}} @events={{this.events}} @onSelectEvent={{this.openEvent}} @onMoveEvent={{this.moveEvent}} />
+            <AppUi::Calendar::Month @date={{this.activeDate}} @events={{this.events}} @onSelectEvent={{this.openEvent}} @onMoveEvent={{this.moveEvent}} @onAddIssue={{this.addIssue}} />
           {{else}}
-            <AppUi::Calendar::TimeGrid @days={{if (eq this.activeView "week") 7 1}} @date={{this.activeDate}} @events={{this.events}} @onSelectEvent={{this.openEvent}} @onMoveEvent={{this.moveEvent}} />
+            <AppUi::Calendar::TimeGrid @days={{if (eq this.activeView "week") 7 1}} @date={{this.activeDate}} @events={{this.events}} @onSelectEvent={{this.openEvent}} @onMoveEvent={{this.moveEvent}} @onAddIssue={{this.addIssue}} />
           {{/if}}
         </div>
       </:body>
     </AppUi::Box>
+  {{/if}}
+  {{#if this.addIssueDefaults}}
+    <Issue::QuickCreateModal
+      @defaults={{this.addIssueDefaults}}
+      @statuses={{this.statuses}}
+      @issueTypes={{this.projectController.issuetypes}}
+      @membersList={{this.projectController.membersList}}
+      @search={{this.search}}
+      @message={{this.message}}
+      @validateField={{this.validateField}}
+      @selectStatic={{this.selectStatic}}
+      @selectRelated={{this.selectRelated}}
+      @save={{this.save}}
+      @onCreated={{this.issueCreated}}
+      @onClose={{this.closeAddIssue}}
+    />
   {{/if}}
   {{#if this.editIssue}}
     <Issue::EditSheet

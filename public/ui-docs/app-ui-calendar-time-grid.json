@@ -12,6 +12,10 @@
     "estimates": { "type": "object", "required": false, "description": "A Map or object of issue record id to estimated hours; issues without one share their window" }
   },
   "events": {
+    "onAddIssue": {
+      "payload": [{ "name": "date", "type": "string", "description": "The day, YYYY-MM-DD" }],
+      "description": "The + of a day was pressed to add an issue on it; without it no + shows"
+    },
     "onSelectEvent": {
       "payload": [{ "name": "event", "type": "object", "description": "The event of the block or all-day chip that was chosen" }],
       "description": "A block or an all-day chip was clicked or activated with Enter or Space"

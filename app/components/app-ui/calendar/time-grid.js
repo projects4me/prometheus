@@ -202,6 +202,18 @@ export default class AppUiCalendarTimeGridComponent extends Component {
 	}
 
 	/**
+	 * Asks to add an issue on a day: the + of the day header.
+	 *
+	 * @method addIssue
+	 * @param {String} date `YYYY-MM-DD`
+	 * @action
+	 */
+	@action
+	addIssue(date) {
+		this.args.onAddIssue?.(date);
+	}
+
+	/**
 	 * Chooses an event: a block or an all-day chip was clicked.
 	 *
 	 * @method selectEvent

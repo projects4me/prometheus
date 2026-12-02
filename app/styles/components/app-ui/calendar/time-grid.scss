@@ -258,3 +258,20 @@
   pointer-events: none;
   transform: translate(var(--p4m-space-8), var(--p4m-space-8));
 }
+
+// The + to add an issue: part of the day header, shown on hover and focus
+.app-ui-calendar-time-grid__add {
+  opacity: 0;
+}
+
+.app-ui-calendar-time-grid__day-head:hover .app-ui-calendar-time-grid__add,
+.app-ui-calendar-time-grid__day-head:focus-within .app-ui-calendar-time-grid__add {
+  opacity: 1;
+}
+
+// Touch has no hover: keep the + visible
+@media (hover: none) {
+  .app-ui-calendar-time-grid__add {
+    opacity: 1;
+  }
+}

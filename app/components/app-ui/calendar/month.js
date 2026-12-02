@@ -231,7 +231,7 @@ export default class AppUiCalendarMonthComponent extends Component {
 			}
 			return;
 		}
-		if (target.closest?.('.app-ui-dropdown')) {
+		if (target.closest?.('[data-calendar-add]') || target.closest?.('.app-ui-dropdown')) {
 			return;
 		}
 		let cell = target.closest?.('[data-calendar-day]');
@@ -270,6 +270,18 @@ export default class AppUiCalendarMonthComponent extends Component {
 			domEvent.preventDefault();
 			this.activate(cell);
 		}
+	}
+
+	/**
+	 * Asks to add an issue on a day: the + of the day cell.
+	 *
+	 * @method addIssue
+	 * @param {String} date `YYYY-MM-DD`
+	 * @action
+	 */
+	@action
+	addIssue(date) {
+		this.args.onAddIssue?.(date);
 	}
 
 	/**
