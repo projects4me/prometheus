@@ -33,8 +33,8 @@ export default class AppUiButtonComponent extends Component {
     @tracked busy = false;
 
     /**
-     * The class list: the root class plus the modifiers for @variant, @size, @iconOnly, @block and busy. Without
-     * @variant or @size no modifier is added, so buttons that still carry legacy btn classes look as before.
+     * The class list: the root class plus the modifiers for @variant, @size, @iconOnly, @fullWidth and busy. Without
+     * @variant the documented default variant applies; without @size no size modifier is added.
      *
      * @property classes
      * @type String
@@ -43,7 +43,7 @@ export default class AppUiButtonComponent extends Component {
     get classes() {
         const args = this.args;
         const list = ['app-ui-button'];
-        if (args.variant) list.push(`app-ui-button--${args.variant}`);
+        list.push(`app-ui-button--${args.variant || 'default'}`);
         if (args.size) list.push(`app-ui-button--${args.size}`);
         if (args.iconOnly) list.push('app-ui-button--icon-only');
         if (args.fullWidth) list.push('app-ui-button--block');

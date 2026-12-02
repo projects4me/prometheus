@@ -29,7 +29,7 @@ The image shows, top to bottom: Variants; Sizes; With icons; Full width (forms o
 | `@aclContext` | module.action | — |
 | `@disableOnEmpty + @content` | disabled while content is empty | `false` |
 | `@disableOnSuccess` | stays disabled after success | `false` |
-| `block` | boolean, full width | `false` |
+| `fullWidth` | boolean, full width (renders the `app-ui-button--block` class) | `false` |
 | `busy` **NEW** | set automatically while @onClick runs | `false` |
 
 Options marked **NEW** don't exist today; adding them is part of this component's Phase 4 issue.
