@@ -92,6 +92,7 @@
             {{if segment.startsBefore 'app-ui-calendar-month__bar--continues-before'}}
             {{if segment.endsAfter 'app-ui-calendar-month__bar--continues-after'}}
             {{if segment.movable 'app-ui-calendar-month__bar--movable'}}
+            {{if segment.event.shared 'app-ui-calendar-month__bar--shared'}}
             {{if segment.event.saving 'app-ui-calendar-month__bar--saving'}}
             {{if (eq segment.event.id this.drag.event.id) 'app-ui-calendar-month__bar--dragging'}}"
           style={{segment.style}}

@@ -24,13 +24,16 @@ module('Unit | Controller | app/project/calendar', function (hooks) {
 
 		this.controller = this.owner.lookup('controller:app/project/calendar');
 		let own = (name, value) => Object.defineProperty(this.controller, name, { value, configurable: true });
-		own('store', {
+		let store = {
 			query: (modelName, options) => {
 				this.queries.push({ modelName, options });
 				return Promise.resolve(this.respond(modelName, options));
 			}
-		});
-		own('trackedProject', { getProjectId: () => '5', shortCode: 'aprom' });
+		};
+		own('store', store);
+		this.controller.shared.store = store;
+		this.project = { id: '5', name: 'Prometheus', shortCode: 'APROM', workspaceId: null };
+		own('trackedProject', { getProjectId: () => '5', getProject: () => this.project, shortCode: 'aprom' });
 		own('errorManager', { handleLoadError: (error) => this.handledErrors.push(error) });
 	});
 
@@ -52,6 +55,32 @@ module('Unit | Controller | app/project/calendar', function (hooks) {
 				['milestone-3', '2026-12-04', '2026-12-04', 'aprom']
 			]
 		);
+	});
+
+	test('shared calendars: nothing is asked for unticked projects; a ticked one gets its own range query', async function (assert) {
+		this.project.workspaceId = '3';
+		this.controller.date = '2026-12-02';
+		this.controller.shared.remember([{ id: '8', name: 'Gaia', shortCode: 'AGAIA' }]);
+		await this.controller.load();
+		assert.notOk(this.queries.some((q) => q.modelName === 'issue' && q.options.query.includes('(Issue.projectId : 8)')));
+
+		this.controller.also = 'agaia,aprom';
+		assert.deepEqual(this.controller.alsoCodes, ['AGAIA'], "this project's code is left out");
+		await this.controller.load();
+		await new Promise((resolve) => setTimeout(resolve, 0));
+		let shared = this.queries.filter((q) => q.modelName === 'issue' && q.options.query.includes('(Issue.projectId : 8)'));
+		assert.strictEqual(shared.length, 1);
+		let event = this.controller.events.find((item) => item.shared);
+		assert.strictEqual(event.projectCode, 'AGAIA');
+		assert.true(event.readOnly);
+	});
+
+	test('shared calendars: a shared issue opens its issue page in its own project', function (assert) {
+		let routes = [];
+		Object.defineProperty(this.controller, 'router', { value: { transitionTo: (...args) => routes.push(args) }, configurable: true });
+		this.controller.openEvent({ kind: 'issue', id: 'issue-9', number: 12, projectCode: 'AGAIA', shared: true, readOnly: true });
+		assert.deepEqual(routes, [['app.project.issue.page', 'agaia', 12]]);
+		assert.strictEqual(this.controller.editIssue, null, 'no edit sheet');
 	});
 
 	test('no params show the month of today', function (assert) {

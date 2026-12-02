@@ -11,6 +11,7 @@ import { addDays, toCalendarDate, today } from 'prometheus/utils/calendar/range'
 import { MONTH_LANES, monthLayout } from 'prometheus/utils/calendar/month-layout';
 import { issueStatusLabel } from 'prometheus/utils/issue-status/label';
 import { eventTint } from 'prometheus/utils/calendar/status-tint';
+import { issueEventText } from 'prometheus/utils/calendar/events';
 import { formatCalendarDate } from 'prometheus/utils/calendar/format-date';
 import CalendarEventDrag, { isMovableEvent } from 'prometheus/utils/calendar/event-drag';
 
@@ -380,7 +381,8 @@ export default class AppUiCalendarMonthComponent extends Component {
 	}
 
 	/**
-	 * The one-line text of an event: "#N subject" for an issue, "<name> due" for a milestone.
+	 * The one-line text of an event: "#N subject" for an issue ("CODE-N subject" for a shared calendar's), "<name>
+	 * due" for a milestone.
 	 *
 	 * @method eventText
 	 * @param {Object} event
@@ -391,7 +393,7 @@ export default class AppUiCalendarMonthComponent extends Component {
 		if (event.kind === 'milestone') {
 			return this.intl.t('components.calendarMonth.milestoneDue', { name: event.subject });
 		}
-		return event.number === null || event.number === undefined ? event.subject : `#${event.number} ${event.subject}`;
+		return issueEventText(event);
 	}
 
 	/**
@@ -406,6 +408,9 @@ export default class AppUiCalendarMonthComponent extends Component {
 	eventTooltip(event) {
 		let t = (key, values) => this.intl.t(`components.calendarMonth.${key}`, values);
 		let lines = [this.eventText(event)];
+		if (event.shared && event.projectName) {
+			lines.push(t('project', { name: event.projectName }));
+		}
 		if (event.status) {
 			lines.push(t('status', { status: issueStatusLabel(this.intl, event.status) }));
 		}

@@ -136,7 +136,8 @@ export default class CalendarRoute extends App {
     }
 
     /**
-     * Loads the visible range of the project.
+     * Loads the visible range of the project, its ticked shared calendars and the list of the workspace's other
+     * projects (not their issues).
      *
      * @method setupController
      * @param {Prometheus.Controllers.AppProjectCalendarController} controller
@@ -147,6 +148,7 @@ export default class CalendarRoute extends App {
         controller.savedsearches = this.searchData?.savedsearches ?? [];
         controller.milestones = this.editOptions?.milestones ?? [];
         controller.load();
+        controller.loadWorkspaceProjects();
     }
 
     /**

@@ -10,6 +10,14 @@ export function register(server, ctx) {
         if (projectQuery && projectQuery.includes('Project.workspaceId')) {
             let workspaceId = getValueFromQuery('Project.workspaceId', projectQuery);
             let projects = schema.projects.where({ workspaceId });
+            // The calendar's shared calendars list leaves this project out and looks a ticked one up by code
+            let excludedId = (projectQuery.match(/\(Project\.id !: ([^)\s]+)\)/) || [])[1];
+            let code = (projectQuery.match(/\(Project\.shortCode : ([^)\s]+)\)/) || [])[1];
+            if (excludedId || code) {
+                projects = schema.projects.where((project) => String(project.workspaceId) === String(workspaceId)
+                    && (!excludedId || String(project.id) !== excludedId)
+                    && (!code || String(project.shortCode).toUpperCase() === code.toUpperCase()));
+            }
             let limit = Number(request.queryParams.limit);
             if (limit > 0) {
                 // Like Gaia: sorted, one page, and `meta.links.next` while more rows follow

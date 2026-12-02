@@ -10,13 +10,20 @@ import { service } from '@ember/service';
 import UrlState from 'prometheus/utils/state/url-state';
 import AsyncResource from 'prometheus/utils/state/async-resource';
 import { toArray } from 'prometheus/utils/array/to-array';
-import { CALENDAR_PARAMS } from 'prometheus/utils/calendar/url-params';
+import { CALENDAR_PARAMS, formatAlso, parseAlso } from 'prometheus/utils/calendar/url-params';
 import { DEFAULT_VIEW, VIEWS, addDays, normalizeView, toCalendarDate, today, visibleRange } from 'prometheus/utils/calendar/range';
-import { calendarEvents, issueEventId } from 'prometheus/utils/calendar/events';
+import { calendarEvents, compareEvents, issueEventId } from 'prometheus/utils/calendar/events';
 import { issueCreateSection } from 'prometheus/utils/issue/create-metadata';
-import { issueRangeQuery, milestoneRangeQuery } from 'prometheus/utils/calendar/queries';
+import { issueRangeQuery, milestoneRangeQuery, workspaceProjectsQuery } from 'prometheus/utils/calendar/queries';
+import SharedCalendars from 'prometheus/utils/calendar/shared-calendars';
+import ListLoader from 'prometheus/utils/state/list-loader';
 import { shiftIssueDates } from 'prometheus/utils/calendar/shift-dates';
 import { formatCalendarDate } from 'prometheus/utils/calendar/format-date';
+
+/**
+ * The rows of a page of the shared calendars list.
+ */
+const WORKSPACE_PAGE_SIZE = 20;
 
 /**
  * The calendar page's state: the view and date from the URL, the visible range they give, and the issues
@@ -66,6 +73,22 @@ export default class AppProjectCalendarController extends ProjectRelated {
      * @type String
      */
     @tracked searchId = '';
+
+    /**
+     * The ticked shared calendars in the URL: project codes joined with commas.
+     *
+     * @property also
+     * @type String
+     */
+    @tracked also = '';
+
+    /**
+     * Whether the Calendars sheet (the shared calendars list below 1180px) is open.
+     *
+     * @property calendarsOpen
+     * @type Boolean
+     */
+    @tracked calendarsOpen = false;
 
     /**
      * The ezSearch schema of the issues, set by the route; null when it failed to load.
@@ -173,6 +196,33 @@ export default class AppProjectCalendarController extends ProjectRelated {
      */
     calendar = new AsyncResource({ owner: this, load: (request) => this.loadRange(request) });
 
+    /**
+     * The issues of the visible range of each ticked project of the workspace (see `utils/calendar/shared-calendars`).
+     *
+     * @property shared
+     * @type SharedCalendars
+     */
+    shared = new SharedCalendars({
+        store: this.store,
+        owner: this,
+        // No module name: a project the user can't read fails only its own row, never the page
+        onError: (error) => this.errorManager.handleLoadError(error)
+    });
+
+    /**
+     * One page of the other projects of the workspace, for the shared calendars list. It never loads their issues.
+     *
+     * @property workspaceProjects
+     * @type ListLoader
+     */
+    workspaceProjects = new ListLoader({
+        store: this.store,
+        modelName: 'project',
+        pageSize: WORKSPACE_PAGE_SIZE,
+        owner: this,
+        buildRequest: ({ workspaceId, projectId, page }) => workspaceProjectsQuery(workspaceId, projectId, page)
+    });
+
     constructor() {
         super(...arguments);
         this.setupSchema();
@@ -218,7 +268,100 @@ export default class AppProjectCalendarController extends ProjectRelated {
     get events() {
         let events = calendarEvents(this.calendar.value ?? {}, { projectCode: this.trackedProject.shortCode ?? null, issuesEditable: true });
         let saving = this.savingEventIds;
-        return saving.size ? events.map((event) => (saving.has(event.id) ? { ...event, saving: true } : event)) : events;
+        if (saving.size) {
+            events = events.map((event) => (saving.has(event.id) ? { ...event, saving: true } : event));
+        }
+        let shared = this.shared.events;
+        return shared.length ? [...events, ...shared].sort(compareEvents) : events;
+    }
+
+    /**
+     * The workspace of this project, null when it is in none (then the list shows only this project).
+     *
+     * @property workspaceId
+     * @type String|null
+     */
+    get workspaceId() {
+        let project = this.trackedProject.getProject();
+        // The attribute, or the id of the workspace relationship (as services/workspace-projects reads it)
+        return project?.workspaceId || (typeof project?.belongsTo === 'function' ? project.belongsTo('workspace').id() : null) || null;
+    }
+
+    /**
+     * The ticked shared calendars: the project codes of `also`, without this project's code.
+     *
+     * @property alsoCodes
+     * @type Array
+     */
+    get alsoCodes() {
+        return parseAlso(this.urlState.values.also, [this.trackedProject.shortCode]);
+    }
+
+    /**
+     * This project, first in the shared calendars list: `{ name, code }`.
+     *
+     * @property ownCalendar
+     * @type Object
+     */
+    get ownCalendar() {
+        let project = this.trackedProject.getProject();
+        return { name: project?.name ?? '', code: String(this.trackedProject.shortCode ?? project?.shortCode ?? '').toUpperCase() };
+    }
+
+    /**
+     * The rows of the shared calendars list, `{ code, name, checked, failed }`: the ticked projects that are not
+     * on the loaded page first (so they can be unticked), then the page.
+     *
+     * @property calendarRows
+     * @type Array
+     */
+    get calendarRows() {
+        let ticked = this.alsoCodes;
+        let failed = this.shared.failedCodes;
+        let own = this.ownCalendar.code;
+        let row = (code, name) => ({ code, name, checked: ticked.includes(code), failed: failed.includes(code) });
+        let page = this.workspaceProjects.items
+            .map((project) => ({ code: String(project.shortCode ?? '').toUpperCase(), name: project.name }))
+            .filter((project) => project.code && project.code !== own);
+        let onPage = page.map((project) => project.code);
+        let offPage = ticked.filter((code) => !onPage.includes(code)).map((code) => row(code, this.shared.projectOf(code)?.name ?? code));
+        return [...offPage, ...page.map((project) => row(project.code, project.name))];
+    }
+
+    /**
+     * The page of the shared calendars list, as the pager takes it: `{ offset, limit, hasMore, count }`.
+     *
+     * @property calendarsPage
+     * @type Object
+     */
+    get calendarsPage() {
+        let page = Number(this.workspaceProjects.params?.page) || 1;
+        return {
+            offset: (page - 1) * WORKSPACE_PAGE_SIZE,
+            limit: WORKSPACE_PAGE_SIZE,
+            hasMore: this.workspaceProjects.hasNext,
+            count: this.workspaceProjects.items.length
+        };
+    }
+
+    /**
+     * Whether the newest page of the shared calendars list failed to load.
+     *
+     * @property calendarsListError
+     * @type Boolean
+     */
+    get calendarsListError() {
+        return Boolean(this.workspaceProjects.error);
+    }
+
+    /**
+     * How many calendars the page shows: this project and the ticked ones, for the Calendars button.
+     *
+     * @property calendarCount
+     * @type Number
+     */
+    get calendarCount() {
+        return this.alsoCodes.length + 1;
     }
 
     /**
@@ -299,7 +442,7 @@ export default class AppProjectCalendarController extends ProjectRelated {
      * @type Boolean
      */
     get isLoading() {
-        return this.calendar.isLoading;
+        return this.calendar.isLoading || this.shared.isLoading;
     }
 
     /**
@@ -321,6 +464,7 @@ export default class AppProjectCalendarController extends ProjectRelated {
      */
     load() {
         let { first, last } = this.range;
+        this.shared.sync(this.alsoCodes, { workspaceId: this.workspaceId, first, last, search: this.urlState.values.query });
         let request = {
             projectId: this.trackedProject.getProjectId(),
             first,
@@ -364,9 +508,98 @@ export default class AppProjectCalendarController extends ProjectRelated {
      */
     reset() {
         this.calendar.reset();
+        this.shared.reset();
+        this.workspaceProjects.reset();
+        this.calendarsOpen = false;
         this.editIssue = null;
         this.addIssueDefaults = null;
         this.savingEventIds = new Set();
+    }
+
+    /**
+     * Loads a page of the other projects of the workspace for the shared calendars list; nothing when the project
+     * is in no workspace. Their issues load only when ticked.
+     *
+     * @method loadWorkspaceProjects
+     * @param {Number} [page=1]
+     * @return {Promise}
+     */
+    async loadWorkspaceProjects(page = 1) {
+        let workspaceId = this.workspaceId;
+        if (!workspaceId) {
+            this.workspaceProjects.reset();
+            return;
+        }
+        let projects = await this.workspaceProjects.run({ workspaceId, projectId: this.trackedProject.getProjectId(), page });
+        if (this.isDestroying || this.isDestroyed) {
+            return;
+        }
+        this.shared.remember(projects);
+    }
+
+    /**
+     * Shows another page of the shared calendars list.
+     *
+     * @method changeCalendarsPage
+     * @param {Number} offset the first row of the page
+     * @return {Promise}
+     */
+    @action changeCalendarsPage(offset) {
+        return this.loadWorkspaceProjects(Math.floor(Number(offset) / WORKSPACE_PAGE_SIZE) + 1);
+    }
+
+    /**
+     * Loads the shared calendars list again after it failed.
+     *
+     * @method retryCalendars
+     * @return {Promise}
+     */
+    @action retryCalendars() {
+        return this.loadWorkspaceProjects(Number(this.workspaceProjects.params?.page) || 1);
+    }
+
+    /**
+     * Ticks or unticks a shared calendar: the URL changes and the page loads or drops that project.
+     *
+     * @method toggleCalendar
+     * @param {String} code the project code
+     * @param {Boolean} checked
+     */
+    @action toggleCalendar(code, checked) {
+        let codes = this.alsoCodes.filter((ticked) => ticked !== code);
+        if (checked) {
+            codes.push(code);
+        }
+        this.urlState.set({ also: formatAlso(codes) });
+    }
+
+    /**
+     * Loads a shared calendar again after its load failed.
+     *
+     * @method retryCalendar
+     * @param {String} code
+     * @return {Promise}
+     */
+    @action retryCalendar(code) {
+        return this.shared.retry(code);
+    }
+
+    /**
+     * Opens the Calendars sheet.
+     *
+     * @method openCalendars
+     */
+    @action openCalendars() {
+        this.calendarsOpen = true;
+    }
+
+    /**
+     * Closes the Calendars sheet.
+     *
+     * @method closeCalendars
+     */
+    @action closeCalendars() {
+        this.calendarsOpen = false;
     }
 
     /**
@@ -456,6 +689,9 @@ export default class AppProjectCalendarController extends ProjectRelated {
         let record = event.readOnly ? null : this.issueOf(event);
         if (record) {
             this.editIssue = record;
+        } else if (event.number != null && event.shared && event.projectCode) {
+            // An issue of a shared calendar opens in its own project
+            this.router.transitionTo('app.project.issue.page', String(event.projectCode).toLowerCase(), event.number);
         } else if (event.number != null) {
             this.router.transitionTo('app.project.issue.page', event.number);
         }

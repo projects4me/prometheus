@@ -201,4 +201,16 @@ module('Integration | Component | app-ui/calendar/month', function (hooks) {
 		assert.dom(segment).hasAttribute('aria-hidden', 'true');
 		assert.dom(`[data-test-calendar-bar="issue-4712"] [data-test-avatar]`).exists('a bar of two days or more shows the assignee');
 	});
+	test("a shared calendar's issue is faint, reads with its project code and can't be dragged", async function (assert) {
+		this.events = [issue(7, '2026-11-10', '2026-11-11', { projectCode: 'AGAIA', projectName: 'Gaia', shared: true, readOnly: true })];
+		this.onMoveEvent = () => {};
+		await render(hbs`<AppUi::Calendar::Month @date="2026-11-15" @events={{this.events}} @onSelectEvent={{this.onSelectEvent}} @onMoveEvent={{this.onMoveEvent}} />`);
+
+		let [segment] = bar('issue-7');
+		assert.dom(segment).hasClass('app-ui-calendar-month__bar--shared');
+		assert.dom(segment).doesNotHaveClass('app-ui-calendar-month__bar--movable');
+		assert.dom(segment).includesText('AGAIA-7 Subject 7');
+		await click(segment);
+		assert.deepEqual(this.selected, ['issue-7']);
+	});
 });

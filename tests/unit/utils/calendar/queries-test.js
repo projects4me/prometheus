@@ -1,9 +1,34 @@
 import { module, test } from 'qunit';
-import { blocksLinks, blocksLinksQuery, issueRangeQuery, milestoneRangeQuery } from 'prometheus/utils/calendar/queries';
+import { blocksLinks, blocksLinksQuery, issueRangeQuery, milestoneRangeQuery, workspaceProjectByCodeQuery, workspaceProjectsQuery } from 'prometheus/utils/calendar/queries';
 
 const RANGE = { first: '2026-10-26', last: '2026-12-06' };
 
 module('Unit | Utility | calendar/queries', function () {
+	test('workspace projects: one page of the other projects of the workspace, by name', function (assert) {
+		assert.deepEqual(workspaceProjectsQuery('3', '5', 2), {
+			query: '((Project.workspaceId : 3) AND (Project.id !: 5))',
+			fields: 'Project.id,Project.name,Project.shortCode,Project.workspaceId',
+			sort: 'Project.name',
+			order: 'asc',
+			page: 2
+		});
+		assert.strictEqual(workspaceProjectsQuery('3', '5').page, 1);
+	});
+
+	test('workspace project by code: one project of the workspace', function (assert) {
+		assert.deepEqual(workspaceProjectByCodeQuery('3', 'AGAIA'), {
+			query: '((Project.workspaceId : 3) AND (Project.shortCode : AGAIA))',
+			fields: 'Project.id,Project.name,Project.shortCode,Project.workspaceId',
+			limit: 1
+		});
+	});
+
+	test('workspace project queries: a value that would change the query throws', function (assert) {
+		assert.throws(() => workspaceProjectByCodeQuery('3', 'A) OR (Project.id : 1'));
+		assert.throws(() => workspaceProjectsQuery('3) OR (x', '5'));
+		assert.throws(() => workspaceProjectsQuery('3', undefined));
+	});
+
 	test('issues: the project, overlapping the range or due in it with no start date, hasOne rels only', function (assert) {
 		assert.deepEqual(issueRangeQuery('5', RANGE), {
 			query:

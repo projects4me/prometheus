@@ -72,3 +72,8 @@
   flex: none;
   margin: var(--p4m-space-10) var(--p4m-space-16) var(--p4m-space-0) var(--p4m-space-0);
 }
+
+// A shared calendar's issue (another project of the workspace): faint (aprom-5215).
+.app-ui-calendar-agenda__item--shared .app-ui-calendar-agenda__body {
+  opacity: 0.6;
+}

@@ -7,6 +7,7 @@ import { cached } from '@glimmer/tracking';
 import { action } from '@ember/object';
 import { service } from '@ember/service';
 import { agendaRows } from 'prometheus/utils/calendar/agenda';
+import { issueEventText } from 'prometheus/utils/calendar/events';
 import { toCalendarDate, today } from 'prometheus/utils/calendar/range';
 import { formatCalendarDate } from 'prometheus/utils/calendar/format-date';
 
@@ -65,7 +66,7 @@ export default class AppUiCalendarAgendaComponent extends Component {
 			firstOfDay: index === 0 || all[index - 1].date !== date,
 			key: `${event.kind}-${event.id}-${event.start}`,
 			day: this.dayLabel(date),
-			text: event.number == null ? this.subjectText(event) : `#${event.number} ${event.subject}`,
+			text: event.number == null ? this.subjectText(event) : issueEventText(event),
 			dates: this.datesLabel(event),
 			// Only issues have a page; read-only ones open it, the rest report the choice
 			isLink: event.kind === 'issue' && Boolean(event.readOnly) && Boolean(event.projectCode) && event.number != null,
