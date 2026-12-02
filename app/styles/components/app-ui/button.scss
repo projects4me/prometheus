@@ -102,6 +102,10 @@
     font-size: var(--p4m-font-size-xs);
   }
 
+  &--default {
+    border-color: var(--p4m-color-border-control);
+  }
+
   &--default:hover:not([disabled]) {
     background: var(--p4m-color-surface-hover);
   }

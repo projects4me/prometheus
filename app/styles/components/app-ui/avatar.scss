@@ -1,12 +1,12 @@
 /*
-  AppUi::Avatar: the round picture of a user in the standard sizes xs 20px, s 30px, m 40px, ml 64px and l 96px.
+  AppUi::Avatar: the round picture of a user in the standard sizes xs, s, m, ml and l (--p4m-space-20, -30, -40, -64, -96).
   An agent shows a small robot marker at the bottom right from size s up.
 */
 .app-ui-avatar {
   position: relative;
   display: inline-block;
-  width: 40px;
-  height: 40px;
+  width: var(--p4m-space-40);
+  height: var(--p4m-space-40);
   vertical-align: middle;
 
   // Own class, so page rules for img and .img-circle (board, issue details) cannot reach the picture.
@@ -28,7 +28,7 @@
     border-radius: var(--p4m-radius-round);
     object-fit: cover;
     border: 0;
-    font-size: 20px;
+    font-size: var(--p4m-font-size-20);
     background: var(--p4m-color-avatar-1);
     color: var(--p4m-color-on-avatar);
   }
@@ -36,31 +36,31 @@
   .app-ui-avatar-marker {
     display: none;
     position: absolute;
-    right: -2px;
-    bottom: -2px;
+    right: var(--p4m-space-neg-2);
+    bottom: var(--p4m-space-neg-2);
     align-items: center;
     justify-content: center;
     width: 40%;
     height: 40%;
-    border: 1px solid var(--p4m-color-border);
+    border: var(--p4m-border-width-1) solid var(--p4m-color-border);
     border-radius: var(--p4m-radius-round);
     background: var(--p4m-color-surface);
     color: var(--p4m-color-brand-strong);
-    font-size: 10px;
+    font-size: var(--p4m-font-size-10);
     line-height: 1;
   }
 
   &.app-ui-avatar-xs {
-    width: 20px;
-    height: 20px;
-    > .agent-avatar { font-size: 11px; }
+    width: var(--p4m-space-20);
+    height: var(--p4m-space-20);
+    > .agent-avatar { font-size: var(--p4m-font-size-11); }
   }
 
   &.app-ui-avatar-s {
-    width: 30px;
-    height: 30px;
-    > .agent-avatar { font-size: 16px; }
-    .app-ui-avatar-marker { display: inline-flex; font-size: 8px; }
+    width: var(--p4m-space-30);
+    height: var(--p4m-space-30);
+    > .agent-avatar { font-size: var(--p4m-font-size-16); }
+    .app-ui-avatar-marker { display: inline-flex; font-size: var(--p4m-font-size-8); }
   }
 
   &.app-ui-avatar-m {
@@ -68,17 +68,17 @@
   }
 
   &.app-ui-avatar-ml {
-    width: 64px;
-    height: 64px;
-    > .agent-avatar { font-size: 32px; }
-    .app-ui-avatar-marker { display: inline-flex; font-size: 14px; }
+    width: var(--p4m-space-64);
+    height: var(--p4m-space-64);
+    > .agent-avatar { font-size: var(--p4m-font-size-32); }
+    .app-ui-avatar-marker { display: inline-flex; font-size: var(--p4m-font-size-14); }
   }
 
   &.app-ui-avatar-l {
-    width: 96px;
-    height: 96px;
-    > .agent-avatar { font-size: 48px; }
-    .app-ui-avatar-marker { display: inline-flex; font-size: 20px; right: 2px; bottom: 2px; }
+    width: var(--p4m-space-96);
+    height: var(--p4m-space-96);
+    > .agent-avatar { font-size: var(--p4m-font-size-48); }
+    .app-ui-avatar-marker { display: inline-flex; font-size: var(--p4m-font-size-20); right: var(--p4m-space-2); bottom: var(--p4m-space-2); }
   }
 }
 
@@ -101,11 +101,11 @@ $avatarColors: var(--p4m-color-avatar-0), var(--p4m-color-avatar-1), var(--p4m-c
     border-radius: var(--p4m-radius-round);
     color: var(--p4m-color-on-avatar);
     font-weight: 600;
-    font-size: 16px;
+    font-size: var(--p4m-font-size-16);
     line-height: 1;
     user-select: none;
 
-    > [data-icon="user"] { font-size: 20px; }
+    > [data-icon="user"] { font-size: var(--p4m-font-size-20); }
   }
 
   .app-ui-avatar-text,
@@ -121,7 +121,7 @@ $avatarColors: var(--p4m-color-avatar-0), var(--p4m-color-avatar-1), var(--p4m-c
     &.app-ui-avatar-pattern--half-left { left: 0; top: 0; bottom: 0; width: 50%; }
     &.app-ui-avatar-pattern--corner-top-right { top: -25%; right: -25%; width: 60%; height: 60%; border-radius: var(--p4m-radius-round); }
     &.app-ui-avatar-pattern--corner-bottom-left { bottom: -25%; left: -25%; width: 60%; height: 60%; border-radius: var(--p4m-radius-round); }
-    &.app-ui-avatar-pattern--ring { top: 8%; left: 8%; right: 8%; bottom: 8%; border-radius: var(--p4m-radius-round); background: transparent; border: 3px solid; }
+    &.app-ui-avatar-pattern--ring { top: 8%; left: 8%; right: 8%; bottom: 8%; border-radius: var(--p4m-radius-round); background: transparent; border: var(--p4m-border-width-3) solid; }
   }
 
   @each $color in $avatarColors {
@@ -130,11 +130,11 @@ $avatarColors: var(--p4m-color-avatar-0), var(--p4m-color-avatar-1), var(--p4m-c
     .app-ui-avatar--a#{$i} { background: $color; border-color: $color; }
   }
 
-  &.app-ui-avatar-xs .app-ui-avatar-initials { font-size: 10px; > [data-icon="user"] { font-size: 11px; } }
-  &.app-ui-avatar-s .app-ui-avatar-initials { font-size: 13px; > [data-icon="user"] { font-size: 16px; } }
-  &.app-ui-avatar-ml .app-ui-avatar-initials { font-size: 25px; > [data-icon="user"] { font-size: 32px; } }
-  &.app-ui-avatar-l .app-ui-avatar-initials { font-size: 38px; > [data-icon="user"] { font-size: 48px; } }
-  &.app-ui-avatar-xs .app-ui-avatar-pattern--ring { border-width: 2px; }
-  &.app-ui-avatar-ml .app-ui-avatar-pattern--ring { border-width: 4px; }
-  &.app-ui-avatar-l .app-ui-avatar-pattern--ring { border-width: 6px; }
+  &.app-ui-avatar-xs .app-ui-avatar-initials { font-size: var(--p4m-font-size-10); > [data-icon="user"] { font-size: var(--p4m-font-size-11); } }
+  &.app-ui-avatar-s .app-ui-avatar-initials { font-size: var(--p4m-font-size-13); > [data-icon="user"] { font-size: var(--p4m-font-size-16); } }
+  &.app-ui-avatar-ml .app-ui-avatar-initials { font-size: var(--p4m-font-size-25); > [data-icon="user"] { font-size: var(--p4m-font-size-32); } }
+  &.app-ui-avatar-l .app-ui-avatar-initials { font-size: var(--p4m-font-size-38); > [data-icon="user"] { font-size: var(--p4m-font-size-48); } }
+  &.app-ui-avatar-xs .app-ui-avatar-pattern--ring { border-width: var(--p4m-border-width-2); }
+  &.app-ui-avatar-ml .app-ui-avatar-pattern--ring { border-width: var(--p4m-border-width-4); }
+  &.app-ui-avatar-l .app-ui-avatar-pattern--ring { border-width: var(--p4m-border-width-6); }
 }

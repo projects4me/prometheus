@@ -119,8 +119,9 @@ source, for cross-reference only.
 | `--p4m-color-surface` | `--surface` | `#FFFFFF` | `#17171B` | Cards, header, menus, modals |
 | `--p4m-color-surface-muted` | `--surface2` | `#FAFAFB` | `#1B1B20` | Sidebar, card side columns, table header |
 | `--p4m-color-surface-hover` | `--hover` | `#F0F0F3` | `#24242A` | Hover rows, chips, ghost buttons |
-| `--p4m-color-border` | `--border` | `#E4E4E8` | `#2A2A31` | Card and control borders, dividers |
+| `--p4m-color-border` | `--border` | `#E4E4E8` | `#2A2A31` | Box and table borders, dividers (decorative, 1.27:1 on white) |
 | `--p4m-color-border-strong` | `--border2` | `#CFCFD6` | `#3A3A43` | Dashed add buttons, inactive toggles, keyboard hints |
+| `--p4m-color-border-control` | new | `#85858F` | `#6B6B75` | Edge of inputs, selects, checkboxes, search and default buttons: 3.6:1 on white and 3.5:1 on the dark surface (§11) |
 | `--p4m-color-text` | `--text` | `#18181B` | `#ECECF0` | Body text |
 | `--p4m-color-text-muted` | `--muted` | `#55555F` | `#A6A6B0` | Secondary text, icons |
 | `--p4m-color-text-faint` | `--faint` | `#6B6B75` | `#9494A0` | Meta text, placeholders, captions (still 4.5:1 on surface) |
@@ -321,6 +322,7 @@ Each component page has a "When it goes wrong" table with its own cases.
 ## 11. Accessibility
 
 - Contrast 4.5:1 for text (3:1 for large text and UI boundaries), in both themes.
+- Control edges (inputs, selects, checkboxes, default buttons) use `--p4m-color-border-control`, which is at least 3:1 in both themes; `--p4m-color-border` stays for dividers and box edges.
 - Visible focus ring on every interactive element: 2px `--p4m-color-brand` outline, 2px offset.
 - Icon-only buttons carry `aria-label`; decorative icons are `aria-hidden`.
 - Status, priority and conflicts are never colour alone (word or icon + text).
