@@ -1,0 +1,99 @@
+/*!
+ * Projects4Me Copyright (c) 2017. Licensing : http://legal.projects4.me/LICENSE.txt. Do not remove this line
+ */
+
+/**
+  The read-only doc page (app/templates/app/project/docs/doc.hbs): a sticky toolbar and a centred paper.
+  Owner: aprom-5278.
+*/
+.docs-doc {
+  .docs-doc__toolbar {
+    align-items: center;
+    background: var(--p4m-color-surface);
+    border-bottom: 1px solid var(--p4m-color-border);
+    display: flex;
+    gap: var(--p4m-space-8);
+    justify-content: flex-end;
+    min-height: 4.4rem;
+    padding: var(--p4m-space-4) var(--p4m-space-16);
+    position: sticky;
+    top: 0;
+    z-index: var(--p4m-z-sticky);
+  }
+
+  .docs-doc__lock {
+    color: var(--p4m-color-text-muted);
+  }
+
+  .docs-doc__paper {
+    margin: 0 auto;
+    max-width: 76rem;
+    overflow-wrap: anywhere;
+    overflow-x: clip;
+    padding: var(--p4m-space-32) var(--p4m-space-25);
+  }
+
+  .docs-doc__meta {
+    display: flex;
+    justify-content: flex-end;
+    min-height: 2.4rem;
+  }
+
+  .docs-doc__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--p4m-space-4);
+  }
+
+  .docs-doc__title {
+    font-size: var(--p4m-font-size-32);
+    margin: var(--p4m-space-8) 0;
+    overflow-wrap: anywhere;
+  }
+
+  .docs-doc__byline {
+    align-items: center;
+    color: var(--p4m-color-text-muted);
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--p4m-space-8);
+    margin-bottom: var(--p4m-space-25);
+  }
+
+  .docs-doc__author {
+    color: var(--p4m-color-text);
+    font-weight: var(--p4m-font-weight-600);
+  }
+
+  .docs-doc__body {
+    table,
+    pre,
+    code {
+      overflow-x: auto;
+    }
+
+    table {
+      display: block;
+      max-width: 100%;
+    }
+
+    img {
+      max-width: 100%;
+    }
+  }
+
+  .docs-doc__empty {
+    color: var(--p4m-color-text-muted);
+    font-style: italic;
+  }
+
+  @media (max-width: 860px) {
+    .docs-doc__paper {
+      padding: var(--p4m-space-20) var(--p4m-space-16);
+    }
+
+    .docs-doc__title {
+      font-size: var(--p4m-font-size-24);
+    }
+  }
+}

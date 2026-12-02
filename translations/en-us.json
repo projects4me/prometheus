@@ -1513,6 +1513,15 @@
         "welcome": {
           "title": "Welcome to Docs",
           "message": "Write and keep your project's documents here. Docs you create appear in the list."
+        },
+        "notfound": "This doc doesn't exist or was deleted.",
+        "back": "Back to Docs",
+        "doc": {
+          "error": "The doc could not be loaded.",
+          "locked": "Locked",
+          "unlocked": "Not locked",
+          "edited": "edited {time}",
+          "nocontent": "This doc has no content yet."
         }
       },
       "wiki": {
