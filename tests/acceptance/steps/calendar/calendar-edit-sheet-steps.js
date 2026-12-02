@@ -5,7 +5,7 @@ import { waitForModalClosed } from '../common-steps/modal-steps';
 const SHEET = '[data-test-issue-edit-sheet]';
 
 /** The bar of the issue with this subject, found by its text. */
-function barOf(subject) {
+export function barOf(subject) {
     return [...document.querySelectorAll('[data-test-calendar-bar]')].find((bar) => bar.textContent.includes(subject));
 }
 

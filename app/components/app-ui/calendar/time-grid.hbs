@@ -1,9 +1,12 @@
+{{! A drag starts on pointerdown; it follows pointermove and ends on pointerup (see utils/calendar/event-drag.js). }}
+{{! template-lint-disable no-pointer-down-event-binding }}
 <div
-  class="app-ui-calendar-time-grid app-ui-calendar-time-grid--{{if (eq this.dayCount 1) 'day' 'week'}}"
+  class="app-ui-calendar-time-grid app-ui-calendar-time-grid--{{if (eq this.dayCount 1) 'day' 'week'}} {{if this.drag.isDragging 'app-ui-calendar-time-grid--dragging'}}"
   role="group"
   aria-label={{this.label}}
   style={{this.style}}
   data-test-calendar-time-grid={{this.label}}
+  {{on "pointerdown" this.drag.start}}
   ...attributes
 >
   <div class="app-ui-calendar-time-grid__row app-ui-calendar-time-grid__head">
@@ -12,8 +15,10 @@
       <div
         class="app-ui-calendar-time-grid__day-head
           {{if day.isWeekend 'app-ui-calendar-time-grid__day-head--weekend'}}
-          {{if day.isToday 'app-ui-calendar-time-grid__day-head--today'}}"
+          {{if day.isToday 'app-ui-calendar-time-grid__day-head--today'}}
+          {{if (eq day.date this.drag.dropDate) 'app-ui-calendar-time-grid__column--drop-target'}}"
         aria-current={{if day.isToday "date"}}
+        data-calendar-drop={{day.date}}
         data-test-calendar-time-grid-day={{day.date}}
       >
         <span class="app-ui-calendar-time-grid__weekday">{{day.weekday}}</span>
@@ -27,14 +32,20 @@
       <div
         class="app-ui-calendar-time-grid__all-day-cell
           {{if day.isWeekend 'app-ui-calendar-time-grid__column--weekend'}}
-          {{if day.isToday 'app-ui-calendar-time-grid__column--today'}}"
+          {{if day.isToday 'app-ui-calendar-time-grid__column--today'}}
+          {{if (eq day.date this.drag.dropDate) 'app-ui-calendar-time-grid__column--drop-target'}}"
+        data-calendar-drop={{day.date}}
         data-test-calendar-time-grid-all-day={{day.date}}
       >
         {{#each day.allDay key="event.id" as |chip|}}
           <AppUi::Button
             @variant="link"
-            class="app-ui-calendar-time-grid__chip app-ui-calendar-time-grid__event--{{chip.tint}}"
+            class="app-ui-calendar-time-grid__chip app-ui-calendar-time-grid__event--{{chip.tint}}
+              {{if chip.movable 'app-ui-calendar-time-grid__event--movable'}}
+              {{if chip.event.saving 'app-ui-calendar-time-grid__event--saving'}}
+              {{if (eq chip.event.id this.drag.event.id) 'app-ui-calendar-time-grid__event--dragging'}}"
             @onClick={{fn this.selectEvent chip.event}}
+            data-calendar-event={{chip.event.id}}
             {{tooltip chip.tooltip}}
             data-test-calendar-time-grid-chip={{chip.event.id}}
           >
@@ -57,7 +68,9 @@
       <div
         class="app-ui-calendar-time-grid__column
           {{if day.isWeekend 'app-ui-calendar-time-grid__column--weekend'}}
-          {{if day.isToday 'app-ui-calendar-time-grid__column--today'}}"
+          {{if day.isToday 'app-ui-calendar-time-grid__column--today'}}
+          {{if (eq day.date this.drag.dropDate) 'app-ui-calendar-time-grid__column--drop-target'}}"
+        data-calendar-drop={{day.date}}
         data-test-calendar-time-grid-column={{day.date}}
       >
         {{#each this.hours key="hour"}}
@@ -68,9 +81,13 @@
             @variant="link"
             class="app-ui-calendar-time-grid__block app-ui-calendar-time-grid__event--{{block.tint}}
               {{if block.startsBefore 'app-ui-calendar-time-grid__block--continues-before'}}
-              {{if block.endsAfter 'app-ui-calendar-time-grid__block--continues-after'}}"
+              {{if block.endsAfter 'app-ui-calendar-time-grid__block--continues-after'}}
+              {{if block.movable 'app-ui-calendar-time-grid__event--movable'}}
+              {{if block.event.saving 'app-ui-calendar-time-grid__event--saving'}}
+              {{if (eq block.event.id this.drag.event.id) 'app-ui-calendar-time-grid__event--dragging'}}"
             style={{block.style}}
             @onClick={{fn this.selectEvent block.event}}
+            data-calendar-event={{block.event.id}}
             {{tooltip block.tooltip}}
             data-test-calendar-time-grid-block={{block.event.id}}
             data-test-calendar-time-grid-block-start={{block.start}}
@@ -95,4 +112,7 @@
       </div>
     {{/each}}
   </div>
+  {{#if this.drag.isDragging}}
+    <div class="app-ui-calendar-time-grid__ghost" style={{this.ghostStyle}} aria-hidden="true" data-test-calendar-drag-ghost>{{this.ghostText}}</div>
+  {{/if}}
 </div>

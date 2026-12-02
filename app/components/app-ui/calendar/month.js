@@ -12,6 +12,7 @@ import { MONTH_LANES, monthLayout } from 'prometheus/utils/calendar/month-layout
 import { issueStatusLabel } from 'prometheus/utils/issue-status/label';
 import { eventTint } from 'prometheus/utils/calendar/status-tint';
 import { formatCalendarDate } from 'prometheus/utils/calendar/format-date';
+import CalendarEventDrag, { isMovableEvent } from 'prometheus/utils/calendar/event-drag';
 
 /**
  * The keys that move between days, and by how many days.
@@ -32,6 +33,11 @@ const ARROW_STEPS = Object.freeze({ ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, A
  * Data in, events out: it takes the events of `utils/calendar/events.js` and calls `@onSelectEvent(event)` when a
  * bar or a popover row is chosen and `@onSelectDay(date)` when a day without events is chosen.
  *
+ * Drag: with `@onMoveEvent`, an issue bar that is not read-only can be dragged with the mouse to another day cell;
+ * a ghost follows the pointer, the target day is highlighted and Esc cancels. The drop calls
+ * `@onMoveEvent(event, days)` with the days between the day pressed and the day dropped on (see
+ * `utils/calendar/event-drag.js`); a short press stays a click.
+ *
  * Keyboard: the grid is one tab stop; arrow keys move between days (into the months around), Home and End go to the
  * row's Monday and Sunday; Enter or Space on a day with events opens the popover of the day, on a day without events
  * selects the day.
@@ -41,7 +47,7 @@ const ARROW_STEPS = Object.freeze({ ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, A
  * @extends Glimmer.Component
  *
  * @example
- * <AppUi::Calendar::Month @date="2026-11-15" @events={{this.events}} @onSelectEvent={{this.open}} @onSelectDay={{this.add}} />
+ * <AppUi::Calendar::Month @date="2026-11-15" @events={{this.events}} @onSelectEvent={{this.open}} @onSelectDay={{this.add}} @onMoveEvent={{this.move}} />
  */
 export default class AppUiCalendarMonthComponent extends Component {
 	/**
@@ -63,6 +69,44 @@ export default class AppUiCalendarMonthComponent extends Component {
 	 * @private
 	 */
 	@tracked focusedDate = null;
+
+	/**
+	 * Dragging a bar to another day.
+	 *
+	 * @property drag
+	 * @type CalendarEventDrag
+	 * @for AppUiCalendarMonthComponent
+	 * @public
+	 */
+	drag = new CalendarEventDrag(this, {
+		findEvent: (id) => this.findEvent(id),
+		moveHandler: () => this.args.onMoveEvent
+	});
+
+	/**
+	 * The ghost's place at the pointer while dragging.
+	 *
+	 * @property ghostStyle
+	 * @type SafeString
+	 * @for AppUiCalendarMonthComponent
+	 * @public
+	 */
+	get ghostStyle() {
+		// Numbers only, so the style is safe
+		return htmlSafe(`--app-ui-calendar-month-ghost-x: ${Number(this.drag.x)}px; --app-ui-calendar-month-ghost-y: ${Number(this.drag.y)}px;`);
+	}
+
+	/**
+	 * The text of the dragged event, for the ghost.
+	 *
+	 * @property ghostText
+	 * @type String
+	 * @for AppUiCalendarMonthComponent
+	 * @public
+	 */
+	get ghostText() {
+		return this.drag.event ? this.eventText(this.drag.event) : '';
+	}
 
 	/**
 	 * Today, `YYYY-MM-DD`: `@today` or the viewer's today.
@@ -175,6 +219,9 @@ export default class AppUiCalendarMonthComponent extends Component {
 	 */
 	@action
 	onClick(domEvent) {
+		if (this.drag.consumeClick()) {
+			return;
+		}
 		let target = domEvent.target;
 		let bar = target.closest?.('[data-calendar-event]');
 		if (bar) {
@@ -312,6 +359,7 @@ export default class AppUiCalendarMonthComponent extends Component {
 			tooltip: this.eventTooltip(event),
 			tint: eventTint(event),
 			showAssignee: event.kind === 'issue' && Boolean(event.assignee) && segment.span > 1,
+			movable: Boolean(this.args.onMoveEvent) && isMovableEvent(event),
 			// Numbers only, so the style is safe
 			style: htmlSafe(
 				`--app-ui-calendar-month-column: ${Number(segment.column)}; --app-ui-calendar-month-span: ${Number(segment.span)}; --app-ui-calendar-month-lane: ${Number(segment.lane) + 2};`

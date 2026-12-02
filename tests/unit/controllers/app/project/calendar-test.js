@@ -145,4 +145,82 @@ module('Unit | Controller | app/project/calendar', function (hooks) {
 		assert.strictEqual(this.queries.length, 2);
 		assert.strictEqual(this.controller.loadError, null);
 	});
+
+	module('moving a dragged issue', function (hooks) {
+		hooks.beforeEach(async function () {
+			this.toasts = [];
+			let toasts = this.toasts;
+			Object.defineProperty(this.controller, 'toasts', {
+				value: {
+					show(options) {
+						let toast = { shown: [options.kind], update: (next) => toast.shown.push(next.kind) };
+						toasts.push(toast);
+						return toast;
+					}
+				},
+				configurable: true
+			});
+			this.saved = defer();
+			let saved = this.saved;
+			this.issue = {
+				id: '1',
+				issueNumber: '7',
+				subject: 'Login',
+				startDate: '2026-11-30',
+				endDate: '2026-12-02',
+				rolledBack: false,
+				setProperties(values) {
+					Object.assign(this, values);
+				},
+				save: () => saved.promise,
+				rollbackAttributes() {
+					this.rolledBack = true;
+					this.startDate = '2026-11-30';
+					this.endDate = '2026-12-02';
+				}
+			};
+			this.issues = [this.issue];
+			this.controller.date = '2026-12-02';
+			await this.controller.load();
+		});
+
+		test('both dates shift by the days, keeping the length, and the issue is saved with a toast', async function (assert) {
+			let event = this.controller.events.find((e) => e.id === 'issue-1');
+			let moving = this.controller.moveEvent(event, 3);
+
+			assert.strictEqual(this.issue.startDate, '2026-12-03');
+			assert.strictEqual(this.issue.endDate, '2026-12-05');
+			assert.true(this.controller.events.find((e) => e.id === 'issue-1').saving, 'the event shows it is saving');
+
+			this.saved.resolve();
+			await moving;
+			assert.deepEqual(this.toasts[0].shown, ['info', 'success']);
+			assert.false(this.issue.rolledBack);
+			assert.notOk(this.controller.events.find((e) => e.id === 'issue-1').saving);
+		});
+
+		test('a failed save restores the dates and shows an error toast', async function (assert) {
+			let event = this.controller.events.find((e) => e.id === 'issue-1');
+			let moving = this.controller.moveEvent(event, -2);
+			this.saved.reject(new Error('422'));
+			await moving;
+
+			assert.true(this.issue.rolledBack);
+			assert.strictEqual(this.issue.startDate, '2026-11-30');
+			assert.strictEqual(this.issue.endDate, '2026-12-02');
+			assert.deepEqual(this.toasts[0].shown, ['info', 'error']);
+			assert.notOk(this.controller.events.find((e) => e.id === 'issue-1').saving);
+		});
+
+		test('milestones, read-only events and a zero shift save nothing', async function (assert) {
+			let milestone = this.controller.events.find((e) => e.kind === 'milestone');
+			let event = this.controller.events.find((e) => e.id === 'issue-1');
+			await this.controller.moveEvent(milestone, 2);
+			await this.controller.moveEvent({ ...event, readOnly: true }, 2);
+			await this.controller.moveEvent(event, 0);
+
+			assert.strictEqual(this.toasts.length, 0);
+			assert.strictEqual(this.issue.startDate, '2026-11-30');
+		});
+	});
 });

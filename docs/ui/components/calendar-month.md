@@ -15,8 +15,8 @@ continue on the next week row; milestones show on their due day; three lanes per
 | `AppUi::Calendar::Month` | `app/components/app-ui/calendar/month.js`; lanes and overflow in `app/utils/calendar/month-layout.js` | [`public/ui-docs/app-ui-calendar-month.md`](../../../public/ui-docs/app-ui-calendar-month.md) |
 
 > Built in aprom-5206 (Component Library: Display → Calendar::Month). Visual target:
-> [`img/calendar-desktop.png`](../screens/issues/img/calendar-desktop.png). Drag, the + on a day and the page wiring
-> come with their own issues.
+> [`img/calendar-desktop.png`](../screens/issues/img/calendar-desktop.png). Drag came with aprom-5212; the + on a day comes
+> with its own issue.
 
 ## Options
 
@@ -27,6 +27,12 @@ continue on the next week row; milestones show on their due day; three lanes per
 | `@events` | events of `utils/calendar/events.js` | `[]` |
 | `@onSelectEvent` | action(event): a bar or a popover row | — |
 | `@onSelectDay` | action(date): a day without events | — |
+| `@onMoveEvent` | action(event, days): an issue bar dragged to another day; without it nothing drags | — |
+
+Drag (desktop, mouse or pen; aprom-5212): a bar of an issue that is not read-only or saving starts dragging after a
+few pixels, so a click still opens it. A ghost follows the pointer, the day cell under it is highlighted and Esc
+cancels; the drop gives the days between the day pressed and the day dropped on. Milestones never drag. The pointer
+logic is shared with the time grid in `app/utils/calendar/event-drag.js`.
 
 ## Built from
 

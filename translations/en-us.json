@@ -2922,7 +2922,12 @@
         },
         "empty": "Nothing is scheduled in this range. Issues and milestones with dates show up here.",
         "error": "Couldn't load the calendar",
-        "retry": "Try again"
+        "retry": "Try again",
+        "move": {
+          "saving": "Moving issue #{issueNumber}...",
+          "saved": "Issue #{issueNumber} moved to {dates}",
+          "failed": "Couldn't move issue #{issueNumber}. It is back on its dates."
+        }
       },
       "gantt": {
         "title": "Gantt",

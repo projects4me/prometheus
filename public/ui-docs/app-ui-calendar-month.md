@@ -22,6 +22,7 @@ Data in, events out: the component never loads anything. The page maps its issue
 |---|---|
 | @onSelectEvent | the event of the bar clicked or the popover row chosen |
 | @onSelectDay | the `YYYY-MM-DD` of a day without events that was clicked or activated with Enter |
+| @onMoveEvent | `(event, days)`: an issue bar was dragged to another day; the days between the day pressed and the day dropped on. Without it nothing drags. Esc cancels a drag. |
 
 ## Do and Avoid
 

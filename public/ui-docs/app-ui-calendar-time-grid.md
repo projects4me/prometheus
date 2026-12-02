@@ -24,6 +24,7 @@ Data in, events out: the component never loads anything. The page maps its issue
 | Callback | Payload |
 |---|---|
 | @onSelectEvent | the event of the block or all-day chip chosen |
+| @onMoveEvent | `(event, days)`: an issue block or chip was dragged to another day column (the hours are ignored). Without it nothing drags. Esc cancels a drag. |
 
 ## Do and Avoid
 

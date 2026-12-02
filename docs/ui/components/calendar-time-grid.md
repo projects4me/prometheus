@@ -17,7 +17,7 @@ Gantt shows.
 
 > Built in aprom-5208 (Component Library: Display → Calendar::TimeGrid). Visual target: the header row, borders and
 > today circle of [`img/calendar-desktop.png`](../screens/issues/img/calendar-desktop.png); the Gaia attachment
-> `cal-week` is a layout guide only. Drag, the + per day and the page wiring come with their own issues.
+> `cal-week` is a layout guide only. Drag came with aprom-5212; the + per day comes with its own issue.
 
 ## Options
 
@@ -30,6 +30,10 @@ Gantt shows.
 | `@blocksLinks` | `{ sourceId, targetId }` issue record ids (`blocksLinks` of `utils/calendar/queries.js`) | `[]` |
 | `@estimates` | `Map` or object, issue record id → estimated hours | none |
 | `@onSelectEvent` | action(event): a block or an all-day chip | — |
+| `@onMoveEvent` | action(event, days): an issue block or chip dragged to another day column; without it nothing drags | — |
+
+Drag (desktop, mouse or pen; aprom-5212): as in the month grid (`app/utils/calendar/event-drag.js`); the drop target is
+the day column, its header or its all-day cell, and the height is ignored: the hours come from the plan.
 
 ## Planning
 

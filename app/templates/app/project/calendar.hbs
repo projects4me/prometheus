@@ -59,9 +59,9 @@
           {{else if this.useAgenda}}
             <AppUi::Calendar::Agenda @date={{this.activeDate}} @events={{this.events}} @onSelectEvent={{this.openEvent}} />
           {{else if (eq this.activeView "month")}}
-            <AppUi::Calendar::Month @date={{this.activeDate}} @events={{this.events}} @onSelectEvent={{this.openEvent}} />
+            <AppUi::Calendar::Month @date={{this.activeDate}} @events={{this.events}} @onSelectEvent={{this.openEvent}} @onMoveEvent={{this.moveEvent}} />
           {{else}}
-            <AppUi::Calendar::TimeGrid @days={{if (eq this.activeView "week") 7 1}} @date={{this.activeDate}} @events={{this.events}} @onSelectEvent={{this.openEvent}} />
+            <AppUi::Calendar::TimeGrid @days={{if (eq this.activeView "week") 7 1}} @date={{this.activeDate}} @events={{this.events}} @onSelectEvent={{this.openEvent}} @onMoveEvent={{this.moveEvent}} />
           {{/if}}
         </div>
       </:body>
