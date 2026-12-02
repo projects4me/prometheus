@@ -8,6 +8,9 @@
     <:body>
       {{#if this.forgetPassword}}
         <h1 class="auth-page__title">{{t "views.signin.forgetPassword.heading"}}</h1>
+        {{#if this.resetLinkExpired}}
+          <AppUi::Callout @variant="info" data-reset-link-expired>{{t "views.signin.forgetPassword.linkExpired"}}</AppUi::Callout>
+        {{/if}}
         <p class="auth-page__subtitle">{{t "views.signin.forgetPassword.message"}}</p>
 
         <FormFields::FieldText

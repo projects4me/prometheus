@@ -6,7 +6,8 @@ import steps from '../steps';
 import Context from '../../../../mirage/yadda-context/context';
 import { currentSession } from 'prometheus/tests/helpers/session';
 import ENV from 'prometheus/config/environment';
-import { click, currentURL, fillIn, settled, visit } from '@ember/test-helpers';
+import { click, currentURL, fillIn, find, settled, visit } from '@ember/test-helpers';
+import { Response } from 'miragejs';
 
 /**
  * #UNCOMMON steps for auth-flows.feature only. Loaded through ember-cli-yadda
@@ -29,6 +30,14 @@ export default function (assert) {
 			user.update({ aclPermissions: server.schema.userpermissions.all() });
 			new Context().set('currentUser', user);
 			assert.equal(user.email, email, `User ${userId} has an active account for ${email}`);
+		})
+		.given('The API rejects the reset token with a 401', async function () {
+			server.get('/resetpassword', () => new Response(401, {}, { valid: 'false' }));
+			assert.ok(true, 'The reset token check answers 401');
+		})
+		.when('User opens the reset password link with an invalid token', async function () {
+			await visit('/reset-password?token=expired-token');
+			assert.ok(true, 'User opened the reset link');
 		})
 		.when('User signs in through the form with email $email and password $password', async function (email, password) {
 			await fillIn('input[data-signin-email]', email);
@@ -72,6 +81,12 @@ export default function (assert) {
 		})
 		.then('User is sent to the signin route', async function () {
 			assert.equal(currentURL(), '/signin', 'User is sent to /signin');
+		})
+		.then('The expired reset link message is shown', async function () {
+			assert.ok(find('[data-reset-link-expired]'), 'The expired-link callout is visible');
+		})
+		.then('The reset link request form is open', async function () {
+			assert.ok(find('[data-reset-password-btn]'), 'The request step is open');
 		})
 		.then('The session is authenticated', async function () {
 			assert.ok(currentSession().isAuthenticated, 'Session is authenticated');

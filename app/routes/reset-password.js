@@ -5,6 +5,7 @@
 import Route from '@ember/routing/route';
 import ENV from "prometheus/config/environment";
 import { service } from "@ember/service";
+import { getOwner } from "@ember/owner";
 
 /**
  * The reset password route.
@@ -33,7 +34,10 @@ export default class ResetPasswordRoute extends Route {
     async beforeModel(transition) {
         const token = transition.to.queryParams.token;
 
-        await this.validateResetToken(token)
+        if (!(await this.validateResetToken(token))) {
+            this.showExpiredLink();
+            return this.router.transitionTo('signin');
+        }
         this.resetToken = token;
     }
 
@@ -49,10 +53,22 @@ export default class ResetPasswordRoute extends Route {
     }
 
     /**
-     * This function is used to validate the reset token. If token is invalid then
-     * it will redirect the user to the signin route.
-     * 
-     * @param {String} token 
+     * Opens the request step on sign in with the expired-link callout.
+     *
+     * @method showExpiredLink
+     */
+    showExpiredLink() {
+        const controller = getOwner(this).lookup('controller:signin');
+        controller.forgetPassword = true;
+        controller.resetLinkExpired = true;
+    }
+
+    /**
+     * Validates the reset token. Any failure (401, bad body, network error)
+     * counts as an invalid token.
+     *
+     * @param {String} token
+     * @return {Promise<Boolean>} whether the token is valid
      */
     async validateResetToken(token) {
         const queryParams = new URLSearchParams({
@@ -62,17 +78,23 @@ export default class ResetPasswordRoute extends Route {
 
         let url = `${ENV.api.host}/api/v${ENV.api.version}/resetpassword?${queryParams}`;
 
-        let response = await fetch(url, {
-            method: 'GET',
-            headers: {
-                'Content-Type': 'application/json',
+        try {
+            const response = await fetch(url, {
+                method: 'GET',
+                headers: {
+                    'Content-Type': 'application/json',
+                }
+            });
+
+            if (!response.ok) {
+                return false;
             }
-        });
 
-        let jsonResponse = await response.json();
+            const jsonResponse = await response.json();
 
-        if (jsonResponse.valid !== 'true') {
-            this.router.transitionTo('signin');
+            return jsonResponse.valid === 'true';
+        } catch {
+            return false;
         }
     }
 }
