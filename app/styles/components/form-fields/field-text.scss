@@ -97,13 +97,13 @@
   }
 
   &:focus {
-    border-color: var(--p4m-color-brand);
+    border-color: var(--p4m-color-text-muted);
     outline: 0;
   }
 
   &:focus-visible {
     outline: var(--p4m-border-width-2) solid var(--p4m-color-brand);
-    outline-offset: 1px;
+    outline-offset: 2px;
   }
 
   &[readonly] {
