@@ -15,11 +15,11 @@ export default function (assert) {
       throw new Error('Only "backlog" is supported for this step. Use dedicated steps for milestone tabs.');
     })
     .when('Mark as complete checkbox is visible', async function () {
-      let el = find('.task-board__complete');
+      let el = find('.task-board__pane--open .task-board__complete');
       assert.ok(el, 'Mark as complete button is visible');
     })    
     .then('Mark as complete checkbox is not visible', async function () {
-      let el = find('.task-board__complete');
+      let el = find('.task-board__pane--open .task-board__complete');
       assert.strictEqual(!!el, false, 'Mark as complete button should not be visible');
     })
     .then('Mark as complete checkbox is unchecked', async function () {
@@ -27,7 +27,7 @@ export default function (assert) {
       assert.ok(true, 'Button state check not applicable');
     })
     .when('User clicks Mark as complete checkbox', async function () {
-      let el = find('.task-board__complete');
+      let el = find('.task-board__pane--open .task-board__complete');
       let ctx = new Context();
       ctx.set('milestoneToComplete', server.schema.milestones.find(1).name);
       await click(el);

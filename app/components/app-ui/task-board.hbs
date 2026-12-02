@@ -28,36 +28,6 @@
             {{t "views.app.board.milestone.create"}}
           </AppUi::Button>
         </:tabs>
-        <:tools>
-          {{#if this.activeMilestone}}
-            <div class="task-board__progress" data-milestone-progress>
-              <div class="task-board__progress-row">
-                <AppUi::StatTile::Progress
-                  @value={{this.milestoneProgress}}
-                  @label={{t "views.app.project.detail.milestone.progress" closed=this.completedIssuesCount total=this.activeMilestone.issues.length}}
-                  class="task-board__progress-bar"
-                />
-                <span class="task-board__progress-value">{{this.milestoneProgress}}%</span>
-              </div>
-              <div class="task-board__progress-meta">
-                <span data-milestone-count>{{this.completedIssuesCount}}/{{this.activeMilestone.issues.length}} {{t "global.module.plural.issue"}}</span>
-                {{#if (and this.activeMilestone.startDate this.activeMilestone.endDate (not-eq this.activeMilestone.milestoneType "backlog"))}}
-                  <span data-milestone-dates>{{date-format this.activeMilestone.startDate "Do MMM. YYYY"}} - {{date-format this.activeMilestone.endDate "Do MMM. YYYY"}}</span>
-                {{/if}}
-              </div>
-            </div>
-            {{#if (not-eq this.activeMilestone.milestoneType "backlog")}}
-              <AppUi::Button
-                class="task-board__complete"
-                @onClick={{this.toggleMarkMilestoneAsComplete}}
-                title={{t "views.app.board.milestone.markComplete.confirm"}}
-              >
-                <AppUi::Icon @name="check" />
-                {{t "views.app.board.milestone.markComplete.confirm"}}
-              </AppUi::Button>
-            {{/if}}
-          {{/if}}
-        </:tools>
         <:panes></:panes>
       </AppUi::Tabs>
     </:top>
@@ -106,6 +76,7 @@
           @search={{@search}}
           @getMilestoneProgress={{@getMilestoneProgress}}
           @getCompletedIssuesCount={{@getCompletedIssuesCount}}
+          @onComplete={{this.toggleMarkMilestoneAsComplete}}
         />
       </div>
     {{/each}}

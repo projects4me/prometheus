@@ -17,6 +17,47 @@
   margin-bottom: var(--p4m-space-8);
   color: var(--p4m-color-text-muted);
   font-size: var(--p4m-font-size-small);
+  align-items: center;
+}
+
+// Right side of the totals line: progress, dates, Complete milestone. Phones wrap it into rows.
+.task-board__totals-end {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--p4m-space-4) var(--p4m-space-16);
+  margin-left: auto;
+}
+
+.task-board__progress {
+  display: flex;
+  align-items: center;
+  gap: var(--p4m-space-8);
+}
+
+.task-board__progress-bar {
+  flex: 0 0 auto;
+  width: 11.25rem;
+}
+
+.task-board__progress-value {
+  font-weight: var(--p4m-font-weight-medium);
+}
+
+@media (max-width: 600px) {
+  .task-board__totals-end {
+    flex: 1 0 100%;
+    margin-left: 0;
+  }
+
+  .task-board__progress {
+    flex: 1 0 100%;
+  }
+
+  .task-board__progress-bar {
+    flex: 1 1 auto;
+    width: auto;
+  }
 }
 
 .task-board__lanes {

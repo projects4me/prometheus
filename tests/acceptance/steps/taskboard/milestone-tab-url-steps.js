@@ -30,7 +30,7 @@ export default function (assert) {
       await visit(currentURL());
     })
     .when('User clicks Mark as complete checkbox', async function () {
-      await click('.task-board__complete');
+      await click('.task-board__pane--open .task-board__complete');
     })
     .then('The "$key" milestone tab is open', function (key) {
       let tab = find(`[data-milestone-tab][data-milestone-id="${key}"]`);
