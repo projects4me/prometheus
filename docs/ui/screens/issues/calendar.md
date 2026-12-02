@@ -141,8 +141,9 @@ event bar have no component today (see New).
   failure the event snaps back and an error toast shows. **Milestones and other-project events can't be dragged.**
   The keyboard alternative is the edit sheet's shift buttons.
 - **+ on a day:** opens the shared add-issue dialog with start and end date set to that day.
-- "+N more": opens a popover ([Dropdown](../../components/dropdown.md)) anchored to the cell with every event of that
-  day; Esc closes it and returns focus.
+- "+N more": opens a popover ([Dropdown](../../components/dropdown.md)) anchored to the cell: the day and its total, a
+  filter, the segments Due today / Starts today / Ongoing and the events grouped by status (see
+  [Day popover](../../components/calendar-month.md)); Esc closes it and returns focus.
 - **Calendars:** ticking or unticking loads or drops that project and updates `?also=`.
 - Keyboard: arrow keys move between day cells; Enter on a cell with events opens its popover.
 

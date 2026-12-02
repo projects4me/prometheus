@@ -1,0 +1,99 @@
+// AppUi::Calendar::DayPopover (app/components/app-ui/calendar/day-popover.hbs): the "+N more" popover of the month
+// view. A column: header, filter, segments and footer stay; only the list scrolls (aprom-5253).
+.app-ui-calendar-day-popover {
+  display: flex;
+  flex-direction: column;
+  gap: var(--p4m-space-6);
+  box-sizing: border-box;
+  width: var(--p4m-space-280);
+  max-width: calc(100vw - var(--p4m-space-20));
+  max-height: min(var(--p4m-space-280), calc(100vh - var(--p4m-space-40)));
+
+  &__head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--p4m-space-6);
+  }
+
+  &__heading {
+    min-width: 0;
+  }
+
+  &__title,
+  &__total {
+    margin: var(--p4m-space-0);
+  }
+
+  &__title {
+    color: var(--p4m-color-text);
+    font-weight: var(--p4m-font-weight-600);
+  }
+
+  &__total,
+  &__footer {
+    color: var(--p4m-color-text-muted);
+    font-size: var(--p4m-font-size-12);
+  }
+
+  &__segments {
+    display: flex;
+    flex: 0 0 auto;
+
+    > * {
+      flex: 1 1 0;
+      min-width: 0;
+    }
+  }
+
+  &__list {
+    overflow-y: auto;
+    flex: 1 1 auto;
+    min-height: var(--p4m-space-60);
+    overscroll-behavior: contain;
+
+    .app-ui-empty-state {
+      padding: var(--p4m-space-10) var(--p4m-space-8);
+    }
+  }
+
+  &__group-title {
+    margin: var(--p4m-space-6) var(--p4m-space-0) var(--p4m-space-2);
+    color: var(--p4m-color-text-muted);
+    font-size: var(--p4m-font-size-12);
+    font-weight: var(--p4m-font-weight-medium);
+  }
+
+  &__rows {
+    margin: var(--p4m-space-0);
+    padding: var(--p4m-space-0);
+    list-style: none;
+  }
+
+  &__row {
+    display: flex;
+    align-items: center;
+    gap: var(--p4m-space-6);
+    min-width: 0;
+    padding: var(--p4m-space-3) var(--p4m-space-0);
+  }
+
+  &__row-icon {
+    color: var(--p4m-color-status-feedback);
+  }
+
+  &__row-text {
+    overflow: hidden;
+    flex: 1 1 auto;
+    min-width: 0;
+    text-align: left;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__footer {
+    flex: 0 0 auto;
+    min-height: var(--p4m-space-15);
+    margin: var(--p4m-space-0);
+  }
+}
