@@ -1,0 +1,33 @@
+## Overview
+
+`AppUi::Calendar::TimeGrid` draws the Week and Day views of the calendar (`docs/ui/screens/issues/calendar.md`): a header row with the days (today's number in the accent circle), an all-day row, then a time grid from 09:00 to 18:00 with the hours in a left gutter. `@days` 7 shows Monday to Sunday of `@date`; 1 shows `@date` alone. Weekend columns are muted and today's column is tinted.
+
+- **Blocks**: an issue is drawn at its planned working hours, the planning the Gantt shows on its Hours scale (`utils/gantt/schedule.js`): its window runs from its start day 09:00 to its end day 18:00; it lasts its estimate (or, unestimated, its share of the window) and starts no earlier than the issues blocking it end. Work planned over several days is one block per day, flat on the side where it goes on. A block shows "#N subject", then the status, the assignee's avatar and the milestone, as far as it is tall enough; the tooltip has the full text, the dates and the planned hours.
+- **All-day row**: milestones on their due day ("<name> due", flag icon) and issues the plan has no hours for.
+- **Overlaps**: blocks that overlap sit side by side and share the column width (`utils/calendar/time-layout.js`).
+
+Data in, events out: the component never loads anything. The page maps its issues and milestones with `calendarEvents` (`utils/calendar/events.js`), loads the blocks links with `blocksLinksQuery` and maps them with `blocksLinks` (`utils/calendar/queries.js`), and passes the estimates in hours.
+
+## Arguments
+
+| Argument | Type | Default | Meaning |
+|---|---|---|---|
+| @days | Number | `7` | `7` for the week of `@date`, `1` for the day |
+| @date | String | today | The day, or any day of the week, `YYYY-MM-DD` |
+| @today | String | the viewer's today | Today, for the tinted column and the accent circle |
+| @events | Array | `[]` | The events of `utils/calendar/events.js` |
+| @blocksLinks | Array | `[]` | `{ sourceId, targetId }` issue record ids: the source blocks the target |
+| @estimates | Map or Object | none | Issue record id → estimated hours |
+
+## Events
+
+| Callback | Payload |
+|---|---|
+| @onSelectEvent | the event of the block or all-day chip chosen |
+
+## Do and Avoid
+
+- Pass the same links and estimates as the Gantt, so a block sits where the Gantt's Hours scale puts the bar.
+- Put it in a box with no padding: it draws its own borders between days.
+- Avoid using it below 860px: the calendar shows the agenda list there.
+- Drag, the + per day and the page wiring are not part of this component.

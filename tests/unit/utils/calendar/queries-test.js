@@ -1,5 +1,5 @@
 import { module, test } from 'qunit';
-import { issueRangeQuery, milestoneRangeQuery } from 'prometheus/utils/calendar/queries';
+import { blocksLinks, blocksLinksQuery, issueRangeQuery, milestoneRangeQuery } from 'prometheus/utils/calendar/queries';
 
 const RANGE = { first: '2026-10-26', last: '2026-12-06' };
 
@@ -36,5 +36,23 @@ module('Unit | Utility | calendar/queries', function () {
 			order: 'ASC',
 			limit: -1
 		});
+	});
+
+	test('blocks links: of the project as source or target, filtered by type on the server, no rels', function (assert) {
+		assert.deepEqual(blocksLinksQuery('5'), {
+			query: '((Issuelink.type : blocks) AND ((Issuelink.projectId : 5) OR (Issuelink.targetProjectId : 5)))',
+			limit: -1
+		});
+	});
+
+	test('blocks links: maps the blocks links to source and target issue ids, skipping other types and missing ids', function (assert) {
+		let links = [
+			{ type: 'blocks', sourceIssueId: 1, targetIssueId: '2' },
+			{ type: 'relates', sourceIssueId: '3', targetIssueId: '4' },
+			{ type: 'blocks', sourceIssueId: null, targetIssueId: '5' },
+			null
+		];
+		assert.deepEqual(blocksLinks(links), [{ sourceId: '1', targetId: '2' }]);
+		assert.deepEqual(blocksLinks(null), []);
 	});
 });

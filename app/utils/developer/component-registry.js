@@ -251,6 +251,16 @@ export const ENTRIES = [
         doc: 'app-ui-calendar-agenda.md'
     },
     {
+        name: 'calendar-time-grid',
+        label: 'Calendar::TimeGrid',
+        group: 'Display',
+        status: 'experimental',
+        summary: 'AppUi::Calendar::TimeGrid, the Week and Day views of the calendar: a 09:00 to 18:00 time grid with issues as blocks at their planned working hours (the planning the Gantt shows), one block per day, milestones and unplaced issues in an all-day row, overlapping blocks side by side.',
+        usedIn: [],
+        demo: 'developer/demos/calendar-time-grid',
+        doc: 'app-ui-calendar-time-grid.md'
+    },
+    {
         name: 'stat-tile',
         label: 'StatTile',
         group: 'Display',

@@ -8,6 +8,7 @@ import { action } from '@ember/object';
 import { service } from '@ember/service';
 import { agendaRows } from 'prometheus/utils/calendar/agenda';
 import { toCalendarDate, today } from 'prometheus/utils/calendar/range';
+import { formatCalendarDate } from 'prometheus/utils/calendar/format-date';
 
 /**
  * The phone view of the calendar (860px or less): a list of the month's events instead of the grid. One row per
@@ -129,8 +130,6 @@ export default class AppUiCalendarAgendaComponent extends Component {
 	 * @private
 	 */
 	format(date, options) {
-		let [year, month, day] = date.split('-').map(Number);
-		let locale = this.intl.primaryLocale || 'en-us';
-		return new Intl.DateTimeFormat(locale, { ...options, timeZone: 'UTC' }).format(new Date(Date.UTC(year, month - 1, day)));
+		return formatCalendarDate(this.intl.primaryLocale || 'en-us', date, options);
 	}
 }

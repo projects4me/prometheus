@@ -1,0 +1,13 @@
+// AppUi::Calendar::TimeGrid demo (app/components/developer/demos/calendar-time-grid.hbs). Owner: aprom-5208.
+
+.developer {
+  .developer-calendar-time-grid-demo {
+    overflow: hidden;
+    border: var(--p4m-border-width-1) solid var(--p4m-color-border);
+    border-radius: var(--p4m-radius-card);
+  }
+
+  .developer-calendar-time-grid-demo__note {
+    color: var(--p4m-color-text-muted);
+  }
+}

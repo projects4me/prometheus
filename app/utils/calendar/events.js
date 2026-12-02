@@ -55,7 +55,7 @@ export function issueEvent(issue, { projectCode = null, issuesEditable = false }
 	}
 	let number = Number(read(issue, 'issueNumber'));
 	return {
-		id: `issue-${read(issue, 'id')}`,
+		id: issueEventId(read(issue, 'id')),
 		kind: 'issue',
 		number: Number.isFinite(number) ? number : null,
 		subject: read(issue, 'subject') ?? '',
@@ -67,6 +67,17 @@ export function issueEvent(issue, { projectCode = null, issuesEditable = false }
 		projectCode,
 		readOnly: !issuesEditable
 	};
+}
+
+/**
+ * The event id of an issue record id, e.g. `issue-12`; links and estimates keyed by issue id find their event with it.
+ *
+ * @function issueEventId
+ * @param {String|Number} id the issue's record id
+ * @returns {String}
+ */
+export function issueEventId(id) {
+	return `issue-${id}`;
 }
 
 /**

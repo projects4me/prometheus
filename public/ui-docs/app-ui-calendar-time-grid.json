@@ -1,0 +1,26 @@
+{
+  "name": "AppUi::Calendar::TimeGrid",
+  "component": "app-ui/calendar/time-grid",
+  "doc": "app-ui-calendar-time-grid.md",
+  "description": "The Week and Day views of the calendar: a 09:00 to 18:00 time grid with an hour gutter, seven day columns (Monday first) or one, and an all-day row. Issues are blocks at their planned working hours from utils/gantt/schedule.js, the Gantt's planning: one block per day, overlapping blocks side by side. Milestones and issues the plan can't place go in the all-day row. Weekend columns are muted and today's column is tinted.",
+  "arguments": {
+    "days": { "type": "number", "required": false, "default": 7, "description": "7 for the week of @date (Monday to Sunday), 1 for the day" },
+    "date": { "type": "string", "required": false, "description": "The day, or any day of the week, YYYY-MM-DD; today by default" },
+    "today": { "type": "string", "required": false, "description": "Today, YYYY-MM-DD, for the tinted column and the accent circle; the viewer's today by default" },
+    "events": { "type": "array", "required": false, "default": [], "description": "The events of utils/calendar/events.js: { id, kind, number, subject, status, start, end, assignee, milestone }" },
+    "blocksLinks": { "type": "array", "required": false, "default": [], "description": "The blocks links as { sourceId, targetId } issue record ids: the source blocks the target" },
+    "estimates": { "type": "object", "required": false, "description": "A Map or object of issue record id to estimated hours; issues without one share their window" }
+  },
+  "events": {
+    "onSelectEvent": {
+      "payload": [{ "name": "event", "type": "object", "description": "The event of the block or all-day chip that was chosen" }],
+      "description": "A block or an all-day chip was clicked or activated with Enter or Space"
+    }
+  },
+  "blocks": {},
+  "data": {},
+  "variants": [
+    { "name": "week", "description": "A week with estimated, chained and unestimated issues, a milestone and an issue going on into the next week", "arguments": ["days", "date", "today", "events", "blocksLinks", "estimates"], "blocks": [] },
+    { "name": "day", "description": "One day, with overlapping blocks side by side", "arguments": ["days", "date", "events"], "blocks": [] }
+  ]
+}

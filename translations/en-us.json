@@ -707,6 +707,17 @@
     "calendarAgenda": {
       "empty": "Nothing scheduled this month."
     },
+    "calendarTimeGrid": {
+      "allDay": "All day",
+      "range": "{start} – {end}",
+      "milestoneDue": "{name} due",
+      "status": "Status: {status}",
+      "assignee": "Assignee: {name}",
+      "milestone": "Milestone: {name}",
+      "dates": "{start} – {end}",
+      "planned": "Planned: {start} – {end}",
+      "unplanned": "Not planned"
+    },
     "splitView": {
       "back": "Back",
       "collapse": "Collapse {label}",

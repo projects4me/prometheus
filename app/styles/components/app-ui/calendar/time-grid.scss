@@ -1,0 +1,216 @@
+// AppUi::Calendar::TimeGrid (app/components/app-ui/calendar/time-grid.hbs). Owner: aprom-5208.
+// Three rows (day headers, all-day, hours) share one column template: the hour gutter, then one column per day.
+// Blocks sit absolutely in their day column, placed by the hour (top, length) and by their overlap column.
+
+.app-ui-calendar-time-grid {
+  --app-ui-calendar-time-grid-hour-height: var(--p4m-space-60);
+  --app-ui-calendar-time-grid-gutter: var(--p4m-space-60);
+
+  border-top: var(--p4m-border-width-1) solid var(--p4m-color-border);
+  background: var(--p4m-color-surface);
+  font-size: var(--p4m-font-size-13);
+}
+
+.app-ui-calendar-time-grid__row {
+  display: grid;
+  grid-template-columns: var(--app-ui-calendar-time-grid-gutter) repeat(var(--app-ui-calendar-time-grid-days), minmax(0, 1fr));
+  border-bottom: var(--p4m-border-width-1) solid var(--p4m-color-border);
+
+  &:last-child {
+    border-bottom: 0;
+  }
+}
+
+.app-ui-calendar-time-grid__gutter {
+  border-right: var(--p4m-border-width-1) solid var(--p4m-color-border);
+  color: var(--p4m-color-text-muted);
+  font-size: var(--p4m-font-size-12);
+}
+
+.app-ui-calendar-time-grid__gutter-label {
+  padding: var(--p4m-space-6) var(--p4m-space-4);
+  text-align: end;
+}
+
+.app-ui-calendar-time-grid__day-head,
+.app-ui-calendar-time-grid__all-day-cell,
+.app-ui-calendar-time-grid__column {
+  min-width: 0;
+  border-right: var(--p4m-border-width-1) solid var(--p4m-color-border);
+
+  &:last-child {
+    border-right: 0;
+  }
+}
+
+.app-ui-calendar-time-grid__day-head {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--p4m-space-6);
+  padding: var(--p4m-space-8) var(--p4m-space-4);
+  color: var(--p4m-color-text-muted);
+  font-size: var(--p4m-font-size-12);
+  font-weight: var(--p4m-font-weight-medium);
+}
+
+.app-ui-calendar-time-grid__day-head--weekend {
+  color: var(--p4m-color-text-faint);
+}
+
+.app-ui-calendar-time-grid__number {
+  min-width: var(--p4m-space-20);
+  color: var(--p4m-color-text);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.app-ui-calendar-time-grid__day-head--weekend .app-ui-calendar-time-grid__number {
+  color: var(--p4m-color-text-faint);
+}
+
+.app-ui-calendar-time-grid__day-head--today .app-ui-calendar-time-grid__number {
+  border-radius: var(--p4m-radius-round);
+  background: var(--p4m-color-brand);
+  color: var(--p4m-color-brand-text);
+  font-weight: var(--p4m-font-weight-bold);
+  line-height: var(--p4m-space-20);
+}
+
+.app-ui-calendar-time-grid__all-day-cell {
+  display: flex;
+  flex-direction: column;
+  gap: var(--p4m-space-2);
+  min-height: var(--p4m-space-30);
+  padding: var(--p4m-space-4);
+}
+
+// Weekend columns are muted; today's column carries a light accent tint.
+.app-ui-calendar-time-grid__column--weekend {
+  background: var(--p4m-color-surface-muted);
+}
+
+.app-ui-calendar-time-grid__column--today {
+  background: color-mix(in srgb, var(--p4m-color-brand) 6%, var(--p4m-color-surface));
+}
+
+.app-ui-calendar-time-grid__hour-label {
+  box-sizing: border-box;
+  height: var(--app-ui-calendar-time-grid-hour-height);
+  padding: var(--p4m-space-2) var(--p4m-space-6) 0 0;
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
+.app-ui-calendar-time-grid__column {
+  position: relative;
+}
+
+.app-ui-calendar-time-grid__slot {
+  box-sizing: border-box;
+  height: var(--app-ui-calendar-time-grid-hour-height);
+  border-bottom: var(--p4m-border-width-1) solid var(--p4m-color-border);
+
+  &:last-of-type {
+    border-bottom: 0;
+  }
+}
+
+// Blocks and chips are link buttons restyled as tinted cards (as the agenda restyles its rows).
+.app-ui-calendar-time-grid__chip,
+.app-ui-calendar-time-grid__block {
+  display: flex;
+  box-sizing: border-box;
+  min-width: 0;
+  padding: var(--p4m-space-2) var(--p4m-space-6);
+  border: 0;
+  border-radius: var(--p4m-radius-4);
+  background: var(--p4m-color-surface-muted);
+  color: var(--p4m-color-text-muted);
+  font-size: var(--p4m-font-size-12);
+  text-align: start;
+  text-decoration: none;
+  cursor: pointer;
+
+  &:hover {
+    box-shadow: inset 0 0 0 var(--p4m-border-width-1) currentcolor;
+    text-decoration: none;
+  }
+
+  &:focus-visible {
+    outline: var(--p4m-border-width-2) solid var(--p4m-color-brand);
+    outline-offset: var(--p4m-border-width-1);
+  }
+}
+
+.app-ui-calendar-time-grid__chip {
+  align-items: center;
+  gap: var(--p4m-space-4);
+  width: 100%;
+  height: auto;
+}
+
+.app-ui-calendar-time-grid__block {
+  position: absolute;
+  top: calc(var(--app-ui-calendar-time-grid-top) * var(--app-ui-calendar-time-grid-hour-height) + var(--p4m-space-1));
+  left: calc(100% * var(--app-ui-calendar-time-grid-column) / var(--app-ui-calendar-time-grid-columns) + var(--p4m-space-2));
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--p4m-space-2);
+  width: calc(100% / var(--app-ui-calendar-time-grid-columns) - var(--p4m-space-4));
+  height: calc(var(--app-ui-calendar-time-grid-length) * var(--app-ui-calendar-time-grid-hour-height) - var(--p4m-space-2));
+  overflow: hidden;
+}
+
+// A block whose planned work goes on on another day ends flat on that side.
+.app-ui-calendar-time-grid__block--continues-before {
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+}
+
+.app-ui-calendar-time-grid__block--continues-after {
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+@each $tint, $token in (
+  (new, new),
+  (pending, pending),
+  (in-progress, in-progress),
+  (feedback, feedback),
+  (in-review, in-review),
+  (done, done),
+  (closed, closed),
+  (deferred, deferred),
+  (milestone, feedback)
+) {
+  .app-ui-calendar-time-grid__event--#{$tint} {
+    background: var(--p4m-color-status-#{$token}-bg);
+    color: var(--p4m-color-status-#{$token});
+  }
+}
+
+.app-ui-calendar-time-grid__text {
+  overflow: hidden;
+  min-width: 0;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.app-ui-calendar-time-grid__subject {
+  flex: none;
+  font-weight: var(--p4m-font-weight-medium);
+}
+
+// Status, assignee and milestone show as far as the block is tall enough; the tooltip has them all.
+.app-ui-calendar-time-grid__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--p4m-space-4);
+  min-width: 0;
+}
+
+.app-ui-calendar-time-grid__milestone {
+  color: var(--p4m-color-text-muted);
+}

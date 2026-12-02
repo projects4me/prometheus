@@ -1,0 +1,25 @@
+<Developer::EntryHeader @entry={{@entry}} />
+<Developer::Entry @onReset={{this.reset}}>
+  <:demo as |log|>
+    <div class="developer-calendar-time-grid-demo" data-test-demo-calendar-time-grid>
+      <AppUi::Calendar::TimeGrid
+        @days={{if this.dayView 1 7}}
+        @date={{if this.dayView "2026-11-10" "2026-11-11"}}
+        @today="2026-11-11"
+        @events={{this.events}}
+        @blocksLinks={{this.blocksLinks}}
+        @estimates={{this.estimates}}
+        @onSelectEvent={{fn this.selectEvent log}}
+      />
+    </div>
+  </:demo>
+  <:controls>
+    <FormFields::FieldCheckbox @label="Day view (Tuesday 10)" @checked={{this.dayView}} @select={{fn this.toggle "dayView"}} data-control-day-view />
+    <FormFields::FieldCheckbox @label="#4802 blocked by #4801" @checked={{this.chained}} @select={{fn this.toggle "chained"}} data-control-chained />
+    <FormFields::FieldCheckbox @label="Estimates" @checked={{this.estimated}} @select={{fn this.toggle "estimated"}} data-control-estimated />
+    <p class="developer-calendar-time-grid-demo__note">The week of 9 November 2026, with Wednesday 11 as today. #4801 (6h) and #4802 (8h) are estimated, #4803 and #4804 are not, so each fills its day beside the others; #4805 goes on into next week. Click a block or a chip.</p>
+  </:controls>
+  <:docs>
+    <Developer::Docs @doc="app-ui-calendar-time-grid.md" />
+  </:docs>
+</Developer::Entry>
