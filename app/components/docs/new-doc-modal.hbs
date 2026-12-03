@@ -1,0 +1,25 @@
+<AppUi::Modal
+  @size="sm"
+  @title="views.app.docs.new.title"
+  @confirmLabel="global.form.create"
+  @closeLabel="global.form.cancel"
+  @confirm={{this.create}}
+  @onClose={{@onClose}}
+>
+  <FormFields::FieldText
+    @label={{t "views.app.docs.new.name"}}
+    @placeholder={{t "views.app.docs.new.placeholder"}}
+    @type="text"
+    @value={{this.title}}
+    @data-field="doc.title"
+    @length="255"
+    @lengthRequired={{true}}
+    @required={{true}}
+    @message={{this.titleMessage}}
+    {{autofocus}}
+    {{on "input" this.clearError}}
+  />
+  {{#if this.error}}
+    <AppUi::Callout @variant="danger" data-test-new-doc-error>{{this.error}}</AppUi::Callout>
+  {{/if}}
+</AppUi::Modal>

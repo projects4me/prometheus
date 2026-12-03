@@ -41,7 +41,9 @@
                   {{/each}}
                 </ul>
               {{/if}}
-              <div class="docs-pages__new" data-docs-new-slot></div>
+              <div class="docs-pages__new" data-docs-new-slot>
+                <AppUi::Button @fullWidth={{true}} @icon="plus" @aclContext="doc.create" @onClick={{this.openNewDoc}} data-test-docs-new>{{t "views.app.docs.new.button"}}</AppUi::Button>
+              </div>
             </nav>
           </:body>
         </split.pane>
@@ -54,5 +56,8 @@
         </split.pane>
       </AppUi::SplitView>
     </div>
+    {{#if this.showNewDoc}}
+      <Docs::NewDocModal @onCreated={{this.docCreated}} @onClose={{this.closeNewDoc}} />
+    {{/if}}
   </AccessControl>
 </div>

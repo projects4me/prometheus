@@ -18,7 +18,7 @@ export function register(server) {
 
 	server.post('/doc', (schema, request) => {
 		let requestData = getRequestData(request);
-		return server.create('doc', requestData.attributes);
+		return server.create('doc', { ...requestData.attributes, dateModified: requestData.attributes.dateModified ?? new Date().toISOString().slice(0, 19).replace('T', ' ') });
 	});
 
 	server.patch('/doc/:id', (schema, request) => {

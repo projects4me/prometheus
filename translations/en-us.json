@@ -1514,6 +1514,15 @@
           "title": "Welcome to Docs",
           "message": "Write and keep your project's documents here. Docs you create appear in the list."
         },
+        "new": {
+          "button": "New doc",
+          "title": "New doc",
+          "name": "Title",
+          "placeholder": "Untitled doc",
+          "required": "Enter a title",
+          "tooLong": "The title can be at most {max} characters",
+          "error": "The doc could not be created."
+        },
         "notfound": "This doc doesn't exist or was deleted.",
         "back": "Back to Docs",
         "doc": {

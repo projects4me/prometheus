@@ -54,6 +54,15 @@ export default class AppProjectDocsController extends Controller {
     @tracked search = '';
 
     /**
+     * Whether the New doc dialog is open
+     *
+     * @property showNewDoc
+     * @type Boolean
+     * @public
+     */
+    @tracked showNewDoc = false;
+
+    /**
      * The loader of the docs of the project
      *
      * @property loader
@@ -169,6 +178,43 @@ export default class AppProjectDocsController extends Controller {
     @action
     reload() {
         return this.loader.run({});
+    }
+
+    /**
+     * Opens the New doc dialog
+     *
+     * @method openNewDoc
+     */
+    @action
+    openNewDoc() {
+        this.showNewDoc = true;
+    }
+
+    /**
+     * Closes the New doc dialog
+     *
+     * @method closeNewDoc
+     */
+    @action
+    closeNewDoc() {
+        this.showNewDoc = false;
+    }
+
+    /**
+     * A doc was created: reloads the list (the new doc is on top) and opens it
+     *
+     * @method docCreated
+     * @param {Doc} doc
+     * @returns {Promise}
+     */
+    @action
+    async docCreated(doc) {
+        try {
+            await this.reload();
+        } catch {
+            // the list stays as it was; the doc still opens
+        }
+        await this.router.transitionTo('app.project.docs.doc', doc.id);
     }
 
     /**

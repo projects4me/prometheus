@@ -1,5 +1,5 @@
 import wideTestContainer from '../../../helpers/wide-test-container';
-import { click, fillIn, settled, visit, waitFor } from '@ember/test-helpers';
+import { click, currentURL, fillIn, settled, visit, waitFor } from '@ember/test-helpers';
 import { Response } from 'miragejs';
 import applyQuery from '../../../../mirage/helpers/apply-query';
 import sortByFields from '../../../../mirage/helpers/model/sort-by-fields';
@@ -44,6 +44,12 @@ export const given = function () {
             "The docs list is held while loading": (assert, ctx) => async function () {
                 handleDocList(() => new Promise(resolve => ctx.set('releaseDocList', () => resolve(null))));
                 assert.ok(true, 'the docs list is held');
+            }
+        },
+        {
+            "Gaia refuses to create docs with $status": (assert) => async function (status) {
+                server.post('/doc', () => new Response(Number(status), {}, { status: 'ERROR', messages: ['You cannot create docs here'], error: 'Refused' }));
+                assert.ok(true, `creating a doc answers ${status}`);
             }
         },
         {
@@ -94,6 +100,25 @@ export const when = function () {
             "User retries loading the docs": (assert) => async function () {
                 await click('[data-test-docs-retry]');
                 assert.ok(true, 'User retries loading the docs');
+            }
+        },
+        {
+            "User clicks New doc in the list": (assert) => async function () {
+                await click('[data-test-docs-new]');
+                assert.ok(true, 'User clicks New doc in the list');
+            }
+        },
+        {
+            "User clicks New doc in the welcome state": (assert) => async function () {
+                await click('[data-test-docs-welcome-new]');
+                assert.ok(true, 'User clicks New doc in the welcome state');
+            }
+        },
+        {
+            "User creates a doc titled \"$title\"": (assert) => async function (title) {
+                await fillIn('dialog.app-ui-modal[open] [data-field="doc.title"] input', title);
+                await click('dialog.app-ui-modal[open] [data-btn="save"]');
+                assert.ok(true, `User creates a doc titled ${title}`);
             }
         },
         {
@@ -160,6 +185,24 @@ export const then = function () {
             "The Pages list shows the error": (assert) => async function () {
                 assert.dom('[data-test-docs-error]').exists();
                 assert.dom('[data-test-docs-retry]').exists();
+            }
+        },
+        {
+            "The New doc dialog is closed": (assert) => async function () {
+                assert.dom('dialog.app-ui-modal[open]').doesNotExist();
+            }
+        },
+        {
+            "The new doc \"$title\" is open and on top of the list": (assert) => async function (title) {
+                assert.dom('[data-test-docs-item-title]').hasText(title, 'the new doc is first in the list');
+                assert.ok(currentURL().includes('/docs/'), 'the doc route is open');
+                assert.dom('[data-docs-doc-pane]').includesText(title);
+            }
+        },
+        {
+            "The New doc dialog shows the error \"$text\"": (assert) => async function (text) {
+                assert.dom('dialog.app-ui-modal[open] [data-test-new-doc-error]').includesText(text);
+                assert.dom('dialog.app-ui-modal[open]').exists('the dialog stays open');
             }
         },
         {

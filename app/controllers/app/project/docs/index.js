@@ -3,6 +3,7 @@
  */
 
 import Controller, { inject as controller } from '@ember/controller';
+import { action } from '@ember/object';
 
 /**
  * The controller of the Docs index: it only needs to know whether the project has docs, to pick the welcome
@@ -32,5 +33,15 @@ export default class AppProjectDocsIndexController extends Controller {
      */
     get hasDocs() {
         return this.docsController.docs.length > 0;
+    }
+
+    /**
+     * Opens the New doc dialog of the Docs controller
+     *
+     * @method openNewDoc
+     */
+    @action
+    openNewDoc() {
+        this.docsController.openNewDoc();
     }
 }
