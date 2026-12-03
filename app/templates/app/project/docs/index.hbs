@@ -2,6 +2,10 @@
   {{#if this.hasDocs}}
     <AppUi::EmptyState @icon="file-text-o" @message={{t "views.app.docs.pick"}} data-test-docs-pick />
   {{else}}
-    <AppUi::EmptyState @icon="book" @title={{t "views.app.docs.welcome.title"}} @message={{t "views.app.docs.welcome.message"}} data-test-docs-welcome />
+    <AppUi::EmptyState @icon="book" @title={{t "views.app.docs.welcome.title"}} @message={{t "views.app.docs.welcome.message"}} data-test-docs-welcome>
+      <:action>
+        <AppUi::Button @variant="primary" @icon="plus" @aclContext="doc.create" @onClick={{this.openNewDoc}} data-test-docs-welcome-new>{{t "views.app.docs.new.button"}}</AppUi::Button>
+      </:action>
+    </AppUi::EmptyState>
   {{/if}}
 </div>
