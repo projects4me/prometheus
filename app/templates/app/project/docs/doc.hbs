@@ -25,7 +25,7 @@
       </AccessControl>
     </div>
     {{#if this.showSettings}}
-      <Docs::SettingsModal @doc={{this.doc}} @onClose={{this.closeSettings}} @onSaved={{this.settingsSaved}} />
+      <Docs::SettingsModal @doc={{this.doc}} @onClose={{this.closeSettings}} @onSaved={{this.settingsSaved}} @onDeleted={{this.docDeleted}} />
     {{/if}}
     {{#if this.showTags}}
       <Tags::EditModal

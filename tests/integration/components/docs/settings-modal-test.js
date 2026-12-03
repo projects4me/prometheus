@@ -6,6 +6,7 @@ import { module, test } from 'qunit';
 import { setupRenderingTest } from 'ember-qunit';
 import { render, click, fillIn, waitUntil } from '@ember/test-helpers';
 import { hbs } from 'ember-cli-htmlbars';
+import Service from '@ember/service';
 
 const TITLE = '[data-field="docs-settings-title"] input';
 const LOCK = '[data-test-docs-settings-lock] input';
@@ -40,15 +41,46 @@ module('Integration | Component | docs/settings-modal', function (hooks) {
 				this.locked = false;
 			}
 		};
+		test.destroyed = 0;
+		test.destroyFail = null;
+		test.allowDelete = true;
+		test.deleted = 0;
+		test.answer = true;
+		test.asked = null;
+		test.doc.destroyRecord = async function () {
+			test.destroyed++;
+			if (test.destroyFail) {
+				throw test.destroyFail;
+			}
+		};
+		test.onDeleted = () => test.deleted++;
+		test.owner.register(
+			'service:acl',
+			class extends Service {
+				checkAccess(context) {
+					return context === 'doc.delete' ? test.allowDelete : true;
+				}
+			}
+		);
+		test.owner.register(
+			'service:confirm-prompt',
+			class extends Service {
+				async ask(options) {
+					test.asked = options;
+					return test.answer;
+				}
+			}
+		);
 		test.onClose = () => test.closed++;
 		test.onSaved = () => test.saved++;
 	});
 
 	const open = () =>
-		render(hbs`<Docs::SettingsModal @doc={{this.doc}} @onClose={{this.onClose}} @onSaved={{this.onSaved}} />`);
+		render(hbs`<Docs::SettingsModal @doc={{this.doc}} @onClose={{this.onClose}} @onSaved={{this.onSaved}} @onDeleted={{this.onDeleted}} />`);
 
 	test('it shows the saved title and lock state', async function (assert) {
 		this.doc.locked = true;
+		this.allowDelete = false;
 		await open();
 		assert.dom(TITLE).hasValue('Release plan');
 		assert.dom(LOCK).isChecked();
@@ -97,5 +129,42 @@ module('Integration | Component | docs/settings-modal', function (hooks) {
 		assert.dom(LOCK).isNotChecked();
 		assert.strictEqual(this.closed, 0);
 		assert.strictEqual(this.saved, 0);
+	});
+
+	test('Delete doc is hidden without doc.delete', async function (assert) {
+		this.allowDelete = false;
+		await open();
+		assert.dom('[data-btn="left"]').doesNotExist();
+	});
+
+	test('Delete doc asks with the title, destroys the doc and tells the page', async function (assert) {
+		await open();
+		assert.dom('[data-btn="left"]').hasText('Delete doc');
+		await click('[data-btn="left"]');
+		await waitUntil(() => this.deleted === 1);
+		assert.deepEqual(this.asked.messageParams, { title: 'Release plan' });
+		assert.strictEqual(this.destroyed, 1);
+		assert.strictEqual(this.closed, 0, 'the page closes the modal');
+	});
+
+	test('declining the confirm keeps the doc and the modal', async function (assert) {
+		this.answer = false;
+		await open();
+		await click('[data-btn="left"]');
+		await waitUntil(() => document.querySelector('[data-test-docs-settings-modal]'));
+		assert.strictEqual(this.destroyed, 0);
+		assert.strictEqual(this.closed, 0);
+		assert.dom('[data-test-docs-settings-modal]').exists();
+	});
+
+	test('a refused delete rolls back and shows the error in the modal', async function (assert) {
+		this.destroyFail = { errors: [{ detail: 'Only the owner can delete this doc.' }] };
+		await open();
+		await click('[data-btn="left"]');
+		await waitUntil(() => document.querySelector('[data-test-docs-settings-error]'));
+		assert.strictEqual(this.rolledBack, 1);
+		assert.dom('[data-test-docs-settings-error]').hasText('Only the owner can delete this doc.');
+		assert.strictEqual(this.deleted, 0);
+		assert.strictEqual(this.closed, 0);
 	});
 });

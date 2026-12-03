@@ -52,3 +52,38 @@ Feature: Docs | Page settings
     And A doc "Release plan" with the content "<p>Ship it.</p>" and no tags
     When User opens that doc
     Then The doc page has no Page actions
+
+  Scenario: Delete a doc
+
+    Given A doc "Release plan" with the content "<p>Ship it.</p>" and no tags
+    When User opens that doc
+    And User opens the Page settings
+    And User deletes the doc and confirms
+    Then The doc list no longer has "Release plan"
+    And The docs index is shown
+
+  Scenario: Cancelling the delete confirm keeps the doc
+
+    Given A doc "Release plan" with the content "<p>Ship it.</p>" and no tags
+    When User opens that doc
+    And User opens the Page settings
+    And User deletes the doc and cancels
+    Then The Page settings are open
+    And The doc page shows the title "Release plan"
+
+  Scenario: A refused delete shows the error
+
+    Given A doc "Release plan" with the content "<p>Ship it.</p>" and no tags
+    And Gaia refuses to delete the doc with "Only the owner can delete this doc."
+    When User opens that doc
+    And User opens the Page settings
+    And User deletes the doc and confirms
+    Then The Page settings show the error "Only the owner can delete this doc."
+
+  Scenario: No Delete without delete permission
+
+    Given User_1 has doc.delete permission set to false
+    And A doc "Release plan" with the content "<p>Ship it.</p>" and no tags
+    When User opens that doc
+    And User opens the Page settings
+    Then The Page settings have no Delete button

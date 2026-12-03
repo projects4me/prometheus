@@ -345,7 +345,11 @@
         "lock": "Lock doc",
         "lockInfo": "Only the owner or a project admin can change this.",
         "save": "Save",
-        "failed": "The doc could not be saved."
+        "failed": "The doc could not be saved.",
+        "delete": "Delete doc",
+        "deleteMessage": "Delete the doc \"{title}\"? This cannot be undone.",
+        "deleteFailed": "The doc could not be deleted.",
+        "deleted": "Doc deleted."
       }
     },
     "tags": {
