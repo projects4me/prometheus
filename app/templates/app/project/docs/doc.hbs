@@ -20,7 +20,13 @@
       {{else}}
         <AppUi::Icon @name="unlock" class="docs-doc__lock" aria-label={{t "views.app.docs.doc.unlocked"}} {{tooltip (t "views.app.docs.doc.unlocked")}} data-test-docs-lock="unlocked" />
       {{/if}}
+      <AccessControl @aclContext="doc.update">
+        <AppUi::Button @variant="ghost" @size="sm" @iconOnly={{true}} @icon="ellipsis-v" aria-label={{t "views.app.docs.doc.pageActions"}} title={{t "views.app.docs.doc.pageActions"}} @onClick={{this.openSettings}} data-test-docs-page-actions />
+      </AccessControl>
     </div>
+    {{#if this.showSettings}}
+      <Docs::SettingsModal @doc={{this.doc}} @onClose={{this.closeSettings}} @onSaved={{this.settingsSaved}} />
+    {{/if}}
     <article class="docs-doc__paper" data-test-docs-paper>
       <div class="docs-doc__meta">
         <div class="docs-doc__tags">

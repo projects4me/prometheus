@@ -1,0 +1,28 @@
+// Docs::SettingsModal: the error on top, the title field and the lock switch with its label.
+.docs-settings-modal__error {
+  margin-bottom: var(--p4m-space-8);
+}
+
+.docs-settings-modal__lock {
+  align-items: center;
+  display: flex;
+  gap: var(--p4m-space-8);
+  justify-content: space-between;
+}
+
+.docs-settings-modal__lock-label {
+  align-items: center;
+  display: inline-flex;
+  font-size: var(--p4m-font-size-small);
+  font-weight: var(--p4m-font-weight-medium);
+  gap: var(--p4m-space-8);
+}
+
+.docs-settings-modal__info {
+  background: none;
+  border: 0;
+  color: var(--p4m-color-text-muted);
+  cursor: help;
+  display: inline-flex;
+  padding: 0;
+}
