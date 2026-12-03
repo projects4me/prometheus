@@ -1,3 +1,4 @@
+{{#unless this.confirming}}
 <AppUi::Modal
   @size="sm"
   @title="components.docs.settingsModal.title"
@@ -5,6 +6,8 @@
   @confirmLabel="components.docs.settingsModal.save"
   @confirm={{this.save}}
   @disableSaveBtn={{this.cannotSave}}
+  @leftLabel={{if this.canDelete "components.docs.settingsModal.delete"}}
+  @leftAction={{this.askDelete}}
   @onClose={{@onClose}}
   data-test-docs-settings-modal
 >
@@ -33,3 +36,4 @@
     />
   </div>
 </AppUi::Modal>
+{{/unless}}

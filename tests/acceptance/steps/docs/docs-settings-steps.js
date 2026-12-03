@@ -1,4 +1,4 @@
-import { click, fillIn } from '@ember/test-helpers';
+import { click, fillIn, currentRouteName, waitFor } from '@ember/test-helpers';
 import { Response } from 'miragejs';
 import steps from '../steps';
 
@@ -8,6 +8,12 @@ export const given = function () {
             "Gaia refuses changes to the doc with \"$message\"": (assert) => async function (message) {
                 server.patch('/doc/:id', () => new Response(403, {}, { error: [{ title: 'Forbidden', detail: message }] }));
                 assert.ok(true, 'Gaia refuses changes to the doc');
+            }
+        },
+        {
+            "Gaia refuses to delete the doc with \"$message\"": (assert) => async function (message) {
+                server.delete('/doc/:id', () => new Response(403, {}, { error: [{ title: 'Forbidden', detail: message }] }));
+                assert.ok(true, 'Gaia refuses to delete the doc');
             }
         }
     ];
@@ -37,6 +43,21 @@ export const when = function () {
             "User saves the Page settings": (assert) => async function () {
                 await click('[data-test-docs-settings-modal] [data-btn="save"]');
                 assert.ok(true, 'Page settings saved');
+            }
+        },
+        {
+            "User deletes the doc and confirms": (assert) => async function () {
+                await click('[data-test-docs-settings-modal] [data-btn="left"]');
+                await click('[data-test-confirm-prompt] [data-btn="save"]');
+                assert.ok(true, 'delete confirmed');
+            }
+        },
+        {
+            "User deletes the doc and cancels": (assert) => async function () {
+                await click('[data-test-docs-settings-modal] [data-btn="left"]');
+                await click('[data-test-confirm-prompt] [data-btn="cancel"]');
+                await waitFor('[data-test-docs-settings-modal]');
+                assert.ok(true, 'delete cancelled');
             }
         },
         {
@@ -70,6 +91,28 @@ export const then = function () {
             "The Page settings show the title \"$title\" and the doc unlocked": (assert) => async function (title) {
                 assert.dom('[data-test-docs-settings-modal] [data-field="docs-settings-title"] input').hasValue(title);
                 assert.dom('[data-test-docs-settings-lock] input').isNotChecked();
+            }
+        },
+        {
+            "The Page settings are open": (assert) => async function () {
+                assert.dom('[data-test-docs-settings-modal]').exists();
+            }
+        },
+        {
+            "The Page settings have no Delete button": (assert) => async function () {
+                assert.dom('[data-test-docs-settings-modal]').exists();
+                assert.dom('[data-test-docs-settings-modal] [data-btn="left"]').doesNotExist();
+            }
+        },
+        {
+            "The doc list no longer has \"$title\"": (assert) => async function (title) {
+                let titles = [...document.querySelectorAll('[data-test-docs-pages] [data-test-docs-item-title]')].map((el) => el.textContent.trim());
+                assert.notOk(titles.includes(title), 'the doc is not listed');
+            }
+        },
+        {
+            "The docs index is shown": (assert) => async function () {
+                assert.strictEqual(currentRouteName(), 'app.project.docs.index');
             }
         },
         {

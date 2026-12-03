@@ -289,7 +289,8 @@ export default class AppUiModalComponent extends Component {
     }
 
     /**
-     * The optional left footer button (`@leftLabel`, `@leftAction`): run its action, then close
+     * The optional left footer button (`@leftLabel`, `@leftAction`): run its action, then close, unless the
+     * action returns `false` (the caller keeps the modal open and closes it itself)
      *
      * @method onLeft
      * @public
@@ -299,7 +300,9 @@ export default class AppUiModalComponent extends Component {
         if (this.busy) {
             return;
         }
-        this.args.leftAction?.();
+        if (this.args.leftAction?.() === false) {
+            return;
+        }
         this.requestClose();
     }
 

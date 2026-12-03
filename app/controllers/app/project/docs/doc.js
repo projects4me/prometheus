@@ -22,6 +22,10 @@ export default class AppProjectDocsDocController extends Controller {
 
     @service acl;
 
+    @service toasts;
+
+    @service intl;
+
     @controller('app.project.docs') docsController;
 
     /** Whether the Page settings modal is open */
@@ -141,6 +145,24 @@ export default class AppProjectDocsDocController extends Controller {
     @action
     settingsSaved() {
         return this.docsController.reload();
+    }
+
+    /**
+     * The doc was deleted: the settings close, a toast confirms, the list loads again without it and the app
+     * goes to the docs index. A failed reload keeps the list as it was.
+     *
+     * @method docDeleted
+     */
+    @action
+    async docDeleted() {
+        this.showSettings = false;
+        this.toasts.show({ text: this.intl.t('components.docs.settingsModal.deleted'), kind: 'success', duration: 3000 });
+        try {
+            await this.docsController.reload();
+        } catch {
+            // the list catches up on its next load
+        }
+        await this.router.transitionTo('app.project.docs.index');
     }
 
     @action
