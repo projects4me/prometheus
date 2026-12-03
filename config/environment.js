@@ -8,7 +8,7 @@
  * These are application configurations
  *
  * @param environment
- * @return {{modulePrefix: string, environment: *, rootURL: string, locationType: string, api: {version: string, clientId: string, clientSecret: string, prefix: string, host: string}, app: {list: {pagelimit: number}, logger: {level: string, default: boolean}}, hermes: {url: string}, emberFullCalendar: {schedulerLicenseKey: string}, EmberENV: {FEATURES: {}, EXTEND_PROTOTYPES: {Date: boolean, Array: boolean}}, APP: {}}}
+ * @return {{modulePrefix: string, environment: *, rootURL: string, locationType: string, api: {version: string, clientId: string, clientSecret: string, prefix: string, host: string}, app: {list: {pagelimit: number}, logger: {level: string, default: boolean}}, hermes: {url: string}, collab: {url: string}, emberFullCalendar: {schedulerLicenseKey: string}, EmberENV: {FEATURES: {}, EXTEND_PROTOTYPES: {Date: boolean, Array: boolean}}, APP: {}}}
  */
 module.exports = function(environment) {
     let ENV = {
@@ -45,6 +45,10 @@ module.exports = function(environment) {
         // Socket.IO origin for the Hermes live-updates relay (see utils/live/url.js)
         hermes: {
             url: process.env.HERMES_URL || 'http://localhost:9000'
+        },
+        // WebSocket URL of the docs collab server (hermes/collab); empty means not configured (see services/doc-collab.js)
+        collab: {
+            url: process.env.COLLAB_URL || ''
         },
         emberFullCalendar: {
             schedulerLicenseKey: 'GPL-My-Project-Is-Open-Source'
@@ -89,6 +93,7 @@ module.exports = function(environment) {
     if (environment === 'development') {
         ENV.api.host = process.env.API_HOST_DEV;
         ENV.hermes.url = process.env.HERMES_URL_DEV || ENV.hermes.url;
+        ENV.collab.url = process.env.COLLAB_URL_DEV || ENV.collab.url;
     }
 
     if (environment === 'test') {
@@ -110,11 +115,15 @@ module.exports = function(environment) {
 
         // tests never share a session through localStorage
         ENV.session.store = 'ephemeral';
+
+        // tests never open a collab websocket (tests/helpers/fake-doc-collab.js)
+        ENV.collab.url = '';
     }
 
     if (environment === 'production') {
         ENV.api.host = process.env.API_HOST_PRODUCTION;;
         ENV.hermes.url = process.env.HERMES_URL_PRODUCTION || ENV.hermes.url;
+        ENV.collab.url = process.env.COLLAB_URL_PRODUCTION || ENV.collab.url;
     }
     return ENV;
 };

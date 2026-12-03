@@ -4,6 +4,7 @@ import { setupApplicationTest, setupRenderingTest, setupTest } from 'ember-qunit
 import setupMirage from 'ember-cli-mirage/test-support/setup-mirage';
 import { setupWindowMock } from 'ember-window-mock/test-support';
 import { installFakeHermes } from './hermes-fake';
+import { setupFakeDocCollab } from './fake-doc-collab';
 
 // this logic could be anything, but in this case...
 // if @ignore, then return skip (for backwards compatibility)
@@ -92,6 +93,10 @@ function setupYaddaTest(annotations) {
         // @setupHermesFake — FakeSocket so live features never open real io()
         if (annotations.setuphermesfake) {
           installFakeHermes(hooks);
+        }
+        // @setupDocCollabFake — fake docs collab connection, no websocket
+        if (annotations.setupdoccollabfake) {
+          setupFakeDocCollab(hooks);
         }
     };
   }
