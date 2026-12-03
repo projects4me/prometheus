@@ -1,0 +1,50 @@
+// Docs::VersionCompare: the bar with the pickers, the legend and Close, and the note under it.
+.docs-version-compare__bar {
+  align-items: flex-end;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--p4m-space-16);
+  padding: var(--p4m-space-16);
+}
+
+.docs-version-compare__pickers {
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  gap: var(--p4m-space-16);
+
+  > * {
+    flex: 1 1 20rem;
+    min-width: 0;
+  }
+}
+
+.docs-version-compare__legend {
+  display: flex;
+  gap: var(--p4m-space-12);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.docs-version-compare__key {
+  border-left: var(--p4m-space-4) solid var(--p4m-color-border);
+  padding-left: var(--p4m-space-8);
+
+  &--added {
+    border-color: var(--p4m-color-success);
+  }
+
+  &--removed {
+    border-color: var(--p4m-color-danger);
+  }
+
+  &--changed {
+    border-color: var(--p4m-color-warning);
+  }
+}
+
+.docs-version-compare__note {
+  color: var(--p4m-color-text-faint);
+  margin: 0 var(--p4m-space-16) var(--p4m-space-8);
+}

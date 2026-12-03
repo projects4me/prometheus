@@ -17,7 +17,8 @@ import UrlState from 'prometheus/utils/state/url-state';
 export const URL_PARAMS = {
     history: { default: '', type: 'string' },
     versions: { default: 'all', type: 'string' },
-    version: { default: '', type: 'string' }
+    version: { default: '', type: 'string' },
+    compare: { default: '', type: 'string' }
 };
 
 /**
@@ -47,7 +48,7 @@ export default class AppProjectDocsDocController extends Controller {
 
     @controller('app.project.docs') docsController;
 
-    queryParams = ['history', 'versions', 'version'];
+    queryParams = ['history', 'versions', 'version', 'compare'];
 
     /** '1' while the History pane is open */
     @tracked history = '';
@@ -60,6 +61,9 @@ export default class AppProjectDocsDocController extends Controller {
 
     /** The id of the version shown read-only in the page pane, empty for the current content */
     @tracked version = '';
+
+    /** The other side of the compare: `current` or a version id, empty when not comparing */
+    @tracked compare = '';
 
     urlState = new UrlState(this, { schema: URL_PARAMS, routeName: 'app.project.docs.doc' });
 
@@ -74,6 +78,11 @@ export default class AppProjectDocsDocController extends Controller {
     /** The selected version id, null while the current content shows */
     get selectedVersionId() {
         return this.canSeeHistory && this.version ? this.version : null;
+    }
+
+    /** The other side of the compare, null unless a version is selected to compare */
+    get compareWith() {
+        return this.selectedVersionId && this.compare && this.compare !== this.selectedVersionId ? this.compare : null;
     }
 
     get isHistoryNamed() {
@@ -91,7 +100,7 @@ export default class AppProjectDocsDocController extends Controller {
 
     @action
     closeHistory() {
-        this.urlState.set({ history: '' });
+        this.urlState.set({ history: '', version: '', compare: '' });
     }
 
     @action
@@ -106,7 +115,27 @@ export default class AppProjectDocsDocController extends Controller {
 
     @action
     clearVersion() {
-        this.urlState.set({ version: '' });
+        this.urlState.set({ version: '', compare: '' });
+    }
+
+    @action
+    startCompare() {
+        this.urlState.set({ compare: 'current' });
+    }
+
+    @action
+    closeCompare() {
+        this.urlState.set({ compare: '' });
+    }
+
+    @action
+    setCompareBase(id) {
+        this.urlState.set({ version: String(id) });
+    }
+
+    @action
+    setCompareAgainst(id) {
+        this.urlState.set({ compare: String(id) });
     }
 
     @action

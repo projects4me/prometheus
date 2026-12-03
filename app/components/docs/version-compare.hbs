@@ -1,0 +1,49 @@
+<div class="docs-version-compare" data-test-docs-compare>
+  <div class="docs-version-compare__bar" data-test-docs-compare-bar>
+    <div class="docs-version-compare__pickers">
+      <FormFields::FieldRelate
+        @label={{t "views.app.docs.doc.compare.base"}}
+        @options={{this.baseOptions}}
+        @selected={{this.selectedBase}}
+        @searchField="label"
+        @searchEnabled={{false}}
+        @onchange={{this.changeBase}}
+        @relateType="relate-simple"
+        @data-field="docs-compare-base"
+      />
+      <FormFields::FieldRelate
+        @label={{t "views.app.docs.doc.compare.against"}}
+        @options={{this.againstOptions}}
+        @selected={{this.selectedAgainst}}
+        @searchField="label"
+        @searchEnabled={{false}}
+        @onchange={{this.changeAgainst}}
+        @relateType="relate-simple"
+        @data-field="docs-compare-against"
+      />
+    </div>
+    <ul class="docs-version-compare__legend" aria-label={{t "views.app.docs.doc.compare.legend"}} data-test-docs-compare-legend>
+      <li class="docs-version-compare__key docs-version-compare__key--added">{{t "views.app.docs.doc.compare.added"}}</li>
+      <li class="docs-version-compare__key docs-version-compare__key--removed">{{t "views.app.docs.doc.compare.removed"}}</li>
+      <li class="docs-version-compare__key docs-version-compare__key--changed">{{t "views.app.docs.doc.compare.changed"}}</li>
+    </ul>
+    <AppUi::Button @variant="ghost" @size="sm" @onClick={{@onClose}} data-test-docs-compare-close>{{t "views.app.docs.doc.compare.close"}}</AppUi::Button>
+  </div>
+  {{#if this.isAgainstCurrent}}
+    <p class="docs-version-compare__note" data-test-docs-compare-note>{{t "views.app.docs.doc.compare.lastSaved"}}</p>
+  {{/if}}
+  {{#if this.hasFailed}}
+    <AppUi::Callout @variant="danger" data-test-docs-compare-error>
+      <:default>{{t "views.app.docs.doc.compare.error"}}</:default>
+      <:actions>
+        <AppUi::Button @size="sm" @onClick={{this.load}} data-test-docs-compare-retry>{{t "views.app.docs.retry"}}</AppUi::Button>
+      </:actions>
+    </AppUi::Callout>
+  {{else if this.isLoading}}
+    <div aria-busy="true" data-test-docs-compare-loading><AppUi::Skeleton::WikiArticle /></div>
+  {{else}}
+    <article class="docs-doc__paper" data-test-docs-compare-paper>
+      <Docs::VersionDiff @before={{this.before}} @after={{this.after}} />
+    </article>
+  {{/if}}
+</div>

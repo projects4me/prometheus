@@ -14,7 +14,7 @@ const KIND_KEYS = { auto: 'auto', restore: 'restore', checkpoint: 'checkpoint' }
  * loaded with a get by id, because only a get returns the html. It has four states: loading, not found (thinned or
  * deleted, or of another doc), error with Retry and the version. Render it keyed on the version id.
  *
- * Arguments: `@docId`, `@versionId`, `@onBack`.
+ * Arguments: `@docId`, `@versionId`, `@onBack`, `@onCompare` (optional, adds Compare to the banner).
  *
  * @class DocsVersionPreviewComponent
  * @namespace Prometheus.Components

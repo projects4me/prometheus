@@ -52,8 +52,10 @@
       <AppUi::SplitView @storageKey="app.project.docs.doc" @flush={{true}} as |split|>
         <split.pane @key="paper" @label={{this.doc.title}} @icon="file-text-o" @side={{false}}>
           <:body>
-            {{#if this.selectedVersionId}}
-              {{#each (array (concat this.doc.id ":" this.selectedVersionId)) key="@identity"}}<Docs::VersionPreview @docId={{this.doc.id}} @versionId={{this.selectedVersionId}} @onBack={{this.clearVersion}} />{{/each}}
+            {{#if this.compareWith}}
+              {{#each (array (concat this.doc.id ":" this.selectedVersionId ":" this.compareWith)) key="@identity"}}<Docs::VersionCompare @docId={{this.doc.id}} @baseId={{this.selectedVersionId}} @againstId={{this.compareWith}} @onChangeBase={{this.setCompareBase}} @onChangeAgainst={{this.setCompareAgainst}} @onClose={{this.closeCompare}} />{{/each}}
+            {{else if this.selectedVersionId}}
+              {{#each (array (concat this.doc.id ":" this.selectedVersionId)) key="@identity"}}<Docs::VersionPreview @docId={{this.doc.id}} @versionId={{this.selectedVersionId}} @onBack={{this.clearVersion}} @onCompare={{this.startCompare}} />{{/each}}
             {{else}}
             <article class="docs-doc__paper" data-test-docs-paper>
               <div class="docs-doc__meta">

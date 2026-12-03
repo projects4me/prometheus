@@ -1,0 +1,27 @@
+<div class="docs-version-diff" data-test-docs-diff>
+  {{#if this.isEmpty}}
+    <p class="docs-version-diff__none" data-test-docs-diff-none>{{t "views.app.docs.doc.compare.noDifferences"}}</p>
+  {{/if}}
+  {{#each this.entries as |entry|}}
+    <div class="docs-version-diff__block docs-version-diff__block--{{entry.kind}}" data-test-docs-diff-block={{entry.kind}}>
+      {{#if entry.label}}
+        <span class="docs-version-diff__label" data-test-docs-diff-label>{{entry.label}}</span>
+      {{/if}}
+      {{#if entry.segments}}
+        <p class="docs-version-diff__text" data-test-docs-diff-text>
+          {{#each entry.segments as |segment|}}
+            {{#if (eq segment.op "insert")}}
+              <ins class="docs-version-diff__ins"><span class="sr-only">{{t "views.app.docs.doc.compare.inserted"}}: </span>{{segment.text}}</ins>
+            {{else if (eq segment.op "delete")}}
+              <del class="docs-version-diff__del"><span class="sr-only">{{t "views.app.docs.doc.compare.deleted"}}: </span>{{segment.text}}</del>
+            {{else}}
+              <span>{{segment.text}}</span>
+            {{/if}}
+          {{/each}}
+        </p>
+      {{else}}
+        <div class="docs-version-diff__html">{{sanitize-html entry.html}}</div>
+      {{/if}}
+    </div>
+  {{/each}}
+</div>
