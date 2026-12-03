@@ -52,6 +52,9 @@
       <AppUi::SplitView @storageKey="app.project.docs.doc" @flush={{true}} as |split|>
         <split.pane @key="paper" @label={{this.doc.title}} @icon="file-text-o" @side={{false}}>
           <:body>
+            {{#if this.selectedVersionId}}
+              {{#each (array (concat this.doc.id ":" this.selectedVersionId)) key="@identity"}}<Docs::VersionPreview @docId={{this.doc.id}} @versionId={{this.selectedVersionId}} @onBack={{this.clearVersion}} />{{/each}}
+            {{else}}
             <article class="docs-doc__paper" data-test-docs-paper>
               <div class="docs-doc__meta">
                 <div class="docs-doc__tags">
@@ -75,6 +78,7 @@
                 <p class="docs-doc__empty" data-test-docs-no-content>{{t "views.app.docs.doc.nocontent"}}</p>
               {{/if}}
             </article>
+            {{/if}}
           </:body>
         </split.pane>
         {{#if (and this.isHistoryOpen (not this.viewport.isPhone))}}

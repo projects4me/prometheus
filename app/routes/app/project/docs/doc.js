@@ -95,7 +95,6 @@ export default class AppProjectDocsDocRoute extends App {
         controller.set('showTags', false);
         controller.set('isDeleted', false);
         controller.set('versionCount', 0);
-        controller.set('selectedVersionId', null);
         controller.registerHermesIntents(this.trackedProject.getProjectId());
     }
 

@@ -16,7 +16,8 @@ import UrlState from 'prometheus/utils/state/url-state';
  */
 export const URL_PARAMS = {
     history: { default: '', type: 'string' },
-    versions: { default: 'all', type: 'string' }
+    versions: { default: 'all', type: 'string' },
+    version: { default: '', type: 'string' }
 };
 
 /**
@@ -46,7 +47,7 @@ export default class AppProjectDocsDocController extends Controller {
 
     @controller('app.project.docs') docsController;
 
-    queryParams = ['history', 'versions'];
+    queryParams = ['history', 'versions', 'version'];
 
     /** '1' while the History pane is open */
     @tracked history = '';
@@ -57,8 +58,8 @@ export default class AppProjectDocsDocController extends Controller {
     /** The count of versions the History pane reports */
     @tracked versionCount = 0;
 
-    /** The version selected in the History pane */
-    @tracked selectedVersionId = null;
+    /** The id of the version shown read-only in the page pane, empty for the current content */
+    @tracked version = '';
 
     urlState = new UrlState(this, { schema: URL_PARAMS, routeName: 'app.project.docs.doc' });
 
@@ -68,6 +69,11 @@ export default class AppProjectDocsDocController extends Controller {
 
     get isHistoryOpen() {
         return this.history === '1' && this.canSeeHistory;
+    }
+
+    /** The selected version id, null while the current content shows */
+    get selectedVersionId() {
+        return this.canSeeHistory && this.version ? this.version : null;
     }
 
     get isHistoryNamed() {
@@ -95,7 +101,12 @@ export default class AppProjectDocsDocController extends Controller {
 
     @action
     selectVersion(version) {
-        this.selectedVersionId = version.id;
+        this.urlState.set({ version: String(version.id) });
+    }
+
+    @action
+    clearVersion() {
+        this.urlState.set({ version: '' });
     }
 
     @action

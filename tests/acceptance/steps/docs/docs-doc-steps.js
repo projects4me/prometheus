@@ -112,6 +112,37 @@ export const given = function () {
                 handleDoc(() => new Promise(resolve => ctx.set('releaseDoc', () => resolve(null))));
                 assert.ok(true, 'the doc request is held');
             }
+        },
+        {
+            "The doc has a named version \"$name\" with the content \"$html\"": (assert, ctx) => async function (name, html) {
+                let version = server.create('docversion', { docId: String(ctx.get('currentDoc').id), kind: 'named', name, html, createdUserName: 'Jane Writer', dateCreated: minutesAgo(26 * 60) });
+                ctx.set('currentVersion', version);
+                assert.ok(true, 'the doc has a named version');
+            }
+        },
+        {
+            "The doc has a version with a script in its content": (assert, ctx) => async function () {
+                let html = '<p>Safe text</p><script>window.__versionXss = true;</script><img src="x" onerror="window.__versionXss = true">';
+                ctx.set('currentVersion', server.create('docversion', { docId: String(ctx.get('currentDoc').id), kind: 'auto', html, dateCreated: minutesAgo(5) }));
+                assert.ok(true, 'the doc has a version with a script');
+            }
+        },
+        {
+            "The requests are recorded": (assert, ctx) => async function () {
+                let urls = [];
+                ctx.set('requestUrls', urls);
+                server.pretender.handledRequest = (verb, path) => urls.push(path);
+                assert.ok(true, 'the requests are recorded');
+            }
+        },
+        {
+            "The version request fails": (assert, ctx) => async function () {
+                ctx.set('versionFails', true);
+                server.get('/docversion/:id', (schema, request) => ctx.get('versionFails')
+                    ? new Response(500, {}, { status: 'ERROR', messages: ['Failed'] })
+                    : schema.docversions.find(request.params.id));
+                assert.ok(true, 'the version request fails');
+            }
         }
     ];
 };
@@ -261,6 +292,45 @@ export const when = function () {
             "User retries loading the doc": (assert) => async function () {
                 await click('[data-test-docs-doc-retry]');
                 assert.ok(true, 'User retries loading the doc');
+            }
+        },
+        {
+            "User selects the version \"$name\"": (assert) => async function (name) {
+                let entry = [...document.querySelectorAll('[data-test-docs-version]')].find((el) => el.textContent.includes(name));
+                assert.ok(entry, `${name} is listed`);
+                await click(entry);
+            }
+        },
+        {
+            "User opens that doc with that version selected": (assert, ctx) => async function () {
+                wideTestContainer();
+                await visit(`/app/project/${ctx.get('currentProject').shortCode}/docs/${ctx.get('currentDoc').id}?history=1&version=${ctx.get('currentVersion').id}`);
+                assert.ok(true, 'User opens that doc with the version selected');
+            }
+        },
+        {
+            "User opens that doc with the version \"$id\" selected": (assert, ctx) => async function (id) {
+                wideTestContainer();
+                await visit(`/app/project/${ctx.get('currentProject').shortCode}/docs/${ctx.get('currentDoc').id}?history=1&version=${id}`);
+                assert.ok(true, 'User opens that doc with a version selected');
+            }
+        },
+        {
+            "User goes back to the current content": (assert) => async function () {
+                await click('[data-test-docs-version-back]');
+                assert.ok(true, 'User goes back to the current content');
+            }
+        },
+        {
+            "The version request succeeds again": (assert, ctx) => async function () {
+                ctx.set('versionFails', false);
+                assert.ok(true, 'the version request succeeds');
+            }
+        },
+        {
+            "User retries loading the version": (assert) => async function () {
+                await click('[data-test-docs-version-retry]');
+                assert.ok(true, 'User retries loading the version');
             }
         }
     ];
@@ -439,6 +509,63 @@ export const then = function () {
         {
             "The doc page shows the skeleton": (assert) => async function () {
                 assert.dom('[data-test-skeleton-wiki-article]').exists();
+            }
+        },
+        {
+            "The version \"$name\" is shown read-only with the content \"$text\"": (assert) => async function (name, text) {
+                assert.dom('[data-test-docs-version-banner-title]').hasText(name);
+                assert.dom('[data-test-docs-version-body]').includesText(text);
+                assert.dom('[data-test-docs-version-body] [contenteditable]').doesNotExist();
+                assert.dom('[data-test-docs-paper]').doesNotExist();
+            }
+        },
+        {
+            "The banner shows the author \"$name\"": (assert) => async function (name) {
+                assert.dom('[data-test-docs-version-banner-meta]').includesText(name);
+                assert.dom('[data-test-docs-version-back]').exists();
+            }
+        },
+        {
+            "The version shows no script": (assert) => async function () {
+                assert.dom('[data-test-docs-version-body]').includesText('Safe text');
+                assert.dom('[data-test-docs-version-body] script').doesNotExist();
+                assert.dom('[data-test-docs-version-body] img[onerror]').doesNotExist();
+                assert.notOk(window.__versionXss, 'nothing ran');
+            }
+        },
+        {
+            "The URL has the version": (assert, ctx) => async function () {
+                assert.ok(new RegExp(`[?&]version=${ctx.get('currentVersion').id}(&|$)`).test(currentURL()), `the URL ${currentURL()} has the version`);
+            }
+        },
+        {
+            "The URL has no version": (assert) => async function () {
+                assert.notOk(/[?&]version=/.test(currentURL()), `the URL ${currentURL()} has no version`);
+            }
+        },
+        {
+            "The current content is shown": (assert) => async function () {
+                assert.dom('[data-test-docs-paper]').exists();
+                assert.dom('[data-test-docs-version-preview]').doesNotExist();
+            }
+        },
+        {
+            "The version shows the not found message with Back to current": (assert) => async function () {
+                assert.dom('[data-test-docs-version-notfound]').exists();
+                assert.dom('[data-test-docs-version-back]').exists();
+            }
+        },
+        {
+            "The version shows the error with Retry": (assert) => async function () {
+                assert.dom('[data-test-docs-version-error]').exists();
+                assert.dom('[data-test-docs-version-retry]').exists();
+            }
+        },
+        {
+            "The version was loaded by id and the list never by html": (assert, ctx) => async function () {
+                let urls = ctx.get('requestUrls') ?? [];
+                assert.ok(urls.some((url) => new RegExp(`/docversion/${ctx.get('currentVersion').id}(\\?|$)`).test(url)), 'a get by id loaded the version');
+                assert.ok(urls.filter((url) => /\/docversion\?/.test(url)).every((url) => !/html/i.test(url)), 'the list request does not ask for html');
             }
         }
     ];
