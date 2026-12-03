@@ -52,6 +52,7 @@ import * as Userskill from './route-handlers/userskill';
 import * as Userqualification from './route-handlers/userqualification';
 import * as Doc from './route-handlers/doc';
 import * as Doccontent from './route-handlers/doccontent';
+import * as Docversion from './route-handlers/docversion';
 import * as Idea from './route-handlers/idea';
 import * as Ideamessage from './route-handlers/ideamessage';
 import * as Ideaplan from './route-handlers/ideaplan';
@@ -131,6 +132,7 @@ function routes() {
     Userqualification.register(this);
     Doc.register(this);
     Doccontent.register(this);
+    Docversion.register(this);
     Idea.register(this, ctx);
     Ideamessage.register(this, ctx);
     Ideaplan.register(this, ctx);
