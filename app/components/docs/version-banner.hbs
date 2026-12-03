@@ -1,0 +1,13 @@
+<AppUi::Callout @variant="info" class="docs-version-banner" data-test-docs-version-banner>
+  <:default>
+    <strong class="docs-version-banner__title" data-test-docs-version-banner-title>{{@title}}</strong>
+    <span class="docs-version-banner__meta" data-test-docs-version-banner-meta>{{t "views.app.docs.doc.version.by" author=@author time=(format-date-time date=@date humanize=true)}}</span>
+  </:default>
+  <:actions>
+    {{#if @onCompare}}
+      <AppUi::Button @size="sm" @onClick={{@onCompare}} data-test-docs-version-compare>{{t "views.app.docs.doc.version.compare"}}</AppUi::Button>
+    {{/if}}
+    {{yield to="restore"}}
+    <AppUi::Button @variant="ghost" @size="sm" @onClick={{@onBack}} data-test-docs-version-back>{{t "views.app.docs.doc.version.back"}}</AppUi::Button>
+  </:actions>
+</AppUi::Callout>

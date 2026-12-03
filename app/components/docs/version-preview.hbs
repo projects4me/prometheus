@@ -1,0 +1,30 @@
+<div class="docs-version-preview" data-test-docs-version-preview>
+  {{#if this.isLoading}}
+    <div aria-busy="true" data-test-docs-version-loading><AppUi::Skeleton::WikiArticle /></div>
+  {{else if this.isNotFound}}
+    <AppUi::Callout @variant="warning" data-test-docs-version-notfound>
+      <:default>{{t "views.app.docs.doc.version.notfound"}}</:default>
+      <:actions>
+        <AppUi::Button @size="sm" @onClick={{@onBack}} data-test-docs-version-back>{{t "views.app.docs.doc.version.back"}}</AppUi::Button>
+      </:actions>
+    </AppUi::Callout>
+  {{else if this.hasFailed}}
+    <AppUi::Callout @variant="danger" data-test-docs-version-error>
+      <:default>{{t "views.app.docs.doc.version.error"}}</:default>
+      <:actions>
+        <AppUi::Button @size="sm" @onClick={{this.load}} data-test-docs-version-retry>{{t "views.app.docs.retry"}}</AppUi::Button>
+        <AppUi::Button @variant="ghost" @size="sm" @onClick={{@onBack}} data-test-docs-version-back>{{t "views.app.docs.doc.version.back"}}</AppUi::Button>
+      </:actions>
+    </AppUi::Callout>
+  {{else}}
+    <Docs::VersionBanner @title={{this.title}} @author={{this.version.createdUserName}} @date={{this.version.dateCreated}} @onBack={{@onBack}} />
+    <article class="docs-doc__paper" data-test-docs-version-paper>
+      <h1 class="docs-doc__title" data-test-docs-version-title>{{this.title}}</h1>
+      {{#if this.html}}
+        <div class="docs-doc__body" data-test-docs-version-body>{{sanitize-html this.html}}</div>
+      {{else}}
+        <p class="docs-doc__empty" data-test-docs-version-no-content>{{t "views.app.docs.doc.nocontent"}}</p>
+      {{/if}}
+    </article>
+  {{/if}}
+</div>

@@ -1567,6 +1567,13 @@
               "restore": "Restored",
               "checkpoint": "Before AI changes"
             }
+          },
+          "version": {
+            "by": "{author}, {time}",
+            "compare": "Compare",
+            "back": "Back to current",
+            "notfound": "This version no longer exists.",
+            "error": "The version could not be loaded."
           }
         }
       },

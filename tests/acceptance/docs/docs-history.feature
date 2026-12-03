@@ -91,3 +91,60 @@ Feature: Docs | History
     And A doc "Release plan" with the content "<p>Ship it.</p>" and no tags
     When User opens that doc
     Then The doc page has no History button
+
+  Scenario: Selecting a version shows its content read-only
+
+    Given A doc "Release plan" with the content "<p>Current text.</p>" and no tags
+    And The doc has a named version "Yesterday draft" with the content "<p>Old text.</p>"
+    And The requests are recorded
+    When User opens that doc
+    And User opens History
+    And User selects the version "Yesterday draft"
+    Then The version "Yesterday draft" is shown read-only with the content "Old text."
+    And The banner shows the author "Jane Writer"
+    And The URL has the version
+    And The version was loaded by id and the list never by html
+
+  Scenario: A reload keeps the selected version
+
+    Given A doc "Release plan" with the content "<p>Current text.</p>" and no tags
+    And The doc has a named version "Yesterday draft" with the content "<p>Old text.</p>"
+    When User opens that doc with that version selected
+    Then The version "Yesterday draft" is shown read-only with the content "Old text."
+    When User reloads the page
+    Then The version "Yesterday draft" is shown read-only with the content "Old text."
+
+  Scenario: Back to current clears the selection
+
+    Given A doc "Release plan" with the content "<p>Current text.</p>" and no tags
+    And The doc has a named version "Yesterday draft" with the content "<p>Old text.</p>"
+    When User opens that doc with that version selected
+    And User goes back to the current content
+    Then The current content is shown
+    And The URL has no version
+
+  Scenario: A version that no longer exists
+
+    Given A doc "Release plan" with the content "<p>Current text.</p>" and no tags
+    When User opens that doc with the version "99999" selected
+    Then The version shows the not found message with Back to current
+    When User goes back to the current content
+    Then The current content is shown
+
+  Scenario: A failed version load shows the error and Retry loads again
+
+    Given A doc "Release plan" with the content "<p>Current text.</p>" and no tags
+    And The doc has a named version "Yesterday draft" with the content "<p>Old text.</p>"
+    And The version request fails
+    When User opens that doc with that version selected
+    Then The version shows the error with Retry
+    When The version request succeeds again
+    And User retries loading the version
+    Then The version "Yesterday draft" is shown read-only with the content "Old text."
+
+  Scenario: The version html is sanitized
+
+    Given A doc "Release plan" with the content "<p>Current text.</p>" and no tags
+    And The doc has a version with a script in its content
+    When User opens that doc with that version selected
+    Then The version shows no script

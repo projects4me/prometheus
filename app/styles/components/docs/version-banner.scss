@@ -1,0 +1,13 @@
+// Docs::VersionBanner: the title and the author line inside the callout, and the callout above the paper.
+.docs-version-banner {
+  margin: var(--p4m-space-16) var(--p4m-space-16) 0;
+}
+
+.docs-version-banner__title {
+  font-weight: var(--p4m-font-weight-600);
+  margin-right: var(--p4m-space-8);
+}
+
+.docs-version-banner__meta {
+  color: var(--p4m-color-text-muted);
+}

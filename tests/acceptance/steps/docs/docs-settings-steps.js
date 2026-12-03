@@ -1,4 +1,4 @@
-import { click, fillIn, currentRouteName, waitFor } from '@ember/test-helpers';
+import { click, fillIn, currentRouteName, waitFor, waitUntil } from '@ember/test-helpers';
 import { Response } from 'miragejs';
 import steps from '../steps';
 
@@ -78,6 +78,7 @@ export const then = function () {
         },
         {
             "The Page settings are closed": (assert) => async function () {
+                await waitUntil(() => !document.querySelector('[data-test-docs-settings-modal]'), { timeout: 2000 }).catch(() => {});
                 assert.dom('[data-test-docs-settings-modal]').doesNotExist();
             }
         },
