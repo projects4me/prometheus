@@ -6,6 +6,13 @@
         <LinkTo @route="app.project.docs.index" data-test-docs-back>{{t "views.app.docs.back"}}</LinkTo>
       </:default>
     </AppUi::Callout>
+  {{else if this.isDeleted}}
+    <AppUi::Callout @variant="warning" data-test-docs-deleted>
+      <:default>
+        {{t "views.app.docs.doc.deleted"}}
+        <LinkTo @route="app.project.docs.index" data-test-docs-deleted-back>{{t "views.app.docs.back"}}</LinkTo>
+      </:default>
+    </AppUi::Callout>
   {{else if this.hasFailed}}
     <AppUi::Callout @variant="danger" data-test-docs-doc-error>
       <:default>{{t "views.app.docs.doc.error"}}</:default>

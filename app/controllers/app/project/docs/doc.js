@@ -26,6 +26,10 @@ export default class AppProjectDocsDocController extends Controller {
 
     @service intl;
 
+    @service hermes;
+
+    @service store;
+
     @controller('app.project.docs') docsController;
 
     /** Whether the Page settings modal is open */
@@ -45,8 +49,23 @@ export default class AppProjectDocsDocController extends Controller {
      */
     tagsRequest = 0;
 
+    /** Whether the open doc was deleted by someone else */
+    @tracked isDeleted = false;
+
+    /**
+     * Counts the reloads of the doc, so only the latest one counts
+     *
+     * @property docRequest
+     * @type {Number}
+     */
+    docRequest = 0;
+
+    reloadPending = false;
+
+    hermesDisposer = null;
+
     get doc() {
-        return this.model?.doc;
+        return this.isDeleted ? null : this.model?.doc;
     }
 
     get isNotFound() {
@@ -134,6 +153,19 @@ export default class AppProjectDocsDocController extends Controller {
     @action
     closeSettings() {
         this.showSettings = false;
+        this.replayPendingReload();
+    }
+
+    /**
+     * Reads the doc again when an event arrived while the Page settings were open
+     *
+     * @method replayPendingReload
+     */
+    replayPendingReload() {
+        if (this.reloadPending && !this.isDeleted) {
+            this.reloadPending = false;
+            return this.reloadDoc();
+        }
     }
 
     /**
@@ -163,6 +195,99 @@ export default class AppProjectDocsDocController extends Controller {
             // the list catches up on its next load
         }
         await this.router.transitionTo('app.project.docs.index');
+    }
+
+    /**
+     * Registers for the doc events of the project; they are hints, the doc is read again from Gaia
+     *
+     * @method registerHermesIntents
+     * @param {String} projectId
+     */
+    registerHermesIntents(projectId) {
+        this.unregisterHermesIntents();
+        if (!projectId) {
+            return;
+        }
+        this.hermesDisposer = this.hermes.register(this, projectId, {
+            'doc.updated': envelope => this.docChanged(envelope, () => this.reloadDoc()),
+            'doc.deleted': envelope => this.docChanged(envelope, () => this.markDeleted())
+        });
+    }
+
+    /**
+     * Disposes the Hermes registration
+     *
+     * @method unregisterHermesIntents
+     */
+    unregisterHermesIntents() {
+        this.hermesDisposer?.();
+        this.hermesDisposer = null;
+    }
+
+    /**
+     * Runs the callback when the event is about the open doc
+     *
+     * @method docChanged
+     * @param {Object} envelope Domain-event envelope, the doc id is in meta or is the resource
+     * @param {Function} callback
+     */
+    docChanged(envelope, callback) {
+        let docId = envelope?.meta?.docId ?? envelope?.resource?.id;
+        if (!this.doc || docId === undefined || String(docId) !== String(this.doc.id)) {
+            return;
+        }
+        return callback();
+    }
+
+    /**
+     * Reads the open doc and its tags again, so the title, the lock and the byline change in place. It waits
+     * while the Page settings are open, so unsaved changes are not lost; the latest request wins.
+     *
+     * @method reloadDoc
+     */
+    async reloadDoc() {
+        if (this.isDeleted) {
+            return;
+        }
+        if (this.showSettings) {
+            this.reloadPending = true;
+            return;
+        }
+        let docId = this.doc.id;
+        let request = ++this.docRequest;
+        try {
+            await this.store.findRecord('doc', docId, { reload: true });
+            if (this.isDestroying || this.isDestroyed || this.isDeleted || request !== this.docRequest) {
+                return;
+            }
+            let list = await this.tags.forRecord('doc', docId);
+            if (!this.isDestroying && !this.isDestroyed && this.doc?.id === docId && request === this.docRequest && !this.isDeleted) {
+                this.reloadedTags = list;
+            }
+        } catch (error) {
+            // a failed reload keeps what is shown; a stale request is not worth a log
+            if (request === this.docRequest && !this.isDeleted) {
+                console.error('The doc could not be reloaded', error);
+            }
+        }
+    }
+
+    /**
+     * The open doc was deleted: the paper gives way to a message and the record is unloaded
+     *
+     * @method markDeleted
+     */
+    markDeleted() {
+        this.docRequest++;
+        this.tagsRequest++;
+        this.showSettings = false;
+        this.showTags = false;
+        this.reloadPending = false;
+        let record = this.model?.doc;
+        this.isDeleted = true;
+        if (record && !record.isDestroyed && !record.isDestroying) {
+            this.store.unloadRecord(record);
+        }
     }
 
     @action

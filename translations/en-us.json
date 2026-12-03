@@ -1540,6 +1540,7 @@
         "notfound": "This doc doesn't exist or was deleted.",
         "back": "Back to Docs",
         "doc": {
+          "deleted": "This doc was deleted",
           "error": "The doc could not be loaded.",
           "locked": "Locked",
           "unlocked": "Not locked",

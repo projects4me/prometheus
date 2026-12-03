@@ -83,5 +83,18 @@ export default class AppProjectDocsDocRoute extends App {
         controller.set('model', model);
         controller.set('reloadedTags', null);
         controller.set('showTags', false);
+        controller.set('isDeleted', false);
+        controller.registerHermesIntents(this.trackedProject.getProjectId());
+    }
+
+    /**
+     * Disposes the Hermes registration when the doc pane is left
+     *
+     * @method resetController
+     * @param {Controller} controller
+     * @protected
+     */
+    resetController(controller) {
+        controller.unregisterHermesIntents();
     }
 }

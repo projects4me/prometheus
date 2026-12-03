@@ -3,6 +3,7 @@
  */
 
 import App from 'prometheus/routes/app';
+import { service } from '@ember/service';
 
 /**
  * The Docs route of a project. It starts the load of the Pages list on the controller; the list shows its own
@@ -23,6 +24,8 @@ export default class AppProjectDocsRoute extends App {
      */
     module = 'doc';
 
+    @service trackedProject;
+
     /**
      * Starts the load of the docs list (like the idea route, it does not run the base hook, which is for
      * controllers that extend the Prometheus base)
@@ -33,6 +36,7 @@ export default class AppProjectDocsRoute extends App {
      */
     setupController(controller) {
         controller.reload();
+        controller.registerHermesIntents(this.trackedProject.getProjectId());
     }
 
     /**
