@@ -13,7 +13,7 @@
     disabled={{this.busy}}
   />
   {{#if this.usage}}
-    <p class="tags-rename-panel__usage" data-test-tags-rename-usage>{{t "components.tags.renamePanel.usage" issues=this.usage.issues threads=this.usage.threads}}</p>
+    <p class="tags-rename-panel__usage" data-test-tags-rename-usage>{{t "components.tags.renamePanel.usage" issues=this.usage.issues threads=this.usage.threads docs=this.usage.docs}}</p>
   {{/if}}
   {{#if this.target}}
     <AppUi::Callout @variant="warning" class="tags-rename-panel__message" data-test-tags-rename-merge>

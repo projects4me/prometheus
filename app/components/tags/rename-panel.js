@@ -74,7 +74,7 @@ export default class TagsRenamePanelComponent extends Component {
 	async loadUsage() {
 		try {
 			let usage = await this.tags.usage(this.args.tag);
-			if (!this._gone && usage.issues !== null && usage.threads !== null) {
+			if (!this._gone && usage.issues !== null && usage.threads !== null && usage.docs !== null) {
 				this.usage = usage;
 			}
 		} catch {

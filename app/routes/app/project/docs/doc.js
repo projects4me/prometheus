@@ -81,5 +81,7 @@ export default class AppProjectDocsDocRoute extends App {
      */
     setupController(controller, model) {
         controller.set('model', model);
+        controller.set('reloadedTags', null);
+        controller.set('showTags', false);
     }
 }

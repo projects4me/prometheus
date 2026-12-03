@@ -181,14 +181,16 @@ module('Unit | Service | tags', function (hooks) {
         assert.strictEqual(this.server.schema.taggeds.all().length, 0);
     });
 
-    test('usage counts the issues and the threads with the totals of Gaia', async function (assert) {
+    test('usage counts the issues, the threads and the docs with the totals of Gaia', async function (assert) {
         let tag = this.server.create('tag', { projectId: '1', tag: 'Ember' });
         for (let id of ['1', '2', '3']) {
             this.server.create('tagged', { tagId: String(tag.id), relatedTo: 'issue', relatedId: id });
         }
         this.server.create('tagged', { tagId: String(tag.id), relatedTo: 'conversationroom', relatedId: '9' });
+        this.server.create('tagged', { tagId: String(tag.id), relatedTo: 'doc', relatedId: '4' });
+        this.server.create('tagged', { tagId: String(tag.id), relatedTo: 'doc', relatedId: '5' });
         let record = await this.store.findRecord('tag', tag.id);
 
-        assert.deepEqual(await this.service.usage(record), { issues: 3, threads: 1 });
+        assert.deepEqual(await this.service.usage(record), { issues: 3, threads: 1, docs: 2 });
     });
 });

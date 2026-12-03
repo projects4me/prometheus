@@ -27,12 +27,26 @@
     {{#if this.showSettings}}
       <Docs::SettingsModal @doc={{this.doc}} @onClose={{this.closeSettings}} @onSaved={{this.settingsSaved}} />
     {{/if}}
+    {{#if this.showTags}}
+      <Tags::EditModal
+        @projectId={{this.doc.projectId}}
+        @relatedTo="doc"
+        @relatedId={{this.doc.id}}
+        @title="views.app.docs.doc.tags.modalTitle"
+        @titleParams={{hash title=this.doc.title}}
+        @onClose={{this.closeTags}}
+        @onSaved={{this.tagsSaved}}
+      />
+    {{/if}}
     <article class="docs-doc__paper" data-test-docs-paper>
       <div class="docs-doc__meta">
         <div class="docs-doc__tags">
-          {{#each this.model.tags as |tagged|}}
+          {{#each this.tagList as |tagged|}}
             <AppUi::Tag @colorKey={{tagged.tag.tag}} data-test-docs-tag>{{tagged.tag.tag}}</AppUi::Tag>
           {{/each}}
+          {{#if this.canEditTags}}
+            <AppUi::Button @variant="ghost" @size="sm" @iconOnly={{true}} @icon="plus" aria-label={{t "views.app.docs.doc.tags.edit"}} title={{t "views.app.docs.doc.tags.edit"}} @onClick={{this.openTags}} data-test-docs-tags-add />
+          {{/if}}
         </div>
       </div>
       <h1 class="docs-doc__title" data-test-docs-title>{{this.doc.title}}</h1>
