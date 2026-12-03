@@ -45,6 +45,13 @@ export default class AppProjectDocsController extends Controller {
     @service trackedProject;
 
     /**
+     * @property hermes
+     * @type Ember.Service
+     * @public
+     */
+    @service hermes;
+
+    /**
      * The text of the Find a doc field
      *
      * @property search
@@ -229,11 +236,42 @@ export default class AppProjectDocsController extends Controller {
     }
 
     /**
+     * Registers for the doc events of the project. The events are hints: each one reloads the list, and the
+     * loader keeps only the latest request.
+     *
+     * @method registerHermesIntents
+     * @param {String} projectId
+     */
+    registerHermesIntents(projectId) {
+        this.unregisterHermesIntents();
+        if (!projectId) {
+            return;
+        }
+        let refresh = () => this.reload().catch(() => {});
+        this.hermesDisposer = this.hermes.register(this, projectId, {
+            'doc.created': refresh,
+            'doc.updated': refresh,
+            'doc.deleted': refresh
+        });
+    }
+
+    /**
+     * Disposes the Hermes registration
+     *
+     * @method unregisterHermesIntents
+     */
+    unregisterHermesIntents() {
+        this.hermesDisposer?.();
+        this.hermesDisposer = null;
+    }
+
+    /**
      * Drops the loaded docs and the search
      *
      * @method resetList
      */
     resetList() {
+        this.unregisterHermesIntents();
         this.loader.reset();
         this.search = '';
     }

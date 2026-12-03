@@ -3,6 +3,7 @@ import { click, settled, visit, waitFor, waitUntil } from '@ember/test-helpers';
 import { typeInSelectSearch } from 'prometheus/tests/helpers/select';
 import { waitForModalClosed } from '../common-steps/modal-steps';
 import { Response } from 'miragejs';
+import { emitDomainEvent } from '../../../helpers/hermes-fake';
 import steps from '../steps';
 
 /**
@@ -77,8 +78,49 @@ export const given = function () {
     ];
 };
 
+/**
+ * Pushes a doc domain event of another user for the current project, as Gaia publishes it (the doc id is in meta)
+ */
+function pushDocEvent(owner, ctx, eventName, docId) {
+    emitDomainEvent(owner, {
+        eventName,
+        projectId: ctx.get('currentProject').id,
+        resourceType: 'doc',
+        resourceId: docId,
+        actorId: 'user_a',
+        meta: { docId: String(docId) }
+    });
+}
+
 export const when = function () {
     return [
+        {
+            "Another user creates the doc \"$title\"": (assert, ctx) => async function (title) {
+                let doc = server.create('doc', { projectId: ctx.get('currentProject').id, title, modifiedUserName: 'Jane Writer', dateModified: '2030-01-01 10:00:00' });
+                pushDocEvent(this.owner, ctx, 'doc.created', doc.id);
+                await settled();
+                assert.ok(true, `doc ${title} created by another user`);
+            }
+        },
+        {
+            "Another user renames the open doc to \"$title\"": (assert, ctx) => async function (title) {
+                let doc = ctx.get('currentDoc');
+                doc.update({ title });
+                pushDocEvent(this.owner, ctx, 'doc.updated', doc.id);
+                await settled();
+                assert.ok(true, `open doc renamed to ${title}`);
+            }
+        },
+        {
+            "Another user deletes the open doc": (assert, ctx) => async function () {
+                let doc = ctx.get('currentDoc');
+                let id = doc.id;
+                doc.destroy();
+                pushDocEvent(this.owner, ctx, 'doc.deleted', id);
+                await settled();
+                assert.ok(true, 'open doc deleted by another user');
+            }
+        },
         {
             "User adds the tag \"$name\" to the doc": (assert) => async function (name) {
                 await click('[data-test-docs-tags-add]');
@@ -151,6 +193,26 @@ export const when = function () {
 
 export const then = function () {
     return [
+        {
+            "The Pages list has a doc \"$title\"": (assert) => async function (title) {
+                let titles = [...document.querySelectorAll('[data-test-docs-item-title]')].map((el) => el.textContent.trim());
+                assert.ok(titles.includes(title), `the list has ${title}`);
+            }
+        },
+        {
+            "The Pages list has no doc \"$title\"": (assert) => async function (title) {
+                let titles = [...document.querySelectorAll('[data-test-docs-item-title]')].map((el) => el.textContent.trim());
+                assert.notOk(titles.includes(title), `the list has no ${title}`);
+            }
+        },
+        {
+            "The doc page says the doc was deleted with a link back to Docs": (assert) => async function () {
+                assert.dom('[data-test-docs-deleted]').includesText('This doc was deleted');
+                assert.dom('[data-test-docs-deleted-back]').exists();
+                assert.dom('[data-test-docs-page-actions]').doesNotExist();
+                assert.dom('[data-test-docs-tags-add]').doesNotExist();
+            }
+        },
         {
             "The doc page shows no tag \"$name\"": (assert) => async function (name) {
                 assert.dom('[data-test-docs-tag]').doesNotExist(`no tag ${name}`);
