@@ -361,7 +361,7 @@
       "renamePanel": {
         "title": "Rename “{name}” in the whole project",
         "label": "Tag name",
-        "usage": "Used on {issues, plural, one {# issue} other {# issues}} and {threads, plural, one {# thread} other {# threads}}.",
+        "usage": "Used on {issues, plural, one {# issue} other {# issues}}, {threads, plural, one {# thread} other {# threads}} and {docs, plural, one {# doc} other {# docs}}.",
         "merge": "“{target}” already exists. “{name}” will be merged into it and deleted.",
         "rename": "Rename",
         "mergeInto": "Merge into “{target}”",
@@ -1540,6 +1540,10 @@
           "locked": "Locked",
           "unlocked": "Not locked",
           "pageActions": "Page actions",
+          "tags": {
+            "edit": "Edit tags",
+            "modalTitle": "Tags of {title}"
+          },
           "edited": "edited {time}",
           "nocontent": "This doc has no content yet."
         }

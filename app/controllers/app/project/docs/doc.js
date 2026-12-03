@@ -18,10 +18,28 @@ import { tracked } from '@glimmer/tracking';
 export default class AppProjectDocsDocController extends Controller {
     @service router;
 
+    @service tags;
+
+    @service acl;
+
     @controller('app.project.docs') docsController;
 
     /** Whether the Page settings modal is open */
     @tracked showSettings = false;
+
+    /** Whether the tags modal is open */
+    @tracked showTags = false;
+
+    /** The tags after the modal saved them, null while the ones of the route are current */
+    @tracked reloadedTags = null;
+
+    /**
+     * Counts the tag reloads, so only the latest one sets the shown tags
+     *
+     * @property tagsRequest
+     * @type {Number}
+     */
+    tagsRequest = 0;
 
     get doc() {
         return this.model?.doc;
@@ -53,6 +71,55 @@ export default class AppProjectDocsDocController extends Controller {
      */
     get modifier() {
         return { id: this.doc?.modifiedUser, name: this.doc?.modifiedUserName };
+    }
+
+    /**
+     * The tags the paper shows: the reloaded ones after a save, else the ones the route loaded
+     *
+     * @property tagList
+     * @type Array
+     */
+    get tagList() {
+        return this.reloadedTags ?? this.model?.tags ?? [];
+    }
+
+    /**
+     * Whether the user may change tags: they can add or remove them
+     *
+     * @property canEditTags
+     * @type Boolean
+     */
+    get canEditTags() {
+        return this.acl.checkAccess('tagged.create') || this.acl.checkAccess('tagged.delete');
+    }
+
+    @action
+    openTags() {
+        this.showTags = true;
+    }
+
+    @action
+    closeTags() {
+        this.showTags = false;
+    }
+
+    /**
+     * The tags modal saved: the tags of the doc load again. A failed reload keeps the tags shown.
+     *
+     * @method tagsSaved
+     */
+    @action
+    async tagsSaved() {
+        let docId = this.doc?.id;
+        let request = ++this.tagsRequest;
+        try {
+            let list = await this.tags.forRecord('doc', docId);
+            if (!this.isDestroying && !this.isDestroyed && this.doc?.id === docId && request === this.tagsRequest) {
+                this.reloadedTags = list;
+            }
+        } catch (error) {
+            console.error('The tags of the doc could not be loaded', error);
+        }
     }
 
     @action

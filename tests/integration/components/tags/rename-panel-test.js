@@ -35,6 +35,7 @@ module('Integration | Component | tags/edit-modal project-wide change', function
 		this.server.create('tagged', { projectId: 'p1', tagId: String(test.ember.id), relatedTo: 'issue', relatedId: '4980' });
 		this.server.create('tagged', { projectId: 'p1', tagId: String(test.ember.id), relatedTo: 'issue', relatedId: '4981' });
 		this.server.create('tagged', { projectId: 'p1', tagId: String(test.ember.id), relatedTo: 'conversationroom', relatedId: '7' });
+		this.server.create('tagged', { projectId: 'p1', tagId: String(test.ember.id), relatedTo: 'doc', relatedId: '3' });
 	});
 
 	async function open() {
@@ -51,7 +52,7 @@ module('Integration | Component | tags/edit-modal project-wide change', function
 	test('the pencil opens the panel with the name focused and the usage', async function (assert) {
 		await openRename();
 		assert.dom('[data-test-tags-rename-title]').includesText('Ember 6.5');
-		assert.dom('[data-test-tags-rename-usage]').hasText('Used on 2 issues and 1 thread.');
+		assert.dom('[data-test-tags-rename-usage]').hasText('Used on 2 issues, 1 thread and 1 doc.');
 		assert.dom('[data-test-tags-rename-panel] input').hasValue('Ember 6.5').isFocused();
 		assert.dom('[data-test-tags-rename-confirm]').isDisabled('unchanged name');
 		assert.dom('.ember-power-select-trigger').doesNotExist('the suggestions are replaced');

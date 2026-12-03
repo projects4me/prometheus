@@ -212,11 +212,11 @@ export default class TagsService extends Service {
 	}
 
 	/**
-	 * How many issues and threads carry the tag. A count is null when Gaia gives no total.
+	 * How many issues, threads and docs carry the tag. A count is null when Gaia gives no total.
 	 *
 	 * @method usage
 	 * @param {Tag} tag
-	 * @return {Promise<{issues: Number|null, threads: Number|null}>}
+	 * @return {Promise<{issues: Number|null, threads: Number|null, docs: Number|null}>}
 	 */
 	async usage(tag) {
 		let count = async (relatedTo) => {
@@ -227,8 +227,8 @@ export default class TagsService extends Service {
 			let total = result.meta?.total;
 			return total === undefined || total === null ? null : Number(total);
 		};
-		let [issues, threads] = await Promise.all([count('issue'), count('conversationroom')]);
-		return { issues, threads };
+		let [issues, threads, docs] = await Promise.all([count('issue'), count('conversationroom'), count('doc')]);
+		return { issues, threads, docs };
 	}
 
 	/**

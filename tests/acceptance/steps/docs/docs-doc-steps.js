@@ -1,5 +1,7 @@
 import wideTestContainer from '../../../helpers/wide-test-container';
 import { click, settled, visit, waitFor, waitUntil } from '@ember/test-helpers';
+import { typeInSelectSearch } from 'prometheus/tests/helpers/select';
+import { waitForModalClosed } from '../common-steps/modal-steps';
 import { Response } from 'miragejs';
 import steps from '../steps';
 
@@ -29,11 +31,19 @@ function handleDoc(before) {
     });
 }
 
+const TAGS_MODAL = '[data-test-tags-edit-modal]';
+
 export const given = function () {
     return [
         {
             "A locked doc \"$title\" with the content \"$html\" and the tag \"$tag\"": (assert, ctx) => async function (title, html, tag) {
                 createDoc(ctx, { title, locked: true, html, tag });
+                assert.ok(true, 'the doc exists');
+            }
+        },
+        {
+            "A doc \"$title\" with the content \"$html\" and the tag \"$tag\"": (assert, ctx) => async function (title, html, tag) {
+                createDoc(ctx, { title, html, tag });
                 assert.ok(true, 'the doc exists');
             }
         },
@@ -69,6 +79,31 @@ export const given = function () {
 
 export const when = function () {
     return [
+        {
+            "User adds the tag \"$name\" to the doc": (assert) => async function (name) {
+                await click('[data-test-docs-tags-add]');
+                await waitFor(TAGS_MODAL);
+                await typeInSelectSearch(name);
+                await settled();
+                await waitFor('.ember-power-select-option:not(.ember-power-select-option--search-message):not(.ember-power-select-option--loading-message)', { timeout: 3000 });
+                await click(document.querySelector('.ember-power-select-option'));
+                await click(`${TAGS_MODAL} [data-btn="save"]`);
+                await waitForModalClosed(TAGS_MODAL);
+                assert.ok(true, `tag ${name} added`);
+            }
+        },
+        {
+            "User removes the tag \"$name\" from the doc": (assert) => async function (name) {
+                await click('[data-test-docs-tags-add]');
+                await waitFor(`${TAGS_MODAL} [data-test-tag-chip]`);
+                let chip = [...document.querySelectorAll(`${TAGS_MODAL} [data-test-tag-chip]`)].find((el) => el.textContent.trim().startsWith(name));
+                assert.ok(chip, `tag ${name} is in the modal`);
+                await click(chip.querySelector('[data-app-ui-tag-remove]'));
+                await click(`${TAGS_MODAL} [data-btn="save"]`);
+                await waitForModalClosed(TAGS_MODAL);
+                assert.ok(true, `tag ${name} removed`);
+            }
+        },
         {
             "User opens that doc": (assert, ctx) => async function () {
                 wideTestContainer();
@@ -116,6 +151,22 @@ export const when = function () {
 
 export const then = function () {
     return [
+        {
+            "The doc page shows no tag \"$name\"": (assert) => async function (name) {
+                assert.dom('[data-test-docs-tag]').doesNotExist(`no tag ${name}`);
+            }
+        },
+        {
+            "The doc page has no add tags button": (assert) => async function () {
+                assert.dom('[data-test-docs-tags-add]').doesNotExist();
+            }
+        },
+        {
+            "The docs project has $count tag named \"$name\"": (assert) => async function (count, name) {
+                let found = server.schema.tags.all().models.filter((tag) => tag.tag.toLowerCase() === name.toLowerCase());
+                assert.equal(found.length, parseInt(count, 10), `${count} tag named ${name}`);
+            }
+        },
         {
             "The doc page shows the title \"$title\"": (assert) => async function (title) {
                 assert.dom('[data-test-docs-title]').hasText(title);
