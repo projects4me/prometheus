@@ -148,3 +148,53 @@ Feature: Docs | History
     And The doc has a version with a script in its content
     When User opens that doc with that version selected
     Then The version shows no script
+
+  Scenario: Compare a version with the current content
+
+    Given A doc "Release plan" with the content "<p data-block-id=\"a\">Kept text</p><p data-block-id=\"b\">Brand new</p>" and no tags
+    And The doc has a named version "Yesterday draft" with the content "<p data-block-id=\"a\">Kept text</p><p data-block-id=\"c\">Dropped</p>"
+    When User opens that doc with that version selected
+    And User starts comparing the version
+    Then The comparison counts 1 added, 1 removed and 0 changed
+    And The comparison notes that the current content is the last saved content
+    And The URL compares with the current content
+    When User closes the comparison
+    Then The version "Yesterday draft" is shown read-only with the content "Dropped"
+
+  Scenario: Compare two versions
+
+    Given A doc "Release plan" with the content "<p data-block-id=\"a\">Now</p>" and no tags
+    And The doc has a named version "Yesterday draft" with the content "<p data-block-id=\"a\">Old words</p>"
+    And The doc has a second named version "Last week" with the content "<p data-block-id=\"a\">New words</p>"
+    When User opens that doc comparing the versions
+    Then The comparison counts 0 added, 0 removed and 1 changed
+    And The base picker does not offer "Last week"
+
+  Scenario: Swap the base
+
+    Given A doc "Release plan" with the content "<p data-block-id=\"a\">Now</p>" and no tags
+    And The doc has a named version "Yesterday draft" with the content "<p data-block-id=\"a\">Old words</p>"
+    And The doc has a second named version "Last week" with the content "<p data-block-id=\"a\">New words</p>"
+    When User opens that doc comparing the version with the current content
+    And User swaps the base to the version "Last week"
+    Then The URL has the second version as the base
+    And The comparison counts 0 added, 0 removed and 1 changed
+
+  Scenario: No differences
+
+    Given A doc "Release plan" with the content "<p data-block-id=\"a\">Same</p>" and no tags
+    And The doc has a named version "Yesterday draft" with the content "<p data-block-id=\"a\">Same</p>"
+    When User opens that doc with that version selected
+    And User starts comparing the version
+    Then The comparison shows no differences
+
+  Scenario: A failed load shows the error and Retry loads again
+
+    Given A doc "Release plan" with the content "<p data-block-id=\"a\">Current</p>" and no tags
+    And The doc has a named version "Yesterday draft" with the content "<p data-block-id=\"b\">Old</p>"
+    And The version request fails
+    When User opens that doc comparing the version with the current content
+    Then The comparison shows the error with Retry
+    When The version request succeeds again
+    And User retries the comparison
+    Then The comparison counts 1 added, 1 removed and 0 changed

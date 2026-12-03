@@ -1,0 +1,57 @@
+// Docs::VersionDiff: one block per diff entry; changes carry an edge, a tint and a text label.
+.docs-version-diff__block {
+  overflow-wrap: anywhere;
+
+  &--added,
+  &--removed,
+  &--changed {
+    border-left: var(--p4m-space-4) solid var(--p4m-color-border);
+    margin: var(--p4m-space-8) 0;
+    padding: var(--p4m-space-4) var(--p4m-space-12);
+  }
+
+  &--added {
+    background: var(--p4m-color-success-bg);
+    border-color: var(--p4m-color-success);
+  }
+
+  &--removed {
+    background: var(--p4m-color-danger-bg);
+    border-color: var(--p4m-color-danger);
+    color: var(--p4m-color-text-muted);
+    text-decoration: line-through;
+  }
+
+  &--changed {
+    background: var(--p4m-color-warning-bg);
+    border-color: var(--p4m-color-warning);
+  }
+}
+
+.docs-version-diff__label {
+  color: var(--p4m-color-text-muted);
+  display: block;
+  font-size: var(--p4m-font-size-12);
+  font-weight: var(--p4m-font-weight-600);
+  text-decoration: none;
+}
+
+.docs-version-diff__text {
+  margin: 0;
+  white-space: pre-wrap;
+}
+
+.docs-version-diff__ins {
+  background: var(--p4m-color-success-bg);
+  text-decoration: underline;
+}
+
+.docs-version-diff__del {
+  background: var(--p4m-color-danger-bg);
+  text-decoration: line-through;
+}
+
+.docs-version-diff__none {
+  color: var(--p4m-color-text-muted);
+  margin: 0;
+}

@@ -17,7 +17,7 @@
       </:actions>
     </AppUi::Callout>
   {{else}}
-    <Docs::VersionBanner @title={{this.title}} @author={{this.version.createdUserName}} @date={{this.version.dateCreated}} @onBack={{@onBack}} />
+    <Docs::VersionBanner @title={{this.title}} @author={{this.version.createdUserName}} @date={{this.version.dateCreated}} @onBack={{@onBack}} @onCompare={{@onCompare}} />
     <article class="docs-doc__paper" data-test-docs-version-paper>
       <h1 class="docs-doc__title" data-test-docs-version-title>{{this.title}}</h1>
       {{#if this.html}}

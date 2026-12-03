@@ -328,6 +328,53 @@ export const when = function () {
             }
         },
         {
+            "The doc has a second named version \"$name\" with the content \"$html\"": (assert, ctx) => async function (name, html) {
+                let version = server.create('docversion', { docId: String(ctx.get('currentDoc').id), kind: 'named', name, html, createdUserName: 'Jane Writer', dateCreated: minutesAgo(50 * 60) });
+                ctx.set('secondVersion', version);
+                assert.ok(true, 'the doc has a second named version');
+            }
+        },
+        {
+            "User opens that doc comparing the versions": (assert, ctx) => async function () {
+                wideTestContainer();
+                await visit(`/app/project/${ctx.get('currentProject').shortCode}/docs/${ctx.get('currentDoc').id}?history=1&version=${ctx.get('currentVersion').id}&compare=${ctx.get('secondVersion').id}`);
+                assert.ok(true, 'User opens that doc comparing two versions');
+            }
+        },
+        {
+            "User opens that doc comparing the version with the current content": (assert, ctx) => async function () {
+                wideTestContainer();
+                await visit(`/app/project/${ctx.get('currentProject').shortCode}/docs/${ctx.get('currentDoc').id}?history=1&version=${ctx.get('currentVersion').id}&compare=current`);
+                assert.ok(true, 'User opens that doc comparing with the current content');
+            }
+        },
+        {
+            "User starts comparing the version": (assert) => async function () {
+                await click('[data-test-docs-version-compare]');
+                assert.ok(true, 'User starts comparing the version');
+            }
+        },
+        {
+            "User closes the comparison": (assert) => async function () {
+                await click('[data-test-docs-compare-close]');
+                assert.ok(true, 'User closes the comparison');
+            }
+        },
+        {
+            "User swaps the base to the version \"$name\"": (assert) => async function (name) {
+                await click('[data-field="docs-compare-base"] .ember-power-select-trigger');
+                let option = [...document.querySelectorAll('.ember-power-select-option')].find((el) => el.textContent.includes(name));
+                assert.ok(option, `${name} is offered`);
+                await click(option);
+            }
+        },
+        {
+            "User retries the comparison": (assert) => async function () {
+                await click('[data-test-docs-compare-retry]');
+                assert.ok(true, 'User retries the comparison');
+            }
+        },
+        {
             "User retries loading the version": (assert) => async function () {
                 await click('[data-test-docs-version-retry]');
                 assert.ok(true, 'User retries loading the version');
@@ -531,6 +578,48 @@ export const then = function () {
                 assert.dom('[data-test-docs-version-body] script').doesNotExist();
                 assert.dom('[data-test-docs-version-body] img[onerror]').doesNotExist();
                 assert.notOk(window.__versionXss, 'nothing ran');
+            }
+        },
+        {
+            "The comparison counts $added added, $removed removed and $changed changed": (assert) => async function (added, removed, changed) {
+                assert.dom('[data-test-docs-compare-paper]').exists();
+                assert.dom('[data-test-docs-diff-block="added"]').exists({ count: parseInt(added, 10) });
+                assert.dom('[data-test-docs-diff-block="removed"]').exists({ count: parseInt(removed, 10) });
+                assert.dom('[data-test-docs-diff-block="changed"]').exists({ count: parseInt(changed, 10) });
+            }
+        },
+        {
+            "The comparison notes that the current content is the last saved content": (assert) => async function () {
+                assert.dom('[data-test-docs-compare-note]').hasText('The last saved content.');
+            }
+        },
+        {
+            "The comparison shows no differences": (assert) => async function () {
+                assert.dom('[data-test-docs-diff-none]').hasText('No differences');
+            }
+        },
+        {
+            "The comparison shows the error with Retry": (assert) => async function () {
+                assert.dom('[data-test-docs-compare-error]').exists();
+                assert.dom('[data-test-docs-compare-retry]').exists();
+            }
+        },
+        {
+            "The base picker does not offer \"$name\"": (assert) => async function (name) {
+                await click('[data-field="docs-compare-base"] .ember-power-select-trigger');
+                let offered = [...document.querySelectorAll('.ember-power-select-option')].map((el) => el.textContent);
+                assert.notOk(offered.some((text) => text.includes(name)), `${name} is not offered on the base side`);
+                await click('[data-field="docs-compare-base"] .ember-power-select-trigger');
+            }
+        },
+        {
+            "The URL compares with the current content": (assert) => async function () {
+                assert.ok(/[?&]compare=current(&|$)/.test(currentURL()), `the URL ${currentURL()} compares with current`);
+            }
+        },
+        {
+            "The URL has the second version as the base": (assert, ctx) => async function () {
+                assert.ok(new RegExp(`[?&]version=${ctx.get('secondVersion').id}(&|$)`).test(currentURL()), `the URL ${currentURL()} has the second version`);
             }
         },
         {

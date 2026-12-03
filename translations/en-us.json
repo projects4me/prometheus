@@ -1574,6 +1574,21 @@
             "back": "Back to current",
             "notfound": "This version no longer exists.",
             "error": "The version could not be loaded."
+          },
+          "compare": {
+            "base": "Compare",
+            "against": "with",
+            "current": "Current content",
+            "lastSaved": "The last saved content.",
+            "close": "Close",
+            "added": "Added",
+            "removed": "Removed",
+            "changed": "Changed",
+            "legend": "Legend",
+            "noDifferences": "No differences",
+            "error": "The versions could not be loaded for comparison.",
+            "inserted": "inserted",
+            "deleted": "deleted"
           }
         }
       },
