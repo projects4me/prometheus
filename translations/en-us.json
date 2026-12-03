@@ -338,6 +338,16 @@
     "exclamation": "exclamation"
   },
   "components": {
+    "docs": {
+      "settingsModal": {
+        "title": "Page settings",
+        "titleLabel": "Title",
+        "lock": "Lock doc",
+        "lockInfo": "Only the owner or a project admin can change this.",
+        "save": "Save",
+        "failed": "The doc could not be saved."
+      }
+    },
     "tags": {
       "editModal": {
         "title": "Tags",
@@ -1529,6 +1539,7 @@
           "error": "The doc could not be loaded.",
           "locked": "Locked",
           "unlocked": "Not locked",
+          "pageActions": "Page actions",
           "edited": "edited {time}",
           "nocontent": "This doc has no content yet."
         }

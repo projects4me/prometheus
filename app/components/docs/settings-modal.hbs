@@ -1,0 +1,35 @@
+<AppUi::Modal
+  @size="sm"
+  @title="components.docs.settingsModal.title"
+  @closeLabel="global.form.cancel"
+  @confirmLabel="components.docs.settingsModal.save"
+  @confirm={{this.save}}
+  @disableSaveBtn={{this.cannotSave}}
+  @onClose={{@onClose}}
+  data-test-docs-settings-modal
+>
+  {{#if this.error}}
+    <AppUi::Callout @variant="danger" class="docs-settings-modal__error" data-test-docs-settings-error>{{this.error}}</AppUi::Callout>
+  {{/if}}
+  <FormFields::FieldText
+    @data-field="docs-settings-title"
+    @label={{t "components.docs.settingsModal.titleLabel"}}
+    @required={{true}}
+    @value={{this.title}}
+  />
+  <div class="docs-settings-modal__lock">
+    <span class="docs-settings-modal__lock-label">
+      {{t "components.docs.settingsModal.lock"}}
+      <button type="button" class="docs-settings-modal__info" aria-label={{t "components.docs.settingsModal.lockInfo"}} {{tooltip (t "components.docs.settingsModal.lockInfo")}}>
+        <AppUi::Icon @name="info-circle" />
+      </button>
+    </span>
+    <FormFields::FieldSwitch
+      @data-field="docs-settings-locked"
+      @checkedValue={{this.locked}}
+      @callBack={{this.setLocked}}
+      aria-label={{t "components.docs.settingsModal.lock"}}
+      data-test-docs-settings-lock
+    />
+  </div>
+</AppUi::Modal>
