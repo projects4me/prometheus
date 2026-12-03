@@ -1,0 +1,48 @@
+<div class="app-ui-version-list" data-test-docs-versions>
+  <div class="app-ui-button-group app-ui-button-group--segmented app-ui-version-list__filter" role="group" aria-label={{t "views.app.docs.doc.history.filter"}} data-test-docs-versions-filter>
+    <AppUi::Button @variant="default" @size="sm" class={{unless this.isNamedFilter "is-selected"}} aria-pressed={{if this.isNamedFilter "false" "true"}} @onClick={{this.showAll}} data-test-docs-versions-filter-button="all">{{t "views.app.docs.doc.history.all"}}</AppUi::Button>
+    <AppUi::Button @variant="default" @size="sm" class={{if this.isNamedFilter "is-selected"}} aria-pressed={{if this.isNamedFilter "true" "false"}} @onClick={{this.showNamed}} data-test-docs-versions-filter-button="named">{{t "views.app.docs.doc.history.named"}}</AppUi::Button>
+  </div>
+  {{#if this.isLoading}}
+    <div class="app-ui-version-list__skeleton" aria-busy="true" data-test-docs-versions-skeleton>
+      {{#each (array 1 2 3 4 5)}}
+        <span class="skeleton-line skeleton-line--medium app-ui-version-list__skeleton-row"></span>
+      {{/each}}
+    </div>
+  {{else if this.hasFailed}}
+    <AppUi::Callout @variant="danger" data-test-docs-versions-error>
+      <:default>{{t "views.app.docs.doc.history.error"}}</:default>
+      <:actions>
+        <AppUi::Button @size="sm" @onClick={{this.load}} data-test-docs-versions-retry>{{t "views.app.docs.retry"}}</AppUi::Button>
+      </:actions>
+    </AppUi::Callout>
+  {{else if this.isEmpty}}
+    <p class="app-ui-version-list__state" data-test-docs-versions-empty>{{t "views.app.docs.doc.history.empty"}}</p>
+  {{else if this.hasNoNamed}}
+    <p class="app-ui-version-list__state" data-test-docs-versions-no-named>{{t "views.app.docs.doc.history.noNamed"}}</p>
+  {{else}}
+    <ul class="app-ui-timeline app-ui-version-list__timeline">
+      {{#each this.groups as |group|}}
+        <li class="app-ui-timeline__label" data-test-docs-versions-day>
+          <span class="app-ui-timeline__date" data-test-docs-versions-day-label>{{group.label}}</span>
+        </li>
+        {{#each group.items as |item|}}
+          <li class="app-ui-version-list__item">
+            <button
+              type="button"
+              class="app-ui-version-list__entry {{if item.isNamed 'app-ui-version-list__entry--named'}} {{if item.isSelected 'is-selected'}}"
+              aria-pressed={{if item.isSelected "true" "false"}}
+              data-test-docs-version={{item.id}}
+              data-test-docs-version-kind={{item.version.kind}}
+              {{on "click" (fn this.select item.version)}}
+            >
+              {{#if item.isNamed}}<AppUi::Icon @name="bookmark" class="app-ui-version-list__icon" />{{/if}}
+              <span class="app-ui-version-list__title" data-test-docs-version-title>{{item.title}}</span>
+              <span class="app-ui-version-list__meta" data-test-docs-version-meta>{{item.version.createdUserName}} · {{item.time}}</span>
+            </button>
+          </li>
+        {{/each}}
+      {{/each}}
+    </ul>
+  {{/if}}
+</div>

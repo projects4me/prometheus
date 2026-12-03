@@ -1,10 +1,18 @@
 import wideTestContainer from '../../../helpers/wide-test-container';
-import { click, settled, visit, waitFor, waitUntil } from '@ember/test-helpers';
+import { click, currentURL, settled, visit, waitFor, waitUntil } from '@ember/test-helpers';
 import { typeInSelectSearch } from 'prometheus/tests/helpers/select';
 import { waitForModalClosed } from '../common-steps/modal-steps';
 import { Response } from 'miragejs';
 import { emitDomainEvent } from '../../../helpers/hermes-fake';
 import steps from '../steps';
+import createDocHistory from '../../../../mirage/helpers/docversion-history';
+
+/** A Gaia timestamp (UTC) the given minutes ago */
+function minutesAgo(minutes) {
+    return new Date(Date.now() - minutes * 60000).toISOString().slice(0, 19).replace('T', ' ');
+}
+
+const HISTORY = '[data-test-docs-history]';
 
 /**
  * Creates a doc of the current project, with its content and tags when given
@@ -67,6 +75,36 @@ export const given = function () {
                     ? new Response(500, {}, { errors: [{ status: '500', title: 'Internal Server Error' }] })
                     : null);
                 assert.ok(true, 'the doc request fails');
+            }
+        },
+        {
+            "The doc has versions from several days": (assert, ctx) => async function () {
+                createDocHistory(server, String(ctx.get('currentDoc').id));
+                assert.ok(true, 'the doc has a history');
+            }
+        },
+        {
+            "The doc has an auto version from a minute ago and a named version from a day ago": (assert, ctx) => async function () {
+                let docId = String(ctx.get('currentDoc').id);
+                server.create('docversion', { docId, kind: 'auto', createdUserName: 'Jane Writer', dateCreated: minutesAgo(1) });
+                server.create('docversion', { docId, kind: 'named', name: 'Yesterday draft', createdUserName: 'Jane Writer', dateCreated: minutesAgo(26 * 60) });
+                assert.ok(true, 'versions from today and yesterday');
+            }
+        },
+        {
+            "The doc has only auto-saved versions": (assert, ctx) => async function () {
+                let docId = String(ctx.get('currentDoc').id);
+                server.create('docversion', { docId, kind: 'auto', dateCreated: minutesAgo(1) });
+                assert.ok(true, 'only auto versions');
+            }
+        },
+        {
+            "The versions request fails": (assert, ctx) => async function () {
+                ctx.set('versionsFail', true);
+                server.get('/docversion', (schema) => ctx.get('versionsFail')
+                    ? new Response(500, {}, { errors: [{ status: '500', title: 'Internal Server Error' }] })
+                    : schema.docversions.all());
+                assert.ok(true, 'the versions request fails');
             }
         },
         {
@@ -144,6 +182,43 @@ export const when = function () {
                 await click(`${TAGS_MODAL} [data-btn="save"]`);
                 await waitForModalClosed(TAGS_MODAL);
                 assert.ok(true, `tag ${name} removed`);
+            }
+        },
+        {
+            "User opens History": (assert) => async function () {
+                await click('[data-test-docs-history-toggle]');
+                assert.ok(true, 'User opens History');
+            }
+        },
+        {
+            "User closes History": (assert) => async function () {
+                await click('[data-test-docs-history-toggle]');
+                assert.ok(true, 'User closes History');
+            }
+        },
+        {
+            "User opens that doc with History open": (assert, ctx) => async function () {
+                wideTestContainer();
+                await visit(`/app/project/${ctx.get('currentProject').shortCode}/docs/${ctx.get('currentDoc').id}?history=1`);
+                assert.ok(true, 'User opens that doc with History open');
+            }
+        },
+        {
+            "User filters the versions by $filter": (assert) => async function (filter) {
+                await click(`[data-test-docs-versions-filter-button="${filter.toLowerCase()}"]`);
+                assert.ok(true, `User filters by ${filter}`);
+            }
+        },
+        {
+            "The versions request succeeds again": (assert, ctx) => async function () {
+                ctx.set('versionsFail', false);
+                assert.ok(true, 'the versions request succeeds');
+            }
+        },
+        {
+            "User retries loading the versions": (assert) => async function () {
+                await click('[data-test-docs-versions-retry]');
+                assert.ok(true, 'User retries loading the versions');
             }
         },
         {
@@ -278,6 +353,87 @@ export const then = function () {
             "The doc page shows the error": (assert) => async function () {
                 assert.dom('[data-test-docs-doc-error]').exists();
                 assert.dom('[data-test-docs-doc-retry]').exists();
+            }
+        },
+        {
+            "History is open with $count versions": (assert) => async function (count) {
+                assert.dom(HISTORY).exists();
+                assert.dom('[data-test-docs-history-toggle]').hasAttribute('aria-pressed', 'true');
+                assert.dom('[data-test-docs-version]').exists({ count: parseInt(count, 10) });
+                assert.dom(`${HISTORY} [data-test-split-count]`).hasText(String(count));
+            }
+        },
+        {
+            "History is closed": (assert) => async function () {
+                assert.dom(HISTORY).doesNotExist();
+                assert.dom('[data-test-docs-history-toggle]').hasAttribute('aria-pressed', 'false');
+            }
+        },
+        {
+            "The URL has history open": (assert) => async function () {
+                assert.ok(/[?&]history=1/.test(currentURL()), `the URL ${currentURL()} has history=1`);
+            }
+        },
+        {
+            "The URL has no history": (assert) => async function () {
+                assert.notOk(/history=/.test(currentURL()), `the URL ${currentURL()} has no history`);
+            }
+        },
+        {
+            "The URL has the filter named": (assert) => async function () {
+                assert.ok(/versions=named/.test(currentURL()), `the URL ${currentURL()} has versions=named`);
+            }
+        },
+        {
+            "The versions are grouped as \"$labels\"": (assert) => async function (labels) {
+                let shown = [...document.querySelectorAll('[data-test-docs-versions-day-label]')].map((el) => el.textContent.trim());
+                assert.deepEqual(shown.slice(0, labels.split(', ').length), labels.split(', '), 'the first day labels');
+            }
+        },
+        {
+            "There are $count day groups": (assert) => async function (count) {
+                assert.dom('[data-test-docs-versions-day]').exists({ count: parseInt(count, 10) });
+            }
+        },
+        {
+            "The versions show the titles \"$titles\"": (assert) => async function (titles) {
+                let shown = [...document.querySelectorAll('[data-test-docs-version-title]')].map((el) => el.textContent.trim());
+                assert.deepEqual(shown, titles.split(', '), 'the version titles, newest first');
+            }
+        },
+        {
+            "The named version \"$name\" stands out": (assert) => async function (name) {
+                let entry = [...document.querySelectorAll('[data-test-docs-version-kind="named"]')].find((el) => el.textContent.includes(name));
+                assert.ok(entry, `${name} is listed`);
+                assert.ok(entry.classList.contains('app-ui-version-list__entry--named'), 'it is marked as named');
+                assert.ok(entry.querySelector('.app-ui-version-list__icon'), 'it has the bookmark icon');
+            }
+        },
+        {
+            "The versions show the author \"$name\"": (assert) => async function (name) {
+                assert.dom('[data-test-docs-version-meta]').includesText(name);
+            }
+        },
+        {
+            "The versions show the empty message": (assert) => async function () {
+                assert.dom('[data-test-docs-versions-empty]').hasText('No versions yet. A version is saved after a few minutes without changes.');
+            }
+        },
+        {
+            "The versions show the no named versions message": (assert) => async function () {
+                assert.dom('[data-test-docs-versions-no-named]').hasText('No named versions');
+            }
+        },
+        {
+            "The versions show the error with Retry": (assert) => async function () {
+                assert.dom('[data-test-docs-versions-error]').exists();
+                assert.dom('[data-test-docs-versions-retry]').exists();
+            }
+        },
+        {
+            "The doc page has no History button": (assert) => async function () {
+                assert.dom('[data-test-docs-toolbar]').exists();
+                assert.dom('[data-test-docs-history-toggle]').doesNotExist();
             }
         },
         {

@@ -1,0 +1,81 @@
+/*!
+ * Projects4Me Copyright (c) 2017. Licensing : http://legal.projects4.me/LICENSE.txt. Do not remove this line
+ */
+
+/**
+  AppUi::VersionList (app/components/app-ui/version-list.hbs): the versions of a doc, grouped by day. Owner: aprom-5308.
+*/
+.app-ui-version-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--p4m-space-12);
+  padding: var(--p4m-space-12);
+
+  .app-ui-version-list__skeleton {
+    display: flex;
+    flex-direction: column;
+    gap: var(--p4m-space-10);
+  }
+
+  .app-ui-version-list__state {
+    color: var(--p4m-color-text-muted);
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .app-ui-version-list__timeline {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .app-ui-version-list__entry {
+    align-items: flex-start;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: var(--p4m-radius-control);
+    color: var(--p4m-color-text);
+    column-gap: var(--p4m-space-8);
+    cursor: pointer;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    padding: var(--p4m-space-8);
+    text-align: start;
+    width: 100%;
+
+    &:hover {
+      background: var(--p4m-color-surface-hover);
+    }
+
+    &.is-selected {
+      background: var(--p4m-color-brand-subtle);
+      border-color: var(--p4m-color-brand);
+    }
+  }
+
+  .app-ui-version-list__icon {
+    color: var(--p4m-color-brand);
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .app-ui-version-list__title {
+    grid-column: 2;
+    overflow-wrap: anywhere;
+  }
+
+  .app-ui-version-list__entry:not(.app-ui-version-list__entry--named) .app-ui-version-list__title {
+    grid-column: 1 / -1;
+  }
+
+  .app-ui-version-list__entry--named .app-ui-version-list__title {
+    font-weight: var(--p4m-font-weight-bold);
+  }
+
+  .app-ui-version-list__meta {
+    color: var(--p4m-color-text-muted);
+    font-size: var(--p4m-font-size-12);
+    grid-column: 1 / -1;
+    overflow-wrap: anywhere;
+  }
+}
