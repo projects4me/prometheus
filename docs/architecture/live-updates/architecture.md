@@ -98,6 +98,10 @@ saving tab’s echo is dropped when the adapter called `noteLocalWrite`.
 `window.location.hostname` so Firefox `127.0.0.1` vs `localhost` does not
 fail CORS.
 
+`ENV.collab.url` (`COLLAB_URL`, `COLLAB_URL_DEV` / `COLLAB_URL_PRODUCTION`) is
+the docs collab server's WebSocket URL; empty means not configured. See
+[doc-collab.md](doc-collab.md).
+
 ## Key files
 
 | Area | Path |
@@ -115,6 +119,8 @@ fail CORS.
 | Issue page | `app/controllers/app/project/issue/page.js`, `app/routes/app/project/issue/page.js` |
 | Echo suppression | `app/adapters/application.js` |
 | Fake Hermes helper | `tests/helpers/hermes-fake.js` |
+| Docs collab connection | `app/services/doc-collab.js`, `app/utils/docs/collab-messages.js` ([doc-collab.md](doc-collab.md)) |
+| Fake docs collab helper | `tests/helpers/fake-doc-collab.js` |
 | Yadda live steps | `tests/acceptance/steps/live/hermes-live-steps.js` |
 | Live features | `tests/acceptance/live/*.feature` |
 
