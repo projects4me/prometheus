@@ -6,6 +6,18 @@ import Controller, { inject as controller } from '@ember/controller';
 import { action } from '@ember/object';
 import { service } from '@ember/service';
 import { tracked } from '@glimmer/tracking';
+import UrlState from 'prometheus/utils/state/url-state';
+
+/**
+ * The page state kept in the URL: History open (`?history=1`) and the History filter (`?versions=named`)
+ *
+ * @property URL_PARAMS
+ * @type Object
+ */
+export const URL_PARAMS = {
+    history: { default: '', type: 'string' },
+    versions: { default: 'all', type: 'string' }
+};
 
 /**
  * The read-only doc page: what the paper shows and the Retry of a failed load
@@ -30,7 +42,66 @@ export default class AppProjectDocsDocController extends Controller {
 
     @service store;
 
+    @service viewport;
+
     @controller('app.project.docs') docsController;
+
+    queryParams = ['history', 'versions'];
+
+    /** '1' while the History pane is open */
+    @tracked history = '';
+
+    /** The History filter: all or named */
+    @tracked versions = 'all';
+
+    /** The count of versions the History pane reports */
+    @tracked versionCount = 0;
+
+    /** The version selected in the History pane */
+    @tracked selectedVersionId = null;
+
+    urlState = new UrlState(this, { schema: URL_PARAMS, routeName: 'app.project.docs.doc' });
+
+    get canSeeHistory() {
+        return this.acl.checkAccess('docversion.read');
+    }
+
+    get isHistoryOpen() {
+        return this.history === '1' && this.canSeeHistory;
+    }
+
+    get isHistoryNamed() {
+        return this.versions === 'named';
+    }
+
+    get historyCount() {
+        return this.versionCount || null;
+    }
+
+    @action
+    toggleHistory() {
+        this.urlState.set({ history: this.isHistoryOpen ? '' : '1' });
+    }
+
+    @action
+    closeHistory() {
+        this.urlState.set({ history: '' });
+    }
+
+    @action
+    setVersionFilter(filter) {
+        this.urlState.set({ versions: filter === 'named' ? 'named' : 'all' });
+    }
+
+    @action
+    selectVersion(version) {
+        this.selectedVersionId = version.id;
+    }
+
+    @action
+    versionsLoaded(count) {
+        this.versionCount = count;
+    }
 
     /** Whether the Page settings modal is open */
     @tracked showSettings = false;

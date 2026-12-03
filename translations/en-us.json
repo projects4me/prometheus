@@ -1550,7 +1550,24 @@
             "modalTitle": "Tags of {title}"
           },
           "edited": "edited {time}",
-          "nocontent": "This doc has no content yet."
+          "nocontent": "This doc has no content yet.",
+          "history": {
+            "button": "History",
+            "title": "History",
+            "filter": "Show versions",
+            "all": "All",
+            "named": "Named",
+            "today": "Today",
+            "yesterday": "Yesterday",
+            "empty": "No versions yet. A version is saved after a few minutes without changes.",
+            "noNamed": "No named versions",
+            "error": "The versions could not be loaded.",
+            "kind": {
+              "auto": "Auto-saved",
+              "restore": "Restored",
+              "checkpoint": "Before AI changes"
+            }
+          }
         }
       },
       "wiki": {

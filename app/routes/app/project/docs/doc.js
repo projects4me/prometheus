@@ -4,6 +4,8 @@
 
 import App from 'prometheus/routes/app';
 import { service } from '@ember/service';
+import UrlState from 'prometheus/utils/state/url-state';
+import { URL_PARAMS } from 'prometheus/controllers/app/project/docs/doc';
 
 /**
  * Whether a failed request means the record does not exist
@@ -39,6 +41,14 @@ export default class AppProjectDocsDocRoute extends App {
      * @default doc
      */
     module = 'doc';
+
+    /**
+     * The History pane's params; none refreshes the doc
+     *
+     * @property queryParams
+     * @type Object
+     */
+    queryParams = UrlState.queryParamsConfig(URL_PARAMS);
 
     /**
      * Loads the doc, then its content and tags
@@ -84,6 +94,8 @@ export default class AppProjectDocsDocRoute extends App {
         controller.set('reloadedTags', null);
         controller.set('showTags', false);
         controller.set('isDeleted', false);
+        controller.set('versionCount', 0);
+        controller.set('selectedVersionId', null);
         controller.registerHermesIntents(this.trackedProject.getProjectId());
     }
 
@@ -95,6 +107,7 @@ export default class AppProjectDocsDocRoute extends App {
      * @protected
      */
     resetController(controller) {
+        UrlState.resetController(controller);
         controller.unregisterHermesIntents();
     }
 }

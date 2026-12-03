@@ -27,6 +27,9 @@
       {{else}}
         <AppUi::Icon @name="unlock" class="docs-doc__lock" aria-label={{t "views.app.docs.doc.unlocked"}} {{tooltip (t "views.app.docs.doc.unlocked")}} data-test-docs-lock="unlocked" />
       {{/if}}
+      <AccessControl @aclContext="docversion.read">
+        <AppUi::Button @variant="ghost" @size="sm" @icon="history" aria-pressed={{if this.isHistoryOpen "true" "false"}} @onClick={{this.toggleHistory}} data-test-docs-history-toggle>{{t "views.app.docs.doc.history.button"}}</AppUi::Button>
+      </AccessControl>
       <AccessControl @aclContext="doc.update">
         <AppUi::Button @variant="ghost" @size="sm" @iconOnly={{true}} @icon="ellipsis-v" aria-label={{t "views.app.docs.doc.pageActions"}} title={{t "views.app.docs.doc.pageActions"}} @onClick={{this.openSettings}} data-test-docs-page-actions />
       </AccessControl>
@@ -45,28 +48,48 @@
         @onSaved={{this.tagsSaved}}
       />
     {{/if}}
-    <article class="docs-doc__paper" data-test-docs-paper>
-      <div class="docs-doc__meta">
-        <div class="docs-doc__tags">
-          {{#each this.tagList as |tagged|}}
-            <AppUi::Tag @colorKey={{tagged.tag.tag}} data-test-docs-tag>{{tagged.tag.tag}}</AppUi::Tag>
-          {{/each}}
-          {{#if this.canEditTags}}
-            <AppUi::Button @variant="ghost" @size="sm" @iconOnly={{true}} @icon="plus" aria-label={{t "views.app.docs.doc.tags.edit"}} title={{t "views.app.docs.doc.tags.edit"}} @onClick={{this.openTags}} data-test-docs-tags-add />
-          {{/if}}
-        </div>
-      </div>
-      <h1 class="docs-doc__title" data-test-docs-title>{{this.doc.title}}</h1>
-      <div class="docs-doc__byline" data-test-docs-byline>
-        <AppUi::Avatar @user={{this.modifier}} @size="xs" />
-        <span class="docs-doc__author">{{this.doc.modifiedUserName}}</span>
-        <span class="docs-doc__edited">{{t "views.app.docs.doc.edited" time=(format-date-time date=this.doc.dateModified humanize=true)}}</span>
-      </div>
-      {{#if this.html}}
-        <div class="docs-doc__body" data-test-docs-body>{{sanitize-html this.html}}</div>
-      {{else}}
-        <p class="docs-doc__empty" data-test-docs-no-content>{{t "views.app.docs.doc.nocontent"}}</p>
-      {{/if}}
-    </article>
+    <div class="docs-doc__split" data-test-docs-doc-split>
+      <AppUi::SplitView @storageKey="app.project.docs.doc" @flush={{true}} as |split|>
+        <split.pane @key="paper" @label={{this.doc.title}} @icon="file-text-o" @side={{false}}>
+          <:body>
+            <article class="docs-doc__paper" data-test-docs-paper>
+              <div class="docs-doc__meta">
+                <div class="docs-doc__tags">
+                  {{#each this.tagList as |tagged|}}
+                    <AppUi::Tag @colorKey={{tagged.tag.tag}} data-test-docs-tag>{{tagged.tag.tag}}</AppUi::Tag>
+                  {{/each}}
+                  {{#if this.canEditTags}}
+                    <AppUi::Button @variant="ghost" @size="sm" @iconOnly={{true}} @icon="plus" aria-label={{t "views.app.docs.doc.tags.edit"}} title={{t "views.app.docs.doc.tags.edit"}} @onClick={{this.openTags}} data-test-docs-tags-add />
+                  {{/if}}
+                </div>
+              </div>
+              <h1 class="docs-doc__title" data-test-docs-title>{{this.doc.title}}</h1>
+              <div class="docs-doc__byline" data-test-docs-byline>
+                <AppUi::Avatar @user={{this.modifier}} @size="xs" />
+                <span class="docs-doc__author">{{this.doc.modifiedUserName}}</span>
+                <span class="docs-doc__edited">{{t "views.app.docs.doc.edited" time=(format-date-time date=this.doc.dateModified humanize=true)}}</span>
+              </div>
+              {{#if this.html}}
+                <div class="docs-doc__body" data-test-docs-body>{{sanitize-html this.html}}</div>
+              {{else}}
+                <p class="docs-doc__empty" data-test-docs-no-content>{{t "views.app.docs.doc.nocontent"}}</p>
+              {{/if}}
+            </article>
+          </:body>
+        </split.pane>
+        {{#if (and this.isHistoryOpen (not this.viewport.isPhone))}}
+          <split.pane @key="history" @label={{t "views.app.docs.doc.history.title"}} @icon="history" @count={{this.historyCount}} @width={{320}} @minWidth={{260}} @maxWidth={{480}} data-test-docs-history>
+            <:body>
+              {{#each (array this.doc.id) key="@identity" as |docId|}}<AppUi::VersionList @docId={{docId}} @filter={{this.versions}} @selectedId={{this.selectedVersionId}} @onFilter={{this.setVersionFilter}} @onSelect={{this.selectVersion}} @onLoaded={{this.versionsLoaded}} />{{/each}}
+            </:body>
+          </split.pane>
+        {{/if}}
+      </AppUi::SplitView>
+    </div>
+    {{#if (and this.isHistoryOpen this.viewport.isPhone)}}
+      <AppUi::Modal @title="views.app.docs.doc.history.title" @size="lg" @closeLabel="global.form.close" @onClose={{this.closeHistory}} data-test-docs-history-sheet>
+        {{#each (array this.doc.id) key="@identity" as |docId|}}<AppUi::VersionList @docId={{docId}} @filter={{this.versions}} @selectedId={{this.selectedVersionId}} @onFilter={{this.setVersionFilter}} @onSelect={{this.selectVersion}} @onLoaded={{this.versionsLoaded}} />{{/each}}
+      </AppUi::Modal>
+    {{/if}}
   {{/if}}
 </div>

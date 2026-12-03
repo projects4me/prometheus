@@ -1,0 +1,93 @@
+@setupApplicationTest
+Feature: Docs | History
+
+  Background:
+    Given There is no pre-existing data
+    And default scenario is loaded
+    And User_1 is logged in
+    And User selects Project 1
+
+  Scenario: Open and close History
+
+    Given A doc "Release plan" with the content "<p>Ship it.</p>" and no tags
+    And The doc has versions from several days
+    When User opens that doc
+    Then History is closed
+    When User opens History
+    Then History is open with 6 versions
+    And The URL has history open
+    When User closes History
+    Then History is closed
+    And The URL has no history
+
+  Scenario: History open in the URL opens the pane
+
+    Given A doc "Release plan" with the content "<p>Ship it.</p>" and no tags
+    And The doc has versions from several days
+    When User opens that doc with History open
+    Then History is open with 6 versions
+
+  Scenario: Versions are grouped by day with kind labels
+
+    Given A doc "Release plan" with the content "<p>Ship it.</p>" and no tags
+    And The doc has an auto version from a minute ago and a named version from a day ago
+    When User opens that doc
+    And User opens History
+    Then The versions are grouped as "Today, Yesterday"
+    And The versions show the titles "Auto-saved, Yesterday draft"
+    And The named version "Yesterday draft" stands out
+    And The versions show the author "Jane Writer"
+
+  Scenario: Every kind has its label
+
+    Given A doc "Release plan" with the content "<p>Ship it.</p>" and no tags
+    And The doc has versions from several days
+    When User opens that doc
+    And User opens History
+    Then There are 6 day groups
+    And The versions show the titles "Restored, Before AI changes, Reviewed by the team, Auto-saved, First draft, Auto-saved"
+
+  Scenario: The Named filter shows only named versions
+
+    Given A doc "Release plan" with the content "<p>Ship it.</p>" and no tags
+    And The doc has versions from several days
+    When User opens that doc
+    And User opens History
+    And User filters the versions by Named
+    Then The versions show the titles "Reviewed by the team, First draft"
+    And The URL has the filter named
+
+  Scenario: No named versions
+
+    Given A doc "Release plan" with the content "<p>Ship it.</p>" and no tags
+    And The doc has only auto-saved versions
+    When User opens that doc
+    And User opens History
+    And User filters the versions by Named
+    Then The versions show the no named versions message
+
+  Scenario: A doc without versions
+
+    Given A doc "Release plan" with the content "<p>Ship it.</p>" and no tags
+    When User opens that doc
+    And User opens History
+    Then The versions show the empty message
+
+  Scenario: A failed load shows the error and Retry loads again
+
+    Given A doc "Release plan" with the content "<p>Ship it.</p>" and no tags
+    And The doc has versions from several days
+    And The versions request fails
+    When User opens that doc
+    And User opens History
+    Then The versions show the error with Retry
+    When The versions request succeeds again
+    And User retries loading the versions
+    Then History is open with 6 versions
+
+  Scenario: No History button without docversion.read
+
+    Given User_1 has docversion.get permission set to false
+    And A doc "Release plan" with the content "<p>Ship it.</p>" and no tags
+    When User opens that doc
+    Then The doc page has no History button
