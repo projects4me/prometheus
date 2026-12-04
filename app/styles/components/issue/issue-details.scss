@@ -131,6 +131,15 @@
     overflow-wrap: anywhere;
   }
 
+  // Right-hand column of a time row: the options menu on top, the avatar below
+  &__time-aside {
+    display: flex;
+    flex: 0 0 auto;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--p4m-space-8);
+  }
+
   &__time-amount {
     margin-right: var(--p4m-space-8);
     font-weight: var(--p4m-font-weight-bold);

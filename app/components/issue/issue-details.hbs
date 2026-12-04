@@ -268,7 +268,6 @@
                   <ul class="issue-detail__time-list" {{on-insert (fn this.scrollToElement "spent")}}>
                     {{#each this.issue.spent as |timelog|}}
                       <li class="issue-detail__time-row" data-issue-spent-id={{timelog.id}}>
-                        <AppUi::Avatar @user={{hash id=timelog.createdUser name=timelog.createdUserName}} @size="m" />
                         <div class="issue-detail__time-info">
                           <strong class="issue-detail__time-amount">
                             {{#if (gt timelog.days 0)}}{{timelog.days}}{{t "views.app.issue.detail.timelog.d"}}{{/if}}
@@ -280,13 +279,16 @@
                           <span class="issue-detail__time-date">{{date-format timelog.spentOn 'MMM Do `YY' 'YYYY-MM-DD 00:00:00'}}</span>
                           <div class="issue-detail__time-description" tabindex="0" {{modify-links}}>{{safe-html timelog.description}}</div>
                         </div>
-                        <AppUi::Dropdown class="issue-detail__row-menu" @align="end" @title={{t "global.form.actions"}}>
-                          <:button><AppUi::Icon @name="ellipsis-v" /></:button>
-                          <:content>
-                            <button type="button" {{on "click" (fn this.showEditLogDialog timelog)}}>{{t "global.form.edit"}}</button>
-                            <button type="button" {{on "click" (fn this.deleteLog timelog)}}>{{t "global.form.delete"}}</button>
-                          </:content>
-                        </AppUi::Dropdown>
+                        <div class="issue-detail__time-aside">
+                          <AppUi::Dropdown class="issue-detail__row-menu" @align="end" @title={{t "global.form.actions"}}>
+                            <:button><AppUi::Icon @name="ellipsis-v" /></:button>
+                            <:content>
+                              <button type="button" {{on "click" (fn this.showEditLogDialog timelog)}}>{{t "global.form.edit"}}</button>
+                              <button type="button" {{on "click" (fn this.deleteLog timelog)}}>{{t "global.form.delete"}}</button>
+                            </:content>
+                          </AppUi::Dropdown>
+                          <AppUi::Avatar @user={{hash id=timelog.createdUser name=timelog.createdUserName}} @size="m" />
+                        </div>
                       </li>
                     {{else}}
                       <li><AppUi::EmptyState @message={{t "views.app.issue.detail.timelog.noentry"}} /></li>
@@ -297,7 +299,6 @@
                   <ul class="issue-detail__time-list" {{on-insert (fn this.scrollToElement "estimate")}}>
                     {{#each this.issue.estimated as |timelog|}}
                       <li class="issue-detail__time-row" data-issue-estimate-id={{timelog.id}}>
-                        <AppUi::Avatar @user={{hash id=timelog.createdUser name=timelog.createdUserName}} @size="m" />
                         <div class="issue-detail__time-info">
                           <strong class="issue-detail__time-amount">
                             {{#if (gt timelog.days 0)}}{{timelog.days}}{{t "views.app.issue.detail.timelog.d"}}{{/if}}
@@ -309,13 +310,16 @@
                           <span class="issue-detail__time-date">{{date-format timelog.dateCreated 'MMM Do `YY' 'YYYY-MM-DD 00:00:00'}}</span>
                           <div class="issue-detail__time-description" tabindex="0" {{modify-links}}>{{safe-html timelog.description}}</div>
                         </div>
-                        <AppUi::Dropdown class="issue-detail__row-menu" @align="end" @title={{t "global.form.actions"}}>
-                          <:button><AppUi::Icon @name="ellipsis-v" /></:button>
-                          <:content>
-                            <button type="button" {{on "click" (fn this.showEditEstimateDialog timelog)}}>{{t "global.form.edit"}}</button>
-                            <button type="button" {{on "click" (fn this.deleteLog timelog)}}>{{t "global.form.delete"}}</button>
-                          </:content>
-                        </AppUi::Dropdown>
+                        <div class="issue-detail__time-aside">
+                          <AppUi::Dropdown class="issue-detail__row-menu" @align="end" @title={{t "global.form.actions"}}>
+                            <:button><AppUi::Icon @name="ellipsis-v" /></:button>
+                            <:content>
+                              <button type="button" {{on "click" (fn this.showEditEstimateDialog timelog)}}>{{t "global.form.edit"}}</button>
+                              <button type="button" {{on "click" (fn this.deleteLog timelog)}}>{{t "global.form.delete"}}</button>
+                            </:content>
+                          </AppUi::Dropdown>
+                          <AppUi::Avatar @user={{hash id=timelog.createdUser name=timelog.createdUserName}} @size="m" />
+                        </div>
                       </li>
                     {{else}}
                       <li><AppUi::EmptyState @message={{t "views.app.issue.detail.timelog.noestimates"}} /></li>
