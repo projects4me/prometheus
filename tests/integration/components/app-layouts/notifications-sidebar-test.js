@@ -1,6 +1,6 @@
 import { module, test } from 'qunit';
 import { setupRenderingTest } from 'ember-qunit';
-import { render, click } from '@ember/test-helpers';
+import { render, click, settled } from '@ember/test-helpers';
 import { hbs } from 'ember-cli-htmlbars';
 import CurrentUserStub from '../../stub-services/current-user-stub';
 import PubSubStub from '../../stub-services/pub-sub-stub';
@@ -109,6 +109,18 @@ module(
 			assert
 				.dom('[data-infinite-scroll]')
 				.exists('Infinite scroll container exists');
+		});
+
+		test('destroying an open sidebar removes its body class', async function (assert) {
+			this.set('show', true);
+			await render(hbs`{{#if this.show}}<AppLayouts::NotificationsSidebar />{{/if}}`);
+			this.pubSub.trigger('toggle-notifications-sidebar');
+			assert.true(document.body.classList.contains('notifications-sidebar-open'), 'the sidebar is open');
+
+			this.set('show', false);
+			await settled();
+
+			assert.false(document.body.classList.contains('notifications-sidebar-open'), 'the body class is gone');
 		});
 	}
 );

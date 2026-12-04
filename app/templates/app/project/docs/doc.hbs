@@ -37,6 +37,9 @@
     {{#if this.showSettings}}
       <Docs::SettingsModal @doc={{this.doc}} @onClose={{this.closeSettings}} @onSaved={{this.settingsSaved}} @onDeleted={{this.docDeleted}} />
     {{/if}}
+    {{#if (and this.showNameVersion this.canNameVersion)}}
+      <Docs::NameVersionModal @onClose={{this.closeNameVersion}} @onNamed={{this.versionNamed}} @onTimeout={{this.reloadVersions}} />
+    {{/if}}
     {{#if this.showTags}}
       <Tags::EditModal
         @projectId={{this.doc.projectId}}
@@ -86,7 +89,12 @@
         {{#if (and this.isHistoryOpen (not this.viewport.isPhone))}}
           <split.pane @key="history" @label={{t "views.app.docs.doc.history.title"}} @icon="history" @count={{this.historyCount}} @width={{320}} @minWidth={{260}} @maxWidth={{480}} data-test-docs-history>
             <:body>
-              {{#each (array this.doc.id) key="@identity" as |docId|}}<AppUi::VersionList @docId={{docId}} @filter={{this.versions}} @selectedId={{this.selectedVersionId}} @onFilter={{this.setVersionFilter}} @onSelect={{this.selectVersion}} @onLoaded={{this.versionsLoaded}} />{{/each}}
+              {{#if this.canNameVersion}}
+                <div class="docs-doc__history-actions">
+                  <AppUi::Button @size="sm" @icon="tag" @onClick={{this.openNameVersion}} data-test-docs-name-version>{{t "views.app.docs.doc.history.nameVersion"}}</AppUi::Button>
+                </div>
+              {{/if}}
+              {{#each (array this.versionsKey) key="@identity"}}<AppUi::VersionList @docId={{this.doc.id}} @filter={{this.versions}} @selectedId={{this.selectedVersionId}} @onFilter={{this.setVersionFilter}} @onSelect={{this.selectVersion}} @onLoaded={{this.versionsLoaded}} />{{/each}}
             </:body>
           </split.pane>
         {{/if}}
@@ -94,7 +102,12 @@
     </div>
     {{#if (and this.isHistoryOpen this.viewport.isPhone)}}
       <AppUi::Modal @title="views.app.docs.doc.history.title" @size="lg" @closeLabel="global.form.close" @onClose={{this.closeHistory}} data-test-docs-history-sheet>
-        {{#each (array this.doc.id) key="@identity" as |docId|}}<AppUi::VersionList @docId={{docId}} @filter={{this.versions}} @selectedId={{this.selectedVersionId}} @onFilter={{this.setVersionFilter}} @onSelect={{this.selectVersion}} @onLoaded={{this.versionsLoaded}} />{{/each}}
+        {{#if this.canNameVersion}}
+          <div class="docs-doc__history-actions">
+            <AppUi::Button @size="sm" @icon="tag" @onClick={{this.openNameVersion}} data-test-docs-name-version>{{t "views.app.docs.doc.history.nameVersion"}}</AppUi::Button>
+          </div>
+        {{/if}}
+        {{#each (array this.versionsKey) key="@identity"}}<AppUi::VersionList @docId={{this.doc.id}} @filter={{this.versions}} @selectedId={{this.selectedVersionId}} @onFilter={{this.setVersionFilter}} @onSelect={{this.selectVersion}} @onLoaded={{this.versionsLoaded}} />{{/each}}
       </AppUi::Modal>
     {{/if}}
   {{/if}}

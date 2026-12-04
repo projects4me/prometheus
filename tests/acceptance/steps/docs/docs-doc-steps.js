@@ -12,6 +12,14 @@ function minutesAgo(minutes) {
     return new Date(Date.now() - minutes * 60000).toISOString().slice(0, 19).replace('T', ' ');
 }
 
+/** A Gaia timestamp (UTC) of yesterday at noon local time, so it is "Yesterday" at any time of day */
+function yesterdayNoon() {
+    let date = new Date();
+    date.setDate(date.getDate() - 1);
+    date.setHours(12, 0, 0, 0);
+    return date.toISOString().slice(0, 19).replace('T', ' ');
+}
+
 const HISTORY = '[data-test-docs-history]';
 
 /**
@@ -87,7 +95,7 @@ export const given = function () {
             "The doc has an auto version from a minute ago and a named version from a day ago": (assert, ctx) => async function () {
                 let docId = String(ctx.get('currentDoc').id);
                 server.create('docversion', { docId, kind: 'auto', createdUserName: 'Jane Writer', dateCreated: minutesAgo(1) });
-                server.create('docversion', { docId, kind: 'named', name: 'Yesterday draft', createdUserName: 'Jane Writer', dateCreated: minutesAgo(26 * 60) });
+                server.create('docversion', { docId, kind: 'named', name: 'Yesterday draft', createdUserName: 'Jane Writer', dateCreated: yesterdayNoon() });
                 assert.ok(true, 'versions from today and yesterday');
             }
         },

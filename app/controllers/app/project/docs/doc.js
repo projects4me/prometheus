@@ -46,6 +46,8 @@ export default class AppProjectDocsDocController extends Controller {
 
     @service viewport;
 
+    @service docCollab;
+
     @controller('app.project.docs') docsController;
 
     queryParams = ['history', 'versions', 'version', 'compare'];
@@ -91,6 +93,95 @@ export default class AppProjectDocsDocController extends Controller {
 
     get historyCount() {
         return this.versionCount || null;
+    }
+
+    /** Whether the Name this version modal is open */
+    @tracked showNameVersion = false;
+
+    /** Counts the saved names, so the versions list is rendered anew and loads again */
+    @tracked versionsReload = 0;
+
+    /** The key of the versions list: the doc and the reload count */
+    get versionsKey() {
+        return `${this.doc?.id}:${this.versionsReload}`;
+    }
+
+    /**
+     * Whether Name this version shows: the user may update docs, the doc is not locked, the collab connection is
+     * connected and the server does not hold it read-only
+     *
+     * @property canNameVersion
+     * @type Boolean
+     */
+    get canNameVersion() {
+        return Boolean(this.doc)
+            && !this.doc.locked
+            && this.acl.checkAccess('doc.update')
+            && this.docCollab.status === 'connected'
+            && !this.docCollab.readOnly;
+    }
+
+    /**
+     * Opens the collab connection of the open doc; History stays view and compare only without a collab server
+     *
+     * @method openCollab
+     */
+    openCollab() {
+        let docId = this.model?.doc?.id;
+        if (docId && this.docCollab.available) {
+            this.docCollab.open(String(docId));
+        } else {
+            this.docCollab.close();
+        }
+    }
+
+    /**
+     * Closes the collab connection
+     *
+     * @method closeCollab
+     */
+    closeCollab() {
+        this.showNameVersion = false;
+        this.docCollab.close();
+    }
+
+    @action
+    openNameVersion() {
+        this.showNameVersion = true;
+    }
+
+    @action
+    closeNameVersion() {
+        this.showNameVersion = false;
+    }
+
+    /**
+     * The server named the version: a toast confirms, the list loads again and the new version is selected
+     *
+     * @method versionNamed
+     * @param {String} versionId
+     */
+    @action
+    versionNamed(versionId) {
+        if (this.isDestroying || this.isDestroyed) {
+            return;
+        }
+        this.toasts.show({ text: this.intl.t('components.docs.nameVersionModal.named'), kind: 'success', duration: 3000 });
+        this.versionsReload++;
+        this.urlState.set({ version: String(versionId), compare: '' });
+    }
+
+    /**
+     * Loads the version list again, e.g. after a name request timed out but may still have been saved
+     *
+     * @method reloadVersions
+     */
+    @action
+    reloadVersions() {
+        if (this.isDestroying || this.isDestroyed) {
+            return;
+        }
+        this.versionsReload++;
     }
 
     @action

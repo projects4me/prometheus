@@ -339,6 +339,23 @@
   },
   "components": {
     "docs": {
+      "nameVersionModal": {
+        "title": "Name this version",
+        "nameLabel": "Name",
+        "nameInfo": "Saves the current content as a named version you can find again in History.",
+        "save": "Save name",
+        "named": "Version named.",
+        "errors": {
+          "forbidden": "You are not allowed to name versions of this doc.",
+          "doc_locked": "The doc is locked, so its versions cannot be named.",
+          "not_found": "The doc no longer exists.",
+          "timeout": "The server did not answer in time. Check the list before you try again: the version may be named already.",
+          "unavailable": "The connection is not ready. Try again in a moment.",
+          "closed": "The connection was lost. Try again.",
+          "invalid": "Enter a name of 1 to 200 characters.",
+          "failed": "The version could not be named."
+        }
+      },
       "settingsModal": {
         "title": "Page settings",
         "titleLabel": "Title",
@@ -1553,6 +1570,7 @@
           "nocontent": "This doc has no content yet.",
           "history": {
             "button": "History",
+            "nameVersion": "Name this version",
             "title": "History",
             "filter": "Show versions",
             "all": "All",

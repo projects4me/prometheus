@@ -1,0 +1,23 @@
+<AppUi::Modal
+  @size="sm"
+  @title="components.docs.nameVersionModal.title"
+  @closeLabel="global.form.cancel"
+  @confirmLabel="components.docs.nameVersionModal.save"
+  @confirm={{this.save}}
+  @disableSaveBtn={{this.cannotSave}}
+  @onClose={{@onClose}}
+  data-test-docs-name-version-modal
+>
+  {{#if this.error}}
+    <AppUi::Callout @variant="danger" class="docs-name-version-modal__error" data-test-docs-name-version-error>{{this.error}}</AppUi::Callout>
+  {{/if}}
+  <FormFields::FieldText
+    @data-field="docs-name-version-name"
+    @label={{t "components.docs.nameVersionModal.nameLabel"}}
+    @info={{t "components.docs.nameVersionModal.nameInfo"}}
+    @required={{true}}
+    @lengthRequired={{true}}
+    @length={{this.maxLength}}
+    @value={{this.name}}
+  />
+</AppUi::Modal>
