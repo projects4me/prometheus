@@ -1,0 +1,17 @@
+<AppUi::Modal
+  @size="sm"
+  @title="components.docs.rejectModal.title"
+  @closeLabel="global.form.cancel"
+  @confirmLabel="components.docs.rejectModal.reject"
+  @confirm={{this.reject}}
+  @onClose={{@onClose}}
+  data-test-docs-reject-modal
+>
+  <FormFields::FieldTextArea
+    @data-field="docs-reject-reason"
+    @label={{t "components.docs.rejectModal.reasonLabel"}}
+    @info={{t "components.docs.rejectModal.reasonInfo"}}
+    @value={{this.reason}}
+    maxlength={{this.maxLength}}
+  />
+</AppUi::Modal>

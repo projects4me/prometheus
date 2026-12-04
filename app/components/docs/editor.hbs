@@ -5,3 +5,9 @@
 {{#if this.linkHref}}
   <Docs::LinkModal @href={{this.linkHref.current}} @onSave={{this.setLink}} @onRemove={{this.removeLink}} @onClose={{this.closeLink}} />
 {{/if}}
+{{#if this.popover}}
+  <Docs::SuggestionPopover @anchor={{this.popover.anchor}} @focus={{this.popover.focus}} @onAccept={{this.acceptFromPopover}} @onReject={{this.rejectFromPopover}} @onClose={{this.closePopover}} />
+{{/if}}
+{{#if this.rejecting}}
+  <Docs::RejectSuggestionModal @onReject={{this.confirmReject}} @onClose={{this.closeReject}} />
+{{/if}}

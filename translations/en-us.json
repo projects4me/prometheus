@@ -359,7 +359,18 @@
         "markDelete": "{author} suggests removing this.",
         "blockInsert": "{author} suggests adding",
         "blockDelete": "{author} suggests removing",
-        "blockStreaming": "{author} is writing…"
+        "blockStreaming": "{author} is writing…",
+        "accept": "Accept",
+        "edit": "Edit",
+        "reject": "Reject",
+        "stop": "Stop",
+        "popoverLabel": "Decide this suggestion"
+      },
+      "rejectModal": {
+        "title": "Reject suggestion",
+        "reject": "Reject",
+        "reasonLabel": "Reason (optional)",
+        "reasonInfo": "Tell Clio why, so its next suggestions fit better. At most 500 characters."
       },
       "editorToolbar": {
         "label": "Format",

@@ -217,3 +217,82 @@ Feature: Docs | Editor
     Given A doc "Release plan" with Clio suggestions as its content
     When User opens that doc
     And The read-only body shows the suggestion marks and "5" proposed blocks
+
+  Scenario: Accept an inline suggestion from its popover
+
+    Given A doc "Release plan" with the content "<p>Ship it.</p>" and no tags
+    When User opens that doc
+    And The collab connection is connected
+    And The collab server syncs Clio suggestions
+    And User clicks the suggested text "quickly"
+    And User chooses "accept" in the suggestion popover
+    And The editor shows "quickly" with no suggestion on it
+
+  Scenario: Reject an inline suggestion without a reason
+
+    Given A doc "Release plan" with the content "<p>Ship it.</p>" and no tags
+    When User opens that doc
+    And The collab connection is connected
+    And The collab server syncs Clio suggestions
+    And User clicks the suggested text "slowly"
+    And User chooses "reject" in the suggestion popover
+    And User rejects without a reason
+    And The editor shows "slowly" with no suggestion on it
+
+  Scenario: Accept a proposed block
+
+    Given A doc "Release plan" with the content "<p>Ship it.</p>" and no tags
+    When User opens that doc
+    And The collab connection is connected
+    And The collab server syncs Clio suggestions
+    And User chooses "accept" on the proposed block with "Add a rollback step."
+    And The editor shows "Add a rollback step." with no suggestion on it
+
+  Scenario: Edit a proposed block accepts it
+
+    Given A doc "Release plan" with the content "<p>Ship it.</p>" and no tags
+    When User opens that doc
+    And The collab connection is connected
+    And The collab server syncs Clio suggestions
+    And User chooses "edit" on the proposed block with "New wording."
+    And The editor shows "New wording." with no suggestion on it
+    And The editor no longer shows "Old wording."
+
+  Scenario: Typing into a suggestion accepts it
+
+    Given A doc "Release plan" with the content "<p>Ship it.</p>" and no tags
+    When User opens that doc
+    And The collab connection is connected
+    And The collab server syncs Clio suggestions
+    And User types "X" into the suggested "rollback"
+    And The editor shows "rXollback" with no suggestion on it
+
+  Scenario: Reject a proposed block with a reason
+
+    Given A doc "Release plan" with the content "<p>Ship it.</p>" and no tags
+    When User opens that doc
+    And The collab connection is connected
+    And The collab server syncs Clio suggestions
+    And User chooses "reject" on the proposed block with "Remove the old checklist."
+    And User rejects with the reason "We still use it."
+    And The editor shows "Remove the old checklist." with no suggestion on it
+
+  Scenario: Stop a streaming suggestion
+
+    Given A doc "Release plan" with the content "<p>Ship it.</p>" and no tags
+    When User opens that doc
+    And The collab connection is connected
+    And The collab server syncs Clio suggestions
+    And The proposed block with "Draft in progress" offers only "stop"
+    And User chooses "stop" on the proposed block with "Draft in progress"
+    And The editor no longer shows "Draft in progress"
+
+  Scenario: A read-only editor offers no suggestion actions
+
+    Given A locked doc "Release plan" with the content "<p>Ship it.</p>" and the tag "launch"
+    When User opens that doc
+    And The collab connection is connected
+    And The collab server syncs Clio suggestions
+    And The paper shows the editor, read-only
+    And The proposed blocks offer no actions
+    And Clicking the suggested text "quickly" opens no popover
