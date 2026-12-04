@@ -125,7 +125,7 @@ module('Unit | Service | doc-collab', function (hooks) {
       assert.deepEqual(this.service.sent, []);
     });
 
-    test('nameVersion rejects with the version.failed code',async function (assert) {
+    test('nameVersion rejects with the version.failed code', async function (assert) {
       let promise = this.service.nameVersion('Draft');
       this.service.answerVersionName({ code: 'doc_locked' });
 
