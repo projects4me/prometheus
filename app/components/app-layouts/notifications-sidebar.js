@@ -56,12 +56,13 @@ export default class AppLayoutsNotificationsSidebarComponent extends Component {
     
     /**
      * Cleanup method called when component is destroyed
-     * Unsubscribes from pub-sub events to prevent memory leaks
+     * Unsubscribes from pub-sub events and removes the body class, so an open sidebar does not outlive the component
      */
     willDestroy() {
       super.willDestroy();
       // Clean up subscription
       this.pubSub.off('toggle-notifications-sidebar', this, this.toggleSidebar);
+      document.body.classList.remove('notifications-sidebar-open');
     }    
 
     /**

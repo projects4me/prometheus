@@ -7,6 +7,12 @@
   Owner: aprom-5278.
 */
 .docs-doc {
+  .docs-doc__history-actions {
+    display: flex;
+    justify-content: flex-end;
+    padding: var(--p4m-space-8) var(--p4m-space-12);
+  }
+
   .docs-doc__toolbar {
     align-items: center;
     background: var(--p4m-color-surface);

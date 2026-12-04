@@ -95,6 +95,8 @@ export default class AppProjectDocsDocRoute extends App {
         controller.set('showTags', false);
         controller.set('isDeleted', false);
         controller.set('versionCount', 0);
+        controller.set('showNameVersion', false);
+        controller.openCollab();
         controller.registerHermesIntents(this.trackedProject.getProjectId());
     }
 
@@ -108,5 +110,6 @@ export default class AppProjectDocsDocRoute extends App {
     resetController(controller) {
         UrlState.resetController(controller);
         controller.unregisterHermesIntents();
+        controller.closeCollab();
     }
 }
