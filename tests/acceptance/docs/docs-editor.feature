@@ -65,7 +65,7 @@ Feature: Docs | Editor
     Given A doc "Release plan" with the content "<p>Ship it.</p>" and no tags
     When User opens that doc
     And The collab connection is connected
-    And The collab server closes the connection with 4401
+    And The collab server closes the connection with 1009
     And The paper shows the read-only body
 
   Scenario: The format toolbar formats text, sets and removes a link and inserts a table
@@ -95,3 +95,111 @@ Feature: Docs | Editor
     And The collab server syncs the content "<p>Ship it.</p>"
     And The paper shows the editor, read-only
     And The editor has no format buttons
+
+  Scenario: The save status follows the provider's unsynced changes
+
+    Given A doc "Release plan" with the content "<p>Ship it.</p>" and no tags
+    And User opens that doc
+    And The collab connection is connected
+    And The collab server syncs the content "<p>Ship it.</p>"
+    And The save status is "saved"
+    And Closing the tab does not warn
+    And The collab server reports 2 unsynced changes
+    And The save status is "saving"
+    And The save status reads "Saving"
+    And Closing the tab warns
+    And The collab server reports 0 unsynced changes
+    And The save status is "saved"
+    And Closing the tab does not warn
+
+  Scenario: The save status says Offline while disconnected and Saved again once back
+
+    Given A doc "Release plan" with the content "<p>Ship it.</p>" and no tags
+    And User opens that doc
+    And The collab connection is connected
+    And The collab server syncs the content "<p>Ship it.</p>"
+    And The collab connection goes disconnected
+    And The save status is "offline"
+    And The paper shows the editor, editable
+    And The collab connection goes connected
+    And The save status is "saved"
+
+  Scenario: The save status shows unsaved since the server's message and saved clears it
+
+    Given A doc "Release plan" with the content "<p>Ship it.</p>" and no tags
+    And User opens that doc
+    And The collab connection is connected
+    And The collab server syncs the content "<p>Ship it.</p>"
+    And The collab server sends {"type":"unsaved","since":"2026-12-04T10:00:00.000Z"}
+    And The save status is "unsaved"
+    And The save status reads "Not saved since"
+    And The collab server sends {"type":"saved"}
+    And The save status is "saved"
+
+  Scenario: A locked doc shows the locked banner and no save status
+
+    Given A locked doc "Release plan" with the content "<p>Ship it.</p>" and the tag "launch"
+    And User opens that doc
+    And The collab connection is connected
+    And The collab server syncs the content "<p>Ship it.</p>"
+    And A banner says "This doc is locked"
+    And No save status shows
+
+  Scenario: The locked banner shows when the server holds the connection read-only because of a lock
+
+    Given A doc "Release plan" with the content "<p>Ship it.</p>" and no tags
+    And User opens that doc
+    And The collab connection is connected
+    And The collab server syncs the content "<p>Ship it.</p>"
+    And The server holds the connection read-only
+    And A banner says "This doc is locked"
+
+  Scenario: Read-only access shows the read-only banner
+
+    Given A doc "Release plan" with the content "<p>Ship it.</p>" and no tags
+    And User opens that doc
+    And The collab connection is connected
+    And The collab server syncs the content "<p>Ship it.</p>"
+    And The collab server sends {"type":"access","readOnly":true,"reason":"access"}
+    And A banner says "You can read this doc but not edit it"
+
+  Scenario: A newer schema shows the reload banner
+
+    Given A doc "Release plan" with the content "<p>Ship it.</p>" and no tags
+    And User opens that doc
+    And The collab connection is connected
+    And The collab server syncs the content "<p>Ship it.</p>" in schema version 2
+    And A banner says "Reload the page to edit it"
+
+  Scenario: An access back to writable reloads the editor on a fresh Y.Doc and clears the banner
+
+    Given A doc "Release plan" with the content "<p>Ship it.</p>" and no tags
+    And User opens that doc
+    And The collab connection is connected
+    And The collab server syncs the content "<p>Ship it.</p>"
+    And The collab server sends {"type":"access","readOnly":true,"reason":"locked"}
+    And A banner says "This doc is locked"
+    And The collab server sends {"type":"access","readOnly":false,"reason":"unlocked"}
+    And The collab server syncs the content "<p>Ship it.</p>"
+    And The editor is a fresh Y.Doc with the content "Ship it."
+    And No banner shows
+    And The collab connection goes connected
+    And The save status is "saved"
+
+  Scenario: The deleted message shows that the doc was deleted
+
+    Given A doc "Release plan" with the content "<p>Ship it.</p>" and no tags
+    And User opens that doc
+    And The collab connection is connected
+    And The collab server syncs the content "<p>Ship it.</p>"
+    And The collab server sends {"type":"deleted"}
+    And The doc page says the doc was deleted with a link back to Docs
+
+  Scenario: Closing the connection with 4401 shows that the doc was deleted
+
+    Given A doc "Release plan" with the content "<p>Ship it.</p>" and no tags
+    And User opens that doc
+    And The collab connection is connected
+    And The collab server syncs the content "<p>Ship it.</p>"
+    And The collab server closes the connection with 4401
+    And The doc page says the doc was deleted with a link back to Docs

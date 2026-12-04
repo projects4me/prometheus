@@ -103,6 +103,17 @@ export class FakeDocCollabService extends DocCollabService {
   }
 
   /**
+   * Reports how many changes the server has not taken yet.
+   *
+   * @method simulateUnsynced
+   * @param {Number} number
+   * @returns {void}
+   */
+  simulateUnsynced(number) {
+    this.current?.options.onUnsyncedChanges(number);
+  }
+
+  /**
    * Closes the socket with a code, as the server would.
    *
    * @method simulateClose
