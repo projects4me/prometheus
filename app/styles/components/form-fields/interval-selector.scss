@@ -1,22 +1,25 @@
 .interval-selector {
   text-align: center;
-  margin: 0px auto;
+  margin: var(--p4m-space-0) auto;
 
   div {
     display: inline-table;
-    width: 10.4rem;
+    position: relative;
+    width: calc(var(--p4m-space-64) + var(--p4m-space-20) + var(--p4m-space-20));
   }
 
   label {
     position: absolute;
-    font-size: 2rem;
-    width: 6rem;
+    left: calc(50% + var(--p4m-space-10));
+    transform: translateX(-50%);
+    white-space: nowrap;
+    font-size: var(--p4m-font-size-20);
   }
   input[type="number"] {
-    font-size: 3.8rem;
-    width: 6.4rem;
+    font-size: var(--p4m-font-size-38);
+    width: var(--p4m-space-64);
     border: none;
-    margin-top: 3rem;
-    margin-left: 2rem;
+    margin-top: var(--p4m-space-30);
+    margin-left: var(--p4m-space-20);
   }
 }
