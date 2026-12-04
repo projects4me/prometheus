@@ -32,6 +32,10 @@ const BUTTONS = [
  *   `heading3`, `bulletList`, `orderedList`, `taskList`, `link`, `table`, `codeBlock`)
  * - `@onCommand` (Function) called with the command name (the button name, `heading` for the three heading
  *   buttons) and the heading level
+ * - `@onAsk` (Function) Ask Clio was clicked; called with the button element, to anchor the popover on
+ * - `@onReview` (Function) Review was clicked
+ * - `@refusal` (String, optional) the message of a refused Clio request, shown as a callout under the buttons
+ * - `@onDismissRefusal` (Function, optional) the callout's dismiss
  *
  * @class DocsEditorToolbarComponent
  * @namespace Prometheus.Components
@@ -51,6 +55,16 @@ export default class DocsEditorToolbarComponent extends Component {
         : '';
       return { ...button, label, tooltip: shortcut ? `${label} (${shortcut})` : label };
     });
+  }
+
+  @action
+  ask(event) {
+    return this.args.onAsk?.(event.currentTarget);
+  }
+
+  @action
+  review() {
+    return this.args.onReview?.();
   }
 
   @action

@@ -1,0 +1,23 @@
+<div
+  class="docs-ask-clio-popover"
+  role="dialog"
+  aria-label={{t "components.docs.clio.askTitle" count=@count}}
+  data-test-ask-clio-popover
+  {{on-insert this.setup}}
+  {{click-outside this.clickOutside}}
+>
+  <h2 class="docs-ask-clio-popover__title" data-test-ask-clio-title>{{t "components.docs.clio.askTitle" count=@count}}</h2>
+  <FormFields::FieldTextArea
+    @data-field="docs-ask-clio-prompt"
+    @label={{t "components.docs.clio.promptLabel"}}
+    @info={{t "components.docs.clio.promptInfo"}}
+    @required={{true}}
+    @value={{this.prompt}}
+    maxlength={{this.maxLength}}
+  />
+  <p class="docs-ask-clio-popover__count" data-test-ask-clio-count>{{t "components.docs.clio.promptCount" length=this.length max=this.maxLength}}</p>
+  <div class="docs-ask-clio-popover__actions">
+    <AppUi::Button @size="sm" @onClick={{this.close}} data-test-ask-clio-cancel>{{t "global.form.cancel"}}</AppUi::Button>
+    <AppUi::Button @variant="primary" @size="sm" disabled={{this.cannotAsk}} @onClick={{this.ask}} data-test-ask-clio-submit>{{t "components.docs.clio.ask"}}</AppUi::Button>
+  </div>
+</div>

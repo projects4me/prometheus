@@ -5,8 +5,10 @@
 import Component from '@glimmer/component';
 import { action } from '@ember/object';
 import { service } from '@ember/service';
+import { isDestroying, isDestroyed } from '@ember/destroyable';
 import { tracked } from '@glimmer/tracking';
 import { Editor } from '@tiptap/core';
+import { selectionBlockIds } from 'prometheus/utils/docs/selection-blocks';
 import { docEditorExtensions } from 'prometheus/utils/docs/editor-extensions';
 import {
   acceptSuggestion,
@@ -28,6 +30,7 @@ const MARK_SELECTOR = 'ins[data-suggestion-id], del[data-suggestion-id]';
  *   the editor anew on it
  * - `@editable` (Boolean) whether the person may edit; otherwise read-only. Only an editable editor shows the
  *   format toolbar (`Docs::EditorToolbar`) and lets the person decide Clio's suggestions
+ * - `@docId` and `@projectId` (String) the doc Ask Clio and Review make requests on
  * - `@onSuggestionRejected` (Function, optional) called with `(suggestionId, reason)` after a person rejects a
  *   suggestion; `reason` is '' when none was given (Stop gives none)
  *
@@ -56,6 +59,16 @@ export default class DocsEditorComponent extends Component {
    * @private
    */
   @service store;
+
+  /**
+   * Creates the Docassist requests of Ask Clio and Review.
+   *
+   * @property docassist
+   * @type Ember.Service
+   * @for DocsEditorComponent
+   * @private
+   */
+  @service docassist;
 
   /**
    * The Tiptap editor, or null before the element is inserted and after
@@ -107,6 +120,27 @@ export default class DocsEditorComponent extends Component {
    * @private
    */
   @tracked rejecting = null;
+
+  /**
+   * The Ask Clio popover's state, `{ anchor, blockIds }` while it is open, otherwise null.
+   *
+   * @property asking
+   * @type Object|null
+   * @for DocsEditorComponent
+   * @private
+   */
+  @tracked asking = null;
+  pending = false;
+
+  /**
+   * The readable message of the last refused Clio request, shown at the buttons.
+   *
+   * @property refusal
+   * @type String
+   * @for DocsEditorComponent
+   * @private
+   */
+  @tracked refusal = '';
 
   /**
    * The element the editor renders into, kept to build the editor anew for
@@ -217,6 +251,83 @@ export default class DocsEditorComponent extends Component {
         this.active = active;
       }
     });
+  }
+
+  /**
+   * Opens the Ask Clio popover for the blocks the selection touches (none: the whole doc).
+   *
+   * @method openAsk
+   * @param {HTMLElement} anchor The Ask Clio button
+   * @return {void}
+   * @public
+   */
+  @action
+  openAsk(anchor) {
+    let editor = this.editor;
+    if (!editor || editor.isDestroyed) {
+      return;
+    }
+    this.refusal = '';
+    let { doc, selection } = editor.state;
+    this.asking = { anchor, blockIds: selectionBlockIds(doc, selection.from, selection.to) };
+  }
+
+  @action
+  closeAsk() {
+    this.asking = null;
+  }
+
+  /**
+   * Sends Ask Clio with the selection captured when the popover opened.
+   *
+   * @method sendAsk
+   * @param {String} prompt
+   * @return {Promise<Boolean>} whether Gaia accepted the request; a refusal shows at the buttons
+   * @public
+   */
+  @action
+  sendAsk(prompt) {
+    return this.send({ kind: 'ask', prompt, blockIds: this.asking?.blockIds ?? [] });
+  }
+
+  /**
+   * Asks Clio to review the whole doc.
+   *
+   * @method review
+   * @return {Promise<Boolean>}
+   * @public
+   */
+  @action
+  review() {
+    this.refusal = '';
+    return this.send({ kind: 'review' });
+  }
+
+  @action
+  dismissRefusal() {
+    this.refusal = '';
+  }
+
+  async send(options) {
+    if (this.pending) {
+      return false;
+    }
+    this.pending = true;
+    this.refusal = '';
+    try {
+      let result = await this.docassist.request({
+        docId: this.args.docId,
+        projectId: this.args.projectId,
+        ...options,
+      });
+      if (!result.ok && !(isDestroying(this) || isDestroyed(this))) {
+        this.asking = null;
+        this.refusal = result.message;
+      }
+      return result.ok;
+    } finally {
+      this.pending = false;
+    }
   }
 
   /**
