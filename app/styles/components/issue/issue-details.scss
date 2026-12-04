@@ -91,8 +91,17 @@
   &__person {
     display: flex;
     align-items: center;
-    flex-wrap: wrap;
     gap: var(--p4m-space-8);
+
+    // One line: the avatar and the agent tag keep their size, the assignee dropdown takes the rest.
+    > * {
+      flex: 0 0 auto;
+    }
+
+    > .assignee-select {
+      flex: 0 1 auto;
+      min-width: 0;
+    }
   }
 
   &__time-list,

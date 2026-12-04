@@ -11,7 +11,7 @@
         <AppUi::Avatar @user={{@issue.assignedTo}} @size="s" />
       </span>
     {{else}}
-      <span class="assignee-select-toggle" data-issue-assignee>{{@issue.assignedTo.name}}</span>
+      <span class="assignee-select-toggle" title={{@issue.assignedTo.name}} data-issue-assignee>{{@issue.assignedTo.name}}</span>
     {{/if}}
   </:button>
   <:content as |close|>
