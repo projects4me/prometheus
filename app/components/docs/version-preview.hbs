@@ -17,7 +17,16 @@
       </:actions>
     </AppUi::Callout>
   {{else}}
-    <Docs::VersionBanner @title={{this.title}} @author={{this.version.createdUserName}} @date={{this.version.dateCreated}} @onBack={{@onBack}} @onCompare={{@onCompare}} />
+    <Docs::VersionBanner @title={{this.title}} @author={{this.version.createdUserName}} @date={{this.version.dateCreated}} @onBack={{@onBack}} @onCompare={{@onCompare}}>
+      <:restore>
+        {{#if @canRestore}}
+          <AppUi::Button @variant="primary" @size="sm" @icon="undo" @onClick={{this.restore}} data-test-docs-version-restore>{{t "components.docs.restoreVersion.button"}}</AppUi::Button>
+        {{/if}}
+      </:restore>
+    </Docs::VersionBanner>
+    {{#if this.restoreError}}
+      <AppUi::Callout @variant="danger" data-test-docs-restore-error>{{this.restoreError}}</AppUi::Callout>
+    {{/if}}
     <article class="docs-doc__paper" data-test-docs-version-paper>
       <h1 class="docs-doc__title" data-test-docs-version-title>{{this.title}}</h1>
       {{#if this.html}}

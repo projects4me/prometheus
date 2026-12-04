@@ -96,6 +96,7 @@ export default class AppProjectDocsDocRoute extends App {
         controller.set('isDeleted', false);
         controller.set('versionCount', 0);
         controller.set('showNameVersion', false);
+        controller.set('reloadedContent', null);
         controller.openCollab();
         controller.registerHermesIntents(this.trackedProject.getProjectId());
     }
