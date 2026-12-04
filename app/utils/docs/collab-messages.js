@@ -113,6 +113,44 @@ export function restoreMessage(versionId, ref) {
 }
 
 /**
+ * The most characters a rejection reason may have.
+ *
+ * @property DECISION_REASON_MAX_LENGTH
+ * @type Number
+ * @public
+ */
+export const DECISION_REASON_MAX_LENGTH = 500;
+
+/**
+ * Trims a rejection reason and cuts it to the limit.
+ *
+ * @method normalizeDecisionReason
+ * @param {*} reason
+ * @return {String|null} Null when there is nothing to send
+ * @public
+ */
+export function normalizeDecisionReason(reason) {
+    if (typeof reason !== 'string') {
+        return null;
+    }
+    let trimmed = reason.trim().slice(0, DECISION_REASON_MAX_LENGTH);
+    return trimmed === '' ? null : trimmed;
+}
+
+/**
+ * Builds a `decision.reason` message.
+ *
+ * @method decisionReasonMessage
+ * @param {String} suggestionId
+ * @param {String} reason Already normalized
+ * @return {String}
+ * @public
+ */
+export function decisionReasonMessage(suggestionId, reason) {
+    return JSON.stringify({ type: 'decision.reason', suggestionId, reason });
+}
+
+/**
  * A failed collab request; `code` is the server's failure code, or `timeout`,
  * `invalid` (checked before sending), `unavailable` (no open connection) or
  * `closed` (the connection dropped before the reply).

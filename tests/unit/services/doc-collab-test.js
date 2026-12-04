@@ -100,7 +100,32 @@ module('Unit | Service | doc-collab', function (hooks) {
       assert.strictEqual(await promise, 'v9');
     });
 
-    test('nameVersion rejects with the version.failed code', async function (assert) {
+    test('sendDecisionReason sends the trimmed reason, cut to 500 characters', function (assert) {
+      assert.true(this.service.sendDecisionReason('s_1', '  Too long  '));
+      assert.true(this.service.sendDecisionReason('s_2', 'x'.repeat(600)));
+
+      assert.deepEqual(this.service.sent, [
+        { type: 'decision.reason', suggestionId: 's_1', reason: 'Too long' },
+        { type: 'decision.reason', suggestionId: 's_2', reason: 'x'.repeat(500) },
+      ]);
+    });
+
+    test('sendDecisionReason sends nothing for an empty reason or an id-less call', function (assert) {
+      assert.false(this.service.sendDecisionReason('s_1', ''));
+      assert.false(this.service.sendDecisionReason('s_1', '   '));
+      assert.false(this.service.sendDecisionReason('s_1', undefined));
+      assert.false(this.service.sendDecisionReason('', 'why'));
+      assert.deepEqual(this.service.sent, []);
+    });
+
+    test('sendDecisionReason drops the reason while the connection is not up', function (assert) {
+      this.service.simulateStatus('connecting');
+
+      assert.false(this.service.sendDecisionReason('s_1', 'why'));
+      assert.deepEqual(this.service.sent, []);
+    });
+
+    test('nameVersion rejects with the version.failed code',async function (assert) {
       let promise = this.service.nameVersion('Draft');
       this.service.answerVersionName({ code: 'doc_locked' });
 

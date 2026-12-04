@@ -238,6 +238,7 @@ Feature: Docs | Editor
     And User chooses "reject" in the suggestion popover
     And User rejects without a reason
     And The editor shows "slowly" with no suggestion on it
+    And The collab server received no rejection reason
 
   Scenario: Accept a proposed block
 
@@ -276,6 +277,7 @@ Feature: Docs | Editor
     And User chooses "reject" on the proposed block with "Remove the old checklist."
     And User rejects with the reason "We still use it."
     And The editor shows "Remove the old checklist." with no suggestion on it
+    And The collab server received the rejection reason "We still use it."
 
   Scenario: Stop a streaming suggestion
 
