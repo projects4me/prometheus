@@ -22,7 +22,8 @@ export const URL_PARAMS = {
 };
 
 /**
- * The read-only doc page: what the paper shows and the Retry of a failed load
+ * The doc page: what the paper shows (the editor once the collab connection has synced, else the read-only body) and
+ * the Retry of a failed load
  *
  * @class Doc
  * @namespace Prometheus.Controllers
@@ -121,6 +122,36 @@ export default class AppProjectDocsDocController extends Controller {
             && this.acl.checkAccess('doc.update')
             && this.docCollab.status === 'connected'
             && !this.docCollab.readOnly;
+    }
+
+    /**
+     * Whether the paper shows the editor: the collab connection of this doc has synced its Y.Doc. Before that, or
+     * without a collab server, the paper shows the read-only body.
+     *
+     * @property showEditor
+     * @type Boolean
+     */
+    get showEditor() {
+        return Boolean(this.doc)
+            && this.docCollab.docId === String(this.doc.id)
+            && Boolean(this.docCollab.ydoc)
+            && this.docCollab.synced;
+    }
+
+    /**
+     * Whether the editor takes edits: the user may update doc content, the doc is not locked, the connection is not
+     * closed or read-only, and the server holds the doc in the schema version of this editor (Deltos)
+     *
+     * @property canEditBody
+     * @type Boolean
+     */
+    get canEditBody() {
+        return this.showEditor
+            && !this.doc.locked
+            && this.acl.checkAccess('doccontent.update')
+            && this.docCollab.status !== 'closed'
+            && !this.docCollab.readOnly
+            && this.docCollab.schemaCompatible;
     }
 
     /**

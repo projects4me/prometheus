@@ -6,6 +6,7 @@ import Service, { service } from '@ember/service';
 import { tracked } from '@glimmer/tracking';
 import { HocuspocusProvider, HocuspocusProviderWebsocket } from '@hocuspocus/provider';
 import * as Y from 'yjs';
+import { SCHEMA_VERSION } from 'deltos';
 import config from 'prometheus/config/environment';
 import {
     CollabRequestError,
@@ -40,6 +41,7 @@ const TERMINAL_CLOSE_CODES = [4401, 4409, 1009];
  *   the provider's own close handling
  * @param {Function} options.onStateless Called with the raw payload
  * @param {Function} options.onStatus Called with `connecting`, `connected` or `disconnected`
+ * @param {Function} options.onSynced Called with the provider's sync state
  * @param {Function} options.onAuthenticationFailed
  * @return {{provider: Object, socket: Object}}
  * @private
@@ -58,6 +60,7 @@ function createHocuspocusConnection(options) {
         quiet: true,
         onStateless: ({ payload }) => options.onStateless(payload),
         onStatus: ({ status }) => options.onStatus(status),
+        onSynced: ({ state }) => options.onSynced(state),
         onAuthenticationFailed: () => options.onAuthenticationFailed(),
     });
     return { provider, socket };
@@ -65,11 +68,11 @@ function createHocuspocusConnection(options) {
 
 /**
  * This service holds the client connection to the docs collab server
- * (hermes/collab) for one open doc, for stateless messages only: it opens a
- * Hocuspocus provider on a Y.Doc that nothing edits, passes the server's
- * messages on to subscribers, tracks the connection's status and read-only
- * state, and sends the `version.name` and `restore` requests. It has no UI
- * and no editor.
+ * (hermes/collab) for one open doc: it opens a Hocuspocus provider on the
+ * doc's Y.Doc, exposes that Y.Doc, its sync state and the server's schema
+ * version for the editor (Docs::Editor), passes the server's messages on to
+ * subscribers, tracks the connection's status and read-only state, and sends
+ * the `version.name` and `restore` requests. It has no UI.
  *
  * Contract: hermes/collab/README.md ("Client messages", close codes) and
  * hermes/collab/docs/agent-intents-contract.md §3.1 to §3.2. Never log the
@@ -121,6 +124,53 @@ export default class DocCollabService extends Service {
      * @public
      */
     @tracked docId = null;
+
+    /**
+     * The Y.Doc of the open connection, which the provider syncs with the
+     * server; null when no connection is open.
+     *
+     * @property ydoc
+     * @type Y.Doc|null
+     * @for DocCollabService
+     * @public
+     */
+    @tracked ydoc = null;
+
+    /**
+     * Whether the provider has synced the Y.Doc with the server since the
+     * connection opened. It stays true through reconnects: the Y.Doc keeps
+     * the content and the provider merges it again when it reconnects.
+     *
+     * @property synced
+     * @type Boolean
+     * @for DocCollabService
+     * @public
+     */
+    @tracked synced = false;
+
+    /**
+     * The editor schema version the server holds the doc in (its `schema`
+     * message), or null until it arrives.
+     *
+     * @property schemaVersion
+     * @type Number|null
+     * @for DocCollabService
+     * @public
+     */
+    @tracked schemaVersion = null;
+
+    /**
+     * Whether the server holds the doc in the schema version of this editor
+     * (Deltos `SCHEMA_VERSION`); false until the `schema` message arrives.
+     *
+     * @property schemaCompatible
+     * @type Boolean
+     * @for DocCollabService
+     * @public
+     */
+    get schemaCompatible() {
+        return this.schemaVersion === SCHEMA_VERSION;
+    }
 
     /**
      * Opens the provider; see createHocuspocusConnection. Tests replace it.
@@ -260,6 +310,9 @@ export default class DocCollabService extends Service {
         };
         this.connection = connection;
         this.docId = docId;
+        this.ydoc = connection.document;
+        this.synced = false;
+        this.schemaVersion = null;
         this.stopped = false;
         this.readOnly = false;
         this.status = 'connecting';
@@ -271,6 +324,7 @@ export default class DocCollabService extends Service {
             onSocketClose: ifCurrent((event) => this.handleSocketClose(event)),
             onStateless: ifCurrent((payload) => this.handleStateless(payload)),
             onStatus: ifCurrent((status) => this.handleStatus(status)),
+            onSynced: ifCurrent((state) => this.handleSynced(state)),
             onAuthenticationFailed: ifCurrent(() => this.stop()),
         });
         connection.provider = provider;
@@ -293,6 +347,9 @@ export default class DocCollabService extends Service {
         let connection = this.connection;
         this.connection = null;
         this.docId = null;
+        this.ydoc = null;
+        this.synced = false;
+        this.schemaVersion = null;
         this.readOnly = false;
         this.status = this.available ? 'closed' : 'unavailable';
         this.failPendingRequests('closed');
@@ -439,6 +496,8 @@ export default class DocCollabService extends Service {
         }
         if (message.type === 'access') {
             this.readOnly = message.readOnly === true;
+        } else if (message.type === 'schema') {
+            this.schemaVersion = Number.isInteger(message.version) ? message.version : null;
         } else if (message.type === 'version.named' || message.type === 'version.failed') {
             this.settleNameRequest(message);
         } else if (message.type === 'restore.result') {
@@ -540,6 +599,20 @@ export default class DocCollabService extends Service {
             this.failPendingRequests('closed');
         }
         this.status = this.stopped ? 'closed' : 'connecting';
+    }
+
+    /**
+     * Records the provider's first sync of the Y.Doc.
+     *
+     * @method handleSynced
+     * @param {Boolean} state
+     * @return {void}
+     * @private
+     */
+    handleSynced(state) {
+        if (this.connection && state === true) {
+            this.synced = true;
+        }
     }
 
     /**
