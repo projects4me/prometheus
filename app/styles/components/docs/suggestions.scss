@@ -1,0 +1,100 @@
+// Clio's suggestions in a doc (contract 2.2 and 2.3), in the editor (.docs-editor__content) and in the read-only
+// body (.docs-doc__body, sanitized html with the same data attributes). Inserted text is underlined in the success
+// colour, deleted text is struck through and muted; a proposed block is a card with a success (insert) or danger
+// (delete) edge. The node view (utils/docs/suggestion-extensions.js) adds the header, reason and actions slot.
+.docs-editor__content,
+.docs-doc__body {
+  ins[data-suggestion-id] {
+    background: var(--p4m-color-success-bg);
+    color: var(--p4m-color-success);
+    text-decoration: underline;
+  }
+
+  del[data-suggestion-id] {
+    color: var(--p4m-color-text-muted);
+    text-decoration: line-through;
+  }
+
+  ins[data-suggestion-id]:focus-visible,
+  del[data-suggestion-id]:focus-visible {
+    outline: var(--p4m-border-width-2) solid currentcolor;
+  }
+
+  section[data-proposed-block] {
+    background: var(--p4m-color-surface-muted);
+    border: var(--p4m-border-width-1) solid var(--p4m-color-border);
+    border-left-width: var(--p4m-border-width-4);
+    border-radius: var(--p4m-radius-4);
+    margin: var(--p4m-space-8) 0;
+    padding: var(--p4m-space-8) var(--p4m-space-12);
+
+    &[data-op='insert'] {
+      border-left-color: var(--p4m-color-success);
+    }
+
+    &[data-op='delete'] {
+      border-left-color: var(--p4m-color-danger);
+    }
+
+    &[data-op='delete'] :is(p, li, h1, h2, h3, h4, h5, h6, pre, blockquote) {
+      color: var(--p4m-color-text-muted);
+      text-decoration: line-through;
+    }
+  }
+}
+
+.docs-suggestion-block {
+  display: block;
+}
+
+.docs-suggestion-block__header {
+  align-items: center;
+  color: var(--p4m-color-text-muted);
+  display: flex;
+  flex-wrap: wrap;
+  font-size: var(--p4m-font-size-sm);
+  gap: var(--p4m-space-8);
+  margin-bottom: var(--p4m-space-4);
+}
+
+.docs-suggestion-block__title {
+  color: var(--p4m-color-text);
+  font-weight: 600;
+}
+
+.docs-suggestion-block__spinner {
+  display: none;
+}
+
+.docs-suggestion-block[data-streaming] .docs-suggestion-block__spinner {
+  animation: app-ui-icon-spin 1s linear infinite;
+  border: var(--p4m-border-width-2) solid var(--p4m-color-border);
+  border-radius: var(--p4m-radius-round);
+  border-top-color: var(--p4m-color-success);
+  display: inline-block;
+  height: var(--p4m-space-12);
+  width: var(--p4m-space-12);
+}
+
+.docs-suggestion-block__reason {
+  color: var(--p4m-color-text-muted);
+  font-size: var(--p4m-font-size-sm);
+  font-style: italic;
+  margin: var(--p4m-space-4) 0 0;
+}
+
+.docs-suggestion-block__actions:empty {
+  display: none;
+}
+
+.docs-suggestion-block__actions {
+  display: flex;
+  gap: var(--p4m-space-8);
+  margin-top: var(--p4m-space-8);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .docs-suggestion-block[data-streaming] .docs-suggestion-block__spinner {
+    animation: none;
+  }
+}

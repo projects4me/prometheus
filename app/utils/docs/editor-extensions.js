@@ -7,6 +7,7 @@ import Collaboration from '@tiptap/extension-collaboration';
 import { Plugin, PluginKey } from '@tiptap/pm/state';
 import { ySyncPluginKey } from 'y-prosemirror';
 import { EDITOR_FIELD, editorExtensions, normalizeTransaction } from 'deltos';
+import { suggestionExtensions } from 'prometheus/utils/docs/suggestion-extensions';
 
 /**
  * Whether a transaction came from the Y.Doc (a remote change, or the content
@@ -62,12 +63,13 @@ export const BlockIdNormalizer = Extension.create({
  *
  * @method docEditorExtensions
  * @param {Y.Doc} ydoc The doc's Y.Doc, synced by the collab provider
+ * @param {Object} suggestions `{ intl, resolveName }`, how Clio's suggestions are labelled
  * @return {Array<Extension>}
  * @public
  */
-export function docEditorExtensions(ydoc) {
+export function docEditorExtensions(ydoc, suggestions) {
   return [
-    ...editorExtensions(),
+    ...suggestionExtensions(editorExtensions(), suggestions),
     Collaboration.configure({ document: ydoc, field: EDITOR_FIELD }),
     BlockIdNormalizer,
   ];

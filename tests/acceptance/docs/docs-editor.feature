@@ -203,3 +203,17 @@ Feature: Docs | Editor
     And The collab server syncs the content "<p>Ship it.</p>"
     And The collab server closes the connection with 4401
     And The doc page says the doc was deleted with a link back to Docs
+
+  Scenario: A doc with Clio suggestions shows each kind in the editor
+
+    Given A doc "Release plan" with the content "<p>Ship it.</p>" and no tags
+    When User opens that doc
+    And The collab connection is connected
+    And The collab server syncs Clio suggestions
+    And The editor shows the suggestion marks and "5" proposed blocks, one of them streaming
+
+  Scenario: The read-only body shows Clio suggestions too
+
+    Given A doc "Release plan" with Clio suggestions as its content
+    When User opens that doc
+    And The read-only body shows the suggestion marks and "5" proposed blocks
