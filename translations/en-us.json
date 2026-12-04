@@ -339,6 +339,27 @@
   },
   "components": {
     "docs": {
+      "editorToolbar": {
+        "label": "Format",
+        "bold": "Bold",
+        "italic": "Italic",
+        "heading1": "Heading 1",
+        "heading2": "Heading 2",
+        "heading3": "Heading 3",
+        "bulletList": "Bullet list",
+        "orderedList": "Ordered list",
+        "taskList": "Checklist",
+        "link": "Link",
+        "table": "Table",
+        "codeBlock": "Code block"
+      },
+      "linkModal": {
+        "title": "Link",
+        "urlLabel": "URL",
+        "save": "Apply",
+        "remove": "Remove link",
+        "invalid": "Enter an http, https or mailto link."
+      },
       "nameVersionModal": {
         "title": "Name this version",
         "nameLabel": "Name",

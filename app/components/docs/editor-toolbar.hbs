@@ -1,0 +1,15 @@
+<div class="docs-editor-toolbar" role="toolbar" aria-label={{t "components.docs.editorToolbar.label"}} data-test-docs-editor-toolbar>
+  {{#each this.buttons as |button|}}
+    <AppUi::Button
+      @variant="ghost"
+      @size="sm"
+      @iconOnly={{not button.text}}
+      @icon={{button.icon}}
+      aria-label={{button.label}}
+      aria-pressed={{if (get @active button.name) "true" "false"}}
+      {{tooltip button.tooltip}}
+      @onClick={{fn this.run button}}
+      data-test-docs-format={{button.name}}
+    >{{button.text}}</AppUi::Button>
+  {{/each}}
+</div>

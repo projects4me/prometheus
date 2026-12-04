@@ -67,3 +67,31 @@ Feature: Docs | Editor
     And The collab connection is connected
     And The collab server closes the connection with 4401
     And The paper shows the read-only body
+
+  Scenario: The format toolbar formats text, sets and removes a link and inserts a table
+
+    Given A doc "Release plan" with the content "<p>Ship it.</p>" and no tags
+    When User opens that doc
+    And The collab connection is connected
+    And The collab server syncs the content "<p data-block-id='aaaaaaaaaaaa'>Ship it.</p>"
+    And The paper shows the editor, editable
+    And User selects all the text of the editor
+    And User clicks the "bold" format button
+    And The editor shows "Ship it." as "strong"
+    And User clicks the "link" format button
+    And User sets the link "https://example.com"
+    And The editor shows "Ship it." as "a"
+    And User clicks the "link" format button
+    And User removes the link
+    And The editor has no "a"
+    And User clicks the "table" format button
+    And The editor has 3 table rows
+
+  Scenario: The format buttons are missing when the editor is read-only
+
+    Given A locked doc "Release plan" with the content "<p>Ship it.</p>" and the tag "launch"
+    When User opens that doc
+    And The collab connection is connected
+    And The collab server syncs the content "<p>Ship it.</p>"
+    And The paper shows the editor, read-only
+    And The editor has no format buttons

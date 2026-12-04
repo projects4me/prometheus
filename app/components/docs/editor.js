@@ -5,6 +5,7 @@
 import Component from '@glimmer/component';
 import { action } from '@ember/object';
 import { service } from '@ember/service';
+import { tracked } from '@glimmer/tracking';
 import { Editor } from '@tiptap/core';
 import { docEditorExtensions } from 'prometheus/utils/docs/editor-extensions';
 
@@ -17,7 +18,8 @@ import { docEditorExtensions } from 'prometheus/utils/docs/editor-extensions';
  * Arguments:
  * - `@ydoc` (Y.Doc) the doc's Y.Doc, already synced; another Y.Doc builds
  *   the editor anew on it
- * - `@editable` (Boolean) whether the person may edit; otherwise read-only
+ * - `@editable` (Boolean) whether the person may edit; otherwise read-only. Only an editable editor shows the
+ *   format toolbar (`Docs::EditorToolbar`)
  *
  * @class DocsEditorComponent
  * @namespace Prometheus.Components
@@ -45,6 +47,26 @@ export default class DocsEditorComponent extends Component {
    * @private
    */
   editor = null;
+
+  /**
+   * Which formats apply at the cursor, for the toolbar; renewed on every transaction.
+   *
+   * @property active
+   * @type Object
+   * @for DocsEditorComponent
+   * @private
+   */
+  @tracked active = {};
+
+  /**
+   * The link modal's state: `{ current }` (the link at the cursor, or '') while it is open, otherwise null.
+   *
+   * @property linkHref
+   * @type Object|null
+   * @for DocsEditorComponent
+   * @private
+   */
+  @tracked linkHref = null;
 
   /**
    * The element the editor renders into, kept to build the editor anew for
@@ -110,7 +132,136 @@ export default class DocsEditorComponent extends Component {
           'aria-label': this.intl.t('views.app.docs.doc.editor.label'),
         },
       },
+      onTransaction: () => this.refreshActive(),
     });
+    this.refreshActive();
+  }
+
+  /**
+   * Reads which formats apply at the cursor.
+   *
+   * @method refreshActive
+   * @return {void}
+   * @private
+   */
+  refreshActive() {
+    let editor = this.editor;
+    if (this.isDestroying || this.isDestroyed || !editor || editor.isDestroyed) {
+      return;
+    }
+    // The modifiers run while the template renders, where a tracked value already read cannot be set
+    let active = {
+      bold: editor.isActive('bold'),
+      italic: editor.isActive('italic'),
+      heading1: editor.isActive('heading', { level: 1 }),
+      heading2: editor.isActive('heading', { level: 2 }),
+      heading3: editor.isActive('heading', { level: 3 }),
+      bulletList: editor.isActive('bulletList'),
+      orderedList: editor.isActive('orderedList'),
+      taskList: editor.isActive('taskList'),
+      link: editor.isActive('link'),
+      table: editor.isActive('table'),
+      codeBlock: editor.isActive('codeBlock'),
+    };
+    Promise.resolve().then(() => {
+      if (!this.isDestroying && !this.isDestroyed) {
+        this.active = active;
+      }
+    });
+  }
+
+  /**
+   * Runs a toolbar command on the editor; Link opens the link modal.
+   *
+   * @method command
+   * @param {String} name The command: a format name, or `heading` with the level
+   * @param {Number} [level] The heading level
+   * @return {void}
+   * @public
+   */
+  @action
+  command(name, level) {
+    let editor = this.editor;
+    if (!editor || editor.isDestroyed || !editor.isEditable) {
+      return;
+    }
+    let chain = editor.chain().focus();
+    switch (name) {
+      case 'bold':
+        chain.toggleBold().run();
+        break;
+      case 'italic':
+        chain.toggleItalic().run();
+        break;
+      case 'heading':
+        chain.toggleHeading({ level }).run();
+        break;
+      case 'bulletList':
+        chain.toggleBulletList().run();
+        break;
+      case 'orderedList':
+        chain.toggleOrderedList().run();
+        break;
+      case 'taskList':
+        chain.toggleTaskList().run();
+        break;
+      case 'codeBlock':
+        chain.toggleCodeBlock().run();
+        break;
+      case 'table':
+        chain.insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run();
+        break;
+      case 'link':
+        this.linkHref = { current: editor.getAttributes('link').href ?? '' };
+        break;
+    }
+  }
+
+  /**
+   * Sets the link on the selection.
+   *
+   * @method setLink
+   * @param {String} url
+   * @return {void}
+   * @public
+   */
+  @action
+  setLink(url) {
+    let editor = this.editor;
+    if (!editor || editor.isDestroyed || !editor.isEditable) {
+      return;
+    }
+    editor.chain().focus().extendMarkRange('link').setLink({ href: url }).run();
+  }
+
+  /**
+   * Removes the link at the cursor.
+   *
+   * @method removeLink
+   * @return {void}
+   * @public
+   */
+  @action
+  removeLink() {
+    let editor = this.editor;
+    if (!editor || editor.isDestroyed || !editor.isEditable) {
+      return;
+    }
+    editor.chain().focus().extendMarkRange('link').unsetLink().run();
+  }
+
+  /**
+   * The link modal closed.
+   *
+   * @method closeLink
+   * @return {void}
+   * @public
+   */
+  @action
+  closeLink() {
+    if (!this.isDestroying && !this.isDestroyed) {
+      this.linkHref = null;
+    }
   }
 
   /**
@@ -136,8 +287,9 @@ export default class DocsEditorComponent extends Component {
    * @private
    */
   teardown() {
-    this.editor?.destroy();
+    let editor = this.editor;
     this.editor = null;
+    editor?.destroy();
   }
 
   willDestroy() {

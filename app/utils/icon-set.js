@@ -225,6 +225,11 @@ export const ICONS = {
   'lightbulb-o': { d: 'M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5V16h8v-2.5A6 6 0 0 0 12 3z' },
   diamond: { d: 'M6 4h12l4 5-10 12L2 9zM2 9h20' },
   font: { d: 'M5 20L12 4l7 16M8 14h8' },
+  bold: { d: 'M7 4h6a4 4 0 0 1 0 8H7zM7 12h7a4 4 0 0 1 0 8H7z' },
+  italic: { d: 'M10 4h8M6 20h8M15 4L9 20' },
+  'list-ul': { d: `M9 6h12M9 12h12M9 18h12${circle(4, 6, 1)}${circle(4, 12, 1)}${circle(4, 18, 1)}` },
+  'list-ol': { d: 'M10 6h11M10 12h11M10 18h11M4 5l1.5-1V9M4 14.5a1.5 1.5 0 1 1 3 0c0 1-3 2-3 3.5h3' },
+  table: { d: 'M3 5h18v14H3zM3 10h18M3 15h18M9 5v14M15 5v14' },
   'folder-open': { d: 'M3 19V5h6l2 2h8v3M3 19l3-9h16l-3 9z' },
   'picture-o': { d: `M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6${circle(16, 9, 1.5)}` },
 

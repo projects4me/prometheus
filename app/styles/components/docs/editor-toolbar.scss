@@ -1,0 +1,17 @@
+// Docs::EditorToolbar: the format buttons, sticky at the top of the pane. On phones the buttons wrap onto a
+// second row.
+.docs-editor-toolbar {
+  align-items: center;
+  background: var(--p4m-color-surface);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--p4m-space-4);
+  padding: var(--p4m-space-4) 0;
+  position: sticky;
+  top: 0;
+  z-index: var(--p4m-z-local-1);
+
+  .app-ui-button[aria-pressed='true'] {
+    background: var(--p4m-color-surface-muted);
+  }
+}
