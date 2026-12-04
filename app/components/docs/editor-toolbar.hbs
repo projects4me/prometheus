@@ -12,4 +12,11 @@
       data-test-docs-format={{button.name}}
     >{{button.text}}</AppUi::Button>
   {{/each}}
+  <span class="docs-editor-toolbar__clio">
+    <AppUi::Button @variant="ghost" @size="sm" @icon="bolt" @eventRequired={{true}} @onClick={{this.ask}} data-test-docs-ask-clio>{{t "components.docs.clio.askButton"}}</AppUi::Button>
+    <AppUi::Button @variant="ghost" @size="sm" @icon="check-square" @onClick={{this.review}} data-test-docs-review>{{t "components.docs.clio.reviewButton"}}</AppUi::Button>
+  </span>
 </div>
+{{#if @refusal}}
+  <AppUi::Callout @variant="danger" @onDismiss={{@onDismissRefusal}} class="docs-editor-toolbar__refusal" role="alert" data-test-docs-clio-refusal>{{@refusal}}</AppUi::Callout>
+{{/if}}

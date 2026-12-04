@@ -366,6 +366,26 @@
         "stop": "Stop",
         "popoverLabel": "Decide this suggestion"
       },
+      "clio": {
+        "askButton": "Ask Clio",
+        "reviewButton": "Review",
+        "askTitle": "{count, plural, =0 {Ask Clio about the whole doc} one {Ask Clio about # selected block} other {Ask Clio about # selected blocks}}",
+        "promptLabel": "What should Clio do?",
+        "promptInfo": "Tell Clio what you want. Its answer arrives in the doc as suggestions. At most 4000 characters.",
+        "promptCount": "{length} / {max}",
+        "ask": "Ask",
+        "refusals": {
+          "userRate": "You have reached your limit of {limit} Clio requests for now. Try again later.",
+          "projectRate": "This project has reached its limit of {limit} Clio requests for now. Try again later.",
+          "userBudget": "You have used your Clio budget of {limit}. Try again when it renews.",
+          "projectBudget": "This project has used its Clio budget of {limit}. Try again when it renews.",
+          "aiDisabled": "AI is off for this project",
+          "docLocked": "The doc is locked, so Clio can't work on it.",
+          "aresUnavailable": "Clio is not available right now. Try again in a moment.",
+          "aresRefused": "Clio could not take this request. Try again in a moment.",
+          "generic": "Clio could not take this request."
+        }
+      },
       "rejectModal": {
         "title": "Reject suggestion",
         "reject": "Reject",

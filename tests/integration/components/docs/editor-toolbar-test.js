@@ -17,7 +17,7 @@ module('Integration | Component | docs/editor-toolbar', function (hooks) {
       hbs`<Docs::EditorToolbar @active={{this.active}} @onCommand={{this.onCommand}} />`,
     );
 
-    assert.dom('[data-test-docs-editor-toolbar] button').exists({ count: 11 });
+    assert.dom('[data-test-docs-editor-toolbar] [data-test-docs-format]').exists({ count: 11 });
     assert
       .dom('[data-test-docs-format="bold"]')
       .hasAttribute('aria-label', 'Bold')
