@@ -9,6 +9,7 @@ import { isDestroying, isDestroyed } from '@ember/destroyable';
 import { tracked } from '@glimmer/tracking';
 import { Editor } from '@tiptap/core';
 import { selectionBlockIds } from 'prometheus/utils/docs/selection-blocks';
+import { countSuggestions } from 'prometheus/utils/docs/count-suggestions';
 import { docEditorExtensions } from 'prometheus/utils/docs/editor-extensions';
 import {
   acceptSuggestion,
@@ -69,6 +70,26 @@ export default class DocsEditorComponent extends Component {
    * @private
    */
   @service docassist;
+
+  /**
+   * Tracks my open Clio requests on the doc, for the status chips.
+   *
+   * @property docAssist
+   * @type Ember.Service
+   * @for DocsEditorComponent
+   * @private
+   */
+  @service docAssist;
+
+  /**
+   * Renewed on every transaction, so the suggestion counts of the chips follow the doc.
+   *
+   * @property revision
+   * @type Number
+   * @for DocsEditorComponent
+   * @private
+   */
+  @tracked revision = 0;
 
   /**
    * The Tiptap editor, or null before the element is inserted and after
@@ -164,6 +185,7 @@ export default class DocsEditorComponent extends Component {
   @action
   setup(element) {
     this.element = element;
+    this.docAssist.watch(this.args.docId);
     element.addEventListener('click', this.onMarkEvent);
     element.addEventListener('focusin', this.onMarkEvent);
     this.build(this.args.ydoc);
@@ -215,6 +237,7 @@ export default class DocsEditorComponent extends Component {
       onTransaction: () => {
         this.refreshActive();
         this.dropStalePopover();
+        this.bumpRevision();
       },
     });
     this.refreshActive();
@@ -303,6 +326,42 @@ export default class DocsEditorComponent extends Component {
     return this.send({ kind: 'review' });
   }
 
+  /**
+   * The status chips of my Clio requests: each request with the suggestions in the doc that came from it.
+   *
+   * @property assistChips
+   * @type Array
+   * @for DocsEditorComponent
+   * @public
+   */
+  get assistChips() {
+    void this.revision;
+    let doc = this.editor?.state?.doc;
+    return this.docAssist.requests.map((request) => ({
+      request,
+      suggestions: doc && request.kind === 'review' ? countSuggestions(doc, request.id) : 0,
+    }));
+  }
+
+  /**
+   * Renews `revision` after the current render: a transaction can run while the toolbar renders.
+   *
+   * @method bumpRevision
+   * @private
+   */
+  bumpRevision() {
+    if (this.bumping) {
+      return;
+    }
+    this.bumping = true;
+    queueMicrotask(() => {
+      this.bumping = false;
+      if (!(isDestroying(this) || isDestroyed(this))) {
+        this.revision++;
+      }
+    });
+  }
+
   @action
   dismissRefusal() {
     this.refusal = '';
@@ -320,7 +379,11 @@ export default class DocsEditorComponent extends Component {
         projectId: this.args.projectId,
         ...options,
       });
-      if (!result.ok && !(isDestroying(this) || isDestroyed(this))) {
+      if (result.ok) {
+        if (!(isDestroying(this) || isDestroyed(this))) {
+          this.docAssist.add(result.record);
+        }
+      } else if (!(isDestroying(this) || isDestroyed(this))) {
         this.asking = null;
         this.refusal = result.message;
       }
@@ -644,6 +707,7 @@ export default class DocsEditorComponent extends Component {
   willDestroy() {
     super.willDestroy(...arguments);
     this.teardown();
+    this.docAssist.unwatch();
     this.element?.removeEventListener('click', this.onMarkEvent);
     this.element?.removeEventListener('focusin', this.onMarkEvent);
     this.element = null;

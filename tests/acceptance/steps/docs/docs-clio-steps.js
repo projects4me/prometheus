@@ -1,5 +1,5 @@
-import { click, fillIn, find, settled, waitFor } from '@ember/test-helpers';
-import { setDocassistScenario } from 'prometheus/mirage/helpers/docassist-scenario';
+import { click, currentURL, fillIn, find, getContext, settled, visit, waitFor } from '@ember/test-helpers';
+import { setDocassistScenario, advanceDocassist } from 'prometheus/mirage/helpers/docassist-scenario';
 import steps from '../steps';
 
 const CONTENT = '[data-test-docs-editor] [contenteditable]';
@@ -16,8 +16,17 @@ function blockRange(editor, text) {
   return range;
 }
 
+const CHIP = '[data-test-docs-assist-status]';
+
 export const given = function () {
   return [
+    {
+      'Clio status is polled every $ms ms': (assert) =>
+        async function (ms) {
+          getContext().owner.lookup('service:doc-assist').interval = Number(ms);
+          assert.ok(true, `polling every ${ms} ms`);
+        },
+    },
     {
       'Clio answers requests with the scenario "$scenario"': (assert) =>
         async function (scenario) {
@@ -51,6 +60,36 @@ export const given = function () {
 
 export const when = function () {
   return [
+    {
+      'Clio moves the request to "$status"': (assert) =>
+        async function (status) {
+          advanceDocassist(server, server.db.docassists[0].id, status);
+          assert.ok(true, `request ${status}`);
+        },
+    },
+    {
+      'Clio fails the request with the reason "$reason"': (assert) =>
+        async function (reason) {
+          advanceDocassist(server, server.db.docassists[0].id, 'failed', reason);
+          assert.ok(true, 'request failed');
+        },
+    },
+    {
+      'User reloads the doc': (assert) =>
+        async function () {
+          let url = currentURL();
+          await visit('/');
+          await visit(url);
+          assert.ok(true, 'doc reloaded');
+        },
+    },
+    {
+      'User dismisses the status chip': (assert) =>
+        async function () {
+          await click('[data-test-docs-assist-dismiss]');
+          assert.ok(true, 'chip dismissed');
+        },
+    },
     {
       'User opens Ask Clio': (assert) =>
         async function () {
@@ -132,6 +171,26 @@ export const then = function () {
       'The Ask Clio popover is closed': (assert) =>
         async function () {
           assert.dom(POPOVER).doesNotExist();
+        },
+    },
+    {
+      'The status chip is "$state" and says "$text"': (assert) =>
+        async function (state, text) {
+          await waitFor(`[data-test-docs-assist-status="${state}"]`);
+          assert.dom(CHIP).hasText(text);
+        },
+    },
+    {
+      'The status chip has no dismiss button': (assert) =>
+        async function () {
+          assert.dom('[data-test-docs-assist-dismiss]').doesNotExist();
+        },
+    },
+    {
+      'The toolbar shows no status chip': (assert) =>
+        async function () {
+          await settled();
+          assert.dom(CHIP).doesNotExist();
         },
     },
     {

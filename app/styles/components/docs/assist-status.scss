@@ -1,0 +1,24 @@
+// Docs::AssistStatus: the chip of one Clio request in the editor toolbar.
+.docs-assist-status {
+  align-items: center;
+  background: var(--p4m-color-surface-hover);
+  border-radius: var(--p4m-radius-round);
+  color: var(--p4m-color-text);
+  display: inline-flex;
+  gap: var(--p4m-space-4);
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  padding: var(--p4m-space-2) var(--p4m-space-8);
+
+  &--failed {
+    background: var(--p4m-color-danger-bg);
+  }
+}
+
+.docs-assist-status__dismiss {
+  background: none;
+  border: 0;
+  color: inherit;
+  cursor: pointer;
+  padding: 0;
+}
