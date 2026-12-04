@@ -352,6 +352,15 @@
         "schema": "This doc was saved by a newer version of the editor, so it can't be edited here. Reload the page to edit it.",
         "reloadAction": "Reload"
       },
+      "suggestion": {
+        "clio": "Clio",
+        "askedBy": "Asked by {asker}.",
+        "markInsert": "{author} suggests adding this.",
+        "markDelete": "{author} suggests removing this.",
+        "blockInsert": "{author} suggests adding",
+        "blockDelete": "{author} suggests removing",
+        "blockStreaming": "{author} is writing…"
+      },
       "editorToolbar": {
         "label": "Format",
         "bold": "Bold",

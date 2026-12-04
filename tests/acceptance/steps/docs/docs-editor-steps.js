@@ -1,6 +1,7 @@
 import { click, fillIn, find, settled, waitFor, waitUntil } from '@ember/test-helpers';
 import { renderContent } from 'deltos';
 import steps from '../steps';
+import { SUGGESTIONS_HTML } from '../../../helpers/doc-suggestions';
 
 const EDITOR = '[data-test-docs-editor]';
 const CONTENT = `${EDITOR} [contenteditable]`;
@@ -30,6 +31,44 @@ export const given = function () {
             await settled();
             assert.true(collab.synced, 'the doc is synced');
           },
+    },
+    {
+      'The collab server syncs Clio suggestions': (assert) =>
+        async function () {
+          let collab = await openCollab(this.owner);
+          collab.simulateSync(SUGGESTIONS_HTML);
+          await settled();
+          assert.true(collab.synced, 'the doc is synced');
+        },
+    },
+    {
+      'The editor shows the suggestion marks and "$count" proposed blocks, one of them streaming':
+        (assert) =>
+        async function (count) {
+          let block = `${CONTENT} [data-test-suggestion-block]`;
+          await waitFor(block);
+          assert.dom(`${CONTENT} ins[data-suggestion-id]`).exists({ count: 1 });
+          assert.dom(`${CONTENT} del[data-suggestion-id]`).exists({ count: 1 });
+          assert.dom(block).exists({ count: Number(count) });
+          assert.dom(`${block}[data-streaming]`).exists({ count: 1 });
+          assert.dom(`${block}[data-op="delete"]`).exists({ count: 2 });
+        },
+    },
+    {
+      'The read-only body shows the suggestion marks and "$count" proposed blocks':
+        (assert) =>
+        async function (count) {
+          let body = '[data-test-docs-body]';
+          await waitFor(body);
+          assert.dom(`${body} ins[data-suggestion-id]`).exists({ count: 1 });
+          assert.dom(`${body} del[data-suggestion-id]`).exists({ count: 1 });
+          assert
+            .dom(`${body} section[data-proposed-block]`)
+            .exists({ count: Number(count) });
+          assert
+            .dom(`${body} section[data-proposed-block][data-op="delete"]`)
+            .exists({ count: 2 });
+        },
     },
     {
       'The collab server syncs the content "$html"': (assert) =>

@@ -38,6 +38,16 @@ export default class DocsEditorComponent extends Component {
   @service intl;
 
   /**
+   * The store, to name the users a suggestion mentions.
+   *
+   * @property store
+   * @type Ember.Service
+   * @for DocsEditorComponent
+   * @private
+   */
+  @service store;
+
+  /**
    * The Tiptap editor, or null before the element is inserted and after
    * teardown.
    *
@@ -122,7 +132,10 @@ export default class DocsEditorComponent extends Component {
     }
     this.editor = new Editor({
       element: this.element,
-      extensions: docEditorExtensions(ydoc),
+      extensions: docEditorExtensions(ydoc, {
+        intl: this.intl,
+        resolveName: (id) => this.store.peekRecord('user', id)?.name ?? '',
+      }),
       editable: this.args.editable === true,
       editorProps: {
         attributes: {

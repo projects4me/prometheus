@@ -2,12 +2,20 @@
  * Projects4Me Copyright (c) 2017. Licensing : http://legal.projects4.me/LICENSE.txt. Do not remove this line
  */
 
-const ALLOWED_TAGS = ['A', 'B', 'BLOCKQUOTE', 'BR', 'CODE', 'DIV', 'EM', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'I', 'LI', 'OL', 'P', 'PRE', 'SPAN', 'STRONG', 'U', 'UL'];
+const ALLOWED_TAGS = ['A', 'B', 'BLOCKQUOTE', 'BR', 'CODE', 'DEL', 'DIV', 'EM', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'I', 'INS', 'LI', 'OL', 'P', 'PRE', 'SECTION', 'SPAN', 'STRONG', 'U', 'UL'];
+// Clio's suggestions (contract 2.2, 2.3): the attributes a suggestion needs, kept only on the tag that uses them
+// (an ins/del is a suggestion mark; a section is a proposed block). Everything else is removed.
+const MARK_ATTRIBUTES = ['data-suggestion-id', 'data-suggestion-author', 'data-suggestion-source', 'data-suggestion-authorid', 'data-suggestion-actedfor', 'data-suggestion-requestid', 'data-suggestion-createdat'];
+const SUGGESTION_ATTRIBUTES = {
+    INS: MARK_ATTRIBUTES,
+    DEL: MARK_ATTRIBUTES,
+    SECTION: [...MARK_ATTRIBUTES, 'data-proposed-block', 'data-op', 'data-block-id', 'data-streaming', 'data-suggestion-reason']
+};
 const DROPPED_TAGS = ['SCRIPT', 'STYLE', 'IFRAME', 'OBJECT', 'EMBED', 'TEMPLATE'];
 
 /**
  * Reduces stored html to a safe subset: unknown tags are unwrapped, scripts are dropped, all attributes are
- * removed except a safe href on links.
+ * removed except a safe href on links and the suggestion attributes.
  *
  * @method sanitizeHtml
  * @param {String} html
@@ -34,7 +42,10 @@ function clean(parent) {
                 return;
             }
             let href = node.tagName === 'A' ? node.getAttribute('href') : null;
+            let kept = [...node.attributes].filter(attribute => (SUGGESTION_ATTRIBUTES[node.tagName] ?? []).includes(attribute.name))
+                .map(attribute => [attribute.name, attribute.value]);
             [...node.attributes].forEach(attribute => node.removeAttribute(attribute.name));
+            kept.forEach(([name, value]) => node.setAttribute(name, value));
             if (href && /^(https?:|mailto:|\/|#)/i.test(href.trim())) {
                 node.setAttribute('href', href);
                 node.setAttribute('rel', 'noopener noreferrer');

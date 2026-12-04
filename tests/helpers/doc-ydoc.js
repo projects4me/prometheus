@@ -26,7 +26,12 @@ import {
  * @returns {Y.Doc}
  */
 export function buildDocYDoc(html, { schemaVersion = SCHEMA_VERSION } = {}) {
-  let extensions = editorExtensions();
+  // StarterKit's Strike also parses <del>; the suggestion delete mark must win so fixtures can hold both marks.
+  let extensions = editorExtensions().map((extension) =>
+    extension.name === 'suggestionDelete'
+      ? extension.extend({ priority: 1000 })
+      : extension,
+  );
   let json = generateJSON(html || '<p></p>', extensions);
   let ydoc = new Y.Doc();
   prosemirrorJSONToYXmlFragment(

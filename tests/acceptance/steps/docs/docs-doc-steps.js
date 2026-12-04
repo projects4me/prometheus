@@ -6,6 +6,7 @@ import { Response } from 'miragejs';
 import { emitDomainEvent } from '../../../helpers/hermes-fake';
 import steps from '../steps';
 import createDocHistory from '../../../../mirage/helpers/docversion-history';
+import { SUGGESTIONS_HTML } from '../../../helpers/doc-suggestions';
 
 /** A Gaia timestamp (UTC) the given minutes ago */
 function minutesAgo(minutes) {
@@ -61,6 +62,12 @@ export const given = function () {
         {
             "A doc \"$title\" with the content \"$html\" and the tag \"$tag\"": (assert, ctx) => async function (title, html, tag) {
                 createDoc(ctx, { title, html, tag });
+                assert.ok(true, 'the doc exists');
+            }
+        },
+        {
+            "A doc \"$title\" with Clio suggestions as its content": (assert, ctx) => async function (title) {
+                createDoc(ctx, { title, html: SUGGESTIONS_HTML });
                 assert.ok(true, 'the doc exists');
             }
         },
