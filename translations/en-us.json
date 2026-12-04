@@ -1585,6 +1585,9 @@
           },
           "edited": "edited {time}",
           "nocontent": "This doc has no content yet.",
+          "editor": {
+            "label": "Doc content"
+          },
           "history": {
             "button": "History",
             "nameVersion": "Name this version",

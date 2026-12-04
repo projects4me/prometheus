@@ -77,7 +77,9 @@
                 <span class="docs-doc__author">{{this.doc.modifiedUserName}}</span>
                 <span class="docs-doc__edited">{{t "views.app.docs.doc.edited" time=(format-date-time date=this.doc.dateModified humanize=true)}}</span>
               </div>
-              {{#if this.html}}
+              {{#if this.showEditor}}
+                <Docs::Editor @ydoc={{this.docCollab.ydoc}} @editable={{this.canEditBody}} />
+              {{else if this.html}}
                 <div class="docs-doc__body" data-test-docs-body>{{sanitize-html this.html}}</div>
               {{else}}
                 <p class="docs-doc__empty" data-test-docs-no-content>{{t "views.app.docs.doc.nocontent"}}</p>

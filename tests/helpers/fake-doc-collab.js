@@ -6,7 +6,10 @@
  * annotated @setupDocCollabFake.
  */
 
+import * as Y from 'yjs';
+import { SCHEMA_VERSION } from 'deltos';
 import DocCollabService from 'prometheus/services/doc-collab';
+import { docYDocUpdate } from 'prometheus/tests/helpers/doc-ydoc';
 
 /**
  * Stands in for the Hocuspocus provider and its websocket.
@@ -55,8 +58,17 @@ export class FakeDocCollabService extends DocCollabService {
     return connection;
   };
 
+  /**
+   * Whether a collab server is configured; a test sets it false for the
+   * page without collab.
+   *
+   * @property configured
+   * @type Boolean
+   */
+  configured = true;
+
   get url() {
-    return 'ws://collab.test';
+    return this.configured ? 'ws://collab.test' : '';
   }
 
   /**
@@ -105,6 +117,27 @@ export class FakeDocCollabService extends DocCollabService {
     }
     current.options.onSocketClose({ code, reason });
     current.options.onStatus('disconnected');
+  }
+
+  /**
+   * Syncs the doc as the server would on connect: sends its `schema`
+   * message, merges a Y.Doc built from the HTML into the service's Y.Doc
+   * and reports the provider synced.
+   *
+   * @method simulateSync
+   * @param {String} html Deltos HTML of the doc's content
+   * @param {Object} [options]
+   * @param {Number} [options.schemaVersion] The server's schema version, default Deltos `SCHEMA_VERSION`
+   * @returns {void}
+   */
+  simulateSync(html, { schemaVersion = SCHEMA_VERSION } = {}) {
+    let current = this.current;
+    if (!current) {
+      return;
+    }
+    this.deliver({ type: 'schema', version: schemaVersion });
+    Y.applyUpdate(current.options.document, docYDocUpdate(html, { schemaVersion }), 'server');
+    current.options.onSynced(true);
   }
 
   /**
