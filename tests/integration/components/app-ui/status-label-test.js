@@ -38,4 +38,16 @@ module('Integration | Component | app-ui/status-label', function (hooks) {
         this.set('status', 'done');
         assert.dom('[data-test-status]').hasClass('done').doesNotHaveClass('new');
     });
+
+    ['done', 'complete', 'closed', 'deferred', 'pending', 'feedback', 'new', 'in_progress'].forEach((status) => {
+        test(`inside .issue the ${status} label keeps its tint, not the solid status colour (aprom-5368)`, async function (assert) {
+            this.set('status', status);
+
+            await render(hbs`<div class="issue"><AppUi::StatusLabel @status={{this.status}} data-test-in-issue /></div><AppUi::StatusLabel @status={{this.status}} data-test-outside />`);
+
+            const bg = (selector) => getComputedStyle(this.element.querySelector(selector)).backgroundColor;
+
+            assert.strictEqual(bg('[data-test-in-issue]'), bg('[data-test-outside]'), 'the label looks the same inside and outside .issue');
+        });
+    });
 });
