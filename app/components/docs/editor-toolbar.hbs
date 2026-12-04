@@ -16,6 +16,9 @@
     <AppUi::Button @variant="ghost" @size="sm" @icon="bolt" @eventRequired={{true}} @onClick={{this.ask}} data-test-docs-ask-clio>{{t "components.docs.clio.askButton"}}</AppUi::Button>
     <AppUi::Button @variant="ghost" @size="sm" @icon="check-square" @onClick={{this.review}} data-test-docs-review>{{t "components.docs.clio.reviewButton"}}</AppUi::Button>
   </span>
+  {{#each @chips as |chip|}}
+    <Docs::AssistStatus @request={{chip.request}} @suggestions={{chip.suggestions}} />
+  {{/each}}
 </div>
 {{#if @refusal}}
   <AppUi::Callout @variant="danger" @onDismiss={{@onDismissRefusal}} class="docs-editor-toolbar__refusal" role="alert" data-test-docs-clio-refusal>{{@refusal}}</AppUi::Callout>

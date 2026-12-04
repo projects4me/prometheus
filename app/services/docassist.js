@@ -28,7 +28,7 @@ export default class DocassistService extends Service {
    * @param {String} options.kind ask or review
    * @param {String} [options.prompt] The question, for ask
    * @param {String[]} [options.blockIds] The blocks it is about; none means the whole doc
-   * @return {Promise<{ok: Boolean, message: String}>} `message` is the readable refusal when `ok` is false
+   * @return {Promise<{ok: Boolean, message: String, record: Docassist}>} `message` is the readable refusal when `ok` is false; `record` is the saved request when `ok`
    */
   async request({ docId, projectId, kind, prompt, blockIds }) {
     let attributes = { docId, projectId, kind, blockIds: blockIds ?? [] };
@@ -38,7 +38,7 @@ export default class DocassistService extends Service {
     let record = this.store.createRecord('docassist', attributes);
     try {
       await record.save();
-      return { ok: true, message: '' };
+      return { ok: true, message: '', record };
     } catch (error) {
       record.unloadRecord();
       let { key, values } = docassistRefusal(error);

@@ -1,5 +1,5 @@
 {{#if @editable}}
-  <Docs::EditorToolbar @active={{this.active}} @onCommand={{this.command}} @onAsk={{this.openAsk}} @onReview={{this.review}} @refusal={{this.refusal}} @onDismissRefusal={{this.dismissRefusal}} />
+  <Docs::EditorToolbar @active={{this.active}} @onCommand={{this.command}} @onAsk={{this.openAsk}} @onReview={{this.review}} @chips={{this.assistChips}} @refusal={{this.refusal}} @onDismissRefusal={{this.dismissRefusal}} />
 {{/if}}
 <div class="docs-editor" data-test-docs-editor data-test-docs-editor-editable={{if @editable "true" "false"}} {{on-insert this.setup}} {{on-update @editable this.setEditable}} {{on-update @ydoc this.setYDoc}}></div>
 {{#if this.linkHref}}

@@ -6,7 +6,7 @@ import { LIMIT_REASONS, ERROR_STATUS, getDocassistScenario, now } from '../helpe
 const error = (status, message) => new Response(status, {}, { status: 'ERROR', messages: [message] });
 const notFound = () => error(404, 'Not Found');
 
-export function register(server) {
+export function register(server, ctx) {
 	server.get('/docassist', (schema, request) => applyQuery(schema.docassists.all(), request));
 
 	server.get('/docassist/:id', (schema, request) => schema.docassists.find(request.params.id) ?? notFound());
@@ -33,6 +33,7 @@ export function register(server) {
 		let record = server.create('docassist', {
 			...attributes,
 			blockIds: attributes.blockIds ?? [],
+			requestedBy: attributes.requestedBy ?? ctx?.get('currentUser')?.id,
 			status: 'queued',
 			reason: null,
 			dateFinished: null,

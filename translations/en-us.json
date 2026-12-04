@@ -386,6 +386,24 @@
           "generic": "Clio could not take this request."
         }
       },
+      "assistStatus": {
+        "dismiss": "Dismiss",
+        "ask": {
+          "open": "Ask: Clio is working…",
+          "done": "Ask done",
+          "stopped": "Ask stopped",
+          "failed": "Ask failed: {reason}"
+        },
+        "review": {
+          "open": "Review: Clio is working…",
+          "done": "{count, plural, =0 {Review done, no suggestions} one {Review done, # suggestion} other {Review done, # suggestions}}",
+          "stopped": "Review stopped",
+          "failed": "Review failed: {reason}"
+        },
+        "reasons": {
+          "generic": "Clio could not finish this request."
+        }
+      },
       "rejectModal": {
         "title": "Reject suggestion",
         "reject": "Reject",

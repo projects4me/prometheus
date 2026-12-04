@@ -1,0 +1,9 @@
+<span class="docs-assist-status docs-assist-status--{{this.state}}" role="status" data-test-docs-assist-status={{this.state}} data-test-docs-assist-kind={{@request.kind}} ...attributes>
+  <AppUi::Icon @name={{this.icon}} />
+  <span data-test-docs-assist-status-text>{{this.text}}</span>
+  {{#if this.dismissable}}
+    <button type="button" class="docs-assist-status__dismiss" aria-label={{t "components.docs.assistStatus.dismiss"}} {{on "click" this.dismiss}} data-test-docs-assist-dismiss>
+      <AppUi::Icon @name="times" />
+    </button>
+  {{/if}}
+</span>

@@ -134,7 +134,7 @@ function routes() {
     Doc.register(this);
     Doccontent.register(this);
     Docversion.register(this);
-    Docassist.register(this);
+    Docassist.register(this, ctx);
     Idea.register(this, ctx);
     Ideamessage.register(this, ctx);
     Ideaplan.register(this, ctx);
