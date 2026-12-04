@@ -1,0 +1,21 @@
+<AppUi::Modal
+  @size="sm"
+  @title="components.docs.linkModal.title"
+  @closeLabel="global.form.cancel"
+  @confirmLabel="components.docs.linkModal.save"
+  @confirm={{this.save}}
+  @disableSaveBtn={{this.cannotSave}}
+  @leftLabel={{if @href "components.docs.linkModal.remove"}}
+  @leftAction={{this.remove}}
+  @onClose={{@onClose}}
+  data-test-docs-link-modal
+>
+  <FormFields::FieldText
+    @data-field="docs-link-url"
+    @label={{t "components.docs.linkModal.urlLabel"}}
+    @placeholder="https://"
+    @required={{true}}
+    @value={{this.url}}
+    @message={{this.message}}
+  />
+</AppUi::Modal>

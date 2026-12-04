@@ -1,6 +1,14 @@
 import { module, test } from 'qunit';
 import { setupRenderingTest } from 'ember-qunit';
-import { clearRender, find, render, settled } from '@ember/test-helpers';
+import {
+  clearRender,
+  click,
+  fillIn,
+  find,
+  render,
+  settled,
+  waitUntil,
+} from '@ember/test-helpers';
 import { hbs } from 'ember-cli-htmlbars';
 import * as Y from 'yjs';
 import { BLOCK_ID_ATTRIBUTE, editorJson, renderContent } from 'deltos';
@@ -175,5 +183,48 @@ module('Integration | Component | docs/editor', function (hooks) {
     await clearRender();
 
     assert.true(editor.isDestroyed);
+  });
+
+  test('shows the format toolbar only when editable, and formats the selection', async function (assert) {
+    this.editable = true;
+    await render(
+      hbs`<Docs::Editor @ydoc={{this.ydoc}} @editable={{this.editable}} />`,
+    );
+    assert.dom('[data-test-docs-editor-toolbar]').exists();
+
+    renderedEditor().chain().focus().selectAll().run();
+    await click('[data-test-docs-format="bold"]');
+
+    assert
+      .dom('[data-test-docs-format="bold"]')
+      .hasAttribute('aria-pressed', 'true');
+    assert.dom(`${CONTENT} strong`).hasText('Hello');
+
+    await click('[data-test-docs-format="table"]');
+    assert.dom(`${CONTENT} table tr`).exists({ count: 3 });
+
+    this.set('editable', false);
+    await settled();
+    assert.dom('[data-test-docs-editor-toolbar]').doesNotExist();
+  });
+
+  test('the link modal sets and removes a link', async function (assert) {
+    this.editable = true;
+    await render(
+      hbs`<Docs::Editor @ydoc={{this.ydoc}} @editable={{this.editable}} />`,
+    );
+    renderedEditor().chain().focus().selectAll().run();
+
+    await click('[data-test-docs-format="link"]');
+    await fillIn('[data-field="docs-link-url"] input', 'https://example.com');
+    await click('[data-btn="save"]');
+    assert.dom(`${CONTENT} a`).hasAttribute('href', 'https://example.com');
+    // The dialog's close event arrives later and would close the next modal
+    await waitUntil(() => !find('[data-test-docs-link-modal]'));
+
+    renderedEditor().chain().focus().selectAll().run();
+    await click('[data-test-docs-format="link"]');
+    await click('[data-btn="left"]');
+    assert.dom(`${CONTENT} a`).doesNotExist();
   });
 });

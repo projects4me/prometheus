@@ -1,4 +1,4 @@
-import { find, settled, waitFor, waitUntil } from '@ember/test-helpers';
+import { click, fillIn, find, settled, waitFor, waitUntil } from '@ember/test-helpers';
 import { renderContent } from 'deltos';
 import steps from '../steps';
 
@@ -61,6 +61,61 @@ export const given = function () {
           find(CONTENT).editor.chain().focus('end').insertContent(text).run();
           await settled();
           assert.ok(true, `User types "${text}"`);
+        },
+    },
+    {
+      'User selects all the text of the editor': (assert) =>
+        async function () {
+          await waitFor(CONTENT);
+          find(CONTENT).editor.chain().focus().selectAll().run();
+          await settled();
+          assert.ok(true, 'the text is selected');
+        },
+    },
+    {
+      'User clicks the "$name" format button': (assert) =>
+        async function (name) {
+          await click(`[data-test-docs-format="${name}"]`);
+          assert.ok(true, `User clicks ${name}`);
+        },
+    },
+    {
+      'User sets the link "$url"': (assert) =>
+        async function (url) {
+          await fillIn('[data-field="docs-link-url"] input', url);
+          await click('[data-test-docs-link-modal] [data-btn="save"]');
+          assert.ok(true, `User sets the link ${url}`);
+        },
+    },
+    {
+      'User removes the link': (assert) =>
+        async function () {
+          await click('[data-test-docs-link-modal] [data-btn="left"]');
+          assert.ok(true, 'User removes the link');
+        },
+    },
+    {
+      'The editor shows "$text" as "$tag"': (assert) =>
+        async function (text, tag) {
+          assert.dom(`${CONTENT} ${tag}`).hasText(text);
+        },
+    },
+    {
+      'The editor has no "$tag"': (assert) =>
+        async function (tag) {
+          assert.dom(`${CONTENT} ${tag}`).doesNotExist();
+        },
+    },
+    {
+      'The editor has $count table rows': (assert) =>
+        async function (count) {
+          assert.dom(`${CONTENT} table tr`).exists({ count: Number(count) });
+        },
+    },
+    {
+      'The editor has no format buttons': (assert) =>
+        async function () {
+          assert.dom('[data-test-docs-editor-toolbar]').doesNotExist();
         },
     },
     {
