@@ -7,6 +7,24 @@
     margin-right: 8px;
   }
 
+  // The full-width variant: the name clips with an ellipsis, the caret stays visible.
+  &:not(.assignee-select-compact) {
+    min-width: 0;
+    max-width: 100%;
+
+    .app-ui-dropdown__trigger {
+      max-width: 100%;
+      min-width: 0;
+    }
+
+    .assignee-select-toggle {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  }
+
   // The option rows are buttons in AppUi::Dropdown's menu, which styles them.
 
   &.assignee-select-compact {
