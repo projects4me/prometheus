@@ -98,3 +98,24 @@
     animation: none;
   }
 }
+
+// The actions decide a suggestion, which a read-only editor cannot (no doccontent.update, locked, read-only access)
+.docs-editor__content[contenteditable='false'] .docs-suggestion-block__actions {
+  display: none;
+}
+
+// The Accept / Reject popover of an inline suggestion: an anchored popover (docs/ui/patterns/anchored-popovers.md),
+// fixed to the viewport at the place Docs::SuggestionPopover measures, on the dropdown layer.
+.docs-suggestion-popover {
+  background-color: var(--p4m-color-surface);
+  border: var(--p4m-border-width-1) solid var(--p4m-color-border);
+  border-radius: var(--p4m-radius-control);
+  box-shadow: var(--p4m-shadow-2);
+  display: flex;
+  gap: var(--p4m-space-8);
+  left: 0;
+  padding: var(--p4m-space-8);
+  position: fixed;
+  top: 0;
+  z-index: var(--p4m-z-dropdown-menu);
+}

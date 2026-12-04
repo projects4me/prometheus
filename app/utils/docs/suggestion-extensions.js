@@ -93,8 +93,58 @@ function withMarkLabel(mark, kind, context) {
 }
 
 /**
+ * The actions a proposed block offers: Stop while it streams, otherwise Accept, Edit (insert only) and Reject.
+ *
+ * @method blockActions
+ * @param {Object} attrs The proposed block attributes (`op`, `streaming`)
+ * @return {Array<String>} `accept`, `edit`, `reject` or `stop`
+ * @public
+ */
+export function blockActions(attrs) {
+  if (attrs.streaming === true) {
+    return ['stop'];
+  }
+  return attrs.op === 'delete'
+    ? ['accept', 'reject']
+    : ['accept', 'edit', 'reject'];
+}
+
+const ACTION_VARIANTS = {
+  accept: 'primary',
+  edit: 'default',
+  reject: 'default',
+  stop: 'danger',
+};
+
+/**
+ * One action button of a proposed block, with `AppUi::Button`'s markup (the card is ProseMirror DOM, not a
+ * template). The click goes to `context.decide(kind, id)`.
+ *
+ * @method actionButton
+ * @param {String} kind `accept`, `edit`, `reject` or `stop`
+ * @param {String} id The suggestion id
+ * @param {Object} context
+ * @return {HTMLButtonElement}
+ * @private
+ */
+function actionButton(kind, id, context) {
+  let button = document.createElement('button');
+  button.type = 'button';
+  button.className = `app-ui-button app-ui-button--${ACTION_VARIANTS[kind]} app-ui-button--sm`;
+  button.textContent = context.intl.t(`components.docs.suggestion.${kind}`);
+  button.setAttribute('data-test-suggestion-action', kind);
+  // keep the editor's selection: the button decides, it does not move the cursor
+  button.addEventListener('mousedown', (event) => event.preventDefault());
+  button.addEventListener('click', (event) => {
+    event.preventDefault();
+    context.decide?.(kind, id);
+  });
+  return button;
+}
+
+/**
  * Builds the card element of a proposed block: the header, the content (the editable content DOM), the reason and
- * an empty actions slot the accept and reject buttons fill later.
+ * the actions (see `blockActions`).
  *
  * @method buildCard
  * @param {Object} context
@@ -125,8 +175,20 @@ function buildCard(context) {
   actions.contentEditable = 'false';
   dom.append(header, content, reason, actions);
 
+  let shown = null;
   let render = (block) => {
     let attrs = block.attrs;
+    let kinds = blockActions(attrs);
+    let key = `${attrs.id}|${kinds.join(',')}`;
+    if (key !== shown) {
+      shown = key;
+      actions.replaceChildren(
+        ...kinds.map((kind) => actionButton(kind, attrs.id, context)),
+      );
+    }
+    // a delete suggestion and a streaming block are decided with the buttons only
+    content.contentEditable =
+      attrs.op === 'delete' || attrs.streaming === true ? 'false' : 'inherit';
     dom.setAttribute('data-op', attrs.op);
     dom.toggleAttribute('data-streaming', attrs.streaming === true);
     dom.setAttribute('aria-busy', attrs.streaming === true ? 'true' : 'false');
@@ -177,7 +239,7 @@ function withNodeView(node, context) {
  *
  * @method suggestionExtensions
  * @param {Array<Extension>} extensions The Deltos editor extensions
- * @param {Object} context `{ intl, resolveName }`
+ * @param {Object} context `{ intl, resolveName, decide }`; `decide(kind, id)` runs a proposed block's action
  * @return {Array<Extension>}
  * @public
  */

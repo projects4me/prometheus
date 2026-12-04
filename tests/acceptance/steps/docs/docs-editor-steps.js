@@ -13,6 +13,22 @@ async function openCollab(owner) {
   return collab;
 }
 
+/** The inline suggestion (ins or del) in the editor whose text includes the text */
+async function suggestionMark(text) {
+  await waitFor(`${CONTENT} [data-suggestion-id]`);
+  let marks = [...find(CONTENT).querySelectorAll('ins[data-suggestion-id], del[data-suggestion-id]')];
+  return marks.find((mark) => mark.textContent.includes(text));
+}
+
+/** The proposed block in the editor whose content includes the text */
+async function proposedBlock(text) {
+  await waitFor(`${CONTENT} [data-test-suggestion-block]`);
+  let blocks = [...find(CONTENT).querySelectorAll('[data-test-suggestion-block]')];
+  return blocks.find((block) =>
+    block.querySelector('.docs-suggestion-block__content')?.textContent.includes(text),
+  );
+}
+
 export const given = function () {
   return [
     {
@@ -273,6 +289,107 @@ export const given = function () {
         async function (text) {
           let collab = this.owner.lookup('service:doc-collab');
           assert.strictEqual(renderContent(collab.ydoc).plainText.trim(), text);
+        },
+    },
+    {
+      'User clicks the suggested text "$text"': (assert) =>
+        async function (text) {
+          let mark = await suggestionMark(text);
+          await click(mark);
+          await waitFor('[data-test-suggestion-popover]');
+          assert.dom('[data-test-suggestion-popover]').exists();
+        },
+    },
+    {
+      'User chooses "$action" in the suggestion popover': (assert) =>
+        async function (action) {
+          await click(`[data-test-suggestion-popover-action="${action}"]`);
+          assert.ok(true, `User chooses ${action}`);
+        },
+    },
+    {
+      'User chooses "$action" on the proposed block with "$text"': (assert) =>
+        async function (action, text) {
+          let block = await proposedBlock(text);
+          await click(block.querySelector(`[data-test-suggestion-action="${action}"]`));
+          assert.ok(true, `User chooses ${action}`);
+        },
+    },
+    {
+      'The proposed block with "$text" offers only "$action"': (assert) =>
+        async function (text, action) {
+          let block = await proposedBlock(text);
+          let actions = [...block.querySelectorAll('[data-test-suggestion-action]')].map(
+            (button) => button.getAttribute('data-test-suggestion-action'),
+          );
+          assert.deepEqual(actions, [action]);
+        },
+    },
+    {
+      'User types "$text" into the suggested "$word"': (assert) =>
+        async function (text, word) {
+          await waitFor(CONTENT);
+          let editor = find(CONTENT).editor;
+          let pos = -1;
+          editor.state.doc.descendants((node, at) => {
+            if (pos === -1 && node.isText && node.text.includes(word)) {
+              pos = at + node.text.indexOf(word) + 1;
+            }
+          });
+          editor.chain().focus().insertContentAt(pos, text).run();
+          await settled();
+          assert.notStrictEqual(pos, -1, `"${word}" is in the editor`);
+        },
+    },
+    {
+      'User rejects with the reason "$reason"': (assert) =>
+        async function (reason) {
+          await waitFor('[data-test-docs-reject-modal]');
+          await fillIn('[data-field="docs-reject-reason"] textarea', reason);
+          await click('[data-test-docs-reject-modal] [data-btn="save"]');
+          assert.ok(true, 'rejected with a reason');
+        },
+    },
+    {
+      'User rejects without a reason': (assert) =>
+        async function () {
+          await waitFor('[data-test-docs-reject-modal]');
+          await click('[data-test-docs-reject-modal] [data-btn="save"]');
+          assert.ok(true, 'rejected without a reason');
+        },
+    },
+    {
+      'The editor shows "$text" with no suggestion on it': (assert) =>
+        async function (text) {
+          await settled();
+          assert.dom(CONTENT).includesText(text);
+          let marked = [...find(CONTENT).querySelectorAll('ins, del, [data-test-suggestion-block]')];
+          assert.false(
+            marked.some((element) => element.textContent.includes(text)),
+            `"${text}" is no longer a suggestion`,
+          );
+        },
+    },
+    {
+      'The editor no longer shows "$text"': (assert) =>
+        async function (text) {
+          await settled();
+          assert.dom(CONTENT).doesNotIncludeText(text);
+        },
+    },
+    {
+      'The proposed blocks offer no actions': (assert) =>
+        async function () {
+          await waitFor(`${CONTENT} [data-test-suggestion-block]`);
+          assert.dom(`${CONTENT} [data-test-suggestion-actions]`).isNotVisible();
+        },
+    },
+    {
+      'Clicking the suggested text "$text" opens no popover': (assert) =>
+        async function (text) {
+          let mark = await suggestionMark(text);
+          await click(mark);
+          assert.dom('[data-test-suggestion-popover]').doesNotExist();
         },
     },
   ];

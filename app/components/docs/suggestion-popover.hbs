@@ -1,0 +1,15 @@
+<div
+  class="docs-suggestion-popover"
+  role="dialog"
+  aria-label={{t "components.docs.suggestion.popoverLabel"}}
+  data-test-suggestion-popover
+  {{on-insert this.setup}}
+  {{click-outside this.clickOutside}}
+>
+  <AppUi::Button @variant="primary" @size="sm" @onClick={{@onAccept}} data-test-suggestion-popover-action="accept">
+    {{t "components.docs.suggestion.accept"}}
+  </AppUi::Button>
+  <AppUi::Button @size="sm" @onClick={{@onReject}} data-test-suggestion-popover-action="reject">
+    {{t "components.docs.suggestion.reject"}}
+  </AppUi::Button>
+</div>

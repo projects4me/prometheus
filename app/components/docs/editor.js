@@ -8,6 +8,14 @@ import { service } from '@ember/service';
 import { tracked } from '@glimmer/tracking';
 import { Editor } from '@tiptap/core';
 import { docEditorExtensions } from 'prometheus/utils/docs/editor-extensions';
+import {
+  acceptSuggestion,
+  editSuggestion,
+  rejectSuggestion,
+} from 'prometheus/utils/docs/suggestion-commands';
+
+/** The marked text of an inline suggestion */
+const MARK_SELECTOR = 'ins[data-suggestion-id], del[data-suggestion-id]';
 
 /**
  * The Docs editor: Tiptap on the Deltos schema, bound to the doc's Y.Doc.
@@ -19,7 +27,9 @@ import { docEditorExtensions } from 'prometheus/utils/docs/editor-extensions';
  * - `@ydoc` (Y.Doc) the doc's Y.Doc, already synced; another Y.Doc builds
  *   the editor anew on it
  * - `@editable` (Boolean) whether the person may edit; otherwise read-only. Only an editable editor shows the
- *   format toolbar (`Docs::EditorToolbar`)
+ *   format toolbar (`Docs::EditorToolbar`) and lets the person decide Clio's suggestions
+ * - `@onSuggestionRejected` (Function, optional) called with `(suggestionId, reason)` after a person rejects a
+ *   suggestion; `reason` is '' when none was given (Stop gives none)
  *
  * @class DocsEditorComponent
  * @namespace Prometheus.Components
@@ -79,6 +89,26 @@ export default class DocsEditorComponent extends Component {
   @tracked linkHref = null;
 
   /**
+   * The inline suggestion whose Accept / Reject popover is open: `{ id, anchor, focus }`, otherwise null.
+   *
+   * @property popover
+   * @type Object|null
+   * @for DocsEditorComponent
+   * @private
+   */
+  @tracked popover = null;
+
+  /**
+   * The suggestion id the reject dialog is open for, otherwise null.
+   *
+   * @property rejecting
+   * @type String|null
+   * @for DocsEditorComponent
+   * @private
+   */
+  @tracked rejecting = null;
+
+  /**
    * The element the editor renders into, kept to build the editor anew for
    * another `@ydoc`.
    *
@@ -100,6 +130,8 @@ export default class DocsEditorComponent extends Component {
   @action
   setup(element) {
     this.element = element;
+    element.addEventListener('click', this.onMarkEvent);
+    element.addEventListener('focusin', this.onMarkEvent);
     this.build(this.args.ydoc);
   }
 
@@ -135,6 +167,7 @@ export default class DocsEditorComponent extends Component {
       extensions: docEditorExtensions(ydoc, {
         intl: this.intl,
         resolveName: (id) => this.store.peekRecord('user', id)?.name ?? '',
+        decide: (kind, id) => this.decide(kind, id),
       }),
       editable: this.args.editable === true,
       editorProps: {
@@ -145,7 +178,10 @@ export default class DocsEditorComponent extends Component {
           'aria-label': this.intl.t('views.app.docs.doc.editor.label'),
         },
       },
-      onTransaction: () => this.refreshActive(),
+      onTransaction: () => {
+        this.refreshActive();
+        this.dropStalePopover();
+      },
     });
     this.refreshActive();
   }
@@ -278,6 +314,191 @@ export default class DocsEditorComponent extends Component {
   }
 
   /**
+   * Whether the person may decide suggestions now: the editor exists and is editable.
+   *
+   * @property canDecide
+   * @type Boolean
+   * @for DocsEditorComponent
+   * @private
+   */
+  get canDecide() {
+    let editor = this.editor;
+    return Boolean(editor && !editor.isDestroyed && editor.isEditable);
+  }
+
+  /**
+   * Runs a suggestion action: `accept`, `edit` (accept and put the cursor at the start), `reject` (asks for an
+   * optional reason first) or `stop` (rejects a streaming block at once).
+   *
+   * @method decide
+   * @param {String} kind
+   * @param {String} id The suggestion id
+   * @return {void}
+   * @public
+   */
+  @action
+  decide(kind, id) {
+    if (!this.canDecide || !id) {
+      return;
+    }
+    this.closePopover();
+    let editor = this.editor;
+    switch (kind) {
+      case 'accept':
+        editor.commands.command(({ state, dispatch }) =>
+          acceptSuggestion(id)(state, dispatch),
+        );
+        break;
+      case 'edit':
+        if (
+          editor.commands.command(({ state, dispatch }) =>
+            editSuggestion(id)(state, dispatch),
+          )
+        ) {
+          editor.commands.focus();
+        }
+        break;
+      case 'reject':
+        this.rejecting = id;
+        break;
+      case 'stop':
+        this.reject(id, '');
+        break;
+    }
+  }
+
+  /**
+   * Rejects the suggestion and hands the reason on.
+   *
+   * @method reject
+   * @param {String} id
+   * @param {String} reason
+   * @return {void}
+   * @private
+   */
+  reject(id, reason) {
+    if (!this.canDecide) {
+      return;
+    }
+    let rejected = this.editor.commands.command(({ state, dispatch }) =>
+      rejectSuggestion(id)(state, dispatch),
+    );
+    if (rejected) {
+      this.args.onSuggestionRejected?.(id, reason);
+    }
+  }
+
+  /**
+   * The reject dialog confirmed.
+   *
+   * @method confirmReject
+   * @param {String} reason
+   * @return {void}
+   * @public
+   */
+  @action
+  confirmReject(reason) {
+    if (this.rejecting) {
+      this.reject(this.rejecting, reason);
+    }
+  }
+
+  /**
+   * The reject dialog closed.
+   *
+   * @method closeReject
+   * @return {void}
+   * @public
+   */
+  @action
+  closeReject() {
+    if (!this.isDestroying && !this.isDestroyed && this.rejecting) {
+      this.rejecting = null;
+    }
+  }
+
+  /**
+   * A click on or focus of marked text opens its Accept / Reject popover; focus by keyboard moves into it.
+   *
+   * @method onMarkEvent
+   * @param {Event} event
+   * @return {void}
+   * @private
+   */
+  onMarkEvent = (event) => {
+    if (this.isDestroying || this.isDestroyed || !this.canDecide) {
+      return;
+    }
+    let anchor = event.target?.closest?.(MARK_SELECTOR);
+    if (!anchor || !this.element?.contains(anchor)) {
+      return;
+    }
+    if (this.popover?.anchor === anchor) {
+      return;
+    }
+    this.popover = {
+      id: anchor.getAttribute('data-suggestion-id'),
+      anchor,
+      focus: event.type === 'focusin' && anchor.matches(':focus-visible'),
+    };
+  };
+
+  /**
+   * Closes the popover when its marked text left the doc (decided, or changed by someone else).
+   *
+   * @method dropStalePopover
+   * @return {void}
+   * @private
+   */
+  dropStalePopover() {
+    if (this.popover && !this.popover.anchor.isConnected) {
+      Promise.resolve().then(() => this.closePopover());
+    }
+  }
+
+  /**
+   * Accept in the popover.
+   *
+   * @method acceptFromPopover
+   * @return {void}
+   * @public
+   */
+  @action
+  acceptFromPopover() {
+    if (this.popover) {
+      this.decide('accept', this.popover.id);
+    }
+  }
+
+  /**
+   * Reject in the popover.
+   *
+   * @method rejectFromPopover
+   * @return {void}
+   * @public
+   */
+  @action
+  rejectFromPopover() {
+    if (this.popover) {
+      this.decide('reject', this.popover.id);
+    }
+  }
+
+  /**
+   * Closes the popover.
+   *
+   * @method closePopover
+   * @return {void}
+   * @public
+   */
+  @action
+  closePopover() {
+    if (!this.isDestroying && !this.isDestroyed && this.popover) {
+      this.popover = null;
+    }
+  }
+
+  /**
    * Follows a change of `@editable`.
    *
    * @method setEditable
@@ -289,6 +510,10 @@ export default class DocsEditorComponent extends Component {
   setEditable(editable) {
     if (this.editor && !this.editor.isDestroyed) {
       this.editor.setEditable(editable === true);
+    }
+    if (editable !== true) {
+      this.closePopover();
+      this.closeReject();
     }
   }
 
@@ -308,6 +533,8 @@ export default class DocsEditorComponent extends Component {
   willDestroy() {
     super.willDestroy(...arguments);
     this.teardown();
+    this.element?.removeEventListener('click', this.onMarkEvent);
+    this.element?.removeEventListener('focusin', this.onMarkEvent);
     this.element = null;
   }
 }

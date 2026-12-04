@@ -8,6 +8,7 @@ import { Plugin, PluginKey } from '@tiptap/pm/state';
 import { ySyncPluginKey } from 'y-prosemirror';
 import { EDITOR_FIELD, editorExtensions, normalizeTransaction } from 'deltos';
 import { suggestionExtensions } from 'prometheus/utils/docs/suggestion-extensions';
+import { ImplicitAccept } from 'prometheus/utils/docs/implicit-accept';
 
 /**
  * Whether a transaction came from the Y.Doc (a remote change, or the content
@@ -59,11 +60,12 @@ export const BlockIdNormalizer = Extension.create({
 /**
  * The Tiptap extensions of the Docs editor: the Deltos schema, Collaboration
  * on the doc's Y.Doc (editor fragment `EDITOR_FIELD`; Collaboration owns undo,
- * the schema has history off) and the block id normalize step.
+ * the schema has history off), the block id normalize step and how edits meet Clio's suggestions (implicit
+ * accept, locked delete and streaming suggestions).
  *
  * @method docEditorExtensions
  * @param {Y.Doc} ydoc The doc's Y.Doc, synced by the collab provider
- * @param {Object} suggestions `{ intl, resolveName }`, how Clio's suggestions are labelled
+ * @param {Object} suggestions `{ intl, resolveName, decide }`, how Clio's suggestions are labelled and decided
  * @return {Array<Extension>}
  * @public
  */
@@ -72,5 +74,6 @@ export function docEditorExtensions(ydoc, suggestions) {
     ...suggestionExtensions(editorExtensions(), suggestions),
     Collaboration.configure({ document: ydoc, field: EDITOR_FIELD }),
     BlockIdNormalizer,
+    ImplicitAccept,
   ];
 }
