@@ -48,6 +48,8 @@ export default class AppProjectDocsDocController extends Controller {
 
     @service docCollab;
 
+    @service currentUser;
+
     @controller('app.project.docs') docsController;
 
     queryParams = ['history', 'versions', 'version', 'compare'];
@@ -127,6 +129,8 @@ export default class AppProjectDocsDocController extends Controller {
      * @method openCollab
      */
     openCollab() {
+        this.restoredDisposer?.();
+        this.restoredDisposer = this.docCollab.on('restored', (message) => this.docRestored(message));
         let docId = this.model?.doc?.id;
         if (docId && this.docCollab.available) {
             this.docCollab.open(String(docId));
@@ -141,8 +145,117 @@ export default class AppProjectDocsDocController extends Controller {
      * @method closeCollab
      */
     closeCollab() {
+        this.restoredDisposer?.();
+        this.restoredDisposer = null;
         this.showNameVersion = false;
         this.docCollab.close();
+    }
+
+    restoredDisposer = null;
+
+    /** The content after a restore, null while the one of the route is current */
+    @tracked reloadedContent = null;
+
+    /**
+     * Counts the content reloads, so only the latest one sets the shown content
+     *
+     * @property contentRequest
+     * @type {Number}
+     */
+    contentRequest = 0;
+
+    /**
+     * Whether Restore this version shows; the rules of naming a version apply
+     *
+     * @property canRestoreVersion
+     * @type Boolean
+     */
+    get canRestoreVersion() {
+        return this.canNameVersion;
+    }
+
+    /**
+     * This client restored a version: it shows the current content again, with a toast
+     *
+     * @method versionRestored
+     */
+    @action
+    versionRestored() {
+        if (this.isDestroying || this.isDestroyed) {
+            return;
+        }
+        this.restoredHere = true;
+        this.toasts.show({ text: this.intl.t('components.docs.restoreVersion.restored'), kind: 'success', duration: 3000 });
+        this.urlState.set({ version: '', compare: '' });
+        return this.reloadAfterRestore();
+    }
+
+    /** Set when this tab's own restore ran, so its broadcast does not reload and toast a second time */
+    restoredHere = false;
+
+    /**
+     * Another client (or another tab) restored a version of the open doc: the content and the History list load
+     * again and a toast names who did it. The requester's own restore gets no second toast.
+     *
+     * @method docRestored
+     * @param {Object} message The `restored` message, `by` is the user id
+     */
+    async docRestored(message) {
+        if (this.isDestroying || this.isDestroyed || !this.doc) {
+            return;
+        }
+        let by = message?.by === undefined || message?.by === null ? '' : String(message.by);
+        if (by !== '' && by === String(this.currentUser.user?.id)) {
+            if (this.restoredHere) {
+                // this tab asked for it: versionRestored already toasted and reloaded
+                this.restoredHere = false;
+                return;
+            }
+            // the same user restored from another tab: this tab leaves the old preview and reloads, without a toast
+            this.urlState.set({ version: '', compare: '' });
+            return this.reloadAfterRestore();
+        }
+        let docId = this.doc.id;
+        let name = this.intl.t('components.docs.restoreVersion.someone');
+        if (by !== '') {
+            try {
+                let user = await this.store.findRecord('user', by);
+                name = user?.name || user?.username || name;
+            } catch {
+                // the toast says "Someone"
+            }
+        }
+        if (this.isDestroying || this.isDestroyed || this.doc?.id !== docId) {
+            return;
+        }
+        this.toasts.show({ text: this.intl.t('components.docs.restoreVersion.restoredBy', { user: name }), kind: 'info', duration: 3000 });
+        this.urlState.set({ version: '', compare: '' });
+        return this.reloadAfterRestore();
+    }
+
+    /**
+     * Reads the body of the doc and the History list again; a failed read keeps what is shown
+     *
+     * @method reloadAfterRestore
+     */
+    async reloadAfterRestore() {
+        let docId = this.doc?.id;
+        if (!docId) {
+            return;
+        }
+        this.versionsReload++;
+        let request = ++this.contentRequest;
+        try {
+            let contents = await this.store.query('doccontent', { query: `(Doccontent.docId : ${docId})`, limit: 1 });
+            if (!this.isDestroying && !this.isDestroyed && this.doc?.id === docId && request === this.contentRequest) {
+                this.reloadedContent = contents.slice()[0] ?? null;
+            }
+        } catch (error) {
+            console.error('The content of the doc could not be reloaded', error);
+            if (!this.isDestroying && !this.isDestroyed) {
+                this.toasts.show({ text: this.intl.t('components.docs.restoreVersion.reloadFailed'), kind: 'error', duration: 5000 });
+            }
+        }
     }
 
     @action
@@ -285,7 +398,7 @@ export default class AppProjectDocsDocController extends Controller {
      * @type String
      */
     get html() {
-        return (this.model?.content?.html ?? '').trim();
+        return ((this.reloadedContent ?? this.model?.content)?.html ?? '').trim();
     }
 
     /**

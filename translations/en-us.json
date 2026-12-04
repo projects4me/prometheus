@@ -356,6 +356,23 @@
           "failed": "The version could not be named."
         }
       },
+      "restoreVersion": {
+        "button": "Restore this version",
+        "confirm": "Restore",
+        "message": "Restore {name} ({author}, {date})? This replaces the content for everyone. The current content is kept as a version first, so you can undo the restore from History.",
+        "restored": "Version restored.",
+        "reloadFailed": "The version was restored, but the content could not be reloaded. Reload the page to see it.",
+        "restoredBy": "{user} restored a version",
+        "someone": "Someone",
+        "errors": {
+          "forbidden": "You can't change this doc.",
+          "doc_locked": "The doc is locked. Ask its owner or a project admin.",
+          "not_found": "This version no longer exists.",
+          "schema_version": "This version was saved by a newer app. Reload the page.",
+          "timeout": "The version could not be restored. Try again.",
+          "failed": "The version could not be restored. Try again."
+        }
+      },
       "settingsModal": {
         "title": "Page settings",
         "titleLabel": "Title",
