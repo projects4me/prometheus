@@ -359,6 +359,24 @@ export const given = function () {
         },
     },
     {
+      'The collab server received the rejection reason "$reason"': (assert) =>
+        async function (reason) {
+          let collab = await openCollab(this.owner);
+          let sent = collab.sent.filter((message) => message.type === 'decision.reason');
+          assert.strictEqual(sent.length, 1, 'one decision.reason was sent');
+          assert.strictEqual(sent[0].reason, reason, 'with the reason');
+          assert.ok(sent[0].suggestionId, 'for a suggestion');
+        },
+    },
+    {
+      'The collab server received no rejection reason': (assert) =>
+        async function () {
+          let collab = await openCollab(this.owner);
+          let sent = collab.sent.filter((message) => message.type === 'decision.reason');
+          assert.strictEqual(sent.length, 0, 'no decision.reason was sent');
+        },
+    },
+    {
       'The editor shows "$text" with no suggestion on it': (assert) =>
         async function (text) {
           await settled();

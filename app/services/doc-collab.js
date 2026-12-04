@@ -10,6 +10,8 @@ import { SCHEMA_VERSION } from 'deltos';
 import config from 'prometheus/config/environment';
 import {
     CollabRequestError,
+    decisionReasonMessage,
+    normalizeDecisionReason,
     normalizeVersionName,
     parseCollabMessage,
     restoreMessage,
@@ -486,6 +488,26 @@ export default class DocCollabService extends Service {
                 resolve({ ok: false, code: 'unavailable' });
             }
         });
+    }
+
+    /**
+     * Sends the reason a person gave for rejecting a suggestion. Fire and
+     * forget: the decision itself is detected by the server from the doc, so
+     * an empty reason or a connection that is not up sends nothing and
+     * raises nothing. The reason is never logged.
+     *
+     * @method sendDecisionReason
+     * @param {String} suggestionId
+     * @param {String} reason Trimmed and cut to 500 characters
+     * @return {Boolean} Whether a message was sent
+     * @public
+     */
+    sendDecisionReason(suggestionId, reason) {
+        let normalized = normalizeDecisionReason(reason);
+        if (normalized === null || typeof suggestionId !== 'string' || suggestionId === '' || !this.isConnected) {
+            return false;
+        }
+        return this.send(decisionReasonMessage(suggestionId, normalized));
     }
 
     /**

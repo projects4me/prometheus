@@ -262,6 +262,18 @@ export default class AppProjectDocsDocController extends Controller {
         this.docCollab.close();
     }
 
+    /**
+     * A person rejected a suggestion in the editor: sends the reason, when one was given, to the collab server
+     *
+     * @method suggestionRejected
+     * @param {String} suggestionId
+     * @param {String} reason
+     */
+    @action
+    suggestionRejected(suggestionId, reason) {
+        this.docCollab.sendDecisionReason(suggestionId, reason);
+    }
+
     restoredDisposer = null;
 
     deletedDisposer = null;
