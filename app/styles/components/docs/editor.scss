@@ -1,0 +1,48 @@
+// Docs::Editor: the editable doc body on the paper. It reads like the read-only body (.docs-doc__body): no box, the
+// caret shows where the person writes.
+.docs-editor {
+  min-height: 12rem;
+}
+
+.docs-editor__content {
+  min-height: 12rem;
+  outline: none;
+
+  table,
+  pre {
+    overflow-x: auto;
+  }
+
+  table {
+    border-collapse: collapse;
+    display: block;
+    max-width: 100%;
+  }
+
+  th,
+  td {
+    border: var(--p4m-border-width-1) solid var(--p4m-color-border);
+    padding: var(--p4m-space-4) var(--p4m-space-8);
+    vertical-align: top;
+  }
+
+  img {
+    max-width: 100%;
+  }
+
+  ul[data-type='taskList'] {
+    list-style: none;
+    padding-left: 0;
+
+    li {
+      align-items: flex-start;
+      display: flex;
+      gap: var(--p4m-space-8);
+
+      > div {
+        flex: 1 1 auto;
+        min-width: 0;
+      }
+    }
+  }
+}

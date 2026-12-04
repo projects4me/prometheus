@@ -1,6 +1,7 @@
 import { module, test } from 'qunit';
 import { setupTest } from 'ember-qunit';
 import { setupFakeDocCollab } from 'prometheus/tests/helpers/fake-doc-collab';
+import { SCHEMA_VERSION } from 'deltos';
 
 module('Unit | Service | doc-collab', function (hooks) {
   setupTest(hooks);
@@ -247,6 +248,49 @@ module('Unit | Service | doc-collab', function (hooks) {
       assert.strictEqual(this.service.status, 'closed');
       assert.strictEqual(this.service.docId, null);
       await assert.rejects(pending, (error) => error.code === 'closed');
+    });
+
+    test('exposes the provider Y.Doc, its sync state and the schema version', function (assert) {
+      let { options } = this.service.current;
+
+      assert.strictEqual(this.service.ydoc, options.document, 'the Y.Doc the provider syncs');
+      assert.false(this.service.synced);
+      assert.strictEqual(this.service.schemaVersion, null);
+      assert.false(this.service.schemaCompatible, 'not compatible before the schema message');
+
+      this.service.deliver({ type: 'schema', version: SCHEMA_VERSION });
+      options.onSynced(true);
+      assert.true(this.service.synced);
+      assert.strictEqual(this.service.schemaVersion, SCHEMA_VERSION);
+      assert.true(this.service.schemaCompatible);
+
+      this.service.deliver({ type: 'schema', version: SCHEMA_VERSION + 1 });
+      assert.false(this.service.schemaCompatible, 'another schema version is not compatible');
+
+      options.onSynced(false);
+      assert.true(this.service.synced, 'stays synced through a reconnect');
+
+      this.service.deliver({ type: 'schema', version: 'two' });
+      assert.strictEqual(this.service.schemaVersion, null, 'a malformed version is not taken');
+      assert.false(this.service.schemaCompatible);
+    });
+
+    test('a new connection or close() resets the Y.Doc, sync state and schema version', function (assert) {
+      let first = this.service.current.options;
+      this.service.deliver({ type: 'schema', version: 1 });
+      first.onSynced(true);
+
+      this.service.open('d2');
+      assert.notStrictEqual(this.service.ydoc, first.document, 'a new Y.Doc');
+      assert.false(this.service.synced);
+      assert.strictEqual(this.service.schemaVersion, null);
+
+      first.onSynced(true);
+      assert.false(this.service.synced, 'a replaced connection does not report sync');
+
+      this.service.close();
+      assert.strictEqual(this.service.ydoc, null);
+      assert.false(this.service.synced);
     });
   });
 });
