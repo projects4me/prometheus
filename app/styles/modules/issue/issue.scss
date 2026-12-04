@@ -34,28 +34,31 @@
     font-weight: var(--p4m-font-weight-bold);
   }
 
+  // Solid fill for bare status classes (e.g. server-rendered activity HTML), not for AppUi::StatusLabel
+  // (aprom-5368): that is a tint with dark text, and a solid fill here would cover it. No template applies
+  // these bare classes today; remove the rules when that is confirmed.
   // No important flag: the global status colours (components/app-ui/status-label.scss) are in an earlier layer,
   // and the inline status-style colour is an important declaration itself.
-  .done,
-  .complete {
+  .done:not(.app-ui-status-label),
+  .complete:not(.app-ui-status-label) {
     background-color: var(--p4m-color-status-done);
   }
 
-  .closed {
+  .closed:not(.app-ui-status-label) {
     background-color: var(--p4m-color-status-closed);
   }
 
-  .deferred,
-  .pending,
-  .feedback {
+  .deferred:not(.app-ui-status-label),
+  .pending:not(.app-ui-status-label),
+  .feedback:not(.app-ui-status-label) {
     background-color: var(--p4m-color-status-feedback);
   }
 
-  .new {
+  .new:not(.app-ui-status-label) {
     background-color: var(--p4m-color-status-new);
   }
 
-  .in_progress {
+  .in_progress:not(.app-ui-status-label) {
     background-color: var(--p4m-color-brand);
   }
 }
