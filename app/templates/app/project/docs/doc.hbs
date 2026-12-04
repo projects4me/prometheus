@@ -27,6 +27,9 @@
       {{else}}
         <AppUi::Icon @name="unlock" class="docs-doc__lock" aria-label={{t "views.app.docs.doc.unlocked"}} {{tooltip (t "views.app.docs.doc.unlocked")}} data-test-docs-lock="unlocked" />
       {{/if}}
+      {{#if this.saveStatus}}
+        <Docs::SaveStatus @state={{this.saveStatus.state}} @since={{this.saveStatus.since}} />
+      {{/if}}
       <AccessControl @aclContext="docversion.read">
         <AppUi::Button @variant="ghost" @size="sm" @icon="history" aria-pressed={{if this.isHistoryOpen "true" "false"}} @onClick={{this.toggleHistory}} data-test-docs-history-toggle>{{t "views.app.docs.doc.history.button"}}</AppUi::Button>
       </AccessControl>
@@ -34,6 +37,9 @@
         <AppUi::Button @variant="ghost" @size="sm" @iconOnly={{true}} @icon="ellipsis-v" aria-label={{t "views.app.docs.doc.pageActions"}} title={{t "views.app.docs.doc.pageActions"}} @onClick={{this.openSettings}} data-test-docs-page-actions />
       </AccessControl>
     </div>
+    {{#if this.paperBanner}}
+      {{#each (array this.paperBanner.id) key="@identity"}}<Docs::StateBanner @kind={{this.paperBanner.kind}} @text={{this.paperBanner.text}} @actions={{this.paperBanner.actions}} />{{/each}}
+    {{/if}}
     {{#if this.showSettings}}
       <Docs::SettingsModal @doc={{this.doc}} @onClose={{this.closeSettings}} @onSaved={{this.settingsSaved}} @onDeleted={{this.docDeleted}} />
     {{/if}}

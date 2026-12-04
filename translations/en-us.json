@@ -339,6 +339,19 @@
   },
   "components": {
     "docs": {
+      "saveStatus": {
+        "saved": "Saved",
+        "saving": "Saving…",
+        "offline": "Offline",
+        "offlineHelp": "Keep editing. Your changes sync when the connection is back.",
+        "unsaved": "Not saved since {time}"
+      },
+      "stateBanner": {
+        "locked": "This doc is locked, so it can't be edited.",
+        "readOnly": "You can read this doc but not edit it.",
+        "schema": "This doc was saved by a newer version of the editor, so it can't be edited here. Reload the page to edit it.",
+        "reloadAction": "Reload"
+      },
       "editorToolbar": {
         "label": "Format",
         "bold": "Bold",

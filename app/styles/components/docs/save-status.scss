@@ -1,0 +1,14 @@
+// Docs::SaveStatus: the save state in the doc toolbar. Every state has an icon and text, never colour alone.
+.docs-save-status {
+  align-items: center;
+  color: var(--p4m-color-text-muted);
+  display: inline-flex;
+  gap: var(--p4m-space-4);
+  margin-inline-start: auto;
+  white-space: nowrap;
+
+  &.docs-save-status--offline,
+  &.docs-save-status--unsaved {
+    color: var(--p4m-color-warning);
+  }
+}

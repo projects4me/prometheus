@@ -42,6 +42,7 @@ const TERMINAL_CLOSE_CODES = [4401, 4409, 1009];
  * @param {Function} options.onStateless Called with the raw payload
  * @param {Function} options.onStatus Called with `connecting`, `connected` or `disconnected`
  * @param {Function} options.onSynced Called with the provider's sync state
+ * @param {Function} options.onUnsyncedChanges Called with the count of changes the server has not taken
  * @param {Function} options.onAuthenticationFailed
  * @return {{provider: Object, socket: Object}}
  * @private
@@ -61,6 +62,7 @@ function createHocuspocusConnection(options) {
         onStateless: ({ payload }) => options.onStateless(payload),
         onStatus: ({ status }) => options.onStatus(status),
         onSynced: ({ state }) => options.onSynced(state),
+        onUnsyncedChanges: ({ number }) => options.onUnsyncedChanges(number),
         onAuthenticationFailed: () => options.onAuthenticationFailed(),
     });
     return { provider, socket };
@@ -147,6 +149,37 @@ export default class DocCollabService extends Service {
      * @public
      */
     @tracked synced = false;
+
+    /**
+     * How many changes the provider has sent that the server has not taken yet.
+     *
+     * @property unsyncedChanges
+     * @type Number
+     * @for DocCollabService
+     * @public
+     */
+    @tracked unsyncedChanges = 0;
+
+    /**
+     * Why the server last changed the access of this connection (`locked`, `unlocked`, `deleted` or `access`),
+     * or null.
+     *
+     * @property accessReason
+     * @type String|null
+     * @for DocCollabService
+     * @public
+     */
+    @tracked accessReason = null;
+
+    /**
+     * When the server's saving to Gaia began to fail (its `unsaved` message), until its `saved` message.
+     *
+     * @property unsavedSince
+     * @type String|null
+     * @for DocCollabService
+     * @public
+     */
+    @tracked unsavedSince = null;
 
     /**
      * The editor schema version the server holds the doc in (its `schema`
@@ -315,6 +348,9 @@ export default class DocCollabService extends Service {
         this.schemaVersion = null;
         this.stopped = false;
         this.readOnly = false;
+        this.accessReason = null;
+        this.unsavedSince = null;
+        this.unsyncedChanges = 0;
         this.status = 'connecting';
         let { provider, socket } = this.providerFactory({
             url: this.url,
@@ -325,6 +361,7 @@ export default class DocCollabService extends Service {
             onStateless: ifCurrent((payload) => this.handleStateless(payload)),
             onStatus: ifCurrent((status) => this.handleStatus(status)),
             onSynced: ifCurrent((state) => this.handleSynced(state)),
+            onUnsyncedChanges: ifCurrent((number) => this.handleUnsyncedChanges(number)),
             onAuthenticationFailed: ifCurrent(() => this.stop()),
         });
         connection.provider = provider;
@@ -351,6 +388,9 @@ export default class DocCollabService extends Service {
         this.synced = false;
         this.schemaVersion = null;
         this.readOnly = false;
+        this.accessReason = null;
+        this.unsavedSince = null;
+        this.unsyncedChanges = 0;
         this.status = this.available ? 'closed' : 'unavailable';
         this.failPendingRequests('closed');
         if (connection) {
@@ -495,7 +535,17 @@ export default class DocCollabService extends Service {
             return;
         }
         if (message.type === 'access') {
+            let wasReadOnly = this.readOnly;
             this.readOnly = message.readOnly === true;
+            this.accessReason = typeof message.reason === 'string' ? message.reason : null;
+            if (wasReadOnly && !this.readOnly) {
+                // the server dropped what this client changed while it was read-only: edit on a fresh Y.Doc
+                this.reopen();
+            }
+        } else if (message.type === 'unsaved') {
+            this.unsavedSince = this.unsavedSince ?? (typeof message.since === 'string' ? message.since : new Date().toISOString());
+        } else if (message.type === 'saved') {
+            this.unsavedSince = null;
         } else if (message.type === 'schema') {
             this.schemaVersion = Number.isInteger(message.version) ? message.version : null;
         } else if (message.type === 'version.named' || message.type === 'version.failed') {
@@ -503,6 +553,18 @@ export default class DocCollabService extends Service {
         } else if (message.type === 'restore.result') {
             this.settleRestoreRequest(message);
         }
+        this.emit(message);
+    }
+
+    /**
+     * Passes a message on to the subscribers of its type.
+     *
+     * @method emit
+     * @param {Object} message
+     * @return {void}
+     * @private
+     */
+    emit(message) {
         for (let handler of [...(this.handlers.get(message.type) || [])]) {
             try {
                 handler(message);
@@ -511,6 +573,32 @@ export default class DocCollabService extends Service {
                 console.error('Doc collab handler failed', message.type);
             }
         }
+    }
+
+    /**
+     * Opens the connection of the open doc again, on a fresh Y.Doc.
+     *
+     * @method reopen
+     * @return {void}
+     * @private
+     */
+    reopen() {
+        let docId = this.docId;
+        if (docId) {
+            this.open(docId);
+        }
+    }
+
+    /**
+     * Records the count of changes the server has not taken.
+     *
+     * @method handleUnsyncedChanges
+     * @param {Number} number
+     * @return {void}
+     * @private
+     */
+    handleUnsyncedChanges(number) {
+        this.unsyncedChanges = Number.isInteger(number) && number > 0 ? number : 0;
     }
 
     /**
@@ -574,6 +662,10 @@ export default class DocCollabService extends Service {
     handleSocketClose(event) {
         if (TERMINAL_CLOSE_CODES.includes(event?.code)) {
             this.stop();
+        }
+        if (event?.code === 4401) {
+            // doc deleted or access lost: the page shows the doc as deleted, as on the `deleted` message
+            this.emit({ type: 'deleted' });
         }
     }
 

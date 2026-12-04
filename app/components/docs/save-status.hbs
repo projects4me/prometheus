@@ -1,0 +1,16 @@
+<span class="docs-save-status docs-save-status--{{@state}}" role="status" data-test-docs-save-status={{@state}} ...attributes>
+  {{#if (eq @state "saved")}}
+    <AppUi::Icon @name="check" />
+    <span>{{t "components.docs.saveStatus.saved"}}</span>
+  {{else if (eq @state "saving")}}
+    <AppUi::Icon @name="refresh" />
+    <span>{{t "components.docs.saveStatus.saving"}}</span>
+  {{else if (eq @state "offline")}}
+    <AppUi::Icon @name="exclamation-triangle" />
+    <span>{{t "components.docs.saveStatus.offline"}}</span>
+    <AppUi::Icon @name="info-circle" tabindex="0" role="img" aria-label={{t "components.docs.saveStatus.offlineHelp"}} {{tooltip (t "components.docs.saveStatus.offlineHelp")}} data-test-docs-save-status-help />
+  {{else}}
+    <AppUi::Icon @name="exclamation-triangle" />
+    <span>{{t "components.docs.saveStatus.unsaved" time=(format-date-time date=@since humanize=true)}}</span>
+  {{/if}}
+</span>

@@ -7,6 +7,8 @@ import { action } from '@ember/object';
 import { service } from '@ember/service';
 import { tracked } from '@glimmer/tracking';
 import UrlState from 'prometheus/utils/state/url-state';
+import UnloadGuard from 'prometheus/utils/docs/unload-guard';
+import { deriveSaveStatus } from 'prometheus/utils/docs/save-status';
 
 /**
  * The page state kept in the URL: History open (`?history=1`) and the History filter (`?versions=named`)
@@ -146,13 +148,85 @@ export default class AppProjectDocsDocController extends Controller {
      * @type Boolean
      */
     get canEditBody() {
+        return this.mayEditBody && this.docCollab.status !== 'closed';
+    }
+
+    /**
+     * Whether the person and the doc allow edits, whatever the connection is doing: the save status shows then
+     *
+     * @property mayEditBody
+     * @type Boolean
+     */
+    get mayEditBody() {
         return this.showEditor
             && !this.doc.locked
             && this.acl.checkAccess('doccontent.update')
-            && this.docCollab.status !== 'closed'
             && !this.docCollab.readOnly
             && this.docCollab.schemaCompatible;
     }
+
+    /**
+     * The state of the save status (saved, saving, offline or unsaved), null while the editor is not editable
+     *
+     * @property saveStatus
+     * @type Object|null
+     */
+    get saveStatus() {
+        if (!this.mayEditBody) {
+            return null;
+        }
+        return deriveSaveStatus({
+            connection: this.docCollab.status,
+            unsyncedChanges: this.docCollab.unsyncedChanges,
+            unsavedSince: this.docCollab.unsavedSince
+        });
+    }
+
+    /**
+     * The banner over the paper while the editor cannot be edited: a newer schema, a locked doc, or read-only
+     * access. Null when there is nothing to say.
+     *
+     * @property paperBanner
+     * @type Object|null
+     */
+    get paperBanner() {
+        if (!this.showEditor) {
+            return null;
+        }
+        if (!this.docCollab.schemaCompatible) {
+            return {
+                id: 'schema',
+                kind: 'warn',
+                text: this.intl.t('components.docs.stateBanner.schema'),
+                actions: [{ label: this.intl.t('components.docs.stateBanner.reloadAction'), onAction: () => this.reloadPage() }]
+            };
+        }
+        let locked = this.doc.locked || (this.docCollab.readOnly && this.docCollab.accessReason === 'locked');
+        if (locked) {
+            return { id: 'locked', kind: 'info', text: this.intl.t('components.docs.stateBanner.locked'), actions: [] };
+        }
+        if (this.docCollab.readOnly || !this.acl.checkAccess('doccontent.update')) {
+            return { id: 'readOnly', kind: 'info', text: this.intl.t('components.docs.stateBanner.readOnly'), actions: [] };
+        }
+        return null;
+    }
+
+    /**
+     * Reloads the page, so the editor starts on the doc as the server holds it
+     *
+     * @method reloadPage
+     */
+    reloadPage() {
+        window.location.reload();
+    }
+
+    /**
+     * Warns before the tab closes while the provider has changes the server has not taken
+     *
+     * @property unloadGuard
+     * @type UnloadGuard
+     */
+    unloadGuard = new UnloadGuard(() => this.mayEditBody && (this.docCollab.unsyncedChanges > 0 || Boolean(this.docCollab.unsavedSince)));
 
     /**
      * Opens the collab connection of the open doc; History stays view and compare only without a collab server
@@ -162,6 +236,9 @@ export default class AppProjectDocsDocController extends Controller {
     openCollab() {
         this.restoredDisposer?.();
         this.restoredDisposer = this.docCollab.on('restored', (message) => this.docRestored(message));
+        this.deletedDisposer?.();
+        this.deletedDisposer = this.docCollab.on('deleted', () => this.collabDeleted());
+        this.unloadGuard.start();
         let docId = this.model?.doc?.id;
         if (docId && this.docCollab.available) {
             this.docCollab.open(String(docId));
@@ -178,11 +255,28 @@ export default class AppProjectDocsDocController extends Controller {
     closeCollab() {
         this.restoredDisposer?.();
         this.restoredDisposer = null;
+        this.deletedDisposer?.();
+        this.deletedDisposer = null;
+        this.unloadGuard.stop();
         this.showNameVersion = false;
         this.docCollab.close();
     }
 
     restoredDisposer = null;
+
+    deletedDisposer = null;
+
+    /**
+     * The collab server said the doc was deleted, or closed the connection with 4401
+     *
+     * @method collabDeleted
+     */
+    collabDeleted() {
+        if (this.isDestroying || this.isDestroyed || this.isDeleted || !this.model?.doc) {
+            return;
+        }
+        this.markDeleted();
+    }
 
     /** The content after a restore, null while the one of the route is current */
     @tracked reloadedContent = null;

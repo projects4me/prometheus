@@ -148,6 +148,88 @@ export const given = function () {
         },
     },
     {
+      'The collab server reports $count unsynced changes': (assert) =>
+        async function (count) {
+          let collab = await openCollab(this.owner);
+          collab.simulateUnsynced(Number(count));
+          await settled();
+          assert.ok(true, `${count} unsynced changes`);
+        },
+    },
+    {
+      'The collab server sends $json': (assert) =>
+        async function (json) {
+          let collab = await openCollab(this.owner);
+          collab.deliver(JSON.parse(json));
+          await settled();
+          assert.ok(true, `the server sent ${json}`);
+        },
+    },
+    {
+      'The collab connection goes $status': (assert) =>
+        async function (status) {
+          let collab = await openCollab(this.owner);
+          collab.simulateStatus(status);
+          await settled();
+          assert.ok(true, `the connection is ${status}`);
+        },
+    },
+    {
+      'The save status is "$state"': (assert) =>
+        async function (state) {
+          assert.dom(`[data-test-docs-save-status="${state}"]`).exists();
+        },
+    },
+    {
+      'The save status reads "$text"': (assert) =>
+        async function (text) {
+          assert.dom('[data-test-docs-save-status]').includesText(text);
+        },
+    },
+    {
+      'No save status shows': (assert) =>
+        async function () {
+          assert.dom('[data-test-docs-save-status]').doesNotExist();
+        },
+    },
+    {
+      'A banner says "$text"': (assert) =>
+        async function (text) {
+          assert.dom('[data-test-banner-text]').includesText(text);
+        },
+    },
+    {
+      'No banner shows': (assert) =>
+        async function () {
+          assert.dom('[data-test-banner]').doesNotExist();
+        },
+    },
+    {
+      'Closing the tab warns': (assert) =>
+        async function () {
+          let event = new Event('beforeunload', { cancelable: true });
+          window.dispatchEvent(event);
+          assert.true(event.defaultPrevented, 'the browser is asked to warn');
+        },
+    },
+    {
+      'Closing the tab does not warn': (assert) =>
+        async function () {
+          let event = new Event('beforeunload', { cancelable: true });
+          window.dispatchEvent(event);
+          assert.false(event.defaultPrevented, 'no warning');
+        },
+    },
+    {
+      'The editor is a fresh Y.Doc with the content "$text"': (assert) =>
+        async function (text) {
+          await waitFor(CONTENT);
+          let collab = this.owner.lookup('service:doc-collab');
+          assert.strictEqual(renderContent(collab.ydoc).plainText.trim(), text);
+          assert.strictEqual(collab.connections.length, 2, 'the connection was opened again');
+        },
+    },
+    {
       'The doc content on the collab connection is "$text"': (assert) =>
         async function (text) {
           let collab = this.owner.lookup('service:doc-collab');
