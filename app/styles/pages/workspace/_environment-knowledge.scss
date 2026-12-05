@@ -1,0 +1,24 @@
+// The Mnemosyne cell of the workspace Environment tab (components/workspace/environment-knowledge-cell.hbs).
+.workspace-environment-knowledge {
+  display: flex;
+  flex-direction: column;
+  gap: var(--p4m-space-8);
+
+  &__item {
+    display: flex;
+    flex-direction: column;
+  }
+
+  &__line {
+    color: var(--p4m-color-text);
+
+    &--danger {
+      color: var(--p4m-color-danger);
+    }
+  }
+
+  &__hint {
+    color: var(--p4m-color-text-muted);
+    font-size: var(--p4m-font-size-small);
+  }
+}

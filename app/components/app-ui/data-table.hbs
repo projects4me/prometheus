@@ -45,6 +45,9 @@
         {{#each this.columns as |column|}}
           <th class="app-ui-data-table__heading {{column.roleClass}} {{if column.active "is-active"}}" scope="col" aria-sort={{column.ariaSort}} data-test-data-table-header={{column.key}}>
             {{column.label}}
+            {{#if column.help}}
+              <span tabindex="0" role="note" {{tooltip column.help}} data-test-data-table-help={{column.key}}><AppUi::Icon @name="info-circle" @label={{column.help}} /></span>
+            {{/if}}
             {{#if column.sortable}}
               <button type="button" class="app-ui-data-table__sort {{if column.active "is-active"}}" aria-label={{t "components.dataTable.sort.column" label=column.label}} data-test-data-table-sort={{column.key}} {{on "click" (fn this.sort column)}}><AppUi::Icon @name={{column.sortIcon}} /></button>
             {{/if}}

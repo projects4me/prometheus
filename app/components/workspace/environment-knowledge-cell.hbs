@@ -1,0 +1,35 @@
+<div class="workspace-environment-knowledge" data-test-knowledge-cell ...attributes>
+  {{#if this.isLoading}}
+    <AppUi::Loader @message={{t "views.app.workspace.settings.environment.knowledge.loading"}} data-test-knowledge-loading />
+  {{else if this.isUnavailable}}
+    <span class="workspace-environment-knowledge__line" data-test-knowledge-unavailable>
+      {{t "views.app.workspace.settings.environment.knowledge.unavailable"}} ·
+      <AppUi::Button @variant="ghost" @size="sm" @onClick={{@onRetry}} data-btn="retry-knowledge">
+        {{t "views.app.workspace.settings.environment.knowledge.retry"}}
+      </AppUi::Button>
+    </span>
+  {{else}}
+    <div class="workspace-environment-knowledge__item" data-test-knowledge-credential>
+      {{#if this.credential.set}}
+        <span class="workspace-environment-knowledge__line">{{t "views.app.workspace.settings.environment.knowledge.credentialSet"}}</span>
+        <span class="workspace-environment-knowledge__hint">{{t "views.app.workspace.settings.environment.knowledge.credentialChanged" date=(format-date-time date=this.credential.updatedAt format=this.dateFormat)}}</span>
+      {{else}}
+        <span class="workspace-environment-knowledge__line">{{t "views.app.workspace.settings.environment.knowledge.noCredential"}}</span>
+        <span class="workspace-environment-knowledge__hint">{{t "views.app.workspace.settings.environment.knowledge.noCredentialHint"}}</span>
+      {{/if}}
+    </div>
+    <div class="workspace-environment-knowledge__item" data-test-knowledge-index>
+      {{#if this.buildFailed}}
+        <span class="workspace-environment-knowledge__line workspace-environment-knowledge__line--danger">{{t "views.app.workspace.settings.environment.knowledge.buildFailed" date=(format-date-time date=this.index.lastBuild.at format=this.dateFormat)}}</span>
+        {{#if this.isIndexed}}
+          <span class="workspace-environment-knowledge__hint">{{t "views.app.workspace.settings.environment.knowledge.buildFailedHint" indexedAt=(format-date-time date=this.index.indexedAt format=this.dateFormat)}}</span>
+        {{/if}}
+      {{else if this.isIndexed}}
+        <span class="workspace-environment-knowledge__line">{{t "views.app.workspace.settings.environment.knowledge.indexed" date=(format-date-time date=this.index.indexedAt format=this.dateFormat)}}</span>
+        <span class="workspace-environment-knowledge__hint">{{t "views.app.workspace.settings.environment.knowledge.indexedBuild" commit=this.shortCommit}}</span>
+      {{else}}
+        <span class="workspace-environment-knowledge__line">{{t "views.app.workspace.settings.environment.knowledge.notIndexed"}}</span>
+      {{/if}}
+    </div>
+  {{/if}}
+</div>

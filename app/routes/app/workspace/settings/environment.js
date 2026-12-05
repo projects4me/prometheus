@@ -106,5 +106,7 @@ export default class WorkspaceSettingsEnvironmentRoute extends App {
         controller.set('runtimes', model.runtimes || []);
         controller.set('selectedRuntimeId', model.workspace?.runtimeId || model.workspace?.belongsTo('runtime').id() || null);
         controller.set('runtimeErrors', []);
+        controller.set('knowledgeStatus', new Map());
+        controller.loadKnowledge();
     }
 }

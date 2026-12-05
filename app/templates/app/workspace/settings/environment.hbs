@@ -62,6 +62,8 @@
           <code data-test-repository-branch>{{repository.baseBranch}}</code>
         {{else if (eq column.key "project")}}
           <span data-test-repository-project>{{repository.project}}</span>
+        {{else if (eq column.key "knowledge")}}
+          <Workspace::EnvironmentKnowledgeCell @state={{this.knowledgeState}} @status={{repository.knowledge}} @onRetry={{this.loadKnowledge}} />
         {{/if}}
       </:cell>
       <:empty>
