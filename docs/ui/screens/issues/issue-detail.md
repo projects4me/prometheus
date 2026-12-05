@@ -5,7 +5,7 @@
 | | |
 |---|---|
 | Route | `app.project.issue.page` (`/app/project/:shortcode/issue/:issue_number`), from `app/router.js` |
-| Today | `app/templates/app/project/issue/page.hbs`, which renders `Issue::IssueDetails` (`app/components/issue/issue-details.hbs`) with `Issue::LinkedIssues`, `Issue::IssueTags`, `Issue::AssigneeSelect`, `Issue::BlockedByLabel`, `Issue::FilePreview`, `Issue::IssuePlanning`, `ConversationUi::CommentItem`/`CommentComposer`, `AppUi::Timeline`, `IntervalSelector`; route `app/routes/app/project/issue/page.js` |
+| Today | `app/templates/app/project/issue/page.hbs`, which renders `Issue::IssueDetails` (`app/components/issue/issue-details.hbs`) with `Issue::LinkedIssues`, `Issue::IssueTags`, `Issue::AssigneeSelect`, `Issue::BlockedByLabel`, `Issue::FilePreview`, `ConversationUi::CommentItem`/`CommentComposer`, `AppUi::Timeline`, `IntervalSelector`; route `app/routes/app/project/issue/page.js` |
 | Page pattern | detail |
 | Change | layout change |
 
@@ -138,8 +138,6 @@ Read one issue in full and work on it: change its status, discuss it, link it, l
 - "Estimates" box and the time log list merge into one Time box with tabs and totals.
 - Activities move from their own box into a tab beside Conversation.
 - Files move from an attachments grid to a list with a drop zone; delete moves into the preview modal.
-- **Gap:** the AI Plan button (`Issue::IssuePlanning`, "Plan with AI") is not on the canvas. Keep it in the action
-  row, hidden once the issue is planned, as today.
 - **Gap:** inline assignee change on this page (`Issue::AssigneeSelect`) is not shown in the People box. Keep the
   Assigned to chip as a picker.
 - **Gap:** edit and delete per estimate (today's pencil/trash on each estimate) must stay in the row `…` menu on the

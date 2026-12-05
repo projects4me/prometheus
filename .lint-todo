@@ -85,7 +85,6 @@ add|ember-template-lint|no-curly-component-invocation|6|133|6|133|d1171753a74005
 add|ember-template-lint|no-curly-component-invocation|7|80|7|80|f3cd28df8810cdb3114d22f0c4f8f20adf84fbd3|1794614400000|||app/components/idea/summary-box.hbs
 add|ember-template-lint|no-at-ember-render-modifiers|1|30|1|30|7312526529ca39ed820819d1478d8e1b8f555279|1794614400000|||app/components/issue/file-preview.hbs
 add|ember-template-lint|no-at-ember-render-modifiers|1|55|1|55|18cd999c1c84c8b1af539a0363fd5dfa3c3c55f2|1794614400000|||app/components/issue/file-preview.hbs
-add|ember-template-lint|no-at-ember-render-modifiers|18|36|18|36|b3dcad222d2f4d722fdb6fc3d468cc5b3ce856b9|1794614400000|||app/components/issue/issue-planning.hbs
 add|ember-template-lint|link-href-attributes|6|6|6|6|998d9d50e5f86f499dcb51de60ef6516a303d7ea|1794614400000|||app/components/user-profile/social-links.hbs
 add|ember-template-lint|link-href-attributes|13|6|13|6|3f5db594764731e15af3850112a7051c53683327|1794614400000|||app/components/user-profile/social-links.hbs
 add|ember-template-lint|link-href-attributes|20|6|20|6|100638f8e5a1b82ded3948f9823aba7b935217bd|1794614400000|||app/components/user-profile/social-links.hbs
