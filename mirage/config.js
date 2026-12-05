@@ -63,6 +63,7 @@ import * as Workflowrun from './route-handlers/workflowrun';
 import * as Workflowreference from './route-handlers/workflowreference';
 import * as Workflowevent from './route-handlers/workflowevent';
 import * as Ideaplanissue from './route-handlers/ideaplanissue';
+import * as Mnemosyne from './route-handlers/mnemosyne';
 
 // ember-cli-mirage 3 starts Mirage with the default export and passes the app's store in config
 export default function makeServer(config) {
@@ -143,4 +144,6 @@ function routes() {
     Workflowreference.register(this, ctx);
     Workflowevent.register(this);
     Ideaplanissue.register(this, ctx);
+    // Mnemosyne's own host (ENV.mnemosyne.url), not Gaia's
+    Mnemosyne.register(this);
 }

@@ -1,5 +1,6 @@
 import _ from 'lodash';
 import createFullAcl from '../helpers/create-full-acl';
+import { seedMnemosyneStatus } from '../route-handlers/mnemosyne';
 
 export default function (server) {
     // server.createList('activity', 5);
@@ -22,6 +23,8 @@ export default function (server) {
     // server.createList('upload', 5);
     server.createList('user', 10);
     createFullAcl(server);
+    // Mnemosyne: credential set and indexed, no credential, credential set with a failed last build
+    seedMnemosyneStatus(server, '1', ['1', '2', '3']);
     // server.createList('vote', 5);
     // server.createList('wiki', 5);
 

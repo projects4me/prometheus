@@ -8,7 +8,7 @@
  * These are application configurations
  *
  * @param environment
- * @return {{modulePrefix: string, environment: *, rootURL: string, locationType: string, api: {version: string, clientId: string, clientSecret: string, prefix: string, host: string}, app: {list: {pagelimit: number}, logger: {level: string, default: boolean}}, hermes: {url: string}, collab: {url: string}, emberFullCalendar: {schedulerLicenseKey: string}, EmberENV: {FEATURES: {}, EXTEND_PROTOTYPES: {Date: boolean, Array: boolean}}, APP: {}}}
+ * @return {{modulePrefix: string, environment: *, rootURL: string, locationType: string, api: {version: string, clientId: string, clientSecret: string, prefix: string, host: string}, app: {list: {pagelimit: number}, logger: {level: string, default: boolean}}, hermes: {url: string}, collab: {url: string}, mnemosyne: {url: string}, emberFullCalendar: {schedulerLicenseKey: string}, EmberENV: {FEATURES: {}, EXTEND_PROTOTYPES: {Date: boolean, Array: boolean}}, APP: {}}}
  */
 module.exports = function(environment) {
     let ENV = {
@@ -49,6 +49,10 @@ module.exports = function(environment) {
         // WebSocket URL of the docs collab server (hermes/collab); empty means not configured (see services/doc-collab.js)
         collab: {
             url: process.env.COLLAB_URL || ''
+        },
+        // HTTP origin of Mnemosyne's repository API; empty means not configured (see services/mnemosyne.js)
+        mnemosyne: {
+            url: process.env.MNEMOSYNE_URL || ''
         },
         emberFullCalendar: {
             schedulerLicenseKey: 'GPL-My-Project-Is-Open-Source'
@@ -94,6 +98,7 @@ module.exports = function(environment) {
         ENV.api.host = process.env.API_HOST_DEV;
         ENV.hermes.url = process.env.HERMES_URL_DEV || ENV.hermes.url;
         ENV.collab.url = process.env.COLLAB_URL_DEV || ENV.collab.url;
+        ENV.mnemosyne.url = process.env.MNEMOSYNE_URL_DEV || ENV.mnemosyne.url;
     }
 
     if (environment === 'test') {
@@ -118,12 +123,16 @@ module.exports = function(environment) {
 
         // tests never open a collab websocket (tests/helpers/fake-doc-collab.js)
         ENV.collab.url = '';
+
+        // Mnemosyne is answered by Mirage on a fixed fake host (mirage/route-handlers/mnemosyne.js)
+        ENV.mnemosyne.url = 'http://mnemosyne.test';
     }
 
     if (environment === 'production') {
         ENV.api.host = process.env.API_HOST_PRODUCTION;;
         ENV.hermes.url = process.env.HERMES_URL_PRODUCTION || ENV.hermes.url;
         ENV.collab.url = process.env.COLLAB_URL_PRODUCTION || ENV.collab.url;
+        ENV.mnemosyne.url = process.env.MNEMOSYNE_URL_PRODUCTION || ENV.mnemosyne.url;
     }
     return ENV;
 };
