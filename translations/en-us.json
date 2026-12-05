@@ -3639,7 +3639,23 @@
             "baseBranch": "Base branch",
             "project": "Project",
             "workspace": "Workspace",
-            "empty": "This workspace has no repositories you can see"
+            "empty": "This workspace has no repositories you can see",
+            "knowledge": {
+              "column": "Mnemosyne",
+              "columnHelp": "Credential and nightly index build in Mnemosyne",
+              "loading": "Loading Mnemosyne status",
+              "unavailable": "Mnemosyne unavailable",
+              "retry": "Retry",
+              "credentialSet": "Credential set",
+              "credentialChanged": "changed {date}",
+              "noCredential": "No credential",
+              "noCredentialHint": "Mnemosyne can't fetch it yet",
+              "indexed": "Indexed {date}",
+              "indexedBuild": "build succeeded · commit {commit}",
+              "buildFailed": "Last build failed {date}",
+              "buildFailedHint": "answers use the build of {indexedAt}",
+              "notIndexed": "Not indexed yet"
+            }
           },
           "agents": {
             "title": "Agents, workflows, tools and skills",

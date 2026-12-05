@@ -43,6 +43,36 @@ Feature: Workspace | Settings
     When User navigates to app/workspace/ENG/settings/environment
     Then The Environment tab shows runtime "talos-1" online and 2 repositories with base branches
 
+  Scenario: The Environment tab shows each repository's Mnemosyne credential and index status
+
+    Given Workspace ENG exists with 1 projects
+    And Workspace ENG has repositories "api" on "main" and "web" on "dev" and "docs" on "main"
+    And Mnemosyne knows the repositories of workspace ENG as succeeded, missing and failed
+    When User navigates to app/workspace/ENG/settings/environment
+    Then The Mnemosyne column shows for "api" "Credential set" and "Indexed" and "build succeeded"
+    And The Mnemosyne column shows for "web" "No credential" and "Not indexed yet" and "Mnemosyne can't fetch it yet"
+    And The Mnemosyne column shows for "docs" "Credential set" and "Last build failed" and "answers use the build of"
+
+  Scenario: Without a Mnemosyne URL the column is absent and nothing is requested
+
+    Given Workspace ENG exists with 1 projects
+    And Workspace ENG has repositories "api" on "main" and "web" on "dev" and "docs" on "main"
+    And Mnemosyne is not configured
+    When User navigates to app/workspace/ENG/settings/environment
+    Then The Environment tab has no Mnemosyne column and made no Mnemosyne request
+
+  Scenario: A 503 shows Mnemosyne unavailable and Retry loads the status
+
+    Given Workspace ENG exists with 1 projects
+    And Workspace ENG has repositories "api" on "main" and "web" on "dev" and "docs" on "main"
+    And Mnemosyne knows the repositories of workspace ENG as succeeded, missing and failed
+    And Mnemosyne answers 503
+    When User navigates to app/workspace/ENG/settings/environment
+    Then The Mnemosyne column shows unavailable for 3 repositories
+    When Mnemosyne recovers
+    And User retries the Mnemosyne status
+    Then The Mnemosyne column shows for "api" "Credential set" and "Indexed" and "build succeeded"
+
   Scenario: A runtime from Settings > Services is bound to the workspace
 
     Given Workspace ENG exists with 1 projects

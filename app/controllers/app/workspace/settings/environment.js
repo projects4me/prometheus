@@ -18,6 +18,8 @@ import AppController from 'prometheus/controllers/app';
 export default class WorkspaceSettingsEnvironmentController extends AppController {
     @service intl;
     @service acl;
+    @service mnemosyne;
+    @service session;
 
     /**
      * The runtimes (service clients of kind runtime) the picker lists, set by the route
@@ -210,8 +212,69 @@ export default class WorkspaceSettingsEnvironmentController extends AppControlle
             name: repository.name,
             url: repository.url,
             baseBranch: repository.baseBranch,
-            project: (repository.projectId && this.projectNames[repository.projectId]) || fallback
+            project: (repository.projectId && this.projectNames[repository.projectId]) || fallback,
+            knowledge: this.knowledgeStatus.get(String(repository.id)) || null
         }));
+    }
+
+    /**
+     * The state of the Mnemosyne status: idle, loading, loaded or unavailable
+     *
+     * @property knowledgeState
+     * @type String
+     */
+    @tracked knowledgeState = 'idle';
+
+    /**
+     * Mnemosyne's status by repository id, as the mnemosyne service returns it
+     *
+     * @property knowledgeStatus
+     * @type Map
+     */
+    @tracked knowledgeStatus = new Map();
+
+    /**
+     * Whether the Mnemosyne column shows: only when a Mnemosyne URL is configured
+     *
+     * @property showKnowledge
+     * @type Boolean
+     */
+    get showKnowledge() {
+        return this.mnemosyne.available;
+    }
+
+    /**
+     * Loads the Mnemosyne status of the workspace's repositories, once on entry and again on Retry. Nothing is
+     * requested without a Mnemosyne URL; a failure leaves the column in the unavailable state.
+     *
+     * @method loadKnowledge
+     * @return {Promise}
+     */
+    @action
+    async loadKnowledge() {
+        let workspace = this.model;
+        if (!this.showKnowledge || !workspace) {
+            this.knowledgeState = 'idle';
+            return;
+        }
+        this.knowledgeState = 'loading';
+        try {
+            let status = await this.mnemosyne.repositoryStatus(workspace.id);
+            if (this.isDestroying || this.isDestroyed || this.model !== workspace) {
+                return;
+            }
+            this.knowledgeStatus = status;
+            this.knowledgeState = 'loaded';
+        } catch (error) {
+            if (this.isDestroying || this.isDestroyed || this.model !== workspace) {
+                return;
+            }
+            if (error?.code === 'unauthorized') {
+                this.session.invalidate();
+                return;
+            }
+            this.knowledgeState = 'unavailable';
+        }
     }
 
     /**
@@ -242,11 +305,15 @@ export default class WorkspaceSettingsEnvironmentController extends AppControlle
      */
     get columns() {
         let t = (key) => this.intl.t(`views.app.workspace.settings.environment.${key}`);
-        return [
+        let columns = [
             { key: 'name', label: t('name') },
             { key: 'url', label: t('url') },
             { key: 'baseBranch', label: t('baseBranch') },
             { key: 'project', label: t('project') }
         ];
+        if (this.showKnowledge) {
+            columns.push({ key: 'knowledge', label: t('knowledge.column'), help: t('knowledge.columnHelp') });
+        }
+        return columns;
     }
 }
