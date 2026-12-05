@@ -1,7 +1,9 @@
 // Clio's suggestions in a doc (contract 2.2 and 2.3), in the editor (.docs-editor__content) and in the read-only
 // body (.docs-doc__body, sanitized html with the same data attributes). Inserted text is underlined in the success
-// colour, deleted text is struck through and muted; a proposed block is a card with a success (insert) or danger
-// (delete) edge. The node view (utils/docs/suggestion-extensions.js) adds the header, reason and actions slot.
+// colour, deleted text is struck through and muted; a proposed block is a framed card tinted and edged in the
+// success (insert) or danger (delete) colour, so it never reads as accepted doc text. The read-only body draws it as
+// section[data-proposed-block]; the editor draws it through the node view (utils/docs/suggestion-extensions.js) as
+// .docs-suggestion-block, which adds the header, reason and actions slot (aprom-5406).
 .docs-editor__content,
 .docs-doc__body {
   ins[data-suggestion-id] {
@@ -20,7 +22,8 @@
     outline: var(--p4m-border-width-2) solid currentcolor;
   }
 
-  section[data-proposed-block] {
+  section[data-proposed-block],
+  .docs-suggestion-block {
     background: var(--p4m-color-surface-muted);
     border: var(--p4m-border-width-1) solid var(--p4m-color-border);
     border-left-width: var(--p4m-border-width-4);
@@ -29,14 +32,17 @@
     padding: var(--p4m-space-8) var(--p4m-space-12);
 
     &[data-op='insert'] {
-      border-left-color: var(--p4m-color-success);
+      background: var(--p4m-color-success-bg);
+      border-color: var(--p4m-color-success);
     }
 
     &[data-op='delete'] {
-      border-left-color: var(--p4m-color-danger);
+      background: var(--p4m-color-danger-bg);
+      border-color: var(--p4m-color-danger);
     }
 
-    &[data-op='delete'] :is(p, li, h1, h2, h3, h4, h5, h6, pre, blockquote) {
+    // the content only: the node view's reason line is a <p> too and stays readable
+    &[data-op='delete'] :is(p, li, h1, h2, h3, h4, h5, h6, pre, blockquote):not(.docs-suggestion-block__reason) {
       color: var(--p4m-color-text-muted);
       text-decoration: line-through;
     }
@@ -87,10 +93,16 @@
   display: none;
 }
 
+// The actions stick to the bottom of the scroll area while any part of a long block is in view, on the card's tint;
+// they wrap on a phone, where the buttons take the tap size (button.scss).
 .docs-suggestion-block__actions {
+  background: inherit;
+  bottom: 0;
   display: flex;
+  flex-wrap: wrap;
   gap: var(--p4m-space-8);
-  margin-top: var(--p4m-space-8);
+  padding: var(--p4m-space-8) 0;
+  position: sticky;
 }
 
 @media (prefers-reduced-motion: reduce) {

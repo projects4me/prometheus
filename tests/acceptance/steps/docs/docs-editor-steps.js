@@ -29,6 +29,16 @@ async function proposedBlock(text) {
   );
 }
 
+/** The computed colour of a token, read from a probe element on the page */
+function tokenColour(token) {
+  let probe = document.createElement('span');
+  probe.style.color = `var(${token})`;
+  document.body.append(probe);
+  let colour = getComputedStyle(probe).color;
+  probe.remove();
+  return colour;
+}
+
 export const given = function () {
   return [
     {
@@ -400,6 +410,33 @@ export const given = function () {
         async function () {
           await waitFor(`${CONTENT} [data-test-suggestion-block]`);
           assert.dom(`${CONTENT} [data-test-suggestion-actions]`).isNotVisible();
+        },
+    },
+    {
+      'The proposed block with "$text" has the "$op" suggestion frame': (assert) =>
+        async function (text, op) {
+          let block = await proposedBlock(text);
+          let style = getComputedStyle(block);
+          let [bg, edge] =
+            op === 'insert'
+              ? ['--p4m-color-success-bg', '--p4m-color-success']
+              : ['--p4m-color-danger-bg', '--p4m-color-danger'];
+          assert.strictEqual(block.getAttribute('data-op'), op);
+          assert.strictEqual(style.backgroundColor, tokenColour(bg), 'tinted');
+          assert.strictEqual(style.borderLeftColor, tokenColour(edge), 'edged');
+          assert.strictEqual(style.borderTopColor, tokenColour(edge), 'framed');
+          assert.true(
+            parseFloat(style.borderLeftWidth) > parseFloat(style.borderTopWidth),
+            'the left edge is thicker than the frame',
+          );
+          assert.notStrictEqual(style.backgroundColor, 'rgba(0, 0, 0, 0)', 'the block is not transparent like doc text');
+          let reason = block.querySelector('[data-test-suggestion-reason]');
+          assert.false(
+            getComputedStyle(reason).textDecorationLine.includes('line-through'),
+            'the reason is not struck through',
+          );
+          let actions = block.querySelector('[data-test-suggestion-actions]');
+          assert.strictEqual(getComputedStyle(actions).position, 'sticky', 'the actions stay in view');
         },
     },
     {

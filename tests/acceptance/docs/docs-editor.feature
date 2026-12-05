@@ -212,6 +212,15 @@ Feature: Docs | Editor
     And The collab server syncs Clio suggestions
     And The editor shows the suggestion marks and "5" proposed blocks, one of them streaming
 
+  Scenario: A proposed block is framed and tinted as an insert or a delete suggestion
+
+    Given A doc "Release plan" with the content "<p>Ship it.</p>" and no tags
+    When User opens that doc
+    And The collab connection is connected
+    And The collab server syncs Clio suggestions
+    And The proposed block with "Add a rollback step." has the "insert" suggestion frame
+    And The proposed block with "Remove the old checklist." has the "delete" suggestion frame
+
   Scenario: The read-only body shows Clio suggestions too
 
     Given A doc "Release plan" with Clio suggestions as its content
