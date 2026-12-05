@@ -240,9 +240,9 @@ export default function (assert) {
             };
             assert.ok(true, 'no Mnemosyne URL');
         })
-        .given('Mnemosyne answers 503', async function () {
-            failMnemosyne(server, 503);
-            assert.ok(true, 'Mnemosyne is down');
+        .given('Mnemosyne answers $status', async function (status) {
+            failMnemosyne(server, parseInt(status, 10));
+            assert.ok(true, 'Mnemosyne answers a failure');
         })
         .when('Mnemosyne recovers', async function () {
             failMnemosyne(server, null);
@@ -259,6 +259,40 @@ export default function (assert) {
             for (let text of [one, two, three]) {
                 assert.ok(cell.textContent.includes(text), `${name} shows "${text}"`);
             }
+        })
+        .when('User opens the credential menu of "$name"', async function (name) {
+            let row = [...document.querySelectorAll('.workspace-environment-repositories tbody tr')].find((tr) => tr.textContent.includes(name));
+            await click(row.querySelector('[data-test-dropdown-trigger]'));
+        })
+        .when('User chooses "$action" credential', async function (action) {
+            await click(`.app-ui-dropdown__menu.is-open [data-btn="${action.toLowerCase()}-credential"]`);
+        })
+        .when('User types the credential "$secret"', async function (secret) {
+            await fillIn('[data-field="workspace.environment.credential"] input', secret);
+        })
+        .when('User saves the credential', async function () {
+            await click('[data-btn="confirm-credential"]');
+        })
+        .when('User confirms the removal', async function () {
+            await click('[data-test-confirm-prompt] [data-btn="save"]');
+        })
+        .then('The credential dialog is closed and "$name" shows "$text"', async function (name, text) {
+            await waitUntil(() => !document.querySelector('.workspace-credential-modal'), { timeout: 3000 });
+            assert.dom('.workspace-credential-modal').doesNotExist();
+            let row = [...document.querySelectorAll('.workspace-environment-repositories tbody tr')].find((tr) => tr.textContent.includes(name));
+            assert.ok(row.querySelector('[data-test-knowledge-credential]').textContent.includes(text), `${name} shows "${text}"`);
+        })
+        .then('"$name" shows "$text"', function (name, text) {
+            let row = [...document.querySelectorAll('.workspace-environment-repositories tbody tr')].find((tr) => tr.textContent.includes(name));
+            assert.ok(row.querySelector('[data-test-knowledge-credential]').textContent.includes(text), `${name} shows "${text}"`);
+        })
+        .then('The credential dialog shows "$text"', function (text) {
+            assert.dom('.workspace-credential-modal [data-test-credential-error]').includesText(text);
+        })
+        .then('The credential menu of "$name" offers "$one" and "$two"', function (name, one, two) {
+            let row = [...document.querySelectorAll('.workspace-environment-repositories tbody tr')].find((tr) => tr.textContent.includes(name));
+            let menu = row.querySelector('[data-test-dropdown-menu]').textContent;
+            assert.ok(menu.includes(one) && menu.includes(two), 'menu items');
         })
         .then('The Mnemosyne column shows unavailable for $count repositories', function (count) {
             assert.dom('.workspace-environment-repositories [data-test-knowledge-unavailable]').exists({ count: parseInt(count, 10) });

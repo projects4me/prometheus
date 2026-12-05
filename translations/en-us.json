@@ -3655,6 +3655,27 @@
               "buildFailed": "Last build failed {date}",
               "buildFailedHint": "answers use the build of {indexedAt}",
               "notIndexed": "Not indexed yet"
+            },
+            "credential": {
+              "menu": "Credential actions",
+              "set": "Set credential",
+              "replace": "Replace credential",
+              "remove": "Remove credential",
+              "setTitle": "Set credential",
+              "replaceTitle": "Replace credential",
+              "label": "Credential",
+              "info": "The token or password Mnemosyne uses to fetch {name}. Up to 4096 characters.",
+              "note": "Sent straight to Mnemosyne. It is never shown again.",
+              "noteReplace": "The current one was set {date}.",
+              "saved": "Credential of {name} saved",
+              "removed": "Credential of {name} removed",
+              "removeMessage": "Remove the credential of {name}? Mnemosyne can't fetch the repository until a new one is set.",
+              "removeConfirm": "Remove credential",
+              "error": {
+                "forbidden": "Only workspace admins can change credentials.",
+                "invalid": "Mnemosyne did not accept this credential. Check it and try again.",
+                "unavailable": "Mnemosyne is unavailable. Try again later."
+              }
             }
           },
           "agents": {

@@ -20,6 +20,8 @@ export default class WorkspaceSettingsEnvironmentController extends AppControlle
     @service acl;
     @service mnemosyne;
     @service session;
+    @service confirmPrompt;
+    @service toasts;
 
     /**
      * The runtimes (service clients of kind runtime) the picker lists, set by the route
@@ -275,6 +277,110 @@ export default class WorkspaceSettingsEnvironmentController extends AppControlle
             }
             this.knowledgeState = 'unavailable';
         }
+    }
+
+    /**
+     * The row whose Set / Replace credential dialog is open
+     *
+     * @property credentialRow
+     * @type Object|null
+     */
+    @tracked credentialRow = null;
+
+    /**
+     * Whether the user may manage credentials: Mnemosyne answers, the status is loaded and workspace.update. Mnemosyne
+     * enforces who may write; this only hides the actions.
+     *
+     * @property canManageCredentials
+     * @type Boolean
+     */
+    get canManageCredentials() {
+        return this.showKnowledge && this.knowledgeState === 'loaded' && this.acl.checkAccess('workspace.update');
+    }
+
+    /**
+     * Opens the Set / Replace credential dialog of a row
+     *
+     * @method openCredential
+     * @param {Object} row
+     */
+    @action
+    openCredential(row) {
+        this.credentialRow = row;
+    }
+
+    /**
+     * Closes the credential dialog
+     *
+     * @method closeCredential
+     */
+    @action
+    closeCredential() {
+        this.credentialRow = null;
+    }
+
+    /**
+     * Shows a saved credential on its row without reloading the table
+     *
+     * @method credentialSaved
+     * @param {Object} result `{ updatedAt }`
+     */
+    @action
+    credentialSaved({ updatedAt }) {
+        if (this.credentialRow) {
+            this.setCredentialStatus(this.credentialRow.id, { set: true, updatedAt });
+        }
+    }
+
+    /**
+     * Asks to confirm and removes a repository's credential; the row then shows "No credential".
+     *
+     * @method removeCredential
+     * @param {Object} row
+     * @return {Promise}
+     */
+    @action
+    async removeCredential(row) {
+        let confirmed = await this.confirmPrompt.ask({
+            message: 'views.app.workspace.settings.environment.credential.removeMessage',
+            messageParams: { name: row.name },
+            confirmLabel: 'views.app.workspace.settings.environment.credential.removeConfirm',
+            closeLabel: 'global.form.cancel'
+        });
+        if (!confirmed || this.isDestroying || this.isDestroyed) {
+            return;
+        }
+        try {
+            await this.mnemosyne.removeCredential(row.id);
+        } catch (error) {
+            if (this.isDestroying || this.isDestroyed) {
+                return;
+            }
+            let code = error?.code === 'forbidden' ? 'forbidden' : 'unavailable';
+            this.toasts.show({ kind: 'error', text: this.intl.t(`views.app.workspace.settings.environment.credential.error.${code}`) });
+            return;
+        }
+        if (this.isDestroying || this.isDestroyed) {
+            return;
+        }
+        this.setCredentialStatus(row.id, { set: false, updatedAt: null });
+        this.toasts.show({ kind: 'ok', text: this.intl.t('views.app.workspace.settings.environment.credential.removed', { name: row.name }) });
+    }
+
+    /**
+     * Replaces the credential part of one repository's status
+     *
+     * @method setCredentialStatus
+     * @param {String} repositoryId
+     * @param {Object} credential `{ set, updatedAt }`
+     * @private
+     */
+    setCredentialStatus(repositoryId, credential) {
+        let status = new Map(this.knowledgeStatus);
+        let current = status.get(String(repositoryId));
+        let index = current?.index || { indexedAt: null, indexedCommit: null, lastBuild: null };
+        status.set(String(repositoryId), { ...current, credential, index });
+        this.knowledgeStatus = status;
     }
 
     /**
