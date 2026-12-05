@@ -513,12 +513,9 @@ export default class IssueIssueDetailsComponent extends AppComponent {
      * @param event
      */
     @action previewFile(file, event) {
-        event.preventDefault();
-        const link = event.currentTarget;
-        // the thumbnail link is hidden from keyboard users: return focus to the filename link instead
-        this.previewTrigger = link.matches('[aria-hidden="true"]')
-            ? link.closest('li').querySelector('.attachment-name a') || link
-            : link;
+        const item = event?.currentTarget?.closest?.('li');
+        // focus returns to the file name button, also when the thumbnail was clicked
+        this.previewTrigger = item?.querySelector('.issue-detail__file-name') || event?.currentTarget || null;
         this.previewedFile = file;
     }
 

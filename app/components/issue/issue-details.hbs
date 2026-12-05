@@ -493,12 +493,12 @@
               {{#each this.issue.files as |file|}}
                 <li class="issue-detail__file">
                   {{#if (not-eq file.fileThumbnail '0')}}
-                    <img class="issue-detail__file-thumb" src={{file.fileThumbnail}} alt="">
+                    <button type="button" class="issue-detail__file-thumb-button" tabindex="-1" aria-hidden="true" {{on "click" (fn this.previewFile file)}}><img class="issue-detail__file-thumb" src={{file.fileThumbnail}} alt=""></button>
                   {{else}}
                     <AppUi::AttachmentIcon @mime={{file.fileMime}} />
                   {{/if}}
                   <div class="issue-detail__file-info">
-                    <AppUi::Button @variant="link" @size="sm" class="issue-detail__file-name" @onClick={{fn this.previewFile file}}>{{file.name}}</AppUi::Button>
+                    <AppUi::Button @variant="link" @size="sm" class="issue-detail__file-name" @eventRequired={{true}} @onClick={{fn this.previewFile file}}>{{file.name}}</AppUi::Button>
                     <span class="issue-detail__file-size">{{file-size file.fileSize}}</span>
                   </div>
                   <AppUi::Button @variant="ghost" @size="sm" @icon="cloud-download" aria-label={{t "views.app.issue.detail.file.download"}} {{tooltip (t "views.app.issue.detail.file.download")}} @onClick={{fn this.downloadFile file}} />
