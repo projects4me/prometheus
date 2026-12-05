@@ -102,6 +102,10 @@ fail CORS.
 the docs collab server's WebSocket URL; empty means not configured. See
 [doc-collab.md](doc-collab.md).
 
+`ENV.mnemosyne.url` (`MNEMOSYNE_URL`, `MNEMOSYNE_URL_DEV` / `MNEMOSYNE_URL_PRODUCTION`) is
+Mnemosyne's HTTP origin, called over plain HTTP rather than a socket; empty means not configured. See
+[../mnemosyne/gateway.md](../mnemosyne/gateway.md).
+
 ## Key files
 
 | Area | Path |
