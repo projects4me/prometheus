@@ -63,7 +63,24 @@
         {{else if (eq column.key "project")}}
           <span data-test-repository-project>{{repository.project}}</span>
         {{else if (eq column.key "knowledge")}}
-          <Workspace::EnvironmentKnowledgeCell @state={{this.knowledgeState}} @status={{repository.knowledge}} @onRetry={{this.loadKnowledge}} />
+          <div class="workspace-environment-knowledge-row">
+            <Workspace::EnvironmentKnowledgeCell @state={{this.knowledgeState}} @status={{repository.knowledge}} @onRetry={{this.loadKnowledge}} />
+            {{#if this.canManageCredentials}}
+              <AppUi::Dropdown @align="end" @title={{t "views.app.workspace.settings.environment.credential.menu"}} data-test-credential-menu={{repository.id}}>
+                <:button><AppUi::Icon @name="ellipsis-v" /></:button>
+                <:content as |close|>
+                  <button type="button" data-btn="set-credential" {{on "click" close}} {{on "click" (fn this.openCredential repository)}}>
+                    {{if repository.knowledge.credential.set (t "views.app.workspace.settings.environment.credential.replace") (t "views.app.workspace.settings.environment.credential.set")}}
+                  </button>
+                  {{#if repository.knowledge.credential.set}}
+                    <button type="button" data-btn="remove-credential" {{on "click" close}} {{on "click" (fn this.removeCredential repository)}}>
+                      {{t "views.app.workspace.settings.environment.credential.remove"}}
+                    </button>
+                  {{/if}}
+                </:content>
+              </AppUi::Dropdown>
+            {{/if}}
+          </div>
         {{/if}}
       </:cell>
       <:empty>
@@ -72,3 +89,12 @@
     </AppUi::DataTable>
   </:body>
 </AppUi::Box>
+
+{{#if this.credentialRow}}
+  <Workspace::CredentialDialog
+    @repository={{this.credentialRow}}
+    @credential={{this.credentialRow.knowledge.credential}}
+    @onClose={{this.closeCredential}}
+    @onSaved={{this.credentialSaved}}
+  />
+{{/if}}

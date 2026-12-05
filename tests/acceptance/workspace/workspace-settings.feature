@@ -53,6 +53,36 @@ Feature: Workspace | Settings
     And The Mnemosyne column shows for "web" "No credential" and "Not indexed yet" and "Mnemosyne can't fetch it yet"
     And The Mnemosyne column shows for "docs" "Credential set" and "Last build failed" and "answers use the build of"
 
+  Scenario: A credential is set, replaced and removed from the row menu
+
+    Given Workspace ENG exists with 1 projects
+    And Workspace ENG has repositories "api" on "main" and "web" on "dev" and "docs" on "main"
+    And Mnemosyne knows the repositories of workspace ENG as succeeded, missing and failed
+    When User navigates to app/workspace/ENG/settings/environment
+    And User opens the credential menu of "web"
+    And User chooses "Set" credential
+    And User types the credential "s3cret-token"
+    And User saves the credential
+    Then The credential dialog is closed and "web" shows "Credential set"
+    When User opens the credential menu of "web"
+    Then The credential menu of "web" offers "Replace credential" and "Remove credential"
+    When User chooses "Remove" credential
+    And User confirms the removal
+    Then "web" shows "No credential"
+
+  Scenario: A refused credential shows the reason in the dialog
+
+    Given Workspace ENG exists with 1 projects
+    And Workspace ENG has repositories "api" on "main" and "web" on "dev" and "docs" on "main"
+    And Mnemosyne knows the repositories of workspace ENG as succeeded, missing and failed
+    When User navigates to app/workspace/ENG/settings/environment
+    And Mnemosyne answers 403
+    And User opens the credential menu of "web"
+    And User chooses "Set" credential
+    And User types the credential "s3cret-token"
+    And User saves the credential
+    Then The credential dialog shows "Only workspace admins can change credentials."
+
   Scenario: Without a Mnemosyne URL the column is absent and nothing is requested
 
     Given Workspace ENG exists with 1 projects

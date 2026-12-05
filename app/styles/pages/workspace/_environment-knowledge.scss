@@ -22,3 +22,10 @@
     font-size: var(--p4m-font-size-small);
   }
 }
+
+.workspace-environment-knowledge-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--p4m-space-8);
+}
