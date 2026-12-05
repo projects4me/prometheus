@@ -50,7 +50,6 @@
     "components/app-ui/loader.scss": 1,
     "components/form-fields/field-switch.scss": 2,
     "components/form-fields/form-field.scss": 1,
-    "components/issue/issue-planning.scss": 1,
     "components/user-profile/skills.scss": 2,
     "layout/document/document.scss": 3,
     "modules/issue/board-panel-divider.scss": 1,

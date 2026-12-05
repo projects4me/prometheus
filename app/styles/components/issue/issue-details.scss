@@ -60,12 +60,6 @@
     }
   }
 
-  &__ai-icon {
-    width: 1.6rem;
-    height: 1.6rem;
-    color: var(--p4m-color-warning);
-  }
-
   &__layout {
     display: grid;
     grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);

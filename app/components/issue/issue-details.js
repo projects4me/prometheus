@@ -186,33 +186,6 @@ export default class IssueIssueDetailsComponent extends AppComponent {
 
 
     /**
-     * Boolean flag indicating whether the issue planning dialog/modal is open.
-     *
-     * @property issuePlanDialog
-     * @type {Boolean}
-     * @public
-     */
-    @tracked issuePlanDialog = false;
-
-    /**
-     * Holds the data returned from the AI issue planning API for the current issue.
-     *
-     * @property issuePlanData
-     * @type {Object|null}
-     * @public
-     */
-    @tracked issuePlanData = null;
-
-    /**
-     * Boolean flag indicating whether the issue planning data is currently being loaded.
-     *
-     * @property issuePlanLoading
-     * @type {Boolean}
-     * @public
-     */
-    @tracked issuePlanLoading = false;
-
-    /**
      * Boolean flag indicating whether the add watcher dialog is open.
      *
      * @property addWatcherDialog
@@ -220,15 +193,6 @@ export default class IssueIssueDetailsComponent extends AppComponent {
      * @public
      */
     @tracked addWatcherDialog = false;
-
-    /**
-     * The abort controller which will be used to cancel the issue planning api call when user closes the modal.
-     * 
-     * @property issuePlanningAbortController
-     * @type {AbortController}
-     * @public
-     */
-    issuePlanningAbortController = new AbortController();
 
     constructor() {
         super(...arguments);
@@ -925,19 +889,6 @@ export default class IssueIssueDetailsComponent extends AppComponent {
     }
 
     /**
-     * This action sets the `issuePlanDialog` flag to true, which is typically used to show
-     * the modal in the template. It then calls {@link fetchIssuePlan} to retrieve the plan
-     * data for the current issue from the backend.
-     *
-     * @method showIssuePlanDialog
-     * @public
-     */
-    @action showIssuePlanDialog() {
-        this.issuePlanDialog = true;
-        this.fetchIssuePlan();
-    }
-
-    /**
      * This action toggles the watching status of the current issue.
      * If the issue is not being watched, it enables watching and shows a success message.
      * If the issue is being watched, it disables watching and shows a success message.
@@ -1047,74 +998,6 @@ export default class IssueIssueDetailsComponent extends AppComponent {
         Logger.debug('-IssueIssueDetailsComponent::addWatcher');
     }
 
-    /**
-     * This method sets the `issuePlanDialog` flag to false, clears any loaded plan data
-     * and errors, and programmatically hides any open modal dialogs using jQuery.
-     *
-     * @method removeIssuePlanDialog
-     * @public
-     */
-    @action removeIssuePlanDialog() {
-        // Before closing, cancel the xhr request of issue planning
-        this.issuePlanningAbortController.abort('AbortError');
-        this.issuePlanningAbortController = new AbortController();
-        this.issuePlanDialog = false;
-        this.issuePlanData = null;
-        this.issuePlanError = null;
-    }
-
-    /**
-     * This asynchronous action sends a POST request to the `/issueplanning` API endpoint,
-     * passing the current issue's number. It manages loading and error state, and parses
-     * the returned plan data if the request is successful. If the request fails or the
-     * backend returns an error, it sets an appropriate error message.
-     *
-     * @method fetchIssuePlan
-     * @async
-     * @public
-     * @returns {Promise<void>}
-     */
-    @action async fetchIssuePlan() {
-        this.issuePlanLoading = true;
-        this.issuePlanError = null;
-        this.issuePlanData = null;
-        let _self = this;
-        try {
-            let url = `${_self.apiHost}/api/v${_self.config.api.version}/issueplanning`;
-            let requestBody = {
-                issueNumber: this.issue.issueNumber
-            };
-            let response = await fetch(url, {
-                method: 'POST',
-                body: JSON.stringify(requestBody),
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Authorization': `Bearer ${_self.session.data.authenticated.access_token}`
-                },
-                signal: this.issuePlanningAbortController.signal
-            }).catch((error) => {
-                if(error === 'AbortError') {
-                    return;
-                }
-            });
-            if (response?.ok) {
-                let data = await response.json();
-                if (data.success && data.data) {
-                    this.issuePlanData = JSON.parse(data.data);
-                } else {
-                    this.issuePlanError = data.message || 'AI planning failed.';
-                }
-            } else {
-                this.issuePlanError = this.intl.t('global.oops');
-            }
-        } catch (e) {
-            Logger.error('IssueIssueDetailsComponent::fetchIssuePlan - Error:', e);
-            this.issuePlanError = this.intl.t('global.oops');
-        } finally {
-            this.issuePlanLoading = false;
-        }
-    }
-    
     /**
      * This computed property attempts to retrieve the project using the project ID
      * from the `projectController`. If the project is not found, it logs an error.
