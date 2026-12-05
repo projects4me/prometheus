@@ -1,0 +1,38 @@
+<div class="docs-review-notes" data-test-docs-review-notes>
+  {{#if this.isEmpty}}
+    <AppUi::EmptyState @icon="comment-o" @message={{t "components.docs.reviewNotes.empty"}} data-test-docs-review-notes-empty />
+  {{else}}
+    {{#if @groups.open.length}}
+      <section class="docs-review-notes__group" data-test-docs-review-notes-group="open">
+        <h3 class="docs-review-notes__title">{{t "components.docs.reviewNotes.groups.open" count=@groups.open.length}}</h3>
+        <ul class="docs-review-notes__list">
+          {{#each @groups.open key="id" as |note|}}
+            <Docs::ReviewNote @note={{note}} @canAct={{@canAct}} @selected={{eq note.id @selectedId}} @onResolve={{@onResolve}} @onDismiss={{@onDismiss}} @onShow={{@onShow}} />
+          {{/each}}
+        </ul>
+      </section>
+    {{/if}}
+    {{#if @groups.orphaned.length}}
+      <section class="docs-review-notes__group" data-test-docs-review-notes-group="orphaned">
+        <h3 class="docs-review-notes__title">{{t "components.docs.reviewNotes.groups.orphaned" count=@groups.orphaned.length}}</h3>
+        <ul class="docs-review-notes__list">
+          {{#each @groups.orphaned key="id" as |note|}}
+            <Docs::ReviewNote @note={{note}} @canAct={{@canAct}} @selected={{eq note.id @selectedId}} @onResolve={{@onResolve}} @onDismiss={{@onDismiss}} @onShow={{@onShow}} />
+          {{/each}}
+        </ul>
+      </section>
+    {{/if}}
+    {{#if @groups.closed.length}}
+      <AppUi::Accordion @sections={{this.closedSections}} class="docs-review-notes__closed" data-test-docs-review-notes-group="closed">
+        <:title>{{t "components.docs.reviewNotes.groups.closed" count=@groups.closed.length}}</:title>
+        <:content>
+          <ul class="docs-review-notes__list">
+            {{#each @groups.closed key="id" as |note|}}
+              <Docs::ReviewNote @note={{note}} @canAct={{@canAct}} @selected={{eq note.id @selectedId}} @onResolve={{@onResolve}} @onDismiss={{@onDismiss}} @onShow={{@onShow}} />
+            {{/each}}
+          </ul>
+        </:content>
+      </AppUi::Accordion>
+    {{/if}}
+  {{/if}}
+</div>

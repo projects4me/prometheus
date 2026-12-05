@@ -1,0 +1,31 @@
+<li class="docs-review-note docs-review-note--{{@note.severity}} {{if @selected 'docs-review-note--selected'}}" aria-current={{if @selected "true"}} data-test-docs-review-note={{@note.id}} data-test-docs-review-note-state={{@note.state}}>
+  <div class="docs-review-note__head">
+    <AppUi::Tag @variant={{if (eq @note.severity "warning") "warning" "info"}} data-test-docs-review-note-severity={{@note.severity}}>
+      <AppUi::Icon @name={{this.severityIcon}} />
+      {{t (concat "components.docs.reviewNotes.severity." @note.severity)}}
+    </AppUi::Tag>
+    {{#if this.closedLabel}}
+      <AppUi::Tag data-test-docs-review-note-closed>{{this.closedLabel}}</AppUi::Tag>
+    {{/if}}
+    <span class="docs-review-note__byline" data-test-docs-review-note-byline>{{this.byline}}</span>
+    {{#if @note.createdAt}}
+      <span class="docs-review-note__time">{{date-from-now @note.createdAt}}</span>
+    {{/if}}
+  </div>
+  <p class="docs-review-note__text" data-test-docs-review-note-text>{{@note.text}}</p>
+  {{#if (or this.isOpen this.isOrphaned)}}
+    <div class="docs-review-note__actions">
+      {{#if this.isOpen}}
+        <AppUi::Button @variant="ghost" @size="sm" @icon="eye" @onClick={{fn @onShow @note.id}} data-test-docs-review-note-show>{{t "components.docs.reviewNotes.show"}}</AppUi::Button>
+      {{/if}}
+      {{#if @canAct}}
+        {{#if this.isOpen}}
+          <AppUi::Button @variant="ghost" @size="sm" @icon="check" @onClick={{fn @onResolve @note.id}} data-test-docs-review-note-resolve>{{t "components.docs.reviewNotes.resolve"}}</AppUi::Button>
+          <AppUi::Button @variant="ghost" @size="sm" @icon="times" @onClick={{fn @onDismiss @note.id}} data-test-docs-review-note-dismiss>{{t "components.docs.reviewNotes.dismiss"}}</AppUi::Button>
+        {{else}}
+          <AppUi::Button @variant="ghost" @size="sm" @icon="times" @onClick={{fn @onDismiss @note.id}} data-test-docs-review-note-clear>{{t "components.docs.reviewNotes.clear"}}</AppUi::Button>
+        {{/if}}
+      {{/if}}
+    </div>
+  {{/if}}
+</li>

@@ -17,7 +17,7 @@
     <AppUi::Button @variant="ghost" @size="sm" @icon="check-square" @onClick={{this.review}} data-test-docs-review>{{t "components.docs.clio.reviewButton"}}</AppUi::Button>
   </span>
   {{#each @chips as |chip|}}
-    <Docs::AssistStatus @request={{chip.request}} @suggestions={{chip.suggestions}} />
+    <Docs::AssistStatus @request={{chip.request}} @suggestions={{chip.suggestions}} @notes={{chip.notes}} @onShowNotes={{@onShowNotes}} />
   {{/each}}
 </div>
 {{#if @refusal}}

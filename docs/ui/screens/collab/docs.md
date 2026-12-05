@@ -138,6 +138,26 @@ The page uses the full content width with no padding: an [AppUi::SplitView](../.
 - The slash menu inserts blocks. Issue inserts a live issue card; Issue list inserts a saved-search table.
 - Share copies the page link, and a later issue adds per-page access.
 
+### Clio's review notes (aprom-5404)
+A Review can leave notes on blocks (collab contract §1.5 `note`: the Y.Map `notes` of the doc's Y.Doc, states
+`open`, `resolved`, `dismissed`, `orphaned`). They show in two places:
+- **In the paper** (`utils/docs/note-decorations.js`, view-only decorations): an open note's block gets an edge in
+  the gutter in its severity colour (`warning` over `info` when a block has both; the text does not move), and its
+  `quote` is underlined (wavy, same colour). Clicking the quoted text opens Review notes with that note selected.
+  Resolved, dismissed and orphaned notes have no marker.
+- **Review notes** (toolbar button "Review notes (N)", N = open + orphaned; `?notes=1` keeps it open): a
+  `SplitView` pane beside the paper, like History; on a phone an `AppUi::Modal` sheet, and opening it closes the
+  History sheet (one overlay at a time). `Docs::ReviewNotes` lists the notes in groups: **Open**, then
+  **Orphaned: the block was deleted**, then **Resolved and dismissed** (collapsed, `AppUi::Accordion`). Each row
+  (`Docs::ReviewNote`) shows the severity (`AppUi::Tag` warning/info with its icon), "Clio · asked by \<name\>", the
+  time, the note text (wraps anywhere) and its actions. No notes: `AppUi::EmptyState`.
+- **Actions** (only for people who may edit the body, `doc.update` + an editable connection; others see the list
+  read-only): an open note has **Show in doc** (scrolls its block into view; on a phone the sheet closes first),
+  **Resolve** and **Dismiss**; an orphaned note has **Clear**, which sets `dismissed`. Each changes only the note's
+  `state` in the Y.Doc (no contract change); a note is never deleted.
+- **Review status chip**: a finished Review that wrote notes reads "Review done, N suggestions, M notes" and offers
+  **Show notes**, which opens the list.
+
 ## States
 - **Loaded**: as in the image.
 - **Loading**: the tree shows skeleton rows, and the page shows `AppUi::Skeleton::WikiArticle`.

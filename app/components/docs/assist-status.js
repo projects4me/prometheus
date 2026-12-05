@@ -14,6 +14,8 @@ const ICONS = { open: 'refresh', done: 'check', stopped: 'ban', failed: 'exclama
  *
  * - `@request` ({id, kind, status, reason}) from the doc-assist service
  * - `@suggestions` (Number) the suggestions in the doc that came from this request
+ * - `@notes` (Number) the review notes in the doc that came from this request
+ * - `@onShowNotes` (Function, optional) opens the Review notes list; a finished Review with notes offers it
  *
  * @class DocsAssistStatusComponent
  * @namespace Prometheus.Components
@@ -38,10 +40,16 @@ export default class DocsAssistStatusComponent extends Component {
     return this.state !== 'open';
   }
 
+  /** Whether this is a finished Review that wrote notes */
+  get hasNotes() {
+    return this.args.request.kind === 'review' && this.state === 'done' && (this.args.notes ?? 0) > 0;
+  }
+
   get text() {
     let { kind, reason } = this.args.request;
-    let key = `components.docs.assistStatus.${kind === 'review' ? 'review' : 'ask'}.${this.state}`;
-    return this.intl.t(key, { count: this.args.suggestions ?? 0, reason: this.reason(reason) });
+    let state = this.hasNotes ? 'doneWithNotes' : this.state;
+    let key = `components.docs.assistStatus.${kind === 'review' ? 'review' : 'ask'}.${state}`;
+    return this.intl.t(key, { count: this.args.suggestions ?? 0, notes: this.args.notes ?? 0, reason: this.reason(reason) });
   }
 
   /** The readable reason of a failure; unknown reasons fall back to the generic one. */

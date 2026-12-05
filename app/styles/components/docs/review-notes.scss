@@ -1,0 +1,96 @@
+// Clio's review notes. In the paper (utils/docs/note-decorations.js): a noted block gets an edge in its note's
+// severity colour, drawn in the gutter so the text does not move, and the quoted text is underlined.
+// Docs::ReviewNotes and Docs::ReviewNote: the Review notes list of the doc page's pane and phone sheet.
+.docs-editor__content {
+  .docs-note-block {
+    border-left: var(--p4m-border-width-3) solid var(--p4m-color-info);
+    margin-left: calc(-1 * (var(--p4m-border-width-3) + var(--p4m-space-8)));
+    padding-left: var(--p4m-space-8);
+
+    &--warning {
+      border-left-color: var(--p4m-color-warning);
+    }
+  }
+
+  .docs-note-quote {
+    cursor: pointer;
+    text-decoration: underline wavy var(--p4m-color-info);
+    text-decoration-skip-ink: none;
+    text-underline-offset: var(--p4m-space-3);
+
+    &--warning {
+      text-decoration-color: var(--p4m-color-warning);
+    }
+  }
+}
+
+.docs-review-notes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--p4m-space-16);
+  padding: var(--p4m-space-12);
+}
+
+.docs-review-notes__title {
+  color: var(--p4m-color-text-muted);
+  font-size: var(--p4m-font-size-sm);
+  font-weight: var(--p4m-font-weight-section);
+  margin: 0 0 var(--p4m-space-8);
+}
+
+.docs-review-notes__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--p4m-space-8);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.docs-review-note {
+  background: var(--p4m-color-surface);
+  border: var(--p4m-border-width-1) solid var(--p4m-color-border);
+  border-left: var(--p4m-border-width-3) solid var(--p4m-color-info);
+  border-radius: var(--p4m-radius-card);
+  display: flex;
+  flex-direction: column;
+  gap: var(--p4m-space-6);
+  padding: var(--p4m-space-8) var(--p4m-space-12);
+
+  &--warning {
+    border-left-color: var(--p4m-color-warning);
+  }
+
+  &--selected {
+    background: var(--p4m-color-surface-hover);
+    border-bottom-color: var(--p4m-color-border-strong);
+    border-right-color: var(--p4m-color-border-strong);
+    border-top-color: var(--p4m-color-border-strong);
+  }
+}
+
+.docs-review-note__head {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--p4m-space-6);
+}
+
+.docs-review-note__byline,
+.docs-review-note__time {
+  color: var(--p4m-color-text-muted);
+  font-size: var(--p4m-font-size-sm);
+  overflow-wrap: anywhere;
+}
+
+.docs-review-note__text {
+  margin: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.docs-review-note__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--p4m-space-4);
+}

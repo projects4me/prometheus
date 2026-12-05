@@ -386,8 +386,30 @@
           "generic": "Clio could not take this request."
         }
       },
+      "reviewNotes": {
+        "empty": "No review notes. Choose Review to have Clio check this doc.",
+        "byline": "{author} · asked by {asker}",
+        "show": "Show in doc",
+        "resolve": "Resolve",
+        "dismiss": "Dismiss",
+        "clear": "Clear",
+        "severity": {
+          "warning": "Warning",
+          "info": "Info"
+        },
+        "states": {
+          "resolved": "Resolved",
+          "dismissed": "Dismissed"
+        },
+        "groups": {
+          "open": "Open ({count})",
+          "orphaned": "Orphaned: the block was deleted ({count})",
+          "closed": "Resolved and dismissed ({count})"
+        }
+      },
       "assistStatus": {
         "dismiss": "Dismiss",
+        "showNotes": "Show notes",
         "ask": {
           "open": "Ask: Clio is working…",
           "done": "Ask done",
@@ -397,6 +419,7 @@
         "review": {
           "open": "Review: Clio is working…",
           "done": "{count, plural, =0 {Review done, no suggestions} one {Review done, # suggestion} other {Review done, # suggestions}}",
+          "doneWithNotes": "{count, plural, =0 {Review done, no suggestions} one {Review done, # suggestion} other {Review done, # suggestions}}, {notes, plural, one {# note} other {# notes}}",
           "stopped": "Review stopped",
           "failed": "Review failed: {reason}"
         },
@@ -1671,6 +1694,10 @@
           "locked": "Locked",
           "unlocked": "Not locked",
           "pageActions": "Page actions",
+          "notes": {
+            "button": "{count, plural, =0 {Review notes} other {Review notes (#)}}",
+            "title": "Review notes"
+          },
           "tags": {
             "edit": "Edit tags",
             "modalTitle": "Tags of {title}"

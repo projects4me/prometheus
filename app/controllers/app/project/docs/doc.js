@@ -11,7 +11,8 @@ import UnloadGuard from 'prometheus/utils/docs/unload-guard';
 import { deriveSaveStatus } from 'prometheus/utils/docs/save-status';
 
 /**
- * The page state kept in the URL: History open (`?history=1`) and the History filter (`?versions=named`)
+ * The page state kept in the URL: History open (`?history=1`), the History filter (`?versions=named`) and Review notes
+ * open (`?notes=1`)
  *
  * @property URL_PARAMS
  * @type Object
@@ -20,7 +21,8 @@ export const URL_PARAMS = {
     history: { default: '', type: 'string' },
     versions: { default: 'all', type: 'string' },
     version: { default: '', type: 'string' },
-    compare: { default: '', type: 'string' }
+    compare: { default: '', type: 'string' },
+    notes: { default: '', type: 'string' }
 };
 
 /**
@@ -51,11 +53,13 @@ export default class AppProjectDocsDocController extends Controller {
 
     @service docCollab;
 
+    @service docNotes;
+
     @service currentUser;
 
     @controller('app.project.docs') docsController;
 
-    queryParams = ['history', 'versions', 'version', 'compare'];
+    queryParams = ['history', 'versions', 'version', 'compare', 'notes'];
 
     /** '1' while the History pane is open */
     @tracked history = '';
@@ -71,6 +75,15 @@ export default class AppProjectDocsDocController extends Controller {
 
     /** The other side of the compare: `current` or a version id, empty when not comparing */
     @tracked compare = '';
+
+    /** '1' while the Review notes pane is open */
+    @tracked notes = '';
+
+    /** The id of the note picked in the paper, shown selected in the Review notes list */
+    @tracked selectedNoteId = null;
+
+    /** The note whose block the paper puts in view: `{ id }`, a new object for every Show */
+    @tracked noteFocus = null;
 
     urlState = new UrlState(this, { schema: URL_PARAMS, routeName: 'app.project.docs.doc' });
 
@@ -98,6 +111,25 @@ export default class AppProjectDocsDocController extends Controller {
 
     get historyCount() {
         return this.versionCount || null;
+    }
+
+    /** Whether Review notes can show: the doc has a collab server, whose Y.Doc holds the notes */
+    get canSeeNotes() {
+        return this.docCollab.available;
+    }
+
+    get isNotesOpen() {
+        return this.notes === '1' && this.canSeeNotes;
+    }
+
+    /** The notes a person still has to act on (open and orphaned), for the button and the pane */
+    get notesCount() {
+        return this.docNotes.pendingCount || null;
+    }
+
+    /** Whether the person may resolve and dismiss notes: the same rule as editing the body */
+    get canActOnNotes() {
+        return this.showEditor && this.canEditBody;
     }
 
     /** Whether the Name this version modal is open */
@@ -239,6 +271,8 @@ export default class AppProjectDocsDocController extends Controller {
         this.deletedDisposer?.();
         this.deletedDisposer = this.docCollab.on('deleted', () => this.collabDeleted());
         this.unloadGuard.start();
+        this.selectedNoteId = null;
+        this.noteFocus = null;
         let docId = this.model?.doc?.id;
         if (docId && this.docCollab.available) {
             this.docCollab.open(String(docId));
@@ -436,7 +470,77 @@ export default class AppProjectDocsDocController extends Controller {
 
     @action
     toggleHistory() {
-        this.urlState.set({ history: this.isHistoryOpen ? '' : '1' });
+        // a phone shows one sheet at a time
+        this.urlState.set(this.isHistoryOpen ? { history: '' } : { history: '1', ...(this.viewport.isPhone ? { notes: '' } : {}) });
+    }
+
+    @action
+    toggleNotes() {
+        if (this.isNotesOpen) {
+            this.closeNotes();
+        } else {
+            this.openNotes();
+        }
+    }
+
+    @action
+    openNotes() {
+        this.urlState.set({ notes: '1', ...(this.viewport.isPhone ? { history: '', version: '', compare: '' } : {}) });
+    }
+
+    @action
+    closeNotes() {
+        this.selectedNoteId = null;
+        this.urlState.set({ notes: '' });
+    }
+
+    /**
+     * A note picked in the paper: Review notes opens with it selected
+     *
+     * @method selectNote
+     * @param {String} id
+     */
+    @action
+    selectNote(id) {
+        if (this.isDestroying || this.isDestroyed) {
+            return;
+        }
+        this.selectedNoteId = id;
+        if (!this.isNotesOpen) {
+            this.openNotes();
+        }
+    }
+
+    /**
+     * Show in the list: the paper puts the note's block in view; a phone closes the sheet first
+     *
+     * @method showNote
+     * @param {String} id
+     */
+    @action
+    showNote(id) {
+        if (this.isDestroying || this.isDestroyed) {
+            return;
+        }
+        this.selectedNoteId = id;
+        if (this.viewport.isPhone) {
+            this.urlState.set({ notes: '' });
+        }
+        this.noteFocus = { id };
+    }
+
+    @action
+    resolveNote(id) {
+        if (this.canActOnNotes) {
+            this.docNotes.resolve(id);
+        }
+    }
+
+    @action
+    dismissNote(id) {
+        if (this.canActOnNotes) {
+            this.docNotes.dismiss(id);
+        }
     }
 
     @action
