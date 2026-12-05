@@ -180,6 +180,15 @@
     border-radius: var(--p4m-radius-3);
   }
 
+  &__file-thumb-button {
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    line-height: 0;
+    border-radius: var(--p4m-radius-3);
+  }
+
   &__file-name {
     justify-content: flex-start;
     text-align: left;
