@@ -152,6 +152,18 @@ The page uses the full content width with no padding: an [AppUi::SplitView](../.
 - **Error**: tree error with Retry in the Pages pane; page error with Retry in the Page pane.
 - **Comments empty**: "No comments. Select text to comment on it."
 - **Read-only** (no `wiki.update`): no Edit / View control and no format buttons.
+- **Clio suggestions** (`app/styles/components/docs/suggestions.scss`, aprom-5406): a suggestion never reads as
+  accepted doc text.
+  - Inline: inserted text is underlined in `--p4m-color-success` on `--p4m-color-success-bg`; deleted text is
+    struck through in `--p4m-color-text-muted`.
+  - Proposed block: a framed card, in the editor and in the read-only body alike. An insert is tinted
+    `--p4m-color-success-bg` with a `--p4m-color-success` frame; a delete is tinted `--p4m-color-danger-bg` with a
+    `--p4m-color-danger` frame and struck-through, muted content. The left edge is 4px, the rest of the frame 1px,
+    so the kind shows by colour and by the strike-through, and dark mode follows from the tokens.
+  - The header ("Clio suggests adding / removing · Asked by …") sits above the content and the reason below it.
+  - Actions (Accept, Edit for an insert, Reject; Stop while streaming) sit under the content and stick to the bottom
+    of the scroll area while any part of the block is in view, so a long block keeps them reachable. They wrap on a
+    phone, where the buttons take the 44px tap size. A read-only editor hides them.
 
 ## Phone and tablet
 - **≤ 860px**:
