@@ -34,7 +34,8 @@ const BUTTONS = [
  *   buttons) and the heading level
  * - `@onAsk` (Function) Ask Clio was clicked; called with the button element, to anchor the popover on
  * - `@onReview` (Function) Review was clicked
- * - `@chips` (Array, optional) the Clio requests to show as status chips: `{ request, suggestions }`
+ * - `@chips` (Array, optional) the Clio requests to show as status chips: `{ request, suggestions, notes }`
+ * - `@onShowNotes` (Function, optional) opens the Review notes list, from a finished Review's chip
  * - `@refusal` (String, optional) the message of a refused Clio request, shown as a callout under the buttons
  * - `@onDismissRefusal` (Function, optional) the callout's dismiss
  *

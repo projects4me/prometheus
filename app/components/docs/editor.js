@@ -10,6 +10,7 @@ import { tracked } from '@glimmer/tracking';
 import { Editor } from '@tiptap/core';
 import { selectionBlockIds } from 'prometheus/utils/docs/selection-blocks';
 import { countSuggestions } from 'prometheus/utils/docs/count-suggestions';
+import { countNotes } from 'prometheus/utils/docs/review-notes';
 import { docEditorExtensions } from 'prometheus/utils/docs/editor-extensions';
 import {
   acceptSuggestion,
@@ -34,6 +35,9 @@ const MARK_SELECTOR = 'ins[data-suggestion-id], del[data-suggestion-id]';
  * - `@docId` and `@projectId` (String) the doc Ask Clio and Review make requests on
  * - `@onSuggestionRejected` (Function, optional) called with `(suggestionId, reason)` after a person rejects a
  *   suggestion; `reason` is '' when none was given (Stop gives none)
+ * - `@onNoteSelect` (Function, optional) called with a note id when the person clicks a note's quoted text
+ * - `@onShowNotes` (Function, optional) opens the Review notes list, from a finished Review's chip
+ * - `@noteFocus` (Object, optional) `{ id }`: puts that note's block in view; a new object puts it in view again
  *
  * @class DocsEditorComponent
  * @namespace Prometheus.Components
@@ -80,6 +84,16 @@ export default class DocsEditorComponent extends Component {
    * @private
    */
   @service docAssist;
+
+  /**
+   * The doc's review notes, for the notes count of a Review's chip.
+   *
+   * @property docNotes
+   * @type Ember.Service
+   * @for DocsEditorComponent
+   * @private
+   */
+  @service docNotes;
 
   /**
    * Renewed on every transaction, so the suggestion counts of the chips follow the doc.
@@ -224,6 +238,8 @@ export default class DocsEditorComponent extends Component {
         intl: this.intl,
         resolveName: (id) => this.store.peekRecord('user', id)?.name ?? '',
         decide: (kind, id) => this.decide(kind, id),
+      }, {
+        onSelect: (id) => this.args.onNoteSelect?.(id),
       }),
       editable: this.args.editable === true,
       editorProps: {
@@ -337,9 +353,11 @@ export default class DocsEditorComponent extends Component {
   get assistChips() {
     void this.revision;
     let doc = this.editor?.state?.doc;
+    let notes = this.docNotes.notes;
     return this.docAssist.requests.map((request) => ({
       request,
       suggestions: doc && request.kind === 'review' ? countSuggestions(doc, request.id) : 0,
+      notes: request.kind === 'review' ? countNotes(notes, request.id) : 0,
     }));
   }
 
@@ -670,6 +688,25 @@ export default class DocsEditorComponent extends Component {
     if (!this.isDestroying && !this.isDestroyed && this.popover) {
       this.popover = null;
     }
+  }
+
+  /**
+   * Follows a change of `@noteFocus`: the block of the note scrolls into view.
+   *
+   * @method focusNote
+   * @param {Object|null} focus `{ id }`
+   * @return {void}
+   * @public
+   */
+  @action
+  focusNote(focus) {
+    if (!focus?.id || !this.element) {
+      return;
+    }
+    let block = [...this.element.querySelectorAll('[data-note-ids]')].find((element) =>
+      element.getAttribute('data-note-ids').split(' ').includes(focus.id),
+    );
+    block?.scrollIntoView({ block: 'center' });
   }
 
   /**

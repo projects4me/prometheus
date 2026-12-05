@@ -33,6 +33,9 @@
       <AccessControl @aclContext="docversion.read">
         <AppUi::Button @variant="ghost" @size="sm" @icon="history" aria-pressed={{if this.isHistoryOpen "true" "false"}} @onClick={{this.toggleHistory}} data-test-docs-history-toggle>{{t "views.app.docs.doc.history.button"}}</AppUi::Button>
       </AccessControl>
+      {{#if this.canSeeNotes}}
+        <AppUi::Button @variant="ghost" @size="sm" @icon="comment-o" aria-pressed={{if this.isNotesOpen "true" "false"}} @onClick={{this.toggleNotes}} data-test-docs-notes-toggle>{{t "views.app.docs.doc.notes.button" count=(or this.notesCount 0)}}</AppUi::Button>
+      {{/if}}
       <AccessControl @aclContext="doc.update">
         <AppUi::Button @variant="ghost" @size="sm" @iconOnly={{true}} @icon="ellipsis-v" aria-label={{t "views.app.docs.doc.pageActions"}} title={{t "views.app.docs.doc.pageActions"}} @onClick={{this.openSettings}} data-test-docs-page-actions />
       </AccessControl>
@@ -84,7 +87,7 @@
                 <span class="docs-doc__edited">{{t "views.app.docs.doc.edited" time=(format-date-time date=this.doc.dateModified humanize=true)}}</span>
               </div>
               {{#if this.showEditor}}
-                <Docs::Editor @ydoc={{this.docCollab.ydoc}} @docId={{this.doc.id}} @projectId={{this.doc.projectId}} @editable={{this.canEditBody}} @onSuggestionRejected={{this.suggestionRejected}} />
+                <Docs::Editor @ydoc={{this.docCollab.ydoc}} @docId={{this.doc.id}} @projectId={{this.doc.projectId}} @editable={{this.canEditBody}} @onSuggestionRejected={{this.suggestionRejected}} @onNoteSelect={{this.selectNote}} @onShowNotes={{this.openNotes}} @noteFocus={{this.noteFocus}} />
               {{else if this.html}}
                 <div class="docs-doc__body" data-test-docs-body>{{sanitize-html this.html}}</div>
               {{else}}
@@ -106,6 +109,13 @@
             </:body>
           </split.pane>
         {{/if}}
+        {{#if (and this.isNotesOpen (not this.viewport.isPhone))}}
+          <split.pane @key="notes" @label={{t "views.app.docs.doc.notes.title"}} @icon="comment-o" @count={{this.notesCount}} @width={{320}} @minWidth={{260}} @maxWidth={{480}} data-test-docs-notes>
+            <:body>
+              <Docs::ReviewNotes @groups={{this.docNotes.groups}} @selectedId={{this.selectedNoteId}} @canAct={{this.canActOnNotes}} @onResolve={{this.resolveNote}} @onDismiss={{this.dismissNote}} @onShow={{this.showNote}} />
+            </:body>
+          </split.pane>
+        {{/if}}
       </AppUi::SplitView>
     </div>
     {{#if (and this.isHistoryOpen this.viewport.isPhone)}}
@@ -116,6 +126,11 @@
           </div>
         {{/if}}
         {{#each (array this.versionsKey) key="@identity"}}<AppUi::VersionList @docId={{this.doc.id}} @filter={{this.versions}} @selectedId={{this.selectedVersionId}} @onFilter={{this.setVersionFilter}} @onSelect={{this.selectVersion}} @onLoaded={{this.versionsLoaded}} />{{/each}}
+      </AppUi::Modal>
+    {{/if}}
+    {{#if (and this.isNotesOpen this.viewport.isPhone)}}
+      <AppUi::Modal @title="views.app.docs.doc.notes.title" @size="lg" @closeLabel="global.form.close" @onClose={{this.closeNotes}} data-test-docs-notes-sheet>
+        <Docs::ReviewNotes @groups={{this.docNotes.groups}} @selectedId={{this.selectedNoteId}} @canAct={{this.canActOnNotes}} @onResolve={{this.resolveNote}} @onDismiss={{this.dismissNote}} @onShow={{this.showNote}} />
       </AppUi::Modal>
     {{/if}}
   {{/if}}
