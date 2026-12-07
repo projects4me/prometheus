@@ -268,7 +268,7 @@
                             <:button><AppUi::Icon @name="ellipsis-v" /></:button>
                             <:content>
                               <button type="button" {{on "click" (fn this.showEditLogDialog timelog)}}>{{t "global.form.edit"}}</button>
-                              <button type="button" {{on "click" (fn this.deleteLog timelog)}}>{{t "global.form.delete"}}</button>
+                              <button type="button" {{on "click" (fn this.askDeleteLog timelog)}}>{{t "global.form.delete"}}</button>
                             </:content>
                           </AppUi::Dropdown>
                           <AppUi::Avatar @user={{hash id=timelog.createdUser name=timelog.createdUserName}} @size="m" />
@@ -299,7 +299,7 @@
                             <:button><AppUi::Icon @name="ellipsis-v" /></:button>
                             <:content>
                               <button type="button" {{on "click" (fn this.showEditEstimateDialog timelog)}}>{{t "global.form.edit"}}</button>
-                              <button type="button" {{on "click" (fn this.deleteLog timelog)}}>{{t "global.form.delete"}}</button>
+                              <button type="button" {{on "click" (fn this.askDeleteLog timelog)}}>{{t "global.form.delete"}}</button>
                             </:content>
                           </AppUi::Dropdown>
                           <AppUi::Avatar @user={{hash id=timelog.createdUser name=timelog.createdUserName}} @size="m" />
@@ -490,6 +490,19 @@
                 </li>
               {{/each}}
             </ul>
+            {{#if this.logToDelete}}
+              <AppUi::Modal
+                  @tone="danger"
+                  @size="sm"
+                  @title="views.app.issue.detail.timelog.deleteTitle"
+                  @text="views.app.issue.detail.timelog.deleteText"
+                  @textParams={{this.logToDeleteParams}}
+                  @closeLabel="global.form.cancel"
+                  @confirmLabel="views.app.issue.detail.timelog.deleteConfirm"
+                  @confirm={{this.confirmDeleteLog}}
+                  @onClose={{this.cancelDeleteLog}}
+                  data-test-delete-log-dialog />
+            {{/if}}
             {{#if this.fileToDelete}}
               <AppUi::Modal
                   @tone="danger"

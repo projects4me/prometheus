@@ -611,38 +611,82 @@ export default class IssueIssueDetailsComponent extends AppComponent {
 
 
     /**
-     * This function is used to delete logged or estimated time
+     * The logged or estimated time entry the delete dialog is about
      *
-     * @method deleteLog
-     * @public
+     * @property logToDelete
+     * @type Object
      */
-    @action deleteLog(log) {
-        Logger.debug('Prometheus.Controllers.App.Project.Issue.Create::deleteLog');
-        let _self = this;
-        let intl = _self.intl;
+    @tracked logToDelete = null;
 
-        this.toasts.show({
-            text: intl.t("global.form.deletecicked").toString(),
-            kind: 'info',
-            actionLabel: intl.t("global.form.confirmcancel").toString(),
-            onAction: () => {
-                log.deleteRecord();
-                log.save().then(() => {
-                    this.toasts.show({
-                        text: intl.t("global.form.deleted"),
-                        kind: 'success',
-                        duration: 3000
-                    });
-                }).catch(() => {
-                    log.rollbackAttributes();
-                    this.toasts.show({
-                        text: intl.t("global.oops"),
-                        kind: 'error'
-                    });
-                });
+    /**
+     * Text parameters of the delete dialog: the duration and who logged the entry
+     *
+     * @property logToDeleteParams
+     * @type Object
+     */
+    get logToDeleteParams() {
+        let log = this.logToDelete;
+        if (!log) {
+            return {};
+        }
+        let intl = this.intl;
+        let duration = [
+            [log.days, 'd'],
+            [log.hours, 'h'],
+            [log.minutes, 'm'],
+        ]
+            .filter(([amount]) => amount > 0)
+            .map(([amount, unit]) => `${amount}${intl.t(`views.app.issue.detail.timelog.${unit}`)}`)
+            .join(' ');
+        return { duration: duration || `0${intl.t('views.app.issue.detail.timelog.m')}`, user: log.createdUserName };
+    }
+
+    /**
+     * Ask for confirmation to delete a logged or estimated time entry
+     *
+     * @method askDeleteLog
+     * @param {Object} log The time entry
+     */
+    @action askDeleteLog(log) {
+        this.logToDelete = log;
+    }
+
+    /**
+     * Close the delete dialog without deleting anything
+     *
+     * @method cancelDeleteLog
+     */
+    @action cancelDeleteLog() {
+        this.logToDelete = null;
+    }
+
+    /**
+     * Delete the entry the dialog asks about. Resolves true when it is deleted (the dialog closes) and false when
+     * the delete fails (the entry is restored and the dialog stays open).
+     *
+     * @method confirmDeleteLog
+     * @returns {Promise<Boolean>}
+     */
+    @action async confirmDeleteLog() {
+        let log = this.logToDelete;
+        if (!log) {
+            return false;
+        }
+        try {
+            log.deleteRecord();
+            await log.save();
+        } catch (error) {
+            Logger.debug(error);
+            log.rollbackAttributes();
+            if (!isDestroying(this) && !isDestroyed(this)) {
+                this.toasts.show({ text: this.intl.t('views.app.issue.detail.timelog.deletefailed'), kind: 'error' });
             }
-        });
-        Logger.debug('-Prometheus.Controllers.App.Project.Issue.Create::deleteLog');
+            return false;
+        }
+        if (!isDestroying(this) && !isDestroyed(this)) {
+            this.toasts.show({ text: this.intl.t('global.form.deleted'), kind: 'success', duration: 3000 });
+        }
+        return true;
     }
 
     /**
