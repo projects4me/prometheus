@@ -4,7 +4,7 @@ import { task, timeout } from 'ember-concurrency';
 import { tracked } from '@glimmer/tracking';
 import AppComponent from 'prometheus/components/app';
 import RSVP from 'rsvp';
-import { associateDestroyableChild } from '@ember/destroyable';
+import { associateDestroyableChild, isDestroying, isDestroyed } from '@ember/destroyable';
 import { issueStatusLabel } from 'prometheus/utils/issue-status/label';
 import IssueAttachmentQueue from 'prometheus/utils/upload/issue-attachment-queue';
 
@@ -29,6 +29,15 @@ export default class IssueIssueDetailsComponent extends AppComponent {
      * @private
      */
     @tracked previewedFile = null;
+
+    /**
+     * The file the delete confirm dialog is open for, null when it is closed
+     *
+     * @property fileToDelete
+     * @type Object
+     * @public
+     */
+    @tracked fileToDelete = null;
 
     /**
      * Bumped when the issue's links change, so the blocked by label reloads
@@ -403,39 +412,55 @@ export default class IssueIssueDetailsComponent extends AppComponent {
     }
 
     /**
-     * This function is used to handle the deletion of a file
+     * Ask for confirmation to delete a file: sets the file the delete dialog is about
      *
-     * @param file
+     * @method deleteFile
+     * @param {Object} file The file to delete
      */
     @action deleteFile(file) {
         Logger.debug('IssueIssueDetailsComponent->deleteFile');
-        let _self = this;
+        this.fileToDelete = file;
+    }
 
-        let deleting = this.toasts.show({
-            text: _self.intl.t("views.app.issue.detail.file.delete", { name: file.get('name') }),
-            kind: 'info',
-            actionLabel: _self.intl.t("views.app.issue.detail.file.confirmdelete").toString(),
-            onAction: function () {
-                // First remove from the relationship
-                removeRecord(_self.issue.get('files'), file);
+    /**
+     * Close the delete dialog without deleting anything
+     *
+     * @method cancelDeleteFile
+     */
+    @action cancelDeleteFile() {
+        this.fileToDelete = null;
+    }
 
-                // Then destroy the record
-                file.destroyRecord().then(function () {
-                    deleting.update({
-                        text: _self.intl.t("views.app.issue.detail.file.deleted"),
-                        kind: 'success',
-                        duration: 3000
-                    });
-                }).catch(() => {
-                    // If destroy fails, add the file back to the relationship
-                    pushRecords(_self.issue.get('files'), [file]);
-                    deleting.update({
-                        text: _self.intl.t("views.app.issue.detail.file.deletefailed"),
-                        kind: 'error'
-                    });
-                });
+    /**
+     * Delete the file the dialog asks about. Resolves true when it is deleted (the dialog closes) and false when
+     * the delete fails (the file is listed again and the dialog stays open).
+     *
+     * @method confirmDeleteFile
+     * @returns {Promise<Boolean>}
+     */
+    @action async confirmDeleteFile() {
+        let file = this.fileToDelete;
+        if (!file) {
+            return false;
+        }
+        let files = this.issue.get('files');
+
+        // First remove from the relationship, then destroy the record
+        removeRecord(files, file);
+        try {
+            await file.destroyRecord();
+        } catch (error) {
+            Logger.debug(error);
+            pushRecords(this.issue.get('files'), [file]);
+            if (!isDestroying(this) && !isDestroyed(this)) {
+                this.toasts.show({ text: this.intl.t('views.app.issue.detail.file.deletefailed'), kind: 'error' });
             }
-        });
+            return false;
+        }
+        if (!isDestroying(this) && !isDestroyed(this)) {
+            this.toasts.show({ text: this.intl.t('views.app.issue.detail.file.deleted'), kind: 'success', duration: 3000 });
+        }
+        return true;
     }
 
     /**
