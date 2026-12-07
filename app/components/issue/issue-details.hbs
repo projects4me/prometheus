@@ -490,6 +490,19 @@
                 </li>
               {{/each}}
             </ul>
+            {{#if this.fileToDelete}}
+              <AppUi::Modal
+                  @tone="danger"
+                  @size="sm"
+                  @title="views.app.issue.detail.file.deleteTitle"
+                  @text="views.app.issue.detail.file.delete"
+                  @textParams={{hash name=this.fileToDelete.name}}
+                  @closeLabel="global.form.cancel"
+                  @confirmLabel="views.app.issue.detail.file.deleteConfirm"
+                  @confirm={{this.confirmDeleteFile}}
+                  @onClose={{this.cancelDeleteFile}}
+                  data-test-delete-file-dialog />
+            {{/if}}
             {{#if this.previewedFile}}
               <Issue::FilePreview @file={{this.previewedFile}} @onClose={{this.closePreview}} @onDownload={{this.downloadFile}} />
             {{/if}}
