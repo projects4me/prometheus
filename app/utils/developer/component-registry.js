@@ -51,6 +51,16 @@ export const ENTRIES = [
         doc: 'app-ui-dotted-add-button.md'
     },
     {
+        name: 'segmented',
+        label: 'Segmented',
+        group: 'Actions',
+        status: 'stable',
+        summary: 'AppUi::Segmented, a switch between two or more options, such as the Threads Project and People views.',
+        usedIn: [],
+        demo: 'developer/demos/segmented',
+        doc: 'app-ui-segmented.md'
+    },
+    {
         name: 'quick-list',
         label: 'QuickList',
         group: 'Lists',

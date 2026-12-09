@@ -21,6 +21,7 @@ Build screens only from these. If a screen needs something none of them does, as
 | [Button group and segmented control](button-group-and-segmented-control.md) | `.btn-group`, `.seg` | Restyle |
 | [Dropdown](dropdown.md) | `AppUi::Dropdown` | Restyle |
 | [Dotted add button](dotted-add-button.md) | `AppUi::DottedAddButton` | Restyle |
+| [Segmented](segmented.md) | `AppUi::Segmented` | New |
 | [Blocked-by label](blocked-by-label.md) | `Issue::BlockedByLabel`, `Issue::BlockedByTag` | Restyle |
 | [Interval selector](interval-selector.md) | `IntervalSelector` | Keep |
 

@@ -1,0 +1,14 @@
+{
+  "name": "AppUi::Segmented",
+  "component": "app-ui/segmented",
+  "doc": "app-ui-segmented.md",
+  "description": "A switch between two or more options as a bordered radiogroup row; an option with a route renders as a link.",
+  "arguments": {
+    "options": { "type": "array", "required": true, "description": "Objects with value, label, optional icon and optional route" },
+    "value": { "type": "string", "required": false, "description": "The value of the selected option" }
+  },
+  "events": {
+    "onChange": { "payload": [{ "name": "value", "type": "string" }], "description": "Called with the value of the option chosen" }
+  },
+  "blocks": {}
+}
