@@ -1,0 +1,61 @@
+// AppUi::Segmented: a switch between two or more options. A bordered row of options with square edges; the
+// selected option sits on the muted surface. Taps are 44px at 860px and below.
+.app-ui-segmented {
+  display: inline-flex;
+  align-items: stretch;
+  max-width: 100%;
+  border: 1px solid var(--p4m-color-border-strong);
+  border-radius: 0;
+  background: var(--p4m-color-surface);
+
+  .app-ui-segmented__option {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--p4m-space-6);
+    box-sizing: border-box;
+    min-height: var(--p4m-tap-sm);
+    padding: 0 var(--p4m-space-12);
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: var(--p4m-color-text-muted);
+    font: inherit;
+    text-decoration: none;
+    cursor: pointer;
+    transition:
+      background-color var(--p4m-duration-fast),
+      color var(--p4m-duration-fast);
+
+    & + .app-ui-segmented__option {
+      border-inline-start: 1px solid var(--p4m-color-border-strong);
+    }
+
+    &:hover {
+      color: var(--p4m-color-text);
+    }
+
+    &.is-selected {
+      background: var(--p4m-color-surface-muted);
+      color: var(--p4m-color-text);
+      font-weight: 600;
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--p4m-color-brand);
+      outline-offset: -2px;
+    }
+  }
+
+  @media (max-width: 860px) {
+    .app-ui-segmented__option {
+      min-height: 44px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .app-ui-segmented__option {
+      transition: none;
+    }
+  }
+}

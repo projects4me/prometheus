@@ -1,0 +1,24 @@
+{{! The keydown handler is the roving-focus keyboard support of the radiogroup; the icons are aria-hidden. }}
+{{! template-lint-disable no-invalid-interactive require-presentational-children }}
+<div class="app-ui-segmented" role="radiogroup" data-test-segmented {{on "keydown" this.onKeydown}} ...attributes>
+  {{#each @options as |option|}}
+    {{#if option.route}}
+      <LinkTo @route={{option.route}} class="app-ui-segmented__option {{if (eq option.value @value) "is-selected"}}"
+        role="radio" aria-checked={{if (eq option.value @value) "true" "false"}}
+        tabindex={{if (eq option.value this.focusValue) "0" "-1"}}
+        data-segmented-value={{option.value}} data-test-segmented-option>
+        {{#if option.icon}}<span class="app-ui-segmented__icon" aria-hidden="true"><AppUi::Icon @name={{option.icon}} /></span>{{/if}}
+        <span>{{option.label}}</span>
+      </LinkTo>
+    {{else}}
+      <button type="button" class="app-ui-segmented__option {{if (eq option.value @value) "is-selected"}}"
+        role="radio" aria-checked={{if (eq option.value @value) "true" "false"}}
+        tabindex={{if (eq option.value this.focusValue) "0" "-1"}}
+        data-segmented-value={{option.value}} data-test-segmented-option
+        {{on "click" (fn this.select option)}}>
+        {{#if option.icon}}<span class="app-ui-segmented__icon" aria-hidden="true"><AppUi::Icon @name={{option.icon}} /></span>{{/if}}
+        <span>{{option.label}}</span>
+      </button>
+    {{/if}}
+  {{/each}}
+</div>

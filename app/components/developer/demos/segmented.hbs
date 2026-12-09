@@ -1,0 +1,15 @@
+<Developer::EntryHeader @entry={{@entry}} />
+<Developer::Entry @onReset={{this.reset}}>
+  <:demo as |log|>
+    <h4>Two options with icons</h4>
+    <AppUi::Segmented @options={{this.options}} @value={{this.value}} @onChange={{fn this.change log "value"}} />
+    <h4>Three options</h4>
+    <AppUi::Segmented @options={{this.threeOptions}} @value={{this.range}} @onChange={{fn this.change log "range"}} />
+  </:demo>
+  <:controls>
+    <p>Arrow keys, Home and End move between the options and select one.</p>
+  </:controls>
+  <:docs>
+    <Developer::Docs @doc="app-ui-segmented.md" />
+  </:docs>
+</Developer::Entry>
