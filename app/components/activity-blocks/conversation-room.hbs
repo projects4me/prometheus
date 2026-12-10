@@ -1,0 +1,6 @@
+<AppUi::Icon @name="comments-o" class="app-ui-timeline__icon app-ui-timeline__icon--info" />
+
+<div class="app-ui-timeline__item">
+  <span class="app-ui-timeline__time" data-activity="dateCreated"><AppUi::Icon @name="clock-o" /> {{@activity.createdSince}} {{t "global.ago"}}</span>
+  <h3 class="app-ui-timeline__header" data-activity-sentence>{{t @activity.key user=@activity.params.user number=@activity.params.number from=@activity.params.from to=@activity.params.to}}</h3>
+</div>

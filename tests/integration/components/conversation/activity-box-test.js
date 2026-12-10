@@ -2,8 +2,7 @@ import { module, test } from 'qunit';
 import { setupRenderingTest } from 'ember-qunit';
 import { render, click } from '@ember/test-helpers';
 import { hbs } from 'ember-cli-htmlbars';
-import { buildActivityLines } from 'prometheus/utils/conversation/room-activity';
-import * as dates from 'prometheus/utils/date';
+import { buildActivityGroups } from 'prometheus/utils/conversation/room-activity';
 
 module('Integration | Component | conversation/activity-box', function (hooks) {
     setupRenderingTest(hooks);
@@ -52,10 +51,15 @@ module('Integration | Component | conversation/activity-box', function (hooks) {
         assert.dom('[data-activity-empty]').exists();
     });
 
-    test('the date is the time today and DD MMM before', function (assert) {
-        let today = dates.format(dates.now(), 'YYYY-MM-DD') + ' 09:30:00';
-        let [a, b] = buildActivityLines([activity(1, 'created', {}, today), activity(2, 'created', {}, '2020-03-04 10:00:00')], 'discussion');
-        assert.strictEqual(a.date, '09:30');
-        assert.strictEqual(b.date, '04 Mar');
+    test('activities are grouped by day, newest first, and rendered on the Timeline', async function (assert) {
+        let groups = buildActivityGroups([activity(1, 'created', {}, '2026-03-04 10:00:00'), activity(2, 'created', {}, '2026-03-04 09:00:00'), activity(3, 'created', {}, '2026-03-02 10:00:00')], 'discussion');
+        assert.deepEqual(Object.keys(groups), ['04 Mar 2026', '02 Mar 2026']);
+        assert.strictEqual(groups['04 Mar 2026'].length, 2);
+        this.set('activities', { hasMore: false, records: [activity(1, 'created', {}, '2026-03-04 10:00:00'), activity(3, 'created', {}, '2026-03-02 10:00:00')] });
+        await render(hbs`<Conversation::ActivityBox @activities={{this.activities}} @roomType="discussion" />`);
+        assert.dom('.app-ui-timeline__label').exists({ count: 2 });
+        assert.dom('[data-activity-sentence]').exists({ count: 2 });
+        assert.dom('[data-activity-sentence]').hasText(/\S/);
+        assert.dom('.thread-activities').doesNotExist();
     });
 });

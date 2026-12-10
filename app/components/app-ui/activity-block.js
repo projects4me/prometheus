@@ -44,6 +44,7 @@ export default class AppUiActivityBlockComponent extends Component {
     get activityBlockType() {
         let activity = this.args.activity;
         this.setActivityTime(activity);
+        if (activity.relatedTo === 'conversationroom') return 'conversation-room';
         let componentName = (activity.type == 'related') ? (`related-${activity.relatedActivity}`) :
             (this.relatedToList.includes(activity.relatedTo) ? `${activity.relatedTo}/${activity.type}` : 'index');
         return componentName;

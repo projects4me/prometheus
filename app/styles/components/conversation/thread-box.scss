@@ -135,21 +135,6 @@
   }
 }
 
-.thread-activities {
-  list-style: none;
-  margin: var(--p4m-space-0);
-  padding: var(--p4m-space-0);
-
-  li {
-    margin-bottom: var(--p4m-space-8);
-  }
-
-  &__date {
-    display: block;
-    color: var(--p4m-color-text-muted);
-  }
-}
-
 .edit-thread-form__field {
   margin-bottom: var(--p4m-space-15);
 }
