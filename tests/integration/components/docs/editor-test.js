@@ -7,7 +7,6 @@ import {
   find,
   render,
   settled,
-  waitUntil,
 } from '@ember/test-helpers';
 import { hbs } from 'ember-cli-htmlbars';
 import * as Y from 'yjs';
@@ -219,8 +218,6 @@ module('Integration | Component | docs/editor', function (hooks) {
     await fillIn('[data-field="docs-link-url"] input', 'https://example.com');
     await click('[data-btn="save"]');
     assert.dom(`${CONTENT} a`).hasAttribute('href', 'https://example.com');
-    // The dialog's close event arrives later and would close the next modal
-    await waitUntil(() => !find('[data-test-docs-link-modal]'));
 
     renderedEditor().chain().focus().selectAll().run();
     await click('[data-test-docs-format="link"]');
