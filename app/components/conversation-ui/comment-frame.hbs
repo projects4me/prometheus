@@ -11,10 +11,14 @@
           <Agent::UserTag @userId={{@userId}} @showSponsor={{true}} />
         </span>
       {{/if}}
-      <span class="conversation-ui-comment-frame__meta">
-        {{#if @date}}{{format-date-time date=@date}}{{/if}}
-        {{yield to="tools"}}
-      </span>
+      {{#if @date}}
+        <span class="conversation-ui-comment-frame__time">{{format-date-time date=@date}}</span>
+      {{/if}}
+      {{#if (has-block "tools")}}
+        <span class="conversation-ui-comment-frame__tools">
+          {{yield to="tools"}}
+        </span>
+      {{/if}}
     </div>
     {{yield to="body"}}
   </div>
