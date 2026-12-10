@@ -25,7 +25,8 @@ export default function (assert) {
             });
         })
         .when('User clicks on delete button of comment', async function () {
-            await click('[data-btn="delete"]');
+            await click('[data-comment-menu] [data-test-dropdown-trigger]');
+            await click('[data-comment-menu] [data-btn="delete"]');
         })
         .then('Conversation has $count comments', function (count) {
             assert.dom('.conversation-ui-comment-item').exists({ count: parseInt(count, 10) });

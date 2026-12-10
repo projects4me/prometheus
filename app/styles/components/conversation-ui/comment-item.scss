@@ -1,26 +1,22 @@
-// ConversationUi::CommentItem: the tool buttons of a comment and the delete confirmation's text.
+// ConversationUi::CommentItem: the ⋮ menu of a comment and the delete confirmation's text.
 .conversation-ui-comment-item {
-  &__tool {
-    // The components layer comes after base/, so these win over the button and .btn rules.
-    padding: var(--p4m-space-5);
-    outline: none;
-    border: none;
-    background: transparent;
-    color: var(--p4m-color-text-muted);
-    font-size: var(--p4m-font-size-12);
+  &__menu {
+    .app-ui-dropdown__trigger {
+      padding: var(--p4m-space-5);
+      border: none;
+      background: transparent;
+      color: var(--p4m-color-text-muted);
+      font-size: var(--p4m-font-size-12);
 
-    &:hover,
-    &:focus {
-      color: var(--p4m-color-text);
+      &:hover,
+      &:focus {
+        color: var(--p4m-color-text);
+      }
     }
 
-    i {
-      font-size: var(--p4m-font-size-14);
-    }
-
-    &--delete:hover i,
-    &--delete:focus i {
-      color: var(--p4m-color-danger);
+    .app-ui-dropdown__trigger [data-icon="caret-down"],
+    .app-ui-dropdown__trigger [data-icon="caret-up"] {
+      display: none;
     }
   }
 

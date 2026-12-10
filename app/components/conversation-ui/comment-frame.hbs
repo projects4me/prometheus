@@ -1,4 +1,4 @@
-<div class="conversation-ui-comment-frame" data-comment-id={{@commentId}} ...attributes>
+<div class="conversation-ui-comment-frame" id="comment-{{@commentId}}" data-comment-id={{@commentId}} ...attributes>
   {{#if @userId}}
     <AppUi::Avatar @user={{hash id=@userId name=@userName}} @size="s" />
   {{/if}}
@@ -12,7 +12,7 @@
         </span>
       {{/if}}
       {{#if @date}}
-        <span class="conversation-ui-comment-frame__time">{{format-date-time date=@date}}</span>
+        <span class="conversation-ui-comment-frame__time">{{format-date-time date=@date}}{{#if @edited}} · {{t "views.app.conversation.comment.edited"}}{{/if}}</span>
       {{/if}}
       {{#if (has-block "tools")}}
         <span class="conversation-ui-comment-frame__tools">
