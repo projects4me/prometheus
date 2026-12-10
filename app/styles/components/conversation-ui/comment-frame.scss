@@ -1,25 +1,13 @@
 // ConversationUi::CommentFrame: the frame of one comment (avatar, author, time, tools, body), shared by issue
 // comments, thread comments, idea messages and the dashboard's weekly conversations. ConversationUi::CommentList
-// is the list that holds the frames: it stripes them and keeps a divider under each one.
+// is the list that holds the frames: plain rows to the container's edges with a divider between them.
 .conversation-ui-comment-list {
-  padding: var(--p4m-space-10);
   border-top: var(--p4m-border-width-1) solid var(--p4m-color-border);
   background-color: var(--p4m-color-surface);
 
-  // A frame, or the wrapper of ConversationUi::CommentItem or ConversationUi::PendingComment around one.
-  > .conversation-ui-comment-frame:nth-child(even),
-  > :nth-child(even) > .conversation-ui-comment-frame {
-    background-color: var(--p4m-conversation-comment-even);
-  }
-
-  > .conversation-ui-comment-frame:nth-child(odd),
-  > :nth-child(odd) > .conversation-ui-comment-frame {
-    background-color: var(--p4m-conversation-comment-odd);
-  }
-
-  > .conversation-ui-comment-frame:nth-last-child(2),
-  > :nth-last-child(2) > .conversation-ui-comment-frame {
-    margin-bottom: var(--p4m-space-10);
+  // The divider sits between the rows, whether a row is a bare frame or a wrapper around one.
+  > * + * {
+    border-top: var(--p4m-border-width-1) solid var(--p4m-color-border);
   }
 }
 
@@ -28,14 +16,11 @@
   grid-template-columns: var(--p4m-space-30) minmax(0, 1fr);
   column-gap: var(--p4m-space-10);
   align-items: start;
-  padding: var(--p4m-space-8) var(--p4m-space-0);
-  border-bottom: var(--p4m-border-width-1) solid var(--p4m-color-border);
+  padding: var(--p4m-space-10) var(--p4m-space-12);
   overflow-wrap: anywhere;
 
   > .app-ui-avatar {
     grid-column: 1;
-    width: var(--p4m-space-30);
-    height: var(--p4m-space-30);
   }
 
   &__body {
@@ -47,7 +32,6 @@
   &__header {
     display: flex;
     align-items: baseline;
-    justify-content: space-between;
     gap: var(--p4m-space-8);
   }
 
@@ -68,9 +52,13 @@
     white-space: nowrap;
   }
 
-  &__meta {
+  &__tools {
     flex: none;
     margin-left: auto;
+  }
+
+  &__time {
+    flex: none;
     color: var(--p4m-color-text-muted);
     font-size: var(--p4m-font-size-12);
     font-weight: var(--p4m-font-weight-400);
