@@ -1,8 +1,5 @@
 {{!-- The comments of a discussion (oldest first, older pages on demand) and the reply box --}}
 <div class="conversation-ui-comment-list thread-comments" data-thread-comments>
-  <h5 class="thread-comments-heading" data-thread-comment-count>
-    {{@comments.length}}{{if @hasOlder "+"}} {{t "views.app.conversation.comments"}}
-  </h5>
   {{#if @hasOlder}}
     <AppUi::Button @variant="link" @onClick={{@onLoadOlder}} disabled={{@isLoading}} data-btn="load-older-comments">
       {{t "views.app.conversation.thread.loadOlder"}}
