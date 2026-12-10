@@ -29,12 +29,13 @@ export default function (assert) {
 		}).
 		then('The Activity box lists $count rows, newest first', async function (count) {
 			await openDetails();
-			assert.dom('[data-activity-box] [data-activity-row]').exists({ count: parseInt(count) });
+			assert.dom('[data-activity-box] [data-activity-sentence]').exists({ count: parseInt(count) });
 		}).
 		then('The Activity box row $index reads "$sentence"', async function (index, sentence) {
 			await openDetails();
-			assert.dom(`[data-activity-box] [data-activity-row]:nth-child(${index}) [data-activity-sentence]`).hasText(sentence);
-			assert.dom(`[data-activity-box] [data-activity-row]:nth-child(${index}) [data-activity-date]`).exists();
+			let rows = [...document.querySelectorAll('[data-activity-box] [data-activity-sentence]')];
+			assert.strictEqual(rows[parseInt(index) - 1]?.textContent.trim(), sentence);
+			assert.dom('[data-activity-box] .app-ui-timeline__label').exists();
 		}).
 		then('The Activity box has no Show more button', async function () {
 			await openDetails();

@@ -2,15 +2,10 @@
 <AppUi::Box @variant="danger" data-activity-box>
   <:header>{{t "views.app.conversation.thread.activity.title"}}</:header>
   <:body>
-    {{#if this.lines.length}}
-      <ul class="thread-activities">
-        {{#each this.lines as |line|}}
-          <li data-activity-row>
-            <small class="thread-activities__date" data-activity-date>{{line.date}}</small>
-            <span data-activity-sentence>{{t line.key user=line.params.user number=line.params.number from=line.params.from to=line.params.to}}</span>
-          </li>
-        {{/each}}
-      </ul>
+    {{#if this.hasActivities}}
+      <AppUi::Timeline @activities={{this.groups}} as |day|>
+        {{day}}
+      </AppUi::Timeline>
     {{else}}
       <p class="thread-box__muted" data-activity-empty>{{t "views.app.conversation.thread.activity.empty"}}</p>
     {{/if}}
