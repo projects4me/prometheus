@@ -5,6 +5,7 @@
 import { module, test } from 'qunit';
 import { setupRenderingTest } from 'ember-qunit';
 import { click, fillIn, render, settled, waitFor, waitUntil } from '@ember/test-helpers';
+import { hasPendingWaiters } from '@ember/test-waiters';
 import { hbs } from 'ember-cli-htmlbars';
 import AclStub from '../../stub-services/acl-stub';
 import { topmostModal } from 'prometheus/utils/ui/modal-stack';
@@ -57,6 +58,26 @@ module('Integration | Component | app-ui/modal', function (hooks) {
     };
 
     const waitClosed = (context, count = 1) => waitUntil(() => context.closed === count, { timeout: 2000 });
+
+    test('a click that closes the modal settles only after @onClose ran and the modal is gone', async function (assert) {
+        await renderModal(this);
+
+        await click(`${DIALOG} [data-btn="cancel"]`);
+
+        assert.strictEqual(this.closed, 1, '@onClose already ran when the click settled');
+        assert.dom(DIALOG).doesNotExist('the modal is gone');
+    });
+
+    test('a close holds a pending waiter until the close event ran', async function (assert) {
+        await renderModal(this);
+
+        dialog().querySelector('[data-btn="cancel"]').click();
+
+        assert.true(hasPendingWaiters(), 'a waiter is pending while the close is in flight');
+        await settled();
+        assert.false(hasPendingWaiters(), 'the waiter is released once the modal is closed');
+        assert.strictEqual(this.closed, 1, '@onClose ran');
+    });
 
     test('it opens as a modal when rendered and keeps the Bootstrap inner markup', async function (assert) {
         await renderModal(this);

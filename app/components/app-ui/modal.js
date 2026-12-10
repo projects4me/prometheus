@@ -8,8 +8,15 @@ import { action } from '@ember/object';
 import { guidFor } from '@ember/object/internals';
 import { isDestroying, isDestroyed } from '@ember/destroyable';
 import { modifier } from 'ember-modifier';
+import { buildWaiter } from '@ember/test-waiters';
 import { cancelOpen, openInOrder, pushModal, removeModal, topmostModal } from 'prometheus/utils/ui/modal-stack';
 import { placeToastLayer } from 'prometheus/utils/ui/toast-layer';
+
+/**
+ * Keeps `settled()` waiting from `dialog.close()` until the dialog's queued close event has run, so a test
+ * never acts while a closed modal is still rendered.
+ */
+const closeWaiter = buildWaiter('app-ui/modal:close');
 
 /**
  * Keep the toasts above the topmost open dialog (in the top layer with it), or back in `body` when none is open.
@@ -80,6 +87,15 @@ export default class AppUiModalComponent extends Component {
      * @private
      */
     opener = null;
+
+    /**
+     * The test-waiter token held from requestClose() until the dialog's close event ran
+     *
+     * @property closeToken
+     * @type Object
+     * @private
+     */
+    closeToken = null;
 
     /**
      * The dialog element, set once it is on the page
@@ -185,6 +201,7 @@ export default class AppUiModalComponent extends Component {
         });
 
         return () => {
+            this.endCloseWait();
             dialog.removeEventListener('cancel', onCancel);
             dialog.removeEventListener('close', onClose);
             dialog.removeEventListener('pointerdown', onPointerDown);
@@ -236,6 +253,7 @@ export default class AppUiModalComponent extends Component {
      * @private
      */
     handleClose() {
+        this.endCloseWait();
         if (this.dialog) {
             removeModal(this.dialog);
         }
@@ -285,7 +303,21 @@ export default class AppUiModalComponent extends Component {
         if (this.busy || this._isGone() || !this.dialog?.open) {
             return;
         }
+        this.closeToken ??= closeWaiter.beginAsync();
         this.dialog.close();
+    }
+
+    /**
+     * The close event ran (or the dialog was torn down): let `settled()` go on
+     *
+     * @method endCloseWait
+     * @private
+     */
+    endCloseWait() {
+        if (this.closeToken) {
+            closeWaiter.endAsync(this.closeToken);
+            this.closeToken = null;
+        }
     }
 
     /**
