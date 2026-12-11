@@ -7,6 +7,7 @@ import { tracked } from '@glimmer/tracking';
 import { action } from '@ember/object';
 import { service } from '@ember/service';
 import { DAY_SEGMENTS, defaultSegment, filterEvents, groupByStatus, partitionDay } from 'prometheus/utils/calendar/day-groups';
+import { dayIssuesQuery } from 'prometheus/utils/calendar/queries';
 import { issueStatusLabel } from 'prometheus/utils/issue-status/label';
 
 /**
@@ -79,6 +80,18 @@ export default class AppUiCalendarDayPopoverComponent extends Component {
 	 */
 	get total() {
 		return Array.from(this.args.events ?? []).length;
+	}
+
+	/**
+	 * The issues of the day: what "Open all" opens (milestones are not in the Issues list).
+	 *
+	 * @property issueCount
+	 * @type Number
+	 * @for AppUiCalendarDayPopoverComponent
+	 * @public
+	 */
+	get issueCount() {
+		return Array.from(this.args.events ?? []).filter((event) => event.kind !== 'milestone').length;
 	}
 
 	/**
@@ -185,6 +198,18 @@ export default class AppUiCalendarDayPopoverComponent extends Component {
 	 */
 	get emptyMessage() {
 		return this.intl.t(this.segmentCount ? 'components.calendarDayPopover.noMatch' : 'components.calendarDayPopover.noEvents');
+	}
+
+	/**
+	 * The issue list's query for the day's issues, with the calendar's active search (`@search`) ANDed in.
+	 *
+	 * @property issuesQuery
+	 * @type String
+	 * @for AppUiCalendarDayPopoverComponent
+	 * @public
+	 */
+	get issuesQuery() {
+		return dayIssuesQuery(this.args.date, this.args.search);
 	}
 
 	/**

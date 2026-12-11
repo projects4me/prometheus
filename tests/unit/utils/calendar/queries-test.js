@@ -1,5 +1,8 @@
 import { module, test } from 'qunit';
-import { blocksLinks, blocksLinksQuery, issueRangeQuery, milestoneRangeQuery, workspaceProjectByCodeQuery, workspaceProjectsQuery } from 'prometheus/utils/calendar/queries';
+import { parse } from 'prometheus/utils/query/parse';
+import { serialize } from 'prometheus/utils/query/serializer';
+import { issueQuerySchema } from 'prometheus/tests/helpers/query-schema';
+import { blocksLinks, blocksLinksQuery, dayIssuesQuery, issueRangeQuery, milestoneRangeQuery, workspaceProjectByCodeQuery, workspaceProjectsQuery } from 'prometheus/utils/calendar/queries';
 
 const RANGE = { first: '2026-10-26', last: '2026-12-06' };
 
@@ -79,5 +82,30 @@ module('Unit | Utility | calendar/queries', function () {
 		];
 		assert.deepEqual(blocksLinks(links), [{ sourceId: '1', targetId: '2' }]);
 		assert.deepEqual(blocksLinks(null), []);
+	});
+
+	test('day issues: cover the day, or are due on it with no start date', function (assert) {
+		assert.strictEqual(
+			dayIssuesQuery('2026-12-02'),
+			'(((Issue.startDate <: 2026-12-02) AND (Issue.endDate >: 2026-12-02)) OR ((Issue.startDate NULL) AND (Issue.endDate >: 2026-12-02) AND (Issue.endDate <: 2026-12-02)))'
+		);
+	});
+
+	test('day issues: ANDs the active search, ignoring one that is unbalanced', function (assert) {
+		let base = dayIssuesQuery('2026-12-02');
+		assert.strictEqual(dayIssuesQuery('2026-12-02', ' (Issue.status : done) '), `(${base}) AND ((Issue.status : done))`);
+		assert.strictEqual(dayIssuesQuery('2026-12-02', '(Issue.status : done'), base);
+		assert.strictEqual(dayIssuesQuery('2026-12-02', null), base);
+	});
+
+	test('day issues: the issue list search reads the query without errors and writes the same filter back', function (assert) {
+		let query = dayIssuesQuery('2026-12-02', '(Issue.status : done)');
+		let { tree, errors } = parse(query, issueQuerySchema());
+		assert.deepEqual(errors, [], JSON.stringify(errors));
+		let written = serialize(tree).query;
+		assert.strictEqual(serialize(parse(written, issueQuerySchema()).tree).query, written);
+		assert.ok(written.includes('Issue.startDate <: 2026-12-02'));
+		assert.ok(written.includes('Issue.startDate NULL'));
+		assert.ok(written.includes('Issue.status : done'));
 	});
 });

@@ -1,4 +1,4 @@
-import { click, currentURL, fillIn, focus, settled, waitUntil } from '@ember/test-helpers';
+import { click, currentURL, fillIn, findAll, focus, settled, waitUntil } from '@ember/test-helpers';
 import steps from '../steps';
 import { runSearch } from '../ez-search-run';
 
@@ -20,6 +20,24 @@ export const when = function () {
         {
             'User picks the calendar view $view': () => async function (view) {
                 await click(`[data-test-calendar-view="${view}"]`);
+            }
+        },
+        {
+            'User opens the popover of the calendar day $date': (assert, ctx) => async function (date) {
+                ctx.set('popoverDay', date);
+                await click(`[data-test-calendar-day="${date}"] [data-test-dropdown-trigger]`);
+            }
+        },
+        {
+            'User follows the day popover link to the issue list': (assert, ctx) => async function () {
+                await click(`[data-test-calendar-popover="${ctx.get('popoverDay')}"] [data-test-day-popover-open-all]`);
+                await waitUntil(() => currentURL().includes('/issue'), { timeout: 3000 });
+                await settled();
+            }
+        },
+        {
+            'User clears the issue list search': () => async function () {
+                await click('[data-ez-search-clear]');
             }
         },
         {
@@ -64,6 +82,28 @@ export const then = function () {
                     sent.some((query) => (query || '').includes(text) && query.includes('Issue.endDate') && query.includes('Issue.projectId')),
                     `sent ${sent.join(' | ')}`
                 );
+            }
+        },
+        {
+            'The day popover link reads "$text"': (assert, ctx) => async function (text) {
+                assert.dom(`[data-test-calendar-popover="${ctx.get('popoverDay')}"] [data-test-day-popover-open-all]`).hasText(text);
+            }
+        },
+        {
+            'The issue list shows $count issues': (assert) => async function (count) {
+                assert.strictEqual(findAll('[data-test-issue-list-subject]').length, Number(count));
+            }
+        },
+        {
+            'The issue list search shows the day filter': (assert) => async function () {
+                let text = document.querySelector('[data-ez-query-text]')?.textContent ?? '';
+                assert.ok(text.includes('Issue.startDate') && text.includes('Issue.endDate'), `the search bar shows the day query: ${text}`);
+            }
+        },
+        {
+            'The issue list search is empty': (assert) => async function () {
+                assert.strictEqual(document.querySelector('[data-ez-query-text]')?.textContent ?? '', '');
+                assert.notOk(decodeURIComponent(currentURL()).includes('Issue.startDate'), currentURL());
             }
         },
         {
