@@ -1,0 +1,70 @@
+<div class="docs-usage" data-test-docs-usage>
+  <header class="docs-usage__head">
+    <h2 class="docs-usage__title">{{t "views.app.docs.usage.title"}}</h2>
+    {{#if this.docId}}
+      <span class="docs-usage__chip" data-test-docs-usage-chip>
+        <span class="docs-usage__chip-label">{{this.selectedDoc.label}}</span>
+        <button type="button" class="docs-usage__chip-remove" aria-label={{t "views.app.docs.usage.removeDoc"}} {{on "click" this.clearDoc}} data-test-docs-usage-chip-remove>
+          <AppUi::Icon @name="times" />
+        </button>
+      </span>
+    {{/if}}
+  </header>
+
+  <div class="docs-usage__filters" data-test-docs-usage-filters>
+    <FormFields::FieldDate @data-field="docs-usage-from" @label={{t "views.app.docs.usage.from"}} @value={{this.fromDay}} @update={{this.setFrom}} @message={{this.rangeMessage}} />
+    <FormFields::FieldDate @data-field="docs-usage-to" @label={{t "views.app.docs.usage.to"}} @value={{this.toDay}} @update={{this.setTo}} />
+    <AppUi::Segmented @options={{this.kindOptions}} @value={{this.activeKind}} @onChange={{this.setKind}} aria-label={{t "views.app.docs.usage.kind.label"}} data-test-docs-usage-kind />
+    <FormFields::FieldRelate
+      @data-field="docs-usage-doc"
+      @label={{t "views.app.docs.usage.page"}}
+      @options={{this.docOptions}}
+      @selected={{this.selectedDoc}}
+      @placeholder={{t "views.app.docs.usage.allPages"}}
+      @searchEnabled={{true}}
+      @searchField="label"
+      @allowClear={{true}}
+      @relateType="relate-simple"
+      @onchange={{this.setDoc}}
+    />
+  </div>
+
+  {{#if this.isLoading}}
+    <div class="docs-usage__tiles" aria-busy="true" data-test-docs-usage-skeleton>
+      {{#each (array 1 2 3 4 5)}}
+        <span class="skeleton-line skeleton-line--medium docs-usage__skeleton-tile"></span>
+      {{/each}}
+    </div>
+  {{else if this.hasError}}
+    <AppUi::Callout @variant="danger" data-test-docs-usage-error>
+      <:default>{{t "views.app.docs.usage.error"}}</:default>
+      <:actions>
+        <AppUi::Button @size="sm" @onClick={{this.reload}} data-test-docs-usage-retry>{{t "views.app.docs.usage.retry"}}</AppUi::Button>
+      </:actions>
+    </AppUi::Callout>
+  {{else if this.isEmpty}}
+    <AppUi::EmptyState @icon="bar-chart" @title={{t "views.app.docs.usage.empty.title"}} @message={{t "views.app.docs.usage.empty.message"}} data-test-docs-usage-empty />
+  {{else if this.isLoaded}}
+    <div class="docs-usage__tiles" data-test-docs-usage-tiles>
+      {{#each this.tiles as |tile|}}
+        <AppUi::StatTile @label={{tile.label}} @value={{tile.value}} data-test-docs-usage-tile={{tile.key}}>
+          {{#if tile.detail}}<span class="docs-usage__tile-detail" data-test-docs-usage-tile-detail>{{tile.detail}}</span>{{/if}}
+        </AppUi::StatTile>
+      {{/each}}
+    </div>
+    <section class="docs-usage__table" aria-label={{if this.docId (t "views.app.docs.usage.byDay") (t "views.app.docs.usage.byPage")}}>
+      <h3 class="docs-usage__subtitle">{{if this.docId (t "views.app.docs.usage.byDay") (t "views.app.docs.usage.byPage")}}</h3>
+      <AppUi::DataTable @columns={{this.columns}} @rows={{this.tableRows}}>
+        <:cell as |row column|>
+          {{#if (and (eq column.key "name") row.docId)}}
+            <LinkTo @route="app.project.docs.doc" @model={{row.docId}} data-test-docs-usage-page-link={{row.docId}}>{{row.title}}</LinkTo>
+          {{else if row.isTotal}}
+            <strong data-test-docs-usage-total>{{get row column.key}}</strong>
+          {{else}}
+            {{get row column.key}}
+          {{/if}}
+        </:cell>
+      </AppUi::DataTable>
+    </section>
+  {{/if}}
+</div>

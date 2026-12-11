@@ -1,0 +1,82 @@
+/*!
+ * Projects4Me Copyright (c) 2017. Licensing : http://legal.projects4.me/LICENSE.txt. Do not remove this line
+ */
+
+/**
+  The AI usage page of the Docs module (app/templates/app/project/docs/usage.hbs): the filters, five tiles and
+  the table, in the doc pane.
+*/
+.docs-usage {
+  display: flex;
+  flex-direction: column;
+  gap: var(--p4m-space-16);
+  overflow-y: auto;
+  padding: var(--p4m-space-16);
+
+  .docs-usage__head {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--p4m-space-8);
+  }
+
+  .docs-usage__title,
+  .docs-usage__subtitle {
+    color: var(--p4m-color-text);
+    margin: 0;
+  }
+
+  .docs-usage__chip {
+    align-items: center;
+    background: var(--p4m-color-surface-hover);
+    border-radius: var(--p4m-radius-3);
+    color: var(--p4m-color-text);
+    display: inline-flex;
+    gap: var(--p4m-space-4);
+    max-width: 100%;
+    padding: var(--p4m-space-4) var(--p4m-space-8);
+  }
+
+  .docs-usage__chip-label {
+    overflow-wrap: anywhere;
+  }
+
+  .docs-usage__chip-remove {
+    background: none;
+    border: 0;
+    color: var(--p4m-color-text);
+    cursor: pointer;
+    padding: 0;
+  }
+
+  .docs-usage__filters {
+    align-items: flex-end;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--p4m-space-12);
+  }
+
+  .docs-usage__tiles {
+    display: grid;
+    gap: var(--p4m-space-12);
+    grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  }
+
+  .docs-usage__skeleton-tile {
+    height: 8rem;
+  }
+
+  .docs-usage__tile-detail {
+    color: var(--p4m-color-text-muted);
+    display: block;
+    overflow-wrap: anywhere;
+  }
+
+  .docs-usage__table {
+    display: flex;
+    flex-direction: column;
+    gap: var(--p4m-space-8);
+    max-width: 100%;
+    overflow-x: auto;
+  }
+}

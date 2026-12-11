@@ -501,6 +501,7 @@
         "yes": "Yes",
         "no": "No",
         "clio": "Clio",
+        "usageLink": "AI usage of this page",
         "aiMode": "AI mode",
         "aiModeInfo": "How far Clio may act on this page. Ask and Review need at least \"When asked\".",
         "aiModes": {
@@ -1766,6 +1767,35 @@
       "docs": {
         "title": "Docs",
         "pages": "Pages",
+        "usage": {
+          "title": "AI usage",
+          "button": "AI usage",
+          "from": "From",
+          "to": "To",
+          "page": "Page",
+          "allPages": "All pages",
+          "rangeInvalid": "From must not be after To",
+          "removeDoc": "Show all pages",
+          "docFallback": "Page {id}",
+          "total": "Total",
+          "byPage": "By page",
+          "byDay": "By day",
+          "error": "The AI usage could not be loaded.",
+          "retry": "Retry",
+          "kind": { "label": "Suggestions", "all": "All", "asked": "Asked", "proactive": "Unprompted" },
+          "empty": { "title": "No AI activity in this range", "message": "Try a wider date range." },
+          "tiles": {
+            "acceptance": "Acceptance",
+            "acceptanceDetail": "{accepted} of {decided} decided suggestions",
+            "edited": "Edited before accepting",
+            "editedDetail": "{share} of accepted",
+            "rejected": "Rejected",
+            "expired": "Expired",
+            "optouts": "Opt-outs",
+            "optoutsDetail": "{count} paused now"
+          },
+          "columns": { "page": "Page", "day": "Day", "runs": "Runs", "accepted": "Accepted", "edited": "Edited first", "rejected": "Rejected", "expired": "Expired", "acceptance": "Acceptance", "optOuts": "Opt-outs" }
+        },
         "find": "Find a doc",
         "empty": "No docs yet",
         "nomatch": "No docs match",
