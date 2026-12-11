@@ -3,10 +3,8 @@
  */
 
 import { service } from '@ember/service';
-import { task, timeout } from 'ember-concurrency';
 import { action } from '@ember/object';
 import AppComponent from '../app';
-import { tracked } from '@glimmer/tracking';
 
 /**
  * This component is used to render the application header
@@ -18,16 +16,6 @@ import { tracked } from '@glimmer/tracking';
  */
 export default class ApplicationHeaderComponent extends AppComponent {
 
-    /**
-     * Ranked issue search used by the global search
-     *
-     * @property issueSearch
-     * @type Service
-     * @for ApplicationHeader
-     * @private
-     */
-    @service('search') issueSearch;
-    
     /**
      * The notifications service
      *
@@ -47,16 +35,6 @@ export default class ApplicationHeaderComponent extends AppComponent {
      * @private
      */
     @service theme;
-    /**
-     * This property is used to keep track the selected issue
-     *
-     * @property selected
-     * @type String
-     * @for ApplicationHeader
-     * @private
-     */
-    @tracked selected;
-
     /**
      * The pub-sub service
      *
@@ -88,26 +66,6 @@ export default class ApplicationHeaderComponent extends AppComponent {
     @service('sign-in-control') signInControl;
     
     /**
-     * True when the last global search ran without matching by meaning (Ares could not embed the query)
-     *
-     * @property semanticUnavailable
-     * @type Boolean
-     * @for ApplicationHeader
-     * @public
-     */
-    @tracked semanticUnavailable = false;
-
-    /**
-     * True when the last global search failed; the dropdown says so instead of "no results"
-     *
-     * @property searchFailed
-     * @type Boolean
-     * @for ApplicationHeader
-     * @public
-     */
-    @tracked searchFailed = false;
-
-    /**
      * This function returns session object
      *
      * @method get
@@ -136,64 +94,6 @@ export default class ApplicationHeaderComponent extends AppComponent {
      */
     get userProfile() {
         return this.args.userProfile;
-    }
-
-    /**
-     * This function returns item searched by user
-     *
-     * @method get
-     * @public
-     */
-    get searchedItem() {
-        return this.args.searchedItem;
-    }
-
-    /**
-     * This is the task that is used to perform the search. Each option carries what the dropdown shows and what
-     * opening the issue needs: number and project.
-     *
-     * @property search
-     * @type task
-     * @for ApplicationHeader
-     * @public
-     */
-    search = task({ restartable: true }, async (query) => {
-        await timeout(500);
-        let found = null;
-        try {
-            found = await this.issueSearch.issues(query);
-        } catch {
-            // Shown as the dropdown's message below
-        }
-        if (this.isDestroying || this.isDestroyed) {
-            return [];
-        }
-        this.searchFailed = found === null;
-        this.semanticUnavailable = found?.semanticUnavailable ?? false;
-        const results = found?.results ?? [];
-        return results.map(({ issue, snippet, pinned }) => ({
-            id: issue.id,
-            name: issue.subject,
-            number: issue.issueNumber,
-            status: issue.status,
-            project: issue.project,
-            snippet,
-            pinned
-        }));
-    });
-
-    /**
-     * This function is used to select a searched item
-     *
-     * @method itemSelected
-     * @for ApplicationHeader
-     * @public
-     */
-    @action itemSelected(item) {
-        this.selected = item;
-        if (item !== null && typeof this.searchedItem === 'function') {
-            this.searchedItem(item);
-        }
     }
 
     /**

@@ -155,21 +155,6 @@ export default class AppController extends PrometheusController {
     }
 
     /**
-     * This function is used to take a user to a searched item
-     *
-     * @method itemSearched
-     * @public
-     */
-    @action itemSearched(selected) {
-        Logger.debug('+Prometheus.Controllers.App::itemSearched');
-        let _self = this;
-
-        _self.router.transitionTo('app.project', selected.project.get('shortCode'));
-        _self.router.transitionTo('app.project.issue.page', selected.number);
-        Logger.debug('-Prometheus.Controllers.App::itemSearched');
-    }
-
-    /**
      * This function detects if the user's timezone has changed from their stored timezone.
      * If a change is detected, it prompts the user to update their timezone through a modal.
      *
