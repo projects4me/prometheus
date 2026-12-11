@@ -31,3 +31,15 @@
   color: var(--p4m-color-text-muted);
   overflow-wrap: anywhere;
 }
+
+.threads-people-search {
+  padding: var(--p4m-space-8) var(--p4m-space-12);
+}
+
+.threads-people-search__heading {
+  margin: var(--p4m-space-8) 0 var(--p4m-space-4);
+  padding: 0 var(--p4m-space-12);
+  font-size: var(--p4m-font-size-12);
+  color: var(--p4m-color-text-muted);
+  text-transform: uppercase;
+}

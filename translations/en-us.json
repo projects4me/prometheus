@@ -1429,7 +1429,12 @@
           "groupName": "Group",
           "newThread": "New thread",
           "draftHint": "This is the start of your thread with {name}. Only the two of you see it.",
-          "groupMembers": "{count, plural, one {# member} other {# members}}"
+          "groupMembers": "{count, plural, one {# member} other {# members}}",
+          "searchPlaceholder": "Search threads and people",
+          "yourThreads": "Your threads",
+          "startThreadWith": "Start a thread with",
+          "noMatch": "No one matches",
+          "clearSearch": "Clear"
         },
         "browser": {
           "title": "Threads",
