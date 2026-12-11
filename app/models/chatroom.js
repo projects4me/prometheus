@@ -2,7 +2,7 @@
  * Projects4Me Copyright (c) 2017. Licensing : http://legal.projects4.me/LICENSE.txt. Do not remove this line
  */
 
-import Model, { attr,hasMany } from '@ember-data/model';
+import Model, { attr, belongsTo, hasMany } from '@ember-data/model';
 
 /**
  * The chat room model
@@ -113,6 +113,108 @@ export default class ChatroomModel extends Model {
      * @private
      */
     @attr('string') type;
+
+    /**
+     * The identifier of the project the thread belongs to
+     *
+     * @property projectId
+     * @type String
+     * @for Chatroom
+     * @private
+     */
+    @attr('string') projectId;
+
+    /**
+     * The kind of thread, direct or group
+     *
+     * @property roomType
+     * @type String
+     * @for Chatroom
+     * @private
+     */
+    @attr('string') roomType;
+
+    /**
+     * The identifier of the other user in a direct thread
+     *
+     * @property directUserId
+     * @type String
+     * @for Chatroom
+     * @private
+     */
+    @attr('string') directUserId;
+
+    /**
+     * The key of a direct thread: the two user ids sorted and joined with a colon
+     *
+     * @property directKey
+     * @type String
+     * @for Chatroom
+     * @private
+     */
+    @attr('string') directKey;
+
+    /**
+     * The identifier of the issue the thread is linked to
+     *
+     * @property issueId
+     * @type String
+     * @for Chatroom
+     * @private
+     */
+    @attr('string') issueId;
+
+    /**
+     * The project the thread belongs to
+     *
+     * @property project
+     * @type ProjectModel
+     * @for Chatroom
+     * @private
+     */
+    @belongsTo('project', { async: true, inverse: null }) project;
+
+    /**
+     * The issue the thread is linked to
+     *
+     * @property issue
+     * @type IssueModel
+     * @for Chatroom
+     * @private
+     */
+    @belongsTo('issue', { async: true, inverse: null }) issue;
+
+    /**
+     * The other user in a direct thread
+     *
+     * @property directUser
+     * @type UserModel
+     * @for Chatroom
+     * @private
+     */
+    @belongsTo('user', { async: true, inverse: null }) directUser;
+
+    /**
+     * Is this a direct thread between two users
+     *
+     * @property isDirect
+     * @type Boolean
+     * @for Chatroom
+     */
+    get isDirect() {
+        return this.roomType === 'direct';
+    }
+
+    /**
+     * Is this a group thread
+     *
+     * @property isGroup
+     * @type Boolean
+     * @for Chatroom
+     */
+    get isGroup() {
+        return this.roomType === 'group';
+    }
 
     /**
      * The conversers in this chat room

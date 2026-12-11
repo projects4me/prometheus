@@ -1,4 +1,4 @@
-import { Factory } from 'miragejs';
+import { Factory, trait } from 'miragejs';
 import { faker } from '@faker-js/faker';
 import * as date from '../helpers/getDate';
 import _ from 'lodash';
@@ -24,6 +24,15 @@ export default Factory.extend({
         return faker.helpers.arrayElement(["active", "offline", "busy"]);
     },
     "type": "private",
+    roomType: "group",
+    directUserId: null,
+    directKey: null,
+    issueId: null,
+    projectId: null,
+    withDirect: trait({
+        roomType: "direct",
+        subject: null
+    }),
     afterCreate(chatroom) {
         chatroom.update({
             "createdUserName": `User_${chatroom.createdUser}`,
