@@ -27,6 +27,12 @@ module('Unit | Utility | page-frame', function () {
         assert.strictEqual(pageWidth('app.project.gantt'), 'wide');
         assert.strictEqual(pageWidth('app.project.calendar'), 'wide');
         assert.strictEqual(pageWidth('app.project.board_loading'), 'wide');
+        assert.strictEqual(pageWidth('app.project.idea'), 'wide');
+        assert.strictEqual(pageWidth('app.project.idea.index'), 'wide');
+        assert.strictEqual(pageWidth('app.project.conversation.index'), 'wide');
+        assert.strictEqual(pageWidth('app.project.people.index'), 'wide');
+        assert.strictEqual(pageWidth('app.project.idea_loading'), 'wide');
+        assert.strictEqual(pageWidth('app.project.conversation.page'), 'wide');
         assert.strictEqual(pageWidth('app.project.boarding'), 'default');
         assert.strictEqual(pageWidth('app.project.issue.index'), 'default');
         assert.strictEqual(pageWidth(undefined), 'default');
