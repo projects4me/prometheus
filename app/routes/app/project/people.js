@@ -68,6 +68,7 @@ export default class AppProjectPeopleRoute extends App {
     setupController(controller, model) {
         controller.members = toArray(this.controllerFor('app.project').members);
         controller.showFirstPage(model?.values, model?.firstPage);
+        controller.startLive();
     }
 
     /**
@@ -76,6 +77,7 @@ export default class AppProjectPeopleRoute extends App {
      * @private
      */
     resetController(controller) {
+        controller.stopLive();
         controller.peopleList.reset();
         UrlState.resetController(controller);
         controller.resetSearch();
