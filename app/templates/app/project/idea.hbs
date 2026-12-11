@@ -2,7 +2,7 @@
   <AccessControl @aclContext="idea.read">
     <AppUi::PageHead @title={{t "views.app.idea.browser.title"}} />
     <div class="idea-split" data-idea-split>
-      <AppUi::SplitView @storageKey="app.project.idea" @flush={{true}} as |split|>
+      <AppUi::SplitView @storageKey="app.project.idea" @flush={{true}} @phonePane={{this.phonePane}} @onPhoneBack={{this.showList}} as |split|>
         <split.pane @key="list" @label={{t "views.app.idea.browser.title"}} @icon="lightbulb-o" @count={{this.listedIdeas.length}} @width={{320}} @minWidth={{260}} @maxWidth={{480}} data-idea-list-pane>
           <:tools>
             <AccessControl @aclContext="idea.create">

@@ -55,6 +55,7 @@ export default class AppProjectIdeaPageRoute extends App {
      */
     setupController(controller, model) {
         this.controllerFor('app.project.idea').selectedIdeaId = model?.id ?? null;
+        this.controllerFor('app.project.idea').phonePane = 'chat';
         this.breadcrumb.setTitle(this.routeName, model?.title);
         this.breadcrumb.setIcon(this.routeName, 'lightbulb-o');
         controller.model = model;

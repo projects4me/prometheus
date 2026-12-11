@@ -58,6 +58,7 @@ export default class AppProjectConversationPageRoute extends App {
     setupController(controller, model) {
         let layout = this.controllerFor('app.project.conversation');
         layout.selectedConversationId = model?.id ?? null;
+        layout.phonePane = 'thread';
         layout.selectedConversation = model ?? null;
         layout.pageController = controller;
         this.breadcrumb.setTitle(this.routeName, model?.subject);

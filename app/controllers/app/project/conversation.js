@@ -1049,6 +1049,15 @@ export default class AppProjectConversationController extends ProjectRelated.ext
     @tracked group = 'milestone';
 
     /**
+     * The Gaia query of the search, empty for none; tracked so the row links and the phone back button keep it
+     *
+     * @property query
+     * @type String
+     * @public
+     */
+    @tracked query = '';
+
+    /**
      * The id of the saved search the query came from, null for none
      *
      * @property searchId
@@ -1065,6 +1074,26 @@ export default class AppProjectConversationController extends ProjectRelated.ext
      * @public
      */
     @tracked selectedConversationId = null;
+
+    /**
+     * The pane phones show: the list on the index route, the thread on a thread's page. The routes set it.
+     *
+     * @property phonePane
+     * @type String
+     * @public
+     */
+    @tracked phonePane = 'list';
+
+    /**
+     * The phone back button: goes to the index route, keeping the list's search, sort, group and page
+     *
+     * @method showList
+     * @returns {void}
+     * @public
+     */
+    @action showList() {
+        this.router.transitionTo('app.project.conversation.index', { queryParams: this.linkQuery });
+    }
 
     /**
      * The controller of the open thread page, whose boxes the details pane shows; null with no thread open

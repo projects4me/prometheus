@@ -889,6 +889,28 @@ export default class AppProjectIdeaController extends Controller {
     @tracked selectedIdeaId = null;
 
     /**
+     * The pane phones show: the list on the index route, the conversation on an idea's page and on the new idea form.
+     * The routes set it.
+     *
+     * @property phonePane
+     * @type String
+     * @public
+     */
+    @tracked phonePane = 'list';
+
+    /**
+     * The phone back button: goes to the index route, keeping the list's view, search and archived toggle
+     *
+     * @method showList
+     * @returns {void}
+     * @public
+     */
+    @action
+    showList() {
+        this.router.transitionTo('app.project.idea.index', { queryParams: this.linkQuery });
+    }
+
+    /**
      * Whether the archived ideas are listed after the open ones, kept in the URL as the archived query param
      *
      * @property archived

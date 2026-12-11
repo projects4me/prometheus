@@ -1,4 +1,4 @@
-import { currentURL, fillIn, focus, getContext, settled, visit } from '@ember/test-helpers';
+import { click, currentURL, fillIn, focus, getContext, settled, visit } from '@ember/test-helpers';
 import steps from '../steps';
 import { runSearch } from '../ez-search-run';
 import { openList } from './open-details';
@@ -78,7 +78,9 @@ export const when = function () {
         {
             "User opens the threads of the project on a phone": (assert, ctx) => async function () {
                 let project = ctx.get('currentProject');
-                getContext().owner.lookup('service:viewport').isPhone = true;
+                let viewport = getContext().owner.lookup('service:viewport');
+                viewport.isPhone = true;
+                viewport.isTablet = true;
                 await visit(`/app/project/${project.shortCode}/conversations`);
                 assert.ok(true, 'User opens the threads of the project on a phone');
             }
@@ -90,6 +92,20 @@ export const when = function () {
                 await visit(`/app/project/${project.shortCode}/conversations?c_id=${room.id}`);
                 await openList();
                 assert.ok(true, 'User opens the old link');
+            }
+        },
+        {
+            "User taps the thread $subject in the list": (assert) => async function (subject) {
+                let room = server.schema.conversationrooms.findBy({ subject });
+                await openList();
+                await click(`${BROWSER} [data-conversation="${room.id}"]`);
+                assert.ok(true, `User taps the thread ${subject}`);
+            }
+        },
+        {
+            "User taps the back button of the thread pane": (assert) => async function () {
+                await click('[data-test-split-back="thread"]');
+                assert.ok(true, 'User taps the back button of the thread pane');
             }
         },
         {
@@ -136,6 +152,26 @@ export const then = function () {
                 assert.ok(/\/conversations$/.test(currentURL()), `the url is the threads index: ${currentURL()}`);
                 assert.dom(`${BROWSER} .quick-list-item`).exists();
                 assert.dom('[data-conversation-empty]').exists();
+            }
+        },
+        {
+            "Phones show the thread pane with $subject": (assert) => async function (subject) {
+                assert.dom('[data-test-split-pane="thread"]').hasClass('is-active', 'phones show the thread pane');
+                assert.dom('[data-test-split-pane="list"]').doesNotHaveClass('is-active', 'phones hide the list');
+                assert.dom('[data-conversation-opened] .conversation-item .subject').includesText(subject);
+            }
+        },
+        {
+            "Phones show the thread list": (assert) => async function () {
+                assert.ok(/\/conversations(\?|$)/.test(currentURL()), `the url is the threads index: ${currentURL()}`);
+                assert.dom('[data-test-split-pane="list"]').hasClass('is-active', 'phones show the list');
+                assert.dom('[data-test-split-pane="thread"]').doesNotHaveClass('is-active', 'phones hide the thread pane');
+            }
+        },
+        {
+            'The threads url keeps the search "$text"': (assert) => async function (text) {
+                let query = new URL(currentURL(), 'http://localhost').searchParams.get('query');
+                assert.strictEqual(query, text, `the url keeps the search: ${currentURL()}`);
             }
         },
         {
