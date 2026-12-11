@@ -1,43 +1,45 @@
 <div class="conversation-item thread-box" id={{@entity.id}} data-thread-box>
-  <div class="thread-box__head">
-    <div class="thread-box__meta" data-thread-started>
-      {{t "views.app.conversation.thread.startedBy"}}
-      <a href="/app/user/{{@entity.createdBy.id}}">{{@entity.createdBy.name}}</a> · {{format-date-time date=@entity.dateCreated}}
+  <div class="thread-box__intro" data-thread-intro>
+    <div class="thread-box__head">
+      <div class="thread-box__meta" data-thread-started>
+        {{t "views.app.conversation.thread.startedBy"}}
+        <a href="/app/user/{{@entity.createdBy.id}}">{{@entity.createdBy.name}}</a> · {{format-date-time date=@entity.dateCreated}}
+      </div>
+      <div class="thread-box__actions">
+        {{#if this.isOwnConversation}}
+          <AppUi::Button
+            @variant="ghost"
+            @size="sm"
+            @icon="pencil"
+            @iconOnly={{true}}
+            @onClick={{this.showEditConversationDialog}}
+            data-btn="edit-conversation"
+            {{tooltip (t 'global.form.edit')}}
+            aria-label={{t 'global.form.edit'}}
+          />
+        {{/if}}
+      </div>
     </div>
-    <div class="thread-box__actions">
-      {{#if this.isOwnConversation}}
-        <AppUi::Button
-          @variant="ghost"
-          @size="sm"
-          @icon="pencil"
-          @iconOnly={{true}}
-          @onClick={{this.showEditConversationDialog}}
-          data-btn="edit-conversation"
-          {{tooltip (t 'global.form.edit')}}
-          aria-label={{t 'global.form.edit'}}
-        />
-      {{/if}}
+    <h1 class="thread-box__title subject">{{@entity.subject}}</h1>
+    <div class="thread-box__votes">
+      <AppUi::Button
+        @variant="ghost"
+        @size="sm"
+        class="upvotes"
+        @onClick={{fn @toggleVote @entity.id}}
+        data-btn="toggle-vote"
+        title={{if (user-created @entity.votes @currentUser.user.id) (t "views.app.conversation.downvote") (t "views.app.conversation.upvote")}}
+      >
+        {{@entity.votes.length}}
+        {{#if (user-created @entity.votes @currentUser.user.id)}}
+          <AppUi::Icon @name="heart" />
+        {{else}}
+          <AppUi::Icon @name="heart-o" />
+        {{/if}}
+      </AppUi::Button>
     </div>
+    <p class="thread-box__description">{{translate-comment @entity.description}}</p>
   </div>
-  <h1 class="thread-box__title subject">{{@entity.subject}}</h1>
-  <div class="thread-box__votes">
-    <AppUi::Button
-      @variant="ghost"
-      @size="sm"
-      class="upvotes"
-      @onClick={{fn @toggleVote @entity.id}}
-      data-btn="toggle-vote"
-      title={{if (user-created @entity.votes @currentUser.user.id) (t "views.app.conversation.downvote") (t "views.app.conversation.upvote")}}
-    >
-      {{@entity.votes.length}}
-      {{#if (user-created @entity.votes @currentUser.user.id)}}
-        <AppUi::Icon @name="heart" />
-      {{else}}
-        <AppUi::Icon @name="heart-o" />
-      {{/if}}
-    </AppUi::Button>
-  </div>
-  <p class="thread-box__description">{{translate-comment @entity.description}}</p>
   {{!-- Body slot by roomType: the comments of a discussion, the tallies and voters of a vote --}}
   {{#if this.isVote}}
     <Conversation::VoteBody @votes={{@votes}} @currentUser={{@currentUser}} @onVote={{@onVote}} />
