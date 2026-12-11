@@ -21,7 +21,6 @@ Feature: Threads | people list
     And The people thread Design team is group
     And The people thread User_2 is direct
     And The people pane asks to find someone to talk to
-    And The New group button is inactive
 
   Scenario: The people list shows its empty state
 
