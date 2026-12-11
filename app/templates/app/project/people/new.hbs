@@ -1,0 +1,8 @@
+{{#if this.model}}
+  <Threads::PeoplePane
+    @isDraft={{true}}
+    @user={{this.model}}
+    @membersList={{this.membersList}}
+    @onSend={{this.send}}
+  />
+{{/if}}

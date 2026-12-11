@@ -1,0 +1,9 @@
+{{#if this.model}}
+  <Threads::PeoplePane
+    @room={{this.model}}
+    @comments={{this.threadComments}}
+    @membersList={{this.membersList}}
+    @onLoadOlder={{this.loadOlder}}
+    @onSend={{this.send}}
+  />
+{{/if}}

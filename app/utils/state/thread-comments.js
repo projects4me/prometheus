@@ -75,9 +75,11 @@ export default class ThreadComments {
      * @param {Object} options.store The Ember Data store
      * @param {Number} options.pageSize Comments per page
      * @param {Object} options.owner Owner whose destruction stops pending loads from writing state
+     * @param {String} [options.relatedTo] What the comments belong to: conversationrooms (default) or chatrooms
      */
-    constructor({ store, pageSize = 10, owner } = {}) {
+    constructor({ store, pageSize = 10, owner, relatedTo = 'conversationrooms' } = {}) {
         this.store = store;
+        this.relatedTo = relatedTo;
         this.pageSize = pageSize;
         this.owner = owner;
     }
@@ -131,7 +133,7 @@ export default class ThreadComments {
         this.failed = false;
         let cursor = this.cursor;
         let limit = this.pageSize + (cursor?.count ?? 0);
-        let query = `(Comment.relatedId : ${roomId}) AND (Comment.relatedTo : conversationrooms)`;
+        let query = `(Comment.relatedId : ${roomId}) AND (Comment.relatedTo : ${this.relatedTo})`;
         if (cursor) {
             query += ` AND (Comment.dateCreated <: ${cursor.date})`;
         }

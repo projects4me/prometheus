@@ -53,6 +53,8 @@ Router.map(function() {
         });
         this.route('people',function(){
             this.route('index',{path:'/'});
+            this.route('new',{path:'/new/:user_id'});
+            this.route('thread',{path:'/:conversation_id'});
         });
         this.route('board');
         this.route('calendar');

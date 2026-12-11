@@ -1,0 +1,33 @@
+// The pane of a people thread (Threads::PeoplePane): the head, the messages and the composer.
+.threads-people-pane {
+  display: flex;
+  flex-direction: column;
+  gap: var(--p4m-space-12);
+  padding: var(--p4m-space-16);
+}
+
+.threads-people-pane__head {
+  display: flex;
+  align-items: center;
+  gap: var(--p4m-space-12);
+  padding-bottom: var(--p4m-space-12);
+  border-bottom: var(--p4m-border-width-1) solid var(--p4m-color-border);
+}
+
+.threads-people-pane__title {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: var(--p4m-color-text);
+
+  span {
+    color: var(--p4m-color-text-muted);
+  }
+}
+
+.threads-people-pane__draft {
+  margin: 0;
+  color: var(--p4m-color-text-muted);
+  overflow-wrap: anywhere;
+}
