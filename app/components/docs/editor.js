@@ -9,6 +9,7 @@ import { isDestroying, isDestroyed } from '@ember/destroyable';
 import { tracked } from '@glimmer/tracking';
 import { Editor } from '@tiptap/core';
 import { selectionBlockIds } from 'prometheus/utils/docs/selection-blocks';
+import { isForeignSuggestion } from 'prometheus/utils/docs/owner-only';
 import { countSuggestions } from 'prometheus/utils/docs/count-suggestions';
 import { countNotes } from 'prometheus/utils/docs/review-notes';
 import { docEditorExtensions } from 'prometheus/utils/docs/editor-extensions';
@@ -94,6 +95,16 @@ export default class DocsEditorComponent extends Component {
    * @private
    */
   @service docNotes;
+
+  /**
+   * The signed-in user, who alone decides the ownerOnly suggestions made for them.
+   *
+   * @property currentUser
+   * @type Ember.Service
+   * @for DocsEditorComponent
+   * @private
+   */
+  @service currentUser;
 
   /**
    * Renewed on every transaction, so the suggestion counts of the chips follow the doc.
@@ -238,6 +249,7 @@ export default class DocsEditorComponent extends Component {
         intl: this.intl,
         resolveName: (id) => this.store.peekRecord('user', id)?.name ?? '',
         decide: (kind, id) => this.decide(kind, id),
+        currentUserId: () => this.currentUser.user?.id,
       }, {
         onSelect: (id) => this.args.onNoteSelect?.(id),
       }),
@@ -623,6 +635,18 @@ export default class DocsEditorComponent extends Component {
     }
     let anchor = event.target?.closest?.(MARK_SELECTOR);
     if (!anchor || !this.element?.contains(anchor)) {
+      return;
+    }
+    // somebody else's proactive suggestion has no buttons
+    if (
+      isForeignSuggestion(
+        {
+          ownerOnly: anchor.getAttribute('data-owner-only') === 'true',
+          actedFor: anchor.getAttribute('data-suggestion-actedfor'),
+        },
+        this.currentUser.user?.id,
+      )
+    ) {
       return;
     }
     if (this.popover?.anchor === anchor) {

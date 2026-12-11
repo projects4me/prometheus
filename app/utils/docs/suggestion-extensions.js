@@ -2,6 +2,8 @@
  * Projects4Me Copyright (c) 2017. Licensing : http://legal.projects4.me/LICENSE.txt. Do not remove this line
  */
 
+import { isForeignSuggestion } from 'prometheus/utils/docs/owner-only';
+
 /**
  * How the Docs editor shows Clio's suggestions (contract §2.2 and §2.3): the two suggestion marks get a hover and
  * focus label (who suggested it and for whom), and the proposed block gets a node view (a card with a header, the
@@ -26,6 +28,35 @@ export function suggestionAuthors(attrs, { intl, resolveName }) {
 }
 
 /**
+ * Whether the suggestion is somebody else's proactive suggestion: the person only reads it.
+ *
+ * @method isForeign
+ * @param {Object} attrs
+ * @param {Object} context `{ currentUserId }`
+ * @return {Boolean}
+ * @private
+ */
+function isForeign(attrs, context) {
+  return isForeignSuggestion(attrs, context.currentUserId?.());
+}
+
+/**
+ * The muted line of a suggestion the person may only read, e.g. "Suggested for Hammad Hassan.".
+ *
+ * @method suggestedFor
+ * @param {Object} attrs
+ * @param {Object} context `{ intl, resolveName }`
+ * @return {String}
+ * @private
+ */
+function suggestedFor(attrs, context) {
+  let name =
+    context.resolveName(attrs.actedFor) ||
+    context.intl.t('components.docs.suggestion.someone');
+  return context.intl.t('components.docs.suggestion.suggestedFor', { name });
+}
+
+/**
  * The hover and focus text of a suggestion mark: "Clio suggested adding this. Asked by Sam".
  *
  * @method markLabel
@@ -39,6 +70,9 @@ export function markLabel(kind, attrs, context) {
   let { author, asker } = suggestionAuthors(attrs, context);
   let key = kind === 'insert' ? 'markInsert' : 'markDelete';
   let label = context.intl.t(`components.docs.suggestion.${key}`, { author });
+  if (isForeign(attrs, context)) {
+    return `${label} ${suggestedFor(attrs, context)}`;
+  }
   return asker
     ? `${label} ${context.intl.t('components.docs.suggestion.askedBy', { asker })}`
     : label;
@@ -178,7 +212,8 @@ function buildCard(context) {
   let shown = null;
   let render = (block) => {
     let attrs = block.attrs;
-    let kinds = blockActions(attrs);
+    let foreign = isForeign(attrs, context);
+    let kinds = foreign ? [] : blockActions(attrs);
     let key = `${attrs.id}|${kinds.join(',')}`;
     if (key !== shown) {
       shown = key;
@@ -187,16 +222,22 @@ function buildCard(context) {
       );
     }
     // a delete suggestion and a streaming block are decided with the buttons only
+    // and so is somebody else's proactive suggestion
     content.contentEditable =
-      attrs.op === 'delete' || attrs.streaming === true ? 'false' : 'inherit';
+      foreign || attrs.op === 'delete' || attrs.streaming === true
+        ? 'false'
+        : 'inherit';
+    dom.toggleAttribute('data-foreign', foreign);
     dom.setAttribute('data-op', attrs.op);
     dom.toggleAttribute('data-streaming', attrs.streaming === true);
     dom.setAttribute('aria-busy', attrs.streaming === true ? 'true' : 'false');
     title.textContent = blockHeader(attrs, context);
     let { asker: name } = suggestionAuthors(attrs, context);
-    asker.textContent = name
-      ? context.intl.t('components.docs.suggestion.askedBy', { asker: name })
-      : '';
+    asker.textContent = foreign
+      ? suggestedFor(attrs, context)
+      : name
+        ? context.intl.t('components.docs.suggestion.askedBy', { asker: name })
+        : '';
     reason.textContent = attrs.reason ?? '';
     reason.hidden = !attrs.reason;
   };

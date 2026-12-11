@@ -355,6 +355,9 @@
       "suggestion": {
         "clio": "Clio",
         "askedBy": "Asked by {asker}.",
+        "suggestedFor": "Suggested for {name}.",
+        "someone": "someone else",
+        "refused": "Only the person a suggestion was made for can decide it.",
         "markInsert": "{author} suggests adding this.",
         "markDelete": "{author} suggests removing this.",
         "blockInsert": "{author} suggests adding",

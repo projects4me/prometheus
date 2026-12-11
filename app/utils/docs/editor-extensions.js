@@ -66,7 +66,7 @@ export const BlockIdNormalizer = Extension.create({
  *
  * @method docEditorExtensions
  * @param {Y.Doc} ydoc The doc's Y.Doc, synced by the collab provider
- * @param {Object} suggestions `{ intl, resolveName, decide }`, how Clio's suggestions are labelled and decided
+ * @param {Object} suggestions `{ intl, resolveName, decide, currentUserId }`, how Clio's suggestions are labelled and decided
  * @param {Object} [notes] `{ onSelect }`, called with a note id when its quoted text is clicked
  * @return {Array<Extension>}
  * @public
@@ -76,7 +76,7 @@ export function docEditorExtensions(ydoc, suggestions, notes = {}) {
     ...suggestionExtensions(editorExtensions(), suggestions),
     Collaboration.configure({ document: ydoc, field: EDITOR_FIELD }),
     BlockIdNormalizer,
-    ImplicitAccept,
+    ImplicitAccept.configure({ currentUserId: suggestions.currentUserId }),
     ReviewNoteDecorations.configure({ ydoc, onSelect: notes.onSelect ?? null }),
   ];
 }
