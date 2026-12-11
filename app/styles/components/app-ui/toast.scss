@@ -80,7 +80,14 @@
     cursor: pointer;
   }
 
+  // A long label shrinks and wraps within 30% of the toast, so the message keeps a readable width and the close
+  // button stays inside. On phones the tap-size min-width below wins over min-width: 0.
   &__action {
+    flex: 0 1 auto;
+    min-width: 0;
+    max-width: 30%;
+    overflow-wrap: anywhere;
+    text-align: start;
     font-weight: var(--p4m-font-weight-600);
     text-decoration: underline;
   }

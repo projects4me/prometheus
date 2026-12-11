@@ -28,6 +28,7 @@ export default class DeveloperDemosToastComponent extends Component {
     texts = Object.keys(TEXTS);
     actions = ['none', 'Undo'];
     longText = TEXTS.long;
+    longAction = 'Yes, delete the file and everything attached to it!';
 
     @tracked kind = 'ok';
     @tracked text = 'short';

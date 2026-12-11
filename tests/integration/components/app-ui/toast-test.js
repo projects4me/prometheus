@@ -4,7 +4,7 @@
 
 import { module, test } from 'qunit';
 import { setupRenderingTest } from 'ember-qunit';
-import { click, render, triggerEvent, waitUntil } from '@ember/test-helpers';
+import { click, find, render, triggerEvent, waitUntil } from '@ember/test-helpers';
 import { hbs } from 'ember-cli-htmlbars';
 import { htmlSafe } from '@ember/template';
 
@@ -44,6 +44,25 @@ module('Integration | Component | app-ui/toast', function (hooks) {
 
         assert.dom('[data-test-injected]').doesNotExist();
         assert.dom('[data-test-toast-text]').hasText('<b data-test-injected>x</b>');
+    });
+
+    test('a long action label keeps the text readable and the close button inside the toast', async function (assert) {
+        await render(hbs`<div data-test-frame><AppUi::Toast @text="Couldn't delete." @actionLabel="Yes, delete the file and everything attached to it!" @onAction={{this.onAction}} @onClose={{this.onClose}} /></div>`);
+
+        find('[data-test-frame]').style.width = '360px';
+        // offsetWidth is the layout width, unaffected by the test container's scaling. Without the fix the text
+        // collapses to a character or two; 120px is a third of the toast, room for a few words per line.
+        let textWidth = find('[data-test-toast-text]').offsetWidth;
+        let actionWidth = find('[data-test-toast-action]').offsetWidth;
+        let toastWidth = find('[data-test-toast]').offsetWidth;
+        let toast = find('[data-test-toast]').getBoundingClientRect();
+        let action = find('[data-test-toast-action]').getBoundingClientRect();
+        let close = find('[data-test-toast-close]').getBoundingClientRect();
+        assert.ok(textWidth >= 120, `text is ${textWidth}px wide`);
+        assert.ok(actionWidth <= toastWidth * 0.3, `action is ${actionWidth}px of ${toastWidth}px`);
+        assert.ok(action.right <= close.left, 'action ends before the close button');
+        assert.ok(close.right <= toast.right, 'close button ends inside the toast');
+        assert.ok(close.left >= toast.left, 'close button starts inside the toast');
     });
 
     test('the close button is labelled and closes', async function (assert) {

@@ -7,6 +7,7 @@ Post toasts through the **toasts service**, never by rendering the component: `t
 - **Kinds**: `ok` (a check icon), `err` (a cross icon) and `info` (an info icon). The Messenger names `success` and `error` are accepted; anything else is `info`. `ok` and `info` are announced politely (`role="status"`), `err` at once (`role="alert"`).
 - **Leaving**: `ok` and `info` toasts leave after 5 seconds (`duration`); the timer pauses while the pointer or focus is on the toast. Error toasts, toasts with an action and a duration of `0` stay until they are closed. Every toast has a close button.
 - **Text**: one sentence, always shown as text: markup in it, a SafeString included, shows as characters. Long text wraps anywhere inside the 360px width.
+- **Action label**: a short verb (Undo, Retry). A longer label shrinks and wraps within 30% of the toast, so the message keeps a readable width and the close button stays inside.
 - **Several at once**: they stack upward from the bottom-right corner (bottom, full width, on phones), newest at the bottom, three at most; the oldest leaves first.
 - **Above a modal**: `AppUi::Modal` moves the toast layer into the topmost open dialog, so a toast posted while a modal is open shows above it and its buttons work. It goes back to `body` when the last modal closes.
 - **Updating**: `show()` returns the toast; `toast.update({ … })` changes it in place (a new text or duration restarts its timer) and `toast.dismiss()` takes it off. Empty text shows nothing and returns `null`.
