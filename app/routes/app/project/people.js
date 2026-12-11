@@ -4,6 +4,9 @@
 
 import App from 'prometheus/routes/app';
 import { service } from '@ember/service';
+import { toArray } from 'prometheus/utils/chat/people-search';
+import UrlState from 'prometheus/utils/state/url-state';
+import { SEARCH_PARAMS } from 'prometheus/controllers/app/project/people';
 
 /**
  * The people threads layout route: it loads the first page of the user's direct and group chat rooms of the project;
@@ -32,7 +35,8 @@ export default class AppProjectPeopleRoute extends App {
     @service trackedProject;
 
     queryParams = {
-        page: { refreshModel: false }
+        page: { refreshModel: false },
+        ...UrlState.queryParamsConfig(SEARCH_PARAMS)
     };
 
     /**
@@ -62,6 +66,7 @@ export default class AppProjectPeopleRoute extends App {
      * @private
      */
     setupController(controller, model) {
+        controller.members = toArray(this.controllerFor('app.project').members);
         controller.showFirstPage(model?.values, model?.firstPage);
     }
 
@@ -72,5 +77,7 @@ export default class AppProjectPeopleRoute extends App {
      */
     resetController(controller) {
         controller.peopleList.reset();
+        UrlState.resetController(controller);
+        controller.resetSearch();
     }
 }

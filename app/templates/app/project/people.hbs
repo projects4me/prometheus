@@ -12,6 +12,52 @@
         </AppUi::Button>
       </:tools>
       <:body>
+        {{! template-lint-disable no-invalid-interactive }}
+        <div class="threads-people-search" data-people-search {{on "keydown" this.searchKeydown}}>
+          <FormFields::FieldSearch
+            @value={{this.q}}
+            @placeholder={{t "views.app.conversation.people.searchPlaceholder"}}
+            @onInput={{this.setSearch}}
+          />
+        </div>
+        {{! template-lint-enable no-invalid-interactive }}
+        {{#if this.isSearching}}
+          {{#if this.searchPending}}
+            <p class="quick-list__state" data-people-search-loading><AppUi::Icon @name="spinner" @spin={{true}} /></p>
+          {{else if this.results.length}}
+            {{#if this.threadMatches.length}}
+              <h3 class="threads-people-search__heading" data-people-search-section="threads">{{t "views.app.conversation.people.yourThreads"}}</h3>
+              {{#each this.threadMatches key="id" as |room|}}
+                <QuickList::Item @route="app.project.people.thread" @model={{room.id}} @isActive={{call this.isActiveResult "thread" room}} data-people-result="thread" data-people-room={{room.id}}>
+                  <:leading>
+                    {{#if room.isDirect}}
+                      <AppUi::Avatar @user={{room.directUser}} @size="s" />
+                    {{else}}
+                      <AppUi::Icon @name="users" />
+                    {{/if}}
+                  </:leading>
+                  <:primary>
+                    <span data-people-name>{{if room.isDirect room.directUser.name (if room.subject room.subject (t "views.app.conversation.people.groupName"))}}</span>
+                  </:primary>
+                </QuickList::Item>
+              {{/each}}
+            {{/if}}
+            {{#if this.peopleMatches.length}}
+              <h3 class="threads-people-search__heading" data-people-search-section="people">{{t "views.app.conversation.people.startThreadWith"}}</h3>
+              {{#each this.peopleMatches key="id" as |user|}}
+                <QuickList::Item @route="app.project.people.new" @model={{user.id}} @isActive={{call this.isActiveResult "person" user}} data-people-result="person" data-people-user={{user.id}}>
+                  <:leading><AppUi::Avatar @user={{user}} @size="s" /></:leading>
+                  <:primary><span data-people-name>{{user.name}}</span></:primary>
+                </QuickList::Item>
+              {{/each}}
+            {{/if}}
+          {{else}}
+            <p class="quick-list__state quick-list__state--empty" data-people-search-empty>
+              <AppUi::Icon @name="info-circle" /> {{t "views.app.conversation.people.noMatch"}}
+              <AppUi::Button @variant="link" @onClick={{this.clearSearch}} data-btn="clear-people-search">{{t "views.app.conversation.people.clearSearch"}}</AppUi::Button>
+            </p>
+          {{/if}}
+        {{else}}
         {{#if this.draftUser}}
           <QuickList::Item @isActive={{true}} data-people-draft>
             <:leading><AppUi::Avatar @user={{this.draftUser}} @size="s" /></:leading>
@@ -62,6 +108,7 @@
             </p>
           </:empty>
         </QuickList>
+        {{/if}}
       </:body>
     </split.pane>
 

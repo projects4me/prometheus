@@ -7,7 +7,13 @@ import { service } from '@ember/service';
 import { action } from '@ember/object';
 import { tracked } from '@glimmer/tracking';
 import ListLoader from 'prometheus/utils/state/list-loader';
+import UrlState from 'prometheus/utils/state/url-state';
 import { PEOPLE_PAGE_SIZE, buildPeopleListRequest } from 'prometheus/utils/chat/people-list';
+import { buildPeopleSearchRequest, matchThreads, matchPeople } from 'prometheus/utils/chat/people-search';
+
+export const SEARCH_PARAMS = {
+    q: { default: '', type: 'string' }
+};
 
 /**
  * The controller of the people threads: the paged list of the user's direct and group chat rooms
@@ -30,7 +36,68 @@ export default class AppProjectPeopleController extends ProjectRelated {
      */
     @service trackedProject;
 
-    queryParams = ['page'];
+    /**
+     * @property router
+     * @type Ember.Service
+     */
+    @service router;
+
+    /**
+     * @property currentUser
+     * @type Ember.Service
+     */
+    @service currentUser;
+
+    /**
+     * @property agentDirectory
+     * @type Ember.Service
+     */
+    @service agentDirectory;
+
+    queryParams = ['page', 'q'];
+
+    /**
+     * The search term, kept in the URL
+     *
+     * @property q
+     * @type String
+     */
+    @tracked q = '';
+
+    /**
+     * All the chat rooms of the user in the project, loaded for the search
+     *
+     * @property searchRooms
+     * @type Array
+     */
+    @tracked searchRooms = [];
+
+    /**
+     * The index of the highlighted search result, across both sections
+     *
+     * @property activeIndex
+     * @type Number
+     */
+    @tracked activeIndex = 0;
+
+    @tracked searchRoomsLoaded = false;
+
+    /**
+     * Whether the rooms of the search are being loaded
+     *
+     * @property searchLoading
+     * @type Boolean
+     */
+    @tracked searchLoading = false;
+    searchRequest = 0;
+
+    /**
+     * The project members, set by the route
+     *
+     * @property members
+     * @type Array
+     */
+    @tracked members = [];
 
     /**
      * The current page of the list
@@ -52,6 +119,7 @@ export default class AppProjectPeopleController extends ProjectRelated {
 
     constructor() {
         super(...arguments);
+        this.urlState = new UrlState(this, { schema: SEARCH_PARAMS, routeName: 'app.project.people' });
         this.peopleList = new ListLoader({
             store: this.store,
             modelName: 'chatroom',
@@ -72,6 +140,190 @@ export default class AppProjectPeopleController extends ProjectRelated {
     }
 
     /**
+     * Whether a search is going on
+     *
+     * @property isSearching
+     * @type Boolean
+     */
+    get isSearching() {
+        return this.q.trim() !== '';
+    }
+
+    /**
+     * Whether the results are not ready yet: the rooms are not loaded or being loaded (the input is debounced, so the
+     * term can be set before the load starts)
+     *
+     * @property searchPending
+     * @type Boolean
+     */
+    get searchPending() {
+        return this.searchLoading || !this.searchRoomsLoaded;
+    }
+
+    /**
+     * The user's threads that match the search
+     *
+     * @property threadMatches
+     * @type Array
+     */
+    get threadMatches() {
+        return matchThreads(this.searchRooms, this.q);
+    }
+
+    /**
+     * The people the user can start a thread with that match the search
+     *
+     * @property peopleMatches
+     * @type Array
+     */
+    get peopleMatches() {
+        return matchPeople(this.members, this.searchRooms, this.q, {
+            currentUserId: this.currentUser.user?.id,
+            isAgent: user => this.agentDirectory.isAgent(user.id, user.type)
+        });
+    }
+
+    /**
+     * The results in the order of the keyboard: the threads, then the people
+     *
+     * @property results
+     * @type Array
+     */
+    get results() {
+        return [
+            ...this.threadMatches.map(room => ({ kind: 'thread', record: room })),
+            ...this.peopleMatches.map(user => ({ kind: 'person', record: user }))
+        ];
+    }
+
+    /**
+     * The id of the highlighted thread, if the highlight is on a thread
+     *
+     * @property activeThreadId
+     * @type String
+     */
+    get activeThreadId() {
+        let active = this.results[this.activeIndex];
+        return active?.kind === 'thread' ? active.record.id : null;
+    }
+
+    /**
+     * The id of the highlighted person, if the highlight is on a person
+     *
+     * @property activePersonId
+     * @type String
+     */
+    get activePersonId() {
+        let active = this.results[this.activeIndex];
+        return active?.kind === 'person' ? active.record.id : null;
+    }
+
+    /**
+     * Whether a result row holds the keyboard highlight
+     *
+     * @method isActiveResult
+     * @param {String} kind `thread` or `person`
+     * @param {Object} record
+     * @return {Boolean}
+     */
+    @action
+    isActiveResult(kind, record) {
+        let id = kind === 'thread' ? this.activeThreadId : this.activePersonId;
+        return id !== null && id === record.id;
+    }
+
+    /**
+     * Loads all the user's rooms of the project once a search starts
+     *
+     * @method loadSearchRooms
+     */
+    async loadSearchRooms() {
+        this.searchRoomsLoaded = true;
+        this.searchLoading = true;
+        let projectId = this.trackedProject.getProjectId();
+        let request = ++this.searchRequest;
+        try {
+            let rooms = await this.store.query('chatroom', buildPeopleSearchRequest(projectId));
+            if (this.isDestroying || this.isDestroyed || request !== this.searchRequest) return;
+            this.searchRooms = rooms.slice();
+        } catch {
+            if (this.isDestroying || this.isDestroyed || request !== this.searchRequest) return;
+            this.searchRooms = this.rooms.slice();
+            // retry on the next search instead of keeping the current page's rooms for good
+            this.searchRoomsLoaded = false;
+        } finally {
+            if (!this.isDestroying && !this.isDestroyed && request === this.searchRequest) this.searchLoading = false;
+        }
+    }
+
+    /**
+     * @method setSearch
+     * @param {String} term
+     */
+    @action
+    setSearch(term) {
+        // the input is bound two-way to `q`, so the value may already be set: load by whether the rooms are loaded
+        this.urlState.set({ q: term ?? '' });
+        this.activeIndex = 0;
+        if (!this.isSearching) this.searchRoomsLoaded = false;
+        if (this.isSearching && !this.searchRoomsLoaded) {
+            this.loadSearchRooms();
+        }
+    }
+
+    /**
+     * Drops the loaded search rooms and the highlight (the route calls it when the screen is left)
+     *
+     * @method resetSearch
+     */
+    resetSearch() {
+        this.searchRooms = [];
+        this.searchRoomsLoaded = false;
+        this.searchRequest++;
+        this.searchLoading = false;
+        this.activeIndex = 0;
+    }
+
+    /**
+     * @method clearSearch
+     */
+    @action
+    clearSearch() {
+        this.urlState.set({ q: '' });
+        this.searchRoomsLoaded = false;
+        this.activeIndex = 0;
+    }
+
+    /**
+     * Arrow keys move the highlight, Enter opens the highlighted result, Escape clears
+     *
+     * @method searchKeydown
+     * @param {KeyboardEvent} event
+     */
+    @action
+    searchKeydown(event) {
+        let count = this.results.length;
+        if (event.key === 'ArrowDown' && count) {
+            event.preventDefault();
+            this.activeIndex = (this.activeIndex + 1) % count;
+        } else if (event.key === 'ArrowUp' && count) {
+            event.preventDefault();
+            this.activeIndex = (this.activeIndex - 1 + count) % count;
+        } else if (event.key === 'Enter' && !event.isComposing) {
+            let active = this.results[this.activeIndex];
+            if (!active) return;
+            event.preventDefault();
+            if (active.kind === 'thread') {
+                this.router.transitionTo('app.project.people.thread', active.record.id);
+            } else {
+                this.router.transitionTo('app.project.people.new', active.record.id);
+            }
+        } else if (event.key === 'Escape' && this.isSearching) {
+            this.clearSearch();
+        }
+    }
+
+    /**
      * Shows the page the route loaded
      *
      * @method showFirstPage
@@ -79,6 +331,8 @@ export default class AppProjectPeopleController extends ProjectRelated {
      * @param {Object} firstPage `{ records }` or `{ error }`
      */
     showFirstPage(values, firstPage) {
+        this.searchRoomsLoaded = false;
+        if (this.isSearching) this.loadSearchRooms();
         if (firstPage?.error) {
             this.peopleList.run(values);
             return;
