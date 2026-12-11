@@ -18,6 +18,19 @@
             aria-label={{t 'global.form.edit'}}
           />
         {{/if}}
+        <AppUi::Dropdown @align="end" @title={{t "views.app.conversation.thread.actions"}} data-thread-menu>
+          <:button><AppUi::Icon @name="ellipsis-v" /></:button>
+          <:content as |close|>
+            {{#if this.canDelete}}
+              <button type="button" data-btn="delete-conversation" {{on "click" (fn this.menuAction close this.showDeleteDialog)}}>
+                {{t "global.form.delete"}}
+              </button>
+            {{/if}}
+            <button type="button" data-btn="copy-thread-link" {{on "click" (fn this.menuAction close this.copyLink)}}>
+              {{t "views.app.conversation.comment.copyLink.label"}}
+            </button>
+          </:content>
+        </AppUi::Dropdown>
       </div>
     </div>
     <h1 class="thread-box__title subject">{{@entity.subject}}</h1>
@@ -65,6 +78,20 @@
       @membersList={{@membersList}}
       @search={{@search}}
     />
+  {{/if}}
+
+  {{#if this.showDeleteConversationModal}}
+    <AppUi::Modal
+      @title="views.app.conversation.thread.delete.title"
+      @closeLabel="global.form.cancel"
+      @confirmLabel="views.app.conversation.thread.delete.confirm"
+      @onClose={{this.removeDeleteDialog}}
+      @confirm={{this.deleteThread}}
+    >
+      <AppUi::Callout @variant="warning">
+        {{t "views.app.conversation.thread.delete.message"}}
+      </AppUi::Callout>
+    </AppUi::Modal>
   {{/if}}
 
   {{#if this.showEditConversationModal}}

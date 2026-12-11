@@ -2,6 +2,7 @@ import AppComponent from 'prometheus/components/app';
 import { action } from '@ember/object';
 import { tracked } from '@glimmer/tracking';
 import { service } from '@ember/service';
+import { postToast } from 'prometheus/utils/ui/post-toast';
 import { isUpVote, reactionOf, reactionScore } from 'prometheus/utils/conversation/thread-reaction';
 
 /**
@@ -23,7 +24,25 @@ export default class ConversationThreadBoxComponent extends AppComponent {
      */
     @tracked showEditConversationModal = false;
 
+    /**
+     * Whether the delete confirmation is shown
+     *
+     * @property showDeleteConversationModal
+     * @type Boolean
+     * @private
+     */
+    @tracked showDeleteConversationModal = false;
+
     @service acl;
+
+    /**
+     * Guards against a second delete while one is pending
+     *
+     * @property deleting
+     * @type Boolean
+     * @private
+     */
+    deleting = false;
 
     /**
      * Whether the thread's up / down votes are locked (the user may not comment)
@@ -144,5 +163,79 @@ export default class ConversationThreadBoxComponent extends AppComponent {
     @action removeEditConversationModal() {
         if (this.isDestroyed || this.isDestroying) return;
         this.showEditConversationModal = false;
+    }
+
+    /**
+     * Whether the user may delete threads
+     *
+     * @property canDelete
+     * @type Boolean
+     * @public
+     */
+    get canDelete() {
+        return this.acl.checkAccess('conversationroom.delete');
+    }
+
+    /**
+     * Closes the menu, then runs the chosen action
+     *
+     * @method menuAction
+     * @param {Function} close closes the dropdown
+     * @param {Function} handler the chosen menu action
+     * @public
+     */
+    @action menuAction(close, handler) {
+        close();
+        return handler.call(this);
+    }
+
+    @action showDeleteDialog() {
+        this.showDeleteConversationModal = true;
+    }
+
+    @action removeDeleteDialog() {
+        if (this.isDestroyed || this.isDestroying) return;
+        this.showDeleteConversationModal = false;
+    }
+
+    /**
+     * Deletes the thread after the confirmation; the page goes back to the list
+     *
+     * @method deleteThread
+     * @public
+     */
+    @action async deleteThread() {
+        if (this.deleting) return;
+        this.deleting = true;
+        this.removeDeleteDialog();
+        try {
+            await this.args.onDeleteConversation?.(this.args.entity);
+            if (this.isDestroying || this.isDestroyed) return;
+            postToast(this.intl, 'views.app.conversation.thread.delete.deleted');
+        } catch (error) {
+            Logger.error('ConversationThreadBoxComponent::deleteThread - Error:', error);
+            if (this.isDestroying || this.isDestroyed) return;
+            postToast(this.intl, 'views.app.conversation.thread.delete.error', 'error');
+        } finally {
+            this.deleting = false;
+        }
+    }
+
+    /**
+     * Copies the link to this thread to the clipboard and tells the user
+     *
+     * @method copyLink
+     * @public
+     */
+    @action async copyLink() {
+        try {
+            await navigator.clipboard.writeText(window.location.href);
+            if (this.isDestroying || this.isDestroyed) return;
+            postToast(this.intl, 'views.app.conversation.comment.copyLink.copied');
+        } catch (error) {
+            Logger.error('ConversationThreadBoxComponent::copyLink - Error:', error);
+            if (this.isDestroying || this.isDestroyed) return;
+            postToast(this.intl, 'views.app.conversation.comment.copyLink.failed', 'error');
+        }
     }
 }

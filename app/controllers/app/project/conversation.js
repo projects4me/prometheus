@@ -654,6 +654,31 @@ export default class AppProjectConversationController extends ProjectRelated.ext
     }
 
     /**
+     * Deletes a thread, goes back to the list and reloads it in place
+     *
+     * @method deleteConversation
+     * @param {Object} conversation Conversation model
+     * @returns {Promise}
+     * @public
+     */
+    @action async deleteConversation(conversation) {
+        Logger.debug('AppProjectConversationController::deleteConversation');
+        try {
+            await conversation.destroyRecord();
+        } catch (error) {
+            conversation.rollbackAttributes();
+            throw error;
+        }
+        this.router.transitionTo('app.project.conversation.index');
+        // The thread is gone on the server: a failed reload must not read as a failed delete
+        try {
+            await this.refreshList();
+        } catch (error) {
+            Logger.error('AppProjectConversationController::deleteConversation - refresh failed:', error);
+        }
+    }
+
+    /**
      * Persists the linked issue for a conversation (edit modal). Called by updateConversation.
      *
      * @method updateConversationLinkedIssue
