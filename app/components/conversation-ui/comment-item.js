@@ -5,6 +5,7 @@
 import AppComponent from 'prometheus/components/app';
 import { action } from '@ember/object';
 import { tracked } from '@glimmer/tracking';
+import { postToast } from 'prometheus/utils/ui/post-toast';
 
 /**
  * This component is used to render a single comment item in conversations and issues.
@@ -65,6 +66,54 @@ export default class ConversationUiCommentItemComponent extends AppComponent {
             return false;
         }
         return this.comment.createdUser === this.currentUser.user.id;
+    }
+
+    /**
+     * Whether the comment was changed after it was created (shows the "edited" marker)
+     *
+     * @property isEdited
+     * @type Boolean
+     * @public
+     */
+    get isEdited() {
+        let { dateCreated, dateModified } = this.comment || {};
+        if (!dateCreated || !dateModified) {
+            return false;
+        }
+        return new Date(dateModified) > new Date(dateCreated);
+    }
+
+    /**
+     * Closes the menu, then runs the chosen action
+     *
+     * @method menuAction
+     * @param {Function} close closes the dropdown
+     * @param {Function} action the chosen menu action
+     * @public
+     */
+    @action menuAction(close, action) {
+        close();
+        action.call(this);
+    }
+
+    /**
+     * Copies the link to this comment to the clipboard and tells the user
+     *
+     * @method copyLink
+     * @public
+     */
+    @action async copyLink() {
+        try {
+            let url = new URL(window.location.href);
+            url.hash = `comment-${this.comment.id}`;
+            await navigator.clipboard.writeText(url.toString());
+            if (this.isDestroying || this.isDestroyed) return;
+            postToast(this.intl, 'views.app.conversation.comment.copyLink.copied');
+        } catch (error) {
+            Logger.error('ConversationUiCommentItemComponent::copyLink - Error:', error);
+            if (this.isDestroying || this.isDestroyed) return;
+            postToast(this.intl, 'views.app.conversation.comment.copyLink.failed', 'error');
+        }
     }
 
     /**

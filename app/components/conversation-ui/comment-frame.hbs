@@ -1,4 +1,4 @@
-<div class="conversation-ui-comment-frame" data-comment-id={{@commentId}} ...attributes>
+<div class="conversation-ui-comment-frame" id="comment-{{@commentId}}" data-comment-id={{@commentId}} ...attributes>
   {{#if @userId}}
     <AppUi::Avatar @user={{hash id=@userId name=@userName}} @size="s" />
   {{/if}}
@@ -11,10 +11,14 @@
           <Agent::UserTag @userId={{@userId}} @showSponsor={{true}} />
         </span>
       {{/if}}
-      <span class="conversation-ui-comment-frame__meta">
-        {{#if @date}}{{format-date-time date=@date}}{{/if}}
-        {{yield to="tools"}}
-      </span>
+      {{#if @date}}
+        <span class="conversation-ui-comment-frame__time">{{format-date-time date=@date}}{{#if @edited}} · {{t "views.app.conversation.comment.edited"}}{{/if}}</span>
+      {{/if}}
+      {{#if (has-block "tools")}}
+        <span class="conversation-ui-comment-frame__tools">
+          {{yield to="tools"}}
+        </span>
+      {{/if}}
     </div>
     {{yield to="body"}}
   </div>

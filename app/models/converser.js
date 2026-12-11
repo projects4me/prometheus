@@ -2,7 +2,7 @@
  * Projects4Me Copyright (c) 2017. Licensing : http://legal.projects4.me/LICENSE.txt. Do not remove this line
  */
 
-import Model, { attr, belongsTo, hasMany } from '@ember-data/model';
+import Model, { attr, belongsTo } from '@ember-data/model';
 
 /**
  * The Converser model
@@ -46,13 +46,13 @@ export default class ConverserModel extends Model {
     @belongsTo('chatroom', { async: true, inverse: null }) chatroom;
 
     /**
-     * The users who are conversing
+     * The user who is in the chat room
      *
-     * @property users
+     * @property user
      * @type UserModel
      * @for Converser
      * @private
      */
-    @hasMany('user', { async: true, inverse: null }) users;
-    
+    @belongsTo('user', { async: true, inverse: null }) user;
+
 }

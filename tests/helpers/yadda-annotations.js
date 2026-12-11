@@ -5,6 +5,7 @@ import setupMirage from 'ember-cli-mirage/test-support/setup-mirage';
 import { setupWindowMock } from 'ember-window-mock/test-support';
 import { installFakeHermes } from './hermes-fake';
 import { setupFakeDocCollab } from './fake-doc-collab';
+import stopDocAssist from './stop-doc-assist';
 
 // this logic could be anything, but in this case...
 // if @ignore, then return skip (for backwards compatibility)
@@ -69,6 +70,8 @@ function setupYaddaTest(annotations) {
         setupApplicationTest(hooks);
         setupMirage(hooks);
         setupWindowMock(hooks);
+        // after setupApplicationTest: afterEach hooks run in reverse order, so polling stops before the app is torn down
+        stopDocAssist(hooks);
         // Split view layouts are kept in localStorage: don't leak one scenario's pane layout into the next
         hooks.beforeEach(function () {
           Object.keys(window.localStorage)

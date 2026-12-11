@@ -355,6 +355,9 @@
       "suggestion": {
         "clio": "Clio",
         "askedBy": "Asked by {asker}.",
+        "suggestedFor": "Suggested for {name}.",
+        "someone": "someone else",
+        "refused": "Only the person a suggestion was made for can decide it.",
         "markInsert": "{author} suggests adding this.",
         "markDelete": "{author} suggests removing this.",
         "blockInsert": "{author} suggests adding",
@@ -885,6 +888,7 @@
       "milestones": "Milestones",
       "group": "{title} · {count}",
       "showing": "Showing {shown} of {total}",
+      "openAll": "Open all {count} in Issues",
       "noMatch": "Nothing matches the filter.",
       "noEvents": "Nothing here on this day."
     },
@@ -1375,6 +1379,14 @@
           "discussion": "Discussion",
           "vote": "Vote",
           "startedBy": "Started by",
+          "actions": "Thread actions",
+          "delete": {
+            "title": "Delete thread",
+            "confirm": "Yes, delete the thread!",
+            "message": "Are you sure you want to delete this thread? Its comments are deleted with it.",
+            "deleted": "Thread has been deleted",
+            "error": "The thread could not be deleted. Please try again."
+          },
           "loadOlder": "Load older comments",
           "commentsFailed": "The comments could not be loaded.",
           "retry": "Retry",
@@ -1454,6 +1466,9 @@
         "created": "A new thread by the name {name} has been added",
         "comments": "comments",
         "upvote": "Upvote",
+        "upvoteThread": "Up vote",
+        "downvoteThread": "Down vote",
+        "voteError": "Your vote could not be saved",
         "downvote": "Downvote",
         "post": "Post",
         "votes": "votes",
@@ -1510,6 +1525,12 @@
           "subjectEmpty": "Subject cannot be empty"
         },
         "comment": {
+          "edited": "edited",
+          "copyLink": {
+            "label": "Copy link",
+            "copied": "Link copied",
+            "failed": "Could not copy the link"
+          },
           "delete": {
             "title": "Delete Comment",
             "confirm": "Yes, delete the comment!",

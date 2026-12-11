@@ -93,7 +93,15 @@
 
   &__footer {
     flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--p4m-space-6);
     min-height: var(--p4m-space-15);
     margin: var(--p4m-space-0);
+  }
+
+  &__open-all {
+    margin-left: auto;
   }
 }

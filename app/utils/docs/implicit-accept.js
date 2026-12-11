@@ -9,6 +9,7 @@ import {
   DECISION_META,
   applyDecision,
 } from 'prometheus/utils/docs/suggestion-commands';
+import { isForeignSuggestion } from 'prometheus/utils/docs/owner-only';
 
 /**
  * How a person's own edits meet Clio's suggestions (contract §2.3):
@@ -96,10 +97,11 @@ function reaches(from, to, start, end, edges) {
  * @param {Node} doc
  * @param {Number} from
  * @param {Number} to
+ * @param {*} [userId] The current user's id; an `ownerOnly` suggestion made for someone else is locked
  * @return {{accept: Set<String>, locked: Boolean}}
  * @public
  */
-export function suggestionsIn(doc, from, to) {
+export function suggestionsIn(doc, from, to, userId) {
   let accept = new Set();
   let locked = false;
   let size = doc.content.size;
@@ -113,7 +115,11 @@ export function suggestionsIn(doc, from, to) {
       if (node.type.name === 'proposedBlock') {
         let inner = reaches(start, end, pos + 1, pos + node.nodeSize - 1, true);
         if (inner) {
-          if (node.attrs.op === 'delete' || node.attrs.streaming === true) {
+          if (
+            node.attrs.op === 'delete' ||
+            node.attrs.streaming === true ||
+            isForeignSuggestion(node.attrs, userId)
+          ) {
             locked = true;
           } else if (node.attrs.id) {
             accept.add(node.attrs.id);
@@ -125,7 +131,13 @@ export function suggestionsIn(doc, from, to) {
         let hit = reaches(start, end, pos, pos + node.nodeSize, false);
         if (hit) {
           for (let mark of node.marks) {
-            if (mark.type.name === 'suggestionDelete') {
+            if (
+              (mark.type.name === 'suggestionDelete' ||
+                mark.type.name === 'suggestionInsert') &&
+              isForeignSuggestion(mark.attrs, userId)
+            ) {
+              locked = true;
+            } else if (mark.type.name === 'suggestionDelete') {
               locked = true;
             } else if (
               mark.type.name === 'suggestionInsert' &&
@@ -147,10 +159,11 @@ export function suggestionsIn(doc, from, to) {
  *
  * @method editReach
  * @param {Array<Transaction>} transactions
+ * @param {*} [userId] The current user's id
  * @return {{accept: Set<String>, locked: Boolean}}
  * @public
  */
-export function editReach(transactions) {
+export function editReach(transactions, userId) {
   let accept = new Set();
   let locked = false;
   for (let tr of transactions) {
@@ -158,7 +171,7 @@ export function editReach(transactions) {
       continue;
     }
     for (let { doc, from, to } of touchedRanges(tr)) {
-      let found = suggestionsIn(doc, from, to);
+      let found = suggestionsIn(doc, from, to, userId);
       found.accept.forEach((id) => accept.add(id));
       locked ||= found.locked;
     }
@@ -176,8 +189,14 @@ export function editReach(transactions) {
 export const ImplicitAccept = Extension.create({
   name: 'docsImplicitAccept',
 
+  addOptions() {
+    // returns the current user's id; an ownerOnly suggestion made for someone else is locked like a delete
+    return { currentUserId: () => null };
+  },
+
   addProseMirrorPlugins() {
     let editor = this.editor;
+    let userId = () => this.options.currentUserId?.();
     return [
       new Plugin({
         key: new PluginKey('docsImplicitAccept'),
@@ -187,14 +206,14 @@ export const ImplicitAccept = Extension.create({
           if (!editor.isEditable || !isLocalEdit(tr)) {
             return true;
           }
-          return !editReach([tr]).locked;
+          return !editReach([tr], userId()).locked;
         },
 
         appendTransaction(transactions, oldState, newState) {
           if (!editor.isEditable) {
             return null;
           }
-          let { accept } = editReach(transactions);
+          let { accept } = editReach(transactions, userId());
           if (!accept.size) {
             return null;
           }

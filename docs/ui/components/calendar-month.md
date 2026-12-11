@@ -26,6 +26,7 @@ continue on the next week row; milestones show on their due day; three lanes per
 | `@today` | `YYYY-MM-DD` | the viewer's today |
 | `@events` | events of `utils/calendar/events.js` | `[]` |
 | `@statusOrder` | status names in the project's order: the order of the day popover's groups | order first met |
+| `@search` | the calendar's active search, in Gaia's query syntax: ANDed into the day popover's "Open all N in Issues" link | — |
 | `@onSelectEvent` | action(event): a bar or a popover row | — |
 | `@onSelectDay` | action(date): a day without events | — |
 | `@onMoveEvent` | action(event, days): an issue bar dragged to another day; without it nothing drags | — |
@@ -77,6 +78,9 @@ The content of "+N more", documented here and not as a library entry of its own
   tooltip) and `AppUi::Avatar` (xs). Choosing a row closes the popover and calls `@onSelectEvent`, as a bar does. A
   segment or filter without results shows `AppUi::EmptyState`.
 - **Layout:** header, filter, segments and footer stay; only the list scrolls. The footer reads "Showing N of M" when
-  the filter narrows the segment.
+  the filter narrows the segment, and holds the link "Open all N in Issues →" (aprom-5254): a `LinkTo` to
+  `app.project.issue.index` whose `query` (`dayIssuesQuery` in `utils/calendar/queries.js`) is the issues covering the
+  day plus the due-only ones, ANDed with `@search`. N counts the day's issues (milestones are not in the list); a day of milestones only has no link. The list's ezSearch shows it as chips and
+  Clear removes it.
 - **Keyboard:** the dropdown's own: Esc closes and returns the focus to "+N more"; Up and Down move the focus through
   the buttons and rows. Enter on a day opens the popover with the focus on its first row.

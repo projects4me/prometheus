@@ -22,6 +22,7 @@ export function issueQuerySchema() {
             { id: 'issuemilestone.name', aliases: ['milestone'], label: 'Milestone', type: 'enum', valueSource: 'milestones' },
             { id: 'assignedTo.name', aliases: ['assignee'], label: 'Assignee', type: 'user', valueSource: 'users' },
             { id: 'Issue.startDate', label: 'Start date', type: 'date' },
+            { id: 'Issue.endDate', label: 'Due date', type: 'date' },
         ],
         values: {
             priorities: ['Low', 'Medium', 'High', 'Critical'].map((value) => ({ value, label: value })),

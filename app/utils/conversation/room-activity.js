@@ -40,35 +40,40 @@ export function describeRoomActivity(activity, roomType) {
 }
 
 /**
- * The date label of an activity: the time for today's activities, otherwise the day and short month (DD MMM)
+ * The day label of an activity, the heading of its group in the Timeline (DD MMM YYYY, UTC like the "ago" text)
  *
- * @method activityDateLabel
+ * @method activityDayLabel
  * @param {String} dateCreated
  * @returns {String}
  */
-export function activityDateLabel(dateCreated) {
-    if (!dateCreated) return '';
-    return dates.isSame(dateCreated, dates.now(), { unit: 'day' })
-        ? dates.format(dateCreated, 'HH:mm')
-        : dates.format(dateCreated, 'DD MMM');
+export function activityDayLabel(dateCreated) {
+    return dateCreated ? dates.format(dateCreated, 'DD MMM YYYY', { zone: 'UTC' }) : '';
 }
 
 /**
- * The lines the Activity box renders: the sentence parts and the date label of every activity, activities of a
- * kind the box does not describe left out
+ * The activities the Activity box renders, grouped by day (newest first) for AppUi::Timeline: each entry carries
+ * the sentence parts (`key`, `params`) next to the activity's own fields; activities of a kind the box does not
+ * describe are left out
  *
- * @method buildActivityLines
+ * @method buildActivityGroups
  * @param {Array} activities
  * @param {String} roomType
- * @returns {Array<{id: String, key: String, params: Object, date: String}>}
+ * @returns {Object<String, Array>} Day label to the activities of that day
  */
-export function buildActivityLines(activities = [], roomType) {
-    let lines = [];
+export function buildActivityGroups(activities = [], roomType) {
+    let groups = {};
     for (let activity of activities) {
         let sentence = describeRoomActivity(activity, roomType);
-        if (sentence) {
-            lines.push({ id: activity.id, ...sentence, date: activityDateLabel(activity.dateCreated) });
-        }
+        if (!sentence || !activity.dateCreated) continue;
+        let day = activityDayLabel(activity.dateCreated);
+        (groups[day] ||= []).push({
+            id: activity.id,
+            relatedTo: 'conversationroom',
+            type: activity.type,
+            createdUserName: activity.createdUserName,
+            dateCreated: activity.dateCreated,
+            ...sentence
+        });
     }
-    return lines;
+    return groups;
 }

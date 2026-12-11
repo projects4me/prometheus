@@ -1,43 +1,68 @@
 <div class="conversation-item thread-box" id={{@entity.id}} data-thread-box>
-  <div class="thread-box__head">
-    <div class="thread-box__meta" data-thread-started>
-      {{t "views.app.conversation.thread.startedBy"}}
-      <a href="/app/user/{{@entity.createdBy.id}}">{{@entity.createdBy.name}}</a> · {{format-date-time date=@entity.dateCreated}}
+  <div class="thread-box__intro" data-thread-intro>
+    <div class="thread-box__head">
+      <div class="thread-box__meta" data-thread-started>
+        {{t "views.app.conversation.thread.startedBy"}}
+        <a href="/app/user/{{@entity.createdBy.id}}">{{@entity.createdBy.name}}</a> · {{format-date-time date=@entity.dateCreated}}
+      </div>
+      <div class="thread-box__actions">
+        {{#if this.isOwnConversation}}
+          <AppUi::Button
+            @variant="ghost"
+            @size="sm"
+            @icon="pencil"
+            @iconOnly={{true}}
+            @onClick={{this.showEditConversationDialog}}
+            data-btn="edit-conversation"
+            {{tooltip (t 'global.form.edit')}}
+            aria-label={{t 'global.form.edit'}}
+          />
+        {{/if}}
+        <AppUi::Dropdown @align="end" @title={{t "views.app.conversation.thread.actions"}} data-thread-menu>
+          <:button><AppUi::Icon @name="ellipsis-v" /></:button>
+          <:content as |close|>
+            {{#if this.canDelete}}
+              <button type="button" data-btn="delete-conversation" {{on "click" (fn this.menuAction close this.showDeleteDialog)}}>
+                {{t "global.form.delete"}}
+              </button>
+            {{/if}}
+            <button type="button" data-btn="copy-thread-link" {{on "click" (fn this.menuAction close this.copyLink)}}>
+              {{t "views.app.conversation.comment.copyLink.label"}}
+            </button>
+          </:content>
+        </AppUi::Dropdown>
+      </div>
     </div>
-    <div class="thread-box__actions">
-      {{#if this.isOwnConversation}}
-        <AppUi::Button
-          @variant="ghost"
-          @size="sm"
-          @icon="pencil"
-          @iconOnly={{true}}
-          @onClick={{this.showEditConversationDialog}}
-          data-btn="edit-conversation"
-          {{tooltip (t 'global.form.edit')}}
-          aria-label={{t 'global.form.edit'}}
-        />
-      {{/if}}
+    <h1 class="thread-box__title subject">{{@entity.subject}}</h1>
+    <div class="thread-box__votes" data-thread-votes>
+      <AppUi::Button
+        @variant="ghost"
+        @size="sm"
+        @icon={{if this.votedUp "thumbs-up" "thumbs-o-up"}}
+        @iconOnly={{true}}
+        @onClick={{fn this.vote "up"}}
+        disabled={{this.votesLocked}}
+        aria-pressed={{if this.votedUp "true" "false"}}
+        aria-label={{t "views.app.conversation.upvoteThread"}}
+        data-btn="vote-up"
+        {{tooltip (t "views.app.conversation.upvoteThread")}}
+      />
+      <span class="thread-box__vote-count" data-thread-vote-count>{{this.voteScoreText}}</span>
+      <AppUi::Button
+        @variant="ghost"
+        @size="sm"
+        @icon={{if this.votedDown "thumbs-down" "thumbs-o-down"}}
+        @iconOnly={{true}}
+        @onClick={{fn this.vote "down"}}
+        disabled={{this.votesLocked}}
+        aria-pressed={{if this.votedDown "true" "false"}}
+        aria-label={{t "views.app.conversation.downvoteThread"}}
+        data-btn="vote-down"
+        {{tooltip (t "views.app.conversation.downvoteThread")}}
+      />
     </div>
+    <p class="thread-box__description">{{translate-comment @entity.description}}</p>
   </div>
-  <h1 class="thread-box__title subject">{{@entity.subject}}</h1>
-  <div class="thread-box__votes">
-    <AppUi::Button
-      @variant="ghost"
-      @size="sm"
-      class="upvotes"
-      @onClick={{fn @toggleVote @entity.id}}
-      data-btn="toggle-vote"
-      title={{if (user-created @entity.votes @currentUser.user.id) (t "views.app.conversation.downvote") (t "views.app.conversation.upvote")}}
-    >
-      {{@entity.votes.length}}
-      {{#if (user-created @entity.votes @currentUser.user.id)}}
-        <AppUi::Icon @name="heart" />
-      {{else}}
-        <AppUi::Icon @name="heart-o" />
-      {{/if}}
-    </AppUi::Button>
-  </div>
-  <p class="thread-box__description">{{translate-comment @entity.description}}</p>
   {{!-- Body slot by roomType: the comments of a discussion, the tallies and voters of a vote --}}
   {{#if this.isVote}}
     <Conversation::VoteBody @votes={{@votes}} @currentUser={{@currentUser}} @onVote={{@onVote}} />
@@ -53,6 +78,20 @@
       @membersList={{@membersList}}
       @search={{@search}}
     />
+  {{/if}}
+
+  {{#if this.showDeleteConversationModal}}
+    <AppUi::Modal
+      @title="views.app.conversation.thread.delete.title"
+      @closeLabel="global.form.cancel"
+      @confirmLabel="views.app.conversation.thread.delete.confirm"
+      @onClose={{this.removeDeleteDialog}}
+      @confirm={{this.deleteThread}}
+    >
+      <AppUi::Callout @variant="warning">
+        {{t "views.app.conversation.thread.delete.message"}}
+      </AppUi::Callout>
+    </AppUi::Modal>
   {{/if}}
 
   {{#if this.showEditConversationModal}}

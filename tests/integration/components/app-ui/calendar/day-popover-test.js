@@ -86,7 +86,7 @@ module('Integration | Component | app-ui/calendar/day-popover', function (hooks)
 		assert.dom(`${POPOVER} [data-test-day-popover-segment="ongoing"]`).hasText('Ongoing 1');
 		assert.dom(`${POPOVER} [data-test-calendar-popover-row]`).exists({ count: 61 });
 		assert.dom(`${POPOVER} [data-test-day-popover-group="milestones"]`).exists('milestones are under Due today');
-		assert.dom(`${POPOVER} [data-test-day-popover-footer]`).hasText('');
+		assert.dom(`${POPOVER} [data-test-day-popover-showing]`).hasText('');
 	});
 
 	test('the segments switch the list', async function (assert) {
@@ -130,15 +130,15 @@ module('Integration | Component | app-ui/calendar/day-popover', function (hooks)
 
 		await fillIn(`${POPOVER} .field-search__input`, '#42');
 		assert.dom(`${POPOVER} [data-test-calendar-popover-row]`).exists({ count: 1 });
-		assert.dom(`${POPOVER} [data-test-day-popover-footer]`).hasText('Showing 1 of 61');
+		assert.dom(`${POPOVER} [data-test-day-popover-showing]`).hasText('Showing 1 of 61');
 		assert.dom(`${POPOVER} [data-test-day-popover-segment="due"]`).hasText('Due today 61', 'counts ignore the filter');
 
 		await fillIn(`${POPOVER} .field-search__input`, 'nothing like this');
 		assert.dom(`${POPOVER} [data-test-day-popover-empty]`).exists();
-		assert.dom(`${POPOVER} [data-test-day-popover-footer]`).hasText('Showing 0 of 61');
+		assert.dom(`${POPOVER} [data-test-day-popover-showing]`).hasText('Showing 0 of 61');
 
 		await fillIn(`${POPOVER} .field-search__input`, '');
-		assert.dom(`${POPOVER} [data-test-day-popover-footer]`).hasText('');
+		assert.dom(`${POPOVER} [data-test-day-popover-showing]`).hasText('');
 	});
 
 	test('an empty segment shows the empty state', async function (assert) {
@@ -191,5 +191,15 @@ module('Integration | Component | app-ui/calendar/day-popover', function (hooks)
 		await click(`${POPOVER} [data-test-calendar-popover-select="issue-2"]`);
 		assert.deepEqual(this.selected, ['issue-2']);
 		assert.dom(MENU).doesNotHaveClass('is-open');
+	});
+
+	test('the open-all link counts the issues of the day, not its milestones', async function (assert) {
+		this.events = [issue(1, DAY, DAY), issue(2, DAY, DAY), MILESTONE];
+		await render(MONTH);
+		await click(TRIGGER);
+		assert.dom(`${POPOVER} [data-test-day-popover-open-all]`).includesText('2');
+
+		this.set('events', [MILESTONE]);
+		assert.dom(`${POPOVER} [data-test-day-popover-open-all]`).doesNotExist('a day of milestones only has no link');
 	});
 });

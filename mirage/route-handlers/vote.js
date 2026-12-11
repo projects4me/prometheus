@@ -14,6 +14,12 @@ export function register(server, ctx) {
         return vote;
     });
 
+    server.patch('/vote/:id', (schema, request) => {
+        let vote = schema.votes.find(request.params.id);
+        vote.update(getRequestData(request).attributes);
+        return vote;
+    });
+
     server.delete('/vote/:id', (schema, request) => {
         let id = request.params.id;
         let vote = schema.votes.find(id);
