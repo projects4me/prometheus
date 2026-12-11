@@ -34,6 +34,7 @@ Options marked **NEW** don't exist today; adding them is part of this component'
 | Case | Rule |
 |---|---|
 | Long message | Wraps onto more lines inside its 360px width. |
+| Long action label | Action labels are short verbs (Undo, Retry). A longer one shrinks and wraps within 30% of the toast; the message keeps its width and the close button stays inside. |
 | Several at once | Stack upward, three at most; the oldest leaves first. |
 
 ## Rules

@@ -9,6 +9,8 @@
     </div>
     <h4>Long message</h4>
     <AppUi::Toast @kind="ok" @text={{this.longText}} @duration={{0}} @onClose={{fn this.logged log "close"}} data-test-demo-toast="long" />
+    <h4>Long action label</h4>
+    <AppUi::Toast @kind="err" @text="Couldn't delete the file." @actionLabel={{this.longAction}} @onAction={{fn this.logged log "long-action"}} @onClose={{fn this.logged log "close"}} @duration={{0}} data-test-demo-toast="long-action" />
     <h4>Posted through the toasts service</h4>
     <p>Floats bottom-right (bottom on phones), three at most; the oldest leaves first.</p>
     <AppUi::Button @variant="primary" @onClick={{fn this.post log}} data-test-demo-toast-post>Post toast</AppUi::Button>
