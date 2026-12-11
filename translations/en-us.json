@@ -509,6 +509,12 @@
           "mine": { "label": "Only my blocks", "description": "Unprompted too, in blocks the editing person wrote." },
           "everywhere": { "label": "Everywhere", "description": "Unprompted anywhere." }
         },
+        "optOut": "Pause unprompted suggestions for me",
+        "optOutInfo": "Applies to \"Only my blocks\" and \"Everywhere\". Doesn't affect Ask or Review.",
+        "optOutSince": "Paused for you since {date}",
+        "optOutFailed": "The setting could not be saved.",
+        "optOutLoadFailed": "Your setting could not be loaded.",
+        "retry": "Retry",
         "save": "Save",
         "failed": "The doc could not be saved.",
         "delete": "Delete doc",

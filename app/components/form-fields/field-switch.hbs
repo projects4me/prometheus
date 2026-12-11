@@ -1,6 +1,6 @@
 <AccessControl @aclContext={{@aclContext}}>
   <label class="field-switch {{this.sizeClass}}" ...attributes>
-    <input type="checkbox" class="field-switch__input" checked={{this.checked}} {{on "change" (fn @callBack)}} data-input-type="switch">
+    <input type="checkbox" class="field-switch__input" checked={{this.checked}} disabled={{@disabled}} {{on "change" (fn @callBack)}} data-input-type="switch">
     <span class="field-switch__track" aria-hidden="true"></span>
   </label>
 </AccessControl>

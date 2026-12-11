@@ -110,3 +110,58 @@ Feature: Docs | Page settings
     When User opens that doc
     And User opens the Page settings
     Then The Page settings have no Delete button
+
+  Scenario: A reader pauses unprompted suggestions and finds the switch on after reopening
+
+    Given User_1 has doc.update permission set to false
+    And A doc "Release plan" with the content "<p>Ship it.</p>" and no tags
+    When User opens that doc
+    And User opens the Page settings
+    And User switches the unprompted suggestions pause
+    Then Gaia stores one opt-out row for the doc
+    And The Page settings show the pause note
+    When User cancels the Page settings
+    And User opens the Page settings
+    Then The unprompted suggestions pause is on
+
+  Scenario: Turning the pause off deletes the row
+
+    Given A doc "Release plan" with the content "<p>Ship it.</p>" and no tags
+    And User_1 paused unprompted suggestions on that doc
+    When User opens that doc
+    And User opens the Page settings
+    Then The unprompted suggestions pause is on
+    When User switches the unprompted suggestions pause
+    Then Gaia stores no opt-out row for the doc
+    And The unprompted suggestions pause is off
+
+  Scenario: A refused pause restores the switch and shows the error
+
+    Given A doc "Release plan" with the content "<p>Ship it.</p>" and no tags
+    And Gaia refuses the pause with 422 "You already paused unprompted suggestions on this doc."
+    When User opens that doc
+    And User opens the Page settings
+    And User switches the unprompted suggestions pause
+    Then The unprompted suggestions pause is off
+    And The Page settings show the pause error "You already paused unprompted suggestions on this doc."
+
+  Scenario: A refused resume restores the switch and shows the error
+
+    Given A doc "Release plan" with the content "<p>Ship it.</p>" and no tags
+    And User_1 paused unprompted suggestions on that doc
+    And Gaia refuses to resume with 403 "Only the person who paused the suggestions can resume them."
+    When User opens that doc
+    And User opens the Page settings
+    And User switches the unprompted suggestions pause
+    Then The unprompted suggestions pause is on
+    And The Page settings show the pause error "Only the person who paused the suggestions can resume them."
+
+  Scenario: A failed load shows Retry
+
+    Given Gaia fails to load the pause setting
+    And A doc "Release plan" with the content "<p>Ship it.</p>" and no tags
+    When User opens that doc
+    And User opens the Page settings
+    Then The Page settings offer to retry loading the pause
+    When User retries loading the pause
+    Then The unprompted suggestions pause is off

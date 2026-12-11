@@ -67,6 +67,35 @@
         <span class="docs-settings-modal__value" data-test-docs-settings-readonly="aiMode">{{this.selectedMode.label}}</span>
       </div>
     {{/if}}
+    <div class="docs-settings-modal__lock docs-settings-modal__optout">
+      <span class="docs-settings-modal__lock-label">
+        {{t "components.docs.settingsModal.optOut"}}
+        <button type="button" class="docs-settings-modal__info" aria-label={{t "components.docs.settingsModal.optOutInfo"}} {{tooltip (t "components.docs.settingsModal.optOutInfo")}}>
+          <AppUi::Icon @name="info-circle" />
+        </button>
+      </span>
+      <FormFields::FieldSwitch
+        @data-field="docs-settings-opt-out"
+        @checkedValue={{this.optOutOn}}
+        @callBack={{this.toggleOptOut}}
+        @disabled={{this.optOutBlocked}}
+        aria-label={{t "components.docs.settingsModal.optOut"}}
+        data-test-docs-settings-optout
+      />
+    </div>
+    {{#if this.optOutLoadFailed}}
+      <AppUi::Callout @variant="danger" data-test-docs-settings-optout-load-error>
+        {{t "components.docs.settingsModal.optOutLoadFailed"}}
+        {{#unless this.optOutLoading}}
+          <button type="button" class="docs-settings-modal__retry" {{on "click" this.loadOptOut}} data-test-docs-settings-optout-retry>{{t "components.docs.settingsModal.retry"}}</button>
+        {{/unless}}
+      </AppUi::Callout>
+    {{/if}}
+    {{#if this.optOutError}}
+      <AppUi::Callout @variant="danger" data-test-docs-settings-optout-error>{{this.optOutError}}</AppUi::Callout>
+    {{else if this.optOut}}
+      <p class="docs-settings-modal__note" data-test-docs-settings-optout-note>{{t "components.docs.settingsModal.optOutSince" date=(format-date date=this.optOut.dateCreated)}}</p>
+    {{/if}}
   </section>
 </AppUi::Modal>
 {{/unless}}
