@@ -7,7 +7,6 @@ Feature: Docs | Clio's review notes
     And default scenario is loaded
     And User_1 is logged in
     And User selects Project 1
-    And Clio status is polled every 50 ms
     And A doc "Release plan" with the content "<p>The roles are listed below.</p><p>An Actor approves.</p>" and no tags
     When User opens that doc
     And The collab connection is connected
@@ -70,6 +69,7 @@ Feature: Docs | Clio's review notes
     When User chooses Review
     And Clio wrote the "info" note "n_bbbbbbbbbbbb" "'Actor' is not defined." on the block "bbbbbbbbbbbb" for the Review
     And Clio moves the request to "done"
+    And The Clio status is polled
     Then The status chip is "done" and says "Review done, no suggestions, 1 note Show notes"
     When User chooses Show notes on the status chip
     Then The Review notes pane is open

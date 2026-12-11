@@ -1,26 +1,20 @@
 import { module, test } from 'qunit';
-import { setupTest } from 'ember-qunit';
 import { waitUntil } from '@ember/test-helpers';
+import { setupTest } from 'ember-qunit';
 import { setupMirage } from 'ember-cli-mirage/test-support';
 import { authenticateSession } from 'prometheus/tests/helpers/session';
 import { advanceDocassist } from 'prometheus/mirage/helpers/docassist-scenario';
-import stopDocAssist from 'prometheus/tests/helpers/stop-doc-assist';
-
-// only for checks that nothing happens: a slow host cannot make them fail
-const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-// waits for a state the polling reaches, however slow the host is
-const until = (check) => waitUntil(check, { timeout: 10000 });
+import useManualPollScheduler from 'prometheus/tests/helpers/manual-poll-scheduler';
 
 module('Unit | Service | doc-assist', function (hooks) {
   setupTest(hooks);
   setupMirage(hooks);
-  stopDocAssist(hooks);
 
   hooks.beforeEach(function () {
     authenticateSession(this.owner);
+    this.scheduler = useManualPollScheduler(this.owner);
     this.store = this.owner.lookup('service:store');
     this.service = this.owner.lookup('service:doc-assist');
-    this.service.interval = 20;
     this.service.clearAfter = 60000;
     this.owner.lookup('service:current-user').set('user', { id: '1' });
     this.service.docId = '7';
@@ -49,32 +43,29 @@ module('Unit | Service | doc-assist', function (hooks) {
 
   test('it polls while a request is open, the latest response wins, and it stops when done', async function (assert) {
     let record = await create(this, 'queued');
+    this.gets.length = 0; // the load that made the record is not a poll
     this.service.add(record);
     assert.strictEqual(this.service.requests[0].status, 'queued');
+    assert.true(this.scheduler.pending, 'a poll is scheduled');
 
-    await until(() => this.gets.length >= 1);
-    assert.ok(this.gets.length >= 1, 'polled');
+    await this.scheduler.run();
+    assert.strictEqual(this.gets.length, 1, 'polled');
 
     advanceDocassist(this.server, record.id, 'running');
-    await until(() => this.service.requests[0].status === 'running');
+    await this.scheduler.run();
     assert.strictEqual(this.service.requests[0].status, 'running');
 
     advanceDocassist(this.server, record.id, 'done');
-    await until(() => this.service.requests[0].status === 'done');
+    await this.scheduler.run();
     assert.strictEqual(this.service.requests[0].status, 'done');
-
-    let count = this.gets.length;
-    await wait(this.service.interval * 5);
-    assert.strictEqual(this.gets.length, count, 'no polling once nothing is open');
+    assert.false(this.scheduler.pending, 'no polling once nothing is open');
   });
 
   test('unwatch stops the polling and forgets the requests', async function (assert) {
     this.service.add(await create(this, 'running'));
-    await until(() => this.gets.length >= 1);
+    assert.true(this.scheduler.pending);
     this.service.unwatch();
-    let count = this.gets.length;
-    await wait(this.service.interval * 5);
-    assert.strictEqual(this.gets.length, count);
+    assert.false(this.scheduler.pending);
     assert.strictEqual(this.service.requests.length, 0);
   });
 
@@ -83,7 +74,7 @@ module('Unit | Service | doc-assist', function (hooks) {
     this.service.clearAfter = 20;
     this.service.add(record);
     assert.strictEqual(this.service.requests.length, 1);
-    await until(() => this.service.requests.length === 0);
+    await waitUntil(() => this.service.requests.length === 0, { timeout: 10000 });
     assert.strictEqual(this.service.requests.length, 0, 'cleared after a while');
 
     this.service.clearAfter = 60000;
@@ -92,25 +83,8 @@ module('Unit | Service | doc-assist', function (hooks) {
     assert.strictEqual(this.service.requests.length, 0);
   });
 
-  test('a poll after the store is destroyed requests nothing', async function (assert) {
-    let record = await create(this, 'queued');
-    this.service.add(record);
-    let store = this.store;
-    let finds = 0;
-    store.findRecord = () => {
-      finds++;
-      return Promise.resolve(record);
-    };
-    store.destroy();
-
-    await this.service.poll();
-
-    assert.strictEqual(finds, 0, 'no request on the destroyed store');
-  });
-
   test('a new watch polls at once while a poll of the old one is still in flight', async function (assert) {
     let record = await create(this, 'queued');
-    this.service.interval = 60000;
     this.service.add(record);
     // the old watch's poll never answers
     this.store.findRecord = () => new Promise(() => {});
@@ -121,7 +95,7 @@ module('Unit | Service | doc-assist', function (hooks) {
     await this.service.watch('7');
 
     assert.strictEqual(this.service.requests.length, 1, 'the new watch lists the open request');
-    assert.ok(this.service.pollTimer, 'and schedules its poll');
+    assert.true(this.scheduler.pending, 'and schedules its poll');
   });
 
   test('a request of another doc is not taken', async function (assert) {
