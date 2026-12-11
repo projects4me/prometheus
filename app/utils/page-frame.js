@@ -14,14 +14,22 @@
 
 /**
  * The routes whose page has no maximum width (`wide`): the board, the gantt and the calendar scroll sideways
- * inside their own region. A route matches itself and its child routes.
+ * inside their own region; ideas, conversations and people fill the width of the content area. A route matches itself
+ * and its child routes.
  *
  * @property WIDE_ROUTES
  * @type Array
  * @final
  * @for PageFrame
  */
-export const WIDE_ROUTES = ['app.project.board', 'app.project.gantt', 'app.project.calendar'];
+export const WIDE_ROUTES = [
+    'app.project.board',
+    'app.project.gantt',
+    'app.project.calendar',
+    'app.project.idea',
+    'app.project.conversation',
+    'app.project.people'
+];
 
 /**
  * The routes whose page is the narrow 1040px column (`narrow`): forms and settings. Screens add their route here
