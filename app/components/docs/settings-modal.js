@@ -29,6 +29,7 @@ export default class DocsSettingsModalComponent extends Component {
 	@service confirmPrompt;
 	@service store;
 	@service currentUser;
+	@service router;
 
 	/** The title in the field. */
 	@tracked title = this.args.doc.title ?? '';
@@ -187,6 +188,13 @@ export default class DocsSettingsModalComponent extends Component {
 		} finally {
 			this.optOutPending = false;
 		}
+	}
+
+	/** Closes the modal and opens the AI usage of this page. */
+	@action
+	openUsage() {
+		this.args.onClose?.();
+		this.router.transitionTo('app.project.docs.usage', { queryParams: { doc: String(this.args.doc.id) } });
 	}
 
 	@action

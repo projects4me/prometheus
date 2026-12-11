@@ -188,6 +188,16 @@ export default class AppProjectDocsController extends Controller {
     }
 
     /**
+     * Opens the AI usage of the project
+     *
+     * @method openUsage
+     */
+    @action
+    openUsage() {
+        this.router.transitionTo('app.project.docs.usage');
+    }
+
+    /**
      * Opens the New doc dialog
      *
      * @method openNewDoc

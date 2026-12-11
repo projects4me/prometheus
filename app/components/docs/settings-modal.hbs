@@ -83,6 +83,9 @@
         data-test-docs-settings-optout
       />
     </div>
+    <button type="button" class="docs-settings-modal__usage" {{on "click" this.openUsage}} data-test-docs-settings-usage>
+      <AppUi::Icon @name="bar-chart" /> {{t "components.docs.settingsModal.usageLink"}}
+    </button>
     {{#if this.optOutLoadFailed}}
       <AppUi::Callout @variant="danger" data-test-docs-settings-optout-load-error>
         {{t "components.docs.settingsModal.optOutLoadFailed"}}
