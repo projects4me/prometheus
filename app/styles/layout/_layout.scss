@@ -11,6 +11,18 @@
 $p4m-shell-slide: var(--p4m-duration-300) var(--p4m-ease-in-out);
 
 /* ── Header ──────────────────────────────────────────────────────────────── */
+// The one header height: the content, the drawer and the notifications panel start below the fixed header. The
+// header gets its search row under 768px (the row wraps), so it is taller there.
+$p4m-shell-header-wrap-bp: 767px;
+
+:root {
+  --p4m-shell-header-height: var(--p4m-space-50);
+
+  @include respond-below($p4m-shell-header-wrap-bp) {
+    --p4m-shell-header-height: 15rem;
+  }
+}
+
 .main-header {
   position: relative;
   max-height: var(--p4m-space-100);
@@ -360,10 +372,6 @@ body.hold-transition .main-header .logo {
 }
 
 @media (max-width: $p4m-bp-tablet) {
-  .main-header {
-    position: relative;
-  }
-
   // The logo moves into the drawer's brand row: no logo bar above the header.
   .main-header .logo {
     display: none;
