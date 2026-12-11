@@ -51,6 +51,9 @@ Router.map(function() {
             this.route('index',{path:'/'});
             this.route('page',{path:'/:conversation_id'});
         });
+        this.route('people',function(){
+            this.route('index',{path:'/'});
+        });
         this.route('board');
         this.route('calendar');
         this.route('gantt');

@@ -1,11 +1,17 @@
 import getRequestData from "../helpers/parse-request";
 import directKey from "prometheus/utils/chat/direct-key";
-import { Response } from 'miragejs';
+import { Collection, Response } from 'miragejs';
 
 const notFound = () => new Response(404, {}, { errors: [{ status: '404', title: 'Chatroom not found' }] });
 
 export function register(server, ctx) {
-    server.get('/chatroom', (schema) => schema.chatrooms.all());
+    server.get('/chatroom', (schema, request) => {
+        // Gaia sorts by the requested column; the people list asks for the newest activity first
+        let direction = request.queryParams.order === 'DESC' ? -1 : 1;
+        let rooms = [...schema.chatrooms.all().models]
+            .sort((a, b) => direction * String(a.dateModified).localeCompare(String(b.dateModified)));
+        return new Collection('chatroom', rooms);
+    });
 
     server.get('/chatroom/:id', (schema, request) => schema.chatrooms.find(request.params.id) ?? notFound());
 
