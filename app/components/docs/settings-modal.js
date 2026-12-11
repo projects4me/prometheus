@@ -27,6 +27,8 @@ export default class DocsSettingsModalComponent extends Component {
 	@service intl;
 	@service acl;
 	@service confirmPrompt;
+	@service store;
+	@service currentUser;
 
 	/** The title in the field. */
 	@tracked title = this.args.doc.title ?? '';
@@ -40,6 +42,24 @@ export default class DocsSettingsModalComponent extends Component {
 	saving = false;
 	/** Whether the delete confirm is on screen: the modal is hidden meanwhile, so one overlay shows. */
 	@tracked confirming = false;
+
+	/** The caller's opt-out row of this doc, or null while there is none. */
+	@tracked optOut = null;
+	/** Whether the opt-out row is loading: the switch is disabled meanwhile. */
+	@tracked optOutLoading = true;
+	/** Whether the load of the opt-out row failed: an inline error with Retry shows. */
+	@tracked optOutLoadFailed = false;
+	/** Whether the opt-out switch shows on (follows the row, flips back when Gaia refuses). */
+	@tracked optOutOn = false;
+	/** Gaia's error of the last refused opt-out toggle. */
+	@tracked optOutError = '';
+	/** Whether an opt-out request is pending: a second toggle is dropped meanwhile. */
+	optOutPending = false;
+
+	constructor() {
+		super(...arguments);
+		this.loadOptOut();
+	}
 
 	/** Whether Save is possible: the title is required. */
 	get cannotSave() {
@@ -72,6 +92,101 @@ export default class DocsSettingsModalComponent extends Component {
 	/** Whether Delete shows: Gaia decides in the end, the button follows doc.delete. */
 	get canDelete() {
 		return this.acl.checkAccess('doc.delete');
+	}
+
+	/**
+	 * The switch is blocked while the row loads or when it could not be loaded.
+	 *
+	 * @method optOutBlocked
+	 */
+	get optOutBlocked() {
+		return this.optOutLoading || this.optOutLoadFailed;
+	}
+
+	/**
+	 * Loads the caller's opt-out row of the doc. A failure shows the inline error with Retry.
+	 *
+	 * @method loadOptOut
+	 */
+	@action
+	async loadOptOut() {
+		this.optOutLoading = true;
+		this.optOutLoadFailed = false;
+		try {
+			let rows = await this.store.query('docaioptout', {
+				query: `((Docaioptout.docId : ${Number(this.args.doc.id)}) AND (Docaioptout.userId : me))`
+			});
+			if (this._gone) {
+				return;
+			}
+			this.optOut = rows.slice()[0] ?? null;
+			this.optOutOn = Boolean(this.optOut);
+		} catch {
+			if (!this._gone) {
+				this.optOutLoadFailed = true;
+			}
+		} finally {
+			if (!this._gone) {
+				this.optOutLoading = false;
+			}
+		}
+	}
+
+	/**
+	 * Toggles the opt-out at once, apart from Save: on creates the row, off deletes it. When Gaia refuses
+	 * the switch returns to its previous state and Gaia's error shows.
+	 *
+	 * @method toggleOptOut
+	 * @param {Event} event
+	 */
+	@action
+	async toggleOptOut(event) {
+		if (this.optOutPending || this.optOutBlocked) {
+			event.target.checked = this.optOutOn;
+			return;
+		}
+		let wanted = event.target.checked;
+		let previous = this.optOut;
+		this.optOutPending = true;
+		this.optOutError = '';
+		this.optOutOn = wanted;
+		try {
+			if (wanted) {
+				let doc = this.args.doc;
+				let row = this.store.createRecord('docaioptout', {
+					docId: doc.id,
+					projectId: doc.projectId,
+					userId: this.currentUser.user?.id
+				});
+				try {
+					await row.save();
+				} catch (error) {
+					row.unloadRecord();
+					throw error;
+				}
+				if (!this._gone) {
+					this.optOut = row;
+				}
+			} else {
+				try {
+					await previous?.destroyRecord();
+				} catch (error) {
+					previous.rollbackAttributes();
+					throw error;
+				}
+				if (!this._gone) {
+					this.optOut = null;
+				}
+			}
+		} catch (error) {
+			if (!this._gone) {
+				this.optOutOn = Boolean(previous);
+				event.target.checked = this.optOutOn;
+				this.optOutError = error?.errors?.[0]?.detail || error?.errors?.[0]?.title || this.intl.t('components.docs.settingsModal.optOutFailed');
+			}
+		} finally {
+			this.optOutPending = false;
+		}
 	}
 
 	@action

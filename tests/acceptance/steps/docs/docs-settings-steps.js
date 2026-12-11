@@ -5,6 +5,37 @@ import steps from '../steps';
 export const given = function () {
     return [
         {
+            "User_1 paused unprompted suggestions on that doc": (assert, ctx) => async function () {
+                server.create('docaioptout', { docId: String(ctx.get('currentDoc').id), projectId: String(ctx.get('currentDoc').projectId), userId: String(ctx.get('currentUser').id) });
+                assert.ok(true, 'opt-out row created');
+            }
+        },
+        {
+            "Gaia refuses the pause with 422 \"$message\"": (assert) => async function (message) {
+                server.post('/docaioptout', () => new Response(422, {}, { status: 'ERROR', messages: [message] }));
+                assert.ok(true, 'Gaia refuses the pause');
+            }
+        },
+        {
+            "Gaia refuses to resume with 403 \"$message\"": (assert) => async function (message) {
+                server.delete('/docaioptout/:id', () => new Response(403, {}, { error: [{ title: 'Forbidden', detail: message }] }));
+                assert.ok(true, 'Gaia refuses to resume');
+            }
+        },
+        {
+            "Gaia fails to load the pause setting": (assert) => async function () {
+                let failed = false;
+                server.get('/docaioptout', () => {
+                    if (!failed) {
+                        failed = true;
+                        return new Response(500, {}, { error: [{ title: 'Server error', detail: 'Down' }] });
+                    }
+                    return { data: [] };
+                });
+                assert.ok(true, 'the first load of the pause setting fails');
+            }
+        },
+        {
             "Gaia refuses changes to the doc with \"$message\"": (assert) => async function (message) {
                 server.patch('/doc/:id', () => new Response(403, {}, { error: [{ title: 'Forbidden', detail: message }] }));
                 assert.ok(true, 'Gaia refuses changes to the doc');
@@ -21,6 +52,18 @@ export const given = function () {
 
 export const when = function () {
     return [
+        {
+            "User switches the unprompted suggestions pause": (assert) => async function () {
+                await click('[data-test-docs-settings-optout] input');
+                assert.ok(true, 'pause switched');
+            }
+        },
+        {
+            "User retries loading the pause": (assert) => async function () {
+                await click('[data-test-docs-settings-optout-retry]');
+                assert.ok(true, 'retried');
+            }
+        },
         {
             "User opens the Page settings": (assert) => async function () {
                 await click('[data-test-docs-page-actions]');
@@ -80,6 +123,42 @@ export const when = function () {
 export const then = function () {
     return [
         {
+            "The unprompted suggestions pause is on": (assert) => async function () {
+                assert.dom('[data-test-docs-settings-optout] input').isChecked();
+            }
+        },
+        {
+            "The unprompted suggestions pause is off": (assert) => async function () {
+                assert.dom('[data-test-docs-settings-optout] input').isNotChecked();
+            }
+        },
+        {
+            "Gaia stores one opt-out row for the doc": (assert) => async function () {
+                assert.strictEqual(server.schema.docaioptouts.all().length, 1);
+            }
+        },
+        {
+            "Gaia stores no opt-out row for the doc": (assert) => async function () {
+                assert.strictEqual(server.schema.docaioptouts.all().length, 0);
+            }
+        },
+        {
+            "The Page settings show the pause note": (assert) => async function () {
+                assert.dom('[data-test-docs-settings-optout-note]').includesText('Paused for you since');
+            }
+        },
+        {
+            "The Page settings show the pause error \"$message\"": (assert) => async function (message) {
+                assert.dom('[data-test-docs-settings-optout-error]').hasText(message);
+            }
+        },
+        {
+            "The Page settings offer to retry loading the pause": (assert) => async function () {
+                assert.dom('[data-test-docs-settings-optout-load-error]').exists();
+                assert.dom('[data-test-docs-settings-optout-retry]').exists();
+            }
+        },
+        {
             "The doc page shows the lock as unlocked": (assert) => async function () {
                 assert.dom('[data-test-docs-lock="unlocked"]').exists();
             }
@@ -129,7 +208,8 @@ export const then = function () {
                 assert.dom('[data-test-docs-settings-readonly="title"]').hasText('Title Release plan');
                 assert.dom('[data-test-docs-settings-readonly="lock"]').hasText('No');
                 assert.dom('[data-test-docs-settings-readonly="aiMode"]').hasText('When asked');
-                assert.dom('[data-test-docs-settings-modal] input').doesNotExist();
+                assert.dom('[data-test-docs-settings-modal] input:not([data-input-type="switch"])').doesNotExist();
+                assert.dom('[data-test-docs-settings-lock] input').doesNotExist();
             }
         },
         {

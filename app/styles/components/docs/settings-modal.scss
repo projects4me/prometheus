@@ -59,3 +59,23 @@
 .docs-settings-modal__clio .ember-power-select-selected-item .relate-simple__description {
   display: none;
 }
+
+.docs-settings-modal__optout {
+  margin-top: var(--p4m-space-8);
+}
+
+.docs-settings-modal__note {
+  color: var(--p4m-color-text-muted);
+  font-size: var(--p4m-font-size-small);
+  margin: var(--p4m-space-4) 0 0;
+}
+
+.docs-settings-modal__retry {
+  background: none;
+  border: 0;
+  color: inherit;
+  cursor: pointer;
+  margin-inline-start: var(--p4m-space-8);
+  padding: 0;
+  text-decoration: underline;
+}
