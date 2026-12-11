@@ -4,8 +4,6 @@
 
 import Service, { service } from '@ember/service';
 import { tracked } from '@glimmer/tracking';
-import { isDestroying, isDestroyed } from '@ember/destroyable';
-import { getOwner } from '@ember/application';
 
 /** The statuses of a request Clio has not finished */
 export const OPEN_STATUSES = ['queued', 'sent', 'running'];
@@ -24,6 +22,7 @@ export const OPEN_STATUSES = ['queued', 'sent', 'running'];
 export default class DocAssistService extends Service {
   @service store;
   @service currentUser;
+  @service pollScheduler;
 
   /** Milliseconds between two polls. */
   interval = 3000;
@@ -41,7 +40,6 @@ export default class DocAssistService extends Service {
 
   docId = null;
   watching = 0;
-  pollTimer = null;
   clearTimers = new Map();
   responses = new Map();
   polling = false;
@@ -114,8 +112,10 @@ export default class DocAssistService extends Service {
   unwatch() {
     this.watching++;
     this.docId = null;
-    clearTimeout(this.pollTimer);
-    this.pollTimer = null;
+    if (!this.isDestroying) {
+      // on destroy the scheduler cancels its own timer, and a lazy lookup on a dying owner could throw
+      this.pollScheduler.cancel();
+    }
     // a poll still in flight belongs to the old watch: it is stale, so the next watch may poll at once
     this.polling = false;
     for (let timer of this.clearTimers.values()) {
@@ -132,35 +132,14 @@ export default class DocAssistService extends Service {
   }
 
   /**
-   * Whether a poll or load started under `token` must stop: the watch changed, or the app is being torn down.
+   * Whether a poll or load started under `token` must stop: the watch changed.
    *
    * @method isStale
    * @param {Number} token
    * @return {Boolean}
    */
   isStale(token) {
-    return token !== this.watching || this.isTornDown();
-  }
-
-  /**
-   * Whether the service, its owner or the store is being torn down. Only a guard: polling stops on `unwatch` and
-   * `willDestroy`, but a timer firing during teardown must not start a request on a destroyed store. The owner is
-   * checked before the store, because looking a service up on a destroyed owner throws; the ember-data store keeps
-   * its own flags, which @ember/destroyable does not see.
-   *
-   * @method isTornDown
-   * @private
-   * @return {Boolean}
-   */
-  isTornDown() {
-    if (isDestroying(this) || isDestroyed(this)) {
-      return true;
-    }
-    let owner = getOwner(this);
-    if (!owner || isDestroying(owner) || isDestroyed(owner)) {
-      return true;
-    }
-    return Boolean(this.store.isDestroying || this.store.isDestroyed);
+    return token !== this.watching || this.isDestroying || this.isDestroyed;
   }
 
   get open() {
@@ -181,13 +160,10 @@ export default class DocAssistService extends Service {
   }
 
   schedule() {
-    if (this.pollTimer || this.polling || !this.open.length) {
+    if (this.pollScheduler.pending || this.polling || !this.open.length) {
       return;
     }
-    this.pollTimer = setTimeout(() => {
-      this.pollTimer = null;
-      this.poll();
-    }, this.interval);
+    this.pollScheduler.schedule(() => this.poll(), this.interval);
   }
 
   async poll() {

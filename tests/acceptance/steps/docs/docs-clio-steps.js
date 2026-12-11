@@ -21,13 +21,6 @@ const CHIP = '[data-test-docs-assist-status]';
 export const given = function () {
   return [
     {
-      'Clio status is polled every $ms ms': (assert) =>
-        async function (ms) {
-          getContext().owner.lookup('service:doc-assist').interval = Number(ms);
-          assert.ok(true, `polling every ${ms} ms`);
-        },
-    },
-    {
       'Clio answers requests with the scenario "$scenario"': (assert) =>
         async function (scenario) {
           setDocassistScenario(server, scenario, 10);
@@ -65,6 +58,14 @@ export const when = function () {
         async function (status) {
           advanceDocassist(server, server.db.docassists[0].id, status);
           assert.ok(true, `request ${status}`);
+        },
+    },
+    {
+      'The Clio status is polled': (assert) =>
+        async function () {
+          await getContext().owner.lookup('service:poll-scheduler').run();
+          await settled();
+          assert.ok(true, 'status polled');
         },
     },
     {
