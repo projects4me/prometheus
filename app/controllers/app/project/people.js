@@ -115,6 +115,14 @@ export default class AppProjectPeopleController extends ProjectRelated {
      */
     @tracked draftUser = null;
 
+    /**
+     * Whether the New group dialog is open
+     *
+     * @property showNewGroup
+     * @type Boolean
+     */
+    @tracked showNewGroup = false;
+
     pageSize = PEOPLE_PAGE_SIZE;
 
     constructor() {
@@ -321,6 +329,41 @@ export default class AppProjectPeopleController extends ProjectRelated {
         } else if (event.key === 'Escape' && this.isSearching) {
             this.clearSearch();
         }
+    }
+
+    /**
+     * @method openNewGroup
+     */
+    @action
+    openNewGroup() {
+        this.showNewGroup = true;
+    }
+
+    /**
+     * @method closeNewGroup
+     */
+    @action
+    closeNewGroup() {
+        this.showNewGroup = false;
+    }
+
+    /**
+     * Opens the group that was created and refreshes the list to show it
+     *
+     * @method groupCreated
+     * @param {Prometheus.Models.Chatroom} room
+     */
+    @action
+    async groupCreated(room) {
+        this.showNewGroup = false;
+        this.page = 1;
+        try {
+            await this.peopleList.run({ page: 1 });
+        } catch {
+            // the group is saved; open it even if the list refresh failed
+        }
+        if (this.isDestroying || this.isDestroyed) return;
+        await this.router.transitionTo('app.project.people.thread', room.id);
     }
 
     /**

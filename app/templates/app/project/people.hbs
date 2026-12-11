@@ -7,7 +7,7 @@
   <AppUi::SplitView @storageKey="people-threads" as |split|>
     <split.pane @key="list" @label={{t "views.app.conversation.people.listPane"}} @icon="users" @count={{this.rooms.length}} @width={{360}} @minWidth={{280}} @maxWidth={{520}}>
       <:tools>
-        <AppUi::Button @variant="primary" @size="sm" @icon="plus" disabled data-btn="newGroup">
+        <AppUi::Button @variant="primary" @size="sm" @icon="plus" @onClick={{this.openNewGroup}} data-btn="newGroup">
           {{t "views.app.conversation.people.newGroup"}}
         </AppUi::Button>
       </:tools>
@@ -119,3 +119,6 @@
     </split.pane>
   </AppUi::SplitView>
 </AccessControl>
+{{#if this.showNewGroup}}
+  <Threads::NewGroupDialog @members={{this.members}} @onClose={{this.closeNewGroup}} @onCreated={{this.groupCreated}} />
+{{/if}}

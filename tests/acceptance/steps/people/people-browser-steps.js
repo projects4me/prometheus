@@ -82,11 +82,6 @@ export const then = function () {
             }
         },
         {
-            "The New group button is inactive": (assert) => async function () {
-                assert.ok(document.querySelector('[data-btn="newGroup"]').disabled, 'disabled');
-            }
-        },
-        {
             "The people list is empty": (assert) => async function () {
                 assert.ok(document.querySelector(`${BROWSER} [data-test-quick-list-empty]`), 'empty state');
                 assert.equal(document.querySelectorAll(`${BROWSER} [data-people-room]`).length, 0, 'no rows');

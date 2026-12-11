@@ -1434,7 +1434,17 @@
           "yourThreads": "Your threads",
           "startThreadWith": "Start a thread with",
           "noMatch": "No one matches",
-          "clearSearch": "Clear"
+          "clearSearch": "Clear",
+          "newGroupDialog": {
+            "title": "New group",
+            "name": "Group name",
+            "members": "Members",
+            "membersPlaceholder": "Choose at least two people",
+            "message": "First message",
+            "confirm": "Create group",
+            "retry": "Retry",
+            "failed": "The group could not be completed. Retry to save what is missing."
+          }
         },
         "browser": {
           "title": "Threads",

@@ -1,0 +1,39 @@
+<AppUi::Modal
+  @title="views.app.conversation.people.newGroupDialog.title"
+  @closeLabel="global.form.cancel"
+  @onClose={{@onClose}}
+  @confirmLabel={{this.confirmLabel}}
+  @confirm={{this.create}}
+  @disableSaveBtn={{not this.isValid}}
+  @dataSaveBtn="create-group"
+  @containerClass="threads-new-group-modal"
+>
+  <FormFields::FieldText
+    @label={{t "views.app.conversation.people.newGroupDialog.name"}}
+    @value={{this.name}}
+    @required={{true}}
+    @data-field="group.name"
+    disabled={{if this.saver true}}
+  />
+  <FormFields::FieldRelateMulti
+    @label={{t "views.app.conversation.people.newGroupDialog.members"}}
+    @placeholder={{t "views.app.conversation.people.newGroupDialog.membersPlaceholder"}}
+    @options={{this.options}}
+    @selected={{this.selected}}
+    @searchField="label"
+    @onchange={{this.selectMembers}}
+    @relateType="relate-user"
+    @renderInPlace={{true}}
+    @closeOnSelect={{false}}
+    @data-field="group.members"
+  />
+  <AppUi::Editor
+    @label={{t "views.app.conversation.people.newGroupDialog.message"}}
+    @output="markdown"
+    @value={{this.message}}
+    @onChange={{this.setMessage}}
+  />
+  {{#if this.error}}
+    <AppUi::Callout @variant="danger" data-test-group-error>{{this.error}}</AppUi::Callout>
+  {{/if}}
+</AppUi::Modal>
