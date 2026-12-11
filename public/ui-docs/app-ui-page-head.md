@@ -1,6 +1,6 @@
 ## Overview
 
-`AppUi::PageHead` is the title row at the top of a page, inside the page container: the title (it wraps, never cuts off), an optional meta line under it, and the page's actions on the right. On narrow pages the actions wrap below the title, never onto their own row when they fit beside it. On phones (600px and below) a back button to `@backRoute` shows before the title. Extra attributes go on the outer `header` element.
+`AppUi::PageHead` is the title row at the top of a page, inside the page container: the title (it wraps, never cuts off), an optional meta line under it, and the page's actions on the right. On phones (600px and below) the actions stay on the title row, right-aligned at their natural width; only when they don't fit beside a long title do they wrap to the next line, still right-aligned and not stretched. A back button to `@backRoute` also shows before the title. Extra attributes go on the outer `header` element.
 
 Project pages render no header, breadcrumb or page frame of their own beyond the page head: the shell provides them.
 

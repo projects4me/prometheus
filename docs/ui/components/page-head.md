@@ -48,6 +48,8 @@ The title row at the top of every page, inside the page container: the title, an
 - Project pages render no header, breadcrumb or page frame of their own beyond the page head: the shell provides
   them.
 - Detail, create and edit pages pass a `@backRoute` to their list.
+- On phones (≤600px) the actions stay on the title row, right-aligned, at their natural width and the tap height;
+  only when they don't fit (a long title) do they wrap to the next line, still right-aligned and not stretched.
 - Filters and tabs never go in the actions: they belong to the list toolbar or the tabs.
 
 ## Page container
