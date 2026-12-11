@@ -1,0 +1,15 @@
+/*
+ * The people threads page (template app/project/people.hbs, root class people-wrapper): the page head, then the split
+ * view that fills the rest of the window, as on the threads page (list.scss), so each pane scrolls on its own.
+ */
+.people-wrapper {
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - 14rem);
+  min-height: 48rem;
+
+  .people-split {
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+}

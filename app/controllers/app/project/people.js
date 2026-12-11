@@ -383,6 +383,24 @@ export default class AppProjectPeopleController extends ProjectRelated {
     }
 
     /**
+     * The pane phones show: the list on the index route, the thread on a thread or a new draft. The routes set it.
+     *
+     * @property phonePane
+     * @type String
+     */
+    @tracked phonePane = 'list';
+
+    /**
+     * The phone back button: goes to the index route, keeping the search and the page of the list
+     *
+     * @method showList
+     */
+    @action
+    showList() {
+        this.router.transitionTo('app.project.people.index', { queryParams: { q: this.q, page: this.page } });
+    }
+
+    /**
      * After you left a group: refreshes the list and goes back to it
      *
      * @method groupLeft

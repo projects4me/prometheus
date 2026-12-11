@@ -41,6 +41,18 @@ export const given = function () {
             }
         },
         {
+            "The people thread $name has $count long messages": (assert) => async function (name, count) {
+                let room = roomNamed(name);
+                for (let index = 0; index < Number(count); index++) {
+                    server.create('comment', {
+                        relatedId: room.id, relatedTo: 'chatrooms', comment: `Message ${index} ${'lorem ipsum '.repeat(20)}`,
+                        dateCreated: `2026-10-30 10:${String(Math.floor(index / 60)).padStart(2, '0')}:${String(index % 60).padStart(2, '0')}`
+                    });
+                }
+                assert.ok(true, `${count} long messages exist`);
+            }
+        },
+        {
             "The people thread $name has Gaia's direct key": (assert, ctx) => async function (name) {
                 let room = roomNamed(name);
                 room.update({ directKey: directKey(ctx.get('currentUser').id, room.directUserId) });

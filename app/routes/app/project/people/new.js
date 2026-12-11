@@ -71,6 +71,7 @@ export default class AppProjectPeopleNewRoute extends App {
     setupController(controller, model) {
         controller.model = model;
         controller.resetDraft();
+        this.controllerFor('app.project.people').phonePane = 'thread';
         this.controllerFor('app.project.people').draftUser = model ?? null;
     }
 

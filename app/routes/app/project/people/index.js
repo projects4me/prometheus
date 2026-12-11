@@ -14,10 +14,12 @@ import App from 'prometheus/routes/app';
  */
 export default class AppProjectPeopleIndexRoute extends App {
     /**
-     * The route has no controller of its own to set up; the people layout controller holds the list
+     * The route has no controller of its own; it tells the layout controller phones show the list
      *
      * @method setupController
      * @private
      */
-    setupController() {}
+    setupController() {
+        this.controllerFor('app.project.people').phonePane = 'list';
+    }
 }
