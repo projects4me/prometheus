@@ -52,7 +52,13 @@
       <AppUi::EmptyState @message={{this.emptyMessage}} data-test-day-popover-empty />
     {{/each}}
   </div>
-  <p class="app-ui-calendar-day-popover__footer" data-test-day-popover-footer>
-    {{#if this.isFiltered}}{{t "components.calendarDayPopover.showing" shown=this.shownCount total=this.segmentCount}}{{/if}}
-  </p>
+  <div class="app-ui-calendar-day-popover__footer" data-test-day-popover-footer>
+    <span data-test-day-popover-showing>{{#if this.isFiltered}}{{t "components.calendarDayPopover.showing" shown=this.shownCount total=this.segmentCount}}{{/if}}</span>
+    {{#if this.issueCount}}
+      <LinkTo @route="app.project.issue.index" @query={{hash query=this.issuesQuery}} class="app-ui-calendar-day-popover__open-all" data-test-day-popover-open-all>
+        {{t "components.calendarDayPopover.openAll" count=this.issueCount}}
+        <AppUi::Icon @name="arrow-right" />
+      </LinkTo>
+    {{/if}}
+  </div>
 </div>

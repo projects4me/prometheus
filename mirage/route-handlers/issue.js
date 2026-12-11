@@ -20,6 +20,19 @@ export function register(server, ctx) {
             // The linked-issues box reads the assignees of a level of issues by id
             return schema.issues.where((issue) => idOrList.includes(String(issue.id)));
         }
+        let coveringDay = (issueQuery || '').match(/\(Issue\.startDate <: (\d{4}-\d{2}-\d{2})\) AND \(Issue\.endDate >: \1\)/);
+        if (coveringDay) {
+            // The issues of one day, as the calendar's "Open all N in Issues" asks: they cover it, or are due on it with no start
+            let [, date] = coveringDay;
+            let projectIds = [...issueQuery.matchAll(/\(Issue\.projectId : (\d+)\)/g)].map((found) => found[1]);
+            let day = (value) => (typeof value === 'string' ? value.slice(0, 10) : '');
+            return paginate(schema.issues.where((issue) => {
+                let start = day(issue.startDate);
+                let end = day(issue.endDate);
+                let inProject = !projectIds.length || projectIds.includes(String(issue.projectId));
+                return inProject && Boolean(end && ((start && start <= date && end >= date) || (!start && end === date)));
+            }), request.queryParams);
+        }
         let calendarRange = (issueQuery || '').match(/\(Issue\.endDate >: (\d{4}-\d{2}-\d{2})\) AND \(Issue\.startDate <: (\d{4}-\d{2}-\d{2})\)/);
         if (calendarRange) {
             // The calendar's visible range, like Gaia: the issues of the project that overlap it, plus the ones

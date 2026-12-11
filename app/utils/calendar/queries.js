@@ -38,6 +38,27 @@ export function issueRangeQuery(projectId, { first, last }, search = '') {
 }
 
 /**
+ * The issue list's `query` for the issues that cover one day: they start on or before it and end on or after it,
+ * plus the issues with no start date that are due on it. Same operators as `issueRangeQuery`. The list adds the
+ * project itself. The active search, when there is one, is ANDed in.
+ *
+ * @function dayIssuesQuery
+ * @param {String} date `YYYY-MM-DD`
+ * @param {String} [search] the active search, in Gaia's query syntax
+ * @returns {String}
+ */
+export function dayIssuesQuery(date, search = '') {
+	let covering = `((Issue.startDate <: ${date}) AND (Issue.endDate >: ${date}))`;
+	let dueOnly = `((Issue.startDate NULL) AND (Issue.endDate >: ${date}) AND (Issue.endDate <: ${date}))`;
+	let query = `(${covering} OR ${dueOnly})`;
+	let active = (search ?? '').trim();
+	if (active && isBalanced(active)) {
+		query = `(${query}) AND (${active})`;
+	}
+	return query;
+}
+
+/**
  * Whether the search's parentheses balance and never close a group they did not open, so ANDing it in cannot
  * escape the project and range scope. An unbalanced search is ignored.
  *

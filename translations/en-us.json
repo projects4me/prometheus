@@ -885,6 +885,7 @@
       "milestones": "Milestones",
       "group": "{title} · {count}",
       "showing": "Showing {shown} of {total}",
+      "openAll": "Open all {count} in Issues",
       "noMatch": "Nothing matches the filter.",
       "noEvents": "Nothing here on this day."
     },
