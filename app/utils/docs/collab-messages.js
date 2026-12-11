@@ -28,6 +28,7 @@ export const SERVER_MESSAGE_TYPES = Object.freeze([
     'version.named',
     'version.failed',
     'restore.result',
+    'suggestion.refused',
 ]);
 
 /**

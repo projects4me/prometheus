@@ -1,6 +1,7 @@
 import { module, test } from 'qunit';
+import Service from '@ember/service';
 import { setupRenderingTest } from 'ember-qunit';
-import { find, render, settled } from '@ember/test-helpers';
+import { click, find, render, settled } from '@ember/test-helpers';
 import { hbs } from 'ember-cli-htmlbars';
 import { buildDocYDoc } from 'prometheus/tests/helpers/doc-ydoc';
 import {
@@ -17,6 +18,15 @@ const BLOCK = '[data-test-suggestion-block]';
 
 module('Integration | Component | docs/editor suggestions', function (hooks) {
   setupRenderingTest(hooks);
+
+  function signIn(context, id) {
+    context.owner.register(
+      'service:currentUser',
+      class extends Service {
+        user = { id };
+      },
+    );
+  }
 
   async function show(context, html, editable = false) {
     context.ydoc = buildDocYDoc(html);
@@ -111,5 +121,51 @@ module('Integration | Component | docs/editor suggestions', function (hooks) {
     assert.dom(`${CONTENT} ins`).exists({ count: 1 });
     assert.dom(`${CONTENT} del`).exists({ count: 1 });
     assert.dom(BLOCK).exists({ count: 5 });
+  });
+
+  const OWNER_ONLY = (html) => html.replace(/data-suggestion-source=/g, 'data-owner-only="true" data-suggestion-source=');
+
+  test('the owner of a proactive suggestion sees accept and reject', async function (assert) {
+    signIn(this, '7');
+    await show(this, OWNER_ONLY(INSERT_BLOCK_HTML), true);
+
+    assert.dom('[data-test-suggestion-action="accept"]').exists();
+    assert.dom('[data-test-suggestion-action="reject"]').exists();
+    assert.dom('[data-test-suggestion-asker]').doesNotIncludeText('Suggested for');
+  });
+
+  test('somebody else sees a proactive suggestion read-only with who it is for', async function (assert) {
+    signIn(this, '8');
+    this.owner.lookup('service:store').push({
+      data: { id: '7', type: 'user', attributes: { name: 'Sam Lee' } },
+    });
+    await show(this, OWNER_ONLY(INSERT_BLOCK_HTML), true);
+
+    assert.dom('[data-test-suggestion-action]').doesNotExist();
+    assert.dom('[data-test-suggestion-asker]').hasText('Suggested for Sam Lee.');
+    assert.dom(`${BLOCK} .docs-suggestion-block__content`).hasAttribute('contenteditable', 'false');
+  });
+
+  test('somebody else gets no popover on a proactive suggestion mark, the owner does', async function (assert) {
+    signIn(this, '8');
+    await show(this, OWNER_ONLY(MARKS_HTML), true);
+    await click(`${CONTENT} ins[data-suggestion-id]`);
+    assert.dom('[data-test-suggestion-popover]').doesNotExist();
+    assert.dom(`${CONTENT} ins[data-suggestion-id]`).hasAttribute('title', /Suggested for/);
+  });
+
+  test('the owner gets the popover on a proactive suggestion mark', async function (assert) {
+    signIn(this, '7');
+    await show(this, OWNER_ONLY(MARKS_HTML), true);
+    await click(`${CONTENT} ins[data-suggestion-id]`);
+    assert.dom('[data-test-suggestion-popover]').exists();
+  });
+
+  test('an asked suggestion is unchanged for everybody', async function (assert) {
+    signIn(this, '8');
+    await show(this, INSERT_BLOCK_HTML, true);
+
+    assert.dom('[data-test-suggestion-action="accept"]').exists();
+    assert.dom('[data-test-suggestion-asker]').doesNotIncludeText('Suggested for');
   });
 });

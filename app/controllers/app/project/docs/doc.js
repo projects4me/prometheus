@@ -270,6 +270,8 @@ export default class AppProjectDocsDocController extends Controller {
         this.restoredDisposer = this.docCollab.on('restored', (message) => this.docRestored(message));
         this.deletedDisposer?.();
         this.deletedDisposer = this.docCollab.on('deleted', () => this.collabDeleted());
+        this.refusedDisposer?.();
+        this.refusedDisposer = this.docCollab.on('suggestion.refused', () => this.suggestionRefused());
         this.unloadGuard.start();
         this.selectedNoteId = null;
         this.noteFocus = null;
@@ -291,6 +293,8 @@ export default class AppProjectDocsDocController extends Controller {
         this.restoredDisposer = null;
         this.deletedDisposer?.();
         this.deletedDisposer = null;
+        this.refusedDisposer?.();
+        this.refusedDisposer = null;
         this.unloadGuard.stop();
         this.showNameVersion = false;
         this.docCollab.close();
@@ -311,6 +315,20 @@ export default class AppProjectDocsDocController extends Controller {
     restoredDisposer = null;
 
     deletedDisposer = null;
+
+    refusedDisposer = null;
+
+    /**
+     * The collab server undid a decision on somebody else's proactive suggestion: a short notice says why.
+     *
+     * @method suggestionRefused
+     */
+    suggestionRefused() {
+        if (this.isDestroying || this.isDestroyed) {
+            return;
+        }
+        this.toasts.show({ text: this.intl.t('components.docs.suggestion.refused'), kind: 'info', duration: 4000 });
+    }
 
     /**
      * The collab server said the doc was deleted, or closed the connection with 4401
