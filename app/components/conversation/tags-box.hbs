@@ -19,9 +19,13 @@
     {{#if this.items.length}}
       <div data-tags-list>
         {{#each this.items as |item|}}
-          <LinkTo @route="app.project.conversation" @query={{hash query=item.filter page=null c_id=null}} data-tag-link>
+          {{#if this.linksToList}}
+            <LinkTo @route="app.project.conversation" @query={{hash query=item.filter page=null c_id=null}} data-tag-link>
+              <AppUi::Tag @colorKey={{item.name}} data-tag-chip>{{item.name}}</AppUi::Tag>
+            </LinkTo>
+          {{else}}
             <AppUi::Tag @colorKey={{item.name}} data-tag-chip>{{item.name}}</AppUi::Tag>
-          </LinkTo>
+          {{/if}}
         {{/each}}
       </div>
     {{else}}
@@ -32,7 +36,7 @@
 {{#if this.showModal}}
   <Tags::EditModal
     @projectId={{@projectId}}
-    @relatedTo="conversationroom"
+    @relatedTo={{this.relatedTo}}
     @relatedId={{@threadId}}
     @title="views.app.conversation.thread.tagsModalTitle"
     @titleParams={{hash title=@threadTitle}}

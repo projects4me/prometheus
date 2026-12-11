@@ -117,6 +117,19 @@
         {{outlet}}
       </:body>
     </split.pane>
+    {{#if this.threadController.model}}
+      <split.pane @key="info" @label={{t "views.app.conversation.browser.detailsPane"}} @icon="info-circle" @width={{300}} @minWidth={{240}} @maxWidth={{440}}>
+        <:body>
+          <Threads::DetailsPane
+            @room={{this.threadController.model}}
+            @members={{this.members}}
+            @tags={{this.threadController.threadTags}}
+            @onTagsSaved={{this.threadController.reloadTags}}
+            @onLeft={{this.groupLeft}}
+          />
+        </:body>
+      </split.pane>
+    {{/if}}
   </AppUi::SplitView>
 </AccessControl>
 {{#if this.showNewGroup}}

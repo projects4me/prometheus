@@ -22,6 +22,28 @@ export default class ConversationTagsBoxComponent extends Component {
 
     @tracked showModal = false;
 
+    /**
+     * The record type the tags belong to: `conversationroom` (discussion and vote threads) or `chatroom`
+     *
+     * @property relatedTo
+     * @type String
+     * @public
+     */
+    get relatedTo() {
+        return this.args.relatedTo ?? 'conversationroom';
+    }
+
+    /**
+     * Whether the chips link to the discussion list filtered by the tag: only the tags of its threads do
+     *
+     * @property linksToList
+     * @type Boolean
+     * @public
+     */
+    get linksToList() {
+        return this.relatedTo === 'conversationroom';
+    }
+
     get canEdit() {
         return this.acl.checkAccess('tagged.create') || this.acl.checkAccess('tagged.delete');
     }

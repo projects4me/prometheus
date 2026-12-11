@@ -1,0 +1,25 @@
+<AppUi::Modal
+  @title="views.app.conversation.people.linkIssueDialog.title"
+  @closeLabel="global.form.cancel"
+  @onClose={{@onClose}}
+  @confirmLabel="views.app.conversation.people.linkIssueDialog.confirm"
+  @confirm={{this.save}}
+  @disableSaveBtn={{not this.selected}}
+  @dataSaveBtn="link-issue-save"
+  @containerClass="threads-link-issue-modal"
+>
+  <FormFields::FieldRelate
+    @placeholder={{t "views.app.conversation.linkIssuePlaceholder"}}
+    @label={{t "views.app.conversation.linkIssue"}}
+    @search={{this.search}}
+    @searchEnabled={{true}}
+    @selected={{this.selected}}
+    @onchange={{this.select}}
+    @renderInPlace={{true}}
+    @relateType="relate-issue"
+    @data-field="group.linkedIssue"
+  />
+  {{#if this.error}}
+    <AppUi::Callout @variant="danger" data-test-link-issue-error>{{this.error}}</AppUi::Callout>
+  {{/if}}
+</AppUi::Modal>

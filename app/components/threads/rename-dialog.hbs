@@ -1,0 +1,20 @@
+<AppUi::Modal
+  @title="views.app.conversation.people.renameDialog.title"
+  @closeLabel="global.form.cancel"
+  @onClose={{@onClose}}
+  @confirmLabel="views.app.conversation.people.renameDialog.confirm"
+  @confirm={{this.save}}
+  @disableSaveBtn={{not this.isValid}}
+  @dataSaveBtn="rename-group-save"
+  @containerClass="threads-rename-modal"
+>
+  <FormFields::FieldText
+    @label={{t "views.app.conversation.people.newGroupDialog.name"}}
+    @value={{this.name}}
+    @required={{true}}
+    @data-field="group.rename"
+  />
+  {{#if this.error}}
+    <AppUi::Callout @variant="danger" data-test-rename-error>{{this.error}}</AppUi::Callout>
+  {{/if}}
+</AppUi::Modal>

@@ -17,6 +17,19 @@
     {{/if}}
   </:body>
   <:footer>
+    {{#if @onLink}}
+      <AppUi::Button @size="sm" @onClick={{@onLink}} data-btn="link-issue">
+        {{if @issue.issueNumber (t "views.app.conversation.thread.changeIssue") (t "views.app.conversation.thread.linkIssue")}}
+      </AppUi::Button>
+      {{#if @issue.issueNumber}}
+        <AppUi::Button @variant="ghost" @size="sm" @onClick={{@onClear}} data-btn="clear-linked-issue">
+          {{t "views.app.conversation.thread.clearIssue"}}
+        </AppUi::Button>
+      {{/if}}
+    {{/if}}
+    {{#if @error}}
+      <AppUi::Callout @variant="danger" data-test-linked-issue-error>{{@error}}</AppUi::Callout>
+    {{/if}}
     {{#if this.canCreateIssue}}
       <AccessControl @aclContext="issue.create">
         <LinkTo @route="app.project.issue.create" @query={{hash fromThread=@thread.id}} class="app-ui-button app-ui-button--default app-ui-button--sm" data-btn="create-issue-from-thread">

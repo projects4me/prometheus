@@ -1,0 +1,26 @@
+<AppUi::Modal
+  @title="views.app.conversation.people.addPeopleDialog.title"
+  @closeLabel="global.form.cancel"
+  @onClose={{@onClose}}
+  @confirmLabel="views.app.conversation.people.addPeopleDialog.confirm"
+  @confirm={{this.save}}
+  @disableSaveBtn={{not this.selected.length}}
+  @dataSaveBtn="add-people"
+  @containerClass="threads-add-people-modal"
+>
+  <FormFields::FieldRelateMulti
+    @label={{t "views.app.conversation.people.newGroupDialog.members"}}
+    @placeholder={{t "views.app.conversation.people.addPeopleDialog.placeholder"}}
+    @options={{this.options}}
+    @selected={{this.selected}}
+    @searchField="label"
+    @onchange={{this.select}}
+    @relateType="relate-user"
+    @renderInPlace={{true}}
+    @closeOnSelect={{false}}
+    @data-field="group.addMembers"
+  />
+  {{#if this.error}}
+    <AppUi::Callout @variant="danger" data-test-add-people-error>{{this.error}}</AppUi::Callout>
+  {{/if}}
+</AppUi::Modal>
