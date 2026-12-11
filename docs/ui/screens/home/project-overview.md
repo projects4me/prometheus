@@ -120,6 +120,9 @@ The donut uses the same issues. The milestones box keeps its own paged query (`m
 ## Phone and tablet
 - **≤ 1180px**: the side column drops under the main column, in the order About, Members, Open issues by status,
   Latest threads, Estimated vs spent.
+- **≤ 600px (phones)**: the boxes become one column in the order About, Members, Milestones, Latest issues,
+  Open issues by status, Latest threads, Estimated vs spent, Activity (CSS `order`; the markup, and so focus and
+  screen-reader order, stay as on desktop and differ from the visual order on phones). The head and tiles stay above.
 - **≤ 900px**: the tiles go two by two.
 - **≤ 860px**:
   - Tables stack.

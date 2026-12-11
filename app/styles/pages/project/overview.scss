@@ -217,6 +217,25 @@
     }
   }
 
+  // Phones: the column wrappers vanish so every box is a grid item, ordered About first, Activity last.
+  // Needs __grid to be a single column (the 1180px rule above). The markup order is unchanged, so on phones the
+  // focus and screen-reader order (desktop order) differs from the visual order: an accepted trade-off of the issue.
+  @include respond-below($p4m-bp-phone) {
+    &__main,
+    &__side {
+      display: contents;
+    }
+
+    &__section--about { order: 1; }
+    &__section--members { order: 2; }
+    &__section--milestones { order: 3; }
+    &__section--issues { order: 4; }
+    &__section--status { order: 5; }
+    &__section--threads { order: 6; }
+    &__section--spent { order: 7; }
+    &__section--activity { order: 8; }
+  }
+
   @media (max-width: 900px) {
     &__tiles {
       grid-template-columns: repeat(2, minmax(0, 1fr));

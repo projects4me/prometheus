@@ -85,7 +85,7 @@
         <AppUi::Box
           @variant="primary"
           @noPadding={{true}}
-          class="project-milestones-section"
+          class="project-milestones-section project-overview__section--milestones"
           data-test-milestones-box
         >
           <:header>{{t "views.app.project.detail.milestones"}}</:header>
@@ -151,7 +151,7 @@
         <AppUi::Box
           @variant="primary"
           @noPadding={{true}}
-          class="issue-overview-section"
+          class="issue-overview-section project-overview__section--issues"
           data-test-latest-issues-box
         >
           <:header>{{t "views.app.project.detail.latestissues"}}</:header>
@@ -213,7 +213,7 @@
         <AppUi::Box
           @variant="primary"
           @noPadding={{true}}
-          class="project-activities-section"
+          class="project-activities-section project-overview__section--activity"
         >
           <:header>{{t "views.app.project.detail.projectactivities"}}</:header>
           <:body>
@@ -253,7 +253,7 @@
 
       {{! About }}
       <AccessControl @aclContext="project.read">
-        <AppUi::Box @variant="info" class="project-details" data-test-about-box>
+        <AppUi::Box @variant="info" class="project-details project-overview__section--about" data-test-about-box>
           <:header>{{t "views.app.project.detail.about"}}</:header>
           <:body>
             <dl class="project-overview__facts">
@@ -333,6 +333,7 @@
         <AppUi::Box
           @variant="warning"
           @noPadding={{true}}
+          class="project-overview__section--members"
           data-test-members-box
         >
           <:header>{{t "views.app.project.detail.members"}}
@@ -403,7 +404,11 @@
       </AccessControl>
 
       {{! Open issues by status }}
-      <AppUi::Box @variant="danger" data-test-status-box>
+      <AppUi::Box
+        @variant="danger"
+        class="project-overview__section--status"
+        data-test-status-box
+      >
         <:header>{{t "views.app.project.detail.openByStatus"}}</:header>
         <:body>
           <div class="project-overview__donut">
@@ -430,7 +435,7 @@
         <AppUi::Box
           @variant="info"
           @noPadding={{true}}
-          class="project-conversations-section"
+          class="project-conversations-section project-overview__section--threads"
           data-test-threads-box
         >
           <:header>{{t
@@ -478,7 +483,7 @@
       {{! Estimated vs spent (filtered by milestone) }}
       <AppUi::Box
         @variant="success"
-        class="project-estimated-spent-section"
+        class="project-estimated-spent-section project-overview__section--spent"
         data-test-estimated-spent-box
       >
         <:header>{{t "views.app.project.detail.estimatedspent"}}</:header>
