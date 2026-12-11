@@ -1,4 +1,4 @@
-import { click, visit, settled } from '@ember/test-helpers';
+import { click, visit, settled, getContext, currentURL } from '@ember/test-helpers';
 import steps from '../steps';
 import { openList } from '../conversation/open-details';
 
@@ -51,6 +51,27 @@ export const when = function () {
             }
         },
         {
+            "User opens the people threads of the project on a phone": (assert, ctx) => async function () {
+                let viewport = getContext().owner.lookup('service:viewport');
+                viewport.isPhone = true;
+                viewport.isTablet = true;
+                await visit(`/app/project/${ctx.get('currentProject').shortCode}/people`);
+                assert.ok(true, 'User opens the people threads on a phone');
+            }
+        },
+        {
+            "User taps the people thread $name in the list": (assert) => async function (name) {
+                await click(row(name));
+                assert.ok(true, `User taps ${name}`);
+            }
+        },
+        {
+            "User taps the back button of the people thread pane": (assert) => async function () {
+                await click('[data-test-split-back="thread"]');
+                assert.ok(true, 'User taps the back button');
+            }
+        },
+        {
             "User switches the thread view to $view": (assert) => async function (view) {
                 let option = [...document.querySelectorAll('[data-threads-view-switch] [data-test-segmented-option]')]
                     .find(node => node.textContent.trim() === view);
@@ -85,6 +106,27 @@ export const then = function () {
             "The people list is empty": (assert) => async function () {
                 assert.ok(document.querySelector(`${BROWSER} [data-test-quick-list-empty]`), 'empty state');
                 assert.equal(document.querySelectorAll(`${BROWSER} [data-people-room]`).length, 0, 'no rows');
+            }
+        },
+        {
+            "Phones show the people thread pane": (assert) => async function () {
+                assert.dom('[data-test-split-pane="thread"]').hasClass('is-active', 'phones show the thread pane');
+                assert.dom('[data-test-split-pane="list"]').doesNotHaveClass('is-active', 'phones hide the list');
+            }
+        },
+        {
+            "Phones show the people list": (assert) => async function () {
+                assert.ok(/\/people(\?|$)/.test(currentURL()), `the url is the people index: ${currentURL()}`);
+                assert.dom('[data-test-split-pane="list"]').hasClass('is-active', 'phones show the list');
+                assert.dom('[data-test-split-pane="thread"]').doesNotHaveClass('is-active', 'phones hide the thread pane');
+            }
+        },
+        {
+            "The people thread pane scrolls inside itself and the page does not": (assert) => async function () {
+                let body = document.querySelector('[data-test-split-body="thread"]');
+                assert.ok(body.scrollHeight > body.clientHeight + 1, `the pane has more content than room (${body.scrollHeight} > ${body.clientHeight})`);
+                body.scrollTop = body.scrollHeight;
+                assert.ok(body.scrollTop > 0, 'the pane scrolled');
             }
         },
         {

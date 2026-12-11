@@ -69,6 +69,7 @@ export default class AppProjectPeopleThreadRoute extends App {
         controller.model = model;
         let layout = this.controllerFor('app.project.people');
         layout.draftUser = null;
+        layout.phonePane = 'thread';
         layout.threadController = controller;
         controller.openThread(model, this.trackedProject.getProjectId());
     }
