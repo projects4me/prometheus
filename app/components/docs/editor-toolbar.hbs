@@ -12,9 +12,14 @@
       data-test-docs-format={{button.name}}
     >{{button.text}}</AppUi::Button>
   {{/each}}
-  <span class="docs-editor-toolbar__clio">
-    <AppUi::Button @variant="ghost" @size="sm" @icon="bolt" @eventRequired={{true}} @onClick={{this.ask}} data-test-docs-ask-clio>{{t "components.docs.clio.askButton"}}</AppUi::Button>
-    <AppUi::Button @variant="ghost" @size="sm" @icon="check-square" @onClick={{this.review}} data-test-docs-review>{{t "components.docs.clio.reviewButton"}}</AppUi::Button>
+  <span class="docs-editor-toolbar__clio" {{tooltip (if @clioOff (t "components.docs.clio.offOnThisPage"))}}>
+    {{#if @clioOff}}
+      <AppUi::Button @variant="ghost" @size="sm" @icon="bolt" disabled={{true}} @onClick={{this.ask}} data-test-docs-ask-clio>{{t "components.docs.clio.askButton"}}</AppUi::Button>
+      <AppUi::Button @variant="ghost" @size="sm" @icon="check-square" disabled={{true}} @onClick={{this.review}} data-test-docs-review>{{t "components.docs.clio.reviewButton"}}</AppUi::Button>
+    {{else}}
+      <AppUi::Button @variant="ghost" @size="sm" @icon="bolt" @eventRequired={{true}} @onClick={{this.ask}} data-test-docs-ask-clio>{{t "components.docs.clio.askButton"}}</AppUi::Button>
+      <AppUi::Button @variant="ghost" @size="sm" @icon="check-square" @onClick={{this.review}} data-test-docs-review>{{t "components.docs.clio.reviewButton"}}</AppUi::Button>
+    {{/if}}
   </span>
   {{#each @chips as |chip|}}
     <Docs::AssistStatus @request={{chip.request}} @suggestions={{chip.suggestions}} @notes={{chip.notes}} @onShowNotes={{@onShowNotes}} />

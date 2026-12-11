@@ -16,6 +16,7 @@ export default Factory.extend({
         return (_.random(1, 10)).toString();
     },
     locked: false,
+    aiMode: 'asked',
     createdUser() {
         return (_.random(1, 10)).toString();
     },

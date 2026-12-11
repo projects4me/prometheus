@@ -1,7 +1,7 @@
 {{#if @editable}}
-  <Docs::EditorToolbar @active={{this.active}} @onCommand={{this.command}} @onAsk={{this.openAsk}} @onReview={{this.review}} @chips={{this.assistChips}} @refusal={{this.refusal}} @onDismissRefusal={{this.dismissRefusal}} @onShowNotes={{@onShowNotes}} />
+  <Docs::EditorToolbar @clioOff={{@clioOff}} @active={{this.active}} @onCommand={{this.command}} @onAsk={{this.openAsk}} @onReview={{this.review}} @chips={{this.assistChips}} @refusal={{this.refusal}} @onDismissRefusal={{this.dismissRefusal}} @onShowNotes={{@onShowNotes}} />
 {{/if}}
-<div class="docs-editor" data-test-docs-editor data-test-docs-editor-editable={{if @editable "true" "false"}} {{on-insert this.setup}} {{on-update @editable this.setEditable}} {{on-update @ydoc this.setYDoc}} {{on-update @noteFocus this.focusNote}}></div>
+<div class="docs-editor" data-test-docs-editor data-test-docs-editor-editable={{if @editable "true" "false"}} {{on-insert this.setup}} {{on-update @editable this.setEditable}} {{on-update @ydoc this.setYDoc}} {{on-update @clioOff this.clioOffChanged}} {{on-update @noteFocus this.focusNote}}></div>
 {{#if this.linkHref}}
   <Docs::LinkModal @href={{this.linkHref.current}} @onSave={{this.setLink}} @onRemove={{this.removeLink}} @onClose={{this.closeLink}} />
 {{/if}}
@@ -11,6 +11,6 @@
 {{#if this.rejecting}}
   <Docs::RejectSuggestionModal @onReject={{this.confirmReject}} @onClose={{this.closeReject}} />
 {{/if}}
-{{#if this.asking}}
+{{#if (and this.asking (not @clioOff))}}
   <Docs::AskClioPopover @anchor={{this.asking.anchor}} @count={{this.asking.blockIds.length}} @onAsk={{this.sendAsk}} @onClose={{this.closeAsk}} />
 {{/if}}
