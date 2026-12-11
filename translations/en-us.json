@@ -1376,6 +1376,9 @@
       },
       "conversation": {
         "thread": {
+          "linkIssue": "Link issue",
+          "changeIssue": "Change issue",
+          "clearIssue": "Clear",
           "discussion": "Discussion",
           "vote": "Vote",
           "startedBy": "Started by",
@@ -1427,6 +1430,29 @@
           "findTitle": "Find someone to talk to",
           "findHint": "Search for a person in this project to start a conversation, or start a group.",
           "groupName": "Group",
+          "members": "Members",
+          "addPeople": "Add people",
+          "startedIt": "Started it",
+          "leave": "Leave",
+          "leaveConfirm": "Leave {name}? You will no longer see this group.",
+          "leaveFailed": "You could not leave the group. Try again.",
+          "rename": "Rename group",
+          "renameDialog": {
+            "title": "Rename group",
+            "confirm": "Rename",
+            "failed": "The group could not be renamed. Try again."
+          },
+          "addPeopleDialog": {
+            "title": "Add people",
+            "confirm": "Add",
+            "placeholder": "Choose people",
+            "failed": "The people could not be added. Try again."
+          },
+          "linkIssueDialog": {
+            "title": "Linked issue",
+            "confirm": "Link",
+            "failed": "The linked issue could not be saved. Try again."
+          },
           "newThread": "New thread",
           "draftHint": "This is the start of your thread with {name}. Only the two of you see it.",
           "groupMembers": "{count, plural, one {# member} other {# members}}",

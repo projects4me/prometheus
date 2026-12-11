@@ -27,9 +27,11 @@ export default class ThreadTags {
      * @constructor
      * @param {Object} options
      * @param {Object} options.tags The tags service
+     * @param {String} [options.relatedTo] The record type of the thread, `conversationroom` by default
      * @param {Object} options.owner Owner whose destruction stops pending loads from writing state
      */
-    constructor({ tags, owner } = {}) {
+    constructor({ tags, owner, relatedTo = 'conversationroom' } = {}) {
+        this.relatedTo = relatedTo;
         this.tags = tags;
         this.owner = owner;
     }
@@ -64,7 +66,7 @@ export default class ThreadTags {
     async reload() {
         if (!this.roomId) return;
         let roomIdAtStart = this.roomId;
-        let records = await this.tags.forRecord('conversationroom', roomIdAtStart);
+        let records = await this.tags.forRecord(this.relatedTo, roomIdAtStart);
         if (this.isGone || this.roomId !== roomIdAtStart) return;
         this.records = records;
     }

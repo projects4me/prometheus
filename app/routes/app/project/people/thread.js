@@ -47,7 +47,7 @@ export default class AppProjectPeopleThreadRoute extends App {
         try {
             let rooms = await this.store.query('chatroom', {
                 query: `((Chatroom.id : ${params.conversation_id}) AND (Chatroom.projectId : ${projectId}))`,
-                rels: 'directUser,conversers',
+                rels: 'directUser,conversers,issue',
                 limit: -1
             });
             let room = objectAt(rooms, 0);
@@ -67,7 +67,23 @@ export default class AppProjectPeopleThreadRoute extends App {
      */
     setupController(controller, model) {
         controller.model = model;
-        this.controllerFor('app.project.people').draftUser = null;
-        controller.openThread(model);
+        let layout = this.controllerFor('app.project.people');
+        layout.draftUser = null;
+        layout.threadController = controller;
+        controller.openThread(model, this.trackedProject.getProjectId());
+    }
+
+    /**
+     * Takes the thread out of the Details pane when the thread is left
+     *
+     * @method resetController
+     * @param {Controller} controller
+     * @param {Boolean} isExiting
+     * @private
+     */
+    resetController(controller, isExiting) {
+        if (isExiting) {
+            this.controllerFor('app.project.people').threadController = null;
+        }
     }
 }

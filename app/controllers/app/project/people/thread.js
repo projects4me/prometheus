@@ -6,6 +6,7 @@ import ProjectRelated from 'prometheus/controllers/prometheus/projectrelated';
 import { tracked } from '@glimmer/tracking';
 import { action } from '@ember/object';
 import { service } from '@ember/service';
+import ThreadTags from 'prometheus/utils/state/thread-tags';
 import ThreadComments from 'prometheus/utils/state/thread-comments';
 import { createChatComment } from 'prometheus/utils/chat/chat-comment';
 
@@ -27,6 +28,13 @@ export default class AppProjectPeopleThreadController extends ProjectRelated {
     @service store;
 
     /**
+     * @property tags
+     * @type Ember.Service
+     * @private
+     */
+    @service tags;
+
+    /**
      * The open chat room
      *
      * @property model
@@ -45,15 +53,35 @@ export default class AppProjectPeopleThreadController extends ProjectRelated {
     threadComments = new ThreadComments({ store: this.store, pageSize: 10, owner: this, relatedTo: 'chatrooms' });
 
     /**
+     * The tags of the open chat room, for the Details pane
+     *
+     * @property threadTags
+     * @type ThreadTags
+     * @public
+     */
+    threadTags = new ThreadTags({ tags: this.tags, owner: this, relatedTo: 'chatroom' });
+
+    /**
      * Loads the newest messages of the room
      *
      * @method openThread
      * @param {Prometheus.Models.Chatroom} room
+     * @param {String} projectId
      * @returns {Promise}
      * @public
      */
-    openThread(room) {
+    openThread(room, projectId) {
+        this.threadTags.open(room?.id ?? null, projectId ?? null);
         return this.threadComments.open(room?.id ?? null);
+    }
+
+    /**
+     * @method reloadTags
+     * @returns {Promise}
+     * @public
+     */
+    @action reloadTags() {
+        return this.threadTags.reload();
     }
 
     /**

@@ -39,6 +39,8 @@ export function register(server, ctx) {
         let changes = { ...requestData.attributes };
         ['roomType', 'directUserId', 'directKey'].forEach((name) => delete changes[name]);
         room.update(changes);
+        // the answer to a save carries the room alone, so its relationships are not part of the payload
+        request.queryParams.rels = 'none';
         return room;
     });
 }

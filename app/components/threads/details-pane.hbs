@@ -1,0 +1,52 @@
+{{!--
+  The Details pane of a people thread: the members of a group (with Add people and Leave), the linked issue and
+  the tags. A direct thread has only two people, so it shows no member list.
+--}}
+<div class="threads-details" data-people-details>
+  {{#if @room.isGroup}}
+    <AppUi::Box @variant="primary" data-members-box>
+      <:header>{{t "views.app.conversation.people.members"}}</:header>
+      <:tools>
+        <AppUi::DottedAddButton @title={{t "views.app.conversation.people.addPeople"}} @onClick={{this.openAdd}} @data-add="people" />
+      </:tools>
+      <:body>
+        <ul class="threads-details__members">
+          {{#each @room.conversers key="id" as |user|}}
+            <li class="threads-details__member" data-member={{user.id}}>
+              <AppUi::Avatar @user={{user}} @size="s" />
+              <span data-member-name>{{user.name}}</span>
+              {{#if (eq user.id @room.createdUser)}}
+                <AppUi::Tag data-member-creator>{{t "views.app.conversation.people.startedIt"}}</AppUi::Tag>
+              {{/if}}
+            </li>
+          {{/each}}
+        </ul>
+        {{#if this.leaveError}}
+          <AppUi::Callout @variant="danger" data-test-leave-error>{{this.leaveError}}</AppUi::Callout>
+        {{/if}}
+      </:body>
+      <:footer>
+        <AppUi::Button @variant="danger" @size="sm" @onClick={{this.leave}} data-btn="leave-group">
+          {{t "views.app.conversation.people.leave"}}
+        </AppUi::Button>
+      </:footer>
+    </AppUi::Box>
+  {{/if}}
+
+  <Conversation::LinkedIssueBox @issue={{@room.issue}} @thread={{@room}} @onLink={{this.openLink}} @onClear={{this.clearIssue}} @error={{this.issueError}} />
+  <Conversation::TagsBox
+    @tags={{@tags.records}}
+    @projectId={{@tags.projectId}}
+    @threadId={{@room.id}}
+    @threadTitle={{@room.subject}}
+    @relatedTo="chatroom"
+    @onSaved={{@onTagsSaved}}
+  />
+
+  {{#if this.showAdd}}
+    <Threads::AddPeopleDialog @room={{@room}} @members={{@members}} @onClose={{this.closeAdd}} />
+  {{/if}}
+  {{#if this.showLink}}
+    <Threads::LinkIssueDialog @room={{@room}} @projectId={{@tags.projectId}} @onClose={{this.closeLink}} />
+  {{/if}}
+</div>

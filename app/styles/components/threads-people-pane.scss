@@ -43,3 +43,29 @@
   color: var(--p4m-color-text-muted);
   text-transform: uppercase;
 }
+
+// The Details pane of a people thread (Threads::DetailsPane)
+.threads-details {
+  display: flex;
+  flex-direction: column;
+  gap: var(--p4m-space-12);
+  padding: var(--p4m-space-12);
+}
+
+.threads-details__members {
+  display: flex;
+  flex-direction: column;
+  gap: var(--p4m-space-8);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.threads-details__member {
+  display: flex;
+  align-items: center;
+  gap: var(--p4m-space-8);
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: var(--p4m-color-text);
+}

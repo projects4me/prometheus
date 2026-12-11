@@ -15,6 +15,6 @@ export function register(server, ctx) {
             return new Response(404, {}, { errors: [{ status: '404', title: 'Converser not found' }] });
         }
         converser.destroy();
-        return new Response(204);
+        return converser;
     });
 }

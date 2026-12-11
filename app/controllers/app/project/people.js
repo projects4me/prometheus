@@ -123,6 +123,14 @@ export default class AppProjectPeopleController extends ProjectRelated {
      */
     @tracked showNewGroup = false;
 
+    /**
+     * The controller of the open thread, set by the thread route; the Details pane shows its room and tags
+     *
+     * @property threadController
+     * @type Controller
+     */
+    @tracked threadController = null;
+
     pageSize = PEOPLE_PAGE_SIZE;
 
     constructor() {
@@ -364,6 +372,23 @@ export default class AppProjectPeopleController extends ProjectRelated {
         }
         if (this.isDestroying || this.isDestroyed) return;
         await this.router.transitionTo('app.project.people.thread', room.id);
+    }
+
+    /**
+     * After you left a group: refreshes the list and goes back to it
+     *
+     * @method groupLeft
+     */
+    @action
+    async groupLeft() {
+        this.page = 1;
+        try {
+            await this.peopleList.run({ page: 1 });
+        } catch {
+            // you left the group; go back to the list even if the refresh failed
+        }
+        if (this.isDestroying || this.isDestroyed) return;
+        await this.router.transitionTo('app.project.people.index');
     }
 
     /**
