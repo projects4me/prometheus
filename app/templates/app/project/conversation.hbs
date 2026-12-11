@@ -1,4 +1,8 @@
-<AppUi::PageHead @title={{t "views.app.conversation.browser.title"}} />
+<AppUi::PageHead @title={{t "views.app.conversation.browser.title"}}>
+  <:actions>
+    <Threads::ViewSwitch @value="project" />
+  </:actions>
+</AppUi::PageHead>
 <AccessControl @aclContext="conversationroom.read">
   <AppUi::SplitView @storageKey="threads" as |split|>
     <split.pane @key="list" @label={{t "views.app.conversation.browser.title"}} @icon="comments-o" @count={{this.listedConversations.length}} @width={{360}} @minWidth={{280}} @maxWidth={{520}}>

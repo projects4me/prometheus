@@ -1,0 +1,67 @@
+<AppUi::PageHead @title={{t "views.app.conversation.browser.title"}}>
+  <:actions>
+    <Threads::ViewSwitch @value="people" />
+  </:actions>
+</AppUi::PageHead>
+<AccessControl @aclContext="chatroom.read">
+  <AppUi::SplitView @storageKey="people-threads" as |split|>
+    <split.pane @key="list" @label={{t "views.app.conversation.people.listPane"}} @icon="users" @count={{this.rooms.length}} @width={{360}} @minWidth={{280}} @maxWidth={{520}}>
+      <:tools>
+        <AppUi::Button @variant="primary" @size="sm" @icon="plus" disabled data-btn="newGroup">
+          {{t "views.app.conversation.people.newGroup"}}
+        </AppUi::Button>
+      </:tools>
+      <:body>
+        <QuickList
+          @embedded={{true}}
+          @title={{t "views.app.conversation.people.title"}}
+          @items={{this.rooms}}
+          @hasNext={{this.peopleList.hasNext}}
+          @isLoading={{this.peopleList.isLoading}}
+          @error={{this.peopleList.error}}
+          @onRetry={{this.refreshList}}
+          @page={{this.page}}
+          @limit={{this.pageSize}}
+          @onPage={{this.changePage}}
+          data-people-browser
+        >
+          <:item as |room Item|>
+            <Item data-people-room={{room.id}} data-people-room-type={{room.roomType}}>
+              <:leading>
+                {{#if room.isDirect}}
+                  <AppUi::Avatar @user={{room.directUser}} @size="s" />
+                {{else}}
+                  <AppUi::Icon @name="users" data-people-group-icon />
+                {{/if}}
+              </:leading>
+              <:primary>
+                {{#if room.isDirect}}
+                  <span data-people-name>{{room.directUser.name}}</span>
+                {{else}}
+                  <span data-people-name>{{if room.subject room.subject (t "views.app.conversation.people.groupName")}}</span>
+                {{/if}}
+              </:primary>
+              <:secondary>
+                {{#if room.isGroup}}
+                  <span data-people-members>{{t "views.app.conversation.people.groupMembers" count=room.conversers.length}}</span> ·
+                {{/if}}
+                <span data-people-time>{{#let (format-date-time date=room.dateModified humanize=true) as |time|}}{{time}}{{/let}}</span>
+              </:secondary>
+            </Item>
+          </:item>
+          <:empty>
+            <p class="quick-list__state quick-list__state--empty" data-test-quick-list-empty>
+              <AppUi::Icon @name="info-circle" /> {{t "views.app.conversation.people.empty"}}
+            </p>
+          </:empty>
+        </QuickList>
+      </:body>
+    </split.pane>
+
+    <split.pane @key="thread" @label={{t "views.app.conversation.people.threadPane"}} @icon="comment-o" @side={{false}}>
+      <:body>
+        {{outlet}}
+      </:body>
+    </split.pane>
+  </AppUi::SplitView>
+</AccessControl>

@@ -1413,6 +1413,22 @@
             "unlinkedIssue": "{user} cleared the linked issue #{number}"
           }
         },
+        "viewSwitch": {
+          "label": "Thread view",
+          "project": "Project",
+          "people": "People"
+        },
+        "people": {
+          "title": "People",
+          "newGroup": "New group",
+          "empty": "No conversations with people yet",
+          "listPane": "People",
+          "threadPane": "Conversation",
+          "findTitle": "Find someone to talk to",
+          "findHint": "Search for a person in this project to start a conversation, or start a group.",
+          "groupName": "Group",
+          "groupMembers": "{count, plural, one {# member} other {# members}}"
+        },
         "browser": {
           "title": "Threads",
           "new": "New thread",
