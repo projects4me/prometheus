@@ -84,6 +84,7 @@ export default class AppProjectPeopleThreadRoute extends App {
     resetController(controller, isExiting) {
         if (isExiting) {
             this.controllerFor('app.project.people').threadController = null;
+            controller.stopLive();
         }
     }
 }

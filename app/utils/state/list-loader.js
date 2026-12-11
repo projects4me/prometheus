@@ -198,4 +198,25 @@ export default class ListLoader {
 	seed(records, params) {
 		this.resource.seed(records, params);
 	}
+
+	/**
+	 * Shows a record as the first row of the loaded page (a live event moved it up); a record that was not on the
+	 * page pushes the last row off it. The next-page link of the page is kept.
+	 *
+	 * @method promote
+	 * @param {Object} record
+	 * @returns {void}
+	 */
+	promote(record) {
+		if (!record || !this.resource.hasParams) {
+			return;
+		}
+		let rows = this.items.filter((item) => item !== record);
+		let next = [record, ...rows];
+		if (rows.length === this.items.length && next.length > this.pageSize) {
+			next.length = this.pageSize;
+		}
+		next.meta = this.resource.value?.meta;
+		this.resource.value = next;
+	}
 }

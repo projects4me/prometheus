@@ -54,6 +54,14 @@ export default class AppProjectPeopleController extends ProjectRelated {
      */
     @service agentDirectory;
 
+    /**
+     * @property hermes
+     * @type Ember.Service
+     */
+    @service hermes;
+
+    hermesDisposer = null;
+
     queryParams = ['page', 'q'];
 
     /**
@@ -406,6 +414,103 @@ export default class AppProjectPeopleController extends ProjectRelated {
             return;
         }
         this.peopleList.seed(firstPage?.records, values);
+    }
+
+    /**
+     * Registers the thread events of the current user's scope; the route calls it when the screen is entered
+     *
+     * @method startLive
+     */
+    startLive() {
+        this.stopLive();
+        let userId = this.currentUser.user?.id;
+        if (!userId) return;
+        this.hermesDisposer = this.hermes.register(this, `user:${userId}`, {
+            'chatroom.created': envelope => this.handleRoomCreated(envelope),
+            'chatroom.updated': envelope => this.handleRoomUpdated(envelope),
+            'chatroom.comment.created': envelope => this.handleRoomMessage(envelope)
+        });
+    }
+
+    /**
+     * @method stopLive
+     */
+    stopLive() {
+        this.hermesDisposer?.();
+        this.hermesDisposer = null;
+    }
+
+    /**
+     * A thread was created or you were added to a group: it shows at the top of the first page. Other projects'
+     * threads are ignored.
+     *
+     * @method handleRoomCreated
+     * @param {Object} envelope
+     */
+    async handleRoomCreated(envelope) {
+        let projectId = this.trackedProject.getProjectId();
+        let changes = envelope.changes ?? {};
+        if (String(changes.projectId) !== String(projectId)) return;
+        let room = await this.loadRoom(envelope.resource.id, projectId);
+        if (!room || this.isDestroying || this.isDestroyed) return;
+        this.searchRoomsLoaded = false;
+        if (this.isSearching) this.loadSearchRooms();
+        if (this.page === 1 && !this.isSearching) this.peopleList.promote(room);
+    }
+
+    /**
+     * Applies the changed fields (the group name, the linked issue) to the room when it is known
+     *
+     * @method handleRoomUpdated
+     * @param {Object} envelope
+     */
+    handleRoomUpdated(envelope) {
+        let room = this.store.peekRecord('chatroom', envelope.resource.id);
+        if (!room || !envelope.changes) return;
+        let { subject, issueId } = envelope.changes;
+        let fields = {};
+        if (subject !== undefined) fields.subject = subject;
+        if (issueId !== undefined) fields.issueId = issueId;
+        room.setProperties(fields);
+    }
+
+    /**
+     * A message arrived in a thread: its row moves to the top. A thread that is not loaded yet is fetched, which
+     * also ignores the threads of other projects.
+     *
+     * @method handleRoomMessage
+     * @param {Object} envelope
+     */
+    async handleRoomMessage(envelope) {
+        let roomId = envelope.changes?.relatedId;
+        if (!roomId || envelope.changes.relatedTo !== 'chatrooms') return;
+        let room = this.store.peekRecord('chatroom', roomId);
+        if (!room) room = await this.loadRoom(roomId, this.trackedProject.getProjectId());
+        if (!room || this.isDestroying || this.isDestroyed) return;
+        if (envelope.changes.dateCreated) room.dateModified = envelope.changes.dateCreated;
+        if (this.page === 1 && !this.isSearching) this.peopleList.promote(room);
+    }
+
+    /**
+     * Loads one room of the project with what a row shows
+     *
+     * @method loadRoom
+     * @param {String} roomId
+     * @param {String} projectId
+     * @returns {Promise<Prometheus.Models.Chatroom|null>}
+     */
+    async loadRoom(roomId, projectId) {
+        try {
+            let rooms = await this.store.query('chatroom', {
+                query: `((Chatroom.id : ${roomId}) AND (Chatroom.projectId : ${projectId}))`,
+                rels: 'directUser,conversers',
+                limit: -1
+            });
+            if (this.isDestroying || this.isDestroyed) return null;
+            return rooms.slice().find(room => String(room.id) === String(roomId)) ?? null;
+        } catch {
+            return null;
+        }
     }
 
     /**
