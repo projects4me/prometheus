@@ -7,7 +7,7 @@ import ENV from "prometheus/config/environment";
 import { singularize } from 'ember-inflector';
 import { service } from '@ember/service';
 import { tracked } from '@glimmer/tracking';
-import AdapterError from '@ember-data/adapter/error';
+import AdapterError, { ConflictError } from '@ember-data/adapter/error';
 import ForbiddenError from './errors/forbidden-error';
 import UnauthorizedError from './errors/unauthorized-error';
 import { logAuthEvent } from 'prometheus/utils/auth/auth-log';
@@ -177,6 +177,12 @@ export default class ApplicationAdapter extends JSONAPIAdapter {
                 adapterError = Array.isArray(payload?.messages) && payload.messages.length
                     ? new AdapterError(payload.messages.map(message => ({ title: 'Not Found', detail: message })))
                     : new AdapterError(payload.error);
+                break;
+            case 409:
+                // the thing to create exists already (a direct chat room): callers read `errors[0].status`
+                adapterError = new ConflictError(Array.isArray(payload?.messages) && payload.messages.length
+                    ? payload.messages.map(message => ({ status: '409', title: 'Conflict', detail: message }))
+                    : [{ status: '409', title: 'Conflict', detail: payload?.error ? String(payload.error) : 'The record exists already' }]);
                 break;
             case 422:
                 // Gaia answers a rejected save with { status: 'ERROR', messages: [...] }; keep the messages

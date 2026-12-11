@@ -1,0 +1,53 @@
+{{!--
+  The pane of a people thread: the head (the other person, or the group with its members), the messages
+  (oldest first, older ones on demand) and the composer. @room is the chat room, or empty for the draft of a
+  new thread, where @user is the person and the pane tells that nothing is saved before the first message.
+--}}
+<div class="threads-people-pane" data-people-thread>
+  <header class="threads-people-pane__head" data-people-thread-head>
+    {{#if @room.isGroup}}
+      <AppUi::Icon @name="users" data-people-group-icon />
+      <div class="threads-people-pane__title">
+        <h2 data-people-thread-name>{{if @room.subject @room.subject (t "views.app.conversation.people.groupName")}}</h2>
+        <span data-people-thread-members>{{t "views.app.conversation.people.groupMembers" count=@room.conversers.length}}</span>
+      </div>
+    {{else}}
+      {{#let (if @room @room.directUser @user) as |person|}}
+        <AppUi::Avatar @user={{person}} @size="s" />
+        <div class="threads-people-pane__title">
+          <h2 data-people-thread-name>{{person.name}}</h2>
+        </div>
+      {{/let}}
+    {{/if}}
+  </header>
+
+  {{#if @isDraft}}
+    <p class="threads-people-pane__draft" data-people-draft-hint>
+      {{t "views.app.conversation.people.draftHint" name=@user.name}}
+    </p>
+  {{else}}
+    <div class="conversation-ui-comment-list" data-thread-comments>
+      {{#if @comments.hasOlder}}
+        <AppUi::Button @variant="link" @onClick={{@onLoadOlder}} disabled={{@comments.isLoading}} data-btn="load-older-comments">
+          {{t "views.app.conversation.thread.loadOlder"}}
+        </AppUi::Button>
+      {{/if}}
+      {{#if @comments.failed}}
+        <p data-thread-comments-failed>
+          <AppUi::Icon @name="exclamation-triangle" /> {{t "views.app.conversation.thread.commentsFailed"}}
+          <AppUi::Button @variant="link" @onClick={{@onLoadOlder}} data-btn="retry-comments">{{t "views.app.conversation.thread.retry"}}</AppUi::Button>
+        </p>
+      {{/if}}
+      {{#each @comments.items key="id" as |comment|}}
+        <ConversationUi::CommentItem @comment={{comment}} @usersList={{@membersList}} />
+      {{/each}}
+    </div>
+  {{/if}}
+
+  <ConversationUi::CommentComposer
+    @usersList={{@membersList}}
+    @save={{@onSend}}
+    @entity={{if @room @room.id @user}}
+    data-thread-reply
+  />
+</div>

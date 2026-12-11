@@ -40,6 +40,14 @@ export default class AppProjectPeopleController extends ProjectRelated {
      */
     @tracked page = 1;
 
+    /**
+     * The person whose new thread is being drafted; the list shows them at the top as the new thread
+     *
+     * @property draftUser
+     * @type Prometheus.Models.User
+     */
+    @tracked draftUser = null;
+
     pageSize = PEOPLE_PAGE_SIZE;
 
     constructor() {

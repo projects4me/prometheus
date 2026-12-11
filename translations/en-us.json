@@ -1427,6 +1427,8 @@
           "findTitle": "Find someone to talk to",
           "findHint": "Search for a person in this project to start a conversation, or start a group.",
           "groupName": "Group",
+          "newThread": "New thread",
+          "draftHint": "This is the start of your thread with {name}. Only the two of you see it.",
           "groupMembers": "{count, plural, one {# member} other {# members}}"
         },
         "browser": {

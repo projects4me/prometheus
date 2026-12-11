@@ -12,6 +12,13 @@
         </AppUi::Button>
       </:tools>
       <:body>
+        {{#if this.draftUser}}
+          <QuickList::Item @isActive={{true}} data-people-draft>
+            <:leading><AppUi::Avatar @user={{this.draftUser}} @size="s" /></:leading>
+            <:primary><span data-people-name>{{this.draftUser.name}}</span></:primary>
+            <:secondary>{{t "views.app.conversation.people.newThread"}}</:secondary>
+          </QuickList::Item>
+        {{/if}}
         <QuickList
           @embedded={{true}}
           @title={{t "views.app.conversation.people.title"}}
@@ -26,7 +33,7 @@
           data-people-browser
         >
           <:item as |room Item|>
-            <Item data-people-room={{room.id}} data-people-room-type={{room.roomType}}>
+            <Item @route="app.project.people.thread" @model={{room.id}} data-people-room={{room.id}} data-people-room-type={{room.roomType}}>
               <:leading>
                 {{#if room.isDirect}}
                   <AppUi::Avatar @user={{room.directUser}} @size="s" />
