@@ -60,3 +60,16 @@ Feature: Threads | thread browser
 
     When User opens the threads of the project on a phone
     Then The thread list is shown and no thread is open
+
+  Scenario: On a phone a thread opens over the list, and back returns to the list with its search
+
+    When User opens the threads of the project on a phone
+    And User searches the threads for "subject ~ beta"
+    And User taps the thread Beta thread in the list
+    Then Phones show the thread pane with Beta thread
+    When User taps the back button of the thread pane
+    Then Phones show the thread list
+    And The thread list rows are Beta thread, Another beta
+    And The threads url keeps the search "((Conversationroom.subject CONTAINS beta))"
+    When User taps the thread Another beta in the list
+    Then Phones show the thread pane with Another beta

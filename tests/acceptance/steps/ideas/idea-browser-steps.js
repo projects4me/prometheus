@@ -117,7 +117,9 @@ export const when = function () {
         {
             "User opens the ideas of the project on a phone": (assert, ctx) => async function () {
                 let project = ctx.get('currentProject');
-                getContext().owner.lookup('service:viewport').isPhone = true;
+                let viewport = getContext().owner.lookup('service:viewport');
+                viewport.isPhone = true;
+                viewport.isTablet = true;
                 // The viewport service makes the route a phone's, but the split view measures #ember-testing: an earlier
                 // scenario can leave it narrow enough to fold the list into a strip a frame after the visit settles
                 wideTestContainer();
@@ -142,6 +144,19 @@ export const when = function () {
             "User clicks the Ideas entry in the sidebar": (assert) => async function () {
                 await click('.app-ui-nav-bar [data-navigation-module="Idea"] > a');
                 assert.ok(true, 'User clicks the Ideas entry in the sidebar');
+            }
+        },
+        {
+            "User taps the idea $title in the list": (assert) => async function (title) {
+                let idea = server.schema.ideas.findBy({ title });
+                await click(`${BROWSER} [data-idea="${idea.id}"]`);
+                assert.ok(true, `User taps the idea ${title}`);
+            }
+        },
+        {
+            "User taps the back button of the idea pane": (assert) => async function () {
+                await click('[data-test-split-back="chat"]');
+                assert.ok(true, 'User taps the back button of the idea pane');
             }
         },
         {
@@ -381,6 +396,26 @@ export const then = function () {
             "The idea browser stays on the ideas list": (assert) => async function () {
                 assert.ok(/\/idea$/.test(currentURL()), `the url is the ideas index: ${currentURL()}`);
                 assert.dom('[data-idea-empty]').exists();
+            }
+        },
+        {
+            "Phones show the idea pane with $title": (assert) => async function (title) {
+                let idea = server.schema.ideas.findBy({ title });
+                assert.ok(currentURL().includes(`/idea/${idea.id}`), `the url is the idea's page: ${currentURL()}`);
+                assert.dom('[data-test-split-pane="chat"]').hasClass('is-active', 'phones show the idea pane');
+                assert.dom('[data-test-split-pane="list"]').doesNotHaveClass('is-active', 'phones hide the list');
+            }
+        },
+        {
+            "Phones show the idea list": (assert) => async function () {
+                assert.ok(/\/idea(\?|$)/.test(currentURL()), `the url is the ideas index: ${currentURL()}`);
+                assert.dom('[data-test-split-pane="list"]').hasClass('is-active', 'phones show the list');
+                assert.dom('[data-test-split-pane="chat"]').doesNotHaveClass('is-active', 'phones hide the idea pane');
+            }
+        },
+        {
+            "The ideas url keeps $param": (assert) => async function (param) {
+                assert.ok(currentURL().includes(param), `the url keeps ${param}: ${currentURL()}`);
             }
         },
         {

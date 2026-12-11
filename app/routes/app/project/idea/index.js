@@ -16,7 +16,8 @@ import { browserQueryParams } from 'prometheus/utils/idea/browser-defaults';
  */
 export default class AppProjectIdeaIndexRoute extends App {
     /**
-     * Tells the phone from the desktop: a phone shows the list, not the new idea form
+     * Tells the phone from the desktop: up to 860px the split view shows one pane, and the index shows the list, not
+     * the new idea form
      *
      * @property viewport
      * @type Prometheus.Services.ViewportService
@@ -32,16 +33,17 @@ export default class AppProjectIdeaIndexRoute extends App {
      */
     setupController() {
         this.controllerFor('app.project.idea').selectedIdeaId = null;
+        this.controllerFor('app.project.idea').phonePane = 'list';
     }
 
     /**
-     * Opens the new idea page beside the list for the users who can start an idea; phones and the others keep the list
+     * Opens the new idea page beside the list for the users who can start an idea; phones, tablets and the others keep the list
      *
      * @method redirect
      * @private
      */
     redirect() {
-        if (!this.viewport.isPhone && this.acl.checkAccess('idea.create')) {
+        if (!this.viewport.isTablet && this.acl.checkAccess('idea.create')) {
             let queryParams = browserQueryParams(this.paramsFor('app.project.idea'));
             this.router.transitionTo(this.router.urlFor('app.project.idea.create', this.paramsFor('app.project').shortcode, { queryParams }));
         }

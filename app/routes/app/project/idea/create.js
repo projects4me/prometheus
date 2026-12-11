@@ -32,6 +32,7 @@ export default class AppProjectIdeaCreateRoute extends App {
      */
     setupController(controller) {
         this.controllerFor('app.project.idea').selectedIdeaId = null;
+        this.controllerFor('app.project.idea').phonePane = 'chat';
         controller.model = this.store.createRecord('idea', {
             projectId: this.trackedProject.getProjectId(),
             status: 'open'
