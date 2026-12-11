@@ -53,6 +53,7 @@ import * as Doc from './route-handlers/doc';
 import * as Doccontent from './route-handlers/doccontent';
 import * as Docversion from './route-handlers/docversion';
 import * as Docassist from './route-handlers/docassist';
+import * as Docassisttotal from './route-handlers/docassisttotal';
 import * as Idea from './route-handlers/idea';
 import * as Ideamessage from './route-handlers/ideamessage';
 import * as Ideaplan from './route-handlers/ideaplan';
@@ -134,6 +135,7 @@ function routes() {
     Doccontent.register(this);
     Docversion.register(this);
     Docassist.register(this, ctx);
+    Docassisttotal.register(this);
     Idea.register(this, ctx);
     Ideamessage.register(this, ctx);
     Ideaplan.register(this, ctx);
