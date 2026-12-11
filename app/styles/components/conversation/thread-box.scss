@@ -53,15 +53,19 @@
   }
 
   &__votes {
+    display: flex;
+    align-items: center;
+    gap: var(--p4m-space-4);
     margin-bottom: var(--p4m-space-8);
+  }
+
+  &__vote-count {
+    min-width: var(--p4m-space-16);
+    text-align: center;
   }
 
   &__description {
     margin-bottom: var(--p4m-space-0);
-  }
-
-  .upvotes .app-ui-icon {
-    color: var(--p4m-color-brand);
   }
 
   // The heading of Conversation::VoterList inside the thread.

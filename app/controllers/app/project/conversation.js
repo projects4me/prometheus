@@ -17,7 +17,7 @@ import ThreadCounts from 'prometheus/utils/conversation/thread-counts';
 import { fetchRoomCounts } from 'prometheus/utils/conversation/room-counts';
 import { BROWSER_PARAMS } from 'prometheus/utils/conversation/browser-defaults';
 import { addRecord, removeRecord } from 'prometheus/utils/array/record-list';
-import { toArray } from 'prometheus/utils/array/to-array';
+import { isUpVote, reactionOf } from 'prometheus/utils/conversation/thread-reaction';
 import {
     buildConversationListRequest, buildSortOptions, buildGroupOptions, arrangeConversations
 } from 'prometheus/utils/conversation/list-options';
@@ -247,6 +247,15 @@ export default class AppProjectConversationController extends ProjectRelated.ext
      * @private
      */
     roomType = { value: "discussion", label: "Discussion" };
+
+    /**
+     * Whether a thread vote is being sent
+     *
+     * @property threadVoting
+     * @type Boolean
+     * @private
+     */
+    threadVoting = false;
 
     /**
      * Current page for pagination
@@ -487,23 +496,61 @@ export default class AppProjectConversationController extends ProjectRelated.ext
     }
 
     /**
-     * Toggles the current user's vote: adds vote if not voted, removes vote if already voted.
+     * Sets the current user's up or down vote on a thread. Voting the way you already voted removes the vote, voting
+     * the other way switches it. The thread's votes change at once and are put back when Gaia refuses.
      *
      * @method toggleVote
      * @param {String} conversationId
+     * @param {String} direction `up` or `down`
      * @public
      */
-    @action async toggleVote(conversationId) {
+    @action async toggleVote(conversationId, direction) {
         let conversation = this.selectedConversation?.id === conversationId
             ? this.selectedConversation
             : this.listedConversations.find((c) => c.id === conversationId);
-        if (!conversation || !conversation.votes) return;
+        if (!conversation || !conversation.votes || this.threadVoting) return;
 
-        let userVote = toArray(conversation.votes).find((v) => v.createdUser === this.currentUser.user.id);
-        if (userVote) {
-            await this.removeVote(conversationId, userVote);
-        } else {
-            await this.upvote(conversationId);
+        let wanted = direction === 'down' ? '0' : '1';
+        let current = reactionOf(conversation.votes, this.currentUser.user.id);
+        this.threadVoting = true;
+        try {
+            if (current && isUpVote(current) === (wanted === '1')) {
+                removeRecord(conversation.votes, current);
+                try {
+                    await current.destroyRecord();
+                } catch (error) {
+                    addRecord(conversation.votes, current);
+                    current.rollbackAttributes();
+                    throw error;
+                }
+            } else if (current) {
+                current.vote = wanted;
+                try {
+                    await current.save();
+                    addRecord(conversation.votes, current);
+                } catch (error) {
+                    current.rollbackAttributes();
+                    throw error;
+                }
+            } else {
+                let created = this.store.createRecord('vote', { vote: wanted, relatedTo: 'conversationrooms', relatedId: conversationId, createdUser: this.currentUser.user.id });
+                addRecord(conversation.votes, created);
+                try {
+                    await created.save();
+                    addRecord(conversation.votes, created);
+                } catch (error) {
+                    removeRecord(conversation.votes, created);
+                    created.unloadRecord();
+                    throw error;
+                }
+            }
+        } catch (error) {
+            Logger.error('Error voting on the thread:', error);
+            if (!this.isDestroying && !this.isDestroyed) {
+                this.toasts.show({ kind: 'error', text: this.intl.t('views.app.conversation.voteError') });
+            }
+        } finally {
+            if (!this.isDestroying && !this.isDestroyed) this.threadVoting = false;
         }
         return true;
     }

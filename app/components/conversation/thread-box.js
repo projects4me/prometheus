@@ -1,6 +1,8 @@
 import AppComponent from 'prometheus/components/app';
 import { action } from '@ember/object';
 import { tracked } from '@glimmer/tracking';
+import { service } from '@ember/service';
+import { isUpVote, reactionOf, reactionScore } from 'prometheus/utils/conversation/thread-reaction';
 
 /**
  * The thread box of the thread page: the thread's header and description, with the body chosen by room type
@@ -20,6 +22,72 @@ export default class ConversationThreadBoxComponent extends AppComponent {
      * @private
      */
     @tracked showEditConversationModal = false;
+
+    @service acl;
+
+    /**
+     * Whether the thread's up / down votes are locked (the user may not comment)
+     *
+     * @property votesLocked
+     * @type Boolean
+     * @public
+     */
+    get votesLocked() {
+        return !this.acl.checkAccess('comment.create');
+    }
+
+    /**
+     * The up minus down votes of the thread
+     *
+     * @property voteScore
+     * @type Number
+     * @public
+     */
+    get voteScore() {
+        return reactionScore(this.args.entity?.votes);
+    }
+
+    /**
+     * The current user's vote: `up`, `down` or null
+     *
+     * @property myVote
+     * @type String
+     * @public
+     */
+    get myVote() {
+        let mine = reactionOf(this.args.entity?.votes, this.currentUser?.user?.id);
+        return mine ? (isUpVote(mine) ? 'up' : 'down') : null;
+    }
+
+    /**
+     * The score with thousands separators
+     *
+     * @property voteScoreText
+     * @type String
+     * @public
+     */
+    get voteScoreText() {
+        return this.voteScore.toLocaleString('en-US');
+    }
+
+    get votedUp() {
+        return this.myVote === 'up';
+    }
+
+    get votedDown() {
+        return this.myVote === 'down';
+    }
+
+    /**
+     * Sends an up or down vote
+     *
+     * @method vote
+     * @param {String} direction `up` or `down`
+     * @public
+     */
+    @action vote(direction) {
+        return this.args.toggleVote?.(this.args.entity.id, direction);
+    }
 
     /**
      * Whether the thread is a vote

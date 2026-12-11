@@ -21,22 +21,32 @@
       </div>
     </div>
     <h1 class="thread-box__title subject">{{@entity.subject}}</h1>
-    <div class="thread-box__votes">
+    <div class="thread-box__votes" data-thread-votes>
       <AppUi::Button
         @variant="ghost"
         @size="sm"
-        class="upvotes"
-        @onClick={{fn @toggleVote @entity.id}}
-        data-btn="toggle-vote"
-        title={{if (user-created @entity.votes @currentUser.user.id) (t "views.app.conversation.downvote") (t "views.app.conversation.upvote")}}
-      >
-        {{@entity.votes.length}}
-        {{#if (user-created @entity.votes @currentUser.user.id)}}
-          <AppUi::Icon @name="heart" />
-        {{else}}
-          <AppUi::Icon @name="heart-o" />
-        {{/if}}
-      </AppUi::Button>
+        @icon={{if this.votedUp "thumbs-up" "thumbs-o-up"}}
+        @iconOnly={{true}}
+        @onClick={{fn this.vote "up"}}
+        disabled={{this.votesLocked}}
+        aria-pressed={{if this.votedUp "true" "false"}}
+        aria-label={{t "views.app.conversation.upvoteThread"}}
+        data-btn="vote-up"
+        {{tooltip (t "views.app.conversation.upvoteThread")}}
+      />
+      <span class="thread-box__vote-count" data-thread-vote-count>{{this.voteScoreText}}</span>
+      <AppUi::Button
+        @variant="ghost"
+        @size="sm"
+        @icon={{if this.votedDown "thumbs-down" "thumbs-o-down"}}
+        @iconOnly={{true}}
+        @onClick={{fn this.vote "down"}}
+        disabled={{this.votesLocked}}
+        aria-pressed={{if this.votedDown "true" "false"}}
+        aria-label={{t "views.app.conversation.downvoteThread"}}
+        data-btn="vote-down"
+        {{tooltip (t "views.app.conversation.downvoteThread")}}
+      />
     </div>
     <p class="thread-box__description">{{translate-comment @entity.description}}</p>
   </div>
