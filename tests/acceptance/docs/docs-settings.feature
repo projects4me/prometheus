@@ -46,12 +46,35 @@ Feature: Docs | Page settings
     Then The doc page shows the title "Release plan"
     And The doc page shows the lock as unlocked
 
-  Scenario: No Page actions without update permission
+  Scenario: A reader without update permission sees the Page settings read-only
 
     Given User_1 has doc.update permission set to false
     And A doc "Release plan" with the content "<p>Ship it.</p>" and no tags
     When User opens that doc
-    Then The doc page has no Page actions
+    And User opens the Page settings
+    Then The Page settings show the title, the lock and the AI mode read-only
+    And The Page settings have no Save button
+
+  Scenario: Change the AI mode
+
+    Given A doc "Release plan" with the content "<p>Ship it.</p>" and no tags
+    When User opens that doc
+    And User opens the Page settings
+    And User picks the AI mode "Only my blocks"
+    And User saves the Page settings
+    Then The Page settings are closed
+    And Gaia stored the AI mode "mine" on the doc
+
+  Scenario: A refused AI mode change shows the error and rolls back
+
+    Given A doc "Release plan" with the content "<p>Ship it.</p>" and no tags
+    And Gaia refuses changes to the doc with "aiMode must be one of: off, asked, mine, everywhere."
+    When User opens that doc
+    And User opens the Page settings
+    And User picks the AI mode "Everywhere"
+    And User saves the Page settings
+    Then The Page settings show the error "aiMode must be one of: off, asked, mine, everywhere."
+    And The Page settings show the AI mode "When asked"
 
   Scenario: Delete a doc
 

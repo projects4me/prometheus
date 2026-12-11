@@ -32,6 +32,7 @@ const BUTTONS = [
  *   `heading3`, `bulletList`, `orderedList`, `taskList`, `link`, `table`, `codeBlock`)
  * - `@onCommand` (Function) called with the command name (the button name, `heading` for the three heading
  *   buttons) and the heading level
+ * - `@clioOff` (Boolean, optional) Clio is off on this page: Ask Clio and Review are disabled, with a tooltip
  * - `@onAsk` (Function) Ask Clio was clicked; called with the button element, to anchor the popover on
  * - `@onReview` (Function) Review was clicked
  * - `@chips` (Array, optional) the Clio requests to show as status chips: `{ request, suggestions, notes }`

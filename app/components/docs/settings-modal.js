@@ -8,8 +8,11 @@ import { service } from '@ember/service';
 import { tracked } from '@glimmer/tracking';
 import { isDestroying, isDestroyed } from '@ember/destroyable';
 
+const AI_MODES = ['off', 'asked', 'mine', 'everywhere'];
+
 /**
- * Page settings of a doc: its title and whether it is locked. Gaia decides who may change what; when it refuses
+ * Page settings of a doc: its title, whether it is locked and its AI mode (how far Clio may act). Without
+ * doc.update the fields show read-only and there is no Save. Gaia decides who may change what; when it refuses
  * a write the doc is rolled back, the fields show the saved values again and Gaia's error shows at the top of the
  * modal, which stays open.
  *
@@ -29,6 +32,8 @@ export default class DocsSettingsModalComponent extends Component {
 	@tracked title = this.args.doc.title ?? '';
 	/** Whether the lock switch is on. */
 	@tracked locked = Boolean(this.args.doc.locked);
+	/** The AI mode in the field. */
+	@tracked aiMode = this.args.doc.aiMode || 'asked';
 	/** Gaia's error of the last refused save. */
 	@tracked error = '';
 	/** Whether a save is pending: a second submit is dropped meanwhile. */
@@ -41,9 +46,37 @@ export default class DocsSettingsModalComponent extends Component {
 		return this.title.trim() === '';
 	}
 
+	/** Whether the person may change the settings: Gaia decides in the end, the form follows doc.update. */
+	get canEdit() {
+		return this.acl.checkAccess('doc.update');
+	}
+
+	/** The modes as select options: label and one-line description. */
+	get modeOptions() {
+		return AI_MODES.map((value) => this._option(value));
+	}
+
+	/** The option of the current mode. */
+	get selectedMode() {
+		return this._option(this.aiMode);
+	}
+
+	_option(value) {
+		return {
+			value,
+			label: this.intl.t(`components.docs.settingsModal.aiModes.${value}.label`),
+			description: this.intl.t(`components.docs.settingsModal.aiModes.${value}.description`)
+		};
+	}
+
 	/** Whether Delete shows: Gaia decides in the end, the button follows doc.delete. */
 	get canDelete() {
 		return this.acl.checkAccess('doc.delete');
+	}
+
+	@action
+	setAiMode(option) {
+		this.aiMode = option.value;
 	}
 
 	@action
@@ -52,7 +85,7 @@ export default class DocsSettingsModalComponent extends Component {
 	}
 
 	/**
-	 * Patches the title and the lock. Resolves true (the modal closes) after telling `@onSaved`; otherwise rolls the
+	 * Patches the title, the lock and the AI mode. Resolves true (the modal closes) after telling `@onSaved`; otherwise rolls the
 	 * doc back, shows Gaia's error and resolves false.
 	 *
 	 * @method save
@@ -60,7 +93,7 @@ export default class DocsSettingsModalComponent extends Component {
 	 */
 	@action
 	async save() {
-		if (this.saving || this.cannotSave) {
+		if (this.saving || this.cannotSave || !this.canEdit) {
 			return false;
 		}
 		let doc = this.args.doc;
@@ -68,6 +101,9 @@ export default class DocsSettingsModalComponent extends Component {
 		this.error = '';
 		doc.title = this.title.trim();
 		doc.locked = this.locked;
+		if (this.aiMode !== (doc.aiMode || 'asked')) {
+			doc.aiMode = this.aiMode;
+		}
 		try {
 			await doc.save();
 		} catch (error) {
@@ -75,6 +111,7 @@ export default class DocsSettingsModalComponent extends Component {
 			if (!this._gone) {
 				this.title = doc.title ?? '';
 				this.locked = Boolean(doc.locked);
+				this.aiMode = doc.aiMode || 'asked';
 				this.error = error?.errors?.[0]?.detail || error?.errors?.[0]?.title || this.intl.t('components.docs.settingsModal.failed');
 			}
 			return false;

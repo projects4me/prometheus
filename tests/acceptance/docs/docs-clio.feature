@@ -111,3 +111,14 @@ Feature: Docs | Ask Clio and Review
     And User sends the prompt
     Then The refusal at the toolbar says "Clio could not take this request. Try again in a moment."
     And The Ask Clio popover is closed
+
+  Scenario: Ask and Review are disabled when the doc's AI mode is off, and come back when it changes
+
+    When User opens the Page settings
+    And User picks the AI mode "Off"
+    And User saves the Page settings
+    Then Ask Clio and Review are disabled
+    When User opens the Page settings
+    And User picks the AI mode "When asked"
+    And User saves the Page settings
+    Then Ask Clio and Review are enabled

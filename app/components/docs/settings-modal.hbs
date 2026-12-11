@@ -2,8 +2,9 @@
 <AppUi::Modal
   @size="sm"
   @title="components.docs.settingsModal.title"
-  @closeLabel="global.form.cancel"
+  @closeLabel={{if this.canEdit "global.form.cancel" "components.docs.settingsModal.close"}}
   @confirmLabel="components.docs.settingsModal.save"
+  @removeConfirmBtn={{not this.canEdit}}
   @confirm={{this.save}}
   @disableSaveBtn={{this.cannotSave}}
   @leftLabel={{if this.canDelete "components.docs.settingsModal.delete"}}
@@ -14,12 +15,19 @@
   {{#if this.error}}
     <AppUi::Callout @variant="danger" class="docs-settings-modal__error" data-test-docs-settings-error>{{this.error}}</AppUi::Callout>
   {{/if}}
-  <FormFields::FieldText
-    @data-field="docs-settings-title"
-    @label={{t "components.docs.settingsModal.titleLabel"}}
-    @required={{true}}
-    @value={{this.title}}
-  />
+  {{#if this.canEdit}}
+    <FormFields::FieldText
+      @data-field="docs-settings-title"
+      @label={{t "components.docs.settingsModal.titleLabel"}}
+      @required={{true}}
+      @value={{this.title}}
+    />
+  {{else}}
+    <div class="docs-settings-modal__row" data-test-docs-settings-readonly="title">
+      <span class="docs-settings-modal__label">{{t "components.docs.settingsModal.titleLabel"}}</span>
+      <span class="docs-settings-modal__value">{{this.title}}</span>
+    </div>
+  {{/if}}
   <div class="docs-settings-modal__lock">
     <span class="docs-settings-modal__lock-label">
       {{t "components.docs.settingsModal.lock"}}
@@ -27,13 +35,38 @@
         <AppUi::Icon @name="info-circle" />
       </button>
     </span>
-    <FormFields::FieldSwitch
-      @data-field="docs-settings-locked"
-      @checkedValue={{this.locked}}
-      @callBack={{this.setLocked}}
-      aria-label={{t "components.docs.settingsModal.lock"}}
-      data-test-docs-settings-lock
-    />
+    {{#if this.canEdit}}
+      <FormFields::FieldSwitch
+        @data-field="docs-settings-locked"
+        @checkedValue={{this.locked}}
+        @callBack={{this.setLocked}}
+        aria-label={{t "components.docs.settingsModal.lock"}}
+        data-test-docs-settings-lock
+      />
+    {{else}}
+      <span class="docs-settings-modal__value" data-test-docs-settings-readonly="lock">{{if this.locked (t "components.docs.settingsModal.yes") (t "components.docs.settingsModal.no")}}</span>
+    {{/if}}
   </div>
+  <section class="docs-settings-modal__clio" aria-label={{t "components.docs.settingsModal.clio"}}>
+    <h3 class="docs-settings-modal__section">{{t "components.docs.settingsModal.clio"}}</h3>
+    {{#if this.canEdit}}
+      <FormFields::FieldRelate
+        @data-field="docs-settings-ai-mode"
+        @label={{t "components.docs.settingsModal.aiMode"}}
+        @info={{t "components.docs.settingsModal.aiModeInfo"}}
+        @showFieldInfo={{true}}
+        @options={{this.modeOptions}}
+        @selected={{this.selectedMode}}
+        @searchField="label"
+        @relateType="relate-simple"
+        @onchange={{this.setAiMode}}
+      />
+    {{else}}
+      <div class="docs-settings-modal__row">
+        <span class="docs-settings-modal__label">{{t "components.docs.settingsModal.aiMode"}}</span>
+        <span class="docs-settings-modal__value" data-test-docs-settings-readonly="aiMode">{{this.selectedMode.label}}</span>
+      </div>
+    {{/if}}
+  </section>
 </AppUi::Modal>
 {{/unless}}

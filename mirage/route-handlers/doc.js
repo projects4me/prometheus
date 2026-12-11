@@ -3,6 +3,10 @@ import getRequestData from '../helpers/parse-request';
 import applyQuery from '../helpers/apply-query';
 import sortByFields from '../helpers/model/sort-by-fields';
 
+const AI_MODES = ['off', 'asked', 'mine', 'everywhere'];
+
+const invalidMode = () => new Response(422, {}, { error: [{ title: 'Unprocessable', detail: 'aiMode must be one of: off, asked, mine, everywhere.' }] });
+
 const notFound = () => new Response(404, {}, { status: 'ERROR', messages: ['Not Found'] });
 
 export function register(server) {
@@ -18,7 +22,12 @@ export function register(server) {
 
 	server.post('/doc', (schema, request) => {
 		let requestData = getRequestData(request);
-		return server.create('doc', { ...requestData.attributes, dateModified: requestData.attributes.dateModified ?? new Date().toISOString().slice(0, 19).replace('T', ' ') });
+		// A new doc comes without a mode (null): Gaia stores its default, asked.
+		let { aiMode, ...attributes } = requestData.attributes;
+		if (aiMode != null && !AI_MODES.includes(aiMode)) {
+			return invalidMode();
+		}
+		return server.create('doc', { ...attributes, aiMode: aiMode ?? 'asked', dateModified: requestData.attributes.dateModified ?? new Date().toISOString().slice(0, 19).replace('T', ' ') });
 	});
 
 	server.patch('/doc/:id', (schema, request) => {
@@ -27,7 +36,11 @@ export function register(server) {
 		if (!record) {
 			return notFound();
 		}
-		record.update(requestData.attributes);
+		let { aiMode, ...attributes } = requestData.attributes;
+		if (aiMode != null && !AI_MODES.includes(aiMode)) {
+			return invalidMode();
+		}
+		record.update(aiMode == null ? attributes : { ...attributes, aiMode });
 		return record;
 	});
 

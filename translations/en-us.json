@@ -372,6 +372,7 @@
       "clio": {
         "askButton": "Ask Clio",
         "reviewButton": "Review",
+        "offOnThisPage": "Clio is off on this page.",
         "askTitle": "{count, plural, =0 {Ask Clio about the whole doc} one {Ask Clio about # selected block} other {Ask Clio about # selected blocks}}",
         "promptLabel": "What should Clio do?",
         "promptInfo": "Tell Clio what you want. Its answer arrives in the doc as suggestions. At most 4000 characters.",
@@ -496,6 +497,18 @@
         "titleLabel": "Title",
         "lock": "Lock doc",
         "lockInfo": "Only the owner or a project admin can change this.",
+        "close": "Close",
+        "yes": "Yes",
+        "no": "No",
+        "clio": "Clio",
+        "aiMode": "AI mode",
+        "aiModeInfo": "How far Clio may act on this page. Ask and Review need at least \"When asked\".",
+        "aiModes": {
+          "off": { "label": "Off", "description": "No AI on this page, not even Ask or Review." },
+          "asked": { "label": "When asked", "description": "Only Ask and Review." },
+          "mine": { "label": "Only my blocks", "description": "Unprompted too, in blocks the editing person wrote." },
+          "everywhere": { "label": "Everywhere", "description": "Unprompted anywhere." }
+        },
         "save": "Save",
         "failed": "The doc could not be saved.",
         "delete": "Delete doc",

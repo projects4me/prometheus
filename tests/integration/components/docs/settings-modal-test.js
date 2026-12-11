@@ -26,6 +26,7 @@ module('Integration | Component | docs/settings-modal', function (hooks) {
 		test.doc = {
 			title: 'Release plan',
 			locked: false,
+			aiMode: 'asked',
 			async save() {
 				test.saves++;
 				if (test.hold) {
@@ -39,11 +40,13 @@ module('Integration | Component | docs/settings-modal', function (hooks) {
 				test.rolledBack++;
 				this.title = 'Release plan';
 				this.locked = false;
+				this.aiMode = 'asked';
 			}
 		};
 		test.destroyed = 0;
 		test.destroyFail = null;
 		test.allowDelete = true;
+		test.allowUpdate = true;
 		test.deleted = 0;
 		test.answer = true;
 		test.asked = null;
@@ -58,6 +61,9 @@ module('Integration | Component | docs/settings-modal', function (hooks) {
 			'service:acl',
 			class extends Service {
 				checkAccess(context) {
+					if (context === 'doc.update') {
+						return test.allowUpdate;
+					}
 					return context === 'doc.delete' ? test.allowDelete : true;
 				}
 			}
@@ -96,6 +102,43 @@ module('Integration | Component | docs/settings-modal', function (hooks) {
 		assert.strictEqual(this.doc.title, 'Roadmap');
 		assert.true(this.doc.locked);
 		assert.strictEqual(this.saved, 1);
+	});
+
+	test('Save sends the chosen AI mode', async function (assert) {
+		await open();
+		assert.dom('[data-field="docs-settings-ai-mode"] .ember-power-select-selected-item').includesText('When asked');
+		await click('[data-field="docs-settings-ai-mode"] .ember-power-select-trigger');
+		let option = [...document.querySelectorAll('.ember-power-select-option')].find((el) => el.textContent.includes('Only my blocks'));
+		assert.ok(option.textContent.includes('Unprompted too'), 'the option shows its description');
+		await click(option);
+		await click('[data-btn="save"]');
+		await waitUntil(() => this.closed === 1);
+		assert.strictEqual(this.doc.aiMode, 'mine');
+	});
+
+	test('a refused save puts the AI mode back', async function (assert) {
+		this.fail = { errors: [{ detail: 'Refused.' }] };
+		await open();
+		await click('[data-field="docs-settings-ai-mode"] .ember-power-select-trigger');
+		await click([...document.querySelectorAll('.ember-power-select-option')].find((el) => el.textContent.includes('Off')));
+		await click('[data-btn="save"]');
+		await waitUntil(() => document.querySelector('[data-test-docs-settings-error]'));
+		assert.strictEqual(this.doc.aiMode, 'asked');
+		assert.dom('[data-field="docs-settings-ai-mode"] .ember-power-select-selected-item').includesText('When asked');
+	});
+
+	test('without doc.update the settings are read-only and there is no Save', async function (assert) {
+		this.allowUpdate = false;
+		this.doc.locked = true;
+		this.doc.aiMode = 'mine';
+		await open();
+		assert.dom(TITLE).doesNotExist();
+		assert.dom('[data-test-docs-settings-readonly="title"]').includesText('Release plan');
+		assert.dom('[data-test-docs-settings-readonly="lock"]').hasText('Yes');
+		assert.dom('[data-test-docs-settings-readonly="aiMode"]').hasText('Only my blocks');
+		assert.dom('[data-btn="save"]').doesNotExist();
+		assert.dom('[data-btn="cancel"]').hasText('Close');
+		assert.dom('[data-btn="left"]').exists('Delete still follows doc.delete');
 	});
 
 	test('Save is disabled without a title', async function (assert) {

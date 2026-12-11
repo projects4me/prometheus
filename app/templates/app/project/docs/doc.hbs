@@ -36,7 +36,7 @@
       {{#if this.canSeeNotes}}
         <AppUi::Button @variant="ghost" @size="sm" @icon="comment-o" aria-pressed={{if this.isNotesOpen "true" "false"}} @onClick={{this.toggleNotes}} data-test-docs-notes-toggle>{{t "views.app.docs.doc.notes.button" count=(or this.notesCount 0)}}</AppUi::Button>
       {{/if}}
-      <AccessControl @aclContext="doc.update">
+      <AccessControl @aclContext="doc.read">
         <AppUi::Button @variant="ghost" @size="sm" @iconOnly={{true}} @icon="ellipsis-v" aria-label={{t "views.app.docs.doc.pageActions"}} title={{t "views.app.docs.doc.pageActions"}} @onClick={{this.openSettings}} data-test-docs-page-actions />
       </AccessControl>
     </div>
@@ -87,7 +87,7 @@
                 <span class="docs-doc__edited">{{t "views.app.docs.doc.edited" time=(format-date-time date=this.doc.dateModified humanize=true)}}</span>
               </div>
               {{#if this.showEditor}}
-                <Docs::Editor @ydoc={{this.docCollab.ydoc}} @docId={{this.doc.id}} @projectId={{this.doc.projectId}} @editable={{this.canEditBody}} @onSuggestionRejected={{this.suggestionRejected}} @onNoteSelect={{this.selectNote}} @onShowNotes={{this.openNotes}} @noteFocus={{this.noteFocus}} />
+                <Docs::Editor @ydoc={{this.docCollab.ydoc}} @docId={{this.doc.id}} @projectId={{this.doc.projectId}} @clioOff={{eq this.doc.aiMode "off"}} @editable={{this.canEditBody}} @onSuggestionRejected={{this.suggestionRejected}} @onNoteSelect={{this.selectNote}} @onShowNotes={{this.openNotes}} @noteFocus={{this.noteFocus}} />
               {{else if this.html}}
                 <div class="docs-doc__body" data-test-docs-body>{{sanitize-html this.html}}</div>
               {{else}}

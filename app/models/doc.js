@@ -42,6 +42,15 @@ export default class DocModel extends Model {
     @attr('boolean') locked;
 
     /**
+     * How far Clio may act on the doc: `off`, `asked` (default), `mine` or `everywhere`.
+     *
+     * @property aiMode
+     * @for Doc
+     * @public
+     */
+    @attr('string') aiMode;
+
+    /**
      * @property createdUser
      * @for Doc
      * @public

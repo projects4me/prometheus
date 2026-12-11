@@ -26,3 +26,36 @@
   display: inline-flex;
   padding: 0;
 }
+
+.docs-settings-modal__row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--p4m-space-4);
+  margin-bottom: var(--p4m-space-8);
+}
+
+.docs-settings-modal__label {
+  font-size: var(--p4m-font-size-small);
+  font-weight: var(--p4m-font-weight-medium);
+}
+
+.docs-settings-modal__value {
+  color: var(--p4m-color-text);
+}
+
+.docs-settings-modal__section {
+  font-size: var(--p4m-font-size-small);
+  font-weight: var(--p4m-font-weight-medium);
+  margin: var(--p4m-space-16) 0 var(--p4m-space-8);
+}
+
+// The mode options show their one-line description; the selected value in the field shows the label only.
+.docs-settings-modal__clio .relate-simple__description {
+  color: var(--p4m-color-text-muted);
+  display: block;
+  font-size: var(--p4m-font-size-small);
+}
+
+.docs-settings-modal__clio .ember-power-select-selected-item .relate-simple__description {
+  display: none;
+}

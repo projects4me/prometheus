@@ -40,6 +40,14 @@ export const when = function () {
             }
         },
         {
+            "User picks the AI mode \"$label\"": (assert) => async function (label) {
+                await click('[data-field="docs-settings-ai-mode"] .ember-power-select-trigger');
+                let option = [...document.querySelectorAll('.ember-power-select-option')].find((el) => el.textContent.includes(label));
+                await click(option);
+                assert.ok(true, `AI mode ${label} picked`);
+            }
+        },
+        {
             "User saves the Page settings": (assert) => async function () {
                 await click('[data-test-docs-settings-modal] [data-btn="save"]');
                 assert.ok(true, 'Page settings saved');
@@ -114,6 +122,42 @@ export const then = function () {
         {
             "The docs index is shown": (assert) => async function () {
                 assert.strictEqual(currentRouteName(), 'app.project.docs.index');
+            }
+        },
+        {
+            "The Page settings show the title, the lock and the AI mode read-only": (assert) => async function () {
+                assert.dom('[data-test-docs-settings-readonly="title"]').hasText('Title Release plan');
+                assert.dom('[data-test-docs-settings-readonly="lock"]').hasText('No');
+                assert.dom('[data-test-docs-settings-readonly="aiMode"]').hasText('When asked');
+                assert.dom('[data-test-docs-settings-modal] input').doesNotExist();
+            }
+        },
+        {
+            "The Page settings have no Save button": (assert) => async function () {
+                assert.dom('[data-test-docs-settings-modal] [data-btn="save"]').doesNotExist();
+                assert.dom('[data-test-docs-settings-modal] [data-btn="cancel"]').hasText('Close');
+            }
+        },
+        {
+            "Gaia stored the AI mode \"$mode\" on the doc": (assert, ctx) => async function (mode) {
+                assert.strictEqual(server.schema.docs.find(ctx.get('currentDoc').id).aiMode, mode);
+            }
+        },
+        {
+            "The Page settings show the AI mode \"$label\"": (assert) => async function (label) {
+                assert.dom('[data-field="docs-settings-ai-mode"] .ember-power-select-selected-item').includesText(label);
+            }
+        },
+        {
+            "Ask Clio and Review are enabled": (assert) => async function () {
+                assert.dom('[data-test-docs-ask-clio]').isNotDisabled();
+                assert.dom('[data-test-docs-review]').isNotDisabled();
+            }
+        },
+        {
+            "Ask Clio and Review are disabled": (assert) => async function () {
+                assert.dom('[data-test-docs-ask-clio]').isDisabled();
+                assert.dom('[data-test-docs-review]').isDisabled();
             }
         },
         {

@@ -33,6 +33,7 @@ const MARK_SELECTOR = 'ins[data-suggestion-id], del[data-suggestion-id]';
  *   the editor anew on it
  * - `@editable` (Boolean) whether the person may edit; otherwise read-only. Only an editable editor shows the
  *   format toolbar (`Docs::EditorToolbar`) and lets the person decide Clio's suggestions
+ * - `@clioOff` (Boolean, optional) the doc's AI mode is off: Ask Clio and Review are disabled, and an open Ask popover closes
  * - `@docId` and `@projectId` (String) the doc Ask Clio and Review make requests on
  * - `@onSuggestionRejected` (Function, optional) called with `(suggestionId, reason)` after a person rejects a
  *   suggestion; `reason` is '' when none was given (Stop gives none)
@@ -315,12 +316,19 @@ export default class DocsEditorComponent extends Component {
   @action
   openAsk(anchor) {
     let editor = this.editor;
-    if (!editor || editor.isDestroyed) {
+    if (!editor || editor.isDestroyed || this.args.clioOff) {
       return;
     }
     this.refusal = '';
     let { doc, selection } = editor.state;
     this.asking = { anchor, blockIds: selectionBlockIds(doc, selection.from, selection.to) };
+  }
+
+  @action
+  clioOffChanged(off) {
+    if (off) {
+      this.asking = null;
+    }
   }
 
   @action
@@ -350,6 +358,9 @@ export default class DocsEditorComponent extends Component {
    */
   @action
   review() {
+    if (this.args.clioOff) {
+      return false;
+    }
     this.refusal = '';
     return this.send({ kind: 'review' });
   }
