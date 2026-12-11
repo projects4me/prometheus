@@ -204,6 +204,18 @@ export default class AppProjectConversationPageController extends Controller {
     }
 
     /**
+     * Deletes the open thread through the layout, which goes back to the list
+     *
+     * @method deleteThread
+     * @param {Prometheus.Models.Conversationroom} conversation
+     * @returns {Promise}
+     * @public
+     */
+    @action deleteThread(conversation) {
+        return this.layout.deleteConversation(conversation);
+    }
+
+    /**
      * Reloads the tags of the open thread, after the tags modal saved
      *
      * @method reloadTags

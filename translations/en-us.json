@@ -1375,6 +1375,14 @@
           "discussion": "Discussion",
           "vote": "Vote",
           "startedBy": "Started by",
+          "actions": "Thread actions",
+          "delete": {
+            "title": "Delete thread",
+            "confirm": "Yes, delete the thread!",
+            "message": "Are you sure you want to delete this thread? Its comments are deleted with it.",
+            "deleted": "Thread has been deleted",
+            "error": "The thread could not be deleted. Please try again."
+          },
           "loadOlder": "Load older comments",
           "commentsFailed": "The comments could not be loaded.",
           "retry": "Retry",

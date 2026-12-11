@@ -1,3 +1,4 @@
+import { Response } from "miragejs";
 import getRequestData from "../helpers/parse-request";
 import Context from "../yadda-context/context";
 import applyQuery from "../helpers/apply-query";
@@ -53,5 +54,12 @@ export function register(server, ctx) {
         let conversationRoom = schema.conversationrooms.find(requestData.id);
         conversationRoom.update(requestData.attributes);
         return conversationRoom;
+    });
+
+    server.delete('/conversationroom/:id', (schema, request) => {
+        let room = schema.conversationrooms.find(request.params.id);
+        if (!room) return new Response(404);
+        room.destroy();
+        return room;
     });
 }
