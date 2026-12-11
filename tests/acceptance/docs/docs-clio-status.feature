@@ -54,3 +54,4 @@ Feature: Docs | Status of my Clio requests
     And The collab connection is connected
     And The collab server syncs the content "<p data-block-id='aaaaaaaaaaaa'>One.</p>"
     Then The status chip is "open" and says "Review: Clio is working…"
+    And Clio status polling stops

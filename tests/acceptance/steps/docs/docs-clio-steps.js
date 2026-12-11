@@ -181,6 +181,16 @@ export const then = function () {
         },
     },
     {
+      'Clio status polling stops': (assert) =>
+        async function () {
+          // an open request polls every few ms: stop it and let a poll in flight land, so none is started or
+          // flushed while the app and its store are torn down
+          getContext().owner.lookup('service:doc-assist').unwatch();
+          await settled();
+          assert.ok(true, 'polling stopped');
+        },
+    },
+    {
       'The status chip has no dismiss button': (assert) =>
         async function () {
           assert.dom('[data-test-docs-assist-dismiss]').doesNotExist();
