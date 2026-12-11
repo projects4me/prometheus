@@ -25,7 +25,8 @@ export default function (assert) {
             });
         })
         .when('User clicks on edit button of comment', async function () {
-            await click('[data-btn="edit"]');
+            await click('[data-comment-menu] [data-test-dropdown-trigger]');
+            await click('[data-comment-menu] [data-btn="edit"]');
         })
         .when('User updates comment having description $commentDescription', async function (commentDescription) {
             let contentEditableDiv = document.querySelector('dialog.app-ui-modal .edit-comment-form div.tui-editor-contents[contenteditable="true"]');

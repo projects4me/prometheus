@@ -1510,6 +1510,12 @@
           "subjectEmpty": "Subject cannot be empty"
         },
         "comment": {
+          "edited": "edited",
+          "copyLink": {
+            "label": "Copy link",
+            "copied": "Link copied",
+            "failed": "Could not copy the link"
+          },
           "delete": {
             "title": "Delete Comment",
             "confirm": "Yes, delete the comment!",

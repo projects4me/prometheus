@@ -4,30 +4,30 @@
     @userId={{@comment.createdUser}}
     @userName={{@comment.createdUserName}}
     @date={{@comment.dateModified}}
+    @edited={{this.isEdited}}
   >
     <:tools>
-      {{#if this.isOwnComment}}
-        <AppUi::Button
-          data-btn="edit"
-          type="button"
-          class="conversation-ui-comment-item__tool"
-          @onClick={{this.showEditCommentDialog}}
-          {{tooltip (t 'global.form.edit')}}
-          aria-label={{t 'global.form.edit'}}
-        >
-          <AppUi::Icon @name="pencil" />
-        </AppUi::Button>
-        <AppUi::Button
-          data-btn="delete"
-          type="button"
-          class="conversation-ui-comment-item__tool conversation-ui-comment-item__tool--delete"
-          @onClick={{this.showDeleteCommentDialog}}
-          {{tooltip (t 'global.form.delete')}}
-          aria-label={{t 'global.form.delete'}}
-        >
-          <AppUi::Icon @name="trash-o" />
-        </AppUi::Button>
-      {{/if}}
+      <AppUi::Dropdown
+        class="conversation-ui-comment-item__menu"
+        data-comment-menu
+        @align="end"
+        @title={{t "global.form.actions"}}
+      >
+        <:button><AppUi::Icon @name="ellipsis-v" /></:button>
+        <:content as |close|>
+          {{#if this.isOwnComment}}
+            <button type="button" data-btn="edit" {{on "click" (fn this.menuAction close this.showEditCommentDialog)}}>
+              {{t "global.form.edit"}}
+            </button>
+            <button type="button" data-btn="delete" {{on "click" (fn this.menuAction close this.showDeleteCommentDialog)}}>
+              {{t "global.form.delete"}}
+            </button>
+          {{/if}}
+          <button type="button" data-btn="copy-link" {{on "click" (fn this.menuAction close this.copyLink)}}>
+            {{t "views.app.conversation.comment.copyLink.label"}}
+          </button>
+        </:content>
+      </AppUi::Dropdown>
     </:tools>
     <:body>
       {{translate-comment @comment.comment}}

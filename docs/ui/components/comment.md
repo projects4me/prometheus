@@ -35,7 +35,7 @@ The image shows, top to bottom: Person and agent.
 |---|---|
 | `ConversationUi::CommentFrame` | `.conversation-ui-comment-frame`, `__body`, `__header`, `__author`, `__name` (cuts off, tooltip shows it whole), `__time` (right after the name and Agent tag), `__tools` (right). Shared by issue comments, thread comments, idea messages and the dashboard's weekly conversations |
 | Comment list | `.conversation-ui-comment-list`: the container whose plain rows reach its edges with a divider between them; it replaces `.box-comments` |
-| `ConversationUi::CommentItem` | `.conversation-ui-comment-item`, `__tool` (`--delete`), `__delete-confirmation` |
+| `ConversationUi::CommentItem` | `.conversation-ui-comment-item`, `__menu` (the ⋮ `AppUi::Dropdown`: Edit and Delete on your own comments, Copy link for all; `· edited` follows the time when `dateModified` is after `dateCreated`), `__delete-confirmation` |
 | `ConversationUi::PendingComment` | `.conversation-ui-pending-comment` (`--failed`), `__status`, `__dots` |
 | `ConversationUi::CommentComposer` | `.conversation-ui-comment-composer`, `__form`, `__field`; `ConversationUi::MessageBox` is `.conversation-ui-message-box`, `__actions` |
 
