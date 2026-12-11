@@ -17,26 +17,7 @@
     <BreadCrumb @omitProject={{true}} />
   </div>
   <div class="app-header-search" data-test-header-search>
-
-    <AppUi::Select
-      @placeholder={{t "global.form.searchPlaceholder"}}
-      @searchEnabled={{true}}
-      @search={{perform this.search}}
-      @noMatchesMessage={{if this.searchFailed (t "views.app.application.header.searchFailed")}}
-      @afterOptionsComponent={{if this.semanticUnavailable (component "app-layouts/global-search-note")}}
-      @dropdownClass="global-search-dropdown"
-      @onChange={{this.itemSelected}} as |issue|>
-      <span data-test-global-search-option={{issue.number}}>
-        <AppUi::Icon @name="tasks" /> <strong>#{{issue.number}}</strong> - {{issue.name}}
-      </span>
-      {{#if issue.snippet.length}}
-        <span class="global-search-snippet" data-test-global-search-snippet>
-          {{~#each issue.snippet as |part|~}}
-            {{~#if part.match}}<mark>{{part.text}}</mark>{{else}}{{part.text}}{{/if~}}
-          {{~/each~}}
-        </span>
-      {{/if}}
-    </AppUi::Select>
+    <AppLayouts::GlobalSearch />
   </div>
 
   {{!-- Navbar Right Menu --}}
