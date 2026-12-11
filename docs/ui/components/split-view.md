@@ -42,6 +42,7 @@ Options marked **NEW** were added by this component's Phase 4 issue (aprom-5149)
 |---|---|
 | Narrow window (861–1180px) | The main pane never drops below 480px: dragging stops there, and the widest side pane collapses first if the window shrinks. |
 | Phone (860px and below) | Phones keep their own pattern (back button, tabs or a drawer). |
+| Phone, panes that are routes | When the detail is a child route (Threads, Ideas), the page passes `@phonePane` from the route (the list on the index route, the detail pane on the others) and `@onPhoneBack`, which goes to the index route with the list's query params. `phoneChoice` is never reset by a route change, so leaving it to the component keeps the old pane after a row opens. The index route must not redirect at 860px and below (`viewport.isTablet`), or back lands on the detail again. |
 
 ## Rules
 

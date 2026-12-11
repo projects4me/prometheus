@@ -388,3 +388,25 @@ Feature: Ideas | idea browser
     When User opens the ideas of the project on a phone
     Then The idea browser stays on the ideas list
     And The empty idea list offers New idea
+
+  Scenario: On a phone an idea opens over the list, and back returns to the list with its archived toggle
+
+    Given There is no pre-existing data
+    And default scenario is loaded
+    And User_1 is logged in
+    And User selects Project 1
+    And The ideas of the project are
+    ---------------------------------------------------------
+    | title        | status   | dateModified        |
+    | Open idea    | open     | 2026-10-01 10:00:00 |
+    | Shelved idea | archived | 2026-10-25 10:00:00 |
+    ---------------------------------------------------------
+    When User opens the ideas of the project on a phone
+    And User clicks the archived footer link
+    And User taps the idea Open idea in the list
+    Then Phones show the idea pane with Open idea
+    When User taps the back button of the idea pane
+    Then Phones show the idea list
+    And The ideas url keeps archived=true
+    When User taps the idea Shelved idea in the list
+    Then Phones show the idea pane with Shelved idea

@@ -18,7 +18,8 @@ import { toArray } from 'prometheus/utils/array/to-array';
  */
 export default class AppProjectConversationIndexRoute extends App {
     /**
-     * Tells the phone from the desktop: a phone shows the list, not the first thread
+     * Tells the phone from the desktop: up to 860px the split view shows one pane, and the index shows the list, not
+     * the first thread
      *
      * @property viewport
      * @type Prometheus.Services.ViewportService
@@ -38,7 +39,7 @@ export default class AppProjectConversationIndexRoute extends App {
         if (cId) {
             return this.router.replaceWith('app.project.conversation.page', cId, { queryParams: { c_id: null } });
         }
-        if (this.viewport.isPhone) {
+        if (this.viewport.isTablet) {
             return;
         }
         let records = toArray(layout?.firstPage?.records);
@@ -56,6 +57,7 @@ export default class AppProjectConversationIndexRoute extends App {
      */
     setupController() {
         this.controllerFor('app.project.conversation').selectedConversationId = null;
+        this.controllerFor('app.project.conversation').phonePane = 'list';
         this.controllerFor('app.project.conversation').pageController = null;
     }
 }
