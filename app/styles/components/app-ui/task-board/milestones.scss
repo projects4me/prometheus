@@ -332,7 +332,7 @@
 }
 
 // The bar above the lanes: the Rows picker, and on phones the status chips beside it
-.task-board__bar {
+.task-board__lanes-bar {
   display: flex;
   align-items: center;
   gap: var(--p4m-space-8);
@@ -382,7 +382,7 @@
     display: none;
   }
 
-  .task-board__bar {
+  .task-board__lanes-bar {
     border-bottom: 1px solid var(--p4m-color-border);
   }
 
