@@ -1,0 +1,63 @@
+{{#if @issue}}
+  <div class="issue-tooltip" data-test-gantt-tooltip-content>
+    <div class="issue-tooltip__head">
+      <LinkTo @route="app.project.issue.page" @models={{array (lowercase @issue.projectShortcode) @issue.issueNumber}} class="issue-tooltip__number" data-test-gantt-tooltip-number>#{{@issue.issueNumber}}</LinkTo>
+      <AppUi::StatusLabel @status={{@issue.status}} data-test-gantt-tooltip-status />
+      {{#if @issue.priority}}
+        <span class="issue-tooltip__priority" data-test-gantt-tooltip-priority><AppUi::PriorityIcon @priority={{@issue.priority}} /> {{t (concat "views.app.issue.lists.priority." @issue.priority)}}</span>
+      {{/if}}
+      {{#if this.typeLabel}}
+        <span class="issue-tooltip__muted" data-test-gantt-tooltip-type>{{this.typeLabel}}</span>
+      {{/if}}
+      <div class="issue-tooltip__subject" data-test-gantt-tooltip-subject>{{@issue.subject}}</div>
+    </div>
+    <dl class="issue-tooltip__facts" data-test-gantt-tooltip-facts>
+      <dt>{{t "components.gantt.tooltip.assignee"}}</dt>
+      <dd data-test-gantt-tooltip-assignee>
+        {{#if @issue.assignedTo.name}}
+          <AppUi::Avatar @user={{@issue.assignedTo}} @size="xs" /> {{@issue.assignedTo.name}}
+        {{else}}
+          <span class="issue-tooltip__muted">{{t "components.gantt.tooltip.unassigned"}}</span>
+        {{/if}}
+      </dd>
+      <dt>{{t "components.gantt.tooltip.dates"}}</dt>
+      <dd data-test-gantt-tooltip-dates>{{this.dates}}</dd>
+      {{#if @issue.issuemilestone.name}}
+        <dt>{{t "components.gantt.tooltip.milestone"}}</dt>
+        <dd data-test-gantt-tooltip-milestone>{{@issue.issuemilestone.name}}</dd>
+      {{/if}}
+      {{#if @timeTotals}}
+        <dt>{{t "components.gantt.tooltip.time"}}</dt>
+        <dd data-test-gantt-tooltip-time>{{this.time}}</dd>
+      {{/if}}
+    </dl>
+    {{#if this.hasLinks}}
+      <div class="issue-tooltip__links" data-test-gantt-tooltip-links>
+        <div class="issue-tooltip__section-title">{{t "components.gantt.tooltip.linksTitle"}}</div>
+        {{#if this.conflict}}
+          <div class="issue-tooltip__danger" data-test-gantt-tooltip-conflict><AppUi::Icon @name="ban" /> {{this.conflict}}</div>
+        {{/if}}
+        {{#each this.linkGroups as |group|}}
+          {{#each group.rows as |row|}}
+            <div class="issue-tooltip__link" data-test-gantt-tooltip-link={{group.key}}>
+              <span class="issue-tooltip__muted">{{group.label}}</span>
+              <LinkTo @route="app.project.issue.page" @models={{array (lowercase row.issue.projectShortcode) row.issue.issueNumber}}>{{row.name}}</LinkTo>
+              <span class="issue-tooltip__link-subject">{{row.issue.subject}}</span>
+              {{#if row.withStatus}}
+                <AppUi::StatusLabel @status={{row.issue.status}} />
+              {{/if}}
+            </div>
+          {{/each}}
+          {{#if group.more}}
+            <div class="issue-tooltip__more" data-test-gantt-tooltip-more={{group.key}}>{{t "components.gantt.tooltip.more" count=group.more}}</div>
+          {{/if}}
+        {{/each}}
+      </div>
+    {{/if}}
+    {{#if (or @issue.modifiedBy.name @issue.dateModified)}}
+      <div class="issue-tooltip__footer" data-test-gantt-tooltip-footer>
+        {{t "components.gantt.tooltip.modified" name=(or @issue.modifiedBy.name "—") date=(format-date-time date=@issue.dateModified format="D MMM, HH:mm")}}
+      </div>
+    {{/if}}
+  </div>
+{{/if}}

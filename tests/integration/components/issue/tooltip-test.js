@@ -8,9 +8,9 @@ import { render } from '@ember/test-helpers';
 import { hbs } from 'ember-cli-htmlbars';
 import { schedule } from 'prometheus/utils/gantt/schedule';
 import IssueLinkLookup from 'prometheus/utils/gantt/issue-link-lookup';
-import CurrentUserStub from '../../../stub-services/current-user-stub';
+import CurrentUserStub from '../../stub-services/current-user-stub';
 
-module('Integration | Component | app-ui/gantt-chart/bar-tooltip', function (hooks) {
+module('Integration | Component | issue/tooltip', function (hooks) {
     setupRenderingTest(hooks);
 
     const issue = (id, number, extra = {}) => ({
@@ -40,7 +40,7 @@ module('Integration | Component | app-ui/gantt-chart/bar-tooltip', function (hoo
         this.links = new IssueLinkLookup([], { projectId: '5' });
     });
 
-    const renderTooltip = () => render(hbs`<AppUi::GanttChart::BarTooltip @issue={{this.issue}} @timeTotals={{this.timeTotals}}
+    const renderTooltip = () => render(hbs`<Issue::Tooltip @issue={{this.issue}} @timeTotals={{this.timeTotals}}
         @links={{this.links}} @schedule={{this.schedule}} @issues={{this.issues}} />`);
 
     test('shows the header, the facts and who modified it', async function (assert) {
@@ -67,7 +67,7 @@ module('Integration | Component | app-ui/gantt-chart/bar-tooltip', function (hoo
         assert.dom('[data-test-gantt-tooltip-content]').exists();
         assert.dom('[data-test-gantt-tooltip-subject]').hasText('Bare');
         assert.dom('[data-test-gantt-tooltip-dates]').hasText('No dates');
-        assert.dom('[data-test-gantt-tooltip-time]').hasText('No time logged');
+        assert.dom('[data-test-gantt-tooltip-time]').doesNotExist('no Time row without timeTotals');
         assert.dom('[data-test-gantt-tooltip-assignee]').hasText('Unassigned');
         assert.dom('[data-test-gantt-tooltip-milestone]').doesNotExist();
         assert.dom('[data-test-gantt-tooltip-footer]').doesNotExist();
@@ -118,7 +118,7 @@ module('Integration | Component | app-ui/gantt-chart/bar-tooltip', function (hoo
         );
         await renderTooltip();
         assert.dom('[data-test-gantt-tooltip-conflict]').hasText('Runs past its end date (blocked by #4954)');
-        assert.dom('[data-test-gantt-tooltip-conflict]').hasClass('gantt-tooltip-danger');
+        assert.dom('[data-test-gantt-tooltip-conflict]').hasClass('issue-tooltip__danger');
         assert.dom('[data-test-gantt-tooltip-conflict] [data-icon="ban"]').exists();
     });
 
@@ -142,5 +142,12 @@ module('Integration | Component | app-ui/gantt-chart/bar-tooltip', function (hoo
         await renderTooltip();
         assert.dom('[data-test-gantt-tooltip-link="blocks"]').exists({ count: 3 });
         assert.dom('[data-test-gantt-tooltip-more="blocks"]').hasText('and 2 more');
+    });
+
+    test('without @timeTotals and @links the Time row and the Links section are left out', async function (assert) {
+        await render(hbs`<Issue::Tooltip @issue={{this.issue}} />`);
+        assert.dom('[data-test-gantt-tooltip-subject]').hasText('Subject 4955');
+        assert.dom('[data-test-gantt-tooltip-time]').doesNotExist();
+        assert.dom('[data-test-gantt-tooltip-links]').doesNotExist();
     });
 });
