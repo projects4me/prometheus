@@ -6,7 +6,7 @@
 - **Resize**: drag the divider next to a side pane; its width shows while you drag, and double-click resets the default width. The divider is a keyboard control (`role="separator"`): arrows resize by 16px, Home and End go to the minimum and maximum width, Enter collapses the pane.
 - **Expand**: the ⤢ button gives a pane the whole split view and shows the others as strips. **Restore** (or Esc) brings back the layout as it was.
 - **Narrow windows**: the main pane never gets narrower than its minimum (360px, 480px in windows up to 1180px): dragging stops there, and when the window is too narrow the rightmost side pane collapses for now, without changing the kept layout. Side panes cap at 300px in windows up to 1180px.
-- **Phones** (860px and below): one pane shows at a time, the main pane first. Panes after the first have a back button; `showPane(key)` shows another pane (a list shows the detail once an item is chosen).
+- **Phones** (860px and below): one pane shows at a time, the main pane first. Panes after the first have a back button; `showPane(key)` shows another pane (a list shows the detail once an item is chosen). A side pane's collapse button shows the main pane instead (the opposite of back; it isn't saved in the layout, and it is hidden without a main pane).
 
 Widths, collapsed panes and the expanded pane are kept per user and per page in the browser (`@storageKey`, the route name by default). Each pane scrolls on its own; the split view itself never scrolls, so give it a height (the region it fills).
 
@@ -45,6 +45,7 @@ Widths, collapsed panes and the expanded pane are kept per user and per page in 
 |---|---|
 | @onLayoutChange | `{ widths, collapsed, expanded }` after every change the user makes |
 | @onPhoneBack | the key of the pane whose back button was pressed |
+| @onPhoneShow | the key of the main pane, when a side pane's collapse button is pressed on a phone (without it the component shows the pane itself) |
 
 ## Do and Avoid
 

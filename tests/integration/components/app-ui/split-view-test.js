@@ -217,4 +217,60 @@ module('Integration | Component | app-ui/split-view', function (hooks) {
         await click('[data-test-open]');
         assert.dom('[data-test-split-pane="thread"]').hasClass('is-active');
     });
+
+    module('on a phone', function (phoneHooks) {
+        phoneHooks.beforeEach(function () {
+            this.innerWidth = Object.getOwnPropertyDescriptor(window, 'innerWidth');
+            Object.defineProperty(window, 'innerWidth', { configurable: true, value: 390 });
+        });
+
+        phoneHooks.afterEach(function () {
+            if (this.innerWidth) {
+                Object.defineProperty(window, 'innerWidth', this.innerWidth);
+            } else {
+                delete window.innerWidth;
+            }
+        });
+
+        test('the list pane collapse button shows the main pane without touching the kept layout', async function (assert) {
+            await render(hbs`
+              <AppUi::SplitView @storageKey="demo" @onLayoutChange={{this.onLayoutChange}} as |split|>
+                <split.pane @key="list" @label="Threads"><:body>List</:body></split.pane>
+                <split.pane @key="thread" @label="Thread" @side={{false}}><:body>Thread</:body></split.pane>
+              </AppUi::SplitView>
+            `);
+            await click('[data-test-split-back="thread"]');
+            assert.dom('[data-test-split-pane="list"]').hasClass('is-active');
+
+            await click('[data-test-split-collapse="list"]');
+            assert.dom('[data-test-split-pane="thread"]').hasClass('is-active');
+            assert.dom('[data-test-split-pane="list"]').doesNotHaveClass('is-active');
+            assert.dom('[data-test-split-pane="list"]').doesNotHaveClass('is-collapsed');
+            assert.deepEqual(this.layouts, [], 'the layout is not changed');
+            assert.deepEqual(this.preference.read('demo').collapsed, []);
+        });
+
+        test('the collapse button reports the main pane to @onPhoneShow when a route drives the pane', async function (assert) {
+            let shown = [];
+            this.onPhoneShow = (key) => shown.push(key);
+            await render(hbs`
+              <AppUi::SplitView @storageKey="demo" @phonePane="list" @onPhoneShow={{this.onPhoneShow}} as |split|>
+                <split.pane @key="list" @label="Threads"><:body>List</:body></split.pane>
+                <split.pane @key="thread" @label="Thread" @side={{false}}><:body>Thread</:body></split.pane>
+              </AppUi::SplitView>
+            `);
+            await click('[data-test-split-collapse="list"]');
+            assert.deepEqual(shown, ['thread']);
+        });
+
+        test('the collapse button is hidden without a main pane', async function (assert) {
+            await render(hbs`
+              <AppUi::SplitView @storageKey="demo" as |split|>
+                <split.pane @key="list" @label="Threads"><:body>List</:body></split.pane>
+                <split.pane @key="details" @label="Details"><:body>Details</:body></split.pane>
+              </AppUi::SplitView>
+            `);
+            assert.dom('[data-test-split-collapse]').doesNotExist();
+        });
+    });
 });

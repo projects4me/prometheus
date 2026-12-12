@@ -6,7 +6,7 @@
   </AppUi::PageHead>
   <AccessControl @aclContext="conversationroom.read">
     <div class="conversation-split">
-      <AppUi::SplitView @storageKey="threads" @phonePane={{this.phonePane}} @onPhoneBack={{this.showList}} as |split|>
+      <AppUi::SplitView @storageKey="threads" @phonePane={{this.phonePane}} @onPhoneBack={{this.showList}} @onPhoneShow={{this.showPhonePane}} as |split|>
         <split.pane @key="list" @label={{t "views.app.conversation.browser.title"}} @icon="comments-o" @count={{this.listedConversations.length}} @width={{360}} @minWidth={{280}} @maxWidth={{520}}>
           <:tools>
             <AccessControl @aclContext="conversationroom.create">

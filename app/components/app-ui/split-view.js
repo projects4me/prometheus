@@ -512,7 +512,55 @@ export default class AppUiSplitViewComponent extends Component {
         if (!pane.side) {
             return;
         }
+        if (this.isPhone) {
+            this.showMain();
+            return;
+        }
         this.commit({ ...this.layout, collapsed: [...this.layout.collapsed.filter((key) => key !== pane.key), pane.key] });
+    }
+
+    /**
+     * The key of the main pane, or null when there is none.
+     *
+     * @property mainKey
+     * @type String
+     * @for AppUiSplitViewComponent
+     * @public
+     */
+    get mainKey() {
+        return this.paneList.find((pane) => !pane.side)?.key ?? null;
+    }
+
+    /**
+     * Whether a pane's collapse button shows: on desktop always, on phones only when there is a
+     * main pane to switch to.
+     *
+     * @property canCollapse
+     * @type Boolean
+     * @return {Boolean}
+     * @public
+     */
+    get canCollapse() {
+        return !this.isPhone || this.mainKey !== null;
+    }
+
+    /**
+     * Phones: shows the main pane, the opposite of the back button. It is never written to the kept layout, so the
+     * pane doesn't come back collapsed on desktop. `@onPhoneShow(key)` when given (routes that drive `@phonePane`).
+     *
+     * @method showMain
+     * @private
+     */
+    showMain() {
+        let key = this.mainKey;
+        if (key === null) {
+            return;
+        }
+        if (typeof this.args.onPhoneShow === 'function') {
+            this.args.onPhoneShow(key);
+            return;
+        }
+        this.phoneChoice = key;
     }
 
     /**
