@@ -39,6 +39,10 @@ export default class BoardRoute extends App {
         // No `replace`: each open adds a history entry so Back closes the quick view.
         issue: {
             refreshModel: false
+        },
+        // The rows field: regroups the board in place, so no model reload.
+        rows: {
+            refreshModel: false
         }
     };
 

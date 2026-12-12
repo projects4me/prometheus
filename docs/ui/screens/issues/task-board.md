@@ -4,7 +4,7 @@
 
 | | |
 |---|---|
-| Route | `app.project.board` (`/app/project/:shortcode/board`), from `app/router.js`; query params `query`, `searchId`, `milestone`, `issue` |
+| Route | `app.project.board` (`/app/project/:shortcode/board`), from `app/router.js`; query params `query`, `searchId`, `milestone`, `issue`, `rows` |
 | Today | `app/templates/app/project/board.hbs` (`AppUi::TaskBoard` → `AppUi::TaskBoard::Milestones`, `AppUi::TaskBoard::MoveIssue`, `Issue::AssigneeSelect`, `Issue::BlockedByTag`; `Issue::IssueDetails` side panel or modal); controller `app/controllers/app/project/board.js`, route `app/routes/app/project/board.js` |
 | Page pattern | board, with the issue quick view floating over the right side |
 | Change | layout change |
@@ -87,6 +87,7 @@ and complete the milestone.
 - **Complete milestone:** [Confirm dialog](../../components/confirm-dialog.md) in the default (not danger) tone:
   "Complete <milestone>?", "<n> open issues will move to the next milestone, <next>.", confirm "Complete milestone"
   (`markMilestoneAsComplete`).
+- **Rows picker:** an `AppUi::Dropdown` "Rows: <choice>" in the search row, before the search field. Items None, Assignee, Type and Priority with a check on the current one; the button is primary (highlighted) unless None. Picking regroups every milestone tab at once (no reload, no API call) and sets `?rows=` (none, assignee, type, priority; unknown means none). The choice is also kept per project in the browser (`board-rows:<projectId>`); without `?rows=` the stored choice is used.
 - **Milestone tab / search:** switching tabs sets `?milestone=`; searching sets `?query=` / `?searchId=`.
 
 ## States
@@ -105,6 +106,7 @@ and complete the milestone.
 - **≤860px:** the quick view becomes the peek bar and full sheet ([Issue list](issue-list.md#phone-and-tablet)).
   Lanes keep 280px and scroll sideways.
 - **≤600px:** each lane is 86% of the viewport wide with mandatory snap, so one lane shows with the next one peeking.
+  The Rows picker shows the icon and the short choice name only ("Assignee"), not "Rows: Assignee".
   The milestone tabs are replaced by a Milestone dropdown (`FormFields::FieldRelate`, `relate-simple`) above the search in the same box: one option per milestone plus Backlog, "name (count)", the open one selected; picking one does what a tab click does (`?milestone=`). Dropping a card on a tab is not available (touch uses Move). The spent/estimated line wraps into rows: times; progress bar with % and count; dates and Complete milestone. Drag is
   replaced by Move on touch (long-press starts a drag only if the sortable setup supports it). The assignee picker
   opens as a bottom sheet. Taps are 44px.

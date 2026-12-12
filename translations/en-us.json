@@ -2611,6 +2611,14 @@
         "nothingToPlan": "No issues to plan yet",
         "laneAdd": "Add to",
         "rows": {
+          "picker": "Group the board into rows",
+          "label": "Rows: {choice}",
+          "by": {
+            "none": "None",
+            "assignee": "Assignee",
+            "type": "Type",
+            "priority": "Priority"
+          },
           "unassigned": "Unassigned",
           "noType": "No type",
           "collapse": "Collapse row",

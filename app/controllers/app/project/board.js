@@ -16,6 +16,7 @@ import { objectAt } from 'prometheus/utils/array/object-at';
 import { loadCollapsedLanes } from 'prometheus/utils/board/collapsed-lanes';
 import { issueCreateSection } from 'prometheus/utils/issue/create-metadata';
 import { pushRecords, removeRecord } from 'prometheus/utils/array/record-list';
+import { loadRowsChoice, saveRowsChoice, validRowsChoice } from 'prometheus/utils/board/rows-choice';
 import { dropChanges, readDropTarget } from 'prometheus/utils/board/drop-changes';
 const SAVED_SEARCH_MESSAGES = 'views.app.issue.list.savedsearch';
 
@@ -227,7 +228,7 @@ export default class AppProjectBoardController extends ProjectRelated {
      * @type Array
      * @for Board
      */
-    queryParams = ['query', 'searchId', 'milestone', 'issue'];
+    queryParams = ['query', 'searchId', 'milestone', 'issue', 'rows'];
 
     /**
      * These are the issues statues
@@ -446,13 +447,43 @@ export default class AppProjectBoardController extends ProjectRelated {
 
     /**
      * The field the board groups its cards into rows by: none, assignee, type or priority. The Rows picker
-     * (aprom-5523) sets it and keeps it in the URL; until then the board shows no rows.
+     * sets it and keeps it in the URL (`rows`); without the param the project's last choice is used.
      *
      * @property rowsBy
      * @type String
      * @public
      */
-    @tracked rowsBy = 'none';
+    get rowsBy() {
+        if (this.rows) {
+            return validRowsChoice(this.rows);
+        }
+        return loadRowsChoice(this.trackedProject.getProjectId());
+    }
+
+    set rowsBy(value) {
+        this.rows = validRowsChoice(value);
+    }
+
+    /**
+     * The `rows` URL param: the rows field of the board, null until one is picked
+     *
+     * @property rows
+     * @type String|null
+     * @public
+     */
+    @tracked rows = null;
+
+    /**
+     * Groups the board into rows by the picked field and remembers the choice for the project
+     *
+     * @method pickRowsBy
+     * @param {String} value none, assignee, type or priority
+     * @public
+     */
+    @action pickRowsBy(value) {
+        this.rowsBy = value;
+        saveRowsChoice(this.trackedProject.getProjectId(), value);
+    }
 
     /**
      * True while a dropped card is being saved; a second drop meanwhile is ignored
