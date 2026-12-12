@@ -86,6 +86,48 @@ module('Integration | Component | app-ui/editor', function (hooks) {
         assert.strictEqual(this.changed, prompt, 'no WYSIWYG round trip rewrites it');
     });
 
+    module('line range', function () {
+        const lines = (n) => Array.from({ length: n }, (_, i) => `<p>Line ${i + 1}</p>`).join('');
+        const scroller = () => document.querySelector('.te-ww-container > .te-editor');
+
+        test('it starts about 3 lines tall, grows and stops at 9 with internal scroll', async function (assert) {
+            this.set('value', '');
+            await render(hbs`<AppUi::Editor @minLines={{3}} @maxLines={{9}} @value={{this.value}} />`);
+            assert.dom('[data-app-ui-editor]').hasClass('app-ui-editor--lines');
+            let start = scroller().offsetHeight;
+            assert.ok(start >= 60, `at least 3 lines (${start}px)`);
+            assert.ok(start <= 90, `about 3 lines (${start}px)`);
+
+            this.set('value', lines(6));
+            await settled();
+            let six = scroller().offsetHeight;
+            assert.ok(six > start + 30, `it grows (${six}px)`);
+
+            this.set('value', lines(20));
+            await settled();
+            let capped = scroller().offsetHeight;
+            let cap = parseFloat(getComputedStyle(scroller()).maxHeight);
+            assert.ok(Math.abs(capped - cap) < 2, `it stops at the 9-line cap (${capped}px of ${cap}px)`);
+            assert.ok(cap > start * 2.5, `the cap is 9 lines, not 5 (${cap}px)`);
+            assert.ok(cap < start * 4, `the cap is not unbounded (${cap}px)`);
+            assert.ok(scroller().scrollHeight > scroller().clientHeight, 'the rest scrolls inside');
+            assert.dom('.te-toolbar-section').isVisible();
+        });
+
+        test('odd values are clamped and compact wins', async function (assert) {
+            await render(hbs`<AppUi::Editor @minLines={{-2}} @maxLines={{1}} @value="" />`);
+            assert.dom('[data-app-ui-editor]').hasAttribute('style', /min-lines: 1; --app-ui-editor-max-lines: 1/);
+            await render(hbs`<AppUi::Editor @compact={{true}} @minLines={{3}} @maxLines={{9}} @value="" />`);
+            assert.dom('[data-app-ui-editor]').doesNotHaveClass('app-ui-editor--lines');
+        });
+
+        test('without the args the height is unchanged', async function (assert) {
+            await render(hbs`<AppUi::Editor @value="" />`);
+            assert.dom('[data-app-ui-editor]').doesNotHaveClass('app-ui-editor--lines');
+            assert.ok(document.querySelector('.toast-ui-editor').offsetHeight >= 250, 'Toast UI default height');
+        });
+    });
+
     module('compact', function () {
         const EDITABLE = '.tui-editor-contents[contenteditable="true"]';
         const lines = (n) => Array.from({ length: n }, (_, i) => `<p>Line ${i + 1}</p>`).join('');

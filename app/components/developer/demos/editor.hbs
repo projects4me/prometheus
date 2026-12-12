@@ -18,6 +18,8 @@
             <AppUi::Button @variant="primary" @size="sm" @iconOnly={{true}} @icon="paper-plane" @onClick={{fn this.send log this.value}} aria-label="Send" data-demo-editor-send />
           </:actions>
         </AppUi::Editor>
+      {{else if (eq this.variant "3 to 9 lines")}}
+        <AppUi::Editor @minLines={{3}} @maxLines={{9}} @value={{this.value}} @placeholder="Write a message…" @onChange={{fn this.change log}} />
       {{else if (eq this.variant "read-only")}}
         <AppUi::Editor @value={{this.value}} @readonly={{true}} />
       {{else}}

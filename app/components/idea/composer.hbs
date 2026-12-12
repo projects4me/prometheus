@@ -2,6 +2,8 @@
   <AppUi::Editor
     @output="markdown"
     @compact={{this.isCompact}}
+    @minLines={{unless this.isCompact 3}}
+    @maxLines={{unless this.isCompact 9}}
     @clearEvent={{this.clearEvent}}
     @placeholder={{t "views.app.idea.conversation.placeholder"}}
     @onChange={{this.updateBody}}

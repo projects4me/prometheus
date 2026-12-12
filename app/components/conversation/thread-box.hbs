@@ -78,6 +78,8 @@
       @membersList={{@membersList}}
       @search={{@search}}
       @compact={{this.viewport.isSmallPhone}}
+      @minLines={{unless this.viewport.isSmallPhone 3}}
+      @maxLines={{unless this.viewport.isSmallPhone 9}}
     />
   {{/if}}
 
