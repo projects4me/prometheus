@@ -1,10 +1,10 @@
 .idea-created-issues {
-  .idea-created-group { padding: 8px 10px; background: var(--p4m-grey-25); border-bottom: 1px solid var(--p4m-grey-45); }
+  .idea-created-group { padding: var(--p4m-space-8) var(--p4m-space-10); background: var(--p4m-color-surface-muted); border-bottom: 1px solid var(--p4m-color-border); }
   .idea-created-list { margin: 0; padding: 0; list-style: none; }
   .idea-created-done { float: right; }
-  .idea-created-issue { padding: 6px 10px; border-bottom: 1px solid var(--p4m-grey-45); }
+  .idea-created-issue { padding: var(--p4m-space-6) var(--p4m-space-10); border-bottom: 1px solid var(--p4m-color-border); }
   .idea-created-line { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .idea-created-meta > * { margin-right: 8px; }
+  .idea-created-meta > * { margin-right: var(--p4m-space-8); }
 }
 
 .idea-summary {
