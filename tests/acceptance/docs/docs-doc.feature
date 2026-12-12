@@ -59,3 +59,12 @@ Feature: Docs | Read-only doc page
     Given A long doc "Long doc"
     When User opens that doc
     Then The doc scrolls to its last line in the paper pane
+
+  Scenario: A diagram in a doc shown without collab is drawn, also in its version preview
+
+    Given A doc "Flow doc" with a diagram
+    And The doc has a version with a diagram
+    When User opens that doc
+    Then The doc body draws the diagram
+    When User opens that doc with that version selected
+    Then The version body draws the diagram
