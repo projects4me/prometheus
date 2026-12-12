@@ -5,7 +5,7 @@
   bottom: 0;
   width: 30rem;
   background-color: var(--p4m-color-surface);
-  color: var(--p4m-grey-1000);
+  color: var(--p4m-color-text);
   z-index: var(--p4m-z-drawer);
   transition: transform 0.3s ease-in-out;
   transform: translate(100%, 0);
@@ -28,8 +28,8 @@
         font-weight: 600;
         font-size: 1.3rem;
         text-align: center;
-        border-bottom: 1px solid color-mix(in srgb, var(--p4m-slate-155) 80%, transparent);
-        border-top: 1px solid color-mix(in srgb, var(--p4m-slate-155) 80%, transparent);
+        border-bottom: 1px solid var(--p4m-color-border);
+        border-top: 1px solid var(--p4m-color-border);
         letter-spacing: 0.5px;
         position: relative;
         margin-top: 1rem;
@@ -87,7 +87,7 @@
           overflow: unset;
           display: flex;
           padding: 1rem 0.5rem;
-          color: var(--p4m-grey-735);
+          color: var(--p4m-color-text);
           position: relative;
           
           .notification-content-wrapper {
@@ -114,15 +114,16 @@
               margin-top: 0.2rem;
               font-size: 1rem;
               font-style: italic;
+              color: var(--p4m-color-text-muted);
           }
       }
 
       .notification {
-          border: 0.2rem solid var(--p4m-slate-155);
+          border: 0.2rem solid var(--p4m-color-border);
           border-right: none;
           border-top: none;
-          background-color: color-mix(in srgb, var(--p4m-slate-155) 40%, transparent);
-          box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+          background-color: var(--p4m-color-surface-muted);
+          box-shadow: var(--p4m-shadow-none);
       }
 
       // Same specificity as .notification and later in the file, so it wins without !important.
@@ -151,8 +152,8 @@
       }
 
       .unread-notification:hover {
-          background-color: color-mix(in srgb, var(--p4m-slate-155) 70%, transparent);
-          box-shadow: 0 0.1rem 0.3rem rgba(0, 0, 0, 0.1);
+          background-color: var(--p4m-color-surface-hover);
+          box-shadow: var(--p4m-shadow-none);
           transition: all 0.2s ease-in-out;
       }
 
@@ -163,7 +164,7 @@
       .notification-group-heading {
           margin: 0;
           padding: 0.8rem 0.5rem 0.5rem;
-          border-top: 1px solid var(--p4m-slate-155);
+          border-top: 1px solid var(--p4m-color-border);
           border-radius: var(--p4m-radius-none);
           font-size: 1.3rem;
           font-weight: bold;
@@ -207,20 +208,20 @@
           
           .empty-icon {
               font-size: 3rem;
-              color: color-mix(in srgb, var(--p4m-slate-155) 90%, transparent);
+              color: var(--p4m-color-text-muted);
               margin-bottom: 1rem;
           }
           
           .empty-message {
               font-size: 1.1rem;
-              color: var(--p4m-grey-535);
+              color: var(--p4m-color-text-muted);
               line-height: 1.5;
               
               strong {
                   display: block;
                   margin-bottom: 0.5rem;
                   font-size: 1.2rem;
-                  color: var(--p4m-grey-665);
+                  color: var(--p4m-color-text);
               }
           }
       }
