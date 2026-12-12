@@ -22,6 +22,8 @@ The image shows, top to bottom: Default; Narrow (icon-only controls).
 
 **Narrow (aprom-5531):** in a narrow box the toolbar is one row: Saved Searches (icon only: `bookmark` filled and highlighted while a saved search is active, `bookmark-o` otherwise; the name is its title and aria-label and stays in the menu), the field (takes all the remaining width), builder toggle, Search and Clear, each an icon-only button with an aria-label. The four buttons are fixed 36px squares, centre-aligned with the 36px input, with `--p4m-space-4` gaps. **Approved exception** to the 44px tap rule: the narrow search row uses 36px controls.
 
+**Narrow, compact (aprom-5532):** EzSearchCompact measures its own box like EzSearch (below 560px, or `@narrow`) and adds `ez-search-compact--narrow`, in both the multi-row and the linear layout: Saved Searches (icon only, the name as title and aria-label), the input (the rest), Filter (icon only, keeping the condition-count badge), Search and Clear, fixed 36px icon buttons on one centre-aligned row; the chips stay below. The suggestion menu is anchored to that row.
+
 **Narrow suggestions (aprom-5530):** the host passes `@menuAnchor` (a selector of its toolbar row) to the search bar, and the suggestion menu then has the row's left and right edges and opens below it (above when there is no room). Without it the menu follows the input. Options keep the 44px row height and wrap long values.
 
 ## Options

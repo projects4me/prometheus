@@ -45,7 +45,7 @@ An `enum` or `user` field lists its values with `values: { source, ...params }`.
 
 ### Narrow box
 
-EzSearch measures its own box. Below 560px it adds `ez-search--narrow`: Saved Searches (a filled bookmark while a saved search is active, an outline one otherwise), Builder, Search and Clear are separate icon-only buttons, fixed 36px squares (an approved exception to the 44px tap rule), each with a title and label for screen readers (Saved Searches carries the saved name as its title), and the input takes all the remaining width. The xs viewport behaviour stays. Use `@narrow` to force either mode.
+EzSearch measures its own box. Below 560px it adds `ez-search--narrow`: Saved Searches (a filled bookmark while a saved search is active, an outline one otherwise), Builder, Search and Clear are separate icon-only buttons, fixed 36px squares (an approved exception to the 44px tap rule), each with a title and label for screen readers (Saved Searches carries the saved name as its title), and the input takes all the remaining width. The xs viewport behaviour stays. Use `@narrow` to force either mode. EzSearchCompact does the same in both its layouts (`ez-search-compact--narrow`): icon-only Saved Searches and Filter (the condition count stays), 36px Search and Clear, one row, chips below.
 
 ### Class names
 
