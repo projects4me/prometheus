@@ -14,8 +14,10 @@
 
 /**
  * The routes whose page has no maximum width (`wide`): the board, the gantt and the calendar scroll sideways
- * inside their own region; ideas, conversations and people fill the width of the content area. A route matches itself
- * and its child routes.
+ * inside their own region; ideas, conversations, people, the project overview, the issue detail and the roles
+ * fill the width of the content area. A route matches itself and its child routes, so the issue routes are listed
+ * one by one: `app.project.issue.page` is wide, while `issue.index`, `issue.create` and `issue.edit` keep the
+ * default width.
  *
  * @property WIDE_ROUTES
  * @type Array
@@ -28,7 +30,10 @@ export const WIDE_ROUTES = [
     'app.project.calendar',
     'app.project.idea',
     'app.project.conversation',
-    'app.project.people'
+    'app.project.people',
+    'app.project.index',
+    'app.project.issue.page',
+    'app.role'
 ];
 
 /**
