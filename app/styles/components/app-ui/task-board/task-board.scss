@@ -77,8 +77,9 @@
   position: relative;
   padding: var(--p4m-space-8) var(--p4m-space-12);
   border-top: 1px solid var(--p4m-color-border);
-  // Above the lane heads, so the search menus are not hidden behind them
-  z-index: var(--p4m-z-dropdown);
+  // Above the lane heads (z-local-3), so the search menus are not hidden behind them, but a local layer only: the
+  // navigation drawer and its scrim must cover the row on phones
+  z-index: var(--p4m-z-local-5);
 }
 
 .task-board__panes {
