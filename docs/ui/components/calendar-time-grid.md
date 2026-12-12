@@ -29,7 +29,9 @@ Gantt shows.
 | `@events` | events of `utils/calendar/events.js` | `[]` |
 | `@blocksLinks` | `{ sourceId, targetId }` issue record ids (`blocksLinks` of `utils/calendar/queries.js`) | `[]` |
 | `@estimates` | `Map` or object, issue record id → estimated hours | none |
-| `@onSelectEvent` | action(event): a block or an all-day chip | — |
+| `@statusOrder` | the project's status names in order, for the day popover's groups | — |
+| `@search` | the page's search, passed to the day popover | — |
+| `@onSelectEvent` | action(event): a block, an all-day chip or a day popover row | — |
 | `@onMoveEvent` | action(event, days): an issue block or chip dragged to another day column; without it nothing drags | — |
 
 Drag (desktop, mouse or pen; aprom-5212): as in the month grid (`app/utils/calendar/event-drag.js`); the drop target is
@@ -44,6 +46,10 @@ the day column, its header or its all-day cell, and the height is ignored: the h
   the side where it goes on. Milestones (on their due day) and issues the plan has no hours for go in the all-day row.
 - `layoutOverlaps` sets overlapping blocks side by side: the leftmost free column, and one column count per
   overlapping group.
+- `collapseOverlaps` caps a group's columns (aprom-5545): past `maxColumns` it keeps the first `maxColumns - 1`
+  blocks (longest first, then by number) and adds a "+N" chip in the last column over the group's time range. The
+  cap is `WEEK_COLUMNS` (3: two blocks and the chip) in Week; in Day, the column width over `--p4m-space-100`, never
+  less than Week's. The all-day row keeps `ALL_DAY_CHIPS` (1) chip, then "+N more".
 - The page loads the links with `blocksLinksQuery(projectId)` (type and project filtered on the server) and maps them
   with `blocksLinks(records)`; the estimates come from the issues' `est` time logs, as on the Gantt.
 
@@ -52,6 +58,8 @@ the day column, its header or its all-day cell, and the height is ignored: the h
 - `AppUi::Button` (`link`) for the blocks and all-day chips, restyled as tinted cards under the component root, as the
   agenda restyles its rows; `{{tooltip}}` on both.
 - `AppUi::StatusLabel` and `AppUi::Avatar` (`xs`) in the blocks; `AppUi::Icon` (flag) on milestone chips.
+- `AppUi::Dropdown` for "+N" and "+N more", its trigger restyled as the month's "+N more" link text, holding
+  `AppUi::Calendar::DayPopover` for the day (one overlay at a time; Esc returns the focus to the chip).
 - New markup: the grid, its header, all-day cells, hour slots and the block layout only
   (`app/styles/components/app-ui/calendar/time-grid.scss`).
 
@@ -61,7 +69,8 @@ the day column, its header or its all-day cell, and the height is ignored: the h
 |---|---|
 | Long subject or milestone name | One line, cut off with "…"; the tooltip has the full text. |
 | Short block | Shows what fits (subject first, then status, assignee, milestone); the tooltip has everything, with the planned hours. |
-| Many overlapping blocks | They share the column width equally. |
+| Many overlapping blocks | Up to the cap they share the column width; past it the longest show and a "+N" chip opens the day popover. |
+| Many all-day events | One chip, then "+N more", which opens the day popover. |
 | Blocker ends after the window | The blocked issue is pushed past its end date, as on the Gantt, and drawn where it is planned. |
 | Event without dates | Not shown (`calendarEvents` leaves it out). |
 

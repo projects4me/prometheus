@@ -33,6 +33,24 @@ export const TIME_GRID_HOURS = Object.freeze(
 );
 
 /**
+ * The most columns an overlapping group takes in the Week view: two blocks, then the "+N" chip of the rest.
+ *
+ * @property WEEK_COLUMNS
+ * @type Number
+ * @final
+ */
+export const WEEK_COLUMNS = 3;
+
+/**
+ * The all-day chips a day shows before "+N more".
+ *
+ * @property ALL_DAY_CHIPS
+ * @type Number
+ * @final
+ */
+export const ALL_DAY_CHIPS = 1;
+
+/**
  * The days a time grid shows for a date: Monday to Sunday of its week, or the date alone.
  *
  * @function timeGridDays
@@ -74,17 +92,23 @@ export function plannedSchedule(events = [], { blocksLinks = [], estimates = nul
 /**
  * The days of a time grid with what each draws:
  * - `allDay`: the milestones due that day, and the issues on that day that the plan has no hours for;
+ * - `allDayHidden`: how many all-day events are left out past `allDayChips` (shown as "+N more");
  * - `blocks`: `{ event, start, end, startsBefore, endsAfter, column, columns }`, one per issue planned on the day,
  *   cut to the day's working hours; `startsBefore`/`endsAfter` say the planned work goes on on an earlier or a later
- *   day; `column` of `columns` places it beside the blocks it overlaps.
+ *   day; `column` of `columns` places it beside the blocks it overlaps;
+ * - `more`: the "+N" chips of the overlapping groups wider than `maxColumns` (see `collapseOverlaps`);
+ * - `events`: every event of the day once (the all-day ones and the blocks), for the day's total and its popover.
  *
  * @function timeLayout
  * @param {String[]} days the grid's days, `YYYY-MM-DD`
  * @param {Array} events the events of `utils/calendar/events.js`
  * @param {Map} plan event id → `{ plannedStart, plannedEnd }` (see `plannedSchedule`)
- * @returns {Array} `{ date, allDay, blocks }` per day
+ * @param {Object} [options]
+ * @param {Number} [options.maxColumns=Infinity] the most columns an overlapping group takes, its "+N" chip included
+ * @param {Number} [options.allDayChips=Infinity] the all-day chips a day shows
+ * @returns {Array} `{ date, allDay, allDayHidden, blocks, more, events }` per day
  */
-export function timeLayout(days, events = [], plan = new Map()) {
+export function timeLayout(days, events = [], plan = new Map(), { maxColumns = Infinity, allDayChips = Infinity } = {}) {
 	let list = Array.from(events ?? []).filter(Boolean);
 	return days.map((date) => {
 		let open = workDayStart(date);
@@ -109,7 +133,15 @@ export function timeLayout(days, events = [], plan = new Map()) {
 				allDay.push(event);
 			}
 		}
-		return { date, allDay, blocks: layoutOverlaps(blocks) };
+		let collapsed = collapseOverlaps(blocks, maxColumns);
+		return {
+			date,
+			allDay: allDay.slice(0, allDayChips),
+			allDayHidden: Math.max(0, allDay.length - allDayChips),
+			blocks: collapsed.blocks,
+			more: collapsed.more,
+			events: [...allDay, ...blocks.map((block) => block.event)],
+		};
 	});
 }
 
@@ -123,14 +155,63 @@ export function timeLayout(days, events = [], plan = new Map()) {
  * @returns {Array} the blocks by start, longest first, with `column` (from 0) and `columns`
  */
 export function layoutOverlaps(blocks = []) {
+	return overlapGroups(blocks).flat();
+}
+
+/**
+ * Lays out overlapping blocks as `layoutOverlaps` does, but a group that needs more than `maxColumns` columns is
+ * collapsed so it stays readable: it shows its first `maxColumns - 1` blocks (the longest first, then by issue
+ * number), one column each in the order they start, and a "+N" chip in the last column that spans the group's time
+ * range and stands for the rest. `maxColumns` below 2 counts as 2 (one block and the chip).
+ *
+ * @function collapseOverlaps
+ * @param {Array} blocks `{ start, end, event }` with any other keys, kept
+ * @param {Number} [maxColumns=Infinity] the most columns a group takes, the chip included
+ * @returns {Object} `{ blocks, more }`: the blocks shown, by start, with `column` and `columns`; the chips,
+ *   `{ start, end, column, columns, count, hidden }` where `hidden` are the blocks left out
+ */
+export function collapseOverlaps(blocks = [], maxColumns = Infinity) {
+	// A cap that isn't a number (a failed measurement) means no cap
+	let cap = Number.isNaN(Number(maxColumns)) ? Infinity : Math.max(2, Math.floor(maxColumns));
+	let shown = [];
+	let more = [];
+	for (let group of overlapGroups(blocks)) {
+		if (group[0].columns <= cap) {
+			shown.push(...group);
+			continue;
+		}
+		let ranked = [...group].sort(byLengthThenNumber);
+		let visible = new Set(ranked.slice(0, cap - 1));
+		group.filter((block) => visible.has(block)).forEach((block, column) => shown.push({ ...block, column, columns: cap }));
+		let hidden = ranked.slice(cap - 1);
+		more.push({
+			start: Math.min(...group.map((block) => block.start)),
+			end: Math.max(...group.map((block) => block.end)),
+			column: cap - 1,
+			columns: cap,
+			count: hidden.length,
+			hidden,
+		});
+	}
+	return { blocks: shown, more };
+}
+
+/**
+ * The overlapping groups of blocks, by start (longest first), each block with the leftmost `column` free at its
+ * start and its group's column count as `columns`.
+ */
+function overlapGroups(blocks) {
 	let sorted = [...blocks].sort((a, b) => a.start - b.start || b.end - a.end);
-	let placed = [];
+	let groups = [];
 	let group = [];
 	let columnEnds = [];
 	let groupEnd = -Infinity;
 	let closeGroup = () => {
 		for (let block of group) {
 			block.columns = columnEnds.length;
+		}
+		if (group.length) {
+			groups.push(group);
 		}
 		group = [];
 		columnEnds = [];
@@ -149,11 +230,18 @@ export function layoutOverlaps(blocks = []) {
 		}
 		block.column = column;
 		group.push(block);
-		placed.push(block);
 		groupEnd = Math.max(groupEnd, block.end);
 	}
 	closeGroup();
-	return placed;
+	return groups;
+}
+
+/**
+ * Orders blocks longest first, then by issue number (blocks without a number last).
+ */
+function byLengthThenNumber(a, b) {
+	let number = (block) => (Number.isFinite(block.event?.number) ? block.event.number : Infinity);
+	return b.end - b.start - (a.end - a.start) || number(a) - number(b);
 }
 
 /**

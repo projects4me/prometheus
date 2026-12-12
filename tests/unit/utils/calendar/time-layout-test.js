@@ -1,5 +1,14 @@
 import { module, test } from 'qunit';
-import { TIME_GRID_HOURS, layoutOverlaps, plannedSchedule, timeGridDays, timeLayout } from 'prometheus/utils/calendar/time-layout';
+import {
+	ALL_DAY_CHIPS,
+	TIME_GRID_HOURS,
+	WEEK_COLUMNS,
+	collapseOverlaps,
+	layoutOverlaps,
+	plannedSchedule,
+	timeGridDays,
+	timeLayout,
+} from 'prometheus/utils/calendar/time-layout';
 
 function issue(id, start, end = start) {
 	return { id: `issue-${id}`, kind: 'issue', number: Number(id), subject: `Subject ${id}`, status: 'new', start, end };
@@ -82,7 +91,7 @@ module('Unit | Utility | calendar/time-layout', function () {
 			{ id: 'c', start: 11, end: 13 },
 			{ id: 'd', start: 13, end: 14 },
 			{ id: 'e', start: 15, end: 17 },
-			{ id: 'f', start: 15, end: 16 }
+			{ id: 'f', start: 15, end: 16 },
 		]);
 		assert.deepEqual(
 			placed.map(({ id, column, columns }) => [id, column, columns]),
@@ -92,9 +101,118 @@ module('Unit | Utility | calendar/time-layout', function () {
 				['c', 1, 2],
 				['d', 0, 1],
 				['e', 0, 2],
-				['f', 1, 2]
-			]
+				['f', 1, 2],
+			],
 		);
 		assert.deepEqual(layoutOverlaps([]), []);
+	});
+	test('collapse: a group within the cap keeps its layout and has no chip', function (assert) {
+		let { blocks, more } = collapseOverlaps(
+			[
+				{ id: 'a', start: 9, end: 12 },
+				{ id: 'b', start: 10, end: 11 },
+				{ id: 'c', start: 13, end: 14 },
+			],
+			3,
+		);
+		assert.deepEqual(
+			blocks.map(({ id, column, columns }) => [id, column, columns]),
+			[
+				['a', 0, 2],
+				['b', 1, 2],
+				['c', 0, 1],
+			],
+		);
+		assert.deepEqual(more, []);
+	});
+
+	test('collapse: past the cap the first cap-1 blocks, longest first then by number, and a "+N" chip over the group', function (assert) {
+		let event = (number) => ({ number });
+		let { blocks, more } = collapseOverlaps(
+			[
+				{ id: 'a', start: 10, end: 11, event: event(1) },
+				{ id: 'b', start: 9, end: 12, event: event(5) },
+				{ id: 'c', start: 11, end: 15, event: event(4) },
+				{ id: 'd', start: 9, end: 12, event: event(2) },
+				{ id: 'e', start: 10, end: 13, event: event(3) },
+				{ id: 'f', start: 16, end: 17, event: event(6) },
+			],
+			3,
+		);
+		assert.deepEqual(
+			blocks.map(({ id, column, columns }) => [id, column, columns]),
+			[
+				['d', 0, 3],
+				['c', 1, 3],
+				['f', 0, 1],
+			],
+			'c (4h) then d (3h, #2 before #5); f is its own group',
+		);
+		assert.strictEqual(more.length, 1);
+		let [chip] = more;
+		assert.deepEqual(
+			[chip.start, chip.end, chip.column, chip.columns, chip.count],
+			[9, 15, 2, 3, 3],
+			'the chip spans the group, in the last column',
+		);
+		assert.deepEqual(
+			chip.hidden.map((hidden) => hidden.id),
+			['e', 'b', 'a'],
+		);
+	});
+
+	test('collapse: a cap below two still shows one block and the chip', function (assert) {
+		let { blocks, more } = collapseOverlaps(
+			[
+				{ id: 'a', start: 9, end: 12 },
+				{ id: 'b', start: 9, end: 12 },
+				{ id: 'c', start: 9, end: 12 },
+			],
+			1,
+		);
+		assert.strictEqual(blocks.length, 1);
+		assert.strictEqual(more[0].count, 2);
+		assert.strictEqual(more[0].columns, 2);
+	});
+
+	test('timeLayout caps the overlap columns and the all-day chips, and lists every event of the day', function (assert) {
+		let events = [
+			...Array.from({ length: 30 }, (_, index) =>
+				issue(index + 1, '2026-11-11'),
+			),
+			MILESTONE,
+			{ ...MILESTONE, id: 'milestone-2' },
+		];
+		let days = timeLayout(WEEK, events, plannedSchedule(events), {
+			maxColumns: WEEK_COLUMNS,
+			allDayChips: ALL_DAY_CHIPS,
+		});
+		let wednesday = days.find((day) => day.date === '2026-11-11');
+		assert.strictEqual(wednesday.blocks.length, 2);
+		assert.deepEqual(
+			wednesday.blocks.map((block) => block.event.id),
+			['issue-1', 'issue-2'],
+			'equal lengths go by number',
+		);
+		assert.strictEqual(wednesday.more.length, 1);
+		assert.deepEqual(
+			[wednesday.more[0].start, wednesday.more[0].end, wednesday.more[0].count],
+			[9, 18, 28],
+		);
+		assert.strictEqual(wednesday.events.length, 30);
+
+		let friday = days.find((day) => day.date === '2026-11-13');
+		assert.deepEqual(
+			friday.allDay.map((event) => event.id),
+			['milestone-1'],
+		);
+		assert.strictEqual(friday.allDayHidden, 2 - 1);
+		assert.strictEqual(friday.events.length, 2);
+
+		let uncapped = timeLayout(WEEK, events, plannedSchedule(events)).find(
+			(day) => day.date === '2026-11-11',
+		);
+		assert.strictEqual(uncapped.blocks.length, 30, 'no cap by default');
+		assert.deepEqual(uncapped.more, []);
 	});
 });

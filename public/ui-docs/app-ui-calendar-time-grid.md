@@ -5,6 +5,7 @@
 - **Blocks**: an issue is drawn at its planned working hours, the planning the Gantt shows on its Hours scale (`utils/gantt/schedule.js`): its window runs from its start day 09:00 to its end day 18:00; it lasts its estimate (or, unestimated, its share of the window) and starts no earlier than the issues blocking it end. Work planned over several days is one block per day, flat on the side where it goes on. A block shows "#N subject", then the status, the assignee's avatar and the milestone, as far as it is tall enough; the tooltip has the full text, the dates and the planned hours.
 - **All-day row**: milestones on their due day ("<name> due", flag icon) and issues the plan has no hours for.
 - **Overlaps**: blocks that overlap sit side by side and share the column width (`utils/calendar/time-layout.js`).
+- **Overflow**: a group takes at most three columns in Week (two blocks, then a "+N" chip over the group's hours) and in Day as many as keep a block `--p4m-space-100` wide; the blocks shown are the longest, then by number. The all-day row shows one chip, then "+N more". Both open the day popover (`AppUi::Calendar::DayPopover`) listing every event of the day. Each day header shows the day's total.
 
 Data in, events out: the component never loads anything. The page maps its issues and milestones with `calendarEvents` (`utils/calendar/events.js`), loads the blocks links with `blocksLinksQuery` and maps them with `blocksLinks` (`utils/calendar/queries.js`), and passes the estimates in hours.
 
@@ -18,6 +19,8 @@ Data in, events out: the component never loads anything. The page maps its issue
 | @events | Array | `[]` | The events of `utils/calendar/events.js` |
 | @blocksLinks | Array | `[]` | `{ sourceId, targetId }` issue record ids: the source blocks the target |
 | @estimates | Map or Object | none | Issue record id → estimated hours |
+| @statusOrder | Array | none | The project's status names in order, for the day popover's groups |
+| @search | String | none | The page's search, passed to the day popover |
 
 ## Events
 
