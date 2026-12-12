@@ -50,7 +50,7 @@ Feature: Docs | Editor
     Given A doc "Release plan" with the content "<p>Ship it.</p>" and no tags
     When User opens that doc
     And The collab connection is connected
-    And The collab server syncs the content "<p>Ship it.</p>" in schema version 2
+    And The collab server syncs the content "<p>Ship it.</p>" in schema version 3
     And The paper shows the editor, read-only
 
   Scenario: Without a collab server the paper shows the read-only body
@@ -168,7 +168,7 @@ Feature: Docs | Editor
     Given A doc "Release plan" with the content "<p>Ship it.</p>" and no tags
     And User opens that doc
     And The collab connection is connected
-    And The collab server syncs the content "<p>Ship it.</p>" in schema version 2
+    And The collab server syncs the content "<p>Ship it.</p>" in schema version 3
     And A banner says "Reload the page to edit it"
 
   Scenario: An access back to writable reloads the editor on a fresh Y.Doc and clears the banner

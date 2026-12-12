@@ -297,6 +297,7 @@ export default class DocsEditorComponent extends Component {
       link: editor.isActive('link'),
       table: editor.isActive('table'),
       codeBlock: editor.isActive('codeBlock'),
+      diagram: editor.isActive('diagram'),
     };
     Promise.resolve().then(() => {
       if (!this.isDestroying && !this.isDestroyed) {
@@ -471,6 +472,9 @@ export default class DocsEditorComponent extends Component {
         break;
       case 'codeBlock':
         chain.toggleCodeBlock().run();
+        break;
+      case 'diagram':
+        chain.insertDiagram().run();
         break;
       case 'table':
         chain.insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run();

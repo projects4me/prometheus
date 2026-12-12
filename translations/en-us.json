@@ -449,7 +449,15 @@
         "taskList": "Checklist",
         "link": "Link",
         "table": "Table",
-        "codeBlock": "Code block"
+        "codeBlock": "Code block",
+        "diagram": "Diagram"
+      },
+      "diagram": {
+        "editSource": "Edit source",
+        "showDiagram": "Show diagram",
+        "label": "Diagram",
+        "empty": "Empty diagram. Write its Mermaid source.",
+        "error": "This diagram can't be drawn: {reason}"
       },
       "linkModal": {
         "title": "Link",

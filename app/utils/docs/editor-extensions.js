@@ -8,6 +8,7 @@ import { Plugin, PluginKey } from '@tiptap/pm/state';
 import { ySyncPluginKey } from 'y-prosemirror';
 import { EDITOR_FIELD, editorExtensions, normalizeTransaction } from 'deltos';
 import { suggestionExtensions } from 'prometheus/utils/docs/suggestion-extensions';
+import { diagramExtensions } from 'prometheus/utils/docs/diagram-view';
 import { ImplicitAccept } from 'prometheus/utils/docs/implicit-accept';
 import { ReviewNoteDecorations } from 'prometheus/utils/docs/note-decorations';
 
@@ -61,19 +62,24 @@ export const BlockIdNormalizer = Extension.create({
 /**
  * The Tiptap extensions of the Docs editor: the Deltos schema, Collaboration
  * on the doc's Y.Doc (editor fragment `EDITOR_FIELD`; Collaboration owns undo,
- * the schema has history off), the block id normalize step and how edits meet Clio's suggestions (implicit
- * accept, locked delete and streaming suggestions) and the markers of Clio's open review notes.
+ * the schema has history off), the block id normalize step, how edits meet Clio's suggestions (implicit
+ * accept, locked delete and streaming suggestions), the markers of Clio's open review notes and the diagram block's
+ * view (drawn from its Mermaid source, with the source to edit).
  *
  * @method docEditorExtensions
  * @param {Y.Doc} ydoc The doc's Y.Doc, synced by the collab provider
  * @param {Object} suggestions `{ intl, resolveName, decide, currentUserId }`, how Clio's suggestions are labelled and decided
  * @param {Object} [notes] `{ onSelect }`, called with a note id when its quoted text is clicked
+ * @param {Object} [diagrams] `{ render, renderDelay }` to replace how diagrams are drawn (tests); see diagramExtensions
  * @return {Array<Extension>}
  * @public
  */
-export function docEditorExtensions(ydoc, suggestions, notes = {}) {
+export function docEditorExtensions(ydoc, suggestions, notes = {}, diagrams = {}) {
   return [
-    ...suggestionExtensions(editorExtensions(), suggestions),
+    ...diagramExtensions(suggestionExtensions(editorExtensions(), suggestions), {
+      intl: suggestions.intl,
+      ...diagrams,
+    }),
     Collaboration.configure({ document: ydoc, field: EDITOR_FIELD }),
     BlockIdNormalizer,
     ImplicitAccept.configure({ currentUserId: suggestions.currentUserId }),

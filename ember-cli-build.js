@@ -25,6 +25,8 @@ module.exports = function (defaults) {
         babel: {
             plugins: [
                 require.resolve('ember-concurrency/async-arrow-task-transform'),
+                // dynamic import() of npm packages (Mermaid in the Docs editor, loaded only when a doc has a diagram)
+                require.resolve('ember-auto-import/babel-plugin'),
                 ...require('ember-cli-code-coverage').buildBabelPlugin()
             ]
         },
