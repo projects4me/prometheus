@@ -142,20 +142,30 @@ export default class StickyLaneHeadersModifier extends Modifier {
     const lanes = Array.from(
       this.board.querySelectorAll(':scope > .task-board__lane'),
     );
+    // With rows every status has a lane per row, all in one grid column: the first one sizes the head, and the
+    // head peeks or takes a drop when any of them does
+    const byName = new Map();
     lanes.forEach((lane) => {
       if (this.resizeObserver) {
         this.resizeObserver.observe(lane);
       }
+      const name = lane.getAttribute('data-lane-name');
+      byName.set(name, [...(byName.get(name) ?? []), lane]);
+    });
+    byName.forEach((group, name) => {
       const head = this.element.querySelector(
-        `[data-lane-head="${CSS.escape(lane.getAttribute('data-lane-name'))}"]`,
+        `[data-lane-head="${CSS.escape(name)}"]`,
       );
       if (!head) {
         return;
       }
-      head.style.width = `${lane.getBoundingClientRect().width}px`;
+      head.style.width = `${group[0].getBoundingClientRect().width}px`;
       ['task-board__lane--peek', 'task-board__lane--droppable'].forEach(
-        (name) => {
-          head.classList.toggle(name, lane.classList.contains(name));
+        (cls) => {
+          head.classList.toggle(
+            cls,
+            group.some((lane) => lane.classList.contains(cls)),
+          );
         },
       );
     });

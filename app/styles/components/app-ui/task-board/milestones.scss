@@ -72,6 +72,70 @@
   scroll-timeline: --task-board-lanes x;
 }
 
+// Rows (swimlanes, @rowsBy): one grid column per status and one shared sideways scroll, so the head strip stays
+// over every row. Each row is a full-width head followed by one lane per status; a collapsed row keeps its head only.
+.task-board__lanes--rows {
+  display: grid;
+  grid-template-columns: repeat(var(--task-board-columns, 1), max-content);
+  gap: var(--p4m-space-12);
+  align-items: stretch;
+  min-height: 0;
+
+  .task-board__cards {
+    min-height: 0;
+  }
+
+  .task-board__empty {
+    padding: var(--p4m-space-16) var(--p4m-space-12);
+  }
+}
+
+.task-board__row-head {
+  grid-column: 1 / -1;
+  justify-self: start;
+  // Stays in view while the lanes scroll sideways
+  position: sticky;
+  left: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--p4m-space-8);
+  min-width: 0;
+  padding-top: var(--p4m-space-8);
+}
+
+.task-board__row-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--p4m-tap-sm);
+  height: var(--p4m-tap-sm);
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: var(--p4m-radius-control);
+  color: var(--p4m-color-text-muted);
+  cursor: pointer;
+
+  &:hover {
+    background-color: var(--p4m-color-surface-hover);
+  }
+}
+
+.task-board__row-name {
+  font-weight: var(--p4m-font-weight-bold);
+  overflow-wrap: anywhere;
+}
+
+.task-board__row-count {
+  color: var(--p4m-color-text-muted);
+  white-space: nowrap;
+}
+
+.task-board__row-head--collapsed .task-board__row-name {
+  color: var(--p4m-color-text-muted);
+  font-weight: var(--p4m-font-weight-regular);
+}
+
 // Lane heads sit in a strip of their own above the lanes. The strip is natively sticky (the sticky-lane-headers
 // modifier sets its top to the navbar's height); the row inside follows the lanes' horizontal scroll. Where the
 // browser has scroll-driven animations the modifier adds --timeline and the row is moved by the lanes' scroll
@@ -300,6 +364,16 @@
 
   .task-board__lanes {
     scroll-snap-type: x mandatory;
+  }
+
+  // Rows stack; the lanes of every row scroll sideways together, one status per screen
+  .task-board__lanes--rows {
+    grid-template-columns: repeat(var(--task-board-columns, 1), 86%);
+  }
+
+  .task-board__lanes--rows .task-board__lane,
+  .task-board__lanes--rows .task-board__lane--collapsed {
+    width: auto;
   }
 
   .task-board__lane,

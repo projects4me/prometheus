@@ -291,4 +291,125 @@ module('Integration | Component | app-ui/task-board/milestones', function (hooks
             assert.strictEqual(wrap.textContent.replace(/\s+/g, ' ').trim(), 'Blocked by #99');
         });
     });
+
+    module('rows', function (rowHooks) {
+        let clearRows = () => Object.keys(window.localStorage)
+            .filter((key) => key.startsWith('board-collapsed-rows:'))
+            .forEach((key) => window.localStorage.removeItem(key));
+
+        rowHooks.beforeEach(function () {
+            clearRows();
+            let issue = (id, extra = {}) => ({
+                id, issueNumber: id, subject: `Issue ${id}`, status: 'open', priority: 'medium', assignee: null, typeId: null,
+                issuetype: { name: 'Bug', get() { return null; } }, dateModified: `2026-01-0${id}`, ...extra
+            });
+            this.set('milestone', { id: 1, issues: [
+                issue(1, { assignee: 'u2', typeId: 't2', priority: 'low' }),
+                issue(2, { assignee: 'u1', typeId: 't1', priority: 'high', status: 'done' }),
+                issue(3, { assignee: 'u2', typeId: 't2', priority: 'blocker' })
+            ] });
+            let member = (id, name) => ({ id, name, get(key) { return this[key]; } });
+            this.set('members', [member('u1', 'Zoe Zed'), member('u2', 'Adam Ash'), member('u3', 'Mia Moe')]);
+            this.set('issueTypes', [{ id: 't1', name: 'Story' }, { id: 't2', name: 'Bug' }]);
+            this.set('statuses', [{ id: 1, name: 'open' }, { id: 2, name: 'done' }]);
+            this.set('noop', () => {});
+            this.set('statusClass', {});
+            this.set('rowsBy', 'none');
+        });
+
+        rowHooks.afterEach(clearRows);
+
+        let renderBoard = (context) => render(hbs`
+            <div class="board">
+                <AppUi::TaskBoard::Milestones
+                    @milestone={{this.milestone}}
+                    @statuses={{this.statuses}}
+                    @statusClass={{this.statusClass}}
+                    @members={{this.members}}
+                    @issueTypes={{this.issueTypes}}
+                    @rowsBy={{this.rowsBy}}
+                    @selectIssue={{this.noop}}
+                    @getMilestoneProgress={{this.noop}}
+                    @getCompletedIssuesCount={{this.noop}}
+                />
+            </div>
+        `, context);
+
+        let rowNames = (element) => [...element.querySelectorAll('[data-test-row-name]')].map((el) => el.textContent.trim());
+        let cellIssues = (element, field, value, status) => [...element.querySelectorAll(
+            `[data-row-field="${field}"][data-row-value="${value}"][data-field-status="${status}"] [data-field-issue-id]`
+        )].map((el) => el.getAttribute('data-field-issue-id'));
+
+        test('none renders today\'s board: lanes straight under the board, no row heads or row attributes', async function (assert) {
+            await renderBoard(this);
+
+            assert.dom('[data-test-row-head]').doesNotExist();
+            assert.dom('[data-row-field]').doesNotExist();
+            assert.dom('.task-board__lanes').doesNotHaveClass('task-board__lanes--rows');
+            assert.dom('.task-board__lanes').doesNotHaveAttribute('style');
+            assert.dom('.task-board__lanes > .task-board__lane').exists({ count: 2 }, 'one lane per status, as today');
+            assert.dom('[data-field-issue-id]').exists({ count: 3 });
+            assert.dom('[data-lane-header-strip] [data-lane-head]').exists({ count: 2 }, 'one head strip');
+        });
+
+        test('rows by assignee: users by name, Unassigned last, cards in the cell of their row and status', async function (assert) {
+            this.set('rowsBy', 'assignee');
+            await renderBoard(this);
+
+            assert.deepEqual(rowNames(this.element), ['Adam Ash', 'Zoe Zed', 'Unassigned'], 'members without issues are left out, Unassigned is kept');
+            assert.dom('[data-test-row-head="assignee:u2"] [data-test-avatar]').exists('the row head has the avatar');
+            assert.dom('[data-test-row-head="assignee:u2"] [data-test-row-count]').hasText('2 issues');
+            assert.dom('[data-test-row-head="assignee:u1"] [data-test-row-count]').hasText('1 issue');
+            assert.dom('[data-test-row-head="assignee:"] [data-test-row-count]').hasText('0 issues');
+            assert.deepEqual(cellIssues(this.element, 'assignee', 'u2', 'open'), ['3', '1'], 'newest first, as the lanes sort');
+            assert.deepEqual(cellIssues(this.element, 'assignee', 'u1', 'done'), ['2']);
+            assert.dom('.task-board__lanes > .task-board__lane').exists({ count: 6 }, 'one cell per row and status');
+            assert.dom('[data-row-field="assignee"][data-field-milestone-id="1"][data-field-status="open"]').exists({ count: 3 }, 'cells keep the drag attributes');
+            assert.dom('[data-lane-header-strip] [data-lane-head]').exists({ count: 2 }, 'still one head strip');
+        });
+
+        test('empty cells show No issues', async function (assert) {
+            this.set('rowsBy', 'assignee');
+            await renderBoard(this);
+
+            assert.dom('[data-row-value="u2"][data-field-status="done"] [data-lane-empty="done"]').hasText('No issues');
+            assert.dom('[data-row-value="u2"][data-field-status="open"] [data-lane-empty]').doesNotExist();
+            assert.dom('[data-row-value=""][data-field-status="open"] [data-lane-empty="open"]').exists('the empty Unassigned row shows empty cells');
+        });
+
+        test('rows by type follow the project type order; rows by priority run blocker to low', async function (assert) {
+            this.set('rowsBy', 'type');
+            await renderBoard(this);
+
+            assert.deepEqual(rowNames(this.element), ['Story', 'Bug']);
+            assert.deepEqual(cellIssues(this.element, 'type', 't2', 'open'), ['3', '1']);
+
+            this.set('rowsBy', 'priority');
+            assert.deepEqual(rowNames(this.element), ['Blocker', 'High', 'Low']);
+            assert.dom('[data-test-row-head="priority:blocker"] .app-ui-priority-icon').exists();
+            assert.deepEqual(cellIssues(this.element, 'priority', 'low', 'open'), ['1']);
+        });
+
+        test('a row collapses to its head and the choice is remembered per field', async function (assert) {
+            this.set('rowsBy', 'assignee');
+            await renderBoard(this);
+
+            assert.dom('[data-test-row-toggle="assignee:u2"]').hasAttribute('aria-expanded', 'true');
+            await click('[data-test-row-toggle="assignee:u2"]');
+
+            assert.dom('[data-test-row-toggle="assignee:u2"]').hasAttribute('aria-expanded', 'false');
+            assert.dom('[data-row-value="u2"]').doesNotExist('the collapsed row has no cells');
+            assert.dom('[data-test-row-head="assignee:u2"]').exists('the head stays');
+            assert.dom('[data-row-value="u1"]').exists({ count: 2 }, 'other rows stay open');
+
+            this.set('rowsBy', 'priority');
+            assert.dom('[data-row-field="priority"]').exists({ count: 6 }, 'another field has its own collapsed rows');
+
+            this.set('rowsBy', 'assignee');
+            assert.dom('[data-row-value="u2"]').doesNotExist('the collapsed row is remembered');
+
+            await renderBoard(this);
+            assert.dom('[data-test-row-toggle="assignee:u2"]').hasAttribute('aria-expanded', 'false', 'and survives a new render');
+        });
+    });
 });
