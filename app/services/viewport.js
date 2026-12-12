@@ -25,6 +25,23 @@ export const PHONE_MAX_WIDTH = 767;
 export const PHONE_MEDIA_QUERY = `(max-width: ${PHONE_MAX_WIDTH}px)`;
 
 /**
+ * The widest viewport (in px) that gets the phone shell: $p4m-bp-phone in the styles. Up to it the header is one row
+ * and the phone tab bar holds New, Search and Alerts.
+ *
+ * @property SMALL_PHONE_MAX_WIDTH
+ * @type Number
+ * @final
+ */
+export const SMALL_PHONE_MAX_WIDTH = 600;
+
+/**
+ * @property SMALL_PHONE_MEDIA_QUERY
+ * @type String
+ * @final
+ */
+export const SMALL_PHONE_MEDIA_QUERY = `(max-width: ${SMALL_PHONE_MAX_WIDTH}px)`;
+
+/**
  * The widest viewport (in px) that counts as a tablet or phone: $p4m-bp-tablet in the styles. Up to it the sidebar
  * is a drawer and the issue quick view is a peek bar and a sheet.
  *
@@ -70,6 +87,22 @@ export default class ViewportService extends Service {
     @tracked isTablet = false;
 
     /**
+     * Whether the viewport is at most SMALL_PHONE_MAX_WIDTH wide: the phone shell with the tab bar
+     *
+     * @property isSmallPhone
+     * @type Boolean
+     * @public
+     */
+    @tracked isSmallPhone = false;
+
+    /**
+     * @property smallPhoneQuery
+     * @type MediaQueryList|null
+     * @private
+     */
+    smallPhoneQuery = null;
+
+    /**
      * @property tabletQuery
      * @type MediaQueryList|null
      * @private
@@ -89,6 +122,9 @@ export default class ViewportService extends Service {
         this.tabletQuery = window.matchMedia(TABLET_MEDIA_QUERY);
         this.isTablet = this.tabletQuery.matches;
         this.tabletQuery.addEventListener('change', this.onTabletChange);
+        this.smallPhoneQuery = window.matchMedia(SMALL_PHONE_MEDIA_QUERY);
+        this.isSmallPhone = this.smallPhoneQuery.matches;
+        this.smallPhoneQuery.addEventListener('change', this.onSmallPhoneChange);
     }
 
     /**
@@ -111,9 +147,19 @@ export default class ViewportService extends Service {
         this.isTablet = event.matches;
     };
 
+    /**
+     * @method onSmallPhoneChange
+     * @param {MediaQueryListEvent} event
+     * @private
+     */
+    onSmallPhoneChange = (event) => {
+        this.isSmallPhone = event.matches;
+    };
+
     willDestroy() {
         super.willDestroy(...arguments);
         this.query?.removeEventListener('change', this.onChange);
         this.tabletQuery?.removeEventListener('change', this.onTabletChange);
+        this.smallPhoneQuery?.removeEventListener('change', this.onSmallPhoneChange);
     }
 }

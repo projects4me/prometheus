@@ -1,0 +1,14 @@
+{{!--
+  The items of the New menu (Issue, Thread, Project), shared by the header's New button and the phone tab bar.
+  Arguments: @shortCode (the current project's short code; without it Issue and Thread are disabled with a hint) and
+  @close (the AppUi::Dropdown close action).
+--}}
+{{#if @shortCode}}
+  <LinkTo {{on "click" @close}} @route="app.project.issue.create" @model={{@shortCode}} data-test-new-issue><span><AppUi::Icon @name="tasks" @fixedWidth={{true}} /> {{t "global.module.singular.issue"}}</span></LinkTo>
+  <LinkTo {{on "click" @close}} @route="app.project.conversation" @model={{@shortCode}} data-test-new-thread><span><AppUi::Icon @name="comments" @fixedWidth={{true}} /> {{t "global.module.singular.conversation"}}</span></LinkTo>
+{{else}}
+  <button type="button" disabled data-test-new-issue><span><AppUi::Icon @name="tasks" @fixedWidth={{true}} /> {{t "global.module.singular.issue"}}</span><small class="app-header-new-hint">{{t "views.app.selectProjectHint"}}</small></button>
+  <button type="button" disabled data-test-new-thread><span><AppUi::Icon @name="comments" @fixedWidth={{true}} /> {{t "global.module.singular.conversation"}}</span><small class="app-header-new-hint">{{t "views.app.selectProjectHint"}}</small></button>
+{{/if}}
+<hr>
+<LinkTo {{on "click" @close}} @route="app.projects.create" data-test-new-project><span><AppUi::Icon @name="briefcase" @fixedWidth={{true}} /> {{t "global.module.singular.project"}}</span></LinkTo>

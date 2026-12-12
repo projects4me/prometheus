@@ -11,15 +11,18 @@
 $p4m-shell-slide: var(--p4m-duration-300) var(--p4m-ease-in-out);
 
 /* ── Header ──────────────────────────────────────────────────────────────── */
-// The one header height: the content, the drawer and the notifications panel start below the fixed header. The
-// header gets its search row under 768px (the row wraps), so it is taller there.
-$p4m-shell-header-wrap-bp: 767px;
+// The one header height: the content, the drawer and the notifications panel start below the fixed header. On
+// phones ($p4m-bp-phone) the header is one taller row (menu, project, page, account) and the phone tab bar holds New,
+// Search and Alerts.
 
 :root {
   --p4m-shell-header-height: var(--p4m-space-50);
+  // The phone tab bar's height (components/app-layouts/phone-tab-bar.hbs); the footer and the notifications panel
+  // keep clear of it while it is on the page.
+  --p4m-shell-tab-bar-height: var(--p4m-space-60);
 
-  @include respond-below($p4m-shell-header-wrap-bp) {
-    --p4m-shell-header-height: 15rem;
+  @include respond-below($p4m-bp-phone) {
+    --p4m-shell-header-height: calc(var(--p4m-space-50) + var(--p4m-space-6));
   }
 }
 

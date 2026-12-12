@@ -1121,6 +1121,14 @@
       "createModule": "Create Module",
       "selectProject": "Please select a project first",
       "selectProjectHint": "Select a project first",
+      "tabBar": {
+        "label": "Quick actions",
+        "issues": "Issues",
+        "board": "Board",
+        "new": "New",
+        "search": "Search",
+        "alerts": "Alerts"
+      },
       "createNewProjectDescription": "No projects are found, please create one by clicking on the button below",
       "contactAdminForProject": "No projects are found, to create one please contact administrator",
       "welcome": "Welcome to <b>Projects</b>4<b>Me</b>",
