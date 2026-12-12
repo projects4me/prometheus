@@ -87,7 +87,7 @@ and complete the milestone.
 - **Complete milestone:** [Confirm dialog](../../components/confirm-dialog.md) in the default (not danger) tone:
   "Complete <milestone>?", "<n> open issues will move to the next milestone, <next>.", confirm "Complete milestone"
   (`markMilestoneAsComplete`).
-- **Rows picker:** an `AppUi::Dropdown` "Rows: <choice>" in the search row, before the search field. Items None, Assignee, Type and Priority with a check on the current one; the button is primary (highlighted) unless None. Picking regroups every milestone tab at once (no reload, no API call) and sets `?rows=` (none, assignee, type, priority; unknown means none). The choice is also kept per project in the browser (`board-rows:<projectId>`); without `?rows=` the stored choice is used.
+- **Rows picker:** an `AppUi::Dropdown` "Rows: <choice>" (`AppUi::TaskBoard::RowsPicker`) in the bar above the lanes, left-aligned above the lane head strip; on phones it is the first item of the status chip bar, fixed while the chips scroll beside it, and its menu opens below. The search row holds only the search. Items None, Assignee, Type and Priority with a check on the current one; the button is primary (highlighted) unless None. Picking regroups every milestone tab at once (no reload, no API call) and sets `?rows=` (none, assignee, type, priority; unknown means none). The choice is also kept per project in the browser (`board-rows:<projectId>`); without `?rows=` the stored choice is used.
 - **Milestone tab / search:** switching tabs sets `?milestone=`; searching sets `?query=` / `?searchId=`.
 
 ## States

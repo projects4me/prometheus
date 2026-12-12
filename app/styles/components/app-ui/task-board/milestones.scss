@@ -331,6 +331,33 @@
   display: none;
 }
 
+// The bar above the lanes: the Rows picker, and on phones the status chips beside it
+.task-board__bar {
+  display: flex;
+  align-items: center;
+  gap: var(--p4m-space-8);
+  margin-bottom: var(--p4m-space-8);
+}
+
+.task-board__rows {
+  flex: none;
+}
+
+// The long "Rows: <choice>" label gives way to the short choice name on narrow widths
+.task-board__rows-short {
+  display: none;
+}
+
+@include respond-below($p4m-bp-phone) {
+  .task-board__rows-label {
+    display: none;
+  }
+
+  .task-board__rows-short {
+    display: inline;
+  }
+}
+
 // The phone status bar (chips) replaces the lane heads
 .task-board__chip {
   flex: 0 0 auto;
@@ -355,11 +382,15 @@
     display: none;
   }
 
+  .task-board__bar {
+    border-bottom: 1px solid var(--p4m-color-border);
+  }
+
   .task-board__chips {
     display: flex;
+    flex: 1 1 auto;
+    min-width: 0;
     overflow-x: auto;
-    margin-bottom: var(--p4m-space-8);
-    border-bottom: 1px solid var(--p4m-color-border);
   }
 
   .task-board__lanes {

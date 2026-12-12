@@ -8,7 +8,6 @@ import { action } from '@ember/object';
 import { insertAtIfMissing } from 'prometheus/utils/live/collection';
 
 import { objectAt } from 'prometheus/utils/array/object-at';
-import { ROW_FIELDS } from 'prometheus/utils/board/rows';
 import * as dates from 'prometheus/utils/date';
 
 /**
@@ -302,68 +301,6 @@ export default class TaskBoardComponent extends AppComponent {
 		if (milestone && this.args.onMilestoneChange) {
 			this.args.onMilestoneChange(milestoneKey(milestone));
 		}
-	}
-
-	/**
-	 * The rows picker choices: none, assignee, type and priority, the current one marked
-	 *
-	 * @property rowsChoices
-	 * @type Array
-	 * @public
-	 */
-	get rowsChoices() {
-		return ROW_FIELDS.map((value) => ({
-			value,
-			label: `views.app.board.rows.by.${value}`,
-			active: value === this.rowsBy
-		}));
-	}
-
-	/**
-	 * The current rows field; none when @rowsBy is not a known one
-	 *
-	 * @property rowsBy
-	 * @type String
-	 * @public
-	 */
-	get rowsBy() {
-		return ROW_FIELDS.includes(this.args.rowsBy) ? this.args.rowsBy : 'none';
-	}
-
-	/**
-	 * True when the board has rows (the picker is highlighted)
-	 *
-	 * @property rowsActive
-	 * @type Boolean
-	 * @public
-	 */
-	get rowsActive() {
-		return this.rowsBy !== 'none';
-	}
-
-	/**
-	 * The translation key of the current choice
-	 *
-	 * @property rowsLabelKey
-	 * @type String
-	 * @public
-	 */
-	get rowsLabelKey() {
-		return `views.app.board.rows.by.${this.rowsBy}`;
-	}
-
-	/**
-	 * Picks a rows field and closes the menu
-	 *
-	 * @method pickRows
-	 * @param {String} value
-	 * @param {Function} close closes the dropdown
-	 * @public
-	 */
-	@action
-	pickRows(value, close) {
-		close?.();
-		this.args.onRowsChange?.(value);
 	}
 
 	/**

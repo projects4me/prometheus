@@ -29,12 +29,17 @@
     </div>
   </div>
 
-  <div class="task-board__chips" data-lane-status-bar aria-label={{t "views.app.board.laneStatusBar"}}>
-    {{#each @statuses as |status|}}
-      <button type="button" class="task-board__chip {{if (eq status.name this.activeLane) "task-board__chip--active"}}" data-lane-chip={{status.name}} {{on "click" (fn this.scrollToLane status.name)}}>
-        {{status-label status.name}} <span class="task-board__chip-count">({{call (fn this.getIssuesCountForStatus status.name)}})</span>
-      </button>
-    {{/each}}
+  <div class="task-board__bar">
+    {{#if @onRowsChange}}
+      <AppUi::TaskBoard::RowsPicker @rowsBy={{@rowsBy}} @onRowsChange={{@onRowsChange}} />
+    {{/if}}
+    <div class="task-board__chips" data-lane-status-bar aria-label={{t "views.app.board.laneStatusBar"}}>
+      {{#each @statuses as |status|}}
+        <button type="button" class="task-board__chip {{if (eq status.name this.activeLane) "task-board__chip--active"}}" data-lane-chip={{status.name}} {{on "click" (fn this.scrollToLane status.name)}}>
+          {{status-label status.name}} <span class="task-board__chip-count">({{call (fn this.getIssuesCountForStatus status.name)}})</span>
+        </button>
+      {{/each}}
+    </div>
   </div>
 
   <div class="task-board__head-strip" data-lane-header-strip {{sticky-lane-headers}}>

@@ -90,25 +90,6 @@
   min-width: 0;
 }
 
-.task-board__rows {
-  flex: none;
-}
-
-// The long "Rows: <choice>" label gives way to the short choice name on narrow widths
-.task-board__rows-short {
-  display: none;
-}
-
-@include respond-below($p4m-bp-phone) {
-  .task-board__rows-label {
-    display: none;
-  }
-
-  .task-board__rows-short {
-    display: inline;
-  }
-}
-
 .task-board__panes {
   min-width: 0;
 }
