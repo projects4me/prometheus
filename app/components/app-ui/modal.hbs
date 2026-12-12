@@ -1,4 +1,4 @@
-<dialog class={{this.classes}} aria-labelledby={{this.titleId}} aria-busy={{if this.busy "true"}} {{this.setupDialog}} ...attributes>
+<dialog class={{this.classes}} aria-labelledby={{this.titleId}} aria-busy={{if this.busy "true"}} {{setup-once this.setupDialog}} ...attributes>
   <div class="app-ui-modal__dialog">
     <div class="app-ui-modal__content">
       <div class="app-ui-modal__header">
