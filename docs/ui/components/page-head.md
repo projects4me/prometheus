@@ -62,7 +62,7 @@ The title row at the top of every page, inside the page container: the title, an
   (`app.project.issue.index` → `page-project-issue-index`, `app.project.loading` → `page-project-loading`).
   Page styles (`pages/<module>/`) scope under it; templates never set it by hand.
 - **Width.** Centred, at most `--p4m-page-width` (1360px) by default;
-  `app-layouts-application-content__page--wide` (no maximum: board, gantt, calendar) and
+  `app-layouts-application-content__page--wide` (no maximum: the pages listed in `WIDE_ROUTES`, e.g. board, gantt, calendar, project overview, issue detail, roles) and
   `app-layouts-application-content__page--narrow` (`--p4m-page-width-narrow`, 1040px: forms, settings). The width
   comes from the route name too (`WIDE_ROUTES`, `NARROW_ROUTES` in `app/utils/page-frame.js`); a screen adds its
   route there when it moves onto the Phase 4 layout.
