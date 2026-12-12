@@ -56,6 +56,12 @@ $p4m-page-slide: var(--p4m-duration) var(--p4m-ease-in-out);
   flex: 1 0 auto;
   min-width: 0;
   padding-top: var(--p4m-shell-header-height);
+
+  // The phone tab bar is fixed over the bottom of the screen: the content ends above it so the page scrolls clear
+  // of the bar.
+  body:has(.app-layouts-phone-tab-bar) & {
+    padding-bottom: calc(var(--p4m-shell-tab-bar-height) + env(safe-area-inset-bottom, 0px));
+  }
 }
 
 /* ── Page root ───────────────────────────────────────────────────────────── */
@@ -97,18 +103,17 @@ $p4m-page-slide: var(--p4m-duration) var(--p4m-ease-in-out);
     padding: var(--p4m-space-12) var(--p4m-page-gutter-phone);
   }
 
-  // The phone tab bar is fixed over the bottom of the screen: the footer, the last thing on the page, ends above it
-  // so the page scrolls clear of the bar.
-  body:has(.app-layouts-phone-tab-bar) & {
-    padding-bottom: calc(var(--p4m-space-12) + var(--p4m-shell-tab-bar-height) + env(safe-area-inset-bottom, 0px));
+  // On phones the footer is not on the page: its lines are at the bottom of the drawer (AppUi::NavBar).
+  @include respond-below($p4m-bp-phone) {
+    display: none;
   }
 }
 
-.app-layouts-application-footer__copyright {
+.app-layouts-footer-legal__copyright {
   margin: 0;
 }
 
-.app-layouts-application-footer__report {
+.app-layouts-footer-legal__report {
   display: inline-flex;
   align-items: center;
   gap: var(--p4m-space-6);

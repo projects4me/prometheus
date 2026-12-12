@@ -66,7 +66,7 @@ module('Integration | Component | application-sidebar', function (hooks) {
         this.sidebar.isPhoneOpen = true;
         await render(hbs`<AppLayouts::ApplicationSidebar />`);
 
-        let links = [...this.element.querySelectorAll('aside a[href]')];
+        let links = [...this.element.querySelectorAll('aside a[href]')].filter((el) => el.getClientRects().length > 0);
         let first = links[0];
         let last = links[links.length - 1];
         last.focus();
