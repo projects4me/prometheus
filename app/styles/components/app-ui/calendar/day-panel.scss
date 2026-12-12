@@ -1,0 +1,102 @@
+// AppUi::Calendar::DayPanel (app/components/app-ui/calendar/day-panel.hbs): a day's events in AppUi::SidePanel.
+// The panel's body is one column: filter and segments stay, only the list scrolls.
+.app-ui-calendar-day-panel {
+  &__heading {
+    flex: 1 1 auto;
+    min-width: 0;
+    text-align: center;
+  }
+
+  &__title,
+  &__total {
+    margin: var(--p4m-space-0);
+  }
+
+  &__title {
+    color: var(--p4m-color-text);
+    font-size: var(--p4m-font-size-14);
+    font-weight: var(--p4m-font-weight-600);
+  }
+
+  &__total,
+  &__footer {
+    color: var(--p4m-color-text-muted);
+    font-size: var(--p4m-font-size-12);
+  }
+
+  &__body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--p4m-space-6);
+    height: 100%;
+    min-height: 0;
+  }
+
+  &__segments {
+    display: flex;
+    flex: 0 0 auto;
+
+    > * {
+      flex: 1 1 0;
+      min-width: 0;
+    }
+  }
+
+  &__list {
+    overflow-y: auto;
+    scrollbar-gutter: stable;
+    scrollbar-width: thin;
+    flex: 1 1 auto;
+    min-height: var(--p4m-space-60);
+    text-align: left;
+    overscroll-behavior: contain;
+
+    .app-ui-empty-state {
+      padding: var(--p4m-space-10) var(--p4m-space-8);
+    }
+  }
+
+  &__skeleton {
+    display: flex;
+    flex-direction: column;
+    gap: var(--p4m-space-8);
+    padding: var(--p4m-space-6) var(--p4m-space-0);
+  }
+
+  &__group-title {
+    position: sticky;
+    top: var(--p4m-space-0);
+    z-index: var(--p4m-z-local-1);
+    background: var(--p4m-color-surface);
+    margin: var(--p4m-space-6) var(--p4m-space-0) var(--p4m-space-2);
+    color: var(--p4m-color-text-muted);
+    font-size: var(--p4m-font-size-12);
+    font-weight: var(--p4m-font-weight-medium);
+  }
+
+  &__rows {
+    margin: var(--p4m-space-0);
+    padding: var(--p4m-space-0);
+    list-style: none;
+  }
+
+  &__row {
+    min-width: 0;
+  }
+
+  &__footer {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--p4m-space-6);
+  }
+
+  &__count {
+    margin-right: auto;
+  }
+
+  &__open-all {
+    margin-left: auto;
+  }
+}

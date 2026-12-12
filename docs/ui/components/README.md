@@ -98,6 +98,7 @@ Build screens only from these. If a screen needs something none of them does, as
 | [Issue quick view](issue-quick-view.md) | `Issue::QuickView (generalises GanttChart::IssueDetailsPanel)` | New component |
 | [Gantt bar](gantt-bar.md) | `AppUi::GanttChart::GanttBar` | Restyle |
 | [Calendar month grid](calendar-month.md) | `AppUi::Calendar::Month` | New component |
+| [Calendar day panel](calendar-day-panel.md) | `AppUi::Calendar::DayPanel` | New component |
 | [Calendar agenda list](calendar-agenda.md) | `AppUi::Calendar::Agenda` | New component |
 | [Calendar week and day grid](calendar-time-grid.md) | `AppUi::Calendar::TimeGrid` | New component |
 | [Comment](comment.md) | `ConversationUi::CommentItem` | Restyle |

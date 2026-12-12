@@ -370,6 +370,17 @@ export const ENTRIES = [
         variants: ['floating', 'pinned', 'sheet']
     },
     {
+        name: 'calendar-day-panel',
+        label: 'Calendar::DayPanel',
+        group: 'Overlays',
+        status: 'experimental',
+        summary: 'AppUi::Calendar::DayPanel, a day of the calendar in the side panel: previous / next day, the total, a filter, the segments Due today / Starts today / Ongoing and the events grouped by status. Only the list scrolls.',
+        usedIn: [],
+        demo: 'developer/demos/calendar-day-panel',
+        doc: 'app-ui-calendar-day-panel.md',
+        variants: ['day', 'loading', 'empty']
+    },
+    {
         name: 'issue-quick-view',
         label: 'Issue quick view',
         group: 'Overlays',

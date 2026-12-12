@@ -1,0 +1,32 @@
+{
+  "name": "AppUi::Calendar::DayPanel",
+  "component": "app-ui/calendar/day-panel",
+  "doc": "app-ui-calendar-day-panel.md",
+  "description": "A day's events in the side panel: previous / next day, the total, a filter, the segments Due today / Starts today / Ongoing and the events grouped by status. Only the list scrolls.",
+  "arguments": {
+    "date": { "type": "string", "required": true, "description": "The day, YYYY-MM-DD" },
+    "title": { "type": "string", "required": true, "description": "The heading, e.g. Thu 17 December" },
+    "events": { "type": "array", "required": true, "description": "The day's events of utils/calendar/events.js" },
+    "statusOrder": { "type": "array", "required": false, "default": [], "description": "Status names in display order" },
+    "search": { "type": "string", "required": false, "description": "The calendar's search, ANDed into Open all N in Issues" },
+    "segment": { "type": "string", "required": false, "description": "due, starts or ongoing, kept by the page" },
+    "filter": { "type": "string", "required": false, "description": "The filter text, kept by the page" },
+    "loading": { "type": "boolean", "required": false, "default": false, "description": "Shows the skeleton" },
+    "error": { "type": "boolean", "required": false, "default": false, "description": "Shows the error state" }
+  },
+  "events": {
+    "onSegmentChange": { "payload": [{ "name": "name", "type": "string" }], "description": "A segment was chosen" },
+    "onFilterChange": { "payload": [{ "name": "text", "type": "string" }], "description": "The filter changed" },
+    "onStep": { "payload": [{ "name": "direction", "type": "number", "description": "-1 or 1" }], "description": "Previous or next day" },
+    "onSelect": { "payload": [{ "name": "event", "type": "object" }, { "name": "order", "type": "array", "description": "Issue ids in the shown order" }], "description": "A row was chosen" },
+    "onRetry": { "payload": [], "description": "The error state's retry" },
+    "onClose": { "payload": [], "description": "Close or Esc" }
+  },
+  "blocks": {},
+  "data": {},
+  "variants": [
+    { "name": "day", "description": "A day with several statuses and a milestone", "arguments": ["date", "title", "events"], "blocks": [] },
+    { "name": "loading", "description": "The skeleton", "arguments": ["loading"], "blocks": [] },
+    { "name": "empty", "description": "Nothing on the day", "arguments": ["events"], "blocks": [] }
+  ]
+}

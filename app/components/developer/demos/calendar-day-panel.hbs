@@ -1,0 +1,34 @@
+<Developer::EntryHeader @entry={{@entry}} />
+<Developer::Entry @onReset={{this.reset}}>
+  <:demo as |log|>
+    <div class="side-panel-demo-stage" data-test-demo-calendar-day-panel>
+      <div class="side-panel-demo-page">
+        <p>The month grid sits here; the day opens beside it.</p>
+        {{#unless this.open}}
+          <AppUi::Button @onClick={{this.reopen}} type="button" data-test-demo-calendar-day-panel-reopen>Open the day</AppUi::Button>
+        {{/unless}}
+      </div>
+      {{#if this.open}}
+        <AppUi::Calendar::DayPanel
+          @date="2026-11-27"
+          @title="Fri 27 November"
+          @events={{this.events}}
+          @statusOrder={{array "new" "in_progress" "in_review"}}
+          @loading={{this.loading}}
+          @error={{this.error}}
+          @onStep={{fn this.step log}}
+          @onSelect={{fn this.select log}}
+          @onClose={{fn this.closed log}}
+        />
+      {{/if}}
+    </div>
+  </:demo>
+  <:controls>
+    <FormFields::FieldCheckbox @label="Loading" @checked={{this.loading}} @select={{fn this.toggle "loading"}} data-control-loading />
+    <FormFields::FieldCheckbox @label="Error" @checked={{this.error}} @select={{fn this.toggle "error"}} data-control-error />
+    <FormFields::FieldCheckbox @label="Nothing on the day" @checked={{this.empty}} @select={{fn this.toggle "empty"}} data-control-empty />
+  </:controls>
+  <:docs>
+    <Developer::Docs @doc="app-ui-calendar-day-panel.md" />
+  </:docs>
+</Developer::Entry>
