@@ -140,7 +140,8 @@
   }
 }
 
-/* Phones ($p4m-bp-phone): one row of menu, project chip, current page and avatar. Search, New and the bell are in
+/* Phones ($p4m-bp-phone): one row of menu, project chip and avatar; the breadcrumb is hidden by the
+   rule above and the chip takes the freed width. Search, New and the bell are in
    the phone tab bar (app-layouts/phone-tab-bar). */
 @include respond-below($p4m-bp-phone) {
   .main-header .navbar {
@@ -151,19 +152,5 @@
   .app-header-actions-list > li:has(> .app-header-new),
   .app-header-actions-list > li.app-header-notifications {
     display: none;
-  }
-
-  /* Only the current page's crumb */
-  .app-header-breadcrumb {
-    display: block;
-    flex: 1 1 auto;
-
-    .bread-crumb__item:not(.bread-crumb__item--current) {
-      display: none;
-    }
-
-    .bread-crumb__item--current::before {
-      content: none;
-    }
   }
 }
