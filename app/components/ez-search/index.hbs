@@ -49,6 +49,7 @@
           @onErrors={{this.onBarErrors}}
           @onRun={{this.apply}}
           @placeholder={{t "global.form.search"}}
+          @menuAnchor={{if this.isNarrow ".ez-search__toolbar"}}
         />
       {{/each}}
       {{#if this.showFieldClear}}

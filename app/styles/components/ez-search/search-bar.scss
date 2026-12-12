@@ -69,6 +69,12 @@
   right: 0;
 }
 
+.ez-search-bar__menu--anchored {
+  right: auto;
+  min-width: 0;
+  max-width: none;
+}
+
 .ez-search-bar__menu--up {
   top: auto;
   bottom: 100%;

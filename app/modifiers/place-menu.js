@@ -7,7 +7,7 @@ import { menuPlacement } from 'prometheus/utils/ui/menu-placement';
 
 /**
  * Measures a dropdown menu against its anchor when it is inserted and whenever the window is resized, and reports
- * `{ end, up }` (see `menuPlacement`): `<ul {{place-menu this.anchorSelector this.onPlacement}}>`. The anchor is the
+ * `{ end, up }` (see `menuPlacement`), and the anchor's and the menu's offset parent's rectangles as a second argument: `<ul {{place-menu this.anchorSelector this.onPlacement}}>`. The anchor is the
  * closest ancestor matching the selector. The listener is removed when the menu is torn down.
  *
  * @namespace Prometheus.Modifiers
@@ -28,8 +28,10 @@ export default class PlaceMenuModifier extends Modifier {
       if (!anchor || typeof callback !== 'function') {
         return;
       }
+      let anchorRect = anchor.getBoundingClientRect();
+      let parentRect = element.offsetParent?.getBoundingClientRect();
       let placement = menuPlacement(
-        anchor.getBoundingClientRect(),
+        anchorRect,
         { width: element.offsetWidth, height: element.offsetHeight },
         { width: window.innerWidth, height: window.innerHeight },
       );
@@ -38,7 +40,7 @@ export default class PlaceMenuModifier extends Modifier {
       // and not after the modifier was torn down or replaced
       Promise.resolve().then(() => {
         if (this.listener === measure) {
-          callback(placement);
+          callback(placement, { anchor: anchorRect, parent: parentRect, scale: parentRect && element.offsetParent.offsetWidth ? parentRect.width / element.offsetParent.offsetWidth : 1 });
         }
       });
     };

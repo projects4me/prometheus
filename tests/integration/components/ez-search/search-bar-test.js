@@ -247,3 +247,40 @@ module('Integration | Component | ez-search/search-bar placement', function (hoo
         assert.dom('[data-ez-menu]').hasClass('ez-search-bar__menu--end');
     });
 });
+
+module('Integration | Component | ez-search/search-bar menu anchor', function (hooks) {
+    setupRenderingTest(hooks);
+
+    hooks.beforeEach(function () {
+        this.owner.register('service:acl', AclStub);
+        this.schema = issueQuerySchema();
+    });
+
+    async function openMenu() {
+        // a 320px row whose bar starts 48px in and is 150px wide
+        Object.assign(find('.test-row').style, { width: '320px', paddingLeft: '48px', boxSizing: 'border-box' });
+        Object.assign(find('.test-bar').style, { width: '150px' });
+        await focus(INPUT);
+        await fillIn(INPUT, '');
+    }
+
+    test('with an anchor the menu has the left and right edges of the anchor', async function (assert) {
+        await render(hbs`<div class="test-row"><div class="test-bar"><EzSearch::SearchBar @tree={{null}} @schema={{this.schema}} @placeholder="Search" @menuAnchor=".test-row" /></div></div>`);
+        await openMenu();
+
+        const row = find('.test-row').getBoundingClientRect();
+        const menu = find('[data-ez-menu]').getBoundingClientRect();
+        assert.strictEqual(Math.round(menu.left), Math.round(row.left), 'left edges match');
+        assert.strictEqual(Math.round(menu.right), Math.round(row.right), 'right edges match');
+        assert.ok(menu.top >= row.bottom - 1, 'opens below the row');
+    });
+
+    test('without an anchor the menu follows the input', async function (assert) {
+        await render(hbs`<div class="test-row"><div class="test-bar"><EzSearch::SearchBar @tree={{null}} @schema={{this.schema}} @placeholder="Search" /></div></div>`);
+        await openMenu();
+
+        const bar = find('[data-ez-search-bar]').getBoundingClientRect();
+        const menu = find('[data-ez-menu]').getBoundingClientRect();
+        assert.strictEqual(Math.round(menu.left), Math.round(bar.left), 'starts at the input');
+    });
+});

@@ -6,6 +6,7 @@ import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { action } from '@ember/object';
 import { service } from '@ember/service';
+import { htmlSafe } from '@ember/template';
 import { parse } from 'prometheus/utils/query/parse';
 import { serialize } from 'prometheus/utils/query/serializer';
 import { complete } from 'prometheus/utils/query/completer';
@@ -32,6 +33,7 @@ export default class EzSearchSearchBarComponent extends Component {
     @tracked cursor = 0;
     @tracked errors = [];
     @tracked placement = { end: false, up: false };
+    @tracked anchorBox = null;
 
     /**
      * Keep the parse errors of the text and report them with `@onErrors(errors)`.
@@ -241,15 +243,64 @@ export default class EzSearchSearchBarComponent extends Component {
     }
 
     /**
+     * The selector of the element the menu is placed against: the host's `@menuAnchor` or the bar itself.
+     *
+     * @property anchorSelector
+     * @type {String}
+     */
+    get anchorSelector() {
+        return this.args.menuAnchor || '.ez-search-bar';
+    }
+
+    /**
+     * The inline offsets of the menu when the host passed `@menuAnchor`: the same left and width as the anchor row,
+     * below it (or above, with the `--up` placement). Empty without an anchor, so the menu follows the input.
+     *
+     * @property menuStyle
+     * @type {SafeString|undefined}
+     */
+    get menuStyle() {
+        let box = this.anchorBox;
+
+        if (!this.args.menuAnchor || !box) {
+            return undefined;
+        }
+        let vertical = this.placement.up ? `bottom:${box.bottom}px` : `top:${box.top}px`;
+
+        return htmlSafe(`left:${box.left}px;right:auto;width:${box.width}px;${vertical}`);
+    }
+
+    /**
      * Keep where the menu opens, measured by `{{place-menu}}` when it opens and when the window resizes.
      *
      * @method onPlacement
      * @param {Object} placement `{ end, up }`
+     * @param {Object} [rects] `{ anchor, parent }`, the anchor's and the menu's offset parent's rectangles
      */
     @action
-    onPlacement(placement) {
+    onPlacement(placement, rects) {
         if (this.isDestroying || this.isDestroyed) {
             return;
+        }
+        let anchored = this.args.menuAnchor && rects?.parent;
+
+        if (anchored) {
+            // the row's own edges decide: no growing to the end
+            placement = { end: false, up: placement.up };
+            // the rectangles are in screen pixels, the offsets in layout pixels (they differ when an ancestor is scaled)
+            let { anchor, parent } = rects;
+            let scale = rects.scale || 1;
+            let box = {
+                left: Math.round((anchor.left - parent.left) / scale),
+                width: Math.round(anchor.width / scale),
+                top: Math.round((anchor.bottom - parent.top) / scale),
+                bottom: Math.round((parent.bottom - anchor.top) / scale),
+            };
+            let old = this.anchorBox;
+
+            if (!old || old.left !== box.left || old.width !== box.width || old.top !== box.top || old.bottom !== box.bottom) {
+                this.anchorBox = box;
+            }
         }
         if (placement.end !== this.placement.end || placement.up !== this.placement.up) {
             this.placement = placement;
