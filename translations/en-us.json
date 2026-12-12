@@ -897,11 +897,7 @@
       "show": "Show the {count, plural, one {event} other {# events}} of {day}",
       "dayEvents": "{day}, {count, plural, one {# event} other {# events}}",
       "milestoneDue": "{name} due",
-      "status": "Status: {status}",
-      "assignee": "Assignee: {name}",
-      "milestone": "Milestone: {name}",
-      "dates": "{start} – {end}",
-      "project": "Project: {name}"
+      "dates": "{start} – {end}"
     },
     "calendarDayPopover": {
       "total": "{count, plural, one {# issue} other {# issues}}",
@@ -938,13 +934,6 @@
       "allDay": "All day",
       "range": "{start} – {end}",
       "milestoneDue": "{name} due",
-      "status": "Status: {status}",
-      "assignee": "Assignee: {name}",
-      "milestone": "Milestone: {name}",
-      "dates": "{start} – {end}",
-      "planned": "Planned: {start} – {end}",
-      "unplanned": "Not planned",
-      "project": "Project: {name}",
       "more": "+{count} more",
       "moreBlocks": "+{count}",
       "showMore": "Show {count, plural, one {# more event} other {# more events}} of {day}"

@@ -62,7 +62,9 @@
               {{if (eq chip.event.id this.drag.event.id) 'app-ui-calendar-time-grid__event--dragging'}}"
             @onClick={{fn this.selectEvent chip.event}}
             data-calendar-event={{chip.event.id}}
-            {{tooltip chip.tooltip}}
+            {{on "mouseenter" (fn this.tip.show chip.event)}}
+            {{on "focusin" (fn this.tip.show chip.event)}}
+            {{initialize-tooltip content=chip.text contentElement=(if chip.event.record this.tip.element) interactive=chip.event.record touch=(not chip.event.record) theme=(if chip.event.record "issue-tooltip" "p4m")}}
             data-test-calendar-time-grid-chip={{chip.event.id}}
           >
             {{#if (eq chip.event.kind "milestone")}}
@@ -86,7 +88,8 @@
                 @events={{day.events}}
                 @statusOrder={{@statusOrder}}
                 @search={{@search}}
-                @eventTooltip={{this.popoverTooltip}}
+                @tooltip={{this.tip}}
+                @eventText={{this.eventText}}
                 @onSelect={{fn this.selectFromPopover close}}
                 @onClose={{close}}
               />
@@ -128,7 +131,9 @@
             style={{block.style}}
             @onClick={{fn this.selectEvent block.event}}
             data-calendar-event={{block.event.id}}
-            {{tooltip block.tooltip}}
+            {{on "mouseenter" (fn this.tip.show block.event)}}
+            {{on "focusin" (fn this.tip.show block.event)}}
+            {{initialize-tooltip content=block.text contentElement=(if block.event.record this.tip.element) interactive=block.event.record touch=(not block.event.record) theme=(if block.event.record "issue-tooltip" "p4m")}}
             data-test-calendar-time-grid-block={{block.event.id}}
             data-test-calendar-time-grid-block-start={{block.start}}
             data-test-calendar-time-grid-block-end={{block.end}}
@@ -165,7 +170,8 @@
                 @events={{day.events}}
                 @statusOrder={{@statusOrder}}
                 @search={{@search}}
-                @eventTooltip={{this.popoverTooltip}}
+                @tooltip={{this.tip}}
+                @eventText={{this.eventText}}
                 @onSelect={{fn this.selectFromPopover close}}
                 @onClose={{close}}
               />
@@ -178,4 +184,9 @@
   {{#if this.drag.isDragging}}
     <div class="app-ui-calendar-time-grid__ghost" style={{this.ghostStyle}} aria-hidden="true" data-test-calendar-drag-ghost>{{this.ghostText}}</div>
   {{/if}}
+  <div hidden>
+    <div data-test-calendar-tooltip {{register-element this.tip.register}}>
+      <Issue::Tooltip @issue={{this.tip.issue}} />
+    </div>
+  </div>
 </div>

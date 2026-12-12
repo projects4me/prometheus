@@ -4,7 +4,7 @@
 
 import { module, test } from 'qunit';
 import { setupRenderingTest } from 'ember-qunit';
-import { click, render, triggerKeyEvent } from '@ember/test-helpers';
+import { click, render, triggerEvent, triggerKeyEvent } from '@ember/test-helpers';
 import { hbs } from 'ember-cli-htmlbars';
 
 function issue(number, start, end = start, extra = {}) {
@@ -37,6 +37,19 @@ const MILESTONE = {
 	projectCode: 'aprom',
 	readOnly: true
 };
+
+
+const RECORD = {
+	id: '4712',
+	issueNumber: 4712,
+	projectShortcode: 'APROM',
+	subject: 'Subject 4712',
+	status: 'in_progress',
+	priority: 'high',
+	assignedTo: { id: '7', name: 'Alice Moreno' }
+};
+
+const CARD = '.tippy-box [data-test-gantt-tooltip-subject]';
 
 const GRID = hbs`
   <AppUi::Calendar::TimeGrid
@@ -301,5 +314,22 @@ module('Integration | Component | app-ui/calendar/time-grid', function (hooks) {
 				'[data-test-calendar-time-grid-day="2026-11-12"] [data-test-calendar-time-grid-count]',
 			)
 			.hasText('');
+	});
+
+	test('a block and an all-day chip show the issue card on hover', async function (assert) {
+		this.events = [
+			issue(4712, '2026-11-11', '2026-11-11', { record: RECORD }),
+			issue(4713, '2026-11-12', '2026-11-12', { record: { ...RECORD, issueNumber: 4713, subject: 'Subject 4713' } })
+		];
+		this.estimates = { 'issue-4712': 2 };
+		await render(GRID);
+
+		let blockEl = document.querySelector('[data-test-calendar-time-grid-block="issue-4712"]');
+		let chipEl = document.querySelector('[data-test-calendar-time-grid-chip]') ?? document.querySelector('[data-test-calendar-time-grid-block="issue-4713"]');
+		await triggerEvent(blockEl, 'mouseenter');
+		assert.dom(CARD).hasText('Subject 4712');
+		await triggerEvent(blockEl, 'mouseleave');
+		await triggerEvent(chipEl, 'mouseenter');
+		assert.dom(CARD).exists({ count: 1 }, 'one card at a time');
 	});
 });

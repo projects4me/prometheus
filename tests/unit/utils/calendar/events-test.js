@@ -46,7 +46,8 @@ module('Unit | Utility | calendar/events', function () {
 			projectCode: 'aprom',
 			projectName: null,
 			shared: false,
-			readOnly: true
+			readOnly: true,
+			record: issue({ assignedTo: { id: 7, name: 'Rana' }, issuemilestone: { id: 3, name: 'Sprint 4' } })
 		});
 	});
 
@@ -129,5 +130,11 @@ module('Unit | Utility | calendar/events', function () {
 	test('no data gives no events', function (assert) {
 		assert.deepEqual(calendarEvents(), []);
 		assert.deepEqual(calendarEvents({ issues: null, milestones: undefined }), []);
+	});
+
+	test('an issue event keeps its record for the issue tooltip, a milestone has none', function (assert) {
+		let record = issue({ priority: 'high' });
+		assert.strictEqual(issueEvent(record, { projectCode: 'aprom' }).record, record);
+		assert.strictEqual(milestoneEvent({ id: 1, name: 'M', endDate: '2026-11-04' }, { projectCode: 'aprom' })?.record, undefined);
 	});
 });

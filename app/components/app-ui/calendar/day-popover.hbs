@@ -34,7 +34,9 @@
                 @dates={{call this.datesLabel event}}
                 @projectCode={{lowercase event.projectCode}}
                 @onSelect={{this.select}}
-                {{tooltip (call @eventTooltip event)}}
+                {{on "mouseenter" (fn @tooltip.show event)}}
+                {{on "focusin" (fn @tooltip.show event)}}
+                {{initialize-tooltip content=(call @eventText event) contentElement=(if event.record @tooltip.element) interactive=event.record touch=(not event.record) theme=(if event.record "issue-tooltip" "p4m")}}
                 data-test-calendar-popover-row={{event.id}}
                 data-test-calendar-popover-select={{event.id}}
               />
