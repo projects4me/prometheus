@@ -121,6 +121,8 @@ source, for cross-reference only.
 | `--p4m-color-surface-hover` | `--hover` | `#F0F0F3` | `#24242A` | Hover rows, chips, ghost buttons |
 | `--p4m-color-border` | `--border` | `#E4E4E8` | `#2A2A31` | Box and table borders, dividers (decorative, 1.27:1 on white) |
 | `--p4m-color-border-strong` | `--border2` | `#CFCFD6` | `#3A3A43` | Dashed add buttons, inactive toggles, keyboard hints |
+| `--p4m-color-skeleton` | – | `#E9ECEF` | `#24242A` | Skeleton loader blocks (`AppUi::Skeleton::*`) |
+| `--p4m-color-skeleton-highlight` | – | `#F5F6F7` | `#2A2A31` | Skeleton shimmer highlight |
 | `--p4m-color-border-control` | new | `#85858F` | `#6B6B75` | Edge of inputs, selects, checkboxes, search and default buttons: 3.6:1 on white and 3.5:1 on the dark surface (§11) |
 | `--p4m-color-text` | `--text` | `#18181B` | `#ECECF0` | Body text |
 | `--p4m-color-text-muted` | `--muted` | `#55555F` | `#A6A6B0` | Secondary text, icons |
