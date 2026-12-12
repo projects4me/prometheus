@@ -23,10 +23,13 @@ With `@readonly` the content is shown in the Toast UI viewer, which sanitizes it
 | @clearEvent | String | none | pubSub event that clears this editor |
 | @readonly | Boolean | false | Shows the viewer |
 | @disabled | Boolean | false | Inert and dimmed |
+| @compact | Boolean | false | One line high, growing with the content to about five lines, then scrolling inside. The mode tabs are hidden and the toolbar is hidden until the "Aa" button in the box opens it as one row above the text. For the phone composers |
 
 ## Blocks
 
-None.
+| Block | Meaning |
+|---|---|
+| <:actions> | With @compact, controls rendered inside the box at the bottom right, after the "Aa" button, such as the Send button. Not rendered without @compact |
 
 ## Events
 

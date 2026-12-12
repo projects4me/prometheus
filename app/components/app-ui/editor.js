@@ -12,7 +12,9 @@ import { isEditorEmpty } from 'prometheus/utils/ui/editor-empty';
  * The form chrome is optional and by composition: @label (FormFields::Label), @aclContext (AccessControl),
  * @message and @validate (on blur). Without them it is a bare box, such as a comment composer. With @readonly it
  * shows the content in the sanitized Toast UI viewer. @editType (wysiwyg unless given) picks the editing mode;
- * markdown keeps text such as a prompt exactly as typed, with no WYSIWYG round trip.
+ * markdown keeps text such as a prompt exactly as typed, with no WYSIWYG round trip. With @compact it is one line
+ * high and grows with the content to about five lines; the toolbar hides behind an "Aa" button in the box and the
+ * <:actions> block (such as Send) sits inside the box, bottom right.
  *
  * @class AppUiEditorComponent
  * @namespace Prometheus.Components
@@ -27,6 +29,15 @@ export default class AppUiEditorComponent extends Component {
      * @private
      */
     @tracked shouldValidate = false;
+
+    /**
+     * Whether the formatting toolbar of a compact editor is shown
+     *
+     * @property toolbarOpen
+     * @type Boolean
+     * @private
+     */
+    @tracked toolbarOpen = false;
 
     /**
      * Whether the message is shown: there is one and the editor has been left
@@ -78,5 +89,15 @@ export default class AppUiEditorComponent extends Component {
         this.shouldValidate = true;
         this.args.validate?.(this.args.value ?? '');
         this.args.onBlur?.();
+    }
+
+    /**
+     * Shows or hides the formatting toolbar of a compact editor
+     *
+     * @method toggleToolbar
+     */
+    @action
+    toggleToolbar() {
+        this.toolbarOpen = !this.toolbarOpen;
     }
 }

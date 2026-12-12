@@ -5,6 +5,7 @@
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { action } from '@ember/object';
+import { service } from '@ember/service';
 import { isEditorEmpty } from 'prometheus/utils/ui/editor-empty';
 
 const USERS = [
@@ -18,17 +19,19 @@ const ISSUES = [
     { id: 'i2', subject: 'Slow issue list', issueNumber: 102, status: 'new', projectShortcode: 'aprom', priority: 'low' }
 ];
 
-const VARIANTS = ['bare', 'form field', 'mentions', 'markdown', 'read-only', 'disabled'];
+const VARIANTS = ['bare', 'form field', 'mentions', 'markdown', 'compact', 'read-only', 'disabled'];
 
 /**
  * The AppUi::Editor demo of the Component Library: bare, form field, mentions and #issue links, markdown output,
- * read-only viewer and disabled. It logs the editor's callbacks to the entry's event log.
+ * compact (the phone composer, with Send inside the box), read-only viewer and disabled. It logs the editor's callbacks to the entry's event log.
  *
  * @class DeveloperDemosEditorComponent
  * @namespace Prometheus.Components.Developer.Demos
  * @extends Glimmer.Component
  */
 export default class DeveloperDemosEditorComponent extends Component {
+    @service pubSub;
+
     variants = VARIANTS;
 
     users = USERS;
@@ -74,6 +77,23 @@ export default class DeveloperDemosEditorComponent extends Component {
     @action
     submit(log, value) {
         log.log('onSubmit', value);
+    }
+
+    /**
+     * Logs a send of the compact variant and clears the box, as a composer does
+     *
+     * @method send
+     * @param {Object} log
+     * @param {String} value
+     */
+    @action
+    send(log, value) {
+        if (isEditorEmpty(value)) {
+            return;
+        }
+        log.log('send', value);
+        this.value = '';
+        this.pubSub.trigger('demo-editor-clear');
     }
 
     /**

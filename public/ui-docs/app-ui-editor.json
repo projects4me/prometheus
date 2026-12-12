@@ -19,7 +19,8 @@
     "editType": { "type": "string", "required": false, "default": "wysiwyg", "description": "Editing mode: wysiwyg or markdown. Text that must stay exactly as typed, such as an agent prompt, takes markdown with @output markdown" },
     "clearEvent": { "type": "string", "required": false, "description": "pubSub event that clears this editor" },
     "readonly": { "type": "boolean", "required": false, "default": "false", "description": "Shows the content in the sanitized viewer instead of the editor" },
-    "disabled": { "type": "boolean", "required": false, "default": "false", "description": "Makes the editor inert and dimmed" }
+    "disabled": { "type": "boolean", "required": false, "default": "false", "description": "Makes the editor inert and dimmed" },
+    "compact": { "type": "boolean", "required": false, "default": "false", "description": "One line high, growing to about five lines; the toolbar is hidden behind an Aa button and the actions block sits inside the box" }
   },
   "events": {
     "onChange": { "payload": [{ "name": "value", "type": "string", "description": "The content" }], "description": "Called on every change" },
@@ -27,5 +28,7 @@
     "onSubmit": { "payload": [{ "name": "value", "type": "string", "description": "The content" }], "description": "Called on Ctrl/⌘+Enter with non-empty content" },
     "onImage": { "payload": [{ "name": "blob", "type": "Blob", "description": "The pasted or dropped image" }], "description": "Resolves to { url, alt } of the image to insert" }
   },
-  "blocks": {}
+  "blocks": {
+    "actions": { "description": "With @compact, controls inside the box at the bottom right, such as Send", "yields": [] }
+  }
 }

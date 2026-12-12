@@ -234,6 +234,46 @@ export default class ToastEditor extends Modifier {
     }
 
     /**
+     * The editor's height option ('auto' grows with the content); Toast UI's default (300px) unless given
+     *
+     * @method get
+     * @returns String
+     * @public
+     */
+    get height() {
+        return this.named.height;
+    }
+
+    /**
+     * The minimum height of the editing area; Toast UI's default (200px) unless given
+     *
+     * @method get
+     * @returns String
+     * @public
+     */
+    get minHeight() {
+        return this.named.minHeight;
+    }
+
+    /**
+     * The sizing options handed to Toast UI: only the ones given, so the library's defaults hold otherwise
+     *
+     * @method get
+     * @returns Object
+     * @public
+     */
+    get sizing() {
+        let sizing = {};
+        if (this.height) {
+            sizing.height = this.height;
+        }
+        if (this.minHeight) {
+            sizing.minHeight = this.minHeight;
+        }
+        return sizing;
+    }
+
+    /**
      * This function returns the placeholder for editor.
      *
      * @method get
@@ -365,6 +405,7 @@ export default class ToastEditor extends Modifier {
             initialEditType: _self.editType,
             useDefaultHTMLSanitizer: true,
             placeholder: _self.placeholder,
+            ..._self.sizing,
             events: {
                 change: () => {
                     let content = _self.getContent(editor);

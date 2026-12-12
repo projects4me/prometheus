@@ -11,6 +11,13 @@
         <AppUi::Editor @value={{this.value}} @usersList={{this.users}} @issueSearch={{this.issueSearch}} @placeholder="Type @ for people, # for issues" @onChange={{fn this.change log}} />
       {{else if (eq this.variant "markdown")}}
         <AppUi::Editor @value={{this.value}} @output="markdown" @onChange={{fn this.change log}} />
+      {{else if (eq this.variant "compact")}}
+        <AppUi::Editor @compact={{true}} @value={{this.value}} @usersList={{this.users}} @issueSearch={{this.issueSearch}} @placeholder="Write a message…"
+          @clearEvent="demo-editor-clear" @onChange={{fn this.change log}} @onSubmit={{fn this.send log}}>
+          <:actions>
+            <AppUi::Button @variant="primary" @size="sm" @iconOnly={{true}} @icon="paper-plane" @onClick={{fn this.send log this.value}} aria-label="Send" data-demo-editor-send />
+          </:actions>
+        </AppUi::Editor>
       {{else if (eq this.variant "read-only")}}
         <AppUi::Editor @value={{this.value}} @readonly={{true}} />
       {{else}}
