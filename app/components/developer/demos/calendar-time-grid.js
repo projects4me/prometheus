@@ -30,6 +30,18 @@ function issue(number, subject, status, start, end = start, assignee = null) {
 }
 
 /**
+ * Twenty issues on Thursday 12, to show the "+N" overflow (aprom-5545).
+ *
+ * @property CROWDED
+ * @type Array
+ * @final
+ * @private
+ */
+const CROWDED = Array.from({ length: 20 }, (_, index) =>
+	issue(4900 + index, `Crowded issue ${index + 1}`, index % 2 ? 'new' : 'in_progress', '2026-11-12')
+);
+
+/**
  * The Component Library demo of AppUi::Calendar::TimeGrid: the week of 9 November 2026 with estimated, chained and
  * unestimated issues, an issue going on into the next week and a milestone due on Friday; controls switch to the
  * Day view, the "blocks" link and the estimates. Selections go to the event log.
@@ -42,6 +54,7 @@ export default class DeveloperDemosCalendarTimeGridComponent extends Component {
 	@tracked dayView = false;
 	@tracked chained = true;
 	@tracked estimated = true;
+	@tracked crowded = false;
 
 	/**
 	 * The demo's events, in date order.
@@ -70,7 +83,8 @@ export default class DeveloperDemosCalendarTimeGridComponent extends Component {
 				projectCode: 'aprom',
 				readOnly: true
 			},
-			issue(4805, 'Calendar page', 'pending', '2026-11-13', '2026-11-17', BILAL)
+			issue(4805, 'Calendar page', 'pending', '2026-11-13', '2026-11-17', BILAL),
+			...(this.crowded ? CROWDED : []),
 		];
 	}
 
@@ -118,5 +132,6 @@ export default class DeveloperDemosCalendarTimeGridComponent extends Component {
 		this.dayView = false;
 		this.chained = true;
 		this.estimated = true;
+		this.crowded = false;
 	}
 }

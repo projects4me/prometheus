@@ -203,3 +203,33 @@ module('Integration | Component | app-ui/calendar/day-popover', function (hooks)
 		assert.dom(`${POPOVER} [data-test-day-popover-open-all]`).doesNotExist('a day of milestones only has no link');
 	});
 });
+
+module('Integration | Component | app-ui/calendar/day-popover layout', function (hooks) {
+	setupRenderingTest(hooks);
+
+	test('a day of 40 long events scrolls only the list; rows stay inside the popover, left-aligned', async function (assert) {
+		this.order = ['new', 'in_progress', 'done'];
+		this.onSelectEvent = () => {};
+		this.events = Array.from({ length: 40 }, (_, i) => issue(i + 1, DAY, DAY, { subject: 'x'.repeat(200) }));
+		await render(MONTH);
+		await click(TRIGGER);
+
+		let popover = document.querySelector(POPOVER);
+		let list = popover.querySelector('[data-test-day-popover-list]');
+		assert.ok(list.scrollHeight > list.clientHeight, 'the list scrolls');
+		assert.strictEqual(getComputedStyle(list).overflowY, 'auto');
+		let head = popover.querySelector('[data-test-day-popover-title]').getBoundingClientRect();
+		let footer = popover.querySelector('[data-test-day-popover-footer]').getBoundingClientRect();
+		list.scrollTop = list.scrollHeight;
+		assert.strictEqual(popover.querySelector('[data-test-day-popover-title]').getBoundingClientRect().top, head.top, 'the header stays');
+		assert.strictEqual(popover.querySelector('[data-test-day-popover-footer]').getBoundingClientRect().top, footer.top, 'the footer stays');
+
+		let box = popover.getBoundingClientRect();
+		for (let row of popover.querySelectorAll('[data-test-calendar-popover-row]')) {
+			let r = row.getBoundingClientRect();
+			assert.ok(r.width <= box.width, 'no row is wider than the popover');
+			assert.notStrictEqual(getComputedStyle(row).textAlign, 'center', 'not centred');
+		}
+		assert.dom(`${POPOVER} [data-test-day-popover-count]`).hasText('40 due today');
+	});
+});

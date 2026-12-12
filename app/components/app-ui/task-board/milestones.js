@@ -5,6 +5,7 @@
 import AppComponent from '../../app';
 import { action } from '@ember/object';
 import { tracked } from '@glimmer/tracking';
+import { service } from '@ember/service';
 import { htmlSafe } from '@ember/template';
 import DateUtils from 'prometheus/utils/date';
 import * as dates from 'prometheus/utils/date';
@@ -24,6 +25,15 @@ const TIME_LEFT_HIDDEN_STATUSES = ['done', 'deferred', 'wont_fix'];
  * @author Rana Nouman <ranamnouman@gmail.com>
  */
 export default class TaskBoardMilestonesComponent extends AppComponent {
+	/**
+	 * Places the Rows picker: in the lanes bar on phones, in the totals line above
+	 *
+	 * @property viewport
+	 * @type Ember.Service
+	 * @private
+	 */
+	@service viewport;
+
 	/**
 	 * The issue whose Move modal is open, or null
 	 *

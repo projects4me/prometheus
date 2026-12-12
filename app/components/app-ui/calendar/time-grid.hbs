@@ -23,6 +23,7 @@
       >
         <span class="app-ui-calendar-time-grid__weekday">{{day.weekday}}</span>
         <span class="app-ui-calendar-time-grid__number" data-test-calendar-time-grid-number>{{day.number}}</span>
+        <span class="app-ui-calendar-time-grid__count" aria-hidden="true" data-test-calendar-time-grid-count>{{if day.count day.count}}</span>
         {{#if @onAddIssue}}
           <AppUi::Button
             @variant="ghost"
@@ -70,6 +71,28 @@
             <span class="app-ui-calendar-time-grid__text">{{chip.text}}</span>
           </AppUi::Button>
         {{/each}}
+        {{#if day.allDayHidden}}
+          <AppUi::Dropdown
+            class="app-ui-calendar-time-grid__more"
+            @title={{day.allDayMoreTitle}}
+            @align="start"
+            data-test-calendar-time-grid-all-day-more={{day.allDayHidden}}
+          >
+            <:button>{{day.allDayMoreLabel}}</:button>
+            <:content as |close|>
+              <AppUi::Calendar::DayPopover
+                @date={{day.date}}
+                @title={{day.popoverTitle}}
+                @events={{day.events}}
+                @statusOrder={{@statusOrder}}
+                @search={{@search}}
+                @eventTooltip={{this.popoverTooltip}}
+                @onSelect={{fn this.selectFromPopover close}}
+                @onClose={{close}}
+              />
+            </:content>
+          </AppUi::Dropdown>
+        {{/if}}
       </div>
     {{/each}}
   </div>
@@ -87,6 +110,7 @@
           {{if (eq day.date this.drag.dropDate) 'app-ui-calendar-time-grid__column--drop-target'}}"
         data-calendar-drop={{day.date}}
         data-test-calendar-time-grid-column={{day.date}}
+        {{observe-width (if (eq this.dayCount 1) this.setColumnWidth)}}
       >
         {{#each this.hours key="hour"}}
           <div class="app-ui-calendar-time-grid__slot" aria-hidden="true"></div>
@@ -124,6 +148,29 @@
               {{/if}}
             </span>
           </AppUi::Button>
+        {{/each}}
+        {{#each day.more key="key" as |more|}}
+          <AppUi::Dropdown
+            class="app-ui-calendar-time-grid__more app-ui-calendar-time-grid__more--block"
+            style={{more.style}}
+            @title={{more.title}}
+            @align="start"
+            data-test-calendar-time-grid-more={{more.count}}
+          >
+            <:button>{{more.label}}</:button>
+            <:content as |close|>
+              <AppUi::Calendar::DayPopover
+                @date={{day.date}}
+                @title={{day.popoverTitle}}
+                @events={{day.events}}
+                @statusOrder={{@statusOrder}}
+                @search={{@search}}
+                @eventTooltip={{this.popoverTooltip}}
+                @onSelect={{fn this.selectFromPopover close}}
+                @onClose={{close}}
+              />
+            </:content>
+          </AppUi::Dropdown>
         {{/each}}
       </div>
     {{/each}}

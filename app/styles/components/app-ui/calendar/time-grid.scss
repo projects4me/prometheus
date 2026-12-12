@@ -77,6 +77,13 @@
   line-height: var(--p4m-space-20);
 }
 
+// The day's total, after the date as the month's day count.
+.app-ui-calendar-time-grid__count {
+  color: var(--p4m-color-text-muted);
+  font-size: var(--p4m-font-size-caption);
+  font-variant-numeric: tabular-nums;
+}
+
 .app-ui-calendar-time-grid__all-day-cell {
   display: flex;
   flex-direction: column;
@@ -279,4 +286,49 @@
 // A shared calendar's issue (another project of the workspace): faint and read-only (aprom-5215).
 .app-ui-calendar-time-grid__event--shared {
   opacity: 0.6;
+}
+
+// "+N more" (all-day row) and "+N" (over a collapsed group's hours, aprom-5545): the Dropdown's trigger as
+// link-coloured text, as the month's "+N more".
+.app-ui-calendar-time-grid__more {
+  align-self: flex-start;
+  min-width: 0;
+
+  .app-ui-dropdown__trigger {
+    height: auto;
+    padding: 0 var(--p4m-space-2);
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+    color: var(--p4m-color-link);
+    font-size: var(--p4m-font-size-12);
+    font-weight: var(--p4m-font-weight-medium);
+
+    &:hover {
+      background: transparent;
+      text-decoration: underline;
+    }
+  }
+
+  .app-ui-dropdown__trigger [data-icon="caret-down"],
+  .app-ui-dropdown__trigger [data-icon="caret-up"] {
+    display: none;
+  }
+}
+
+// The "+N" chip takes the last column over the group's hours, placed as a block is.
+.app-ui-calendar-time-grid__column .app-ui-calendar-time-grid__more--block {
+  position: absolute;
+  top: calc(var(--app-ui-calendar-time-grid-top) * var(--app-ui-calendar-time-grid-hour-height) + var(--p4m-space-1));
+  left: calc(100% * var(--app-ui-calendar-time-grid-column) / var(--app-ui-calendar-time-grid-columns) + var(--p4m-space-2));
+  width: calc(100% / var(--app-ui-calendar-time-grid-columns) - var(--p4m-space-4));
+  height: calc(var(--app-ui-calendar-time-grid-length) * var(--app-ui-calendar-time-grid-hour-height) - var(--p4m-space-2));
+  border-radius: var(--p4m-radius-4);
+  background: var(--p4m-color-surface-muted);
+
+  .app-ui-dropdown__trigger {
+    justify-content: center;
+    width: 100%;
+    padding: var(--p4m-space-2);
+  }
 }

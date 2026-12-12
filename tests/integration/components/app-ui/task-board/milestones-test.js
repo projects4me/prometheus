@@ -66,6 +66,8 @@ module('Integration | Component | app-ui/task-board/milestones', function (hooks
         this.set('noop', () => {});
         this.set('statusClass', {});
 
+        this.owner.register('service:viewport', class extends Service { isPhone = true; });
+
         // The real observer reports lanes in view asynchronously and would override the tapped chip
         let RealObserver = window.IntersectionObserver;
         window.IntersectionObserver = undefined;
@@ -292,6 +294,50 @@ module('Integration | Component | app-ui/task-board/milestones', function (hooks
             assert.true(wrap.nextElementSibling?.classList.contains('task-card__footer'), 'the tag row is directly above the footer');
             assert.dom('.task-card__footer [data-test-blocked-by]').doesNotExist();
             assert.strictEqual(wrap.textContent.replace(/\s+/g, ' ').trim(), 'Blocked by #99');
+        });
+    });
+
+    module('rows picker placement', function () {
+        let renderBoard = (context) => render(hbs`
+            <div class="board">
+                <AppUi::TaskBoard::Milestones
+                    @milestone={{this.milestone}}
+                    @statuses={{this.statuses}}
+                    @statusClass={{this.statusClass}}
+                    @rowsBy="none"
+                    @onRowsChange={{this.noop}}
+                    @selectIssue={{this.noop}}
+                    @getMilestoneProgress={{this.noop}}
+                    @getCompletedIssuesCount={{this.noop}}
+                />
+            </div>
+        `, context);
+
+        test('above 767px the picker is the first item of the totals line and there is no lanes bar', async function (assert) {
+            this.owner.register('service:viewport', class extends Service { isPhone = false; });
+            this.set('milestone', { id: 1, issues: [] });
+            this.set('statuses', [{ id: 1, name: 'open' }]);
+            this.set('noop', () => {});
+            this.set('statusClass', {});
+            await renderBoard(this);
+
+            assert.dom('[data-test-rows-picker]').exists({ count: 1 });
+            assert.dom('.task-board__totals > [data-test-rows-picker]:first-child').exists('first in the totals line');
+            assert.dom('.task-board__lanes-bar').doesNotExist();
+        });
+
+        test('at 767px and below the picker sits at the start of the lanes bar, beside the chips', async function (assert) {
+            this.owner.register('service:viewport', class extends Service { isPhone = true; });
+            this.set('milestone', { id: 1, issues: [] });
+            this.set('statuses', [{ id: 1, name: 'open' }]);
+            this.set('noop', () => {});
+            this.set('statusClass', {});
+            await renderBoard(this);
+
+            assert.dom('[data-test-rows-picker]').exists({ count: 1 });
+            assert.dom('.task-board__lanes-bar [data-test-rows-picker]').exists();
+            assert.dom('.task-board__totals [data-test-rows-picker]').doesNotExist();
+            assert.dom('.task-board__lanes-bar [data-lane-chip]').exists();
         });
     });
 
