@@ -91,7 +91,7 @@ The shell is a sidebar on the left and a column on the right: header, optional b
      notifications-panel.js`), which then spans from the header to the top of the bar.
 
    One overlay at a time: New, Search and Alerts close the panel and the drawer; the New menu closes on any tap
-   outside it. Esc closes the open one and the focus goes back to its tab. The footer gets the bar's height as
+   outside it. Esc closes the open one and the focus goes back to its tab. The page content gets the bar's height as
    extra bottom padding while the bar is on the page, so nothing ends up under it.
 
    **Pages with their own bottom action bar** (a form's Cancel / Save row fixed to the bottom on phones) mark it
@@ -178,7 +178,7 @@ The shell is a sidebar on the left and a column on the right: header, optional b
   - The sidebar is hidden and the menu button appears. The sidebar opens as a 280px drawer over a dimmed scrim
     with a close button in the brand row.
   - The breadcrumb shows only the current page.
-  - The footer stays.
+  - The footer stays on tablets; on phones (≤ 600px) it moves into the drawer (below).
 - **≤ 767px**: the theme toggle is hidden (Dark mode moves into the account menu), New shows only its `+` and the
   breadcrumb hides; the search stays in the header row and shrinks.
 - **≤ 600px (phone)**:
@@ -187,6 +187,8 @@ The shell is a sidebar on the left and a column on the right: header, optional b
   - The switcher chip takes the freed width: at ≤ 767px the name truncates with an ellipsis and the code stays visible.
   - The notifications panel takes the full width, from the header to the top of the tab bar.
   - Popovers are full width with a 16px gutter.
+  - The footer is hidden. Its copyright line and "Report an issue" link (the same `AppLayouts::FooterLegal`) show as a
+    small muted block at the bottom of the drawer, under the foot group. The collapsed and desktop sidebar never show it.
 - Every header control is at least 44×44px on touch.
 - The drawer breakpoint is 860px (`TABLET_MAX_WIDTH` in `services/viewport.js`, `$p4m-bp-tablet`; see
   [Layers and breakpoints](../../components/layers-and-breakpoints.md)).

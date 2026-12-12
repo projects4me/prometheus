@@ -69,3 +69,17 @@
     border-top: var(--p4m-border-width-1) solid var(--p4m-color-border);
   }
 }
+
+// The copyright and the Report an issue link: the application footer is hidden on phones, so its lines end the drawer.
+.app-ui-nav-bar__legal {
+  display: none;
+
+  @include respond-below($p4m-bp-phone) {
+    display: flex;
+    flex-direction: column;
+    gap: var(--p4m-space-8);
+    padding: var(--p4m-space-12) var(--p4m-space-8) 0;
+    color: var(--p4m-color-text-muted);
+    font-size: var(--p4m-font-size-small);
+  }
+}

@@ -116,4 +116,17 @@ module('Integration | Component | nav-bar', function (hooks) {
         assert.dom('li[data-navigation-action]').doesNotExist();
         assert.dom('[data-navigation-module="Project"] ul').doesNotExist();
     });
+
+    test('the drawer ends with the copyright and the Report an issue link, shown on phones only', async function (assert) {
+        await render(hbs`<AppUi::NavBar />`);
+
+        assert.dom('[data-test-nav-bar-legal] [data-footer="copyright"]').exists();
+        assert.dom('[data-test-nav-bar-legal] [data-test-footer-report]')
+            .hasAttribute('href', 'https://github.com/projects4me/prometheus/issues')
+            .hasAttribute('target', '_blank')
+            .hasAttribute('rel', 'noopener noreferrer');
+        // Hidden above the phone breakpoint, shown at or below it (the test container is wider than 600px).
+        const legal = this.element.querySelector('[data-test-nav-bar-legal]');
+        assert.strictEqual(getComputedStyle(legal).display, window.innerWidth <= 600 ? 'flex' : 'none');
+    });
 });
