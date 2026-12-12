@@ -4,6 +4,7 @@
 
 import Component from '@glimmer/component';
 import { action } from '@ember/object';
+import { effectiveActionValue } from 'prometheus/utils/acl/effective-permission';
 
 /**
  * This component is used to render dropdown containing the list of available options
@@ -17,13 +18,15 @@ import { action } from '@ember/object';
 export default class RolePermissionOptionsComponent extends Component {
 
     /**
-     * The option matching the permission's current value.
+     * The option matching the permission's effective value: the stored value, or for a
+     * permission without a row what `@resolutionMode` resolves it to.
      *
      * @property selectedOption
      * @type {{label: string, value: string}|undefined}
      */
     get selectedOption() {
-        return (this.args.options || []).find((option) => String(option.value) === String(this.args.value));
+        let value = effectiveActionValue(this.args.value, this.args.resolutionMode);
+        return (this.args.options || []).find((option) => String(option.value) === value);
     }
 
     /**

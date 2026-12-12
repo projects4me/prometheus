@@ -7,6 +7,7 @@ import { tracked } from '@glimmer/tracking';
 import { action } from '@ember/object';
 import { service } from '@ember/service';
 import { getModuleScope } from 'prometheus/utils/acl/module-types';
+import { effectiveFieldMode, resolveResolutionMode } from 'prometheus/utils/acl/effective-permission';
 
 /**
  * Field ACL modes administered in the role UI. API stores one row per field
@@ -72,6 +73,18 @@ const PERMISSION_SCOPES = [
 export default class RolePermissionsComponent extends Component {
 
     @service intl;
+
+    @service settings;
+
+    /**
+     * The ACL resolution mode a permission without a stored row follows (RBAC D-011).
+     *
+     * @property resolutionMode
+     * @type {string}
+     */
+    get resolutionMode() {
+        return resolveResolutionMode(this.settings.get('aclSettings'));
+    }
 
     /**
      * The open tab, `actions` or `fields`, owned by the parent through `@activeTab`.
@@ -264,16 +277,14 @@ export default class RolePermissionsComponent extends Component {
     }
 
     /**
-     * Map stored/API allowed to a select value. Unset → Write + Read (permissive).
+     * Map stored/API allowed to a select value. Unset follows the resolution mode:
+     * Write + Read when permissive, None when restrictive.
      *
      * @param {*} allowed
      * @returns {string}
      */
     resolveAccessMode(allowed) {
-        if (allowed === FIELD_ACCESS_NONE || allowed === FIELD_ACCESS_READ || allowed === FIELD_ACCESS_WRITE) {
-            return allowed;
-        }
-        return FIELD_ACCESS_WRITE;
+        return effectiveFieldMode(allowed, this.resolutionMode);
     }
 
     /**
