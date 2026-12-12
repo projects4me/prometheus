@@ -3,12 +3,19 @@
  */
 
 import Component from '@glimmer/component';
-import { cached } from '@glimmer/tracking';
+import { cached, tracked } from '@glimmer/tracking';
 import { action } from '@ember/object';
 import { service } from '@ember/service';
 import { htmlSafe } from '@ember/template';
 import { toCalendarDate, today } from 'prometheus/utils/calendar/range';
-import { TIME_GRID_HOURS, plannedSchedule, timeGridDays, timeLayout } from 'prometheus/utils/calendar/time-layout';
+import {
+	ALL_DAY_CHIPS,
+	TIME_GRID_HOURS,
+	WEEK_COLUMNS,
+	plannedSchedule,
+	timeGridDays,
+	timeLayout,
+} from 'prometheus/utils/calendar/time-layout';
 import { eventTint } from 'prometheus/utils/calendar/status-tint';
 import { issueEventText } from 'prometheus/utils/calendar/events';
 import { WORK_DAY_START_HOUR, dayStart, isWorkingDay } from 'prometheus/utils/gantt/working-time';
@@ -17,11 +24,28 @@ import { formatCalendarDate } from 'prometheus/utils/calendar/format-date';
 import CalendarEventDrag, { isMovableEvent } from 'prometheus/utils/calendar/event-drag';
 
 /**
+ * The token whose width is the narrowest a block may get in the Day view, and its width in px where it can't be read.
+ *
+ * @property BLOCK_MIN_WIDTH_TOKEN
+ * @type String
+ * @final
+ * @private
+ */
+const BLOCK_MIN_WIDTH_TOKEN = '--p4m-space-100';
+const BLOCK_MIN_WIDTH_FALLBACK = 100;
+
+/**
  * The Week and Day views of the calendar: a time grid from 09:00 to 18:00 with an hour gutter, one column per day
  * (seven, Monday first, or one) and an all-day row on top. Issues are blocks at their planned working hours, the
  * planning the Gantt shows (`utils/gantt/schedule.js` through `utils/calendar/time-layout.js`): an issue planned
  * over several days has one block per day. Milestones due that day and issues the plan can't place go in the
  * all-day row. Overlapping blocks sit side by side. Weekend columns are muted and today's column is tinted.
+ *
+ * Overflow: an overlapping group never takes more than `WEEK_COLUMNS` columns in the Week view (two blocks), or in
+ * the Day view as many as keep a block `--p4m-space-100` wide; past that it shows its longest blocks and a "+N" chip
+ * over the group's hours. The all-day row shows one chip, then "+N more". Both open the day's
+ * `AppUi::Calendar::DayPopover` (pass `@statusOrder` and `@search` as for the month) in an `AppUi::Dropdown`. Each
+ * day header shows the day's total.
  *
  * Data in, events out: it takes the events of `utils/calendar/events.js`, the "blocks" links and the estimates, and
  * calls `@onSelectEvent(event)` when a block or an all-day chip is chosen.
@@ -35,7 +59,7 @@ import CalendarEventDrag, { isMovableEvent } from 'prometheus/utils/calendar/eve
  * @extends Glimmer.Component
  *
  * @example
- * <AppUi::Calendar::TimeGrid @days={{7}} @date="2026-11-11" @events={{this.events}} @blocksLinks={{this.links}} @estimates={{this.estimates}} @onSelectEvent={{this.open}} @onMoveEvent={{this.move}} />
+ * <AppUi::Calendar::TimeGrid @days={{7}} @date="2026-11-11" @events={{this.events}} @statusOrder={{this.order}} @blocksLinks={{this.links}} @estimates={{this.estimates}} @onSelectEvent={{this.open}} @onMoveEvent={{this.move}} />
  */
 export default class AppUiCalendarTimeGridComponent extends Component {
 	/**
@@ -47,6 +71,16 @@ export default class AppUiCalendarTimeGridComponent extends Component {
 	 * @private
 	 */
 	@service intl;
+
+	/**
+	 * The width of the Day view's column, once measured; the Day view fits as many columns as keep a block readable.
+	 *
+	 * @property columnWidth
+	 * @type Number
+	 * @for AppUiCalendarTimeGridComponent
+	 * @private
+	 */
+	@tracked columnWidth = null;
 
 	/**
 	 * Dragging a block or chip to another day.
@@ -167,6 +201,22 @@ export default class AppUiCalendarTimeGridComponent extends Component {
 	}
 
 	/**
+	 * The most columns an overlapping group takes, its "+N" chip included: `WEEK_COLUMNS` in the Week view; in the
+	 * Day view as many as keep a block at least the width of `--p4m-space-100`, and never fewer than the Week.
+	 *
+	 * @property maxColumns
+	 * @type Number
+	 * @for AppUiCalendarTimeGridComponent
+	 * @public
+	 */
+	get maxColumns() {
+		if (this.dayCount !== 1 || !this.columnWidth) {
+			return WEEK_COLUMNS;
+		}
+		return Math.max(WEEK_COLUMNS, Math.floor(this.columnWidth / blockMinWidth()));
+	}
+
+	/**
 	 * Each event's planned working hours (event id → `{ plannedStart, plannedEnd }`), from the events, the "blocks"
 	 * links and the estimates.
 	 *
@@ -191,15 +241,68 @@ export default class AppUiCalendarTimeGridComponent extends Component {
 	@cached
 	get days() {
 		let plan = this.plan;
-		return timeLayout(timeGridDays(this.date, this.dayCount), this.args.events, plan).map((day) => ({
-			date: day.date,
-			weekday: this.format(day.date, { weekday: 'short' }),
-			number: Number(day.date.slice(8)),
-			isToday: day.date === this.today,
-			isWeekend: !isWorkingDay(dayStart(day.date)),
-			allDay: day.allDay.map((event) => this.chipView(event, plan)),
-			blocks: day.blocks.map((block) => this.blockView(block, plan))
-		}));
+		let options = { maxColumns: this.maxColumns, allDayChips: ALL_DAY_CHIPS };
+		return timeLayout(timeGridDays(this.date, this.dayCount), this.args.events, plan, options).map((day) => {
+			let label = this.format(day.date, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+			return {
+				date: day.date,
+				weekday: this.format(day.date, { weekday: 'short' }),
+				number: Number(day.date.slice(8)),
+				isToday: day.date === this.today,
+				isWeekend: !isWorkingDay(dayStart(day.date)),
+				events: day.events,
+				count: day.events.length,
+				popoverTitle: this.format(day.date, { weekday: 'short', day: 'numeric', month: 'long' }),
+				allDay: day.allDay.map((event) => this.chipView(event, plan)),
+				allDayHidden: day.allDayHidden,
+				allDayMoreLabel: this.intl.t('components.calendarTimeGrid.more', { count: day.allDayHidden }),
+				allDayMoreTitle: this.intl.t('components.calendarTimeGrid.showMore', { count: day.allDayHidden, day: label }),
+				blocks: day.blocks.map((block) => this.blockView(block, plan)),
+				more: day.more.map((more, index) => this.moreView(more, label, index))
+			};
+		});
+	}
+
+	/**
+	 * The tooltip of a popover row: the event's full text with its planned hours.
+	 *
+	 * @method popoverTooltip
+	 * @param {Object} event
+	 * @returns {String}
+	 * @action
+	 */
+	@action
+	popoverTooltip(event) {
+		return this.eventTooltip(event, this.plan);
+	}
+
+	/**
+	 * Chooses an event from a day popover's row: closes the popover, then selects it.
+	 *
+	 * @method selectFromPopover
+	 * @param {Function} close closes the popover
+	 * @param {Object} event the calendar event
+	 * @action
+	 */
+	@action
+	selectFromPopover(close, event) {
+		close?.();
+		this.args.onSelectEvent?.(event);
+	}
+
+	/**
+	 * Keeps the Day view's column width, measured as it changes.
+	 *
+	 * @method setColumnWidth
+	 * @param {Number} width px
+	 * @action
+	 */
+	@action
+	setColumnWidth(width) {
+		if (this.isDestroying || this.isDestroyed || width === this.columnWidth) {
+			return;
+		}
+		this.columnWidth = width;
 	}
 
 	/**
@@ -280,6 +383,29 @@ export default class AppUiCalendarTimeGridComponent extends Component {
 			// Numbers only, so the style is safe
 			style: htmlSafe(
 				`--app-ui-calendar-time-grid-top: ${Number(block.start - WORK_DAY_START_HOUR)}; --app-ui-calendar-time-grid-length: ${Number(block.end - block.start)}; --app-ui-calendar-time-grid-column: ${Number(block.column)}; --app-ui-calendar-time-grid-columns: ${Number(block.columns)};`
+			)
+		};
+	}
+
+	/**
+	 * What a "+N" chip draws: its label, title and place over the group's hours in the last column.
+	 *
+	 * @method moreView
+	 * @param {Object} more a chip of `timeLayout`
+	 * @param {String} day the day's long name, for the title
+	 * @param {Number} index the chip's place in the day, its key: moving or filtering events keeps an open popover
+	 * @returns {Object}
+	 * @private
+	 */
+	moreView(more, day, index) {
+		return {
+			...more,
+			key: `group-${index}`,
+			label: this.intl.t('components.calendarTimeGrid.moreBlocks', { count: more.count }),
+			title: this.intl.t('components.calendarTimeGrid.showMore', { count: more.count, day }),
+			// Numbers only, so the style is safe
+			style: htmlSafe(
+				`--app-ui-calendar-time-grid-top: ${Number(more.start - WORK_DAY_START_HOUR)}; --app-ui-calendar-time-grid-length: ${Number(more.end - more.start)}; --app-ui-calendar-time-grid-column: ${Number(more.column)}; --app-ui-calendar-time-grid-columns: ${Number(more.columns)};`,
 			)
 		};
 	}
@@ -395,4 +521,20 @@ export default class AppUiCalendarTimeGridComponent extends Component {
 	get locale() {
 		return this.intl.primaryLocale || 'en-us';
 	}
+}
+
+/**
+ * The width of `BLOCK_MIN_WIDTH_TOKEN` in px, read from the page's styles (rem or px).
+ */
+function blockMinWidth() {
+	if (typeof document === 'undefined') {
+		return BLOCK_MIN_WIDTH_FALLBACK;
+	}
+	let root = getComputedStyle(document.documentElement);
+	let value = root.getPropertyValue(BLOCK_MIN_WIDTH_TOKEN).trim();
+	let number = parseFloat(value);
+	if (!(number > 0)) {
+		return BLOCK_MIN_WIDTH_FALLBACK;
+	}
+	return value.endsWith('rem') ? number * (parseFloat(root.fontSize) || 10) : number;
 }

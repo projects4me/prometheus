@@ -9,7 +9,9 @@
     "today": { "type": "string", "required": false, "description": "Today, YYYY-MM-DD, for the tinted column and the accent circle; the viewer's today by default" },
     "events": { "type": "array", "required": false, "default": [], "description": "The events of utils/calendar/events.js: { id, kind, number, subject, status, start, end, assignee, milestone }" },
     "blocksLinks": { "type": "array", "required": false, "default": [], "description": "The blocks links as { sourceId, targetId } issue record ids: the source blocks the target" },
-    "estimates": { "type": "object", "required": false, "description": "A Map or object of issue record id to estimated hours; issues without one share their window" }
+    "estimates": { "type": "object", "required": false, "description": "A Map or object of issue record id to estimated hours; issues without one share their window" },
+    "statusOrder": { "type": "array", "required": false, "default": [], "description": "The project's status names in display order; the day popover of a \"+N\" chip or \"+N more\" groups issues by status in this order, unknown statuses last. Without it, statuses are listed in the order first met" },
+    "search": { "type": "string", "required": false, "description": "The calendar's active search, in Gaia's query syntax; the day popover's \"Open all N in Issues\" link ANDs it into the day's query" }
   },
   "events": {
     "onAddIssue": {

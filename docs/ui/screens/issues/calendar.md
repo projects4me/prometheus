@@ -60,7 +60,11 @@ projects of the workspace next to this one.
       `utils/gantt/schedule.js` (the schedule the Gantt shows); an issue over several days has one block per day, on
       the hours planned for that day. An **all-day row** above the grid holds milestone due dates and the issues the
       schedule can't place. Today's column is tinted (accent via `color-mix`). The + of Month sits in each day's
-      all-day cell.
+      all-day cell. Each day header shows the day's total after the date, as Month does.
+      **Overflow (aprom-5545):** an overlapping group takes at most three columns in Week (two blocks, then a "+N"
+      chip over the group's hours) and in Day as many as keep a block at least `--p4m-space-100` wide. The blocks
+      shown are the longest first, then by number. The all-day row shows one chip, then "+N more". "+N" and "+N more"
+      open the day popover of Month.
    5. **Event content:** "#N subject" (one line, "…" when long), status (`AppUi::StatusLabel`), assignee
       (`AppUi::Avatar`, small) and milestone. On a month bar the status and avatar show when the bar is wide enough;
       **the full content (subject, status, assignee, milestone, dates) is in the tooltip** (`{{tooltip}}`). Week and
@@ -141,7 +145,7 @@ event bar have no component today (see New).
   failure the event snaps back and an error toast shows. **Milestones and other-project events can't be dragged.**
   The keyboard alternative is the edit sheet's shift buttons.
 - **+ on a day:** opens the shared add-issue dialog with start and end date set to that day.
-- "+N more": opens a popover ([Dropdown](../../components/dropdown.md)) anchored to the cell: the day and its total, a
+- "+N more" (and the Week/Day "+N"): opens a popover ([Dropdown](../../components/dropdown.md)) anchored to the cell or chip: the day and its total, a
   filter, the segments Due today / Starts today / Ongoing and the events grouped by status (see
   [Day popover](../../components/calendar-month.md)); Esc closes it and returns focus.
 - **Calendars:** ticking or unticking loads or drops that project and updates `?also=`.
@@ -170,6 +174,8 @@ event bar have no component today (see New).
 - **Long subject or milestone name:** chips cut off with "…" and show the full text in the tooltip; agenda rows and
   the edit sheet wrap anywhere.
 - **Many events on one day:** three lanes then "+N more"; the cell never grows taller than its row's tallest cell.
+  In Week and Day, an overlapping group past its column cap shows its longest blocks and a "+N" chip; the all-day
+  row shows one chip then "+N more"; every hidden event is in the day popover.
 - **Multi-day issues:** bars across days in Month (continuing on the next week row); one block per day in Week and Day.
 - **End before start in the data:** drawn as a one-day bar on the end date; the edit sheet validates start ≤ end.
 - **Days outside the month:** shown faint; their events are shown too (the query covers the visible range).
