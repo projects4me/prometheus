@@ -36,6 +36,7 @@ export default class AppProjectIssueIndexController extends PrometheusListContro
      * @private
      */
     @service toasts;
+    @service viewport;
 
 
     /**
@@ -450,6 +451,18 @@ export default class AppProjectIssueIndexController extends PrometheusListContro
      */
     get bulkSelected() {
         return this.bulkOptions.find((option) => String(option.value) === String(this.bulkValue));
+    }
+
+    /**
+     * Closes a dropdown menu, then runs the chosen action.
+     *
+     * @method menuAction
+     * @param {Function} close closes the dropdown
+     * @param {Function} action the chosen menu action
+     */
+    @action menuAction(close, action) {
+        close();
+        return action();
     }
 
     /**

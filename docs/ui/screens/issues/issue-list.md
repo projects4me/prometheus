@@ -21,7 +21,7 @@ leaving the list.
 
 ## Regions
 1. **Page head.** Title "Issues"; actions on the right: Export ([Button](../../components/button.md) →
-   `AppUi::Button`, hidden on phones) and New issue (primary, links to `app.project.issue.create`).
+   `AppUi::Button`; at ≤600px it moves into a ⋮ Dropdown (`AppUi::Dropdown`) next to New issue) and New issue (primary, links to `app.project.issue.create`).
 2. **List box.** One full-width [Box](../../components/box.md) (`AppUi::Box`, `@variant="primary"`, `@noPadding`).
    Inside, top to bottom:
    1. **Saved view tabs.** [Tabs](../../components/tabs-and-breadcrumb.md) (`AppUi::Tabs`), one tab per saved search
@@ -144,8 +144,9 @@ behaviour shared by all three (saving, live updates, states, edge cases) is in t
   an up chevron. Tapping the bar opens the **full sheet** (`height: min(100%, 844px)`, grab handle on top, the same
   header/body/footer). Pin is hidden.
 - **≤600px:** the table becomes cards (`opt` columns hidden): number, subject (wraps), tags and comment count, then
-  status label and due date on one row; checkbox on the left, `…` on the right. Group headers stay. Export is hidden
-  (kept in the `…` page menu). The list toolbar shows icon-only Select, Group and Columns buttons, and the pager on
+  status label and due date on one row; checkbox on the left, `…` on the right. Group headers stay. Export is in the ⋮ menu
+  next to New issue (one action, same dialog). With a selection, the bar shows count, one **Change ▾** menu
+  (Move, Priority, Milestone), an icon-only Delete and clear on one row. The list toolbar shows icon-only Select, Group and Columns buttons, and the pager on
   its own row. Tabs scroll sideways. Taps are 44px.
 
 ## Edge cases
