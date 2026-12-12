@@ -2607,6 +2607,13 @@
         "noIssues": "No issues",
         "nothingToPlan": "No issues to plan yet",
         "laneAdd": "Add to",
+        "rows": {
+          "unassigned": "Unassigned",
+          "noType": "No type",
+          "collapse": "Collapse row",
+          "expand": "Expand row",
+          "count": "{count, plural, one {# issue} other {# issues}}"
+        },
         "backlog": "Backlog",
         "move": {
           "title": "Move #{number}",

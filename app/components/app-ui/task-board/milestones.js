@@ -9,7 +9,8 @@ import { htmlSafe } from '@ember/template';
 import DateUtils from 'prometheus/utils/date';
 import * as dates from 'prometheus/utils/date';
 import { pushRecords } from 'prometheus/utils/array/record-list';
-import { loadCollapsedLanes, saveCollapsedLanes } from 'prometheus/utils/board/collapsed-lanes';
+import { loadCollapsedLanes, saveCollapsedLanes, loadCollapsedRows, saveCollapsedRows } from 'prometheus/utils/board/collapsed-lanes';
+import { ROW_FIELDS, buildRows } from 'prometheus/utils/board/rows';
 
 const TIME_LEFT_WARNING_THRESHOLD_HOURS = 8;
 const TIME_LEFT_HIDDEN_STATUSES = ['done', 'deferred', 'wont_fix'];
@@ -178,6 +179,100 @@ export default class TaskBoardMilestonesComponent extends AppComponent {
 		this.activeLane = statusName;
 		const left = board.scrollLeft + lane.getBoundingClientRect().left - board.getBoundingClientRect().left;
 		board.scrollTo({ left, behavior: 'smooth' });
+	}
+
+	/**
+	 * The field the issues are grouped into rows by (@rowsBy): none, assignee, type or priority
+	 *
+	 * @property rowsBy
+	 * @type String
+	 * @public
+	 */
+	get rowsBy() {
+		return ROW_FIELDS.includes(this.args.rowsBy) ? this.args.rowsBy : 'none';
+	}
+
+	/**
+	 * Whether the board shows rows with headers; without them the board is one set of lanes
+	 *
+	 * @property hasRows
+	 * @type Boolean
+	 * @public
+	 */
+	get hasRows() {
+		return this.rowsBy !== 'none';
+	}
+
+	/**
+	 * The rows of the milestone's issues, each with one cell per status
+	 *
+	 * @property rows
+	 * @type Array<Object>
+	 * @public
+	 */
+	get rows() {
+		return buildRows(this.rowsBy, this.sortedIssues, { members: this.args.members, issueTypes: this.args.issueTypes });
+	}
+
+	/**
+	 * The lanes' grid columns (one per status) when the board shows rows
+	 *
+	 * @property lanesStyle
+	 * @type SafeString
+	 * @public
+	 */
+	get lanesStyle() {
+		if (!this.hasRows) return undefined;
+		return htmlSafe(`--task-board-columns: ${this.args.statuses?.length ?? 0};`);
+	}
+
+	/**
+	 * The collapsed rows per project and field (`<projectId>:<field>`), once changed
+	 *
+	 * @property collapsedRowsByField
+	 * @type Object
+	 * @private
+	 */
+	@tracked collapsedRowsByField = {};
+
+	/**
+	 * Keys of the rows the user collapsed for the current field, remembered per project and field
+	 *
+	 * @property collapsedRows
+	 * @type Array<String>
+	 * @public
+	 */
+	get collapsedRows() {
+		if (!this.hasRows) return [];
+		const projectId = this.trackedProject.getProjectId();
+		return this.collapsedRowsByField[`${projectId}:${this.rowsBy}`] ?? loadCollapsedRows(projectId, this.rowsBy);
+	}
+
+	/**
+	 * Collapses the row, or expands it when collapsed, and remembers the choice
+	 *
+	 * @method toggleRow
+	 * @param {String} key
+	 * @public
+	 */
+	@action toggleRow(key) {
+		const projectId = this.trackedProject.getProjectId();
+		const keys = this.collapsedRows.includes(key) ? this.collapsedRows.filter((name) => name !== key) : [...this.collapsedRows, key];
+		this.collapsedRowsByField = { ...this.collapsedRowsByField, [`${projectId}:${this.rowsBy}`]: keys };
+		saveCollapsedRows(projectId, this.rowsBy, keys);
+	}
+
+	/**
+	 * The number of issues with the status among the issues (one row's cell)
+	 *
+	 * @method countIssuesWithStatus
+	 * @param {Array} issues
+	 * @param {String} statusName
+	 * @return {Number}
+	 * @public
+	 */
+	@action countIssuesWithStatus(issues, statusName) {
+		return (issues ?? []).filter((issue) => issue.status === statusName).length;
 	}
 
 	loadCollapsedLanes() {

@@ -64,24 +64,43 @@
     </div>
   </div>
 
-  <div class="task-board__lanes" data-field-milestone-id={{if this.milestone.id this.milestone.id "backlog"}} {{observe-active-lane this.setActiveLane}}>
+  <div class="task-board__lanes{{if this.hasRows " task-board__lanes--rows"}}" style={{this.lanesStyle}} data-field-milestone-id={{if this.milestone.id this.milestone.id "backlog"}} data-rows-by={{if this.hasRows this.rowsBy}} {{observe-active-lane this.setActiveLane}}>
+    {{#each this.rows key="key" as |row|}}
+    {{#let (includes row.key this.collapsedRows) as |rowCollapsed|}}
+    {{#if this.hasRows}}
+      <div class="task-board__row-head {{if rowCollapsed "task-board__row-head--collapsed"}}" data-test-row-head={{row.key}}>
+        <button type="button" class="task-board__row-toggle" data-test-row-toggle={{row.key}} title={{t (if rowCollapsed "views.app.board.rows.expand" "views.app.board.rows.collapse")}} aria-label={{t (if rowCollapsed "views.app.board.rows.expand" "views.app.board.rows.collapse")}} aria-expanded={{if rowCollapsed "false" "true"}} {{on "click" (fn this.toggleRow row.key)}}>
+          <AppUi::Icon @name={{if rowCollapsed "angle-right" "angle-down"}} />
+        </button>
+        {{#if (eq row.field "assignee")}}
+          <AppUi::Avatar @user={{row.user}} @size="xs" class="task-board__row-avatar" />
+        {{else if (eq row.field "priority")}}
+          <AppUi::PriorityIcon @priority={{row.value}} />
+        {{/if}}
+        <span class="task-board__row-name" data-test-row-name>
+          {{#if row.labelKey}}{{t row.labelKey}}{{else if row.type}}{{type-label row.type}}{{else}}{{row.label}}{{/if}}
+        </span>
+        <span class="task-board__row-count" data-test-row-count>{{t "views.app.board.rows.count" count=row.count}}</span>
+      </div>
+    {{/if}}
+    {{#unless rowCollapsed}}
     {{#each @statuses as |status|}}
       {{#let (includes status.name this.collapsedLanes) as |collapsed|}}
       <div class="task-board__lane {{if collapsed "task-board__lane--collapsed"}}" data-lane-name={{status.name}}>
-        <div class="task-board__cards" style={{if status.color (status-style status.name "--lane-color")}} data-field-lane-group={{@group}} data-field-milestone-id={{this.milestone.id}} data-field-status={{status.name}} data-issue-status-id={{status.id}}>
+        <div class="task-board__cards" style={{if status.color (status-style status.name "--lane-color")}} data-field-lane-group={{@group}} data-field-milestone-id={{this.milestone.id}} data-field-status={{status.name}} data-issue-status-id={{status.id}} data-row-field={{if this.hasRows row.field}} data-row-value={{if this.hasRows (if row.value row.value "")}}>
           <AccessControl @aclContext="issue.create">
             <button type="button" class="task-board__lane-add" data-lane-add={{status.name}} {{on "click" (fn this.showAddIssueDialog status.name)}}>
               <AppUi::Icon @name="plus" />
               <span>{{t "views.app.board.laneAdd"}} <span class="task-board__lane-add-status">{{status-label status.name}}</span></span>
             </button>
           </AccessControl>
-          {{#if (eq (call (fn this.getIssuesCountForStatus status.name)) 0)}}
+          {{#if (eq (call (fn this.countIssuesWithStatus row.issues status.name)) 0)}}
             <div class="task-board__empty" data-lane-empty={{status.name}}>
               <AppUi::Icon @name="inbox" />
               <span>{{t "views.app.board.noIssues"}}</span>
             </div>
           {{/if}}
-          <AppUi::TaskBoard::IssuesProvider @issues={{this.sortedIssues}} as |issues|>
+          <AppUi::TaskBoard::IssuesProvider @issues={{row.issues}} as |issues|>
             {{#each issues as |issue|}}
               {{#if (eq issue.status status.name)}}
                 {{#let (call (fn this.getBlockers issue)) as |blockers|}}
@@ -168,6 +187,9 @@
         </div>
       </div>
       {{/let}}
+    {{/each}}
+    {{/unless}}
+    {{/let}}
     {{/each}}
   </div>
 </div>
