@@ -1,0 +1,62 @@
+// Docs::LinkedDocs: the Linked docs list of the doc page's pane and phone sheet (aprom-5552). The add form on top,
+// then the outgoing links and the backlinks, one card per link.
+.docs-linked-docs {
+  display: flex;
+  flex-direction: column;
+  gap: var(--p4m-space-16);
+  padding: var(--p4m-space-12);
+}
+
+.docs-linked-docs__add {
+  display: flex;
+  flex-direction: column;
+  gap: var(--p4m-space-8);
+}
+
+.docs-linked-docs__add-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.docs-linked-docs__title {
+  color: var(--p4m-color-text-muted);
+  font-size: var(--p4m-font-size-sm);
+  font-weight: var(--p4m-font-weight-section);
+  margin: 0 0 var(--p4m-space-8);
+}
+
+.docs-linked-docs__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--p4m-space-8);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.docs-linked-doc {
+  background: var(--p4m-color-surface);
+  border: var(--p4m-border-width-1) solid var(--p4m-color-border);
+  border-radius: var(--p4m-radius-card);
+  display: flex;
+  flex-direction: column;
+  gap: var(--p4m-space-4);
+  padding: var(--p4m-space-8) var(--p4m-space-12);
+}
+
+.docs-linked-doc__head {
+  align-items: center;
+  display: flex;
+  gap: var(--p4m-space-6);
+  justify-content: space-between;
+}
+
+.docs-linked-doc__title {
+  overflow-wrap: anywhere;
+}
+
+.docs-linked-doc__project {
+  color: var(--p4m-color-text-muted);
+  font-size: var(--p4m-font-size-sm);
+  overflow-wrap: anywhere;
+}

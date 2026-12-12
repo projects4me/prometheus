@@ -1,0 +1,93 @@
+<div class="docs-linked-docs" data-test-docs-linked-docs {{on-insert this.load}} {{on-update @docId this.docChanged}}>
+  {{#if @canEdit}}
+    <form class="docs-linked-docs__add" data-test-docs-links-add {{on "submit" (prevent-default this.add)}}>
+      <FormFields::FieldRelate
+        @data-field="docs-links-doc"
+        @label={{t "components.docs.linkedDocs.doc"}}
+        @relateType="relate-simple"
+        @searchField="label"
+        @searchEnabled={{true}}
+        @search={{this.search}}
+        @selected={{this.picked}}
+        @placeholder={{t "components.docs.linkedDocs.docPlaceholder"}}
+        @onchange={{this.pick}}
+      />
+      <FormFields::FieldRelate
+        @data-field="docs-links-type"
+        @label={{t "components.docs.linkedDocs.type"}}
+        @relateType="relate-simple"
+        @searchField="label"
+        @options={{this.typeOptions}}
+        @selected={{this.selectedType}}
+        @onchange={{this.pickType}}
+      />
+      <div class="docs-linked-docs__add-actions">
+        <AppUi::Button type="submit" @variant="primary" @size="sm" @icon="link" disabled={{this.cannotAdd}} data-test-docs-links-add-button>{{t "components.docs.linkedDocs.add"}}</AppUi::Button>
+      </div>
+      {{#if this.addError}}
+        <AppUi::Callout @variant="danger" data-test-docs-links-add-error>{{this.addError}}</AppUi::Callout>
+      {{/if}}
+    </form>
+  {{/if}}
+  {{#if this.isLoading}}
+    <AppUi::Loader @message={{t "components.docs.linkedDocs.loading"}} />
+  {{else if this.loadFailed}}
+    <AppUi::ErrorState @message={{t "components.docs.linkedDocs.loadFailed"}} @onRetry={{this.load}} data-test-docs-links-error />
+  {{else if this.isEmpty}}
+    <AppUi::EmptyState @icon="link" @message={{t "components.docs.linkedDocs.empty"}} data-test-docs-links-empty />
+  {{else}}
+    {{#each (array (hash key="outgoing" rows=this.outgoing) (hash key="backlinks" rows=this.backlinks)) as |group|}}
+      {{#if group.rows.length}}
+        <section class="docs-linked-docs__group" data-test-docs-links-group={{group.key}}>
+          <h3 class="docs-linked-docs__title">{{t (concat "components.docs.linkedDocs.groups." group.key) count=group.rows.length}}</h3>
+          <ul class="docs-linked-docs__list">
+            {{#each group.rows key="id" as |row|}}
+              <li class="docs-linked-doc" data-test-docs-link={{row.doc.id}} data-test-docs-link-type={{row.type}}>
+                <div class="docs-linked-doc__head">
+                  <AppUi::Tag @variant={{if (eq row.type "references") "info" "default"}} data-test-docs-link-type-label>{{t (concat "components.docs.linkedDocs.types." row.type)}}</AppUi::Tag>
+                  {{#if (and @canEdit (eq group.key "outgoing"))}}
+                    <AppUi::Button
+                      @variant="ghost"
+                      @size="sm"
+                      @iconOnly={{true}}
+                      @icon="times"
+                      aria-label={{t "components.docs.linkedDocs.remove" title=row.doc.title}}
+                      title={{t "components.docs.linkedDocs.remove" title=row.doc.title}}
+                      @onClick={{fn this.askRemove row}}
+                      data-test-docs-link-remove={{row.doc.id}}
+                    />
+                  {{/if}}
+                </div>
+                {{#if row.project.shortCode}}
+                  <LinkTo @route="app.project.docs.doc" @models={{array (lowercase row.project.shortCode) row.doc.id}} class="docs-linked-doc__title" data-test-docs-link-title>{{row.doc.title}}</LinkTo>
+                {{else}}
+                  <span class="docs-linked-doc__title" data-test-docs-link-title>{{row.doc.title}}</span>
+                {{/if}}
+                <span class="docs-linked-doc__project" data-test-docs-link-project>{{row.project.name}}</span>
+              </li>
+            {{/each}}
+          </ul>
+        </section>
+      {{/if}}
+    {{/each}}
+  {{/if}}
+</div>
+
+{{#if this.removing}}
+  <AppUi::Modal
+    @size="sm"
+    @tone="danger"
+    @title="components.docs.linkedDocs.removeModal.title"
+    @text="components.docs.linkedDocs.removeModal.text"
+    @textParams={{hash title=this.removing.doc.title}}
+    @closeLabel="global.form.cancel"
+    @confirmLabel="components.docs.linkedDocs.removeModal.confirm"
+    @confirm={{this.confirmRemove}}
+    @onClose={{this.closeRemove}}
+    data-test-docs-links-remove-modal
+  >
+    {{#if this.removeError}}
+      <AppUi::Callout @variant="danger" data-test-docs-links-remove-error>{{this.removeError}}</AppUi::Callout>
+    {{/if}}
+  </AppUi::Modal>
+{{/if}}

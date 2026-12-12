@@ -11,8 +11,8 @@ import UnloadGuard from 'prometheus/utils/docs/unload-guard';
 import { deriveSaveStatus } from 'prometheus/utils/docs/save-status';
 
 /**
- * The page state kept in the URL: History open (`?history=1`), the History filter (`?versions=named`) and Review notes
- * open (`?notes=1`)
+ * The page state kept in the URL: History open (`?history=1`), the History filter (`?versions=named`), Review notes
+ * open (`?notes=1`) and Linked docs open (`?links=1`)
  *
  * @property URL_PARAMS
  * @type Object
@@ -22,7 +22,8 @@ export const URL_PARAMS = {
     versions: { default: 'all', type: 'string' },
     version: { default: '', type: 'string' },
     compare: { default: '', type: 'string' },
-    notes: { default: '', type: 'string' }
+    notes: { default: '', type: 'string' },
+    links: { default: '', type: 'string' }
 };
 
 /**
@@ -59,7 +60,7 @@ export default class AppProjectDocsDocController extends Controller {
 
     @controller('app.project.docs') docsController;
 
-    queryParams = ['history', 'versions', 'version', 'compare', 'notes'];
+    queryParams = ['history', 'versions', 'version', 'compare', 'notes', 'links'];
 
     /** '1' while the History pane is open */
     @tracked history = '';
@@ -78,6 +79,12 @@ export default class AppProjectDocsDocController extends Controller {
 
     /** '1' while the Review notes pane is open */
     @tracked notes = '';
+
+    /** '1' while the Linked docs pane is open */
+    @tracked links = '';
+
+    /** The count of links the Linked docs pane reports, null until it has loaded */
+    @tracked linkCount = null;
 
     /** The id of the note picked in the paper, shown selected in the Review notes list */
     @tracked selectedNoteId = null;
@@ -130,6 +137,16 @@ export default class AppProjectDocsDocController extends Controller {
     /** Whether the person may resolve and dismiss notes: the same rule as editing the body */
     get canActOnNotes() {
         return this.showEditor && this.canEditBody;
+    }
+
+    /** Whether the Linked docs pane is open */
+    get isLinksOpen() {
+        return this.links === '1';
+    }
+
+    /** Whether the person may add and remove the doc's links: Gaia authorizes a link by its source doc's `doc.update` */
+    get canEditLinks() {
+        return this.acl.checkAccess('doc.update');
     }
 
     /** Whether the Name this version modal is open */
@@ -489,7 +506,7 @@ export default class AppProjectDocsDocController extends Controller {
     @action
     toggleHistory() {
         // a phone shows one sheet at a time
-        this.urlState.set(this.isHistoryOpen ? { history: '' } : { history: '1', ...(this.viewport.isPhone ? { notes: '' } : {}) });
+        this.urlState.set(this.isHistoryOpen ? { history: '' } : { history: '1', ...(this.viewport.isPhone ? { notes: '', links: '' } : {}) });
     }
 
     @action
@@ -503,7 +520,36 @@ export default class AppProjectDocsDocController extends Controller {
 
     @action
     openNotes() {
-        this.urlState.set({ notes: '1', ...(this.viewport.isPhone ? { history: '', version: '', compare: '' } : {}) });
+        this.urlState.set({ notes: '1', ...(this.viewport.isPhone ? { history: '', version: '', compare: '', links: '' } : {}) });
+    }
+
+    @action
+    toggleLinks() {
+        if (this.isLinksOpen) {
+            this.closeLinks();
+        } else {
+            // a phone shows one sheet at a time
+            this.urlState.set({ links: '1', ...(this.viewport.isPhone ? { history: '', version: '', compare: '', notes: '' } : {}) });
+        }
+    }
+
+    @action
+    closeLinks() {
+        this.urlState.set({ links: '' });
+    }
+
+    /**
+     * The Linked docs pane loaded: its count shows on the button and the pane
+     *
+     * @method linksLoaded
+     * @param {Number} count
+     */
+    @action
+    linksLoaded(count) {
+        if (this.isDestroying || this.isDestroyed) {
+            return;
+        }
+        this.linkCount = count;
     }
 
     @action

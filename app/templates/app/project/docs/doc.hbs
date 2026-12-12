@@ -36,6 +36,7 @@
       {{#if this.canSeeNotes}}
         <AppUi::Button @variant="ghost" @size="sm" @icon="comment-o" aria-pressed={{if this.isNotesOpen "true" "false"}} @onClick={{this.toggleNotes}} data-test-docs-notes-toggle>{{t "views.app.docs.doc.notes.button" count=(or this.notesCount 0)}}</AppUi::Button>
       {{/if}}
+      <AppUi::Button @variant="ghost" @size="sm" @icon="link" aria-pressed={{if this.isLinksOpen "true" "false"}} @onClick={{this.toggleLinks}} data-test-docs-links-toggle>{{t "views.app.docs.doc.links.button" count=(or this.linkCount 0)}}</AppUi::Button>
       <AccessControl @aclContext="doc.read">
         <AppUi::Button @variant="ghost" @size="sm" @iconOnly={{true}} @icon="ellipsis-v" aria-label={{t "views.app.docs.doc.pageActions"}} title={{t "views.app.docs.doc.pageActions"}} @onClick={{this.openSettings}} data-test-docs-page-actions />
       </AccessControl>
@@ -116,6 +117,13 @@
             </:body>
           </split.pane>
         {{/if}}
+        {{#if (and this.isLinksOpen (not this.viewport.isPhone))}}
+          <split.pane @key="links" @label={{t "views.app.docs.doc.links.title"}} @icon="link" @count={{this.linkCount}} @width={{320}} @minWidth={{260}} @maxWidth={{480}} data-test-docs-links>
+            <:body>
+              <Docs::LinkedDocs @docId={{this.doc.id}} @canEdit={{this.canEditLinks}} @onLoaded={{this.linksLoaded}} />
+            </:body>
+          </split.pane>
+        {{/if}}
       </AppUi::SplitView>
     </div>
     {{#if (and this.isHistoryOpen this.viewport.isPhone)}}
@@ -131,6 +139,11 @@
     {{#if (and this.isNotesOpen this.viewport.isPhone)}}
       <AppUi::Modal @title="views.app.docs.doc.notes.title" @size="lg" @closeLabel="global.form.close" @onClose={{this.closeNotes}} data-test-docs-notes-sheet>
         <Docs::ReviewNotes @groups={{this.docNotes.groups}} @selectedId={{this.selectedNoteId}} @canAct={{this.canActOnNotes}} @onResolve={{this.resolveNote}} @onDismiss={{this.dismissNote}} @onShow={{this.showNote}} />
+      </AppUi::Modal>
+    {{/if}}
+    {{#if (and this.isLinksOpen this.viewport.isPhone)}}
+      <AppUi::Modal @title="views.app.docs.doc.links.title" @size="lg" @closeLabel="global.form.close" @onClose={{this.closeLinks}} data-test-docs-links-sheet>
+        <Docs::LinkedDocs @docId={{this.doc.id}} @canEdit={{this.canEditLinks}} @onLoaded={{this.linksLoaded}} />
       </AppUi::Modal>
     {{/if}}
   {{/if}}
