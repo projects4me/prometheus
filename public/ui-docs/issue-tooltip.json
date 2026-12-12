@@ -1,0 +1,20 @@
+{
+  "name": "Issue::Tooltip",
+  "component": "issue/tooltip",
+  "doc": "issue-tooltip.md",
+  "description": "The issue card shown in a tooltip: number, status, priority, type, subject, assignee, dates, milestone, time, links and who modified it. The Time row needs timeTotals and the Links section needs links.",
+  "arguments": {
+    "issue": { "type": "object", "required": true, "description": "The issue to show" },
+    "timeTotals": { "type": "object", "required": false, "description": "A Map of issue id to { spent, estimated } minutes; without it the Time row is left out" },
+    "links": { "type": "object", "required": false, "description": "An IssueLinkLookup; without it the Links section is left out" },
+    "schedule": { "type": "object", "required": false, "description": "The chart's schedule, for the conflict line" },
+    "issues": { "type": "array", "required": false, "description": "All issues, to resolve parent and children" }
+  },
+  "events": {},
+  "blocks": {},
+  "variants": [
+    { "name": "full", "description": "With time and links", "arguments": ["issue", "timeTotals", "links", "issues"] },
+    { "name": "without time", "description": "No Time row", "arguments": ["issue", "links", "issues"] },
+    { "name": "without links", "description": "No Links section", "arguments": ["issue", "timeTotals"] }
+  ]
+}

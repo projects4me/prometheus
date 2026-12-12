@@ -5,7 +5,7 @@
 | | |
 |---|---|
 | Route | `app.project.gantt` (`/app/project/:shortcode/gantt`), from `app/router.js`; query params `query`, `searchId`, `issue` |
-| Today | `app/templates/app/project/gantt.hbs`: `AppUi::GanttChart` (`gantt-chart/` children: `GanttBar`, `GanttRow`, `TaskRow`, `TimelineHeader`, `DependencyLayer`, `IssueList`, `IssueDetailsPanel`, `SelectionBar`, `BarTooltip`, `GridResizer`), `SavedSearch::CompactBar`, `AppUi::GanttChart::LinkTypePicker`, `Issue::LinkIssueModal`, `AppUi::GanttChart::EditSheet`; controller `app/controllers/app/project/gantt.js`, route `app/routes/app/project/gantt.js` |
+| Today | `app/templates/app/project/gantt.hbs`: `AppUi::GanttChart` (`gantt-chart/` children: `GanttBar`, `GanttRow`, `TaskRow`, `TimelineHeader`, `DependencyLayer`, `IssueList`, `IssueDetailsPanel`, `SelectionBar`, `Issue::Tooltip`, `GridResizer`), `SavedSearch::CompactBar`, `AppUi::GanttChart::LinkTypePicker`, `Issue::LinkIssueModal`, `AppUi::GanttChart::EditSheet`; controller `app/controllers/app/project/gantt.js`, route `app/routes/app/project/gantt.js` |
 | Page pattern | timeline, with the issue quick view floating over the right side |
 | Change | layout change |
 

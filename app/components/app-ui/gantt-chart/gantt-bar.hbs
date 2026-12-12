@@ -18,7 +18,7 @@
   aria-describedby={{if this.isKeyboardOperable (concat "gantt-bar-hint-" @issue.id)}}
   data-test-gantt-bar
   data-test-gantt-link-target={{if this.isLinkTarget "true"}}
-  {{initialize-tooltip contentElement=@tooltipElement interactive=true theme="gantt-issue-tooltip"}}
+  {{initialize-tooltip contentElement=@tooltipElement interactive=true theme="issue-tooltip"}}
 >
   {{#if this.hasProgress}}
     <span class="gantt-bar-fill" style={{this.progressStyle}} data-test-gantt-bar-fill></span>

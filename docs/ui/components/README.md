@@ -93,6 +93,7 @@ Build screens only from these. If a screen needs something none of them does, as
 | [Task board card](task-board-card.md) | `AppUi::TaskBoard::Milestones (card)` | Restyle + new options |
 | [Task board Move](task-board-move-issue.md) | `AppUi::TaskBoard::MoveIssue` | None (documented) |
 | [Issue quick create modal](issue-quick-create-modal.md) | `Issue::QuickCreateModal` | None (extracted as-is) |
+| [Issue tooltip](issue-tooltip.md) | `Issue::Tooltip` | None (extracted as-is) |
 | [Issue quick view](issue-quick-view.md) | `Issue::QuickView (generalises GanttChart::IssueDetailsPanel)` | New component |
 | [Gantt bar](gantt-bar.md) | `AppUi::GanttChart::GanttBar` | Restyle |
 | [Calendar month grid](calendar-month.md) | `AppUi::Calendar::Month` | New component |

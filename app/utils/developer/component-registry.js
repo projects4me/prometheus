@@ -390,6 +390,17 @@ export const ENTRIES = [
         demo: 'developer/demos/issue-quick-create-modal',
         doc: 'issue-quick-create-modal.md',
         variants: ['saves', 'error']
+    },
+    {
+        name: 'issue-tooltip',
+        label: 'Issue tooltip',
+        group: 'Overlays',
+        status: 'experimental',
+        summary: 'Issue::Tooltip, the issue card shown on hover: number, status, priority, type, subject, assignee, dates, milestone, time, links and last modified. The Time row shows with @timeTotals, the Links section with @links. Used with the tooltip theme issue-tooltip.',
+        usedIn: [{ label: 'Gantt' }],
+        demo: 'developer/demos/issue-tooltip',
+        doc: 'issue-tooltip.md',
+        variants: ['full', 'without time', 'without links']
     }
 ];
 
