@@ -4,10 +4,10 @@
   </div>
   <div class="quick-list__toolbar-menus">
     {{#if this.hasGroupOptions}}
-      <AppUi::Dropdown class="quick-list__toolbar-group">
+      <AppUi::Dropdown class="quick-list__toolbar-group" @title={{this.groupTitle}}>
         <:button>
           <AppUi::Icon @name="object-group" />
-          <span>{{t "components.quickList.toolbar.groupBy"}}{{#if this.groupLabel}}: {{this.groupLabel}}{{/if}}</span>
+          <span class="quick-list__toolbar-label">{{this.groupTitle}}</span>
         </:button>
         <:content>
           {{#each @groupOptions as |option|}}
@@ -25,10 +25,10 @@
       </AppUi::Dropdown>
     {{/if}}
     {{#if this.hasSortOptions}}
-      <AppUi::Dropdown class="quick-list__toolbar-sort">
+      <AppUi::Dropdown class="quick-list__toolbar-sort" @title={{this.sortTitle}}>
         <:button>
           <AppUi::Icon @name={{this.orderIcon}} />
-          <span>{{t "components.quickList.toolbar.sortBy"}}{{#if this.sortLabel}}: {{this.sortLabel}}{{/if}}</span>
+          <span class="quick-list__toolbar-label">{{this.sortTitle}}</span>
         </:button>
         <:content>
           {{#each @sortOptions as |option|}}
