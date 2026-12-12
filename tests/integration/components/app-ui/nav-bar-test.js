@@ -125,6 +125,8 @@ module('Integration | Component | nav-bar', function (hooks) {
             .hasAttribute('href', 'https://github.com/projects4me/prometheus/issues')
             .hasAttribute('target', '_blank')
             .hasAttribute('rel', 'noopener noreferrer');
+        // The page footer is hidden on phones: the drawer's copy must not carry its class.
+        assert.dom('[data-test-nav-bar-legal] .app-layouts-application-footer, [data-test-nav-bar-legal] [data-test-application-footer]').doesNotExist();
         // Hidden above the phone breakpoint, shown at or below it (the test container is wider than 600px).
         const legal = this.element.querySelector('[data-test-nav-bar-legal]');
         assert.strictEqual(getComputedStyle(legal).display, window.innerWidth <= 600 ? 'flex' : 'none');

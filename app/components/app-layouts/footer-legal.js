@@ -5,20 +5,20 @@
 import Component from '@glimmer/component';
 
 /**
- * The application footer under the page container: the copyright on the left and the Report an issue link on the
- * right (docs/ui/design-system.md §5).
+ * The copyright line and the Report an issue link. Shared by the application footer and the bottom of the phone
+ * drawer, so the strings and the URL live in one place.
  *
- * @class AppLayoutsApplicationFooterComponent
+ * @class AppLayoutsFooterLegalComponent
  * @namespace Prometheus.Components
  * @extends Ember.Component
  * @author Rana Nouman <ranamnouman@gmail.com>
  */
-export default class AppLayoutsApplicationFooterComponent extends Component {
+export default class AppLayoutsFooterLegalComponent extends Component {
 	/**
 	 * This property returns the current year.
 	 *
 	 * @property currentYear
-	 * @for AppLayoutsApplicationFooterComponent
+	 * @for AppLayoutsFooterLegalComponent
 	 */
 	get currentYear() {
 		let currentYear = new Date().getFullYear();
