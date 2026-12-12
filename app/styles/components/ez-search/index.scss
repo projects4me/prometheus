@@ -3,8 +3,9 @@
  */
 
 // EzSearch (Phase 4, docs/ui/components/search-and-filters.md): the toolbar of saved searches, the query bar, the
-// builder toggle and Search / Clear; the builder opens below it. Below 768px the bar takes the first row and the
-// buttons wrap beneath. In a narrow box (`--narrow`, set from the component's own width) the buttons show icons only.
+// builder toggle and Search / Clear; the builder opens below it. In a narrow box (`--narrow`, set from the
+// component's own width) the toolbar is one row of square --p4m-tap controls (saved searches, the field, builder,
+// Search) and Clear is an icon inside the field.
 .ez-search {
   min-width: 0;
 }
@@ -13,29 +14,17 @@
   display: flex;
   align-items: flex-start;
   gap: var(--p4m-space-8);
-
-  @media (max-width: 767px) {
-    flex-wrap: wrap;
-  }
 }
 
 .ez-search__field {
   flex: 1 1 auto;
   min-width: 0;
-
-  @media (max-width: 767px) {
-    order: -1;
-    flex-basis: 100%;
-  }
+  position: relative;
 }
 
 .ez-search__actions {
   display: flex;
   gap: var(--p4m-space-8);
-
-  @media (max-width: 767px) {
-    margin-left: auto;
-  }
 }
 
 // The Saved Searches button comes first: its menu lines up with the button's left edge (@align="start"). Long
@@ -64,11 +53,9 @@
   white-space: nowrap;
 }
 
-// Labels shown from 768px up (the phone shows the icon alone).
-.ez-search__wide-only {
-  @media (max-width: 767px) {
-    display: none;
-  }
+// Labels shown in the wide box only.
+.ez-search--narrow .ez-search__wide-only {
+  display: none;
 }
 
 .ez-search__builder.is-active {
@@ -85,12 +72,10 @@
   display: flex;
   justify-content: flex-end;
   margin-top: var(--p4m-space-8);
+}
 
-  @media (max-width: 767px) {
-    .btn {
-      width: 100%;
-    }
-  }
+.ez-search--narrow .ez-search__save .app-ui-button {
+  width: 100%;
 }
 
 // A message under the bar (an unparsed stored query): danger text, wraps anywhere.
@@ -101,21 +86,47 @@
   overflow-wrap: anywhere;
 }
 
-// Narrow box: icon-only buttons, the input keeps its room.
+// Narrow box: one row, every control a square at the field's height, centred; the input keeps the rest.
 .ez-search--narrow .ez-search__toolbar {
+  align-items: center;
   gap: var(--p4m-space-4);
 
   .ez-search__field {
-    flex: 1 1 16rem;
-    min-width: 16rem;
+    flex: 1 1 0;
+    min-width: 0;
   }
 
-  .ez-search__actions {
-    gap: var(--p4m-space-4);
+  .ez-search__saved .app-ui-button,
+  .ez-search__builder,
+  .ez-search__actions .app-ui-button {
+    box-sizing: border-box;
+    width: var(--p4m-tap);
+    min-width: var(--p4m-tap);
+    height: var(--p4m-tap);
+    min-height: var(--p4m-tap);
+    padding: 0;
   }
+}
 
-  .btn {
-    padding-left: var(--p4m-space-8);
-    padding-right: var(--p4m-space-8);
-  }
+// Clear inside the field: an icon-only × at the end, above the overlay; the text leaves room for it.
+.ez-search__field-clear {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: var(--p4m-z-local-3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--p4m-tap);
+  height: var(--p4m-tap);
+  padding: 0;
+  background: transparent;
+  border: 0;
+  color: var(--p4m-color-text-muted);
+  cursor: pointer;
+}
+
+.ez-search--narrow .ez-search__field:has(.ez-search__field-clear) .ez-search-bar__overlay,
+.ez-search--narrow .ez-search__field:has(.ez-search__field-clear) input {
+  padding-right: var(--p4m-tap);
 }
