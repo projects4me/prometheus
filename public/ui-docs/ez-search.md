@@ -6,7 +6,7 @@ ezSearch is the search bar and visual query builder of the lists. One query tree
 
 - **EzSearch**: the full toolbar with the saved-search menu, the bar, Apply and the builder.
 - **EzSearchCompact (multi-row)**: the same controls in a compact block, used where space is short.
-- **EzSearchCompact (linear)**: `@linear={{true}}`, one row with icon-only saved searches, used in the Task Board header.
+- **EzSearchCompact (linear)**: `@linear={{true}}`, one centre-aligned row of 36px controls at every width (Filter, Search and Clear are icon squares); the saved trigger shows the saved name when the box is not narrow. Used in the Task Board header.
 
 Used in the Issue, Project, Idea, Gantt and Task Board screens, and on the Agent and Workflow lists.
 

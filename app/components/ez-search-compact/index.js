@@ -43,13 +43,23 @@ export default class EzSearchCompactComponent extends EzSearchBase {
     }
 
     /**
+     * Whether the controls are one centre-aligned row of 36px controls: the linear layout at every width, and narrow mode.
+     *
+     * @property isOneRow
+     * @type Boolean
+     */
+    get isOneRow() {
+        return Boolean(this.args.linear) || this.isNarrow;
+    }
+
+    /**
      * Whether the Filter label is visually hidden: in the linear layout and in narrow mode.
      *
      * @property hideLabels
      * @type Boolean
      */
     get hideLabels() {
-        return Boolean(this.args.linear) || this.isNarrow;
+        return this.isOneRow;
     }
 
     /**

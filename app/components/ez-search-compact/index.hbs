@@ -63,7 +63,7 @@
         @onErrors={{this.onBarErrors}}
         @onRun={{this.apply}}
         @placeholder={{t "global.form.search"}}
-        @menuAnchor={{if this.isNarrow ".ez-search-compact__row" ".ez-search-compact"}}
+        @menuAnchor={{if this.isOneRow ".ez-search-compact__row" ".ez-search-compact"}}
       />
     {{/each}}
     {{#each this.storedMessages as |message|}}
@@ -75,6 +75,7 @@
     type="button"
     class="app-ui-button app-ui-button--default app-ui-button--sm ez-search-compact__filter"
     title={{t "components.ezSearchCompact.filter"}}
+    aria-label={{t "components.ezSearchCompact.filter"}}
     data-ez-builder-toggle
     {{on "click" this.openFilter}}
   >

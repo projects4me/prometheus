@@ -103,31 +103,8 @@
 }
 
 .ez-search-compact--linear {
-  row-gap: 0;
-
-  .ez-search-compact__saved {
-    grid-row: 1;
-    grid-column: 1;
-    margin-right: var(--p4m-space-8);
-  }
-
   .ez-search-compact__saved-name {
     max-width: 10rem;
-  }
-
-  .ez-search-compact__bar {
-    grid-row: 1;
-    grid-column: 2;
-  }
-
-  .ez-search-compact__filter {
-    grid-row: 1;
-    grid-column: 3;
-    margin-left: var(--p4m-space-8);
-  }
-
-  .ez-search-compact__actions {
-    grid-column: 4;
   }
 }
 
@@ -139,9 +116,10 @@
   overflow-wrap: anywhere;
 }
 
-// Narrow box, both layouts: one centre-aligned row of 36px-high controls (saved trigger: icon + caret, at least 36px wide; Filter, Search, Clear: 36px squares)
-// around a 36px input that takes the rest; the chips stay below. An approved exception to the 44px tap rule.
-.ez-search-compact--narrow {
+// Narrow box (both layouts) and the linear layout at every width: one centre-aligned row of 36px-high controls (saved trigger: icon + caret, at least 36px wide; Filter, Search, Clear: 36px squares)
+// around a 36px input that takes the rest; the chips stay below (the linear layout has none). In the linear layout that is not narrow, the saved trigger also shows the saved name. An approved exception to the 44px tap rule.
+.ez-search-compact--narrow,
+.ez-search-compact--linear {
   --ez-search-control: 3.6rem;
 
   display: block;
