@@ -3,6 +3,7 @@
  */
 
 import App from "prometheus/routes/app";
+import { getOwner } from '@ember/owner';
 import { hashSettled } from 'rsvp';
 import extractHashSettled from 'prometheus/utils/rsvp/extract-hash-settled';
 
@@ -19,6 +20,32 @@ import { pushRecords } from 'prometheus/utils/array/record-list';
  * @author Hammad Hassan <gollomer@gmail.com>
  */
 export default class PageRoute extends App {
+    /**
+     * Loads the browser when it was not loaded yet (after a visit to the create or management page)
+     *
+     * @method beforeModel
+     * @returns {Promise}
+     * @protected
+     */
+    async beforeModel(transition) {
+        await super.beforeModel(transition);
+        return getOwner(this).lookup('route:app.user').ensureBrowser();
+    }
+
+    /**
+     * Clears the open user in the browser when the page is left
+     *
+     * @method resetController
+     * @param {Controller} controller
+     * @param {Boolean} isExiting
+     * @protected
+     */
+    resetController(controller, isExiting) {
+        if (isExiting) {
+            this.controllerFor('app.user').selectedUserId = null;
+        }
+    }
+
     model(params) {
         Logger.debug('+Prometheus.Routes.App.User::model()');
         let _self = this;
@@ -83,6 +110,7 @@ export default class PageRoute extends App {
         pushRecords(user.qualifications, qualifications);
 
         controller.set('model', user);
+        this.controllerFor('app.user').selectedUserId = String(user.id);
         this.breadcrumb.setTitle(this.routeName, user.get('name'));
 
         Logger.debug('-Prometheus.Routes.App.User::setupController()');

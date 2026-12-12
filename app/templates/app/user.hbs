@@ -1,0 +1,104 @@
+{{#if this.isBrowserRoute}}
+  <div class="users">
+    <AppUi::PageHead @title={{t "global.module.plural.user"}} />
+    <div class="users-split" data-user-split>
+      <AppUi::SplitView @storageKey="app.user" @flush={{true}} as |split|>
+        <split.pane @key="list" @label={{t "global.module.plural.user"}} @icon="users" @width={{340}} @minWidth={{280}} @maxWidth={{520}} data-user-list-pane>
+          <:body>
+            <QuickList
+              @title={{t "global.module.plural.user"}}
+              @items={{this.listedUsers}}
+              @hasNext={{this.hasNext}}
+              @isLoading={{this.isListLoading}}
+              @error={{this.listError}}
+              @onRetry={{this.reloadList}}
+              @activeId={{this.selectedUserId}}
+              @page={{this.page}}
+              @limit={{this.pageSize}}
+              @onPage={{this.changePage}}
+              @sortOptions={{this.sortOptions}}
+              @sort={{this.sort}}
+              @order={{this.listOrder}}
+              @onSort={{this.sortList}}
+              @groupOptions={{this.groupOptions}}
+              @groupBy={{this.group}}
+              @onGroup={{this.groupList}}
+              @embedded={{true}}
+              class="user-browser"
+              data-user-browser
+            >
+              <:search>
+                {{#if this.querySchema}}
+                  <div class="user-search" data-user-search>
+                    <EzSearchCompact
+                      @schema={{this.querySchema}}
+                      @query={{this.query}}
+                      @savedSearches={{this.ezSavedSearches}}
+                      @activeSavedSearchId={{this.searchId}}
+                      @onSavedSearchChange={{this.selectSavedSearch}}
+                      @onApply={{this.applyQuery}}
+                      @onSave={{this.showEzSaveSearchDialog}}
+                      @onUpdateSavedSearch={{this.updateEzSavedSearch}}
+                      @aclContext="user.read"
+                    />
+                  </div>
+                {{/if}}
+              </:search>
+              <:item as |user Item|>
+                {{#let (get this.rowsById user.id) as |row|}}
+                  <Item @route="app.user.page" @model={{user.id}} class="user-row" data-user={{user.id}}>
+                    <:leading>
+                      <AppUi::Avatar @user={{user}} @size="m" />
+                    </:leading>
+                    <:primary>
+                      <span class="user-row__name" data-user-field="name">{{user.name}}</span>
+                    </:primary>
+                    <:secondary>
+                      <AccessControl @aclContext="user.email.read">
+                        <div class="user-row__email" data-user-field="email">{{user.email}}</div>
+                      </AccessControl>
+                      <div class="user-row__footer">
+                        <AppUi::Tag @variant={{row.statusVariant}} data-user-field="account-status">
+                          {{#if (eq row.status "none")}}—{{else}}{{t (concat "views.app.user.accountStatus." row.status)}}{{/if}}
+                        </AppUi::Tag>
+                        <span class="user-row__activity" data-user-field="last-activity-at">
+                          {{#if user.lastActivityAt}}
+                            {{#let (format-date-time date=user.lastActivityAt humanize=true) as |ago|}}{{ago}}{{/let}}
+                          {{else}}
+                            {{t "views.app.user.browser.noActivity"}}
+                          {{/if}}
+                        </span>
+                      </div>
+                    </:secondary>
+                  </Item>
+                {{/let}}
+              </:item>
+            </QuickList>
+
+            {{#if this.saveSearchDialog}}
+              <AppUi::Modal @title="global.form.savesearch" @confirmLabel="global.form.save" @closeLabel="global.form.cancel" @confirm={{this.saveEzSearch}} @onClose={{this.removeSaveSearchDialog}}>
+                <div class="ember-view">
+                  <label>{{t "views.app.issue.list.savedsearch.query"}}</label>
+                  <span data-save-search-query>{{this.saveSearchQuery}}</span>
+                </div>
+
+                <FormFields::FieldText
+                  @placeholder={{t "views.app.issue.list.savedsearch.inputname"}}
+                  @label={{t "views.app.issue.list.savedsearch.name"}}
+                  @value={{this.newSavedsearch.name}}
+                />
+              </AppUi::Modal>
+            {{/if}}
+          </:body>
+        </split.pane>
+        <split.pane @key="detail" @label={{t "views.app.user.browser.title"}} @side={{false}} @expandable={{false}} data-user-detail-pane>
+          <:body>
+            {{outlet}}
+          </:body>
+        </split.pane>
+      </AppUi::SplitView>
+    </div>
+  </div>
+{{else}}
+  {{outlet}}
+{{/if}}
