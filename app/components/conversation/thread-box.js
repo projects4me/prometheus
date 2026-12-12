@@ -35,6 +35,8 @@ export default class ConversationThreadBoxComponent extends AppComponent {
 
     @service acl;
 
+    @service viewport;
+
     /**
      * Guards against a second delete while one is pending
      *

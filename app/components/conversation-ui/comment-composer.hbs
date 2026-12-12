@@ -8,8 +8,10 @@
   />
 {{/each}}
 <div class="conversation-ui-comment-composer" ...attributes>
-  <form class="conversation-ui-comment-composer__form" action="#" method="post">
-    <AppUi::Avatar @user={{this.currentUser.user}} @size="s" />
+  <form class="conversation-ui-comment-composer__form {{if @compact 'conversation-ui-comment-composer__form--compact'}}" action="#" method="post">
+    {{#unless @compact}}
+      <AppUi::Avatar @user={{this.currentUser.user}} @size="s" />
+    {{/unless}}
     <div class="conversation-ui-comment-composer__field" data-field={{@dataField}}>
       <ConversationUi::MessageBox
         @usersList={{@usersList}}
@@ -18,6 +20,7 @@
         @placeholder={{@placeholder}}
         @clearEvent={{this.clearEvent}}
         @save={{this.post}}
+        @compact={{@compact}}
       />
     </div>
   </form>

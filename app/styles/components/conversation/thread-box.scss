@@ -158,3 +158,8 @@
 .edit-thread-form__field {
   margin-bottom: var(--p4m-space-15);
 }
+
+// On phones the reply box sits flush on the tab bar, with no gap.
+body:has(.app-layouts-phone-tab-bar) .thread-box__composer {
+  bottom: calc(var(--p4m-shell-tab-bar-height) + var(--p4m-border-width-1) + env(safe-area-inset-bottom, 0px));
+}

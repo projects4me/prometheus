@@ -1,20 +1,38 @@
 <div class="conversation-ui-message-box">
-<AppUi::Editor
+  <AppUi::Editor
+    @compact={{@compact}}
     @usersList={{@usersList}}
     @issueSearch={{@issueSearch}}
     @onChange={{this.setContent}}
     @onSubmit={{this.handleKeyboardSubmit}}
     @placeholder={{@placeholder}}
     @clearEvent={{@clearEvent}}
-/>
-<div class="conversation-ui-message-box__actions">
-  <AppUi::Button 
-    type="button" 
-    @variant="primary"
-    @content={{this.comment}}
-    @onClick={{fn @save @entity this.comment this.mentionedIssues}}
-    @disableOnEmpty={{true}}>
-    {{t "views.app.conversation.post"}}
-  </AppUi::Button>
-</div>
+  >
+    <:actions>
+      <AppUi::Button
+        type="button"
+        @variant="primary"
+        @size="sm"
+        @iconOnly={{true}}
+        @icon="paper-plane"
+        @content={{this.comment}}
+        @onClick={{fn @save @entity this.comment this.mentionedIssues}}
+        @disableOnEmpty={{true}}
+        aria-label={{t "views.app.conversation.post"}}
+        data-btn="post-comment"
+      />
+    </:actions>
+  </AppUi::Editor>
+  {{#unless @compact}}
+    <div class="conversation-ui-message-box__actions">
+      <AppUi::Button
+        type="button"
+        @variant="primary"
+        @content={{this.comment}}
+        @onClick={{fn @save @entity this.comment this.mentionedIssues}}
+        @disableOnEmpty={{true}}>
+        {{t "views.app.conversation.post"}}
+      </AppUi::Button>
+    </div>
+  {{/unless}}
 </div>
