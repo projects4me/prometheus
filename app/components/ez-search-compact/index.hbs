@@ -1,8 +1,20 @@
 {{! Projects4Me Copyright (c) 2017. Licensing : http://legal.projects4.me/LICENSE.txt. Do not remove this line }}
-<div class="ez-search-compact {{if @linear 'ez-search-compact--linear'}}" data-ez-search-compact {{did-update this.onActiveChange @activeSavedSearchId @savedSearches}} ...attributes>
+<div class="ez-search-compact {{if @linear 'ez-search-compact--linear'}} {{if this.isNarrow 'ez-search-compact--narrow'}}" data-ez-search-compact {{observe-width this.onWidth}} {{did-update this.onActiveChange @activeSavedSearchId @savedSearches}} ...attributes>
+  <div class="ez-search-compact__row">
   <div class="ez-search-compact__saved" data-ez-saved>
     <AppUi::Dropdown @align="start" @isPrimary={{if this.pickedSearch true false}}>
       <:button>
+        {{#if this.isNarrow}}
+          <AppUi::Icon @name={{if this.pickedSearch "bookmark" "bookmark-o"}} title={{this.savedTitle}} data-ez-saved-icon />
+          {{#if this.pickedSearch}}
+            <span class="sr-only" data-ez-saved-name>{{this.pickedSearch.name}}</span>
+            {{#if this.isEdited}}
+              <span class="sr-only" data-ez-saved-edited>&middot; {{t "components.ezSearch.savedSearch.edited"}}</span>
+            {{/if}}
+          {{else}}
+            <span class="sr-only">{{this.savedTitle}}</span>
+          {{/if}}
+        {{else}}
         <AppUi::Icon @name={{if this.pickedSearch "bookmark" "bookmark-o"}} />
         {{#if this.pickedSearch}}
           <span class="ez-search-compact__saved-name" title={{this.pickedSearch.name}} data-ez-saved-name>{{this.pickedSearch.name}}</span>
@@ -11,6 +23,7 @@
           {{/if}}
         {{else}}
           <span class={{if @linear "sr-only"}}>{{t "components.ezSearchCompact.saved"}}</span>
+        {{/if}}
         {{/if}}
       </:button>
       <:content>
@@ -50,7 +63,7 @@
         @onErrors={{this.onBarErrors}}
         @onRun={{this.apply}}
         @placeholder={{t "global.form.search"}}
-        @menuAnchor=".ez-search-compact"
+        @menuAnchor={{if this.isNarrow ".ez-search-compact__row" ".ez-search-compact"}}
       />
     {{/each}}
     {{#each this.storedMessages as |message|}}
@@ -66,13 +79,15 @@
     {{on "click" this.openFilter}}
   >
     <AppUi::Icon @name="sliders" />
-    <span class={{if @linear "sr-only"}}>{{t "components.ezSearchCompact.filter"}}</span>
+    <span class={{if this.hideLabels "sr-only"}}>{{t "components.ezSearchCompact.filter"}}</span>
     {{#if this.conditionCount}}
       <span class="ez-search-compact__filter-count" data-ez-filter-count>{{this.conditionCount}}</span>
     {{/if}}
   </button>
 
   <EzSearchCompact::Actions @onSearch={{this.apply}} @onClear={{this.clear}} @aclContext={{@aclContext}} @disabled={{this.hasErrors}} />
+
+  </div>
 
   {{#unless @linear}}
     <div class="ez-search-compact__chips">

@@ -270,4 +270,51 @@ module('Integration | Component | ez-search-compact', function (hooks) {
         await chooseOptionAt(OPERATOR, 1);
         assert.dom(OPERATOR).includesText(second);
     });
+    module('narrow mode', function () {
+        async function showNarrow(context, linear) {
+            context.linear = linear;
+            context.query = DONE;
+            await render(hbs`<EzSearchCompact @schema={{this.schema}} @query={{this.query}} @savedSearches={{this.saved}}
+              @activeSavedSearchId="s1" @onApply={{this.onApply}} @aclContext="issue.read" @linear={{this.linear}} @narrow={{true}} />`);
+        }
+
+        [false, true].forEach((linear) => {
+            test(`narrow (${linear ? 'linear' : 'multi-row'}): icons only, one row of 36px controls, count kept`, async function (assert) {
+                await showNarrow(this, linear);
+
+                assert.dom('[data-ez-search-compact]').hasClass('ez-search-compact--narrow');
+                assert.dom('[data-ez-saved-name]').hasClass('sr-only', 'the saved name is for screen readers only');
+                assert.dom('[data-ez-saved-icon]').hasAttribute('title', 'Done ones');
+                assert.dom('[data-ez-saved] .sr-only').hasText('Done ones');
+                assert.dom('[data-ez-builder-toggle] .sr-only').exists('the Filter label is for screen readers only');
+                assert.dom('[data-ez-filter-count]').hasText('1');
+                assert.dom('[data-ez-search-apply]').hasAttribute('aria-label');
+                assert.dom('[data-ez-search-clear]').hasAttribute('aria-label');
+
+                // offsetWidth/offsetHeight ignore the test container's scale transform.
+                let controls = [
+                    '[data-ez-saved] .app-ui-button',
+                    '[data-ez-builder-toggle]',
+                    '[data-ez-search-apply]',
+                    '[data-ez-search-clear]',
+                ].map((selector) => this.element.querySelector(selector));
+                controls.forEach((el) => {
+                    assert.strictEqual(el.offsetWidth, 36, 'a 36px wide control');
+                    assert.strictEqual(el.offsetHeight, 36, 'a 36px high control');
+                });
+                let tops = controls.map((el) => el.getBoundingClientRect().top);
+                assert.ok(Math.max(...tops) - Math.min(...tops) < 1, 'the controls share one row');
+            });
+        });
+
+        test('wide keeps the labels and the saved name', async function (assert) {
+            this.query = DONE;
+            await render(hbs`<EzSearchCompact @schema={{this.schema}} @query={{this.query}} @savedSearches={{this.saved}}
+              @activeSavedSearchId="s1" @aclContext="issue.read" @narrow={{false}} />`);
+
+            assert.dom('[data-ez-search-compact]').doesNotHaveClass('ez-search-compact--narrow');
+            assert.dom('[data-ez-saved-name]').hasText('Done ones');
+            assert.dom('[data-ez-builder-toggle] .sr-only').doesNotExist();
+        });
+    });
 });
