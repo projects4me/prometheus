@@ -1,7 +1,8 @@
-# Bulk queries — Prometheus
+# Bulk queries and saves — Prometheus
 
-`services/bulk.js` batches independent `store.query` calls into one
-`POST /api/v1/bulk` request and still returns ordinary Ember Data records.
+`services/bulk.js` batches independent `store.query` calls (`query`) and
+record saves (`save`) into `POST /api/v1/bulk` requests and still returns
+ordinary Ember Data records.
 
 Gaia contract (limits, permissions, what it refuses): sibling repo
 `gaia/docs/architecture/bulk/decisions.md`.
@@ -18,7 +19,8 @@ Don't use it for:
 - a single query (plain `store.query` is simpler);
 - a query that depends on another one's result (items can't refer to each
   other);
-- writes (POST, PATCH, DELETE): out of scope for the client.
+- writes: use `save` (below) for many POST/PATCH saves; DELETE is not
+  supported.
 
 ## Usage
 
@@ -51,6 +53,33 @@ Ids must be unique within the call.
 The fallback keeps every screen working for roles without `bulk.create`; they
 only lose the saved round trips. Each item is authorized by Gaia like a
 direct call, so the service never widens what a user can read.
+
+## Saving records
+
+`save(items, { onProgress })` sends many record saves in as few bulk requests
+as the limit allows, for screens that save hundreds of records at once (the
+role permissions page). Gaia runs the items in order, authorizes each like a
+direct call and has **no rollback**: a failed item leaves the others saved.
+
+```js
+let results = await this.bulk.save(
+    changed.map((permission) => ({ id: permission.id, modelName: 'permission', record: permission, method: 'POST' })),
+    { onProgress: (done, total) => (this.saved = done) }
+);
+
+results[id].payload; // the 2xx body, already pushed into the store
+results[id].record;  // the saved record
+results[id].error;   // set instead when that item failed (the adapter's error, e.g. PermissionAdapterError)
+```
+
+| Step | Behaviour |
+|---|---|
+| Method | `method` is `POST` or `PATCH`. It defaults to `POST` for a `record.isNew` record and `PATCH` otherwise; force `POST` for a record that exists only on the client (a permission grant with `shouldCreate`). Any other method throws before anything is sent. |
+| Request | The model's adapter builds each item with `saveRequestFor(store, snapshot, method)`, the same method its `createRecord`/`updateRecord` use, so the URL (`urlForCreateRecord`/`urlForUpdateRecord` through `buildURL`, made relative) and body are exactly what `record.save()` sends. A PATCH with no changed attribute is not sent and returns `{ payload: null, record }`, as `save()` sends nothing. |
+| Batches | Items are split into batches of `ENV.APP.bulkMaxRequests` (25), sent one after another; `onProgress(done, total)` is called after each batch (60 items: 25/60, 50/60, 60/60). |
+| Results | A 2xx item's body is normalized with the model's serializer (`createRecord`/`updateRecord` request type) and pushed into the store, which clears the saved changes. Any other status becomes the model adapter's `handleResponse` error for that id only (the application adapter's when the model adapter has none). The record's own lifecycle is not run: an `isNew` record without an id stays new and the pushed record is a separate one, so `save` suits records that have ids. |
+| Fallback | When a bulk request is refused (403 without `bulk.create`, or a 401 the token refresh cannot recover), Gaia ran none of it: that batch and every later one are saved one by one through the model adapter's `ajax`, in order, with the same request, result shape and `onProgress` after each item. Any other failure (5xx, network error, an answer without responses) may come after some items ran, so writes are never re-sent: that batch and every later one get `{ error }` with the bulk call's error and are not sent. One `console.warn` per call. |
+| Hermes | Each item is noted as this tab's own write (`noteLocalWrite`), as `createRecord`/`updateRecord` do. |
 
 ## Dashboard widgets: registering a first load
 
@@ -89,6 +118,6 @@ the store directly.
 ## Tests
 
 - Unit: `tests/unit/services/bulk-test.js`.
-- Mirage: `mirage/route-handlers/bulk.js` answers each GET item with the
-  handler Mirage registered for its URL, so acceptance tests see the same data
-  as separate calls.
+- Mirage: `mirage/route-handlers/bulk.js` answers each GET, POST or PATCH
+  item with the handler Mirage registered for its method and URL (a write's
+  body is passed on), so acceptance tests see the same data as separate calls.

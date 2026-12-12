@@ -70,6 +70,60 @@ export default class ApplicationAdapter extends JSONAPIAdapter {
     }
 
     /**
+     * The request record.save() sends for this snapshot, without sending it: `POST` (createRecord)
+     * carries the whole record plus its adapterOptions as `meta`; `PATCH` (updateRecord) carries only
+     * the changed attributes plus `extraUpdateAttributes`. createRecord, updateRecord and the bulk
+     * service (services/bulk.js) all build their request here, so a batched save matches a direct one.
+     *
+     * @method saveRequestFor
+     * @param {Object} store The store
+     * @param {Object} snapshot The record's snapshot
+     * @param {String} method 'POST' or 'PATCH'
+     * @return {Object|null} { method, url, data }, or null when a PATCH has nothing to send
+     * @public
+     */
+    saveRequestFor(store, snapshot, method) {
+        const type = snapshot.modelName;
+        const serializer = store.serializerFor(type);
+        let data = {};
+
+        serializer.serializeIntoHash(data, type, snapshot, { includeId: true });
+
+        if (method === 'POST') {
+            if (snapshot.adapterOptions) {
+                data.meta = {
+                    ...data.meta,
+                    ...snapshot.adapterOptions
+                };
+            }
+            return { method, url: this.buildURL(type, null, snapshot, 'createRecord'), data };
+        }
+
+        //pick only updated attributes
+        let updatedAttributes = _.pick(data.data.attributes, Object.keys(snapshot.changedAttributes()));
+
+        if (_.isEmpty(updatedAttributes)) {
+            return null;
+        }
+
+        data.data.attributes = _.assign(updatedAttributes, this.extraUpdateAttributes(snapshot));
+
+        return { method, url: this.buildURL(type, snapshot.id, snapshot, 'updateRecord'), data };
+    }
+
+    /**
+     * Attributes a model's PATCH sends besides the changed ones (e.g. the issue's isReopened flag).
+     *
+     * @method extraUpdateAttributes
+     * @param {Object} snapshot The record's snapshot
+     * @return {Object} The extra attributes, none by default
+     * @public
+     */
+    extraUpdateAttributes() {
+        return {};
+    }
+
+    /**
      * Creates a record and notes the local write (before and after the XHR)
      * so Hermes can drop this tab's domain:event echo.
      * 
@@ -80,16 +134,8 @@ export default class ApplicationAdapter extends JSONAPIAdapter {
      * @returns {Object} The data of the created record
      */
     createRecord(store, type, snapshot) {
-        const url = this.buildURL(type.modelName, null, snapshot, 'createRecord');
-        const serializer = store.serializerFor(type.modelName);
-        let data = {};
-        serializer.serializeIntoHash(data, type.modelName, snapshot, { includeId: true });
-        if (snapshot.adapterOptions) {
-            data.meta = {
-                ...data.meta,
-                ...snapshot.adapterOptions
-            };
-        }
+        const { url, data } = this.saveRequestFor(store, snapshot, 'POST');
+
         this.noteLocalWrite(type.modelName, snapshot.id);
         return this.ajax(url, 'POST', { data }).then((payload) => {
             this.noteLocalWrite(type.modelName, snapshot.id || payload?.data?.id);
@@ -105,34 +151,17 @@ export default class ApplicationAdapter extends JSONAPIAdapter {
      * @param {*} store 
      * @param {*} schema 
      * @param {*} snapshot 
-     * @param {Object} moreUpdatedAttributes - Additional attributes to be updated
-     * @returns 
+     * @returns {Promise|Boolean} The request, or false when nothing changed
      */
-    updateRecord(store, schema, snapshot, moreUpdatedAttributes) {
-        let data = {};
-        const type = snapshot.modelName;
-        const serializer = store.serializerFor(type);
+    updateRecord(store, schema, snapshot) {
+        const request = this.saveRequestFor(store, snapshot, 'PATCH');
 
-        serializer.serializeIntoHash(data, type, snapshot, { includeId: true });
-
-        const id = snapshot.id;
-        const url = this.buildURL(type, id, snapshot, 'updateRecord');
-
-        //pick only updated attributes
-        let updatedAttributes = _.pick(data.data.attributes, Object.keys(snapshot.changedAttributes()));
-        data.data.attributes = updatedAttributes;
-
-        if (_.isEmpty(updatedAttributes)) {
+        if (!request) {
             return false;
         }
 
-        if (moreUpdatedAttributes) {
-            updatedAttributes = _.assign(updatedAttributes, moreUpdatedAttributes);
-            data.data.attributes = updatedAttributes;
-        }
-
-        this.noteLocalWrite(type, id);
-        return this.ajax(url, 'PATCH', { data: data });
+        this.noteLocalWrite(snapshot.modelName, snapshot.id);
+        return this.ajax(request.url, 'PATCH', { data: request.data });
     }
 
     /**

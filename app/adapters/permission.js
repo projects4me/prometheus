@@ -16,6 +16,36 @@ import PermissionAdapterError from './errors/permission-adapter-error';
 export default class PermissionAdapter extends ApplicationAdapter {
 
     /**
+     * The request a permission save sends: the changed attributes plus resourceName, roleId and allowed,
+     * which Gaia needs to create or update a grant. POST goes to the createRecord URL (a grant that
+     * exists only on the client), PATCH to the record's URL.
+     *
+     * @method saveRequestFor
+     * @param {Object} store The store
+     * @param {Object} snapshot The permission's snapshot
+     * @param {String} method 'POST' or 'PATCH'
+     * @return {Object} { method, url, data }
+     * @public
+     */
+    saveRequestFor(store, snapshot, method) {
+        let data = {};
+        const type = snapshot.modelName;
+        const serializer = store.serializerFor(type);
+        const adapterMethod = method === 'POST' ? 'createRecord' : 'updateRecord';
+
+        serializer.serializeIntoHash(data, type, snapshot, { includeId: true });
+
+        let updatedAttributes = _.pick(data.data.attributes, Object.keys(snapshot.changedAttributes()));
+        // resourceName, roleId, and allowed are required by server to create or update permission.
+        updatedAttributes['resourceName'] = data.data.attributes.resourceName;
+        updatedAttributes['roleId'] = data.data.attributes.roleId;
+        updatedAttributes['allowed'] = data.data.attributes.allowed;
+        data.data.attributes = updatedAttributes;
+
+        return { method, url: this.buildURL(type, snapshot.id, snapshot, adapterMethod), data };
+    }
+
+    /**
      * Handles save() for both new grants (POST) and existing grants (PATCH).
      * Creates are detected via the ephemeral shouldCreate flag set on the
      * role page before roleId is assigned.
@@ -27,31 +57,9 @@ export default class PermissionAdapter extends ApplicationAdapter {
      * @returns {Promise}
      */
     updateRecord(store, schema, snapshot) {
-        let data = {};
-        const type = snapshot.modelName;
-        const serializer = store.serializerFor(type);
-        let requestMethod = 'PATCH',
-            adapterMethod = 'updateRecord';
+        const request = this.saveRequestFor(store, snapshot, snapshot.record.shouldCreate ? 'POST' : 'PATCH');
 
-        serializer.serializeIntoHash(data, type, snapshot, { includeId: true });
-        const id = snapshot.id;
-
-        if (snapshot.record.shouldCreate) {
-            requestMethod = 'POST';
-            adapterMethod = 'createRecord';
-        }
-
-        let updatedAttributes = _.pick(data.data.attributes, Object.keys(snapshot.changedAttributes()));
-        // resourceName, roleId, and allowed are required by server to create or update permission.
-        updatedAttributes['resourceName'] = data.data.attributes.resourceName;
-        updatedAttributes['roleId'] = data.data.attributes.roleId;
-        updatedAttributes['allowed'] = data.data.attributes.allowed;
-        data.data.attributes = updatedAttributes;
-        if (_.isEmpty(updatedAttributes)) {
-            return false;
-        }
-        const url = this.buildURL(type, id, snapshot, adapterMethod);
-        return this.ajax(url, requestMethod, { data: data }).then((response) => {
+        return this.ajax(request.url, request.method, { data: request.data }).then((response) => {
             snapshot.record.shouldCreate = false;
             return response;
         });

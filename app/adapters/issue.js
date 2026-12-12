@@ -10,24 +10,22 @@ import ApplicationAdapter from './application';
  */
 export default class IssueAdapter extends ApplicationAdapter {
     /**
-     * This function is called when an exisiting record is updated (PATCH). By default on PATCH call, ember data sends attributes
-     * to the server which are not even updated. We are overriding this function in order to just add updated attributes
-     * of a model to request payload.
-     * 
-     * @param {*} store 
-     * @param {*} schema 
-     * @param {*} snapshot 
-     * @returns 
+     * A PATCH that moves an issue out of 'done' also sends isReopened = 1.
+     *
+     * @method extraUpdateAttributes
+     * @param {Object} snapshot The issue's snapshot
+     * @return {Object} { isReopened: 1 } when the issue is reopened, otherwise none
+     * @public
      */
-    updateRecord(store, schema, snapshot) {    
+    extraUpdateAttributes(snapshot) {
         let changedAttributes = snapshot.changedAttributes();
         let moreUpdatedAttributes = {};
         if (changedAttributes.status
             && changedAttributes.status[0] === 'done' //old value
             && changedAttributes.status[1] !== 'done' //new value
         ) {
-            moreUpdatedAttributes.isReopened= 1;
+            moreUpdatedAttributes.isReopened = 1;
         }
-        return super.updateRecord(store, schema, snapshot, moreUpdatedAttributes);
+        return moreUpdatedAttributes;
     }
 }
