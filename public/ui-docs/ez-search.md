@@ -10,6 +10,8 @@ ezSearch is the search bar and visual query builder of the lists. One query tree
 
 Used in the Issue, Project, Idea, Gantt and Task Board screens, and on the Agent and Workflow lists.
 
+In a narrow box (EzSearch narrow mode, EzSearchCompact) the suggestion menu spans the whole search row, as wide as the row, instead of the squeezed input; the host gives the search bar its row through `@menuAnchor`.
+
 ## Arguments
 
 Both components take the arguments of `EzSearchBase` (`components/ez-search/base.js`); `EzSearchCompact` adds `@linear`.

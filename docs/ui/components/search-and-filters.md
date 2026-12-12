@@ -22,6 +22,8 @@ The image shows, top to bottom: Default; Narrow (icon-only controls).
 
 **Narrow (aprom-5516):** in a narrow box the toolbar is one row of equal `--p4m-tap` controls, centre-aligned: saved searches (icon), the field (takes the rest), builder toggle, Search. Clear is an icon-only × inside the field's end, shown only while there is query text; wide keeps the Clear button.
 
+**Narrow suggestions (aprom-5530):** the host passes `@menuAnchor` (a selector of its toolbar row) to the search bar, and the suggestion menu then has the row's left and right edges and opens below it (above when there is no room). Without it the menu follows the input. Options keep the 44px row height and wrap long values.
+
 ## Options
 
 | Option | Values | Default |

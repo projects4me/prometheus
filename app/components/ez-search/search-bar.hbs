@@ -21,7 +21,7 @@
   />
 
   {{#if this.showMenu}}
-    <ul class="ez-search-bar__menu {{if this.placement.end "ez-search-bar__menu--end"}} {{if this.placement.up "ez-search-bar__menu--up"}}" role="listbox" data-ez-menu {{place-menu ".ez-search-bar" this.onPlacement}}>
+    <ul class="ez-search-bar__menu {{if this.placement.end "ez-search-bar__menu--end"}} {{if this.placement.up "ez-search-bar__menu--up"}} {{if this.menuStyle "ez-search-bar__menu--anchored"}}" role="listbox" style={{this.menuStyle}} data-ez-menu {{place-menu this.anchorSelector this.onPlacement}}>
       {{#each this.items as |item|}}
         {{#if item.header}}
           <li class="ez-search-bar__group" role="presentation">{{item.header}}</li>
