@@ -244,8 +244,8 @@ Full spec and images: [Shell screen](screens/shell/shell.md), [Header](component
   scrim that closes on navigation.
 - **Notifications panel** floats over the right edge (380px, full height), grouped by day, with Mark all read.
 - **Footer**: copyright left, Report an issue right.
-- **Page head** (`PageHead`): title (wraps), optional meta line, actions on the right (they wrap below the title
-  on phones, never on their own row when they fit).
+- **Page head** (`PageHead`): title (wraps), optional meta line, actions on the right (on phones they stay on the
+  title row, right-aligned, and wrap to the next line only when they don't fit).
 
 ## 6. Page patterns
 

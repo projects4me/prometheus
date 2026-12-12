@@ -141,6 +141,11 @@ $p4m-page-slide: var(--p4m-duration) var(--p4m-ease-in-out);
 .app-ui-page-head__text {
   flex: 1 1 var(--p4m-space-280);
   min-width: 0;
+
+  // Phones: a small basis lets the actions share the row; the title takes the rest and wraps.
+  @include respond-below($p4m-bp-phone) {
+    flex-basis: var(--p4m-space-100);
+  }
 }
 
 .app-ui-page-head__title {
@@ -171,15 +176,13 @@ $p4m-page-slide: var(--p4m-duration) var(--p4m-ease-in-out);
   gap: var(--p4m-space-8);
   margin-left: auto;
 
-  // Phones: the actions take the full row under the title and each button shares it (design-system §5).
+  // Phones: the actions stay on the title row, right-aligned at their natural width with the tap height. Only when
+  // they don't fit beside the title do they wrap to the next line, still right-aligned.
   @include respond-below($p4m-bp-phone) {
-    flex: 1 1 100%;
-    margin-left: 0;
+    justify-content: flex-end;
 
     > .app-ui-button {
-      flex: 1 1 auto;
-      justify-content: center;
-      min-width: 0;
+      min-height: var(--p4m-tap);
     }
   }
 }

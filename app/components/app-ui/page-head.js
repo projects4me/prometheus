@@ -7,8 +7,8 @@ import { service } from '@ember/service';
 
 /**
  * The title row of a page (docs/ui/components/page-head.md, design-system §5): the title, which wraps, an optional
- * meta line under it, and the page's actions on the right, which wrap below the title on narrow pages. On phones
- * (≤600px) a back button to `@backRoute` shows before the title. Its styles are in `layout/page-container.scss`:
+ * meta line under it, and the page's actions on the right, which on phones stay on the title row and wrap
+ * below it only when they don't fit. On phones (≤600px) a back button to `@backRoute` shows before the title. Its styles are in `layout/page-container.scss`:
  * the page head is part of how the shell frames a page.
  *
  * Usage:
