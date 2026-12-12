@@ -88,7 +88,7 @@
 
   .te-ww-container > .te-editor,
   .te-md-container .CodeMirror-scroll {
-    max-height: calc(5 * var(--app-ui-editor-compact-line) + 2 * var(--p4m-space-8));
+    max-height: calc(var(--app-ui-editor-max-lines, 5) * var(--app-ui-editor-compact-line) + 2 * var(--p4m-space-8));
     overflow-y: auto;
   }
 
@@ -113,5 +113,29 @@
   [data-app-ui-editor-format][aria-pressed="true"] {
     background-color: var(--p4m-color-surface-hover);
     border-color: var(--p4m-color-border);
+  }
+}
+
+// Line range (@minLines/@maxLines, desktop and tablet composers): the editing area is min-lines tall, grows with the
+// content to max-lines, then scrolls inside. Toolbar and mode tabs stay as in the full editor; the line height is the
+// compact one so both modes measure the same way.
+.app-ui-editor--lines {
+  --app-ui-editor-compact-line: calc(var(--p4m-font-size-md) * var(--p4m-line-height-1-5));
+
+  .te-ww-container > .te-editor,
+  .te-md-container .CodeMirror-scroll {
+    min-height: calc(var(--app-ui-editor-min-lines, 1) * var(--app-ui-editor-compact-line) + 2 * var(--p4m-space-8));
+    max-height: calc(var(--app-ui-editor-max-lines, 5) * var(--app-ui-editor-compact-line) + 2 * var(--p4m-space-8));
+    overflow-y: auto;
+  }
+
+  .te-ww-container .tui-editor-contents {
+    padding: var(--p4m-space-8) var(--p4m-space-10);
+    font-size: var(--p4m-font-size-md);
+    line-height: var(--p4m-line-height-1-5);
+
+    p {
+      margin: 0;
+    }
   }
 }

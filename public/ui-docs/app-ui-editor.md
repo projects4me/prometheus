@@ -23,6 +23,7 @@ With `@readonly` the content is shown in the Toast UI viewer, which sanitizes it
 | @clearEvent | String | none | pubSub event that clears this editor |
 | @readonly | Boolean | false | Shows the viewer |
 | @disabled | Boolean | false | Inert and dimmed |
+| @minLines, @maxLines | Number | none | Without @compact: the editing area starts @minLines lines tall, grows with the content to @maxLines, then scrolls inside. The toolbar and mode tabs stay. Without them the height is fixed as before. For the desktop and tablet composers |
 | @compact | Boolean | false | One line high, growing with the content to about five lines, then scrolling inside. The mode tabs are hidden and the toolbar is hidden until the "Aa" button in the box opens it as one row above the text. For the phone composers |
 
 ## Blocks

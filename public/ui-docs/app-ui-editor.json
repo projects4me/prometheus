@@ -20,6 +20,8 @@
     "clearEvent": { "type": "string", "required": false, "description": "pubSub event that clears this editor" },
     "readonly": { "type": "boolean", "required": false, "default": "false", "description": "Shows the content in the sanitized viewer instead of the editor" },
     "disabled": { "type": "boolean", "required": false, "default": "false", "description": "Makes the editor inert and dimmed" },
+    "minLines": { "type": "number", "required": false, "description": "Without compact: lines the editing area starts at" },
+    "maxLines": { "type": "number", "required": false, "description": "Without compact: lines it grows to before scrolling inside" },
     "compact": { "type": "boolean", "required": false, "default": "false", "description": "One line high, growing to about five lines; the toolbar is hidden behind an Aa button and the actions block sits inside the box" }
   },
   "events": {

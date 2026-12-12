@@ -28,6 +28,7 @@ The image shows, top to bottom: Form field; Read only.
 | `@readonly / @disabled` | boolean | `false` |
 | `@onSubmit` | Ctrl/Cmd+Enter when not empty | — |
 | `@onImage` | paste or drop an image | — |
+| `@minLines`, `@maxLines` | numbers: without `@compact`, the editing area starts at min lines, grows to max, then scrolls | fixed height |
 | `@compact` | boolean: one line growing to about five, toolbar behind an "Aa" button | `false` |
 | `<:actions>` | block: controls inside a compact box, bottom right (such as Send) | — |
 

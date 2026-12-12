@@ -1,5 +1,5 @@
 <AccessControl @aclContext={{@aclContext}}>
-  <div class="app-ui-editor {{if @compact 'app-ui-editor--compact'}} {{if this.toolbarOpen 'app-ui-editor--toolbar-open'}} {{if @disabled 'app-ui-editor-disabled'}} {{if this.showMessage 'app-ui-editor-invalid'}}" data-app-ui-editor ...attributes>
+  <div class="app-ui-editor {{if @compact 'app-ui-editor--compact'}} {{if this.hasLines 'app-ui-editor--lines'}} {{if this.toolbarOpen 'app-ui-editor--toolbar-open'}} {{if @disabled 'app-ui-editor-disabled'}} {{if this.showMessage 'app-ui-editor-invalid'}}" data-app-ui-editor style={{this.linesStyle}} ...attributes>
     {{#if @label}}
       <FormFields::Label
         @label={{@label}}
@@ -26,8 +26,8 @@
           @onContentChange={{this.change}}
           @onKeyboardSubmit={{if @onSubmit this.submit}}
           @onBlur={{this.blur}}
-          @height={{if @compact "auto"}}
-          @minHeight={{if @compact "0px"}}
+          @height={{if this.autoHeight "auto"}}
+          @minHeight={{if this.autoHeight "0px"}}
         />
         {{#if @compact}}
           <div class="app-ui-editor-controls" data-app-ui-editor-controls>

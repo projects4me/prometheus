@@ -19,7 +19,7 @@ const ISSUES = [
     { id: 'i2', subject: 'Slow issue list', issueNumber: 102, status: 'new', projectShortcode: 'aprom', priority: 'low' }
 ];
 
-const VARIANTS = ['bare', 'form field', 'mentions', 'markdown', 'compact', 'read-only', 'disabled'];
+const VARIANTS = ['bare', 'form field', 'mentions', 'markdown', 'compact', '3 to 9 lines', 'read-only', 'disabled'];
 
 /**
  * The AppUi::Editor demo of the Component Library: bare, form field, mentions and #issue links, markdown output,

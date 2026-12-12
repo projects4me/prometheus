@@ -5,6 +5,7 @@
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { action } from '@ember/object';
+import { htmlSafe } from '@ember/template';
 import { isEditorEmpty } from 'prometheus/utils/ui/editor-empty';
 
 /**
@@ -14,7 +15,8 @@ import { isEditorEmpty } from 'prometheus/utils/ui/editor-empty';
  * shows the content in the sanitized Toast UI viewer. @editType (wysiwyg unless given) picks the editing mode;
  * markdown keeps text such as a prompt exactly as typed, with no WYSIWYG round trip. With @compact it is one line
  * high and grows with the content to about five lines; the toolbar hides behind an "Aa" button in the box and the
- * <:actions> block (such as Send) sits inside the box, bottom right.
+ * <:actions> block (such as Send) sits inside the box, bottom right. Without @compact, @minLines/@maxLines size the
+ * editing area between those lines, then it scrolls inside (@compact wins when both are given).
  *
  * @class AppUiEditorComponent
  * @namespace Prometheus.Components
@@ -47,6 +49,42 @@ export default class AppUiEditorComponent extends Component {
      */
     get showMessage() {
         return Boolean(this.args.message) && this.shouldValidate;
+    }
+
+    /**
+     * Whether the height follows a range of lines (@minLines and @maxLines, outside compact mode)
+     *
+     * @method get
+     * @returns Boolean
+     */
+    get hasLines() {
+        return !this.args.compact && Boolean(this.args.minLines || this.args.maxLines);
+    }
+
+    /**
+     * Whether Toast UI sizes itself to the content (compact mode or a line range); the CSS sets the range
+     *
+     * @method get
+     * @returns Boolean
+     */
+    get autoHeight() {
+        return Boolean(this.args.compact) || this.hasLines;
+    }
+
+    /**
+     * The line range as custom properties for the stylesheet, only when @minLines/@maxLines are given
+     *
+     * @method get
+     * @returns SafeString|undefined
+     */
+    get linesStyle() {
+        if (!this.hasLines) {
+            return undefined;
+        }
+        const whole = (value) => (Number.isFinite(Number(value)) ? Math.max(1, Math.floor(Number(value))) : 0);
+        let min = Math.min(whole(this.args.minLines) || 1, 50);
+        let max = Math.min(Math.max(whole(this.args.maxLines) || min, min), 50);
+        return htmlSafe(`--app-ui-editor-min-lines: ${min}; --app-ui-editor-max-lines: ${max}`);
     }
 
     /**
