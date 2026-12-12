@@ -1,0 +1,106 @@
+{{! AppUi::Calendar::DayPanel, docs/ui/components/calendar-day-panel.md. The page decides when it is open; AppUi::SidePanel draws the surface. }}
+<AppUi::SidePanel
+  class="app-ui-calendar-day-panel"
+  @peek={{false}}
+  @pinKey="calendar-day"
+  @labelledBy={{this.titleId}}
+  @testHook="calendar-day-panel"
+  @onClose={{this.close}}
+  data-test-calendar-day-panel={{@date}}
+  ...attributes
+>
+  <:header as |panel|>
+    <AppUi::Button @variant="ghost" @size="sm" @icon="angle-left" @iconOnly={{true}} @onClick={{fn this.step -1}}
+      type="button" aria-label={{t "components.calendarDayPanel.previous"}} data-test-day-panel-previous />
+    <div class="app-ui-calendar-day-panel__heading">
+      <h2 class="app-ui-calendar-day-panel__title" id={{this.titleId}} tabindex="-1" {{autofocus}} data-test-day-panel-title>{{@title}}</h2>
+      <p class="app-ui-calendar-day-panel__total" data-test-day-panel-total>{{t "components.calendarDayPanel.total" count=this.total}}</p>
+    </div>
+    <AppUi::Button @variant="ghost" @size="sm" @icon="angle-right" @iconOnly={{true}} @onClick={{fn this.step 1}}
+      type="button" aria-label={{t "components.calendarDayPanel.next"}} data-test-day-panel-next />
+    {{#unless panel.isNarrow}}
+      <AppUi::Button @variant="ghost" @size="sm" @icon="columns" @iconOnly={{true}} @onClick={{panel.togglePin}}
+        type="button" aria-pressed={{if panel.isPinned "true" "false"}}
+        aria-label={{if panel.isPinned (t "components.calendarDayPanel.unpin") (t "components.calendarDayPanel.pin")}} data-test-day-panel-pin />
+    {{/unless}}
+    <AppUi::Button @variant="ghost" @size="sm" @icon="times" @iconOnly={{true}} @onClick={{panel.closeOrBack}}
+      type="button" aria-label={{t "components.calendarDayPanel.close"}} data-test-day-panel-close />
+  </:header>
+  <:body>
+    <div class="app-ui-calendar-day-panel__body">
+      <FormFields::FieldSearch @value={{this.draft}} @placeholder={{t "components.calendarDayPanel.filter"}} @onInput={{this.setQuery}} />
+      <div class="app-ui-button-group app-ui-button-group--segmented app-ui-calendar-day-panel__segments" role="group" aria-label={{t "components.calendarDayPanel.segments"}}>
+        {{#each this.segments as |segment|}}
+          <AppUi::Button
+            @variant="default"
+            @size="sm"
+            type="button"
+            class={{if segment.selected "is-selected"}}
+            aria-pressed={{if segment.selected "true" "false"}}
+            @onClick={{fn this.selectSegment segment.name}}
+            data-test-day-panel-segment={{segment.name}}
+          >{{segment.label}} <span data-test-day-panel-segment-count>{{segment.count}}</span></AppUi::Button>
+        {{/each}}
+      </div>
+      <div class="app-ui-calendar-day-panel__list" data-test-day-panel-list>
+        {{#if @error}}
+          <AppUi::EmptyState @icon="exclamation-triangle" @message={{t "components.calendarDayPanel.failed"}} data-test-day-panel-error>
+            <:action>
+              {{#if @onRetry}}
+                <AppUi::Button @size="sm" @onClick={{@onRetry}} type="button" data-test-day-panel-retry>{{t "components.calendarDayPanel.retry"}}</AppUi::Button>
+              {{/if}}
+            </:action>
+          </AppUi::EmptyState>
+        {{else if @loading}}
+          <div class="app-ui-calendar-day-panel__skeleton" aria-busy="true" data-test-day-panel-skeleton>
+            <span class="skeleton-line skeleton-line--medium"></span>
+            <span class="skeleton-line skeleton-line--medium"></span>
+            <span class="skeleton-line skeleton-line--medium"></span>
+          </div>
+        {{else}}
+          {{#each this.groups key="key" as |group|}}
+            <section class="app-ui-calendar-day-panel__group" data-test-day-panel-group={{group.key}}>
+              <h3 class="app-ui-calendar-day-panel__group-title">{{t "components.calendarDayPanel.group" title=group.title count=group.events.length}}</h3>
+              <ul class="app-ui-calendar-day-panel__rows">
+                {{#each group.events key="id" as |event|}}
+                  <li class="app-ui-calendar-day-panel__row">
+                    <AppUi::Calendar::EventRow
+                      @event={{event}}
+                      @dates={{call this.datesLabel event}}
+                      @projectCode={{lowercase event.projectCode}}
+                      @onSelect={{this.select}}
+                      {{on "mouseenter" (fn this.tip.show event)}}
+                      {{on "focusin" (fn this.tip.show event)}}
+                      {{initialize-tooltip content=(call this.eventText event) contentElement=(if event.record this.tip.element) interactive=event.record touch=(not event.record) theme=(if event.record "issue-tooltip" "p4m")}}
+                      data-test-day-panel-row={{event.id}}
+                      data-test-day-panel-select={{event.id}}
+                    />
+                  </li>
+                {{/each}}
+              </ul>
+            </section>
+          {{else}}
+            <AppUi::EmptyState @message={{this.emptyMessage}} data-test-day-panel-empty />
+          {{/each}}
+        {{/if}}
+      </div>
+      <div hidden>
+        <div data-test-day-panel-tooltip {{register-element this.tip.register}}>
+          <Issue::Tooltip @issue={{this.tip.issue}} />
+        </div>
+      </div>
+    </div>
+  </:body>
+  <:footer>
+    <div class="app-ui-calendar-day-panel__footer" data-test-day-panel-footer>
+      <span class="app-ui-calendar-day-panel__count" data-test-day-panel-count>{{t "components.calendarDayPanel.count" segment=this.segment count=this.segmentCount}}</span>
+      <span data-test-day-panel-showing>{{#if this.isFiltered}}{{t "components.calendarDayPanel.showing" shown=this.shownCount total=this.segmentCount}}{{/if}}</span>
+      {{#if this.issueCount}}
+        <LinkTo @route="app.project.issue.index" @query={{hash query=this.issuesQuery}} class="app-ui-calendar-day-panel__open-all" data-test-day-panel-open-all>
+          {{t "components.calendarDayPanel.openAll" count=this.issueCount}}
+          <AppUi::Icon @name="arrow-right" />
+        </LinkTo>
+      {{/if}}
+    </div>
+  </:footer>
+</AppUi::SidePanel>
