@@ -252,6 +252,11 @@ body.notifications-sidebar-open .app-layouts-application-footer {
   }
 }
 
+/* With the phone tab bar on the page the panel spans from the header to the top of the bar. */
+body:has(.app-layouts-phone-tab-bar) .notifications-sidebar {
+  bottom: calc(var(--p4m-shell-tab-bar-height) + env(safe-area-inset-bottom, 0px));
+}
+
 @media (max-width: 767px) {
   body.notifications-sidebar-open .app-layouts-application-content,
   body.notifications-sidebar-open .app-layouts-application-footer {

@@ -1,0 +1,105 @@
+{{#if this.isShown}}
+  <nav class="app-layouts-phone-tab-bar" aria-label={{t "views.app.tabBar.label"}} {{this.forgetSearchOnHide}} data-test-phone-tab-bar>
+    <ul class="app-layouts-phone-tab-bar__list">
+      <li class="app-layouts-phone-tab-bar__item">
+        {{#if this.shortCode}}
+          <LinkTo
+            @route="app.project.issue"
+            @model={{this.shortCode}}
+            class="app-layouts-phone-tab-bar__tab"
+            aria-current={{if this.isIssuesActive "page"}}
+            data-test-tab-bar-issues
+          >
+            <AppUi::Icon @name="tasks" />
+            <span class="app-layouts-phone-tab-bar__label">{{t "views.app.tabBar.issues"}}</span>
+          </LinkTo>
+        {{else}}
+          <a class="app-layouts-phone-tab-bar__tab is-disabled" role="link" aria-disabled="true" title={{t "views.nav.selectProjectTitle"}} data-test-tab-bar-issues>
+            <AppUi::Icon @name="tasks" />
+            <span class="app-layouts-phone-tab-bar__label">{{t "views.app.tabBar.issues"}}</span>
+          </a>
+        {{/if}}
+      </li>
+      <li class="app-layouts-phone-tab-bar__item">
+        {{#if this.shortCode}}
+          <LinkTo
+            @route="app.project.board"
+            @model={{this.shortCode}}
+            class="app-layouts-phone-tab-bar__tab"
+            aria-current={{if this.isBoardActive "page"}}
+            data-test-tab-bar-board
+          >
+            <AppUi::Icon @name="columns" />
+            <span class="app-layouts-phone-tab-bar__label">{{t "views.app.tabBar.board"}}</span>
+          </LinkTo>
+        {{else}}
+          <a class="app-layouts-phone-tab-bar__tab is-disabled" role="link" aria-disabled="true" title={{t "views.nav.selectProjectTitle"}} data-test-tab-bar-board>
+            <AppUi::Icon @name="columns" />
+            <span class="app-layouts-phone-tab-bar__label">{{t "views.app.tabBar.board"}}</span>
+          </a>
+        {{/if}}
+      </li>
+      <li class="app-layouts-phone-tab-bar__item app-layouts-phone-tab-bar__item--new">
+        <AppUi::Dropdown
+          @isPrimary={{true}}
+          @align="auto"
+          @title={{t "views.app.tabBar.new"}}
+          class="app-layouts-phone-tab-bar__new"
+          data-test-tab-bar-new
+          {{on "click" this.onNew}}
+        >
+          <:button><AppUi::Icon @name="plus" /></:button>
+          <:content as |close|>
+            <AppLayouts::NewMenuItems @shortCode={{this.shortCode}} @close={{close}} />
+          </:content>
+        </AppUi::Dropdown>
+      </li>
+      <li class="app-layouts-phone-tab-bar__item">
+        <button
+          type="button"
+          class="app-layouts-phone-tab-bar__tab"
+          aria-haspopup="dialog"
+          aria-expanded={{if this.isSearchOpen "true" "false"}}
+          data-test-tab-bar-search
+          {{on "click" this.openSearch}}
+        >
+          <AppUi::Icon @name="search" />
+          <span class="app-layouts-phone-tab-bar__label">{{t "views.app.tabBar.search"}}</span>
+        </button>
+      </li>
+      <li class="app-layouts-phone-tab-bar__item">
+        <button
+          type="button"
+          class="app-layouts-phone-tab-bar__tab"
+          aria-pressed={{if this.panel.isOpen "true" "false"}}
+          data-test-tab-bar-alerts
+          {{register-element this.setAlertsTab}}
+          {{on "click" this.toggleAlerts}}
+        >
+          <span class="app-layouts-phone-tab-bar__bell">
+            <AppUi::Icon
+              @name={{if this.notifications.hasUnreadNotifications "bell" "bell-o"}}
+              class="{{if this.notifications.hasUnreadNotifications 'notification-bell-unread'}} {{if this.notifications.isBellRinging 'notification-bell-ring'}}"
+            />
+            {{#if this.notifications.hasUnreadNotifications}}
+              <span class="app-layouts-phone-tab-bar__dot" aria-hidden="true" data-test-tab-bar-unread></span>
+            {{/if}}
+          </span>
+          <span class="app-layouts-phone-tab-bar__label">{{t "views.app.tabBar.alerts"}}</span>
+        </button>
+      </li>
+    </ul>
+  </nav>
+
+  {{#if this.isSearchOpen}}
+    <AppUi::Modal
+      @title="views.app.tabBar.search"
+      @closeLabel="global.form.close"
+      @removeConfirmBtn={{true}}
+      @onClose={{this.closeSearch}}
+      data-test-tab-bar-search-modal
+    >
+      <AppLayouts::GlobalSearch @autofocus={{true}} @onSelect={{this.closeSearch}} />
+    </AppUi::Modal>
+  {{/if}}
+{{/if}}

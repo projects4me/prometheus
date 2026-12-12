@@ -126,13 +126,9 @@
   font-size: var(--p4m-font-size-12);
 }
 
-/* Phone: the theme toggle moves into the account menu, New shows only its plus, the breadcrumb hides and the
-   search takes its own full-width row. */
+/* Below the tablet range (767px): the theme toggle moves into the account menu, New shows only its plus and the
+   breadcrumb hides; the search stays in the row and shrinks. */
 @media (max-width: 767px) {
-  .main-header .navbar {
-    flex-wrap: wrap;
-  }
-
   .app-header-breadcrumb,
   .app-header-actions-list > li.app-header-theme,
   .app-header-new-label {
@@ -142,12 +138,32 @@
   .app-header-account-dropdown .app-ui-dropdown__menu > .app-header-account-theme {
     display: flex;
   }
+}
 
-  .app-header-search {
-    order: 3;
-    flex: 0 0 100%;
-    max-width: none;
-    margin: var(--p4m-space-0);
-    padding-bottom: var(--p4m-space-10);
+/* Phones ($p4m-bp-phone): one row of menu, project chip, current page and avatar. Search, New and the bell are in
+   the phone tab bar (app-layouts/phone-tab-bar). */
+@include respond-below($p4m-bp-phone) {
+  .main-header .navbar {
+    min-height: var(--p4m-shell-header-height);
+  }
+
+  .app-header-search,
+  .app-header-actions-list > li:has(> .app-header-new),
+  .app-header-actions-list > li.app-header-notifications {
+    display: none;
+  }
+
+  /* Only the current page's crumb */
+  .app-header-breadcrumb {
+    display: block;
+    flex: 1 1 auto;
+
+    .bread-crumb__item:not(.bread-crumb__item--current) {
+      display: none;
+    }
+
+    .bread-crumb__item--current::before {
+      content: none;
+    }
   }
 }

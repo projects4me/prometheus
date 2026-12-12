@@ -121,7 +121,7 @@
       </AppUi::Box>
     </div>
 
-    <div class="user-create__actions">
+    <div class="user-create__actions" {{bottom-action-bar}}>
       <AppUi::Button @variant="primary" type="button" data-btn="save" @onClick={{fn this.save "userCreate"}} @disableOnSuccess={{true}} @aclContext="user.create">{{t "views.nav.menu.user.create"}}</AppUi::Button>
       <AppUi::Button type="button" data-btn="cancel" @onClick={{this.cancel}}>{{t "global.form.cancel"}}</AppUi::Button>
     </div>

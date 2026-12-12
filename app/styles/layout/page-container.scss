@@ -96,6 +96,12 @@ $p4m-page-slide: var(--p4m-duration) var(--p4m-ease-in-out);
   @include respond-below($p4m-bp-phone) {
     padding: var(--p4m-space-12) var(--p4m-page-gutter-phone);
   }
+
+  // The phone tab bar is fixed over the bottom of the screen: the footer, the last thing on the page, ends above it
+  // so the page scrolls clear of the bar.
+  body:has(.app-layouts-phone-tab-bar) & {
+    padding-bottom: calc(var(--p4m-space-12) + var(--p4m-shell-tab-bar-height) + env(safe-area-inset-bottom, 0px));
+  }
 }
 
 .app-layouts-application-footer__copyright {

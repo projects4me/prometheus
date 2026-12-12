@@ -107,7 +107,8 @@ export default class GlobalSearchComponent extends AppComponent {
     }
 
     /**
-     * Focuses the field when @autofocus is set
+     * Focuses the field when @autofocus is set. It is marked `autofocus` too, so a modal dialog that opens around it
+     * (showModal focuses its autofocus descendant) keeps the focus on the field rather than on its close button.
      *
      * @method focusOnInsert
      * @for GlobalSearch
@@ -115,6 +116,7 @@ export default class GlobalSearchComponent extends AppComponent {
      */
     @action focusOnInsert(element) {
         if (this.args.autofocus) {
+            element.setAttribute('autofocus', '');
             element.focus();
         }
     }

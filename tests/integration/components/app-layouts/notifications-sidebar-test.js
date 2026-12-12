@@ -115,6 +115,7 @@ module(
 			this.set('show', true);
 			await render(hbs`{{#if this.show}}<AppLayouts::NotificationsSidebar />{{/if}}`);
 			this.pubSub.trigger('toggle-notifications-sidebar');
+			await settled();
 			assert.true(document.body.classList.contains('notifications-sidebar-open'), 'the sidebar is open');
 
 			this.set('show', false);

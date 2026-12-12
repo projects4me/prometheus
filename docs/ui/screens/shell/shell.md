@@ -78,6 +78,27 @@ The shell is a sidebar on the left and a column on the right: header, optional b
 7. **Page content**: the route outlet (`AppLayouts::ApplicationContent`). The page owns its title row.
 8. **Footer** (`AppLayouts::ApplicationFooter`): "© \<year\> Projects4Me" on the left and "Report an issue" on the
    right (the GitHub issues link, as today).
+9. **Phone tab bar** (`AppLayouts::PhoneTabBar`, phones only, ≤ 600px): a bar fixed to the bottom of the screen,
+   60px tall (`--p4m-shell-tab-bar-height`) plus the safe-area inset, z-index `--p4m-z-shell-tab-bar` (with the
+   header, below dropdown menus and modals). Five tabs, each an icon over a label with a 44px tap target:
+   - **Issues** (`app.project.issue`) and **Board** (`app.project.board`): links with `aria-current="page"` on the
+     active one. Without a project both are disabled with the sidebar's "Select a project" hint.
+   - **New** (centre, primary square): the header's New menu (`AppLayouts::NewMenuItems`: Issue, Thread, Project,
+     with the same "Select a project first" state), on `AppUi::Dropdown`, which opens it upwards.
+   - **Search**: opens `AppUi::Modal` (full screen on phones) holding `AppLayouts::GlobalSearch` with the focus in
+     the field; choosing a result closes the modal.
+   - **Alerts**: the bell with the unread dot and the ring; toggles the notifications panel (`services/
+     notifications-panel.js`), which then spans from the header to the top of the bar.
+
+   One overlay at a time: New, Search and Alerts close the panel and the drawer; the New menu closes on any tap
+   outside it. Esc closes the open one and the focus goes back to its tab. The footer gets the bar's height as
+   extra bottom padding while the bar is on the page, so nothing ends up under it.
+
+   **Pages with their own bottom action bar** (a form's Cancel / Save row fixed to the bottom on phones) mark it
+   with the `{{bottom-action-bar}}` modifier. It registers the bar with `services/bottom-action-bar.js` on insert
+   and releases it on destroy; the tab bar hides while any is registered, and never reads the DOM. Today that is
+   the user create page (`user-create__actions`); project create, issue create and edit and the projects
+   selection bar add the modifier when they get their fixed phone bar.
 
 ## Data
 - Projects for the switcher: `@projects` from the `app` route, as today. The current project comes from
@@ -156,13 +177,15 @@ The shell is a sidebar on the left and a column on the right: header, optional b
 - **≤ 860px (tablet and phone)**:
   - The sidebar is hidden and the menu button appears. The sidebar opens as a 280px drawer over a dimmed scrim
     with a close button in the brand row.
-  - The global search drops to its own full-width row under the header.
   - The breadcrumb shows only the current page.
   - The footer stays.
+- **≤ 767px**: the theme toggle is hidden (Dark mode moves into the account menu), New shows only its `+` and the
+  breadcrumb hides; the search stays in the header row and shrinks.
 - **≤ 600px (phone)**:
-  - The switcher chip shows the tile and short code only. New becomes a `+` icon button.
-  - The theme toggle is hidden; Dark mode moves into the account menu.
-  - The notifications panel takes the full width.
+  - The header is one 56px row (`--p4m-shell-header-height`): menu, project chip, the current page's name and
+    the avatar. Search, New and the bell move to the phone tab bar at the bottom (Regions 9).
+  - The switcher chip shows the tile and short code only.
+  - The notifications panel takes the full width, from the header to the top of the tab bar.
   - Popovers are full width with a 16px gutter.
 - Every header control is at least 44×44px on touch.
 - The drawer breakpoint is 860px (`TABLET_MAX_WIDTH` in `services/viewport.js`, `$p4m-bp-tablet`; see
@@ -193,6 +216,9 @@ The shell is a sidebar on the left and a column on the right: header, optional b
   avatar is no longer shown in the header (the avatar only), as today on phones.
 - **Notifications sidebar**: becomes the floating panel. It adds the All / Unread filter, date groups and a close
   button. It keeps grouping, mark all as read, infinite scroll with Load more, the empty state and the bell ring.
+- **Phones (aprom-5512)**: the header's second row (the full-width search under 768px) is gone. At 600px and
+  below the header is one row and Search, New and the bell live in the phone tab bar; the panel's open state moves
+  from a body-class toggle into `services/notifications-panel.js` (the body class follows it).
 - **Timezone**: moves from a Messenger post (`new Messenger().post`) to `AppUi::Banner` plus `AppUi::Toast`.
   The texts stay in `views.app.timezone.change.*`, plus one key naming both zones.
 - **Sidebar**:

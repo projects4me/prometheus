@@ -32,6 +32,15 @@ export default class AppLayoutsNotificationsSidebarComponent extends Component {
      * @public
      */
     @service('notifications') notifications;
+
+    /**
+     * Whether the panel is open; the body class `notifications-sidebar-open` follows it
+     *
+     * @property panel
+     * @type NotificationsPanelService
+     * @public
+     */
+    @service('notifications-panel') panel;
   
     /**
      * Constructor for the notifications sidebar component
@@ -43,26 +52,27 @@ export default class AppLayoutsNotificationsSidebarComponent extends Component {
     }
     
     /**
-     * Toggles the visibility of the notifications sidebar by adding/removing
-     * the 'notifications-sidebar-open' class on the document body
+     * Toggles the notifications sidebar (the `notifications-panel` service; the template puts the
+     * 'notifications-sidebar-open' class on the document body while it is open)
      *
      * @method toggleSidebar
      * @public
      */
     @action
     toggleSidebar() {
-      document.body.classList.toggle('notifications-sidebar-open');
+      this.panel.toggle();
     }
     
     /**
      * Cleanup method called when component is destroyed
-     * Unsubscribes from pub-sub events and removes the body class, so an open sidebar does not outlive the component
+     * Unsubscribes from pub-sub events and closes the panel, so an open sidebar does not outlive the component (the
+     * body-class modifier takes the class off)
      */
     willDestroy() {
       super.willDestroy();
       // Clean up subscription
       this.pubSub.off('toggle-notifications-sidebar', this, this.toggleSidebar);
-      document.body.classList.remove('notifications-sidebar-open');
+      this.panel.close();
     }    
 
     /**
