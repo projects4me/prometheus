@@ -28,6 +28,14 @@ export default class AppProjectsIndexController extends PrometheusListController
      */
     @service toasts;
 
+    /**
+     * The viewport service: phones get Export in a menu and the workspace filter as a dropdown
+     *
+     * @property viewport
+     * @type Service
+     */
+    @service viewport;
+
 
     /**
      * The ezSearch schema of the projects, loaded by the route.
@@ -91,6 +99,40 @@ export default class AppProjectsIndexController extends PrometheusListController
     @action filterByWorkspace(workspaceId) {
         this.knownWorkspaces = new Map(this.workspaceOptions.map(w => [String(w.id), w]));
         this.applyQuery(withWorkspace(this.query, workspaceId));
+    }
+
+    /**
+     * The workspace the list is filtered by, if any
+     *
+     * @property activeWorkspace
+     * @type Object|null
+     */
+    get activeWorkspace() {
+        return this.workspaceOptions.find(w => String(w.id) === String(this.activeWorkspaceId)) || null;
+    }
+
+    /**
+     * Picks a workspace in the compact dropdown and closes it
+     *
+     * @method pickWorkspace
+     * @param {Function} close Closes the dropdown
+     * @param {String|null} workspaceId
+     */
+    @action pickWorkspace(close, workspaceId) {
+        close();
+        this.filterByWorkspace(workspaceId);
+    }
+
+    /**
+     * Runs a menu action and closes the menu
+     *
+     * @method menuAction
+     * @param {Function} close
+     * @param {Function} action
+     */
+    @action menuAction(close, action) {
+        close();
+        action();
     }
 
     /**

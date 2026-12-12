@@ -1369,6 +1369,7 @@
           "workspace": "Workspace",
           "create": "New project",
           "workspaceAll": "All",
+          "workspaceAllLong": "All workspaces",
           "onlyProject": "only project",
           "openIssues": "Open issues",
           "activeMilestone": "Active milestone",

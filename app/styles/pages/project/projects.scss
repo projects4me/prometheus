@@ -31,3 +31,17 @@
     font-size: var(--p4m-font-size-sm);
   }
 }
+
+// The workspace filter as one dropdown in the phone list row.
+.projects-list {
+  &__workspace-compact {
+    min-width: 0;
+  }
+
+  &__workspace-current {
+    max-width: 12rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}

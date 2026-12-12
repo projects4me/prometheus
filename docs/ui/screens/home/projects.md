@@ -78,7 +78,10 @@ Find a project and open it, start a new one, or manage projects in bulk.
   - The row menu stays on each row.
   - Tabs scroll horizontally when they don't fit.
   - The pager moves under the list.
-- **≤ 600px**: "New project" keeps its label in the page head. The selection bar becomes a fixed bottom bar while
+- **≤ 600px**: "New project" keeps its label in the page head, with a ⋮ menu beside it that holds Export. The search is
+  one row (EzSearch `@narrow`). The workspace filter moves into the list row (select-all, filter, pager) as one
+  "All workspaces ▾" dropdown with the active workspace checked (the relate field when there are many workspaces).
+  Bulk actions stay icon-only. The selection bar becomes a fixed bottom bar while
   rows are selected. Taps are 44px.
 
 ## Edge cases
