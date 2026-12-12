@@ -56,6 +56,15 @@ export default class IdeaComposerComponent extends Component {
     @service intl;
 
     /**
+     * The viewport, the composer is compact on phones
+     *
+     * @property viewport
+     * @type Ember.Service
+     * @private
+     */
+    @service viewport;
+
+    /**
      * The number of images being uploaded
      *
      * @property uploadingImages
@@ -121,6 +130,17 @@ export default class IdeaComposerComponent extends Component {
     }
 
     /**
+     * Phones (600px and below) get the compact editor with Send inside
+     *
+     * @property isCompact
+     * @type Boolean
+     * @public
+     */
+    get isCompact() {
+        return this.viewport.isSmallPhone;
+    }
+
+    /**
      * Whether an image is being uploaded
      *
      * @property isUploading
@@ -140,6 +160,17 @@ export default class IdeaComposerComponent extends Component {
      */
     get isSendDisabled() {
         return this.isDisabled || this.isUploading;
+    }
+
+    /**
+     * The compact Send is also disabled while there is nothing to send
+     *
+     * @property isCompactSendDisabled
+     * @type Boolean
+     * @public
+     */
+    get isCompactSendDisabled() {
+        return this.isSendDisabled || !(this.body ?? '').trim();
     }
 
     /**

@@ -11,3 +11,11 @@
 .idea-composer__uploading {
   color: var(--p4m-color-text-muted);
 }
+
+.idea-composer--compact {
+  .idea-composer__error,
+  .idea-composer__uploading {
+    display: block;
+    font-size: var(--p4m-font-size-sm);
+  }
+}

@@ -52,5 +52,10 @@
 
 // with the phone tab bar on the page the composer sits above the bar
 body:has(.app-layouts-phone-tab-bar) .idea-page .idea-conversation .app-ui-box__footer {
-  bottom: calc(var(--p4m-shell-tab-bar-height) + var(--p4m-border-width-1) + env(safe-area-inset-bottom, 0px));
+  bottom: calc(var(--p4m-shell-tab-bar-height) + env(safe-area-inset-bottom, 0px));
+  max-height: none;
+  margin-bottom: var(--p4m-space-0);
+  padding-bottom: var(--p4m-space-0);
+  border-top: var(--p4m-border-width-1) solid var(--p4m-color-border);
+  border-radius: 0;
 }
