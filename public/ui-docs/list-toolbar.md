@@ -10,7 +10,7 @@ Used in the Agents and Workflows lists, inside the `box box-primary list-view` a
 
 - Phase 4 (aprom-5142): BEM classes under the root `app-ui-list-toolbar` (`__header`, `__search`, `__actions`, `__controls`, `__selection`, `__count`, `__bulk`, `__clear`, `__pager`; `--bottom` for the bottom toolbar, `is-narrow` under 600px), tokens only. The header has its own padding and bottom border, so it no longer needs the legacy box-header classes.
 - With rows selected, the selection bar is a strip on the brand tint ("3 selected · bulk actions · clear") that takes the room of the hint; the clear button is an AppUi::Button (ghost, xs, icon-only).
-- Narrow (toolbar under 600px wide): the search loses its minimum width, the "on other pages" breakdown hides, the pager wraps to its own line on the right, and the blocks get `narrow` so the actions can turn icon-only.
+- Narrow (toolbar under 600px wide): the search loses its minimum width, the "on other pages" breakdown hides, the header holds only the search, one list row follows (select-all, actions, a spacer, the pager; the selection bar replaces it), and the blocks get `narrow` so the actions can turn icon-only.
 
 ## Arguments
 

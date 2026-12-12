@@ -1,7 +1,7 @@
 <div class="app-ui-list-toolbar {{if (eq @position "bottom") "app-ui-list-toolbar--bottom"}} {{if this.narrow "is-narrow"}}" data-test-list-toolbar-root data-narrow={{if this.narrow "true" "false"}} {{observe-width this.measure}}>
-{{#if (and (not-eq @position "bottom") (or (has-block "search") (has-block "actions") this.showIdleSelectAll))}}
+{{#if (and (not-eq @position "bottom") (if this.inListRow (has-block "search") (or (has-block "search") (has-block "actions") this.showIdleSelectAll)))}}
   <div class="app-ui-list-toolbar__header" data-test-list-toolbar-header>
-    {{#if this.showIdleSelectAll}}
+    {{#if (and this.showIdleSelectAll (not this.inListRow))}}
       <div class="app-ui-list-toolbar__select-all" data-test-list-toolbar-idle>
         <QuickList::SelectAll @state={{this.state}} @onToggle={{this.toggleAll}} />
         <span class="sr-only" data-test-list-toolbar-hint>{{t "components.listToolbar.hint"}}</span>
@@ -10,15 +10,28 @@
     <div class="app-ui-list-toolbar__search" data-test-list-toolbar-search>
       {{yield this.narrow to="search"}}
     </div>
-    {{#if (has-block "actions")}}
+    {{#if (and (has-block "actions") (not this.inListRow))}}
       <div class="app-ui-list-toolbar__actions" data-test-list-toolbar-actions>
         {{yield this.narrow to="actions"}}
       </div>
     {{/if}}
   </div>
 {{/if}}
-{{#if (or this.showControls (has-block "pager") (and (not this.selection) (has-block "selection")))}}
-<div class="app-ui-list-toolbar__controls" data-test-list-toolbar data-test-list-toolbar-position={{if (eq @position "bottom") "bottom" "top"}} ...attributes>
+{{#if (or this.showControls (and this.inListRow (or this.showIdleSelectAll (has-block "actions"))) (has-block "pager") (and (not this.selection) (has-block "selection")))}}
+<div class="app-ui-list-toolbar__controls {{if this.inListRow "app-ui-list-toolbar__controls--list-row"}}" data-test-list-toolbar data-test-list-toolbar-position={{if (eq @position "bottom") "bottom" "top"}} ...attributes>
+  {{#if (and this.inListRow (eq this.count 0))}}
+    {{#if this.showIdleSelectAll}}
+      <div class="app-ui-list-toolbar__select-all" data-test-list-toolbar-idle>
+        <QuickList::SelectAll @state={{this.state}} @onToggle={{this.toggleAll}} />
+        <span class="sr-only" data-test-list-toolbar-hint>{{t "components.listToolbar.hint"}}</span>
+      </div>
+    {{/if}}
+    {{#if (has-block "actions")}}
+      <div class="app-ui-list-toolbar__actions" data-test-list-toolbar-actions>
+        {{yield this.narrow to="actions"}}
+      </div>
+    {{/if}}
+  {{/if}}
   {{#if this.selection}}
     {{#if (gt this.count 0)}}
       <div class="app-ui-list-toolbar__selection is-active" data-test-list-toolbar-selection-bar>
@@ -48,7 +61,7 @@
   {{else}}
     {{yield to="selection"}}
   {{/if}}
-  {{#if (has-block "pager")}}
+  {{#if (and (has-block "pager") (not (and this.inListRow this.selection (gt this.count 0))))}}
     <div class="app-ui-list-toolbar__pager" data-test-list-toolbar-pager>
       {{yield to="pager"}}
     </div>
