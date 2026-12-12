@@ -9,7 +9,7 @@
       "count": 1
     },
     "no-undef": {
-      "count": 2
+      "count": 1
     }
   },
   "app/authenticators/oauth2.js": {
