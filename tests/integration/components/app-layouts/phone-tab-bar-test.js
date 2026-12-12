@@ -31,6 +31,8 @@ const withProject = (shortCode) => class extends Service {
 
 const routerAt = (currentRouteName) => class extends Service {
     currentRouteName = currentRouteName;
+    on() {}
+    off() {}
 };
 
 module('Integration | Component | app-layouts/phone-tab-bar', function (hooks) {

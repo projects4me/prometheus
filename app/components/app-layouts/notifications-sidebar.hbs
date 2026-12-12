@@ -1,4 +1,4 @@
-<aside class='notifications-sidebar' data-notifications-sidebar {{body-class "notifications-sidebar-open" this.panel.isOpen}}>
+<aside class='notifications-sidebar' data-notifications-sidebar {{body-class "notifications-sidebar-open" this.panel.isOpen}} {{close-notifications-on-navigate this.router this.panel this.viewport}}>
 	<section class='sidebar-body'>
 		<div class='notifications-body'>
 			<span class='title'>
