@@ -182,4 +182,30 @@ module('Integration | Component | idea/composer', function (hooks) {
         assert.dom(EDITABLE).hasText('Keep me');
         assert.dom(`${EDITABLE} img`).doesNotExist();
     });
+
+    test('on a phone it renders the compact editor with an icon-only Send inside, disabled while empty', async function (assert) {
+        this.owner.lookup('service:viewport').isSmallPhone = true;
+        let sent = [];
+        this.set('onSend', body => sent.push(body));
+        await render(hbs`<Idea::Composer @onSend={{this.onSend}} />`);
+
+        assert.dom('[data-idea-composer] .app-ui-editor--compact').exists();
+        assert.dom('[data-app-ui-editor-controls] [data-idea-send]').exists().hasAttribute('aria-label');
+        assert.dom('[data-idea-send]').isDisabled();
+
+        await write('Phone thought');
+        assert.dom('[data-idea-send]').isNotDisabled();
+        await click('[data-idea-send]');
+        assert.deepEqual(sent, ['Phone thought']);
+        await waitUntil(() => document.querySelector(EDITABLE).textContent.trim() === '');
+        assert.dom('[data-idea-send]').isDisabled();
+    });
+
+    test('on desktop it keeps the plain editor and the Send button outside it', async function (assert) {
+        this.set('onSend', () => {});
+        await render(hbs`<Idea::Composer @onSend={{this.onSend}} />`);
+
+        assert.dom('.app-ui-editor--compact').doesNotExist();
+        assert.dom('[data-idea-send]').hasText(/./);
+    });
 });
