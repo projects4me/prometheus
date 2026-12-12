@@ -38,16 +38,28 @@ Feature: Calendar | the page with its toolbar, search and views
     When User navigates to app/project/project_1/calendar?date=2026-12-02
     Then The calendar shows the empty note
 
-  Scenario: A day's popover opens the issues of that day in the issue list, and Clear removes the filter
+  Scenario: A day's panel opens the issues of that day in the issue list, and Clear removes the filter
 
     Given The calendar has the issue "Day one" on 2026-12-02 to 2026-12-03
     And The calendar has the issue "Day two" on 2026-12-01 to 2026-12-02
     And The calendar has the issue "Other day" on 2026-12-10 to 2026-12-11
     When User navigates to app/project/project_1/calendar?date=2026-12-02
-    And User opens the popover of the calendar day 2026-12-02
-    Then The day popover link reads "Open all 2 in Issues"
-    When User follows the day popover link to the issue list
+    And User opens the panel of the calendar day 2026-12-02
+    Then The day panel link reads "Open all 2 in Issues"
+    When User follows the day panel link to the issue list
     Then The issue list shows 2 issues
     And The issue list search shows the day filter
     When User clears the issue list search
     Then The issue list search is empty
+
+  Scenario: The day panel is kept in the url, steps to the next day and closes
+
+    Given The calendar has the issue "Day one" on 2026-12-02 to 2026-12-03
+    When User navigates to app/project/project_1/calendar?date=2026-12-02&day=2026-12-02
+    Then The calendar day panel is open on 2026-12-02
+    When User steps the calendar day panel to the next day
+    Then The calendar day panel is open on 2026-12-03
+    And The calendar url has "day=2026-12-03"
+    When User closes the calendar day panel
+    Then The calendar day panel is closed
+    And The calendar url does not have "day="

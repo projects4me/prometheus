@@ -2,13 +2,12 @@
   "name": "AppUi::Calendar::Month",
   "component": "app-ui/calendar/month",
   "doc": "app-ui-calendar-month.md",
-  "description": "The month grid of the calendar: seven columns, Monday first, six week rows. Issues are bars from their start to their end day that continue on the next week row; milestones show on their due day as \"<name> due\". Each day shows three lanes; a crowded day shows \"+N more\", a popover listing the day. Arrow keys move between days; Enter opens the day's popover or selects the day.",
+  "description": "The month grid of the calendar: seven columns, Monday first, six week rows. Issues are bars from their start to their end day that continue on the next week row; milestones show on their due day as \"<name> due\". Each day shows three lanes; a crowded day shows \"+N more\", which asks the page to open the day panel. Arrow keys move between days; Enter opens the day panel or selects the day.",
   "arguments": {
     "date": { "type": "string", "required": false, "description": "Any day of the month to show, YYYY-MM-DD; today by default" },
     "today": { "type": "string", "required": false, "description": "Today, YYYY-MM-DD, for the accent circle; the viewer's today by default" },
     "events": { "type": "array", "required": false, "default": [], "description": "The events of utils/calendar/events.js: { id, kind, number, subject, status, start, end, assignee, milestone }, in date order" },
-    "statusOrder": { "type": "array", "required": false, "default": [], "description": "The project's status names in display order; the day popover groups issues by status in this order, unknown statuses last. Without it, statuses are listed in the order first met" },
-    "search": { "type": "string", "required": false, "description": "The calendar's active search, in Gaia's query syntax; the day popover's \"Open all N in Issues\" link ANDs it into the day's query" }
+    "selectedDay": { "type": "string", "required": false, "description": "The day whose panel is open, YYYY-MM-DD; its cell gets an outline" }
   },
   "events": {
     "onAddIssue": {
@@ -16,8 +15,12 @@
       "description": "The + of a day was pressed to add an issue on it; without it no + shows"
     },
     "onSelectEvent": {
-      "payload": [{ "name": "event", "type": "object", "description": "The event of the bar or popover row that was chosen" }],
-      "description": "A bar was clicked or a row of a day's popover was chosen"
+      "payload": [{ "name": "event", "type": "object", "description": "The event of the bar that was chosen" }],
+      "description": "A bar was clicked"
+    },
+    "onOpenDay": {
+      "payload": [{ "name": "date", "type": "string", "description": "The day, YYYY-MM-DD" }],
+      "description": "\"+N more\" was pressed, or Enter or Space on a day with events; the page opens the day panel"
     },
     "onSelectDay": {
       "payload": [{ "name": "date", "type": "string", "description": "The day, YYYY-MM-DD" }],
