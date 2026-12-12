@@ -21,20 +21,21 @@ import { issueLinkGroups } from 'prometheus/utils/gantt/issue-links';
 export const MAX_ROWS = 3;
 
 /**
- * The content of the shared Gantt bar tooltip for the hovered or focused issue: a header (#number link, status,
- * priority, type and subject), facts (assignee, dates, milestone, time from `@timeTotals`), the issue's links from
- * `@links` (conflict line, blocked by, blocks, split from/into, relates, parent and children from `@issues`) and
- * who modified it and when. The chart renders one of these and the bars point it at their issue.
+ * The issue tooltip card shared by the Gantt and the Calendar: a header (#number link, status, priority, type and
+ * subject), facts (assignee, dates, milestone, and time from `@timeTotals`), the issue's links from `@links`
+ * (conflict line, blocked by, blocks, split from/into, relates, parent and children from `@issues`) and who
+ * modified it and when. The Time row shows only with `@timeTotals` and the Links section only with `@links`.
+ * Rendered inside a tippy tooltip with `theme="issue-tooltip"`.
  *
- * @class BarTooltip
- * @namespace Prometheus.Components.AppUi.GanttChart
+ * @class Tooltip
+ * @namespace Prometheus.Components.Issue
  * @extends Glimmer.Component
  *
  * @example
- * <AppUi::GanttChart::BarTooltip @issue={{this.issue}} @timeTotals={{this.timeTotals}} @links={{this.links}}
+ * <Issue::Tooltip @issue={{this.issue}} @timeTotals={{this.timeTotals}} @links={{this.links}}
  *   @issues={{this.allIssues}} />
  */
-export default class BarTooltipComponent extends Component {
+export default class IssueTooltipComponent extends Component {
   /**
    * @property intl
    * @type {Prometheus.Services.intl}
@@ -108,6 +109,9 @@ export default class BarTooltipComponent extends Component {
    */
   get conflict() {
     let lookup = this.args.links;
+    if (!lookup) {
+      return null;
+    }
     let blockers = conflictingBlockers(this.args.issue, lookup, this.args.schedule);
     if (!blockers.length) {
       return null;
@@ -126,6 +130,9 @@ export default class BarTooltipComponent extends Component {
    * @type Array
    */
   get linkGroups() {
+    if (!this.args.links) {
+      return [];
+    }
     return issueLinkGroups(
       this.args.issue,
       this.args.links,
