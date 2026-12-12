@@ -23,7 +23,7 @@ Feature: Role | role browser
 
   Scenario: A row shows the initials, access, description, members and date
 
-    Given Role Ground Control denies issue.create
+    Given Role Ground Control denies every action
     And Role Astronaut has 3 members
     When User opens the roles page
     Then The role row Astronaut shows the initials A

@@ -6,13 +6,20 @@ export const given = function () {
         {
             "$userName has $entity permission set to $allowed": (assert, ctx) => async function (userName, entity, allowed) {
                 let user = server.schema.users.find(userName.slice(-1));
-                let permission = server.create('userpermission', {
-                    userId: user.id,
-                    entity: entity,
-                    allowed: allowed
-                });
+                let existing = user.aclPermissions.models.filter((item) => item.entity === entity);
 
-                user.update({ aclPermissions: [...user.aclPermissions.models, permission] });
+                if (existing.length) {
+                    existing.forEach((item) => item.update({ allowed: allowed }));
+                } else {
+                    let permission = server.create('userpermission', {
+                        userId: user.id,
+                        entity: entity,
+                        allowed: allowed
+                    });
+
+                    user.update({ aclPermissions: [...user.aclPermissions.models, permission] });
+                }
+
                 ctx.set('currentUser', user);
                 assert.ok(true, `${userName} has ${entity} permission set to ${allowed}`);
             }
