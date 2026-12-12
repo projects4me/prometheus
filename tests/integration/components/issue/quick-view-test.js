@@ -310,4 +310,19 @@ module('Integration | Component | issue/quick-view', function (hooks) {
         await click('[data-test-issue-quick-view-close]');
         assert.dom('[data-test-opener]').isFocused();
     });
+
+    test('on phones with the tab bar the peek strip ends above the bar', async function (assert) {
+        const bar = document.createElement('nav');
+        bar.className = 'app-layouts-phone-tab-bar';
+        document.body.appendChild(bar);
+        this.owner.lookup('service:viewport').isTablet = true;
+        try {
+            await renderIssue();
+            const peek = document.querySelector('[data-test-issue-quick-view-surface]');
+            assert.ok(bar.getBoundingClientRect().height > 0, 'the bar has its real height');
+            assert.ok(peek.getBoundingClientRect().bottom <= bar.getBoundingClientRect().top + 0.5, 'the peek ends at or above the bar');
+        } finally {
+            bar.remove();
+        }
+    });
 });
