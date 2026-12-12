@@ -4,8 +4,8 @@
 
 // EzSearch (Phase 4, docs/ui/components/search-and-filters.md): the toolbar of saved searches, the query bar, the
 // builder toggle and Search / Clear; the builder opens below it. In a narrow box (`--narrow`, set from the
-// component's own width) the toolbar is one row of square --p4m-tap controls (saved searches, the field, builder,
-// Search) and Clear is an icon inside the field.
+// component's own width) the toolbar is one row of 36px square icon buttons (saved searches, builder, Search, Clear)
+// around the field.
 .ez-search {
   min-width: 0;
 }
@@ -86,47 +86,41 @@
   overflow-wrap: anywhere;
 }
 
-// Narrow box: one row, every control a square at the field's height, centred; the input keeps the rest.
+// Narrow box: one row of fixed 36px square controls (saved icon, builder, Search, Clear) around a 36px input that
+// takes the rest. An approved exception to the 44px tap rule (docs/ui/components/search-and-filters.md).
+.ez-search--narrow {
+  --ez-search-control: 3.6rem;
+}
+
 .ez-search--narrow .ez-search__toolbar {
   align-items: center;
   gap: var(--p4m-space-4);
 
   .ez-search__field {
-    flex: 1 1 0;
+    flex: 1 1 auto;
     min-width: 0;
+  }
+
+  .ez-search__field input,
+  .ez-search__field .ez-search-bar__overlay {
+    height: var(--ez-search-control);
+    min-height: var(--ez-search-control);
+    line-height: calc(var(--ez-search-control) - 2 * var(--p4m-space-8));
   }
 
   .ez-search__saved .app-ui-button,
   .ez-search__builder,
   .ez-search__actions .app-ui-button {
     box-sizing: border-box;
-    width: var(--p4m-tap);
-    min-width: var(--p4m-tap);
-    height: var(--p4m-tap);
-    min-height: var(--p4m-tap);
+    flex: 0 0 auto;
+    width: var(--ez-search-control);
+    min-width: var(--ez-search-control);
+    height: var(--ez-search-control);
+    min-height: var(--ez-search-control);
     padding: 0;
   }
-}
 
-// Clear inside the field: an icon-only × at the end, above the overlay; the text leaves room for it.
-.ez-search__field-clear {
-  position: absolute;
-  top: 0;
-  right: 0;
-  z-index: var(--p4m-z-local-3);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: var(--p4m-tap);
-  height: var(--p4m-tap);
-  padding: 0;
-  background: transparent;
-  border: 0;
-  color: var(--p4m-color-text-muted);
-  cursor: pointer;
-}
-
-.ez-search--narrow .ez-search__field:has(.ez-search__field-clear) .ez-search-bar__overlay,
-.ez-search--narrow .ez-search__field:has(.ez-search__field-clear) input {
-  padding-right: var(--p4m-tap);
+  .ez-search__actions {
+    gap: var(--p4m-space-4);
+  }
 }

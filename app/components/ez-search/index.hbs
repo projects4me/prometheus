@@ -4,7 +4,7 @@
       <AppUi::Dropdown @align="start" @isPrimary={{if this.pickedSearch true false}}>
         <:button>
           {{#if this.isNarrow}}
-            <AppUi::Icon @name="bookmark" title={{this.savedTitle}} data-ez-saved-icon />
+            <AppUi::Icon @name={{if this.pickedSearch "bookmark" "bookmark-o"}} title={{this.savedTitle}} data-ez-saved-icon />
             <span class="sr-only">{{this.savedTitle}}</span>
           {{else}}
             <AppUi::Icon @name={{if this.pickedSearch "bookmark" "bookmark-o"}} />
@@ -52,11 +52,6 @@
           @menuAnchor={{if this.isNarrow ".ez-search__toolbar"}}
         />
       {{/each}}
-      {{#if this.showFieldClear}}
-        <button type="button" class="ez-search__field-clear" title={{t "global.form.clear"}} aria-label={{t "global.form.clear"}} data-ez-search-clear {{on "click" this.clear}}>
-          <AppUi::Icon @name="times" />
-        </button>
-      {{/if}}
       {{#each this.storedMessages as |message|}}
         <span class="ez-search__error" data-ez-stored-error>{{message}}</span>
       {{/each}}
@@ -86,9 +81,7 @@
         aria-label={{t "global.form.search"}}
         data-ez-search-apply
       ><AppUi::Icon @name="search" /></AppUi::Button>
-      {{#unless this.isNarrow}}
-        <AppUi::Button @variant="default" @size="sm" @iconOnly={{true}} @onClick={{this.clear}} title={{t "global.form.clear"}} aria-label={{t "global.form.clear"}} data-ez-search-clear><AppUi::Icon @name="times" /></AppUi::Button>
-      {{/unless}}
+      <AppUi::Button @variant="default" @size="sm" @iconOnly={{true}} @onClick={{this.clear}} title={{t "global.form.clear"}} aria-label={{t "global.form.clear"}} data-ez-search-clear><AppUi::Icon @name="times" /></AppUi::Button>
     </div>
   </div>
 
