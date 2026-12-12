@@ -50,6 +50,7 @@ import * as Useridentity from './route-handlers/useridentity';
 import * as Userskill from './route-handlers/userskill';
 import * as Userqualification from './route-handlers/userqualification';
 import * as Doc from './route-handlers/doc';
+import * as Doclink from './route-handlers/doclink';
 import * as Doccontent from './route-handlers/doccontent';
 import * as Docversion from './route-handlers/docversion';
 import * as Docassist from './route-handlers/docassist';
@@ -133,6 +134,7 @@ function routes() {
     Userskill.register(this);
     Userqualification.register(this);
     Doc.register(this);
+    Doclink.register(this);
     Doccontent.register(this);
     Docversion.register(this);
     Docassist.register(this, ctx);

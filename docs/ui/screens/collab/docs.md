@@ -170,6 +170,29 @@ A Review can leave notes on blocks (collab contract §1.5 `note`: the Y.Map `not
 - Mermaid and DOMPurify load only when a doc has a diagram. Mermaid runs with `securityLevel: 'strict'` and its SVG
   is sanitized with DOMPurify before it is shown; the colours come from the `--p4m-…` tokens at render time.
 
+### Linked docs (aprom-5552)
+A doc links to other docs, in any project the person can see (Gaia `Doclink`, Docs D-018: type `references` or
+`relates`, from a source doc to a target doc).
+- **Links** (toolbar button, link icon; "Links (N)" once the list has loaded; `?links=1` keeps it open): a `SplitView`
+  pane beside the paper, like History and Review notes; on a phone an `AppUi::Modal` sheet, and opening it closes
+  the History and Review notes sheets (one overlay at a time).
+- `Docs::LinkedDocs` (`app/components/docs/linked-docs.*`, styles `app/styles/components/docs/linked-docs.scss`)
+  lists **Links to (N)** (outgoing) and **Linked from (N)** (backlinks), each sorted by title. A row is a card with
+  the type (`AppUi::Tag`: References `info`, Relates to `default`), the other doc's title (a link to it, in its own
+  project) and that doc's project name, muted. Titles and names wrap anywhere.
+- **Add** (only with `doc.update`): a doc picker (`FormFields::FieldRelate`, searchable; titles across the person's
+  projects, the doc itself left out; each option shows the project under the title), the type
+  (`FormFields::FieldRelate`, References by default) and an "Add link" button. Gaia's refusal (a duplicate, a deleted
+  doc) shows in a danger `AppUi::Callout` under the button.
+- **Remove** (only with `doc.update`, and only on outgoing links: a backlink belongs to the other doc): an ×
+  icon button on the row opens a danger confirm (`AppUi::Modal @tone="danger"`). A failed remove keeps the confirm
+  open with the error.
+- States: loading (`AppUi::Loader`), error with Retry (`AppUi::ErrorState`), empty ("No linked docs…",
+  `AppUi::EmptyState`). Gaia lists only links whose two docs the reader can see. Links have no live events yet.
+- Data (`services/doc-links.js`): `doclink` queried twice, `(Doclink.sourceDocId : <id>)` with
+  `rels=targetDoc,targetProject` and `(Doclink.targetDocId : <id>)` with `rels=sourceDoc,project` (hasOne rels only,
+  limit 200 each); the picker queries `doc` with `(Doc.title CONTAINS <text>)`, limit 20.
+
 ## States
 - **Loaded**: as in the image.
 - **Loading**: the tree shows skeleton rows, and the page shows `AppUi::Skeleton::WikiArticle`.

@@ -95,6 +95,7 @@ export default class AppProjectDocsDocRoute extends App {
         controller.set('showTags', false);
         controller.set('isDeleted', false);
         controller.set('versionCount', 0);
+        controller.set('linkCount', null);
         controller.set('showNameVersion', false);
         controller.set('reloadedContent', null);
         controller.openCollab();

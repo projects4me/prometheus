@@ -12,6 +12,12 @@ const notFound = () => new Response(404, {}, { status: 'ERROR', messages: ['Not 
 export function register(server) {
 	server.get('/doc', (schema, request) => {
 		let docs = applyQuery(schema.docs.all(), request);
+		// The doc picker of Linked docs searches titles across projects: (Doc.title CONTAINS <text>)
+		let contains = /\(Doc\.title CONTAINS ([^)]*)\)/.exec(request.queryParams.query || '');
+		if (contains) {
+			let text = contains[1].trim().toLowerCase();
+			docs = docs.filter((doc) => String(doc.title).toLowerCase().includes(text));
+		}
 		let { sort, order } = request.queryParams;
 		return sort ? sortByFields(sort, order, docs) : docs;
 	});

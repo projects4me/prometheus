@@ -390,6 +390,31 @@
           "generic": "Clio could not take this request."
         }
       },
+      "linkedDocs": {
+        "doc": "Doc",
+        "docPlaceholder": "Search docs by title",
+        "type": "Link type",
+        "add": "Add link",
+        "addFailed": "The link could not be added.",
+        "loading": "Loading links…",
+        "loadFailed": "The links could not be loaded.",
+        "empty": "No linked docs. Link this doc to a doc of any project you can see.",
+        "remove": "Remove the link to {title}",
+        "removeFailed": "The link could not be removed.",
+        "types": {
+          "references": "References",
+          "relates": "Relates to"
+        },
+        "groups": {
+          "outgoing": "Links to ({count})",
+          "backlinks": "Linked from ({count})"
+        },
+        "removeModal": {
+          "title": "Remove link",
+          "text": "Remove the link to {title}? The doc itself stays.",
+          "confirm": "Remove link"
+        }
+      },
       "reviewNotes": {
         "empty": "No review notes. Choose Review to have Clio check this doc.",
         "byline": "{author} · asked by {asker}",
@@ -1836,6 +1861,10 @@
           "notes": {
             "button": "{count, plural, =0 {Review notes} other {Review notes (#)}}",
             "title": "Review notes"
+          },
+          "links": {
+            "button": "{count, plural, =0 {Links} other {Links (#)}}",
+            "title": "Linked docs"
           },
           "tags": {
             "edit": "Edit tags",
