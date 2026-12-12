@@ -51,3 +51,26 @@
         outline: none;
     }
 }
+
+// A table in a doc: the editor (.docs-editor__content) and the read-only body (.docs-doc__body) share this look.
+// Wide tables scroll sideways.
+@mixin doc-table {
+    table {
+        border-collapse: collapse;
+        display: block;
+        max-width: 100%;
+        overflow-x: auto;
+    }
+
+    th,
+    td {
+        border: var(--p4m-border-width-1) solid var(--p4m-color-border);
+        padding: var(--p4m-space-4) var(--p4m-space-8);
+        vertical-align: top;
+    }
+
+    th {
+        font-weight: var(--p4m-font-weight-600);
+        text-align: left;
+    }
+}
