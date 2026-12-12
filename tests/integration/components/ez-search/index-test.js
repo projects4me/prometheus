@@ -386,35 +386,43 @@ module('Integration | Component | ez-search', function (hooks) {
             assert.dom('[data-ez-builder-toggle]').hasAttribute('title').hasAttribute('aria-label');
             assert.dom('[data-ez-search-apply] [data-icon="search"]').exists();
             assert.dom('[data-ez-search-apply]').hasAttribute('title').hasAttribute('aria-label');
-            assert.dom('.ez-search__actions [data-ez-search-clear]').doesNotExist();
         });
 
-        test('narrow: Clear sits inside the field while there is text, and empties and applies', async function (assert) {
+        test('narrow: Clear is a separate button in the actions, and empties and applies', async function (assert) {
             this.query = '((Issue.status : done))';
             await render(hbs`<EzSearch @schema={{this.schema}} @query={{this.query}} @onApply={{this.onApply}} @narrow={{true}} @aclContext="issue.read" />`);
 
-            assert.dom('.ez-search__field [data-ez-search-clear] [data-icon="times"]').exists();
+            assert.dom('.ez-search__actions [data-ez-search-clear] [data-icon="times"]').exists();
             assert.dom('[data-ez-search-clear]').hasAttribute('aria-label', 'Clear');
-            assert.dom('.ez-search__actions [data-ez-search-clear]').doesNotExist();
+            assert.dom('.ez-search__field [data-ez-search-clear]').doesNotExist();
             await click('[data-ez-search-clear]');
-            assert.dom('[data-ez-search-clear]').doesNotExist();
+            assert.dom(INPUT).hasValue('');
             assert.strictEqual(this.applied.length, 1);
             assert.notOk(this.applied[0].includes('Issue.status'));
         });
 
-        test('narrow: no in-field Clear while the query is empty', async function (assert) {
-            this.query = '';
-            await render(hbs`<EzSearch @schema={{this.schema}} @query={{this.query}} @narrow={{true}} @aclContext="issue.read" />`);
+        test('narrow: the four controls are 36px squares and the input is 36px high', async function (assert) {
+            await render(hbs`<EzSearch @schema={{this.schema}} @savedSearches={{this.saved}} @narrow={{true}} @aclContext="issue.read" />`);
 
-            assert.dom('[data-ez-search-clear]').doesNotExist();
+            ['.ez-search__saved .app-ui-button', '[data-ez-builder-toggle]', '[data-ez-search-apply]', '[data-ez-search-clear]'].forEach((selector) => {
+                // offsetWidth/offsetHeight ignore the test container's scale transform.
+                const el = document.querySelector(selector);
+                assert.strictEqual(el.offsetWidth, 36, `${selector} width`);
+                assert.strictEqual(el.offsetHeight, 36, `${selector} height`);
+            });
+            assert.strictEqual(document.querySelector(INPUT).offsetHeight, 36);
         });
 
-        test('narrow: Clear stays available when the stored query does not parse', async function (assert) {
-            this.query = 'status:zzz';
-            await render(hbs`<EzSearch @schema={{this.schema}} @query={{this.query}} @onApply={{this.onApply}} @narrow={{true}} @aclContext="issue.read" />`);
+        test('narrow: the saved icon is bookmark-o without an active saved search', async function (assert) {
+            await render(hbs`<EzSearch @schema={{this.schema}} @savedSearches={{this.saved}} @narrow={{true}} @aclContext="issue.read" />`);
 
-            assert.dom('[data-ez-stored-error]').exists();
-            assert.dom('.ez-search__field [data-ez-search-clear]').exists();
+            assert.dom('[data-ez-saved-icon]').hasAttribute('data-icon', 'bookmark-o');
+        });
+
+        test('narrow: the saved icon is the filled bookmark with an active saved search', async function (assert) {
+            await render(hbs`<EzSearch @schema={{this.schema}} @savedSearches={{this.saved}} @activeSavedSearchId="s1" @narrow={{true}} @aclContext="issue.read" />`);
+
+            assert.dom('[data-ez-saved-icon]').hasAttribute('data-icon', 'bookmark');
         });
 
         test('@narrow={{false}} still shows the icon-only buttons', async function (assert) {

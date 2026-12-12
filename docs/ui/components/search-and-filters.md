@@ -20,7 +20,7 @@ The image shows, top to bottom: Default; Narrow (icon-only controls).
 
 **Built (aprom-5141):** BEM class names (`ez-search__toolbar`, `ez-search-bar__menu`, `ez-search-chip`, `ez-search-group__*`, `ez-search-condition__*`, `ez-search-compact__*`), tokens only, no legacy classes. The suggestion menu is styled like the dropdown menu and flips to the right edge and above through `place-menu`; the builder's condition row is a CSS grid.
 
-**Narrow (aprom-5516):** in a narrow box the toolbar is one row of equal `--p4m-tap` controls, centre-aligned: saved searches (icon), the field (takes the rest), builder toggle, Search. Clear is an icon-only × inside the field's end, shown only while there is query text; wide keeps the Clear button.
+**Narrow (aprom-5531):** in a narrow box the toolbar is one row: Saved Searches (icon only: `bookmark` filled and highlighted while a saved search is active, `bookmark-o` otherwise; the name is its title and aria-label and stays in the menu), the field (takes all the remaining width), builder toggle, Search and Clear, each an icon-only button with an aria-label. The four buttons are fixed 36px squares, centre-aligned with the 36px input, with `--p4m-space-4` gaps. **Approved exception** to the 44px tap rule: the narrow search row uses 36px controls.
 
 **Narrow suggestions (aprom-5530):** the host passes `@menuAnchor` (a selector of its toolbar row) to the search bar, and the suggestion menu then has the row's left and right edges and opens below it (above when there is no room). Without it the menu follows the input. Options keep the 44px row height and wrap long values.
 
