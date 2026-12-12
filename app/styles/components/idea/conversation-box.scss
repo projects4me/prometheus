@@ -40,7 +40,7 @@
   // inside its box, so it lets go when the box scrolls out of view (on phones, when the plan boxes below show).
   .app-ui-box__footer {
     position: sticky;
-    bottom: 0;
+    bottom: var(--p4m-sticky-composer-bottom);
     z-index: var(--p4m-z-local-2);
     max-height: 40vh;
     overflow-y: auto;
@@ -50,9 +50,9 @@
   }
 }
 
-// with the phone tab bar on the page the composer sits above the bar
+// with the phone tab bar on the page the composer sits flush on the bar (bottom comes from the shared token: the
+// scroll container already ends at the bar)
 body:has(.app-layouts-phone-tab-bar) .idea-page .idea-conversation .app-ui-box__footer {
-  bottom: calc(var(--p4m-shell-tab-bar-height) + env(safe-area-inset-bottom, 0px));
   max-height: none;
   margin-bottom: var(--p4m-space-0);
   padding-bottom: var(--p4m-space-0);
