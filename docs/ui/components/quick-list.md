@@ -35,7 +35,7 @@ The image shows, top to bottom: Default with active row; Grouped.
 
 ## Toolbar
 
-The toolbar puts the start block first, then Group at the start and Sort at the end of the remaining width; alone, each keeps its own side. In a container narrower than 384px (a container query on `quick-list__toolbar`, not a viewport breakpoint) the labels hide and Group and Sort become 36px icon buttons; the full text ("Group by: Status", "Sort: Title") stays in the `aria-label` and the tooltip.
+The toolbar puts the start block first, then Group at the start and Sort at the end of the remaining width; alone, each keeps its own side. In a container narrower than 384px (a container query on `quick-list__toolbar`, not a viewport breakpoint) the labels hide and Group and Sort become 36px-high icon buttons (icon + caret, at least 36px wide); the full text ("Group by: Status", "Sort: Title") stays in the `aria-label` and the tooltip.
 
 ## States
 

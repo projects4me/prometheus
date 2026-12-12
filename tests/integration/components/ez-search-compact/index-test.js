@@ -293,7 +293,6 @@ module('Integration | Component | ez-search-compact', function (hooks) {
 
                 // offsetWidth/offsetHeight ignore the test container's scale transform.
                 let controls = [
-                    '[data-ez-saved] .app-ui-button',
                     '[data-ez-builder-toggle]',
                     '[data-ez-search-apply]',
                     '[data-ez-search-clear]',
@@ -302,6 +301,17 @@ module('Integration | Component | ez-search-compact', function (hooks) {
                     assert.strictEqual(el.offsetWidth, 36, 'a 36px wide control');
                     assert.strictEqual(el.offsetHeight, 36, 'a 36px high control');
                 });
+                let saved = this.element.querySelector('[data-ez-saved] .app-ui-button');
+                let caret = saved.querySelector('[data-icon^="caret"]');
+                assert.ok(caret, 'the saved trigger has its caret');
+                let box = saved.getBoundingClientRect();
+                let c = caret.getBoundingClientRect();
+                assert.ok(c.width > 0, 'the caret is visible');
+                assert.ok(c.left >= box.left, 'the caret starts inside the trigger');
+                assert.ok(c.right <= box.right, 'the caret ends inside the trigger');
+                assert.ok(saved.offsetWidth >= 36, 'the saved trigger is at least 36px wide');
+                assert.strictEqual(saved.offsetHeight, 36, 'the saved trigger is 36px high');
+                controls.push(saved);
                 let tops = controls.map((el) => el.getBoundingClientRect().top);
                 assert.ok(Math.max(...tops) - Math.min(...tops) < 1, 'the controls share one row');
             });
