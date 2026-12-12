@@ -115,6 +115,9 @@ Read one issue in full and work on it: change its status, discuss it, link it, l
 ## Phone and tablet
 - **≤860px:** one column. The order is: issue head, Description, Linked issues, Discussion, then Details, People,
   Time, Files (side boxes move below).
+- **≤600px, full page only** (not the quick view): the two columns dissolve and the boxes follow this order:
+  Description, Details, People, Linked issues, Time, Files, Discussion (CSS `order`; the markup and so the keyboard
+  and screen-reader order stay as on desktop).
 - **≤600px:** the meta row wraps (the Blocked pill drops to its own line); the action row keeps Edit, Watch, Log
   time, Link and moves Copy link and Delete to the next line on the right. Linked-issue rows wrap the subject next to
   the number. The Time figures stack. Taps are 44px; the composer's Comment button stays under the editor.

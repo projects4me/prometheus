@@ -195,6 +195,54 @@
       min-height: 4.4rem;
     }
   }
+
+  // Phones, full page only: the two columns dissolve into the layout flex container so the boxes can be ordered
+  // across them. The markup keeps the desktop order, so keyboard and screen readers follow it.
+  @media (max-width: 600px) {
+    &:not(&--single) &__layout {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: var(--p4m-space-16);
+    }
+
+    &:not(&--single) &__column {
+      display: contents;
+    }
+
+    &:not(&--single) &__layout > *,
+    &:not(&--single) &__column > * {
+      min-width: 0;
+    }
+
+    &:not(&--single) &__description {
+      order: 1;
+    }
+
+    &:not(&--single) &__details {
+      order: 2;
+    }
+
+    &:not(&--single) &__people {
+      order: 3;
+    }
+
+    &:not(&--single) .linked-issues {
+      order: 4;
+    }
+
+    &:not(&--single) &__time {
+      order: 5;
+    }
+
+    &:not(&--single) &__files-box {
+      order: 6;
+    }
+
+    &:not(&--single) &__discussion {
+      order: 7;
+    }
+  }
 }
 
 // The members picker of the add-watchers modal (and its skeleton)

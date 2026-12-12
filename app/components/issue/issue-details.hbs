@@ -83,7 +83,7 @@
 
       {{!-- Description --}}
       <AccessControl @aclContext="issue.read">
-        <AppUi::Box @variant="primary" class="issue-details" data-field="issue.description">
+        <AppUi::Box @variant="primary" class="issue-details issue-detail__description" data-field="issue.description">
           <:header>{{t "views.app.issue.detail.description"}}</:header>
           <:body>
             <div class="issue-description">{{safe-html this.issue.description}}</div>
@@ -97,7 +97,7 @@
 
       {{!-- Discussion: conversation and activity --}}
       <AccessControl @aclContext="issue.read">
-        <AppUi::Box @variant="info" class="conversations issue-conversation-section" data-conversation-id={{this.issue.conversationroom.id}} {{on-insert (fn this.scrollToElement "conversation")}}>
+        <AppUi::Box @variant="info" class="conversations issue-conversation-section issue-detail__discussion" data-conversation-id={{this.issue.conversationroom.id}} {{on-insert (fn this.scrollToElement "conversation")}}>
           <:header>{{t "views.app.issue.detail.discussion"}}</:header>
           <:body>
             <AppUi::Tabs @active={{this.discussionTab}} @onChange={{this.selectDiscussionTab}}>
@@ -470,7 +470,7 @@
 
       {{!-- Files --}}
       <AccessControl @aclContext="issue.read">
-        <AppUi::Box @variant="info" class="issue-files-section">
+        <AppUi::Box @variant="info" class="issue-files-section issue-detail__files-box">
           <:header>{{t "views.app.issue.detail.files"}} ({{this.issue.files.length}})</:header>
           <:body>
             <ul class="issue-detail__files">
