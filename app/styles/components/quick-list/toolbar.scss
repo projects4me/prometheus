@@ -8,6 +8,7 @@
   min-width: 0;
   max-width: 100%;
   padding: var(--p4m-space-4) var(--p4m-space-12);
+  container: quick-list-toolbar / inline-size;
 
   .quick-list__toolbar-start {
     min-width: 0;
@@ -17,10 +18,15 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    justify-content: flex-end;
+    flex: 1 1 0;
+    justify-content: space-between;
     gap: var(--p4m-space-8);
     min-width: 0;
     max-width: 100%;
+  }
+
+  // Sort always keeps the end side, also alone or when the row wraps.
+  .quick-list__toolbar-sort {
     margin-left: auto;
   }
 
@@ -62,5 +68,23 @@
     &:focus {
       color: var(--p4m-color-brand);
     }
+  }
+}
+
+// Below this width the labels do not fit: Group and Sort shrink to icon buttons (the text is in the aria-label).
+@container quick-list-toolbar (max-width: 384px) {
+  .quick-list__toolbar-label,
+  .quick-list__toolbar .app-ui-dropdown__trigger > [data-icon='caret-down'],
+  .quick-list__toolbar .app-ui-dropdown__trigger > [data-icon='caret-up'] {
+    display: none;
+  }
+
+  .quick-list__toolbar .app-ui-dropdown .app-ui-dropdown__trigger {
+    // max-width 100% of the shrink-to-fit dropdown would cap the button at its icon.
+    max-width: none;
+    width: 36px;
+    height: 36px;
+    justify-content: center;
+    padding: 0;
   }
 }

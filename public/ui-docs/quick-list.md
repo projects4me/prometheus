@@ -62,6 +62,7 @@ Used in the Roles, Ideas and Threads browsers. The page layout around it is in t
 
 - Ask Gaia for limit + 1 records and pass hasNext: the list has a next page when the extra record came back. Gaia sends no totals.
 - Keep the query, sort and page in the caller and pass them in.
+- The toolbar pins Group to the start and Sort to the end; in a container narrower than 384px they shrink to icon buttons whose aria-label carries the full text.
 - Use EzSearchCompact in the search block.
 - Let the list draw the pagination: it sits in the box footer, never in the header.
 - Use @embedded when the list is one part of a larger panel (a list beside a timeline in one box): the page stays one panel, not a box per section. The panel draws the frame and the borders between its parts.

@@ -113,4 +113,41 @@ module('Integration | Component | quick-list/toolbar', function (hooks) {
 			assert.true(btn.getBoundingClientRect().right <= box.right + 1, 'button stays inside the box');
 		}
 	});
+
+	// Renders the toolbar in a box of the given width (set on the element, templates cannot interpolate).
+	async function renderSized(context, width) {
+		await render(hbs`<div class="sized-box"><QuickList::Toolbar
+			@groupOptions={{this.groupOptions}} @groupBy={{this.groupBy}}
+			@sortOptions={{this.sortOptions}} @sort={{this.sort}} @order={{this.order}}
+			@onGroup={{this.onGroup}} @onSort={{this.onSort}} /></div>`);
+		context.element.querySelector('.sized-box').style.width = `${width}px`;
+	}
+
+	test('Group is on the left and Sort on the right', async function (assert) {
+		await renderSized(this, 600);
+		const box = this.element.querySelector('.quick-list__toolbar').getBoundingClientRect();
+		const group = this.element.querySelector('.quick-list__toolbar-group').getBoundingClientRect();
+		const sort = this.element.querySelector('.quick-list__toolbar-sort').getBoundingClientRect();
+		assert.true(group.left < sort.left, 'Group comes first');
+		assert.true(group.left - box.left < 40, 'Group is at the start edge');
+		assert.true(box.right - sort.right < 40, 'Sort is at the end edge');
+	});
+
+	test('in a narrow container the labels are hidden and the aria-labels carry the choices', async function (assert) {
+		await renderSized(this, 300);
+		assert.dom('.quick-list__toolbar-group .quick-list__toolbar-label').isNotVisible();
+		assert.dom('.quick-list__toolbar-sort .quick-list__toolbar-label').isNotVisible();
+		assert.dom('.quick-list__toolbar-group .app-ui-dropdown__trigger').hasAttribute('aria-label', 'Group by: Status');
+		assert.dom('.quick-list__toolbar-sort .app-ui-dropdown__trigger').hasAttribute('aria-label', 'Sort: Title');
+		// offsetWidth/offsetHeight ignore the test container's scale transform.
+		const trigger = this.element.querySelector('.quick-list__toolbar-group .app-ui-dropdown__trigger');
+		assert.strictEqual(trigger.offsetWidth, 36, 'the trigger is a 36px icon button');
+		assert.strictEqual(trigger.offsetHeight, 36, 'the trigger is 36px high');
+	});
+
+	test('in a wide container the labels show', async function (assert) {
+		await renderSized(this, 600);
+		assert.dom('.quick-list__toolbar-group .quick-list__toolbar-label').isVisible();
+		assert.dom('.quick-list__toolbar-sort .quick-list__toolbar-label').isVisible();
+	});
 });

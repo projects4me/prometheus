@@ -4,6 +4,7 @@
 
 import Component from '@glimmer/component';
 import { action } from '@ember/object';
+import { service } from '@ember/service';
 
 /**
  * Standalone toolbar row for QuickList lists with Group by and Sort menus.
@@ -20,6 +21,8 @@ import { action } from '@ember/object';
  * @argument {Function} onSort called with (key, order)
  */
 export default class QuickListToolbarComponent extends Component {
+	@service intl;
+
 	get hasGroupOptions() {
 		return (this.args.groupOptions ?? []).length > 0;
 	}
@@ -36,6 +39,19 @@ export default class QuickListToolbarComponent extends Component {
 	get sortLabel() {
 		return this.args.sortOptions?.find((o) => o.key === this.args.sort)
 			?.label;
+	}
+
+	get groupTitle() {
+		return this.titleWith('components.quickList.toolbar.groupBy', this.groupLabel);
+	}
+
+	get sortTitle() {
+		return this.titleWith('components.quickList.toolbar.sortBy', this.sortLabel);
+	}
+
+	titleWith(key, label) {
+		const name = this.intl.t(key);
+		return label ? `${name}: ${label}` : name;
 	}
 
 	get orderIcon() {
