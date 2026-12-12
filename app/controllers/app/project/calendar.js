@@ -18,6 +18,7 @@ import { issueRangeQuery, milestoneRangeQuery, workspaceProjectsQuery } from 'pr
 import SharedCalendars from 'prometheus/utils/calendar/shared-calendars';
 import ListLoader from 'prometheus/utils/state/list-loader';
 import { shiftIssueDates } from 'prometheus/utils/calendar/shift-dates';
+import { DAY_SEGMENTS, defaultSegment, filterEvents, groupByStatus, partitionDay } from 'prometheus/utils/calendar/day-groups';
 import { eventTotals } from 'prometheus/utils/calendar/counts';
 import { formatCalendarDate } from 'prometheus/utils/calendar/format-date';
 
@@ -82,6 +83,22 @@ export default class AppProjectCalendarController extends ProjectRelated {
      * @type String
      */
     @tracked also = '';
+
+    /**
+     * The day whose panel is open, in the URL (`YYYY-MM-DD`); empty for none.
+     *
+     * @property day
+     * @type String
+     */
+    @tracked day = '';
+
+    /**
+     * The id of the issue open from the day panel, in the URL; empty for none.
+     *
+     * @property issue
+     * @type String
+     */
+    @tracked issue = '';
 
     /**
      * Whether the Calendars sheet (the shared calendars list below 1180px) is open.
@@ -163,6 +180,22 @@ export default class AppProjectCalendarController extends ProjectRelated {
      * @type Array
      */
     @tracked milestones = [];
+
+    /**
+     * The segment of the day panel (`due`, `starts`, `ongoing`); empty until chosen, so the panel picks its default.
+     *
+     * @property daySegment
+     * @type String
+     */
+    @tracked daySegment = '';
+
+    /**
+     * The filter text of the day panel; it survives while an issue is open from the day.
+     *
+     * @property dayFilter
+     * @type String
+     */
+    @tracked dayFilter = '';
 
     /**
      * The issue whose edit sheet is open, or null.
@@ -427,6 +460,76 @@ export default class AppProjectCalendarController extends ProjectRelated {
     }
 
     /**
+     * The day whose panel is open (`YYYY-MM-DD`), or null; a malformed `day` in the URL counts as none.
+     *
+     * @property openDayDate
+     * @type String|null
+     */
+    get openDayDate() {
+        return toCalendarDate(this.urlState.values.day) ?? null;
+    }
+
+    /**
+     * The id of the issue open from the day panel, or null; anything but the id of an issue of the open day counts
+     * as none (a mistyped link, another project's issue).
+     *
+     * @property openIssueId
+     * @type String|null
+     */
+    get openIssueId() {
+        let id = String(this.urlState.values.issue ?? '');
+        return id && this.dayEvents.some((event) => event.kind !== 'milestone' && String(event.record?.id) === id) ? id : null;
+    }
+
+    /**
+     * The events that cover the open day, in date order.
+     *
+     * @property dayEvents
+     * @type Array
+     */
+    get dayEvents() {
+        let day = this.openDayDate;
+        return day ? this.events.filter((event) => event.start <= day && event.end >= day) : [];
+    }
+
+    /**
+     * The open day as the panel's heading, e.g. "Thu 17 December".
+     *
+     * @property dayTitle
+     * @type String
+     */
+    get dayTitle() {
+        let day = this.openDayDate;
+        return day ? formatCalendarDate(this.intl.primaryLocale || 'en-us', day, { weekday: 'short', day: 'numeric', month: 'long' }) : '';
+    }
+
+    /**
+     * The "Back to <day>" label of the quick view: the day's title and its count.
+     *
+     * @property dayBackLabel
+     * @type String
+     */
+    get dayBackLabel() {
+        return this.intl.t('views.app.calendar.day.back', { title: this.dayTitle, count: this.dayEvents.length });
+    }
+
+    /**
+     * The issue ids in the order the day panel lists them (shown segment, filter and status groups), for the quick
+     * view's up and down; the same on a reload, as it is worked out from the URL state.
+     *
+     * @property dayOrder
+     * @type Array
+     */
+    get dayOrder() {
+        let parts = partitionDay(this.dayEvents, this.openDayDate);
+        let segment = DAY_SEGMENTS.includes(this.daySegment) ? this.daySegment : defaultSegment(parts);
+        return groupByStatus(filterEvents(parts[segment], this.dayFilter), this.statusOrder)
+            .flatMap((group) => group.events)
+            .filter((event) => event.kind !== 'milestone' && event.record?.id)
+            .map((event) => String(event.record.id));
+    }
+
+    /**
      * Whether the agenda shows instead of the grid (860px or less).
      *
      * @property useAgenda
@@ -534,6 +637,8 @@ export default class AppProjectCalendarController extends ProjectRelated {
         this.calendarsOpen = false;
         this.editIssue = null;
         this.addIssueDefaults = null;
+        this.daySegment = '';
+        this.dayFilter = '';
         this.savingEventIds = new Set();
     }
 
@@ -728,6 +833,112 @@ export default class AppProjectCalendarController extends ProjectRelated {
      */
     issueOf(event) {
         return (this.calendar.value?.issues ?? []).find((issue) => issueEventId(issue.id) === event.id) ?? null;
+    }
+
+    /**
+     * Opens the day panel of a day (and closes an open issue).
+     *
+     * @method openDay
+     * @param {String} date `YYYY-MM-DD`
+     */
+    @action openDay(date) {
+        let day = toCalendarDate(date);
+        if (!day) {
+            return;
+        }
+        if (day !== this.openDayDate) {
+            this.daySegment = '';
+            this.dayFilter = '';
+        }
+        this.urlState.set({ day, issue: '' });
+    }
+
+    /**
+     * Goes to the previous or next day in the panel; when that day is outside the visible range the range moves to it.
+     *
+     * @method stepDay
+     * @param {Number} direction `-1` or `1`
+     */
+    @action stepDay(direction) {
+        let day = this.openDayDate;
+        if (!day) {
+            return;
+        }
+        let target = addDays(day, direction);
+        let { first, last } = this.range;
+        this.daySegment = '';
+        let values = { day: target, issue: '' };
+        if (target < first || target > last) {
+            values.date = target === today() ? '' : target;
+        }
+        this.urlState.set(values);
+    }
+
+    /**
+     * Closes the day panel, and an issue open from it.
+     *
+     * @method closeDay
+     */
+    @action closeDay() {
+        this.urlState.set({ day: '', issue: '' });
+    }
+
+    /**
+     * Opens an issue of the day panel in the quick view, keeping the day.
+     *
+     * @method openIssueFromDay
+     * @param {Object} event The calendar event; a milestone or an event without a record opens like on the other views
+     */
+    @action openIssueFromDay(event) {
+        if (event?.kind === 'milestone') {
+            this.openEvent(event);
+            return;
+        }
+        let id = event?.record?.id;
+        if (id) {
+            this.urlState.set({ issue: String(id) });
+        } else {
+            this.openEvent(event);
+        }
+    }
+
+    /**
+     * Quick view previous / next: opens that issue, keeping the day.
+     *
+     * @method navigateDayIssue
+     * @param {String} id
+     */
+    @action navigateDayIssue(id) {
+        this.urlState.set({ issue: String(id) });
+    }
+
+    /**
+     * Back from the issue to the day panel.
+     *
+     * @method backToDay
+     */
+    @action backToDay() {
+        this.urlState.set({ issue: '' });
+    }
+
+    /**
+     * Keeps the day panel's segment.
+     *
+     * @method setDaySegment
+     * @param {String} name
+     */
+    @action setDaySegment(name) {
+        this.daySegment = name;
+    }
+
+    /**
+     * Keeps the day panel's filter text.
+     *
+     * @method setDayFilter
+     * @param {String} text
+     */
+    @action setDayFilter(text) {
+        this.dayFilter = text;
     }
 
     /**

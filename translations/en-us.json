@@ -3421,6 +3421,9 @@
           "title": "Calendars",
           "button": "Calendars ({count})"
         },
+        "day": {
+          "back": "Back to {title} · {count, plural, one {# event} other {# events}}"
+        },
         "move": {
           "saving": "Moving issue #{issueNumber}...",
           "saved": "Issue #{issueNumber} moved to {dates}",

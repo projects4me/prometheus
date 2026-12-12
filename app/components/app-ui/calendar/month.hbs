@@ -20,7 +20,7 @@
     <div class="app-ui-calendar-month__week" role="row" data-test-calendar-week={{week.key}}>
       {{#each week.days key="date" as |day|}}
         <div
-          class="app-ui-calendar-month__day {{unless day.inMonth 'app-ui-calendar-month__day--outside'}} {{if day.isToday 'app-ui-calendar-month__day--today'}} {{if (eq day.date this.drag.dropDate) 'app-ui-calendar-month__day--drop-target'}}"
+          class="app-ui-calendar-month__day {{unless day.inMonth 'app-ui-calendar-month__day--outside'}} {{if day.isToday 'app-ui-calendar-month__day--today'}} {{if (eq day.date this.drag.dropDate) 'app-ui-calendar-month__day--drop-target'}} {{if (eq day.date @selectedDay) 'app-ui-calendar-month__day--selected'}}"
           role="gridcell"
           tabindex={{if (eq day.date this.activeDate) "0" "-1"}}
           aria-label={{day.cellLabel}}
@@ -49,32 +49,21 @@
             </AppUi::Button>
           {{/if}}
           {{#if day.hasEvents}}
-            <AppUi::Dropdown
+            <AppUi::Button
+              @variant="link"
+              @size="xs"
               class="app-ui-calendar-month__more {{unless day.hiddenCount 'app-ui-calendar-month__more--quiet'}}"
-              @title={{if day.hiddenCount day.moreLabel day.showLabel}}
-              @align="start"
+              title={{if day.hiddenCount day.moreLabel day.showLabel}}
+              type="button"
+              @onClick={{fn this.openDay day.date}}
+              data-calendar-more
               data-test-calendar-more={{day.hiddenCount}}
-            >
-              <:button>{{if day.hiddenCount day.moreLabel day.showLabel}}</:button>
-              <:content as |close|>
-                <AppUi::Calendar::DayPopover
-                  @date={{day.date}}
-                  @title={{day.popoverTitle}}
-                  @events={{day.events}}
-                  @statusOrder={{@statusOrder}}
-                  @search={{@search}}
-                  @tooltip={{this.tip}}
-                  @eventText={{this.eventText}}
-                  @onSelect={{fn this.selectFromPopover close}}
-                  @onClose={{close}}
-                />
-              </:content>
-            </AppUi::Dropdown>
+            >{{if day.hiddenCount day.moreLabel day.showLabel}}</AppUi::Button>
           {{/if}}
         </div>
       {{/each}}
       {{#each week.segments key="key" as |segment|}}
-        {{! Bars repeat what the day's popover lists, so they are left out of the accessibility tree. }}
+        {{! Bars repeat what the day panel lists, so they are left out of the accessibility tree. }}
         <div
           class="app-ui-calendar-month__bar app-ui-calendar-month__bar--{{segment.tint}}
             {{if segment.startsBefore 'app-ui-calendar-month__bar--continues-before'}}

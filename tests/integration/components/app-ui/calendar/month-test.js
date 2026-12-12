@@ -58,6 +58,7 @@ const MONTH = hbs`
     @events={{this.events}}
     @onSelectEvent={{this.onSelectEvent}}
     @onSelectDay={{this.onSelectDay}}
+    @onOpenDay={{this.onOpenDay}}
   />
 `;
 
@@ -71,6 +72,8 @@ module('Integration | Component | app-ui/calendar/month', function (hooks) {
 	hooks.beforeEach(function () {
 		this.selected = [];
 		this.days = [];
+		this.opened = [];
+		this.onOpenDay = (date) => this.opened.push(date);
 		this.onSelectEvent = (event) => this.selected.push(event.id);
 		this.onSelectDay = (date) => this.days.push(date);
 		this.events = [];
@@ -158,7 +161,7 @@ module('Integration | Component | app-ui/calendar/month', function (hooks) {
 		assert.deepEqual(this.days, ['2026-11-25']);
 	});
 
-	test('a crowded day shows two lanes and "+N more", whose popover lists the day', async function (assert) {
+	test('a crowded day shows two lanes and "+N more", which asks to open the day', async function (assert) {
 		this.events = [
 			issue(1, '2026-11-27'),
 			issue(2, '2026-11-27', '2026-11-27', { assignee: { id: '7', name: 'Alice Moreno' } }),
@@ -168,30 +171,20 @@ module('Integration | Component | app-ui/calendar/month', function (hooks) {
 		await render(MONTH);
 
 		let day = '[data-test-calendar-day="2026-11-27"]';
-		assert.dom(`${day} [data-test-calendar-more]`).hasAttribute('data-test-calendar-more', '2');
-		assert.dom(`${day} [data-test-dropdown-trigger]`).hasText('+2 more');
+		assert.dom(`${day} [data-test-calendar-more]`).hasAttribute('data-test-calendar-more', '2').hasText('+2 more');
 		assert.strictEqual(document.querySelectorAll('[data-test-calendar-bar]').length, 2, 'two of the four show as bars');
 
-		await click(`${day} [data-test-dropdown-trigger]`);
-		assert.dom(`${day} [data-test-dropdown-menu]`).hasClass('is-open');
-		assert.dom('[data-test-calendar-popover-row]').exists({ count: 4 });
-		assert.dom('[data-test-calendar-popover-row="issue-2"] .app-ui-status-label').exists();
-		assert.dom('[data-test-calendar-popover-row="issue-2"] [data-test-avatar]').exists();
-
-		await click('[data-test-calendar-popover-select="issue-3"]');
-		assert.deepEqual(this.selected, ['issue-3']);
-		assert.dom(`${day} [data-test-dropdown-menu]`).doesNotHaveClass('is-open', 'choosing a row closes the popover');
+		await click(`${day} [data-test-calendar-more]`);
+		assert.deepEqual(this.opened, ['2026-11-27']);
+		assert.deepEqual(this.days, [], 'the click does not select the day');
 	});
 
-	test('Esc closes the popover and returns the focus to "+N more"', async function (assert) {
-		this.events = [issue(1, '2026-11-27'), issue(2, '2026-11-27'), issue(3, '2026-11-27'), issue(4, '2026-11-27')];
-		await render(MONTH);
+	test('the selected day is outlined', async function (assert) {
+		this.selectedDay = '2026-11-27';
+		await render(hbs`<AppUi::Calendar::Month @date="2026-11-15" @selectedDay={{this.selectedDay}} />`);
 
-		let trigger = '[data-test-calendar-day="2026-11-27"] [data-test-dropdown-trigger]';
-		await click(trigger);
-		await triggerKeyEvent(document, 'keydown', 'Escape');
-		assert.dom('[data-test-calendar-day="2026-11-27"] [data-test-dropdown-menu]').doesNotHaveClass('is-open');
-		assert.dom(trigger).isFocused();
+		assert.dom('[data-test-calendar-day="2026-11-27"]').hasClass('app-ui-calendar-month__day--selected');
+		assert.dom('[data-test-calendar-day="2026-11-26"]').doesNotHaveClass('app-ui-calendar-month__day--selected');
 	});
 
 	test('arrow keys, Home and End move the focus between days', async function (assert) {
@@ -217,21 +210,19 @@ module('Integration | Component | app-ui/calendar/month', function (hooks) {
 		assert.dom('[data-test-calendar-day="2026-11-22"]').isFocused('Sunday is the end of its row');
 	});
 
-	test('Enter opens the popover of a day with events and selects a day without', async function (assert) {
+	test('Enter opens the day panel of a day with events and selects a day without', async function (assert) {
 		this.events = [issue(4710, '2026-11-24')];
 		await render(MONTH);
 
 		await triggerKeyEvent('[data-test-calendar-day="2026-11-25"]', 'keydown', 'Enter');
 		assert.deepEqual(this.days, ['2026-11-25']);
+		assert.deepEqual(this.opened, []);
 
 		let day = '[data-test-calendar-day="2026-11-24"]';
 		assert.dom(`${day} [data-test-calendar-more]`).hasClass('app-ui-calendar-month__more--quiet', 'no "+N more" when all events show');
 		await triggerKeyEvent(day, 'keydown', 'Enter');
-		assert.dom(`${day} [data-test-dropdown-menu]`).hasClass('is-open');
-		assert.dom('[data-test-calendar-popover-select="issue-4710"]').isFocused('the focus goes to the first row');
-
-		await click('[data-test-calendar-popover-select="issue-4710"]');
-		assert.deepEqual(this.selected, ['issue-4710']);
+		assert.deepEqual(this.opened, ['2026-11-24']);
+		assert.deepEqual(this.days, ['2026-11-25']);
 	});
 
 	test('an issue bar shows the issue card on hover', async function (assert) {

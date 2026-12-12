@@ -28,12 +28,11 @@ const ARROW_STEPS = Object.freeze({ ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, A
 /**
  * The month view of the calendar: seven columns, Monday first, six week rows. Issues are bars from their start to
  * their end day that continue on the next week row; milestones are one-day "<name> due" bars. Each day shows three
- * lanes; a crowded day shows "+N more", an `AppUi::Dropdown` holding `AppUi::Calendar::DayPopover` (the day's events
- * split, filtered and grouped by status; pass `@statusOrder`, the project's status names in order). Lanes and overflow come
- * from `utils/calendar/month-layout.js`.
+ * lanes; a crowded day shows "+N more", a link-style button that calls `@onOpenDay(date)` (the page opens the day
+ * panel; `@selectedDay` outlines that day's cell). Lanes and overflow come from `utils/calendar/month-layout.js`.
  *
  * Data in, events out: it takes the events of `utils/calendar/events.js` and calls `@onSelectEvent(event)` when a
- * bar or a popover row is chosen and `@onSelectDay(date)` when a day without events is chosen.
+ * bar is chosen and `@onSelectDay(date)` when a day without events is chosen.
  *
  * Drag: with `@onMoveEvent`, an issue bar that is not read-only can be dragged with the mouse to another day cell;
  * a ghost follows the pointer, the target day is highlighted and Esc cancels. The drop calls
@@ -41,7 +40,7 @@ const ARROW_STEPS = Object.freeze({ ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, A
  * `utils/calendar/event-drag.js`); a short press stays a click.
  *
  * Keyboard: the grid is one tab stop; arrow keys move between days (into the months around), Home and End go to the
- * row's Monday and Sunday; Enter or Space on a day with events opens the popover of the day, on a day without events
+ * row's Monday and Sunday; Enter or Space on a day with events opens the day panel, on a day without events
  * selects the day.
  *
  * @class AppUiCalendarMonthComponent
@@ -73,7 +72,7 @@ export default class AppUiCalendarMonthComponent extends Component {
 	@tracked focusedDate = null;
 
 	/**
-	 * The issue card shared by the bars and the popover rows.
+	 * The issue card shared by the bars.
 	 *
 	 * @property tip
 	 * @type CalendarEventTooltip
@@ -208,34 +207,31 @@ export default class AppUiCalendarMonthComponent extends Component {
 	}
 
 	/**
-	 * Chooses an event: a click on a bar, or a row of a popover.
+	 * Chooses an event: a click on a bar.
 	 *
 	 * @method selectEvent
 	 * @param {Object} event the calendar event
-	 * @param {Function} [close] closes the popover the row is in
 	 * @action
 	 */
 	@action
-	selectEvent(event, close) {
-		close?.();
+	selectEvent(event) {
 		this.args.onSelectEvent?.(event);
 	}
 
 	/**
-	 * Chooses an event from a day popover's row: closes the popover, then selects it.
+	 * Asks to open the day panel of a day: "+N more", or Enter / Space on a day with events.
 	 *
-	 * @method selectFromPopover
-	 * @param {Function} close closes the popover
-	 * @param {Object} event the calendar event
+	 * @method openDay
+	 * @param {String} date `YYYY-MM-DD`
 	 * @action
 	 */
 	@action
-	selectFromPopover(close, event) {
-		this.selectEvent(event, close);
+	openDay(date) {
+		this.args.onOpenDay?.(date);
 	}
 
 	/**
-	 * A click on a bar chooses its event; a click elsewhere in a day (not on its popover) moves the tab stop there
+	 * A click on a bar chooses its event; a click elsewhere in a day (not on its "+N more") moves the tab stop there
 	 * and, when the day has no events, selects it.
 	 *
 	 * @method onClick
@@ -256,7 +252,7 @@ export default class AppUiCalendarMonthComponent extends Component {
 			}
 			return;
 		}
-		if (target.closest?.('[data-calendar-add]') || target.closest?.('.app-ui-dropdown')) {
+		if (target.closest?.('[data-calendar-add]') || target.closest?.('[data-calendar-more]')) {
 			return;
 		}
 		let cell = target.closest?.('[data-calendar-day]');
@@ -269,8 +265,7 @@ export default class AppUiCalendarMonthComponent extends Component {
 	}
 
 	/**
-	 * Arrow keys, Home and End move between days; Enter or Space opens the day's popover or selects the day. Keys
-	 * pressed inside a popover or on its trigger are left to the dropdown.
+	 * Arrow keys, Home and End move between days; Enter or Space opens the day panel or selects the day.
 	 *
 	 * @method onKeydown
 	 * @param {KeyboardEvent} domEvent
@@ -310,22 +305,19 @@ export default class AppUiCalendarMonthComponent extends Component {
 	}
 
 	/**
-	 * Opens the popover of a day with events and puts the focus on its first row; selects a day without events.
+	 * Opens the day panel of a day with events; selects a day without events.
 	 *
 	 * @method activate
 	 * @param {HTMLElement} cell the day's grid cell
 	 * @private
 	 */
 	activate(cell) {
-		let trigger = cell.querySelector('.app-ui-dropdown__trigger');
-		if (!trigger) {
-			this.args.onSelectDay?.(cell.dataset.calendarDay);
-			return;
+		let date = cell.dataset.calendarDay;
+		if (cell.hasAttribute('data-calendar-has-events')) {
+			this.openDay(date);
+		} else {
+			this.args.onSelectDay?.(date);
 		}
-		if (trigger.getAttribute('aria-expanded') !== 'true') {
-			trigger.click();
-		}
-		cell.querySelector('.app-ui-dropdown__menu [data-test-calendar-popover-select]')?.focus({ preventScroll: true });
 	}
 
 	/**
@@ -359,7 +351,7 @@ export default class AppUiCalendarMonthComponent extends Component {
 	}
 
 	/**
-	 * What a day cell draws: its accessible name, the "+N more" label and the popover's title.
+	 * What a day cell draws: its accessible name, the "+N more" label.
 	 *
 	 * @method dayView
 	 * @param {Object} day a day of `layoutWeek`
@@ -375,7 +367,6 @@ export default class AppUiCalendarMonthComponent extends Component {
 			cellLabel: count ? this.intl.t('components.calendarMonth.dayEvents', { day: label, count }) : label,
 			moreLabel: this.intl.t('components.calendarMonth.more', { count: day.hiddenCount }),
 			showLabel: this.intl.t('components.calendarMonth.show', { day: label, count }),
-			popoverTitle: this.format(day.date, { weekday: 'short', day: 'numeric', month: 'long' }),
 			count,
 			hasEvents: count > 0
 		};

@@ -7,7 +7,7 @@ import { DEFAULT_VIEW } from 'prometheus/utils/calendar/range';
 /**
  * The calendar's URL params (a `UrlState` schema): the view (`month`, `week`, `day`), the date it shows
  * (`YYYY-MM-DD`, empty for today), the active search and the ticked shared calendars (`also`, project codes
- * joined with commas).
+ * joined with commas), the day whose panel is open (`day`, `YYYY-MM-DD`) and the issue open from it (`issue`, an id).
  *
  * @property CALENDAR_PARAMS
  * @type Object
@@ -18,7 +18,9 @@ export const CALENDAR_PARAMS = Object.freeze({
 	date: { default: '', type: 'string' },
 	query: { default: '', type: 'string' },
 	searchId: { default: '', type: 'string' },
-	also: { default: '', type: 'string' }
+	also: { default: '', type: 'string' },
+	day: { default: '', type: 'string' },
+	issue: { default: '', type: 'string' }
 });
 
 /**

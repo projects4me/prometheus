@@ -107,44 +107,35 @@
   line-height: var(--app-ui-calendar-month-lane-height);
 }
 
-// "+N more": the Dropdown's trigger as link-coloured text in the last lane (as the data table's row menu does).
+// "+N more": a link-style button in the last lane, primary colour.
 .app-ui-calendar-month__more {
   grid-row: 4;
   align-self: center;
+  justify-self: start;
   min-width: 0;
+  height: auto;
   margin-left: var(--p4m-space-6);
-
-  .app-ui-dropdown__trigger {
-    height: auto;
-    padding: 0 var(--p4m-space-2);
-    border: 0;
-    background: transparent;
-    box-shadow: none;
-    color: var(--p4m-color-link);
-    font-size: var(--p4m-font-size-12);
-    font-weight: var(--p4m-font-weight-medium);
-
-    &:hover {
-      background: transparent;
-      text-decoration: underline;
-    }
-  }
-
-  .app-ui-dropdown__trigger [data-icon="caret-down"],
-  .app-ui-dropdown__trigger [data-icon="caret-up"] {
-    display: none;
-  }
+  padding: 0 var(--p4m-space-2);
+  color: var(--p4m-color-link);
+  font-size: var(--p4m-font-size-12);
+  font-weight: var(--p4m-font-weight-medium);
 }
 
-// A day whose events all show still has its popover for the keyboard (Enter on the day): the trigger is hidden until
-// it has the focus, so it never takes a lane.
-.app-ui-calendar-month__more--quiet .app-ui-dropdown__trigger:not(:focus-visible) {
+// A day whose events all show still has the button for the keyboard (Enter on the day): it is hidden until it has the
+// focus, so it never takes a lane.
+.app-ui-calendar-month__more--quiet:not(:focus-visible) {
   position: absolute;
   width: var(--p4m-border-width-1);
   height: var(--p4m-border-width-1);
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
+}
+
+// The day whose panel is open.
+.app-ui-calendar-month__day--selected {
+  outline: var(--p4m-border-width-2) solid var(--p4m-color-brand);
+  outline-offset: calc(-1 * var(--p4m-border-width-2));
 }
 
 .app-ui-calendar-month__bar {

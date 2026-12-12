@@ -75,7 +75,7 @@
               {{else if this.useAgenda}}
                 <AppUi::Calendar::Agenda @date={{this.activeDate}} @events={{this.events}} @onSelectEvent={{this.openEvent}} @onAddIssue={{this.addIssue}} />
               {{else if (eq this.activeView "month")}}
-                <AppUi::Calendar::Month @date={{this.activeDate}} @events={{this.events}} @statusOrder={{this.statusOrder}} @search={{this.urlState.values.query}} @onSelectEvent={{this.openEvent}} @onMoveEvent={{this.moveEvent}} @onAddIssue={{this.addIssue}} />
+                <AppUi::Calendar::Month @date={{this.activeDate}} @events={{this.events}} @selectedDay={{this.openDayDate}} @onSelectEvent={{this.openEvent}} @onOpenDay={{this.openDay}} @onMoveEvent={{this.moveEvent}} @onAddIssue={{this.addIssue}} />
               {{else}}
                 <AppUi::Calendar::TimeGrid @days={{if (eq this.activeView "week") 7 1}} @date={{this.activeDate}} @events={{this.events}} @statusOrder={{this.statusOrder}} @search={{this.urlState.values.query}} @onSelectEvent={{this.openEvent}} @onMoveEvent={{this.moveEvent}} @onAddIssue={{this.addIssue}} />
               {{/if}}
@@ -114,6 +114,37 @@
         @onPageChange={{this.changeCalendarsPage}}
       />
     </AppUi::Modal>
+  {{/if}}
+  {{#if (and this.openDayDate this.openIssueId)}}
+    <Issue::QuickView
+      @issueId={{this.openIssueId}}
+      @order={{this.dayOrder}}
+      @members={{this.members}}
+      @milestones={{this.milestones}}
+      @backLabel={{this.dayBackLabel}}
+      @onBack={{this.backToDay}}
+      @onNavigate={{this.navigateDayIssue}}
+      @onClose={{this.closeDay}}
+      data-test-calendar-quick-view
+    />
+  {{else if this.openDayDate}}
+    <AppUi::Calendar::DayPanel
+      @date={{this.openDayDate}}
+      @title={{this.dayTitle}}
+      @events={{this.dayEvents}}
+      @statusOrder={{this.statusOrder}}
+      @search={{this.urlState.values.query}}
+      @segment={{this.daySegment}}
+      @filter={{this.dayFilter}}
+      @loading={{this.isLoading}}
+      @error={{this.loadError}}
+      @onRetry={{this.retry}}
+      @onSegmentChange={{this.setDaySegment}}
+      @onFilterChange={{this.setDayFilter}}
+      @onStep={{this.stepDay}}
+      @onSelect={{this.openIssueFromDay}}
+      @onClose={{this.closeDay}}
+    />
   {{/if}}
   {{#if this.editIssue}}
     <Issue::EditSheet

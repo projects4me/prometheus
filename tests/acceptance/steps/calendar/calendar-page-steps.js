@@ -23,14 +23,13 @@ export const when = function () {
             }
         },
         {
-            'User opens the popover of the calendar day $date': (assert, ctx) => async function (date) {
-                ctx.set('popoverDay', date);
-                await click(`[data-test-calendar-day="${date}"] [data-test-dropdown-trigger]`);
+            'User opens the panel of the calendar day $date': () => async function (date) {
+                await click(`[data-test-calendar-day="${date}"] [data-test-calendar-more]`);
             }
         },
         {
-            'User follows the day popover link to the issue list': (assert, ctx) => async function () {
-                await click(`[data-test-calendar-popover="${ctx.get('popoverDay')}"] [data-test-day-popover-open-all]`);
+            'User follows the day panel link to the issue list': () => async function () {
+                await click('[data-test-calendar-day-panel] [data-test-day-panel-open-all]');
                 await waitUntil(() => currentURL().includes('/issue'), { timeout: 3000 });
                 await settled();
             }
@@ -50,11 +49,36 @@ export const when = function () {
                 await settled();
             }
         },
+        {
+            'User steps the calendar day panel to the next day': () => async function () {
+                await click('[data-test-day-panel-next]');
+            }
+        },
+        {
+            'User closes the calendar day panel': () => async function () {
+                await click('[data-test-day-panel-close]');
+            }
+        },
     ];
 };
 
 export const then = function () {
     return [
+        {
+            'The calendar day panel is open on $date': (assert) => async function (date) {
+                assert.dom(`[data-test-day-panel-date="${date}"]`).exists();
+            }
+        },
+        {
+            'The calendar day panel is closed': (assert) => async function () {
+                assert.dom('[data-test-calendar-day-panel]').doesNotExist();
+            }
+        },
+        {
+            'The calendar url does not have "$text"': (assert) => async function (text) {
+                assert.notOk(decodeURIComponent(currentURL()).includes(text), currentURL());
+            }
+        },
         {
             'The calendar title is "$title"': (assert) => async function (title) {
                 assert.dom('[data-test-calendar-title]').hasText(title);
@@ -85,8 +109,8 @@ export const then = function () {
             }
         },
         {
-            'The day popover link reads "$text"': (assert, ctx) => async function (text) {
-                assert.dom(`[data-test-calendar-popover="${ctx.get('popoverDay')}"] [data-test-day-popover-open-all]`).hasText(text);
+            'The day panel link reads "$text"': (assert) => async function (text) {
+                assert.dom('[data-test-calendar-day-panel] [data-test-day-panel-open-all]').hasText(text);
             }
         },
         {

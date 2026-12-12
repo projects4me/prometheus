@@ -4,13 +4,12 @@
 
 import { module, test } from 'qunit';
 import { setupRenderingTest } from 'ember-qunit';
-import { click, fillIn, focus, render, triggerEvent, triggerKeyEvent } from '@ember/test-helpers';
+import { click, fillIn, render, triggerEvent } from '@ember/test-helpers';
 import { hbs } from 'ember-cli-htmlbars';
+import CalendarEventTooltip from 'prometheus/utils/calendar/event-tooltip';
 
 const DAY = '2026-11-27';
 const POPOVER = `[data-test-calendar-popover="${DAY}"]`;
-const TRIGGER = `[data-test-calendar-day="${DAY}"] [data-test-dropdown-trigger]`;
-const MENU = `[data-test-calendar-day="${DAY}"] [data-test-dropdown-menu]`;
 
 function issue(number, start, end = start, extra = {}) {
 	return {
@@ -55,13 +54,17 @@ function crowded() {
 }
 
 const MONTH = hbs`
-  <AppUi::Calendar::Month
-    @date="2026-11-15"
-    @today="2026-11-28"
+  <AppUi::Calendar::DayPopover
+    @date="2026-11-27"
+    @title="Fri, November 27"
     @events={{this.events}}
     @statusOrder={{this.order}}
-    @onSelectEvent={{this.onSelectEvent}}
+    @tooltip={{this.tip}}
+    @eventText={{this.eventText}}
+    @onSelect={{this.onSelectEvent}}
+    @onClose={{this.onClose}}
   />
+  <div hidden><div {{register-element this.tip.register}}><Issue::Tooltip @issue={{this.tip.issue}} /></div></div>
 `;
 
 module('Integration | Component | app-ui/calendar/day-popover', function (hooks) {
@@ -69,6 +72,10 @@ module('Integration | Component | app-ui/calendar/day-popover', function (hooks)
 
 	hooks.beforeEach(function () {
 		this.selected = [];
+		this.closed = 0;
+		this.tip = new CalendarEventTooltip();
+		this.eventText = (event) => event.subject;
+		this.onClose = () => this.closed++;
 		this.onSelectEvent = (event) => this.selected.push(event.id);
 		this.events = [];
 		this.order = ['new', 'in_progress', 'done'];
@@ -77,7 +84,6 @@ module('Integration | Component | app-ui/calendar/day-popover', function (hooks)
 	test('it opens on Due today and the counts add up to the total', async function (assert) {
 		this.events = crowded();
 		await render(MONTH);
-		await click(TRIGGER);
 
 		assert.dom(`${POPOVER} [data-test-day-popover-title]`).hasText('Fri, November 27');
 		assert.dom(`${POPOVER} [data-test-day-popover-total]`).hasText('63 issues');
@@ -92,7 +98,6 @@ module('Integration | Component | app-ui/calendar/day-popover', function (hooks)
 	test('the segments switch the list', async function (assert) {
 		this.events = crowded();
 		await render(MONTH);
-		await click(TRIGGER);
 
 		await click(`${POPOVER} [data-test-day-popover-segment="starts"]`);
 		assert.dom(`${POPOVER} [data-test-calendar-popover-row]`).exists({ count: 1 });
@@ -107,7 +112,6 @@ module('Integration | Component | app-ui/calendar/day-popover', function (hooks)
 	test('when Due today is empty it opens on the first segment with events', async function (assert) {
 		this.events = [issue(100, '2026-11-20', '2026-12-02'), issue(101, DAY, '2026-12-01')];
 		await render(MONTH);
-		await click(TRIGGER);
 
 		assert.dom(`${POPOVER} [data-test-day-popover-segment="starts"]`).hasAttribute('aria-pressed', 'true');
 		assert.dom(`${POPOVER} [data-test-calendar-popover-select="issue-101"]`).exists();
@@ -116,7 +120,6 @@ module('Integration | Component | app-ui/calendar/day-popover', function (hooks)
 	test('the list is grouped by status in the project order', async function (assert) {
 		this.events = [issue(1, DAY, DAY, { status: 'done' }), issue(2, DAY, DAY, { status: 'new' }), issue(3, DAY, DAY, { status: 'new' })];
 		await render(MONTH);
-		await click(TRIGGER);
 
 		let keys = [...document.querySelectorAll(`${POPOVER} [data-test-day-popover-group]`)].map((el) => el.dataset.testDayPopoverGroup);
 		assert.deepEqual(keys, ['new', 'done']);
@@ -126,7 +129,6 @@ module('Integration | Component | app-ui/calendar/day-popover', function (hooks)
 	test('the filter narrows by number or subject and the footer says how many', async function (assert) {
 		this.events = crowded();
 		await render(MONTH);
-		await click(TRIGGER);
 
 		await fillIn(`${POPOVER} .field-search__input`, '#42');
 		assert.dom(`${POPOVER} [data-test-calendar-popover-row]`).exists({ count: 1 });
@@ -144,7 +146,6 @@ module('Integration | Component | app-ui/calendar/day-popover', function (hooks)
 	test('an empty segment shows the empty state', async function (assert) {
 		this.events = [issue(1, DAY, DAY)];
 		await render(MONTH);
-		await click(TRIGGER);
 		await click(`${POPOVER} [data-test-day-popover-segment="ongoing"]`);
 
 		assert.dom(`${POPOVER} [data-test-day-popover-empty]`).exists();
@@ -154,7 +155,6 @@ module('Integration | Component | app-ui/calendar/day-popover', function (hooks)
 	test('only the list scrolls', async function (assert) {
 		this.events = crowded();
 		await render(MONTH);
-		await click(TRIGGER);
 
 		let list = document.querySelector(`${POPOVER} [data-test-day-popover-list]`);
 		assert.strictEqual(getComputedStyle(list).overflowY, 'auto');
@@ -162,41 +162,19 @@ module('Integration | Component | app-ui/calendar/day-popover', function (hooks)
 		assert.notStrictEqual(getComputedStyle(document.querySelector(POPOVER)).overflowY, 'auto');
 	});
 
-	test('arrow keys move through the rows and Esc closes and returns the focus', async function (assert) {
-		this.events = [issue(1, DAY, DAY), issue(2, DAY, DAY), issue(3, DAY, DAY), issue(4, DAY, DAY)];
-		await render(MONTH);
-		await click(TRIGGER);
-
-		let rows = [...document.querySelectorAll(`${POPOVER} [data-test-calendar-popover-select]`)];
-		assert.strictEqual(rows.length, 4);
-		await focus(rows[0]);
-		await triggerKeyEvent(rows[0], 'keydown', 'ArrowDown');
-		assert.strictEqual(document.activeElement, rows[1], 'Down moves to the next row');
-		await triggerKeyEvent(rows[1], 'keydown', 'ArrowUp');
-		assert.strictEqual(document.activeElement, rows[0], 'Up moves back');
-
-		await triggerKeyEvent(document, 'keydown', 'Escape');
-		assert.dom(MENU).doesNotHaveClass('is-open');
-		assert.dom(TRIGGER).isFocused();
-	});
-
 	test('the close button closes it and a row selects the event', async function (assert) {
 		this.events = [issue(1, DAY, DAY), issue(2, DAY, DAY), issue(3, DAY, DAY), issue(4, DAY, DAY)];
 		await render(MONTH);
-		await click(TRIGGER);
 		await click(`${POPOVER} [data-test-day-popover-close]`);
-		assert.dom(MENU).doesNotHaveClass('is-open');
+		assert.strictEqual(this.closed, 1);
 
-		await click(TRIGGER);
 		await click(`${POPOVER} [data-test-calendar-popover-select="issue-2"]`);
 		assert.deepEqual(this.selected, ['issue-2']);
-		assert.dom(MENU).doesNotHaveClass('is-open');
 	});
 
 	test('the open-all link counts the issues of the day, not its milestones', async function (assert) {
 		this.events = [issue(1, DAY, DAY), issue(2, DAY, DAY), MILESTONE];
 		await render(MONTH);
-		await click(TRIGGER);
 		assert.dom(`${POPOVER} [data-test-day-popover-open-all]`).includesText('2');
 
 		this.set('events', [MILESTONE]);
@@ -210,9 +188,11 @@ module('Integration | Component | app-ui/calendar/day-popover layout', function 
 	test('a day of 40 long events scrolls only the list; rows stay inside the popover, left-aligned', async function (assert) {
 		this.order = ['new', 'in_progress', 'done'];
 		this.onSelectEvent = () => {};
+		this.onClose = () => {};
+		this.tip = new CalendarEventTooltip();
+		this.eventText = (event) => event.subject;
 		this.events = Array.from({ length: 40 }, (_, i) => issue(i + 1, DAY, DAY, { subject: 'x'.repeat(200) }));
 		await render(MONTH);
-		await click(TRIGGER);
 
 		let popover = document.querySelector(POPOVER);
 		let list = popover.querySelector('[data-test-day-popover-list]');
@@ -234,9 +214,13 @@ module('Integration | Component | app-ui/calendar/day-popover layout', function 
 	});
 
 	test('a popover row shows the issue card on hover', async function (assert) {
+		this.order = [];
+		this.onSelectEvent = () => {};
+		this.onClose = () => {};
+		this.tip = new CalendarEventTooltip();
+		this.eventText = (event) => event.subject;
 		this.events = [issue(100, DAY, DAY, { record: { id: '100', issueNumber: 100, projectShortcode: 'APROM', subject: 'Popover subject', status: 'new' } })];
 		await render(MONTH);
-		await click(TRIGGER);
 
 		await triggerEvent(`${POPOVER} [data-test-calendar-popover-row="issue-100"]`, 'mouseenter');
 		assert.dom('.tippy-box [data-test-gantt-tooltip-subject]').hasText('Popover subject');
