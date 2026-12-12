@@ -92,9 +92,39 @@ module('Unit | Modifier | initialize-sortable', function () {
         };
         InitializeSortable.prototype._onEnd.call(fake, { to: laneBody, from, item });
         assert.deepEqual(calls, [[item, laneBody, from]], 'saved through updateIssue with the lane card area');
+        assert.strictEqual(item.parentElement, from, 'the card is put back; the saved issue decides where it renders');
         assert.strictEqual(stopped, 1, 'the peek stops on drag end');
         assert.false(lane.classList.contains('task-board__lane--peek'));
         assert.true(lane.classList.contains('task-board__lane--collapsed'), 'the lane is collapsed again');
+    });
+
+    test('a card dropped in another row goes back to its place among the cards, after the Add button', function (assert) {
+        let from = document.createElement('div');
+        let add = document.createElement('button');
+        from.appendChild(add);
+        let cards = [0, 1, 2].map(() => {
+            let card = document.createElement('div');
+            card.className = 'task-card';
+            from.appendChild(card);
+            return card;
+        });
+        let toRow = document.createElement('div');
+        let to = document.createElement('div');
+        toRow.appendChild(to);
+        to.appendChild(cards[1]);
+        let fake = { updateIssue: () => {}, unSelectDropzones: () => {}, lanePeek: { stop: () => {} } };
+        InitializeSortable.prototype._onEnd.call(fake, {
+            to,
+            from,
+            item: cards[1],
+            oldIndex: 2,
+            oldDraggableIndex: 1
+        });
+        assert.deepEqual(Array.from(from.children), [add, cards[0], cards[1], cards[2]], 'back in its original slot');
+
+        to.appendChild(cards[2]);
+        InitializeSortable.prototype._onEnd.call(fake, { to, from, item: cards[2], oldIndex: 3, oldDraggableIndex: 2 });
+        assert.deepEqual(Array.from(from.children), [add, cards[0], cards[1], cards[2]], 'the last card goes back last');
     });
 
     test('drag end stops the lane peek even when the card is put back', function (assert) {

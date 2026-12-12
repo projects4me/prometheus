@@ -10,7 +10,7 @@ import DateUtils from 'prometheus/utils/date';
 import * as dates from 'prometheus/utils/date';
 import { pushRecords } from 'prometheus/utils/array/record-list';
 import { loadCollapsedLanes, saveCollapsedLanes, loadCollapsedRows, saveCollapsedRows } from 'prometheus/utils/board/collapsed-lanes';
-import { ROW_FIELDS, buildRows } from 'prometheus/utils/board/rows';
+import { ROW_FIELDS, buildRows, rowDefaults } from 'prometheus/utils/board/rows';
 
 const TIME_LEFT_WARNING_THRESHOLD_HOURS = 8;
 const TIME_LEFT_HIDDEN_STATUSES = ['done', 'deferred', 'wont_fix'];
@@ -400,14 +400,16 @@ export default class TaskBoardMilestonesComponent extends AppComponent {
 	 *
 	 * @method showAddIssueDialog
 	 * @param {String} statusName The lane the dialog was opened from
+	 * @param {Object} [row] The row of the cell it was opened from: its value is preset too
 	 * @public
 	 */
-	@action showAddIssueDialog(statusName) {
+	@action showAddIssueDialog(statusName, row) {
 		let status = this.args.statuses.find((status) => status.name === statusName);
 		this.issueDefaults = {
 			statusId: status.id,
 			status: status.name,
-			milestoneId: this.args.milestone.id
+			milestoneId: this.args.milestone.id,
+			...(this.hasRows ? rowDefaults(row) : {})
 		};
 		this.addIssueDialog = true;
 	}

@@ -2623,8 +2623,11 @@
           "status": "Status",
           "assignee": "Assignee",
           "milestone": "Milestone",
+          "type": "Type",
+          "priority": "Priority",
           "current": "Current",
           "pickAssignee": "Select assignee",
+          "pickType": "Select type",
           "pickMilestone": "Select milestone",
           "failed": "Could not move <strong>#{number}</strong>. Please try again.",
           "action": "Move"

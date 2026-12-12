@@ -17,11 +17,35 @@
     </ul>
   </section>
 
+  <section class="board-move-section" data-test-move-section="priority">
+    <h5 class="board-move-label">{{t "views.app.board.move.priority"}}</h5>
+    <ul class="board-move-list">
+      {{#each this.priorityRows as |row|}}
+        <li>
+          <button type="button" class="board-move-row {{if row.isCurrent "is-current"}} {{if row.isSelected "is-selected"}}" data-test-move-priority={{row.priority}} aria-pressed={{if row.isSelected "true" "false"}} {{on "click" (fn this.selectPriority row.priority)}}>
+            <AppUi::PriorityIcon @priority={{row.priority}} />
+            <span class="board-move-name">{{t (concat "views.app.issue.lists.priority." row.priority)}}</span>
+            {{#if row.isCurrent}}<span class="board-move-current">{{t "views.app.board.move.current"}}</span>{{/if}}
+            {{#if row.isSelected}}<AppUi::Icon @name="check" />{{/if}}
+          </button>
+        </li>
+      {{/each}}
+    </ul>
+  </section>
+
   <section class="board-move-section" data-test-move-section="assignee">
     <h5 class="board-move-label">{{t "views.app.board.move.assignee"}}</h5>
     <button type="button" class="board-move-row" data-test-move-open="assignee" {{on "click" (fn this.openPicker "assignee")}}>
       {{#if this.assigneeMember}}<AppUi::Avatar @user={{this.assigneeMember}} @size="s" />{{/if}}
       <span class="board-move-name" data-test-move-value="assignee">{{this.assigneeMember.name}}</span>
+      <AppUi::Icon @name="chevron-right" />
+    </button>
+  </section>
+
+  <section class="board-move-section" data-test-move-section="type">
+    <h5 class="board-move-label">{{t "views.app.board.move.type"}}</h5>
+    <button type="button" class="board-move-row" data-test-move-open="type" {{on "click" (fn this.openPicker "type")}}>
+      <span class="board-move-name" data-test-move-value="type">{{if this.selectedType (type-label this.selectedType) (t "views.app.board.rows.noType")}}</span>
       <AppUi::Icon @name="chevron-right" />
     </button>
   </section>
@@ -35,14 +59,14 @@
   </section>
 
   {{#if this.picker}}
-    <AppUi::Modal @title={{if this.isAssigneePicker "views.app.board.move.pickAssignee" "views.app.board.move.pickMilestone"}} @closeLabel="global.form.close" @onClose={{this.closePicker}} @containerClass="board-move-picker" data-test-move-picker={{this.picker}}>
+    <AppUi::Modal @title={{this.pickerTitle}} @closeLabel="global.form.close" @onClose={{this.closePicker}} @containerClass="board-move-picker" data-test-move-picker={{this.picker}}>
       <input type="search" class="board-move-search" placeholder={{t "global.form.search"}} aria-label={{t "global.form.search"}} value={{this.query}} {{on "input" this.search}} data-test-move-search>
       <ul class="board-move-list">
         {{#each this.pickerRows as |row|}}
           <li>
             <button type="button" class="board-move-row {{if row.isSelected "is-selected"}}" data-test-move-pick={{row.item.id}} {{on "click" (fn this.pick row.item)}}>
               {{#if this.isAssigneePicker}}<AppUi::Avatar @user={{row.item}} @size="s" />{{/if}}
-              <span class="board-move-name">{{if row.isBacklog (t "views.app.board.backlog") row.item.name}}</span>
+              <span class="board-move-name">{{#if row.isBacklog}}{{t "views.app.board.backlog"}}{{else if this.isTypePicker}}{{type-label row.item}}{{else}}{{row.item.name}}{{/if}}</span>
               {{#if row.isSelected}}<AppUi::Icon @name="check" />{{/if}}
             </button>
           </li>

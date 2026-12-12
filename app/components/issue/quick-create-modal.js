@@ -11,8 +11,8 @@ import format from 'prometheus/utils/data/format';
 /**
  * The Add Issue dialog of the task board, shared: subject, description, type, status, priority and dates in an
  * AppUi::Modal. It creates the issue record with the current user as owner, reporter and assignee, applies the
- * presets from @defaults, saves through @save and then calls @onCreated and @onClose. A draft that was not saved is
- * unloaded when the modal goes away.
+ * presets from @defaults (a null preset clears the field, e.g. the assignee), saves through @save and then calls
+ * @onCreated and @onClose. A draft that was not saved is unloaded when the modal goes away.
  *
  * @class IssueQuickCreateModalComponent
  * @namespace Prometheus.Components
@@ -44,7 +44,7 @@ export default class IssueQuickCreateModalComponent extends AppComponent {
 			assignedTo: this.currentUser.user
 		});
 		Object.entries(this.args.defaults ?? {}).forEach(([key, value]) => {
-			if (value !== undefined && value !== null) this.newIssue[key] = value;
+			if (value !== undefined) this.newIssue[key] = value;
 		});
 		registerDestructor(this, () => {
 			if (this.newIssue?.isNew) this.newIssue.unloadRecord();

@@ -16,6 +16,7 @@ import { objectAt } from 'prometheus/utils/array/object-at';
 import { loadCollapsedLanes } from 'prometheus/utils/board/collapsed-lanes';
 import { issueCreateSection } from 'prometheus/utils/issue/create-metadata';
 import { pushRecords, removeRecord } from 'prometheus/utils/array/record-list';
+import { dropChanges, readDropTarget } from 'prometheus/utils/board/drop-changes';
 const SAVED_SEARCH_MESSAGES = 'views.app.issue.list.savedsearch';
 
 /**
@@ -444,21 +445,46 @@ export default class AppProjectBoardController extends ProjectRelated {
     }
 
     /**
-     * This function is responsible for updating the status of an issue
+     * The field the board groups its cards into rows by: none, assignee, type or priority. The Rows picker
+     * (aprom-5523) sets it and keeps it in the URL; until then the board shows no rows.
+     *
+     * @property rowsBy
+     * @type String
+     * @public
+     */
+    @tracked rowsBy = 'none';
+
+    /**
+     * True while a dropped card is being saved; a second drop meanwhile is ignored
+     *
+     * @property isDropSaving
+     * @type Boolean
+     * @public
+     */
+    @tracked isDropSaving = false;
+
+    /**
+     * A card was dropped on another board cell: saves the cell's status (when the column changed) and the row's
+     * assignee, type or priority (when the row changed) in one request. A failed save rolls the issue back (its
+     * card goes back to its cell) and shows an error toast.
+     *
+     * The caller has put the card back in its cell: the issue's fields decide where it renders. Returns false at
+     * once when the drop is ignored (a drop is still saving, the issue is not on the board or nothing changes);
+     * otherwise a promise of whether it saved.
      *
      * @method updateIssue
      * @param {HTMLElement} issueEl The issue element that is dragged
-     * @param {HTMLElement} elTo Lane from which issue is dragged
-     * @param {HTMLElement} elFrom Lane on which issue is dropped
+     * @param {HTMLElement} elTo The cell the issue is dropped on
+     * @param {HTMLElement} elFrom The cell the issue is dragged from
+     * @returns {false|Promise<Boolean>}
      * @public
      */
     @action updateIssue(issueEl, elTo, elFrom) {
         Logger.debug("AppProjectBoardController::updateIssue");
-        Logger.debug('The element that was dragged is', issueEl);
-        let _self = this;
+        if (this.isDropSaving) {
+            return false;
+        }
         let laneMilestoneId = elTo.getAttribute('data-field-milestone-id');
-        let status = elTo.getAttribute('data-field-status');
-        let newStatusId = elTo.getAttribute('data-issue-status-id');
         let issueId = issueEl.getAttribute('data-field-issue-id');
         let issueMilestoneId = issueEl.getAttribute('data-field-issue-milestone');
 
@@ -473,18 +499,102 @@ export default class AppProjectBoardController extends ProjectRelated {
 
         if (!issue || !targetMilestone) {
             Logger.error('AppProjectBoardController::updateIssue - missing issue or target milestone');
-            return;
+            return false;
         }
 
-        this.moveIssueBetweenMilestones(issue, milestone, targetMilestone);
+        let changes = dropChanges(issue, readDropTarget(elTo));
+        if (this.findMilestoneOfIssue(issue) !== targetMilestone) {
+            changes.milestoneId = laneMilestoneId;
+        }
+        if (Object.keys(changes).length === 0) {
+            return false;
+        }
 
-        issue.set('status', status);
-        issue.set('milestoneId', laneMilestoneId);
-        issue.set('statusId', newStatusId);
-        issue.save().then(() => {
-            _self.postUpdateProcessing(issueId, elTo, elFrom);
+        this.isDropSaving = true;
+        return this.saveIssueChanges(issue, changes, { notifySuccess: false })
+            .then((saved) => {
+                saved && this.postUpdateProcessing(issueId, elTo, elFrom);
+                return saved;
+            })
+            .finally(() => {
+                this.isDropSaving = false;
+            });
+    }
+
+    /**
+     * Applies changes to an issue and saves it once. A failed save rolls the issue's fields and the milestone
+     * lists back and shows an error toast.
+     *
+     * @method saveIssueChanges
+     * @param {Object} issue
+     * @param {Object} changes Only the changed fields: statusId and status, assignee, typeId, priority, milestoneId
+     * @param {Object} [options] `notifySuccess` (default true) shows the updated toast
+     * @returns {Promise<Boolean>} false when the save failed
+     * @private
+     */
+    async saveIssueChanges(issue, changes, { notifySuccess = true } = {}) {
+        let fromMilestone = this.findMilestoneOfIssue(issue);
+        let targetMilestone = fromMilestone;
+
+        if ('milestoneId' in changes) {
+            let milestoneId = changes.milestoneId || null;
+            targetMilestone = this.findMilestoneById(milestoneId);
+            if (!targetMilestone) {
+                Logger.error('AppProjectBoardController::saveIssueChanges - missing target milestone');
+                return false;
+            }
+            this.moveIssueBetweenMilestones(issue, fromMilestone, targetMilestone);
+            issue.set('milestoneId', milestoneId);
+        }
+        if ('statusId' in changes) {
+            issue.set('status', changes.status);
+            issue.set('statusId', changes.statusId);
+        }
+        if ('priority' in changes) {
+            issue.set('priority', changes.priority);
+        }
+        let previousRelations = this.applyRelatedChanges(issue, changes);
+
+        try {
+            await issue.save();
+        } catch {
+            issue.rollbackAttributes();
+            Object.entries(previousRelations).forEach(([key, value]) => issue.set(key, value));
+            if (targetMilestone && targetMilestone !== fromMilestone) {
+                this.moveIssueBetweenMilestones(issue, targetMilestone, fromMilestone);
+            }
+            this.notify('error', this.intl.t('views.app.board.move.failed', { number: issue.issueNumber }));
+            return false;
+        }
+        if (notifySuccess) {
+            this.notify('success', this.intl.t('views.app.issue.updated', { issueNumber: issue.issueNumber, name: issue.subject }));
+        }
+        return true;
+    }
+
+    /**
+     * Sets the assignee and type ids from the changes, and their records (the card's avatar and type tag) when
+     * they are loaded.
+     *
+     * @method applyRelatedChanges
+     * @param {Object} issue
+     * @param {Object} changes
+     * @returns {Object} The relations' previous records by name, to restore after a failed save
+     * @private
+     */
+    applyRelatedChanges(issue, changes) {
+        let previous = {};
+        [['assignee', 'assignedTo', 'user'], ['typeId', 'issuetype', 'issuetype']].forEach(([key, relation, modelName]) => {
+            if (!(key in changes)) {
+                return;
+            }
+            issue.set(key, changes[key]);
+            if (typeof issue.belongsTo === 'function') {
+                previous[relation] = issue.belongsTo(relation).value();
+                issue.set(relation, changes[key] ? this.store.peekRecord(modelName, changes[key]) : null);
+            }
         });
-        Logger.debug("-AppProjectBoardController::updateIssue");
+        return previous;
     }
 
     /**
@@ -511,45 +621,13 @@ export default class AppProjectBoardController extends ProjectRelated {
      *
      * @method moveIssue
      * @param {Object} issue The issue being moved
-     * @param {Object} changes Only the changed fields: statusId and status, assignee, milestoneId
+     * @param {Object} changes Only the changed fields: statusId and status, assignee, typeId, priority, milestoneId
      * @returns {Promise<Boolean>} false when the save failed
      * @public
      */
-    @action async moveIssue(issue, changes) {
+    @action moveIssue(issue, changes) {
         Logger.debug("AppProjectBoardController::moveIssue");
-        let fromMilestone = this.findMilestoneById(issue.milestoneId);
-        let targetMilestone = fromMilestone;
-
-        if ('milestoneId' in changes) {
-            let milestoneId = changes.milestoneId || null;
-            targetMilestone = this.findMilestoneById(milestoneId);
-            if (!targetMilestone) {
-                Logger.error('AppProjectBoardController::moveIssue - missing target milestone');
-                return false;
-            }
-            this.moveIssueBetweenMilestones(issue, fromMilestone, targetMilestone);
-            issue.set('milestoneId', milestoneId);
-        }
-        if ('statusId' in changes) {
-            issue.set('status', changes.status);
-            issue.set('statusId', changes.statusId);
-        }
-        if ('assignee' in changes) {
-            issue.set('assignee', changes.assignee);
-        }
-
-        try {
-            await issue.save();
-        } catch {
-            issue.rollbackAttributes();
-            if (targetMilestone && targetMilestone !== fromMilestone) {
-                this.moveIssueBetweenMilestones(issue, targetMilestone, fromMilestone);
-            }
-            this.notify('error', this.intl.t('views.app.board.move.failed', { number: issue.issueNumber }));
-            return false;
-        }
-        this.notify('success', this.intl.t('views.app.issue.updated', { issueNumber: issue.issueNumber, name: issue.subject }));
-        return true;
+        return this.saveIssueChanges(issue, changes);
     }
 
     /**
@@ -566,6 +644,19 @@ export default class AppProjectBoardController extends ProjectRelated {
                 || this.milestones.find((item) => item.id === null);
         }
         return this.milestones.find((item) => item.id === milestoneId);
+    }
+
+    /**
+     * The milestone whose board list holds the issue, else the one its milestoneId names
+     *
+     * @method findMilestoneOfIssue
+     * @param {Object} issue
+     * @returns {Object|null}
+     * @private
+     */
+    findMilestoneOfIssue(issue) {
+        return (this.milestones || []).find((milestone) => milestone.issues?.includes(issue))
+            || this.findMilestoneById(issue.milestoneId);
     }
 
     /**

@@ -182,6 +182,28 @@ export function buildRows(field, issues = [], { members = [], issueTypes = [] } 
 	}
 }
 
+/**
+ * The fields a new issue added from a row's cell starts with: the row's assignee (none for Unassigned), type (none
+ * for No type) or priority. Nothing for no row, or a row without a priority.
+ *
+ * @method rowDefaults
+ * @param {Object} row A row from buildRows
+ * @return {Object}
+ * @public
+ */
+export function rowDefaults(row) {
+	switch (row?.field) {
+		case 'assignee':
+			return { assignee: row.value ?? null, assignedTo: row.value ? row.user : null };
+		case 'type':
+			return { typeId: row.value ?? null };
+		case 'priority':
+			return row.value ? { priority: row.value } : {};
+		default:
+			return {};
+	}
+}
+
 function toArray(list) {
 	if (!list) return [];
 	if (Array.isArray(list)) return list;

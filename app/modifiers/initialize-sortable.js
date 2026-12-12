@@ -41,6 +41,22 @@ const TOUCH_DRAG_DELAY = 150;
 const PHONE_MEDIA_QUERY = '(max-width: 767.98px)';
 
 /**
+ * Puts a dragged card back where it was in the cell it was dragged from, undoing Sortable's DOM move
+ *
+ * The position is counted among the cell's cards only: the cell also holds non-card children (the
+ * "Add" button), so Sortable's draggable index is used rather than a child index.
+ *
+ * @method restoreItem
+ * @param {Object} evt Sortable's end event
+ * @private
+ */
+function restoreItem(evt) {
+    let cards = Array.from(evt.from.children).filter((child) => child !== evt.item && child.matches('.task-card'));
+    let next = cards[evt.oldDraggableIndex] ?? cards[cards.length - 1]?.nextSibling ?? null;
+    evt.from.insertBefore(evt.item, next);
+}
+
+/**
  * This modifier is called on the initialization of taskboard component and SortableJS
  * is attached to every items inside that taskboard in order to make it draggable.
  *
@@ -507,6 +523,9 @@ export default class InitializeSortable extends Modifier {
                     }
                 }
             } else {
+                // The card goes back to where it was rendered; the saved (or rolled back) issue decides which cell
+                // renders it. A card left in the cell Sortable moved it to would be shown twice after a re-render.
+                restoreItem(evt);
                 _self.updateIssue(evt.item, evt.to, evt.from);
             }
         }

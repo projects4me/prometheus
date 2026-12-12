@@ -66,10 +66,13 @@ and complete the milestone.
 
 ## Interactions
 - **Drag a card** to another lane: changes its status (`updateIssue`); drop on a milestone tab: changes its milestone.
-  Drag uses today's sortable setup (`initialize-sortable`, `forceFallback`). On failure the card returns to its lane
-  and a toast says why.
+  With rows (assignee, type or priority), dropping in another row's cell also sets that field: the status and the
+  row's value are saved in one request; Unassigned clears the assignee, No type clears the type (aprom-5522). A drop
+  while another is saving is ignored and the card goes back. Add to <status> in a row presets the status and the
+  row's value. Drag uses today's sortable setup (`initialize-sortable`, `forceFallback`). On failure the card returns
+  to its cell and a toast says why.
 - **Move** (keyboard and touch alternative to dragging): today's `AppUi::TaskBoard::MoveIssue` modal. Canvas: "Move
-  #N" (`AppUi::Modal @size="sm"`) with Status, Assigned to and Milestone (searchable). It opens from the card's Move
+  #N" (`AppUi::Modal @size="sm"`) with Status, Priority, Assigned to, Type and Milestone (searchable). It opens from the card's Move
   button (see Change from today) and from the quick view.
 - **Assignee button:** opens the assignee picker; it never opens the issue. Picking saves at once, closes the
   popover, updates the avatar and shows a toast with Undo. Esc closes and returns focus to the button. Opening the
