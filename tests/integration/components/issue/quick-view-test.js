@@ -240,6 +240,32 @@ module('Integration | Component | issue/quick-view', function (hooks) {
         assert.strictEqual(this.closed, 1);
     });
 
+    test('there is no back bar without @backLabel and @onBack', async function (assert) {
+        await renderIssue();
+        assert.dom('[data-test-issue-quick-view-back]').doesNotExist();
+        this.backed = 0;
+        this.onBack = () => this.backed++;
+        await render(hbs`<Issue::QuickView @issue={{this.issue}} @onBack={{this.onBack}} @onClose={{this.onClose}} />`);
+        assert.dom('[data-test-issue-quick-view-back]').doesNotExist('a label is needed too');
+        await render(hbs`<Issue::QuickView @issue={{this.issue}} @backLabel="Thu 17 December · 102 issues" @onClose={{this.onClose}} />`);
+        assert.dom('[data-test-issue-quick-view-back]').doesNotExist('a handler is needed too');
+    });
+
+    test('the back bar calls @onBack on click; Esc and × still close the panel', async function (assert) {
+        this.backed = 0;
+        this.onBack = () => this.backed++;
+        await render(hbs`<Issue::QuickView @issue={{this.issue}} @backLabel="Thu 17 December · 102 issues"
+            @onBack={{this.onBack}} @onClose={{this.onClose}} />`);
+        assert.dom('[data-test-issue-quick-view-back]').includesText('Thu 17 December · 102 issues');
+        await click('[data-test-issue-quick-view-back]');
+        assert.strictEqual(this.backed, 1);
+        await click('[data-test-issue-quick-view-close]');
+        assert.strictEqual(this.closed, 1, '× closes');
+        await triggerKeyEvent('[data-test-issue-quick-view-key]', 'keydown', 'Escape');
+        assert.strictEqual(this.closed, 2, 'Esc closes');
+        assert.strictEqual(this.backed, 1, 'back was never replaced by close');
+    });
+
     test('direct links (depth 1) are listed, deeper ones are not', async function (assert) {
         let direct = makeIssue({ id: '3', issueNumber: '3', subject: 'Direct' });
         let deep = makeIssue({ id: '4', issueNumber: '4', subject: 'Deep' });

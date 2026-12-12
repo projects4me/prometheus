@@ -18,6 +18,8 @@
           @onPinChange={{this.setPinned}}
           @onNavigate={{fn this.navigated log}}
           @onFieldChange={{fn this.fieldChanged log}}
+          @backLabel={{if (eq this.state "with back") "Thu 17 December · 102 issues"}}
+          @onBack={{fn this.wentBack log}}
           @onClose={{fn this.closed log}}
           data-test-demo-quick-view
         />

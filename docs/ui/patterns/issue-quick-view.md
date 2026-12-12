@@ -35,6 +35,9 @@ The surface below (floating, pinned, peek and sheet, Esc, focus and the remember
 
 ## Content, top to bottom
 
+0. Optional back bar above the header: `@backLabel` and `@onBack` together show a link-style button with a
+   chevron-left and the label (wraps); it calls `@onBack`. × and Esc still close the whole panel. Used when the
+   calendar day panel opens an issue (screen `cal-day-panel-issue`).
 1. Header: issue key and type; ↑ / ↓ previous / next; pin; open full issue; close.
 2. Subject, editable in place (`AppUi::InlineEditable`); status, priority and due date as a summary line.
 3. Fields, each editable where it sits: **status, assignee, priority, milestone, start, end, estimate** (the

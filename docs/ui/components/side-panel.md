@@ -29,7 +29,7 @@ next. It looks and behaves exactly like the quick view did before the extraction
 
 `<:peek>` (the bar's content), `<:header as |panel|>` (yields `togglePin`, `isPinned`, `isNarrow`, `layout`,
 `closeOrBack`, `close`; the caller draws its buttons with `AppUi::Button` ghost, icon-only, `aria-label`, `aria-pressed`
-on pin), `<:body>` (scrolls), `<:footer>` (optional).
+on pin), `<:above>` (optional, above the header), `<:body>` (scrolls), `<:footer>` (optional).
 
 ## Layouts
 

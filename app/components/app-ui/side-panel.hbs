@@ -26,6 +26,9 @@
     </div>
   {{else}}
     <section class="app-ui-side-panel__panel" role="dialog" aria-labelledby={{@labelledBy}} aria-label={{@label}} data-test-side-panel-panel {{this.testHook "-panel"}}>
+      {{#if (has-block "above")}}
+        {{yield to="above"}}
+      {{/if}}
       <header class="app-ui-side-panel__header">
         {{yield this.api to="header"}}
       </header>

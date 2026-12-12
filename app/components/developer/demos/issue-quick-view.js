@@ -33,7 +33,7 @@ class DemoIssue extends EmberObject {
  * @extends Component
  */
 export default class DeveloperDemosIssueQuickViewComponent extends Component {
-    states = ['editable', 'read only', 'deleted'];
+    states = ['editable', 'read only', 'deleted', 'with back'];
     subjects = Object.keys(SUBJECTS);
     order = ['0', 'demo-1', 'demo-2'];
 
@@ -123,6 +123,15 @@ export default class DeveloperDemosIssueQuickViewComponent extends Component {
     closed(log) {
         log.log('close');
         this.open = false;
+    }
+
+    /**
+     * @method wentBack
+     * @param {Object} log The entry's event log
+     */
+    @action
+    wentBack(log) {
+        log.log('back');
     }
 
     /**
