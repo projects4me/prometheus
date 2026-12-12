@@ -155,6 +155,18 @@ export default class AppUiSplitViewPaneComponent extends Component {
     }
 
     /**
+     * Whether the collapse button shows: collapsible, and on phones only when there is a main pane to show.
+     *
+     * @property canCollapse
+     * @type Boolean
+     * @for AppUiSplitViewPaneComponent
+     * @public
+     */
+    get canCollapse() {
+        return this.collapsible && this.splitView.canCollapse;
+    }
+
+    /**
      * Whether the pane has an expand button (`@expandable`, true by default).
      *
      * @property expandable

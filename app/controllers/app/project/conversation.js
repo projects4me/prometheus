@@ -1085,6 +1085,18 @@ export default class AppProjectConversationController extends ProjectRelated.ext
     @tracked phonePane = 'list';
 
     /**
+     * The phone collapse button: shows the main pane (the opposite of the back button)
+     *
+     * @method showPhonePane
+     * @param {String} key the pane to show
+     * @public
+     */
+    @action
+    showPhonePane(key) {
+        this.phonePane = key;
+    }
+
+    /**
      * The phone back button: goes to the index route, keeping the list's search, sort, group and page
      *
      * @method showList

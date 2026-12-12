@@ -6,7 +6,7 @@
   </AppUi::PageHead>
   <AccessControl @aclContext="chatroom.read">
     <div class="people-split">
-      <AppUi::SplitView @storageKey="people-threads" @phonePane={{this.phonePane}} @onPhoneBack={{this.showList}} as |split|>
+      <AppUi::SplitView @storageKey="people-threads" @phonePane={{this.phonePane}} @onPhoneBack={{this.showList}} @onPhoneShow={{this.showPhonePane}} as |split|>
         <split.pane @key="list" @label={{t "views.app.conversation.people.listPane"}} @icon="users" @count={{this.rooms.length}} @width={{360}} @minWidth={{280}} @maxWidth={{520}}>
           <:tools>
             <AppUi::Button @variant="primary" @size="sm" @icon="plus" @onClick={{this.openNewGroup}} data-btn="newGroup">

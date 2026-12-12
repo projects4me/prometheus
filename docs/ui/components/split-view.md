@@ -30,7 +30,7 @@ The image shows, top to bottom: Live: collapse with ‹, expand with ⤢, restor
 | `@storageKey` **NEW** | remembers widths, collapsed panes and preset per user, per page | `route name` |
 | `@onLayoutChange` **NEW** | action(layout) | — |
 
-Options marked **NEW** were added by this component's Phase 4 issue (aprom-5149), except `@presets`. The component also takes `@flush`, `@phonePane` and `@onPhoneBack`, and each pane `@side`, `@hideOnPhone` and `@edge` (see the [pattern](../patterns/split-view.md) and the ui-docs page).
+Options marked **NEW** were added by this component's Phase 4 issue (aprom-5149), except `@presets`. The component also takes `@flush`, `@phonePane`, `@onPhoneBack` and `@onPhoneShow`, and each pane `@side`, `@hideOnPhone` and `@edge` (see the [pattern](../patterns/split-view.md) and the ui-docs page).
 
 ## Blocks
 
@@ -41,7 +41,7 @@ Options marked **NEW** were added by this component's Phase 4 issue (aprom-5149)
 | Case | Rule |
 |---|---|
 | Narrow window (861–1180px) | The main pane never drops below 480px: dragging stops there, and the widest side pane collapses first if the window shrinks. |
-| Phone (860px and below) | Phones keep their own pattern (back button, tabs or a drawer). |
+| Phone (860px and below) | Phones keep their own pattern (back button, tabs or a drawer). A side pane's collapse button shows the main pane, the opposite of the back button, and is never saved to the layout; it is hidden when there is no main pane. Pages that drive `@phonePane` from the route pass `@onPhoneShow(key)` to set it. |
 | Phone, panes that are routes | When the detail is a child route (Threads, Ideas), the page passes `@phonePane` from the route (the list on the index route, the detail pane on the others) and `@onPhoneBack`, which goes to the index route with the list's query params. `phoneChoice` is never reset by a route change, so leaving it to the component keeps the old pane after a row opens. The index route must not redirect at 860px and below (`viewport.isTablet`), or back lands on the detail again. |
 
 ## Rules

@@ -16,6 +16,10 @@
     "onPhoneBack": {
       "payload": [{ "name": "key", "type": "string", "description": "The key of the pane the back button is in" }],
       "description": "The phone back button was pressed; without it the pane before shows"
+    },
+    "onPhoneShow": {
+      "payload": [{ "name": "key", "type": "string", "description": "The key of the main pane" }],
+      "description": "A side pane's collapse button was pressed on a phone; without it the main pane shows"
     }
   },
   "blocks": {

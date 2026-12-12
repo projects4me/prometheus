@@ -54,7 +54,7 @@
           data-test-split-expand={{@key}}
         />
       {{/if}}
-      {{#if (and this.collapsible (not this.isExpanded))}}
+      {{#if (and this.canCollapse (not this.isExpanded))}}
         <AppUi::Button
           @variant="ghost"
           @size="sm"
