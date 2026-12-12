@@ -2328,6 +2328,13 @@
         }
       },
       "user": {
+        "filter": {
+          "name": "Name",
+          "email": "Email",
+          "accountStatus": "Status",
+          "dateJoined": "Joined",
+          "lastActivityAt": "Last activity"
+        },
         "page": {
           "aboutme": "About Me",
           "qualifications": "Qualifications",
