@@ -1,5 +1,6 @@
 import steps from '../steps';
 import { click } from '@ember/test-helpers';
+import { selectedItemSelector } from 'prometheus/tests/helpers/select';
 import Settings from '../../../../mirage/helpers/acl-settings';
 
 export const given = function () {
@@ -28,6 +29,15 @@ export const given = function () {
             }
         },
         {
+            "ACL resolution mode is restrictive": (assert) => async function () {
+                // The settings service reads the first systemsetting record, so this one wins.
+                server.create('systemsetting', {
+                    aclSettings: { ...Settings.aclSettings, resolutionMode: JSON.stringify('restrictive') }
+                });
+                assert.ok(true, 'ACL resolution mode is restrictive');
+            }
+        },
+        {
             "There are catalog permissions for role $roleId": (assert) => async function (roleId) {
                 let moduleActions = JSON.parse(Settings.aclSettings.moduleActions);
                 moduleActions.forEach((moduleEntry) => {
@@ -51,6 +61,19 @@ export const when = function () {
 
 export const then = function () {
     return [
+        {
+            "Action permission $resourceName shows $label": (assert) => async function (resourceName, label) {
+                assert.dom(selectedItemSelector(`[data-role="permission-actions"] [data-field="action-${resourceName}"]`))
+                    .hasText(label, `Action permission ${resourceName} shows ${label}`);
+            }
+        },
+        {
+            "Field $field shows $label": (assert) => async function (field, label) {
+                await click('[data-role="permissions"] [data-tab="fields"]');
+                assert.dom(selectedItemSelector(`[data-role="permission-fields"] [data-field="field-access-issue.${field}"]`))
+                    .hasText(label, `Field ${field} shows ${label}`);
+            }
+        },
         {
             "There are $permissionCount action permissions for issue module": (assert) => async function (permissionCount) {
                 assert.dom('[data-role="permission-actions"] [data-permission-module="issue"] [data-module-resource]').exists({

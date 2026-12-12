@@ -30,6 +30,13 @@ export default function (assert) {
             await click('[data-role="role-permissions"] [data-btn="save"]');
             assert.ok(true, 'User saves role permissions');
         })
+        .when('User reopens role $roleId', async function (roleId) {
+            await waitUntil(() => !document.querySelector('[data-role="permissions"] .light-gray'), { timeout: 5000 });
+            let other = String(roleId) === '1' ? '3' : '1';
+            await click(`[data-role-browser] [data-role="${other}"]`);
+            await click(`[data-role-browser] [data-role="${roleId}"]`);
+            assert.ok(true, `User reopens role ${roleId}`);
+        })
         .then('Action permission $resourceName is created for role $roleId with allowed $allowed', function (resourceName, roleId, allowed) {
             let permission = server.schema.permissions.where({
                 resourceName,
