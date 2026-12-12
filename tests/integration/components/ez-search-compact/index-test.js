@@ -317,6 +317,30 @@ module('Integration | Component | ez-search-compact', function (hooks) {
             });
         });
 
+        test('wide linear: the same 36px row, Filter an icon square, the saved trigger keeps its name', async function (assert) {
+            this.query = DONE;
+            await render(hbs`<EzSearchCompact @schema={{this.schema}} @query={{this.query}} @savedSearches={{this.saved}}
+              @activeSavedSearchId="s1" @onApply={{this.onApply}} @aclContext="issue.read" @linear={{true}} @narrow={{false}} />`);
+
+            assert.dom('[data-ez-search-compact]').doesNotHaveClass('ez-search-compact--narrow');
+            assert.dom('[data-ez-saved-name]').hasText('Done ones');
+            assert.dom('[data-ez-builder-toggle]').hasAttribute('aria-label');
+            assert.notStrictEqual(this.element.querySelector('[data-ez-builder-toggle]').getAttribute('aria-label'), '', 'the Filter button has a name');
+            assert.dom('[data-ez-builder-toggle] .sr-only').exists('the Filter text is screen-reader only');
+            let controls = ['[data-ez-builder-toggle]', '[data-ez-search-apply]', '[data-ez-search-clear]'].map((selector) =>
+                this.element.querySelector(selector)
+            );
+            controls.forEach((el) => {
+                assert.strictEqual(el.offsetWidth, 36, 'a 36px wide control');
+                assert.strictEqual(el.offsetHeight, 36, 'a 36px high control');
+            });
+            let saved = this.element.querySelector('[data-ez-saved] .app-ui-button');
+            assert.strictEqual(saved.offsetHeight, 36, 'the saved trigger is 36px high');
+            controls.push(saved);
+            let tops = controls.map((el) => el.getBoundingClientRect().top);
+            assert.ok(Math.max(...tops) - Math.min(...tops) < 1, 'the controls share one row');
+        });
+
         test('wide keeps the labels and the saved name', async function (assert) {
             this.query = DONE;
             await render(hbs`<EzSearchCompact @schema={{this.schema}} @query={{this.query}} @savedSearches={{this.saved}}
