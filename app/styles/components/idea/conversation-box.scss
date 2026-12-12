@@ -35,4 +35,22 @@
   .app-ui-box__header .app-ui-tag {
     margin-left: var(--p4m-space-8);
   }
+
+  // The composer sticks to the bottom of the scroll container while the conversation is on screen. Sticky stays
+  // inside its box, so it lets go when the box scrolls out of view (on phones, when the plan boxes below show).
+  .app-ui-box__footer {
+    position: sticky;
+    bottom: 0;
+    z-index: var(--p4m-z-local-2);
+    max-height: 40vh;
+    overflow-y: auto;
+    background: var(--p4m-color-surface);
+    border-radius: 0 0 var(--p4m-radius-card) var(--p4m-radius-card);
+    box-shadow: var(--p4m-shadow-header);
+  }
+}
+
+// with the phone tab bar on the page the composer sits above the bar
+body:has(.app-layouts-phone-tab-bar) .idea-page .idea-conversation .app-ui-box__footer {
+  bottom: calc(var(--p4m-shell-tab-bar-height) + var(--p4m-border-width-1) + env(safe-area-inset-bottom, 0px));
 }
