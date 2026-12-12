@@ -29,9 +29,9 @@ Gantt shows.
 | `@events` | events of `utils/calendar/events.js` | `[]` |
 | `@blocksLinks` | `{ sourceId, targetId }` issue record ids (`blocksLinks` of `utils/calendar/queries.js`) | `[]` |
 | `@estimates` | `Map` or object, issue record id → estimated hours | none |
-| `@statusOrder` | the project's status names in order, for the day popover's groups | — |
-| `@search` | the page's search, passed to the day popover | — |
-| `@onSelectEvent` | action(event): a block, an all-day chip or a day popover row | — |
+| `@selectedDay` | `YYYY-MM-DD` of the day whose panel is open; its column is outlined | — |
+| `@onOpenDay` | required for the chips to work: action(date): a "+N" chip or "+N more" was chosen; the page opens the day panel | — |
+| `@onSelectEvent` | action(event): a block or an all-day chip | — |
 | `@onMoveEvent` | action(event, days): an issue block or chip dragged to another day column; without it nothing drags | — |
 
 Drag (desktop, mouse or pen; aprom-5212): as in the month grid (`app/utils/calendar/event-drag.js`); the drop target is
@@ -58,8 +58,8 @@ the day column, its header or its all-day cell, and the height is ignored: the h
 - `AppUi::Button` (`link`) for the blocks and all-day chips, restyled as tinted cards under the component root, as the
   agenda restyles its rows; `{{tooltip}}` on both.
 - `AppUi::StatusLabel` and `AppUi::Avatar` (`xs`) in the blocks; `AppUi::Icon` (flag) on milestone chips.
-- `AppUi::Dropdown` for "+N" and "+N more", its trigger restyled as the month's "+N more" link text, holding
-  `AppUi::Calendar::DayPopover` for the day (one overlay at a time; Esc returns the focus to the chip).
+- `AppUi::Button` (`link`, `xs`) for "+N" and "+N more", styled as the month's "+N more"; it calls `@onOpenDay`, which opens
+  the [day panel](calendar-day-panel.md).
 - New markup: the grid, its header, all-day cells, hour slots and the block layout only
   (`app/styles/components/app-ui/calendar/time-grid.scss`).
 
@@ -69,8 +69,8 @@ the day column, its header or its all-day cell, and the height is ignored: the h
 |---|---|
 | Long subject or milestone name | One line, cut off with "…"; the tooltip has the full text. |
 | Short block | Shows what fits (subject first, then status, assignee, milestone); the tooltip has everything, with the planned hours. |
-| Many overlapping blocks | Up to the cap they share the column width; past it the longest show and a "+N" chip opens the day popover. |
-| Many all-day events | One chip, then "+N more", which opens the day popover. |
+| Many overlapping blocks | Up to the cap they share the column width; past it the longest show and a "+N" chip opens the day panel. |
+| Many all-day events | One chip, then "+N more", which opens the day panel. |
 | Blocker ends after the window | The blocked issue is pushed past its end date, as on the Gantt, and drawn where it is planned. |
 | Event without dates | Not shown (`calendarEvents` leaves it out). |
 

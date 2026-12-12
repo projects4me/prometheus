@@ -4,7 +4,7 @@
 
 import { module, test } from 'qunit';
 import { setupRenderingTest } from 'ember-qunit';
-import { click, render, triggerEvent, triggerKeyEvent } from '@ember/test-helpers';
+import { click, render, triggerEvent } from '@ember/test-helpers';
 import { hbs } from 'ember-cli-htmlbars';
 
 function issue(number, start, end = start, extra = {}) {
@@ -59,6 +59,8 @@ const GRID = hbs`
     @events={{this.events}}
     @blocksLinks={{this.blocksLinks}}
     @estimates={{this.estimates}}
+    @selectedDay={{this.selectedDay}}
+    @onOpenDay={{this.onOpenDay}}
     @onSelectEvent={{this.onSelectEvent}}
   />
 `;
@@ -72,6 +74,8 @@ module('Integration | Component | app-ui/calendar/time-grid', function (hooks) {
 
 	hooks.beforeEach(function () {
 		this.selected = [];
+		this.opened = [];
+		this.onOpenDay = (date) => this.opened.push(date);
 		this.onSelectEvent = (event) => this.selected.push(event.id);
 		this.days = 7;
 		this.date = '2026-11-11';
@@ -195,7 +199,7 @@ module('Integration | Component | app-ui/calendar/time-grid', function (hooks) {
 		await click('[data-test-calendar-time-grid-chip="milestone-1"]');
 		assert.deepEqual(this.selected, ['issue-1', 'milestone-1']);
 	});
-	test('30 overlapping issues on a Week day show two blocks and a "+28" chip whose popover lists the day', async function (assert) {
+	test('30 overlapping issues on a Week day show two blocks and a "+28" chip that opens the day panel', async function (assert) {
 		this.events = Array.from({ length: 30 }, (_, index) =>
 			issue(index + 1, '2026-11-11'),
 		);
@@ -215,9 +219,7 @@ module('Integration | Component | app-ui/calendar/time-grid', function (hooks) {
 			.dom(`${column} [data-test-calendar-time-grid-more]`)
 			.hasAttribute('data-test-calendar-time-grid-more', '28');
 		assert
-			.dom(
-				`${column} [data-test-calendar-time-grid-more] [data-test-dropdown-trigger]`,
-			)
+			.dom(`${column} [data-test-calendar-time-grid-more]`)
 			.hasText('+28');
 		assert
 			.dom(
@@ -225,42 +227,37 @@ module('Integration | Component | app-ui/calendar/time-grid', function (hooks) {
 			)
 			.hasText('30', 'the day header has the day total');
 
-		await click(
-			`${column} [data-test-calendar-time-grid-more] [data-test-dropdown-trigger]`,
-		);
-		assert.dom(`${column} [data-test-dropdown-menu]`).hasClass('is-open');
-		assert.dom('[data-test-calendar-popover="2026-11-11"]').exists();
-		assert.dom('[data-test-day-popover-total]').hasText('30 issues');
-		assert
-			.dom('[data-test-calendar-popover-row]')
-			.exists({ count: 30 }, 'every hidden issue is reachable');
-
-		await click('[data-test-calendar-popover-select="issue-17"]');
-		assert.deepEqual(this.selected, ['issue-17']);
-		assert
-			.dom(`${column} [data-test-dropdown-menu]`)
-			.doesNotHaveClass('is-open', 'choosing a row closes the popover');
+		await click(`${column} [data-test-calendar-time-grid-more]`);
+		assert.deepEqual(this.opened, ['2026-11-11']);
+		assert.deepEqual(this.selected, []);
 	});
 
-	test('Esc closes the "+N" popover and returns the focus to the chip', async function (assert) {
-		this.events = Array.from({ length: 5 }, (_, index) =>
-			issue(index + 1, '2026-11-10'),
-		);
+	test('the open day\'s column is outlined', async function (assert) {
+		this.events = [issue(1, '2026-11-11')];
+		this.selectedDay = '2026-11-12';
 		await render(GRID);
 
-		let trigger =
-			'[data-test-calendar-time-grid-column="2026-11-10"] [data-test-calendar-time-grid-more] [data-test-dropdown-trigger]';
-		await click(trigger);
-		await triggerKeyEvent(document, 'keydown', 'Escape');
 		assert
-			.dom(
-				'[data-test-calendar-time-grid-column="2026-11-10"] [data-test-dropdown-menu]',
-			)
-			.doesNotHaveClass('is-open');
-		assert.dom(trigger).isFocused();
+			.dom('[data-test-calendar-time-grid-column="2026-11-12"]')
+			.hasClass('app-ui-calendar-time-grid__column--selected');
+		assert
+			.dom('[data-test-calendar-time-grid-column="2026-11-11"]')
+			.doesNotHaveClass('app-ui-calendar-time-grid__column--selected');
+		assert
+			.dom('[data-test-calendar-time-grid-day="2026-11-12"]')
+			.hasClass('app-ui-calendar-time-grid__day-head--selected');
+		assert
+			.dom('[data-test-calendar-time-grid-day="2026-11-11"]')
+			.doesNotHaveClass('app-ui-calendar-time-grid__day-head--selected');
+		assert
+			.dom('[data-test-calendar-time-grid-all-day="2026-11-12"]')
+			.hasClass('app-ui-calendar-time-grid__column--selected');
+		assert
+			.dom('[data-test-calendar-time-grid-all-day="2026-11-11"]')
+			.doesNotHaveClass('app-ui-calendar-time-grid__column--selected');
 	});
 
-	test('the all-day row shows one chip, then "+N more" that opens the day popover', async function (assert) {
+	test('the all-day row shows one chip, then "+N more" that opens the day panel', async function (assert) {
 		this.events = [
 			MILESTONE,
 			{ ...MILESTONE, id: 'milestone-2', subject: 'aga-gantt' },
@@ -277,7 +274,7 @@ module('Integration | Component | app-ui/calendar/time-grid', function (hooks) {
 			.hasAttribute('data-test-calendar-time-grid-all-day-more', '2');
 		assert
 			.dom(
-				`${cell} [data-test-calendar-time-grid-all-day-more] [data-test-dropdown-trigger]`,
+				`${cell} [data-test-calendar-time-grid-all-day-more]`,
 			)
 			.hasText('+2 more');
 		assert
@@ -286,8 +283,8 @@ module('Integration | Component | app-ui/calendar/time-grid', function (hooks) {
 			)
 			.hasText('3');
 
-		await click(`${cell} [data-test-dropdown-trigger]`);
-		assert.dom('[data-test-calendar-popover-row]').exists({ count: 3 });
+		await click(`${cell} [data-test-calendar-time-grid-all-day-more]`);
+		assert.deepEqual(this.opened, ['2026-11-13']);
 	});
 
 	test('a day without overflow has no "+N" and an empty day has no total', async function (assert) {

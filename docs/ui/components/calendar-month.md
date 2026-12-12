@@ -59,9 +59,4 @@ logic is shared with the time grid in `app/utils/calendar/event-drag.js`.
 - The grid is one tab stop (`role="grid"`, `aria-label` the month); arrow keys move between days, Enter or Space opens a day's
   panel or selects an empty day. Bars repeat the day panel and are hidden from assistive technology.
 - The panel is the page's (aprom-5574): `day` and `issue` are URL params of the calendar, so a reload or a shared link reopens
-  the panel or the issue. Week and Day views still use `DayPopover` until aprom-5575.
-
-## Day popover (`AppUi::Calendar::DayPopover`, aprom-5253)
-
-Still used by the Week and Day views (aprom-5575 replaces it); the Month view opens the [day panel](calendar-day-panel.md)
-instead, which has the same split, filter and grouping (`app/components/app-ui/calendar/day-popover.{hbs,js}`, `app/utils/calendar/day-groups.js`).
+  the panel or the issue.

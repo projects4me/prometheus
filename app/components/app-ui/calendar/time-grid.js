@@ -43,9 +43,9 @@ const BLOCK_MIN_WIDTH_FALLBACK = 100;
  *
  * Overflow: an overlapping group never takes more than `WEEK_COLUMNS` columns in the Week view (two blocks), or in
  * the Day view as many as keep a block `--p4m-space-100` wide; past that it shows its longest blocks and a "+N" chip
- * over the group's hours. The all-day row shows one chip, then "+N more". Both open the day's
- * `AppUi::Calendar::DayPopover` (pass `@statusOrder` and `@search` as for the month) in an `AppUi::Dropdown`. Each
- * day header shows the day's total.
+ * over the group's hours. The all-day row shows one chip, then "+N more". Both are link-style buttons that call
+ * `@onOpenDay(date)`, which opens the page's day panel as the month's "+N more" does; `@selectedDay` marks that
+ * day's column. Each day header shows the day's total.
  *
  * Data in, events out: it takes the events of `utils/calendar/events.js`, the "blocks" links and the estimates, and
  * calls `@onSelectEvent(event)` when a block or an all-day chip is chosen.
@@ -59,7 +59,7 @@ const BLOCK_MIN_WIDTH_FALLBACK = 100;
  * @extends Glimmer.Component
  *
  * @example
- * <AppUi::Calendar::TimeGrid @days={{7}} @date="2026-11-11" @events={{this.events}} @statusOrder={{this.order}} @blocksLinks={{this.links}} @estimates={{this.estimates}} @onSelectEvent={{this.open}} @onMoveEvent={{this.move}} />
+ * <AppUi::Calendar::TimeGrid @days={{7}} @date="2026-11-11" @events={{this.events}} @blocksLinks={{this.links}} @estimates={{this.estimates}} @selectedDay={{this.openDay}} @onOpenDay={{this.openDayPanel}} @onSelectEvent={{this.open}} @onMoveEvent={{this.move}} />
  */
 export default class AppUiCalendarTimeGridComponent extends Component {
 	/**
@@ -83,7 +83,7 @@ export default class AppUiCalendarTimeGridComponent extends Component {
 	@tracked columnWidth = null;
 
 	/**
-	 * The issue card shared by the blocks, the chips and the popover rows.
+	 * The issue card shared by the blocks and the chips.
 	 *
 	 * @property tip
 	 * @type CalendarEventTooltip
@@ -262,7 +262,6 @@ export default class AppUiCalendarTimeGridComponent extends Component {
 				isWeekend: !isWorkingDay(dayStart(day.date)),
 				events: day.events,
 				count: day.events.length,
-				popoverTitle: this.format(day.date, { weekday: 'short', day: 'numeric', month: 'long' }),
 				allDay: day.allDay.map((event) => this.chipView(event)),
 				allDayHidden: day.allDayHidden,
 				allDayMoreLabel: this.intl.t('components.calendarTimeGrid.more', { count: day.allDayHidden }),
@@ -274,17 +273,15 @@ export default class AppUiCalendarTimeGridComponent extends Component {
 	}
 
 	/**
-	 * Chooses an event from a day popover's row: closes the popover, then selects it.
+	 * Opens a day's panel: a "+N" chip or "+N more" was chosen.
 	 *
-	 * @method selectFromPopover
-	 * @param {Function} close closes the popover
-	 * @param {Object} event the calendar event
+	 * @method openDay
+	 * @param {String} date `YYYY-MM-DD`
 	 * @action
 	 */
 	@action
-	selectFromPopover(close, event) {
-		close?.();
-		this.args.onSelectEvent?.(event);
+	openDay(date) {
+		this.args.onOpenDay?.(date);
 	}
 
 	/**
@@ -386,7 +383,7 @@ export default class AppUiCalendarTimeGridComponent extends Component {
 	 * @method moreView
 	 * @param {Object} more a chip of `timeLayout`
 	 * @param {String} day the day's long name, for the title
-	 * @param {Number} index the chip's place in the day, its key: moving or filtering events keeps an open popover
+	 * @param {Number} index the chip's place in the day, its key
 	 * @returns {Object}
 	 * @private
 	 */

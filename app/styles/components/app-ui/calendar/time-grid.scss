@@ -288,31 +288,20 @@
   opacity: 0.6;
 }
 
-// "+N more" (all-day row) and "+N" (over a collapsed group's hours, aprom-5545): the Dropdown's trigger as
-// link-coloured text, as the month's "+N more".
+// "+N more" (all-day row) and "+N" (over a collapsed group's hours, aprom-5545): link-style buttons that open the
+// day panel, as the month's "+N more".
 .app-ui-calendar-time-grid__more {
   align-self: flex-start;
   min-width: 0;
+  min-height: 0;
+  height: auto;
+  padding: 0 var(--p4m-space-2);
+  color: var(--p4m-color-link);
+  font-size: var(--p4m-font-size-12);
+  font-weight: var(--p4m-font-weight-medium);
 
-  .app-ui-dropdown__trigger {
-    height: auto;
-    padding: 0 var(--p4m-space-2);
-    border: 0;
-    background: transparent;
-    box-shadow: none;
-    color: var(--p4m-color-link);
-    font-size: var(--p4m-font-size-12);
-    font-weight: var(--p4m-font-weight-medium);
-
-    &:hover {
-      background: transparent;
-      text-decoration: underline;
-    }
-  }
-
-  .app-ui-dropdown__trigger [data-icon="caret-down"],
-  .app-ui-dropdown__trigger [data-icon="caret-up"] {
-    display: none;
+  &:hover {
+    text-decoration: underline;
   }
 }
 
@@ -325,10 +314,13 @@
   height: calc(var(--app-ui-calendar-time-grid-length) * var(--app-ui-calendar-time-grid-hour-height) - var(--p4m-space-2));
   border-radius: var(--p4m-radius-4);
   background: var(--p4m-color-surface-muted);
+  justify-content: center;
+  padding: var(--p4m-space-2);
+}
 
-  .app-ui-dropdown__trigger {
-    justify-content: center;
-    width: 100%;
-    padding: var(--p4m-space-2);
-  }
+// The day whose panel is open.
+.app-ui-calendar-time-grid__day-head--selected,
+.app-ui-calendar-time-grid__column--selected {
+  outline: var(--p4m-border-width-2) solid var(--p4m-color-brand);
+  outline-offset: calc(-1 * var(--p4m-border-width-2));
 }

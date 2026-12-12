@@ -3,10 +3,10 @@
 > **Phase 4 spec, in force.** See the [component index](README.md), the [design system](../design-system.md) and the
 > [side panel](side-panel.md).
 
-**Group:** Overlays · **Today:** Content of `AppUi::Calendar::DayPopover`, moved into the side panel · **Phase 4 change:** New component (aprom-5573)
+**Group:** Overlays · **Phase 4 change:** New component (aprom-5573)
 
 A day's events in `AppUi::SidePanel`: what the month view's "+N more" opens instead of the dropdown. The calendar is
-wired to it in aprom-5574; `DayPopover` goes with the later issues.
+wired to it in aprom-5574; the Week and Day views open it too (aprom-5575), replacing the old day popover.
 
 ## Components
 
