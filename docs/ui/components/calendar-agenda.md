@@ -12,6 +12,7 @@ The phone view of the calendar (860px or less): a list of the month's events ins
 | Component | Where it is | Current docs |
 |---|---|---|
 | `AppUi::Calendar::Agenda` | `app/components/app-ui/calendar/agenda.js`; rows in `app/utils/calendar/agenda.js` | [`public/ui-docs/app-ui-calendar-agenda.md`](../../../public/ui-docs/app-ui-calendar-agenda.md) |
+| `AppUi::Calendar::EventRow` | `app/components/app-ui/calendar/event-row.{hbs,js}` (aprom-5543) | this page |
 
 > Built in aprom-5207 (Component Library: Display → Calendar::Agenda). Visual target:
 > [`img/calendar-phone.png`](../screens/issues/img/calendar-phone.png). The page wiring comes with its own issue.
@@ -23,6 +24,22 @@ The phone view of the calendar (860px or less): a list of the month's events ins
 | `@date` | any day of the month, `YYYY-MM-DD` | today |
 | `@events` | events of `utils/calendar/events.js` | `[]` |
 | `@onSelectEvent` | action(event): a row that is not a link | — |
+
+### `AppUi::Calendar::EventRow`
+
+The agenda's row, extracted as it was so the day popover can use it too.
+
+| Option | Values | Default |
+|---|---|---|
+| `@event` | an event of `utils/calendar/events.js` | required |
+| `@dates` | the formatted dates, e.g. "Nov 2 – Nov 4" | — |
+| `@projectCode` | lower-case project code of the issue page link | — |
+| `@onSelect` | action(event): a row that is not a link | — |
+| `@day` | the day column ("Mon 02"); left out, there is no column | — |
+
+A read-only issue (with a project code and a number) links to its issue page; any other row is a link-variant
+`AppUi::Button`. The title wraps anywhere and the whole row is the tap target (44px at 860px and narrower).
+Styles: `app/styles/components/app-ui/calendar/event-row.scss`.
 
 ## Built from
 
