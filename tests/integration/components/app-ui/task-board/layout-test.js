@@ -37,7 +37,7 @@ module('Integration | Component | app-ui/task-board layout', function (hooks) {
         assert.dom('[data-add="milestone-create"]').doesNotExist('no New milestone button in the tab row');
     });
 
-    test('the milestone tabs and the search are stacked, the Rows picker bar has its own class', async function (assert) {
+    test('the milestone tabs and the search are stacked', async function (assert) {
         this.set('milestones', [{ id: 1, name: 'M1', milestoneType: 'sprint', issues: [] }]);
         this.set('querySchema', { fields: [] });
         this.set('statuses', []);
@@ -55,7 +55,6 @@ module('Integration | Component | app-ui/task-board layout', function (hooks) {
         const search = box.querySelector('[data-milestones-taskboard-search]').getBoundingClientRect();
         assert.ok(search.top >= tab.bottom - 1, 'the search row is below the tabs');
         assert.notEqual(getComputedStyle(box).display, 'flex', 'the box is not a flex row');
-        assert.dom('.task-board__lanes-bar').exists('the Rows picker bar renders');
     });
 
     test('every milestone tab shows its issue count, 0 when empty', async function (assert) {

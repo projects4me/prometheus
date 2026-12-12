@@ -331,7 +331,7 @@
   display: none;
 }
 
-// The bar above the lanes: the Rows picker, and on phones the status chips beside it
+// The phone-only bar above the lanes: the Rows picker and the status chips (wide screens put the picker in the totals line)
 .task-board__lanes-bar {
   display: flex;
   align-items: center;
