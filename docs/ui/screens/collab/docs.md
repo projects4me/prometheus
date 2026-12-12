@@ -158,6 +158,18 @@ A Review can leave notes on blocks (collab contract §1.5 `note`: the Y.Map `not
 - **Review status chip**: a finished Review that wrote notes reads "Review done, N suggestions, M notes" and offers
   **Show notes**, which opens the list.
 
+### Diagram blocks (aprom-5550)
+- The Deltos `diagram` block holds Mermaid source. The editor draws it (`app/utils/docs/diagram-view.js`, styles in
+  `app/styles/components/docs/diagram.scss`); a ghost `sm` button above it toggles **Edit source** / **Show
+  diagram**. While the source shows, the drawing above it follows the edits (after a short pause), from this editor
+  and from other people. The toggle is per person and isn't stored; a read-only editor shows the drawing only.
+- A source that can't be drawn shows a danger callout (Mermaid's message) in place of the drawing, with the source
+  under it. An empty diagram reads "Empty diagram. Write its Mermaid source."
+- Insert one with the toolbar's **Diagram** button (sitemap icon) or by typing ```` ```mermaid ```` and a space or
+  Enter on an empty line. A new diagram opens with its source; moving the caret into a diagram opens its source.
+- Mermaid and DOMPurify load only when a doc has a diagram. Mermaid runs with `securityLevel: 'strict'` and its SVG
+  is sanitized with DOMPurify before it is shown; the colours come from the `--p4m-…` tokens at render time.
+
 ## States
 - **Loaded**: as in the image.
 - **Loading**: the tree shows skeleton rows, and the page shows `AppUi::Skeleton::WikiArticle`.

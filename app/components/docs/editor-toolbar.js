@@ -22,6 +22,7 @@ const BUTTONS = [
   { name: 'link', icon: 'link', key: 'link' },
   { name: 'table', icon: 'table', key: 'table' },
   { name: 'codeBlock', icon: 'code', key: 'codeBlock', shortcut: 'Mod+Alt+C' },
+  { name: 'diagram', icon: 'sitemap', key: 'diagram' },
 ];
 
 /**
@@ -29,7 +30,7 @@ const BUTTONS = [
  *
  * Arguments:
  * - `@active` (Object) which formats apply at the cursor, keyed by button name (`bold`, `italic`, `heading1` to
- *   `heading3`, `bulletList`, `orderedList`, `taskList`, `link`, `table`, `codeBlock`)
+ *   `heading3`, `bulletList`, `orderedList`, `taskList`, `link`, `table`, `codeBlock`, `diagram`)
  * - `@onCommand` (Function) called with the command name (the button name, `heading` for the three heading
  *   buttons) and the heading level
  * - `@clioOff` (Boolean, optional) Clio is off on this page: Ask Clio and Review are disabled, with a tooltip

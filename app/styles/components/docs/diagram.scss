@@ -1,0 +1,58 @@
+// The diagram block in the Docs editor (utils/docs/diagram-view.js, aprom-5550): the diagram drawn from its Mermaid
+// source, a bar with the Edit source / Show diagram toggle, and the source, shown while it is edited or when the
+// diagram can't be drawn (the error shows in the preview, above the source).
+.docs-diagram {
+  border: var(--p4m-border-width-1) solid var(--p4m-color-border);
+  border-radius: var(--p4m-radius-4);
+  margin: var(--p4m-space-8) 0;
+  padding: var(--p4m-space-8);
+}
+
+.docs-diagram__bar {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: var(--p4m-space-4);
+  user-select: none;
+}
+
+// a read-only editor shows the diagram only
+.docs-editor__content[contenteditable='false'] .docs-diagram__bar {
+  display: none;
+}
+
+.docs-diagram__preview {
+  overflow-x: auto;
+  user-select: none;
+}
+
+.docs-diagram__figure {
+  text-align: center;
+
+  svg {
+    height: auto;
+    max-width: 100%;
+  }
+}
+
+.docs-diagram__note {
+  color: var(--p4m-color-text-muted);
+  font-size: var(--p4m-font-size-sm);
+  margin: 0;
+}
+
+.docs-diagram__preview .app-ui-callout__text {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.docs-diagram__source {
+  display: none;
+  font-family: var(--p4m-font-family-mono);
+  margin: var(--p4m-space-8) 0 0;
+  white-space: pre-wrap;
+}
+
+.docs-diagram[data-mode='edit'] .docs-diagram__source,
+.docs-diagram[data-error] .docs-diagram__source {
+  display: block;
+}
