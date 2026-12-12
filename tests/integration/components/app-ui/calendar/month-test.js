@@ -4,7 +4,7 @@
 
 import { module, test } from 'qunit';
 import { setupRenderingTest } from 'ember-qunit';
-import { click, focus, render, triggerKeyEvent } from '@ember/test-helpers';
+import { click, focus, render, triggerEvent, triggerKeyEvent } from '@ember/test-helpers';
 import { hbs } from 'ember-cli-htmlbars';
 
 function issue(number, start, end = start, extra = {}) {
@@ -37,6 +37,19 @@ const MILESTONE = {
 	projectCode: 'aprom',
 	readOnly: true
 };
+
+
+const RECORD = {
+	id: '4712',
+	issueNumber: 4712,
+	projectShortcode: 'APROM',
+	subject: 'Subject 4712',
+	status: 'in_progress',
+	priority: 'high',
+	assignedTo: { id: '7', name: 'Alice Moreno' }
+};
+
+const CARD = '.tippy-box [data-test-gantt-tooltip-subject]';
 
 const MONTH = hbs`
   <AppUi::Calendar::Month
@@ -221,23 +234,31 @@ module('Integration | Component | app-ui/calendar/month', function (hooks) {
 		assert.deepEqual(this.selected, ['issue-4710']);
 	});
 
-	test('the tooltip text carries the status, assignee, milestone and dates', async function (assert) {
+	test('an issue bar shows the issue card on hover', async function (assert) {
 		this.events = [
-			issue(4712, '2026-11-27', '2026-11-29', {
-				assignee: { id: '7', name: 'Alice Moreno' },
-				milestone: { id: '1', name: 'aga-ui-loading' }
-			})
+			issue(4712, '2026-11-27', '2026-11-29', { assignee: { id: '7', name: 'Alice Moreno' }, record: RECORD }),
+			MILESTONE
 		];
 		await render(MONTH);
 
 		let segment = bar('issue-4712')[0];
-		let tip = segment._tippy?.props.content ?? '';
-		assert.ok(tip.includes('#4712 Subject 4712'), tip);
-		assert.ok(tip.includes('Alice Moreno'));
-		assert.ok(tip.includes('aga-ui-loading'));
-		assert.ok(/27 Nov 2026|Nov 27, 2026/.test(tip), 'the dates');
 		assert.dom(segment).hasAttribute('aria-hidden', 'true');
 		assert.dom(`[data-test-calendar-bar="issue-4712"] [data-test-avatar]`).exists('a bar of two days or more shows the assignee');
+		await triggerEvent(segment, 'mouseenter');
+		assert.dom(CARD).hasText('Subject 4712');
+		assert.dom('.tippy-box [data-test-gantt-tooltip-assignee]').includesText('Alice Moreno');
+		assert.dom('.tippy-box [data-test-gantt-tooltip-number]').hasText('#4712');
+	});
+
+	test('a milestone bar keeps its plain tooltip', async function (assert) {
+		this.events = [MILESTONE];
+		await render(MONTH);
+
+		let tippy = bar('milestone-1')[0]._tippy;
+		assert.strictEqual(tippy.props.content, 'aga-ui-loading due');
+		assert.false(tippy.props.interactive);
+		await triggerEvent(bar('milestone-1')[0], 'mouseenter');
+		assert.dom(CARD).doesNotExist('a milestone has no card');
 	});
 	test("a shared calendar's issue is faint, reads with its project code and can't be dragged", async function (assert) {
 		this.events = [issue(7, '2026-11-10', '2026-11-11', { projectCode: 'AGAIA', projectName: 'Gaia', shared: true, readOnly: true })];

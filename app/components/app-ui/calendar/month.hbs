@@ -63,7 +63,8 @@
                   @events={{day.events}}
                   @statusOrder={{@statusOrder}}
                   @search={{@search}}
-                  @eventTooltip={{this.eventTooltip}}
+                  @tooltip={{this.tip}}
+                  @eventText={{this.eventText}}
                   @onSelect={{fn this.selectFromPopover close}}
                   @onClose={{close}}
                 />
@@ -89,7 +90,9 @@
           data-test-calendar-bar-start={{segment.column}}
           data-test-calendar-bar-span={{segment.span}}
           data-test-calendar-bar-lane={{segment.lane}}
-          {{tooltip segment.tooltip}}
+          {{on "mouseenter" (fn this.tip.show segment.event)}}
+          {{on "focusin" (fn this.tip.show segment.event)}}
+          {{initialize-tooltip content=segment.tooltip contentElement=(if segment.isIssue this.tip.element) interactive=segment.isIssue touch=(not segment.isIssue) theme=(if segment.isIssue "issue-tooltip" "p4m")}}
         >
           {{#if segment.showAssignee}}
             <AppUi::Avatar @user={{segment.event.assignee}} @size="xs" />
@@ -102,4 +105,9 @@
   {{#if this.drag.isDragging}}
     <div class="app-ui-calendar-month__ghost" style={{this.ghostStyle}} aria-hidden="true" data-test-calendar-drag-ghost>{{this.ghostText}}</div>
   {{/if}}
+  <div hidden>
+    <div data-test-calendar-tooltip {{register-element this.tip.register}}>
+      <Issue::Tooltip @issue={{this.tip.issue}} />
+    </div>
+  </div>
 </div>

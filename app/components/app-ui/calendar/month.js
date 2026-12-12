@@ -9,10 +9,10 @@ import { service } from '@ember/service';
 import { htmlSafe } from '@ember/template';
 import { addDays, toCalendarDate, today } from 'prometheus/utils/calendar/range';
 import { MONTH_LANES, monthLayout } from 'prometheus/utils/calendar/month-layout';
-import { issueStatusLabel } from 'prometheus/utils/issue-status/label';
 import { eventTint } from 'prometheus/utils/calendar/status-tint';
 import { issueEventText } from 'prometheus/utils/calendar/events';
 import { formatCalendarDate } from 'prometheus/utils/calendar/format-date';
+import CalendarEventTooltip from 'prometheus/utils/calendar/event-tooltip';
 import CalendarEventDrag, { isMovableEvent } from 'prometheus/utils/calendar/event-drag';
 
 /**
@@ -71,6 +71,16 @@ export default class AppUiCalendarMonthComponent extends Component {
 	 * @private
 	 */
 	@tracked focusedDate = null;
+
+	/**
+	 * The issue card shared by the bars and the popover rows.
+	 *
+	 * @property tip
+	 * @type CalendarEventTooltip
+	 * @for AppUiCalendarMonthComponent
+	 * @public
+	 */
+	tip = new CalendarEventTooltip();
 
 	/**
 	 * Dragging a bar to another day.
@@ -384,7 +394,9 @@ export default class AppUiCalendarMonthComponent extends Component {
 		return {
 			...segment,
 			text: this.eventText(event),
-			tooltip: this.eventTooltip(event),
+			isIssue: Boolean(event.record),
+			// A milestone's plain tooltip; an issue shows the shared card
+			tooltip: this.eventText(event),
 			tint: eventTint(event),
 			showAssignee: event.kind === 'issue' && Boolean(event.assignee) && segment.span > 1,
 			movable: Boolean(this.args.onMoveEvent) && isMovableEvent(event),
@@ -410,37 +422,6 @@ export default class AppUiCalendarMonthComponent extends Component {
 			return this.intl.t('components.calendarMonth.milestoneDue', { name: event.subject });
 		}
 		return issueEventText(event);
-	}
-
-	/**
-	 * The full text of an event for its tooltip: the text, then the status, the assignee, the milestone and the
-	 * dates, joined with " · ".
-	 *
-	 * @method eventTooltip
-	 * @param {Object} event
-	 * @returns {String}
-	 * @action
-	 */
-	@action
-	eventTooltip(event) {
-		let t = (key, values) => this.intl.t(`components.calendarMonth.${key}`, values);
-		let lines = [this.eventText(event)];
-		if (event.shared && event.projectName) {
-			lines.push(t('project', { name: event.projectName }));
-		}
-		if (event.status) {
-			lines.push(t('status', { status: issueStatusLabel(this.intl, event.status) }));
-		}
-		if (event.assignee?.name) {
-			lines.push(t('assignee', { name: event.assignee.name }));
-		}
-		if (event.kind === 'issue' && event.milestone?.name) {
-			lines.push(t('milestone', { name: event.milestone.name }));
-		}
-		let start = this.format(event.start, { day: 'numeric', month: 'short', year: 'numeric' });
-		let end = this.format(event.end, { day: 'numeric', month: 'short', year: 'numeric' });
-		lines.push(event.start === event.end ? start : t('dates', { start, end }));
-		return lines.join(' · ');
 	}
 
 	/**

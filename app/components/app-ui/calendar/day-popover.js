@@ -26,7 +26,7 @@ import { issueStatusLabel } from 'prometheus/utils/issue-status/label';
  *
  * @example
  * <AppUi::Calendar::DayPopover @date="2026-12-17" @title="Thu 17 December" @events={{this.events}} @statusOrder={{this.order}}
- *   @eventTooltip={{this.tooltip}} @onSelect={{this.select}} @onClose={{this.close}} />
+ *   @tooltip={{this.tip}} @eventText={{this.text}} @onSelect={{this.select}} @onClose={{this.close}} />
  */
 export default class AppUiCalendarDayPopoverComponent extends Component {
 	/**

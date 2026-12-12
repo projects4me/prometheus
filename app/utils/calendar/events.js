@@ -72,7 +72,8 @@ export function issueEvent(issue, { projectCode = null, projectName = null, issu
 		projectCode,
 		projectName: shared ? projectName : null,
 		shared: Boolean(shared),
-		readOnly: shared || !issuesEditable
+		readOnly: shared || !issuesEditable,
+		record: issue
 	};
 }
 

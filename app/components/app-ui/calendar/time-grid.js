@@ -19,8 +19,8 @@ import {
 import { eventTint } from 'prometheus/utils/calendar/status-tint';
 import { issueEventText } from 'prometheus/utils/calendar/events';
 import { WORK_DAY_START_HOUR, dayStart, isWorkingDay } from 'prometheus/utils/gantt/working-time';
-import { issueStatusLabel } from 'prometheus/utils/issue-status/label';
 import { formatCalendarDate } from 'prometheus/utils/calendar/format-date';
+import CalendarEventTooltip from 'prometheus/utils/calendar/event-tooltip';
 import CalendarEventDrag, { isMovableEvent } from 'prometheus/utils/calendar/event-drag';
 
 /**
@@ -81,6 +81,16 @@ export default class AppUiCalendarTimeGridComponent extends Component {
 	 * @private
 	 */
 	@tracked columnWidth = null;
+
+	/**
+	 * The issue card shared by the blocks, the chips and the popover rows.
+	 *
+	 * @property tip
+	 * @type CalendarEventTooltip
+	 * @for AppUiCalendarTimeGridComponent
+	 * @public
+	 */
+	tip = new CalendarEventTooltip();
 
 	/**
 	 * Dragging a block or chip to another day.
@@ -253,27 +263,14 @@ export default class AppUiCalendarTimeGridComponent extends Component {
 				events: day.events,
 				count: day.events.length,
 				popoverTitle: this.format(day.date, { weekday: 'short', day: 'numeric', month: 'long' }),
-				allDay: day.allDay.map((event) => this.chipView(event, plan)),
+				allDay: day.allDay.map((event) => this.chipView(event)),
 				allDayHidden: day.allDayHidden,
 				allDayMoreLabel: this.intl.t('components.calendarTimeGrid.more', { count: day.allDayHidden }),
 				allDayMoreTitle: this.intl.t('components.calendarTimeGrid.showMore', { count: day.allDayHidden, day: label }),
-				blocks: day.blocks.map((block) => this.blockView(block, plan)),
+				blocks: day.blocks.map((block) => this.blockView(block)),
 				more: day.more.map((more, index) => this.moreView(more, label, index))
 			};
 		});
-	}
-
-	/**
-	 * The tooltip of a popover row: the event's full text with its planned hours.
-	 *
-	 * @method popoverTooltip
-	 * @param {Object} event
-	 * @returns {String}
-	 * @action
-	 */
-	@action
-	popoverTooltip(event) {
-		return this.eventTooltip(event, this.plan);
 	}
 
 	/**
@@ -349,16 +346,14 @@ export default class AppUiCalendarTimeGridComponent extends Component {
 	 *
 	 * @method chipView
 	 * @param {Object} event
-	 * @param {Map} plan
 	 * @returns {Object}
 	 * @private
 	 */
-	chipView(event, plan) {
+	chipView(event) {
 		return {
 			event,
 			text: this.eventText(event),
 			tint: eventTint(event),
-			tooltip: this.eventTooltip(event, plan),
 			movable: this.isMovable(event)
 		};
 	}
@@ -368,17 +363,15 @@ export default class AppUiCalendarTimeGridComponent extends Component {
 	 *
 	 * @method blockView
 	 * @param {Object} block a block of `timeLayout`
-	 * @param {Map} plan
 	 * @returns {Object}
 	 * @private
 	 */
-	blockView(block, plan) {
+	blockView(block) {
 		let { event } = block;
 		return {
 			...block,
 			text: this.eventText(event),
 			tint: eventTint(event),
-			tooltip: this.eventTooltip(event, plan),
 			movable: this.isMovable(event),
 			// Numbers only, so the style is safe
 			style: htmlSafe(
@@ -417,51 +410,14 @@ export default class AppUiCalendarTimeGridComponent extends Component {
 	 * @method eventText
 	 * @param {Object} event
 	 * @returns {String}
-	 * @private
+	 * @action
 	 */
+	@action
 	eventText(event) {
 		if (event.kind === 'milestone') {
 			return this.intl.t('components.calendarTimeGrid.milestoneDue', { name: event.subject });
 		}
 		return issueEventText(event);
-	}
-
-	/**
-	 * The full text of an event for its tooltip: the text, the status, the assignee, the milestone, the dates and
-	 * the planned hours, joined with " · ".
-	 *
-	 * @method eventTooltip
-	 * @param {Object} event
-	 * @param {Map} plan
-	 * @returns {String}
-	 * @private
-	 */
-	eventTooltip(event, plan) {
-		let t = (key, values) => this.intl.t(`components.calendarTimeGrid.${key}`, values);
-		let lines = [this.eventText(event)];
-		if (event.shared && event.projectName) {
-			lines.push(t('project', { name: event.projectName }));
-		}
-		if (event.status) {
-			lines.push(t('status', { status: issueStatusLabel(this.intl, event.status) }));
-		}
-		if (event.assignee?.name) {
-			lines.push(t('assignee', { name: event.assignee.name }));
-		}
-		if (event.kind === 'issue' && event.milestone?.name) {
-			lines.push(t('milestone', { name: event.milestone.name }));
-		}
-		let options = { day: 'numeric', month: 'short', year: 'numeric' };
-		let start = this.format(event.start, options);
-		let end = this.format(event.end, options);
-		lines.push(event.start === event.end ? start : t('dates', { start, end }));
-		let planned = plan.get(event.id);
-		if (planned) {
-			lines.push(t('planned', { start: this.formatMoment(planned.plannedStart), end: this.formatMoment(planned.plannedEnd) }));
-		} else if (event.kind === 'issue') {
-			lines.push(t('unplanned'));
-		}
-		return lines.join(' · ');
 	}
 
 	/**
@@ -489,25 +445,6 @@ export default class AppUiCalendarTimeGridComponent extends Component {
 		return new Intl.DateTimeFormat(this.locale, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: 'UTC' }).format(
 			new Date(Date.UTC(2026, 0, 1, hour))
 		);
-	}
-
-	/**
-	 * Formats a planned moment (local time, as the schedule works), e.g. "Wed 11 Nov, 13:30".
-	 *
-	 * @method formatMoment
-	 * @param {Date} moment
-	 * @returns {String}
-	 * @private
-	 */
-	formatMoment(moment) {
-		return new Intl.DateTimeFormat(this.locale, {
-			weekday: 'short',
-			day: 'numeric',
-			month: 'short',
-			hour: '2-digit',
-			minute: '2-digit',
-			hourCycle: 'h23'
-		}).format(moment);
 	}
 
 	/**

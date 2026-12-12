@@ -4,7 +4,7 @@
 
 import { module, test } from 'qunit';
 import { setupRenderingTest } from 'ember-qunit';
-import { click, fillIn, focus, render, triggerKeyEvent } from '@ember/test-helpers';
+import { click, fillIn, focus, render, triggerEvent, triggerKeyEvent } from '@ember/test-helpers';
 import { hbs } from 'ember-cli-htmlbars';
 
 const DAY = '2026-11-27';
@@ -231,5 +231,14 @@ module('Integration | Component | app-ui/calendar/day-popover layout', function 
 			assert.notStrictEqual(getComputedStyle(row).textAlign, 'center', 'not centred');
 		}
 		assert.dom(`${POPOVER} [data-test-day-popover-count]`).hasText('40 due today');
+	});
+
+	test('a popover row shows the issue card on hover', async function (assert) {
+		this.events = [issue(100, DAY, DAY, { record: { id: '100', issueNumber: 100, projectShortcode: 'APROM', subject: 'Popover subject', status: 'new' } })];
+		await render(MONTH);
+		await click(TRIGGER);
+
+		await triggerEvent(`${POPOVER} [data-test-calendar-popover-row="issue-100"]`, 'mouseenter');
+		assert.dom('.tippy-box [data-test-gantt-tooltip-subject]').hasText('Popover subject');
 	});
 });
