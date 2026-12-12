@@ -8,6 +8,7 @@ import { action } from '@ember/object';
 import { service } from '@ember/service';
 import { DAY_SEGMENTS, defaultSegment, filterEvents, groupByStatus, partitionDay } from 'prometheus/utils/calendar/day-groups';
 import { dayIssuesQuery } from 'prometheus/utils/calendar/queries';
+import { formatCalendarDate } from 'prometheus/utils/calendar/format-date';
 import { issueStatusLabel } from 'prometheus/utils/issue-status/label';
 
 /**
@@ -25,7 +26,7 @@ import { issueStatusLabel } from 'prometheus/utils/issue-status/label';
  *
  * @example
  * <AppUi::Calendar::DayPopover @date="2026-12-17" @title="Thu 17 December" @events={{this.events}} @statusOrder={{this.order}}
- *   @eventText={{this.text}} @eventTooltip={{this.tooltip}} @onSelect={{this.select}} @onClose={{this.close}} />
+ *   @eventTooltip={{this.tooltip}} @onSelect={{this.select}} @onClose={{this.close}} />
  */
 export default class AppUiCalendarDayPopoverComponent extends Component {
 	/**
@@ -210,6 +211,22 @@ export default class AppUiCalendarDayPopoverComponent extends Component {
 	 */
 	get issuesQuery() {
 		return dayIssuesQuery(this.args.date, this.args.search);
+	}
+
+	/**
+	 * The date range of an event for its row: one date, or "start – end".
+	 *
+	 * @method datesLabel
+	 * @param {Object} event
+	 * @returns {String}
+	 * @action
+	 */
+	@action
+	datesLabel(event) {
+		let locale = this.intl.primaryLocale || 'en-us';
+		let options = { day: 'numeric', month: 'short' };
+		let start = formatCalendarDate(locale, event.start, options);
+		return event.start === event.end ? start : this.intl.t('components.calendarMonth.dates', { start, end: formatCalendarDate(locale, event.end, options) });
 	}
 
 	/**

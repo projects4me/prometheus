@@ -28,22 +28,16 @@
         <h3 class="app-ui-calendar-day-popover__group-title">{{t "components.calendarDayPopover.group" title=group.title count=group.events.length}}</h3>
         <ul class="app-ui-calendar-day-popover__rows">
           {{#each group.events key="id" as |event|}}
-            <li class="app-ui-calendar-day-popover__row" data-test-calendar-popover-row={{event.id}}>
-              {{#if (eq event.kind "milestone")}}
-                <AppUi::Icon @name="flag" class="app-ui-calendar-day-popover__row-icon" />
-              {{else}}
-                <AppUi::StatusLabel @status={{event.status}} />
-              {{/if}}
-              <AppUi::Button
-                @variant="link"
-                class="app-ui-calendar-day-popover__row-text"
-                @onClick={{fn this.select event}}
+            <li class="app-ui-calendar-day-popover__row">
+              <AppUi::Calendar::EventRow
+                @event={{event}}
+                @dates={{call this.datesLabel event}}
+                @projectCode={{lowercase event.projectCode}}
+                @onSelect={{this.select}}
                 {{tooltip (call @eventTooltip event)}}
+                data-test-calendar-popover-row={{event.id}}
                 data-test-calendar-popover-select={{event.id}}
-              >{{call @eventText event}}</AppUi::Button>
-              {{#if event.assignee}}
-                <AppUi::Avatar @user={{event.assignee}} @size="xs" />
-              {{/if}}
+              />
             </li>
           {{/each}}
         </ul>
@@ -53,6 +47,7 @@
     {{/each}}
   </div>
   <div class="app-ui-calendar-day-popover__footer" data-test-day-popover-footer>
+    <span class="app-ui-calendar-day-popover__count" data-test-day-popover-count>{{t "components.calendarDayPopover.count" segment=this.segment count=this.segmentCount}}</span>
     <span data-test-day-popover-showing>{{#if this.isFiltered}}{{t "components.calendarDayPopover.showing" shown=this.shownCount total=this.segmentCount}}{{/if}}</span>
     {{#if this.issueCount}}
       <LinkTo @route="app.project.issue.index" @query={{hash query=this.issuesQuery}} class="app-ui-calendar-day-popover__open-all" data-test-day-popover-open-all>

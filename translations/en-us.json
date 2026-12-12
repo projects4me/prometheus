@@ -908,6 +908,7 @@
       "milestones": "Milestones",
       "group": "{title} · {count}",
       "showing": "Showing {shown} of {total}",
+      "count": "{segment, select, due {{count} due today} starts {{count} start today} other {{count} ongoing}}",
       "openAll": "Open all {count} in Issues",
       "noMatch": "Nothing matches the filter.",
       "noEvents": "Nothing here on this day."
