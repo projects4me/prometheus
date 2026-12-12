@@ -4,7 +4,7 @@
 
 // EzSearch (Phase 4, docs/ui/components/search-and-filters.md): the toolbar of saved searches, the query bar, the
 // builder toggle and Search / Clear; the builder opens below it. In a narrow box (`--narrow`, set from the
-// component's own width) the toolbar is one row of 36px square icon buttons (saved searches, builder, Search, Clear)
+// component's own width) the toolbar is one row of 36px icon buttons (saved searches: at least 36px wide with a caret; builder, Search, Clear: squares)
 // around the field.
 .ez-search {
   min-width: 0;
@@ -86,7 +86,7 @@
   overflow-wrap: anywhere;
 }
 
-// Narrow box: one row of fixed 36px square controls (saved icon, builder, Search, Clear) around a 36px input that
+// Narrow box: one row of 36px-high controls (saved trigger: icon + caret, at least 36px wide; builder, Search, Clear: 36px squares) around a 36px input that
 // takes the rest. An approved exception to the 44px tap rule (docs/ui/components/search-and-filters.md).
 .ez-search--narrow {
   --ez-search-control: 3.6rem;
@@ -108,7 +108,6 @@
     line-height: calc(var(--ez-search-control) - 2 * var(--p4m-space-8));
   }
 
-  .ez-search__saved .app-ui-button,
   .ez-search__builder,
   .ez-search__actions .app-ui-button {
     box-sizing: border-box;
@@ -118,6 +117,19 @@
     height: var(--ez-search-control);
     min-height: var(--ez-search-control);
     padding: 0;
+  }
+
+  // The saved-search trigger is a dropdown: icon, gap, caret, so it is wider than 36px.
+  .ez-search__saved .app-ui-button {
+    box-sizing: border-box;
+    flex: 0 0 auto;
+    width: auto;
+    min-width: var(--ez-search-control);
+    height: var(--ez-search-control);
+    min-height: var(--ez-search-control);
+    gap: var(--p4m-space-4);
+    justify-content: center;
+    padding: 0 var(--p4m-space-8);
   }
 
   .ez-search__actions {

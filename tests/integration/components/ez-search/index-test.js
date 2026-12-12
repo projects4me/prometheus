@@ -401,10 +401,10 @@ module('Integration | Component | ez-search', function (hooks) {
             assert.notOk(this.applied[0].includes('Issue.status'));
         });
 
-        test('narrow: the four controls are 36px squares and the input is 36px high', async function (assert) {
+        test('narrow: the builder, apply and clear controls are 36px squares and the input is 36px high', async function (assert) {
             await render(hbs`<EzSearch @schema={{this.schema}} @savedSearches={{this.saved}} @narrow={{true}} @aclContext="issue.read" />`);
 
-            ['.ez-search__saved .app-ui-button', '[data-ez-builder-toggle]', '[data-ez-search-apply]', '[data-ez-search-clear]'].forEach((selector) => {
+            ['[data-ez-builder-toggle]', '[data-ez-search-apply]', '[data-ez-search-clear]'].forEach((selector) => {
                 // offsetWidth/offsetHeight ignore the test container's scale transform.
                 const el = document.querySelector(selector);
                 assert.strictEqual(el.offsetWidth, 36, `${selector} width`);
@@ -424,6 +424,22 @@ module('Integration | Component | ez-search', function (hooks) {
             const button = document.querySelector('[data-ez-search-apply]').getBoundingClientRect();
             assert.true(Math.abs(input.top - button.top) <= 1, `top (${input.top} vs ${button.top})`);
             assert.true(Math.abs(input.bottom - button.bottom) <= 1, `bottom (${input.bottom} vs ${button.bottom})`);
+        });
+
+        test('narrow: the saved-search trigger keeps its caret inside a box at least 36px square', async function (assert) {
+            await render(hbs`<EzSearch @schema={{this.schema}} @savedSearches={{this.saved}} @narrow={{true}} @aclContext="issue.read" />`);
+
+            const trigger = document.querySelector('.ez-search__saved .app-ui-button');
+            const caret = trigger.querySelector('[data-icon^="caret"]');
+            assert.ok(caret, 'the caret is rendered');
+            const box = trigger.getBoundingClientRect();
+            const c = caret.getBoundingClientRect();
+            assert.ok(c.width > 0, 'the caret is visible');
+            assert.ok(c.height > 0, 'the caret has height');
+            assert.ok(c.left >= box.left, 'the caret starts inside the trigger');
+            assert.ok(c.right <= box.right, 'the caret ends inside the trigger');
+            assert.ok(trigger.offsetWidth >= 36, 'at least 36px wide');
+            assert.strictEqual(trigger.offsetHeight, 36, '36px high');
         });
 
         test('narrow: the saved icon is bookmark-o without an active saved search', async function (assert) {

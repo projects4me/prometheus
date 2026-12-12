@@ -71,20 +71,21 @@
   }
 }
 
-// Below this width the labels do not fit: Group and Sort shrink to icon buttons (the text is in the aria-label).
+// Below this width the labels do not fit: Group and Sort shrink to icon + caret triggers (the text is in the aria-label).
 @container quick-list-toolbar (max-width: 384px) {
-  .quick-list__toolbar-label,
-  .quick-list__toolbar .app-ui-dropdown__trigger > [data-icon='caret-down'],
-  .quick-list__toolbar .app-ui-dropdown__trigger > [data-icon='caret-up'] {
+  .quick-list__toolbar-label {
     display: none;
   }
 
   .quick-list__toolbar .app-ui-dropdown .app-ui-dropdown__trigger {
     // max-width 100% of the shrink-to-fit dropdown would cap the button at its icon.
     max-width: none;
-    width: 36px;
+    box-sizing: border-box;
+    width: auto;
+    min-width: 36px;
     height: 36px;
+    gap: var(--p4m-space-4);
     justify-content: center;
-    padding: 0;
+    padding: 0 var(--p4m-space-8);
   }
 }

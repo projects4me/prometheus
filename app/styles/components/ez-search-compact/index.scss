@@ -139,7 +139,7 @@
   overflow-wrap: anywhere;
 }
 
-// Narrow box, both layouts: one centre-aligned row of fixed 36px controls (saved icon, Filter, Search, Clear)
+// Narrow box, both layouts: one centre-aligned row of 36px-high controls (saved trigger: icon + caret, at least 36px wide; Filter, Search, Clear: 36px squares)
 // around a 36px input that takes the rest; the chips stay below. An approved exception to the 44px tap rule.
 .ez-search-compact--narrow {
   --ez-search-control: 3.6rem;
@@ -182,7 +182,6 @@
     margin: 0;
   }
 
-  .ez-search-compact__saved .app-ui-button,
   .ez-search-compact__filter,
   .ez-search-compact__actions .app-ui-button {
     position: relative;
@@ -193,6 +192,19 @@
     height: var(--ez-search-control);
     min-height: var(--ez-search-control);
     padding: 0;
+  }
+
+  // The saved-search trigger is a dropdown: icon, gap, caret, so it is wider than 36px.
+  .ez-search-compact__saved .app-ui-button {
+    box-sizing: border-box;
+    flex: 0 0 auto;
+    width: auto;
+    min-width: var(--ez-search-control);
+    height: var(--ez-search-control);
+    min-height: var(--ez-search-control);
+    gap: var(--p4m-space-4);
+    justify-content: center;
+    padding: 0 var(--p4m-space-8);
   }
 
   .ez-search-compact__filter-count {

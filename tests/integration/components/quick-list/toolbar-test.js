@@ -141,8 +141,15 @@ module('Integration | Component | quick-list/toolbar', function (hooks) {
 		assert.dom('.quick-list__toolbar-sort .app-ui-dropdown__trigger').hasAttribute('aria-label', 'Sort: Title');
 		// offsetWidth/offsetHeight ignore the test container's scale transform.
 		const trigger = this.element.querySelector('.quick-list__toolbar-group .app-ui-dropdown__trigger');
-		assert.strictEqual(trigger.offsetWidth, 36, 'the trigger is a 36px icon button');
+		assert.true(trigger.offsetWidth >= 36, 'the trigger is at least 36px wide');
 		assert.strictEqual(trigger.offsetHeight, 36, 'the trigger is 36px high');
+		const caret = trigger.querySelector('[data-icon^="caret"]');
+		assert.ok(caret, 'the caret is rendered');
+		const box = trigger.getBoundingClientRect();
+		const c = caret.getBoundingClientRect();
+		assert.true(c.width > 0, 'the caret is visible');
+		assert.true(c.left >= box.left, 'the caret starts inside the trigger');
+		assert.true(c.right <= box.right, 'the caret ends inside the trigger');
 	});
 
 	test('in a wide container the labels show', async function (assert) {
