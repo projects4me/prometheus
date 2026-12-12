@@ -50,6 +50,7 @@ None.
 
 ## Do and Avoid
 
+- The avatar keeps its size in a flex or grid parent (it does not shrink next to long text), so it stays round.
 - Pass the record, not its parts.
 - Use `AppUi::UserChip` when the name is shown next to the picture.
 - Use `@minSize` for large avatars in containers of varying width, instead of picking a fixed size per page.

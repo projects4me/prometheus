@@ -7,6 +7,8 @@
   display: inline-block;
   width: var(--p4m-space-40);
   height: var(--p4m-space-40);
+  // Never squeezed by a flex row or grid cell next to long text; width and height stay equal.
+  flex-shrink: 0;
   vertical-align: middle;
 
   // Own class, so page rules for img and .img-circle (board, issue details) cannot reach the picture.
