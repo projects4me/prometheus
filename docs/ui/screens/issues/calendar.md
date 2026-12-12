@@ -51,7 +51,7 @@ projects of the workspace next to this one.
         and **continues on the next week row** (flat edge on the continuing side). An issue with only an end date
         shows on that day (a one-day bar). An issue with neither date doesn't show.
       - **Three lanes** per day. A bar keeps its lane across the days it spans. When a day has more than three
-        events, the cell shows "+N more" (link-coloured text button) that opens a popover listing the day.
+        events, the cell shows "+N more" (link-coloured text button) that opens the day panel (`AppUi::Calendar::DayPanel`).
       - **Milestones** show on their due date as a one-line chip "<milestone> due" (feedback/plum tint).
       - **+ per day:** at the cell's top right, shown on hover and focus (always on touch): `AppUi::DottedAddButton`
         or an icon-only `AppUi::Button` (ghost `sm`, `AppUi::Icon` plus, `aria-label` "Add issue on <date>").
@@ -64,7 +64,7 @@ projects of the workspace next to this one.
       **Overflow (aprom-5545):** an overlapping group takes at most three columns in Week (two blocks, then a "+N"
       chip over the group's hours) and in Day as many as keep a block at least `--p4m-space-100` wide. The blocks
       shown are the longest first, then by number. The all-day row shows one chip, then "+N more". "+N" and "+N more"
-      open the day popover of Month.
+      open the day panel, as Month does; the open day's column is outlined.
    5. **Event content:** "#N subject" (one line, "…" when long), status (`AppUi::StatusLabel`), assignee
       (`AppUi::Avatar`, small) and milestone. On a month bar the status and avatar show when the bar is wide enough;
       **the full content (subject, status, assignee, milestone, dates) is in the tooltip** (`{{tooltip}}`). Week and
@@ -97,7 +97,7 @@ Exactly what each region uses:
 | Search band | `SavedSearch::CompactBar` |
 | Side list rows | `FormFields::FieldCheckbox` |
 | Status, assignee, icons | `AppUi::StatusLabel`, `AppUi::Avatar`, `AppUi::Icon` |
-| "+N more" popover | `AppUi::Dropdown` |
+| "+N more" day list | `AppUi::Calendar::DayPanel` in `AppUi::SidePanel` |
 | + on a day | `AppUi::DottedAddButton` or an icon-only `AppUi::Button` |
 | Edit sheet | `Issue::EditSheet` (built on `AppUi::Modal`; see New) |
 | Calendars sheet | `AppUi::Modal` |
@@ -145,11 +145,9 @@ event bar have no component today (see New).
   failure the event snaps back and an error toast shows. **Milestones and other-project events can't be dragged.**
   The keyboard alternative is the edit sheet's shift buttons.
 - **+ on a day:** opens the shared add-issue dialog with start and end date set to that day.
-- "+N more" (and the Week/Day "+N"): opens a popover ([Dropdown](../../components/dropdown.md)) anchored to the cell or chip: the day and its total, a
-  filter, the segments Due today / Starts today / Ongoing and the events grouped by status (see
-  [Day popover](../../components/calendar-month.md)); Esc closes it and returns focus.
+- "+N more" (and the Week/Day "+N"): opens the day panel ([calendar day panel](../../components/calendar-day-panel.md)) on that day; the day and the issue are kept in the URL.
 - **Calendars:** ticking or unticking loads or drops that project and updates `?also=`.
-- Keyboard: arrow keys move between day cells; Enter on a cell with events opens its popover.
+- Keyboard: arrow keys move between day cells; Enter on a cell with events opens its panel.
 
 ## States
 - **Loaded:** as above.

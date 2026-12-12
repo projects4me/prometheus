@@ -932,24 +932,6 @@
       "milestoneDue": "{name} due",
       "dates": "{start} – {end}"
     },
-    "calendarDayPopover": {
-      "total": "{count, plural, one {# issue} other {# issues}}",
-      "close": "Close",
-      "filter": "Filter by number or subject",
-      "segments": "Show the issues that",
-      "segment": {
-        "due": "Due today",
-        "starts": "Starts today",
-        "ongoing": "Ongoing"
-      },
-      "milestones": "Milestones",
-      "group": "{title} · {count}",
-      "showing": "Showing {shown} of {total}",
-      "count": "{segment, select, due {{count} due today} starts {{count} start today} other {{count} ongoing}}",
-      "openAll": "Open all {count} in Issues",
-      "noMatch": "Nothing matches the filter.",
-      "noEvents": "Nothing here on this day."
-    },
     "calendarDayPanel": {
       "total": "{count, plural, one {# event} other {# events}}",
       "previous": "Previous day",
