@@ -148,9 +148,10 @@ $p4m-page-slide: var(--p4m-duration) var(--p4m-ease-in-out);
   flex: 1 1 var(--p4m-space-280);
   min-width: 0;
 
-  // Phones: a small basis lets the actions share the row; the title takes the rest and wraps.
+  // Phones: the basis is the unwrapped width of the title (and meta line), so the actions share the row only when it all
+  // fits beside them; a longer title takes the row and the actions wrap below it instead of squeezing it.
   @include respond-below($p4m-bp-phone) {
-    flex-basis: var(--p4m-space-100);
+    flex-basis: auto;
   }
 }
 
@@ -182,8 +183,8 @@ $p4m-page-slide: var(--p4m-duration) var(--p4m-ease-in-out);
   gap: var(--p4m-space-8);
   margin-left: auto;
 
-  // Phones: the actions stay on the title row, right-aligned at their natural width with the tap height. Only when
-  // they don't fit beside the title do they wrap to the next line, still right-aligned.
+  // Phones: the actions stay on the title row, right-aligned at their natural width with the tap height, when the whole
+  // unwrapped title fits beside them; otherwise they wrap to the next line, still right-aligned.
   @include respond-below($p4m-bp-phone) {
     justify-content: flex-end;
 
