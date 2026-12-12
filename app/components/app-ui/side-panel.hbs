@@ -1,0 +1,45 @@
+{{! AppUi::SidePanel, docs/ui/components/side-panel.md. The caller decides when it is open. }}
+{{! On phones the peek bar and sheet render at the end of the body, out of the page's containers }}
+<div
+  class="app-ui-side-panel app-ui-side-panel--{{this.layout}}"
+  data-test-side-panel={{this.layout}}
+  ...attributes
+  {{this.testHook "" this.layout}}
+  {{on-insert this.setup}}
+>
+{{#if this.host}}
+{{#in-element this.host insertBefore=null}}
+<div
+  class="app-ui-side-panel__surface app-ui-side-panel__surface--{{this.layout}} {{if this.showPeek 'app-ui-side-panel__surface--peek'}}"
+  data-test-side-panel-surface
+  {{this.testHook "-surface"}}
+  {{this.keyboard}}
+>
+  {{#if this.showPeek}}
+    <div class="app-ui-side-panel__peek" data-test-side-panel-peek {{this.testHook "-peek"}}>
+      <button type="button" class="app-ui-side-panel__peek-open" {{autofocus}} data-test-side-panel-peek-open {{this.testHook "-peek-open"}} {{on "click" this.openSheet}}>
+        {{yield to="peek"}}
+        <AppUi::Icon @name="angle-double-up" />
+      </button>
+      <AppUi::Button @variant="ghost" @size="sm" @icon="times" @iconOnly={{true}} @onClick={{this.close}}
+        type="button" aria-label={{t "components.sidePanel.close"}} data-test-side-panel-close {{this.testHook "-close"}} />
+    </div>
+  {{else}}
+    <section class="app-ui-side-panel__panel" role="dialog" aria-labelledby={{@labelledBy}} aria-label={{@label}} data-test-side-panel-panel {{this.testHook "-panel"}}>
+      <header class="app-ui-side-panel__header">
+        {{yield this.api to="header"}}
+      </header>
+      <div class="app-ui-side-panel__body">
+        {{yield to="body"}}
+      </div>
+      {{#if (has-block "footer")}}
+        <footer class="app-ui-side-panel__footer">
+          {{yield to="footer"}}
+        </footer>
+      {{/if}}
+    </section>
+  {{/if}}
+</div>
+{{/in-element}}
+{{/if}}
+</div>

@@ -359,6 +359,17 @@ export const ENTRIES = [
         variants: ['bare', 'form field', 'mentions', 'markdown', 'read-only', 'disabled']
     },
     {
+        name: 'side-panel',
+        label: 'Side panel',
+        group: 'Overlays',
+        status: 'experimental',
+        summary: 'AppUi::SidePanel, the surface beside a board, chart, list or calendar: floats over the right side, docks as a column when pinned, a peek bar and sheet on phones. Owns Esc, focus and the pin remembered per @pinKey; the caller fills the peek, header, body and footer blocks.',
+        usedIn: [{ label: 'Issue quick view' }],
+        demo: 'developer/demos/side-panel',
+        doc: 'app-ui-side-panel.md',
+        variants: ['floating', 'pinned', 'sheet']
+    },
+    {
         name: 'issue-quick-view',
         label: 'Issue quick view',
         group: 'Overlays',

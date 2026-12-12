@@ -1,107 +1,12 @@
-// Issue::QuickView (aprom-5150), docs/ui/patterns/issue-quick-view.md. The root sits in the caller's container:
-// floating over its right side (the container is position: relative), or docked as a column of its flex row when
-// pinned. On phones the root is empty and the peek bar or the full sheet renders at the end of the body.
+// Issue::QuickView (aprom-5150), docs/ui/patterns/issue-quick-view.md: the content of the panel. The surface (floating,
+// pinned, sheet and the peek bar) is AppUi::SidePanel's, styled in components/app-ui/side-panel.scss (aprom-5571).
 .issue-quick-view {
-  --issue-quick-view-width: 440px;
-
-  box-sizing: border-box;
-
-  &--floating {
-    position: absolute;
-    inset-block: 0;
-    inset-inline-end: 0;
-    z-index: var(--p4m-z-drawer);
-    width: min(var(--issue-quick-view-width), 100%);
-  }
-
-  &--pinned {
-    position: relative;
-    flex: 0 0 var(--issue-quick-view-width);
-    min-width: 0;
-  }
-
-  &--sheet {
-    display: none;
-  }
-
-  &__surface {
-    box-sizing: border-box;
-    display: flex;
-    flex-direction: column;
-    height: 100%;
-    border-inline-start: 1px solid var(--p4m-color-border);
-    background: var(--p4m-color-surface);
-    color: var(--p4m-color-text);
-
-    &--floating {
-      box-shadow: var(--p4m-shadow-2);
-    }
-
-    &--sheet {
-      position: fixed;
-      inset: 0;
-      z-index: var(--p4m-z-modal);
-      border-inline-start: 0;
-    }
-
-    &--peek {
-      inset-block-start: auto;
-      height: auto;
-      z-index: var(--p4m-z-drawer);
-      border-block-start: 1px solid var(--p4m-color-border);
-      box-shadow: var(--p4m-shadow-2);
-    }
-  }
-
-  // With the phone tab bar on the page the peek strip ends above the bar. The full sheet (z-index modal) stays
-  // full screen over the bar, so its footer is fully visible.
-  body:has(.app-layouts-phone-tab-bar) &__surface--peek {
-    inset-block-end: calc(var(--p4m-shell-tab-bar-height) + var(--p4m-border-width-1) + env(safe-area-inset-bottom, 0px));
-  }
-
-  &__peek {
-    display: flex;
-    align-items: center;
-    gap: var(--p4m-space-8);
-    padding: var(--p4m-space-8) var(--p4m-space-12);
-  }
-
-  &__peek-open {
-    display: flex;
-    flex: 1;
-    align-items: center;
-    gap: var(--p4m-space-8);
-    min-width: 0;
-    min-height: var(--p4m-tap);
-    padding: 0;
-    border: 0;
-    background: none;
-    color: inherit;
-    text-align: start;
-  }
-
   &__peek-subject {
     flex: 1;
     min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-  }
-
-  &__panel {
-    display: flex;
-    flex: 1;
-    flex-direction: column;
-    min-height: 0;
-  }
-
-  &__header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--p4m-space-8);
-    padding: var(--p4m-space-8) var(--p4m-space-12);
-    border-block-end: 1px solid var(--p4m-color-border);
   }
 
   &__key {
@@ -140,14 +45,6 @@
       background: var(--p4m-color-surface-hover);
       color: var(--p4m-color-text);
     }
-  }
-
-  &__body {
-    flex: 1;
-    min-height: 0;
-    overflow-y: auto;
-    padding: var(--p4m-space-12) var(--p4m-space-15);
-    overflow-wrap: anywhere;
   }
 
   &__skeleton {
@@ -263,15 +160,6 @@
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 3;
     line-clamp: 3;
-  }
-
-  &__footer {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--p4m-space-8);
-    padding: var(--p4m-space-8) var(--p4m-space-12);
-    border-block-start: 1px solid var(--p4m-color-border);
   }
 
   &__hint {

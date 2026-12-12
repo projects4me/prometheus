@@ -10,6 +10,7 @@
 - **Comments**: the latest three, "All N" to the full issue, and a reply box (Ctrl/Cmd+Enter sends).
 - **Keyboard**: focus moves into the panel on open and back on close; Esc closes; ↑ / ↓ walk `@order` when focus is not in a field, and stop at the ends.
 - **States**: loading (skeleton lines), error with Try again, deleted with Close, read only (an info callout, values only).
+- **Surface**: it renders inside [`AppUi::SidePanel`](app-ui-side-panel.md), which owns the layouts, the peek bar, Esc, focus and the pin (kept under `issue-quick-view-pinned`).
 - **Container**: the caller's container needs `position: relative` for the floating panel, and to be a flex row for the pinned column.
 
 ## Arguments

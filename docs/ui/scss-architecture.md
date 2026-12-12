@@ -158,6 +158,7 @@ edits it in place. The translation block is the namespace under `components` in 
 | Tags editor | `tags/edit-modal.scss`, `tags/rename-panel.scss` (new) | `tagsEditor` (next to the existing `tags`) |
 | Callout, alert | `app-ui/callout.scss` (new) | `callout` |
 | Split view | `app-ui/split-view.scss` (new) | `splitView` |
+| Side panel | `app-ui/side-panel.scss` (new, aprom-5571; the surface of the quick view) | `sidePanel` |
 | Issue quick view | `issue/quick-view.scss` (new) | `quickView` |
 | Toast | `app-ui/toast.scss` (new, aprom-5119; the toast and `AppUi::ToastHost`) | `toast` |
 | Banner | `app-ui/banner.scss` (new) | `banner` |

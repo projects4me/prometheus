@@ -6,7 +6,6 @@ import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { action } from '@ember/object';
 import { service } from '@ember/service';
-import { modifier } from 'ember-modifier';
 import { toArray } from 'prometheus/utils/array/to-array';
 import format from 'prometheus/utils/data/format';
 import { statusOptions, assigneeOptions, milestoneOptions } from 'prometheus/utils/issue/issue-field-options';
@@ -15,24 +14,15 @@ import {
     QUICK_VIEW_FIELDS, SAVED_FIELDS, readField, applyField, snapshotField, restoreField, isLinkConflict
 } from 'prometheus/utils/issue/quick-view-fields';
 import { saveIssueComment } from 'prometheus/utils/issue/issue-comment-writer';
-import { loadPinned, savePinned } from 'prometheus/utils/issue/quick-view-pin';
-
-/**
- * Elements whose arrow keys belong to them, not to previous/next
- *
- * @property FIELD_SELECTOR
- * @type String
- * @private
- */
-const FIELD_SELECTOR = 'input, textarea, select, [contenteditable="true"], .ember-power-select-trigger, [role="listbox"]';
+import { isInField } from 'prometheus/utils/dom/is-in-field';
 
 /**
  * Issue::QuickView opens an issue beside the task board, the gantt or the issue list: header with previous/next,
  * pin, open full issue and close; the subject and the fields edited in place, saving each at once with an Undo
- * toast; the links, the description and the latest comments with a reply box. It floats over the right side,
- * docks as a column when pinned, and is a peek bar then a full sheet on phones. The caller owns which issue is
- * open (and keeps it in the URL); the panel loads its own links and comments. Spec:
- * docs/ui/patterns/issue-quick-view.md.
+ * toast; the links, the description and the latest comments with a reply box. It renders inside AppUi::SidePanel,
+ * which floats over the right side, docks as a column when pinned, and is a peek bar then a full sheet on phones.
+ * The caller owns which issue is open (and keeps it in the URL); the panel loads its own links and comments.
+ * Spec: docs/ui/patterns/issue-quick-view.md.
  *
  * @class IssueQuickView
  * @namespace Prometheus.Components.Issue
@@ -44,7 +34,15 @@ export default class IssueQuickViewComponent extends Component {
     @service acl;
     @service toasts;
     @service issueRelations;
-    @service viewport;
+
+    /**
+     * The browser key of the user's pinned-or-floating quick view choice, shared by every quick view
+     *
+     * @property pinKey
+     * @type String
+     * @public
+     */
+    pinKey = 'issue-quick-view-pinned';
 
     /**
      * The data source of the panel
@@ -64,15 +62,6 @@ export default class IssueQuickViewComponent extends Component {
      */
     loadToken = 0;
 
-    /**
-     * The element that had focus before the panel opened; focus goes back to it on close
-     *
-     * @property returnFocus
-     * @type HTMLElement|null
-     * @private
-     */
-    returnFocus = null;
-
     @tracked loadedIssue = null;
     @tracked state = 'loading';
     @tracked statuses = [];
@@ -83,18 +72,7 @@ export default class IssueQuickViewComponent extends Component {
     @tracked descriptionExpanded = false;
     @tracked allComments = false;
     @tracked commentsLoading = false;
-    @tracked storedPinned = loadPinned();
-    @tracked sheetOpen = false;
     @tracked fieldErrors = {};
-
-    /**
-     * The component's own element, set once it is in the page
-     *
-     * @property rootElement
-     * @type HTMLElement|null
-     * @private
-     */
-    @tracked rootElement = null;
 
     constructor() {
         super(...arguments);
@@ -186,68 +164,6 @@ export default class IssueQuickViewComponent extends Component {
             editable[field] = this.canEdit && (field === 'subject' || fields.includes(field));
         });
         return editable;
-    }
-
-    /**
-     * Docked as a column instead of floating: @pinned when the caller passes it, else the user's stored choice
-     *
-     * @property isPinned
-     * @type Boolean
-     * @public
-     */
-    get isPinned() {
-        return this.args.pinned ?? this.storedPinned;
-    }
-
-    /**
-     * Phones and tablets (up to $p4m-bp-tablet) get the peek bar and the full sheet
-     *
-     * @property isNarrow
-     * @type Boolean
-     * @public
-     */
-    get isNarrow() {
-        return Boolean(this.viewport.isTablet);
-    }
-
-    /**
-     * The layout modifier of the panel
-     *
-     * @property layout
-     * @type String floating, pinned or sheet
-     * @public
-     */
-    get layout() {
-        if (this.isNarrow) {
-            return 'sheet';
-        }
-        return this.isPinned ? 'pinned' : 'floating';
-    }
-
-    /**
-     * Where the panel renders: in place (floating over the caller's container or docked in it), or at the end of
-     * the body on phones, so the full sheet covers the screen whatever container the caller has
-     *
-     * @property host
-     * @type HTMLElement|null
-     * @public
-     */
-    get host() {
-        if (!this.rootElement) {
-            return null;
-        }
-        return this.isNarrow ? document.body : this.rootElement;
-    }
-
-    /**
-     * On phones before the bar is tapped only the peek bar shows
-     *
-     * @property showPeek
-     * @type Boolean
-     * @public
-     */
-    get showPeek() {
-        return this.isNarrow && !this.sheetOpen;
     }
 
     /**
@@ -725,52 +641,12 @@ export default class IssueQuickViewComponent extends Component {
     }
 
     /**
-     * The pin button: docks the panel as a column or lets it float again, and remembers the choice
-     *
-     * @method togglePin
-     * @public
-     */
-    @action
-    togglePin() {
-        let pinned = !this.isPinned;
-        this.storedPinned = pinned;
-        savePinned(pinned);
-        this.args.onPinChange?.(pinned);
-    }
-
-    /**
-     * The close button: on phones it goes back to the peek bar, elsewhere it closes the panel
-     *
-     * @method closeOrBack
-     * @public
-     */
-    @action
-    closeOrBack() {
-        if (this.isNarrow && this.sheetOpen) {
-            this.sheetOpen = false;
-            return;
-        }
-        this.close();
-    }
-
-    /**
      * @method close
      * @public
      */
     @action
     close() {
         this.args.onClose?.();
-    }
-
-    /**
-     * The peek bar: opens the full sheet
-     *
-     * @method openSheet
-     * @public
-     */
-    @action
-    openSheet() {
-        this.sheetOpen = true;
     }
 
     /**
@@ -783,7 +659,7 @@ export default class IssueQuickViewComponent extends Component {
     }
 
     /**
-     * Esc closes (unless a field took it); ↑ / ↓ walk @order when focus isn't in a field
+     * ↑ / ↓ walk @order when focus isn't in a field (AppUi::SidePanel handles Esc and passes the other keys here)
      *
      * @method handleKeydown
      * @param {KeyboardEvent} event
@@ -794,14 +670,7 @@ export default class IssueQuickViewComponent extends Component {
         if (event.defaultPrevented) {
             return;
         }
-        let inField = Boolean(event.target?.closest?.(FIELD_SELECTOR));
-        if (event.key === 'Escape') {
-            if (inField) {
-                return;
-            }
-            event.preventDefault();
-            this.closeOrBack();
-        } else if ((event.key === 'ArrowUp' || event.key === 'ArrowDown') && !inField && !event.altKey && !event.ctrlKey && !event.metaKey) {
+        if ((event.key === 'ArrowUp' || event.key === 'ArrowDown') && !isInField(event.target) && !event.altKey && !event.ctrlKey && !event.metaKey) {
             let id = event.key === 'ArrowUp' ? this.previousId : this.nextId;
             if (id) {
                 event.preventDefault();
@@ -809,32 +678,6 @@ export default class IssueQuickViewComponent extends Component {
             }
         }
     }
-
-    /**
-     * On open: remembers where focus was (the panel's first focus target takes it with {{autofocus}})
-     *
-     * @method setup
-     * @param {HTMLElement} element
-     * @public
-     */
-    @action
-    setup(element) {
-        let active = document.activeElement;
-        this.returnFocus = active && active !== document.body ? active : null;
-        this.rootElement = element;
-    }
-
-    /**
-     * Listens for Esc and the arrow keys on the panel (it renders outside the root on phones)
-     *
-     * @property keyboard
-     * @type Modifier
-     * @public
-     */
-    keyboard = modifier((element) => {
-        element.addEventListener('keydown', this.handleKeydown);
-        return () => element.removeEventListener('keydown', this.handleKeydown);
-    });
 
     /**
      * Another issue was opened in the panel
@@ -850,8 +693,5 @@ export default class IssueQuickViewComponent extends Component {
     willDestroy() {
         super.willDestroy(...arguments);
         this.loadToken++;
-        if (this.returnFocus?.isConnected) {
-            this.returnFocus.focus({ preventScroll: true });
-        }
     }
 }

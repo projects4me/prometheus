@@ -1,0 +1,27 @@
+// AppUi::SidePanel demo (app/components/developer/demos/side-panel.hbs). Owner: aprom-5571.
+
+.developer {
+  // The stand-in page the panel floats over or docks into
+  .side-panel-demo-stage {
+    position: relative;
+    display: flex;
+    height: 480px;
+    overflow: hidden;
+    border: 1px solid var(--p4m-color-border);
+    border-radius: var(--p4m-radius-card);
+  }
+
+  .side-panel-demo-page {
+    flex: 1;
+    min-width: 0;
+    padding: var(--p4m-space-15);
+    background: var(--p4m-color-surface-page);
+    color: var(--p4m-color-text-muted);
+  }
+
+  .side-panel-demo-actions {
+    display: flex;
+    align-items: center;
+    gap: var(--p4m-space-2);
+  }
+}
