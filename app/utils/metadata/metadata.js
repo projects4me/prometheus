@@ -587,6 +587,24 @@ export default class MetadataMetadata extends EmberObject {
                 }
             }
         },
+        User: {
+            search: {
+                module: 'User',
+                textField: 'User.name',
+                fields: {
+                    'User.name': { label: 'views.app.user.filter.name', type: 'text', aliases: ['name'] },
+                    'User.email': { label: 'views.app.user.filter.email', type: 'text', aliases: ['email'] },
+                    'User.accountStatus': {
+                        label: 'views.app.user.filter.accountStatus',
+                        type: 'enum',
+                        aliases: ['status'],
+                        values: { source: 'translation', key: 'views.app.user.accountStatus' }
+                    },
+                    'User.dateJoined': { label: 'views.app.user.filter.dateJoined', type: 'date', aliases: ['joined'] },
+                    'User.lastActivityAt': { label: 'views.app.user.filter.lastActivityAt', type: 'date', aliases: ['active'] }
+                }
+            }
+        },
         Dashboard:{
             widgets: {
                 recentIssues: {

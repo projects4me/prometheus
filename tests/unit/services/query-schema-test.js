@@ -192,4 +192,23 @@ module('Unit | Service | query-schema', function (hooks) {
         assert.ok(likers.every((m) => m.value === m.id), 'liked by values are user ids');
         assert.ok(schema.valuesFor(schema.resolveField('creator')).every((m) => m.value === m.label), 'created by values stay names');
     });
+
+    test('the User schema loads and builds the status, email and date clauses', async function (assert) {
+        let schema = await this.service.load('User');
+        let query = (text) => {
+            let { tree, errors } = parse(text, schema);
+
+            assert.deepEqual(errors, [], `${text} parses`);
+
+            return serialize(tree).query;
+        };
+
+        assert.strictEqual(schema.textField, 'User.name');
+        assert.strictEqual(query('status: active'), '((User.accountStatus : active))');
+        assert.strictEqual(schema.resolveField('name').id, 'User.name');
+        assert.strictEqual(schema.resolveField('email').id, 'User.email');
+        assert.strictEqual(schema.resolveField('joined').type, 'date');
+        assert.strictEqual(schema.resolveField('active').id, 'User.lastActivityAt');
+        assert.deepEqual(schema.valuesFor(schema.resolveField('status')).map((v) => v.value), ['inactive', 'active', 'disabled', 'invited']);
+    });
 });
