@@ -5,12 +5,32 @@
 /**
   The Docs route's own template (app/templates/app/project/docs.hbs and docs/index.hbs): the page head, then the
   split view with the Pages list and the doc pane. Owner: aprom-5277.
+
+  The wrapper fills the screen between the fixed app header and, on phones, the tab bar (less the page gutters), so
+  the Pages list and the doc pane each scroll on their own and the page itself doesn't. dvh follows the mobile
+  browser's own toolbars; vh is the fallback.
 */
 .docs-wrapper {
+  --docs-wrapper-gutter: var(--p4m-page-gutter);
+  --docs-wrapper-height: calc(var(--p4m-shell-header-height) + 2 * var(--docs-wrapper-gutter));
+
   display: flex;
   flex-direction: column;
-  height: calc(100vh - 14rem);
-  min-height: 48rem;
+  height: calc(100vh - var(--docs-wrapper-height));
+  height: calc(100dvh - var(--docs-wrapper-height));
+  // On very short screens (phone landscape, zoom) the panes keep a usable size and the page scrolls instead.
+  min-height: 24rem;
+
+  @include respond-below($p4m-bp-phone) {
+    --docs-wrapper-gutter: var(--p4m-page-gutter-phone);
+  }
+
+  body:has(.app-layouts-phone-tab-bar) & {
+    --docs-wrapper-height: calc(
+      var(--p4m-shell-header-height) + 2 * var(--docs-wrapper-gutter) + var(--p4m-shell-tab-bar-height) +
+        env(safe-area-inset-bottom, 0px)
+    );
+  }
 
   .docs-split {
     flex: 1 1 auto;
@@ -85,7 +105,9 @@
     display: none;
   }
 
+  // The doc page fills the doc pane, so its own paper pane is the one region that scrolls the doc.
   .docs-detail {
+    height: 100%;
     min-width: 0;
   }
 

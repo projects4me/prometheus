@@ -7,6 +7,18 @@
   Owner: aprom-5278.
 */
 .docs-doc {
+  // A column as tall as the doc pane: the toolbar and banner on top, then the split view with the paper, which takes
+  // the rest and scrolls the doc (its pane body). Without a set height the split view grew with the doc and the paper
+  // pane never scrolled.
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+
+  .docs-doc__split {
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+
   .docs-doc__history-actions {
     display: flex;
     justify-content: flex-end;
