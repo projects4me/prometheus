@@ -84,15 +84,11 @@
   }
 
   .docs-doc__body {
-    table,
+    @include doc-table;
+
     pre,
     code {
       overflow-x: auto;
-    }
-
-    table {
-      display: block;
-      max-width: 100%;
     }
 
     img {

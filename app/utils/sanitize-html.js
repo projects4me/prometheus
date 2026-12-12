@@ -2,7 +2,9 @@
  * Projects4Me Copyright (c) 2017. Licensing : http://legal.projects4.me/LICENSE.txt. Do not remove this line
  */
 
-const ALLOWED_TAGS = ['A', 'B', 'BLOCKQUOTE', 'BR', 'CODE', 'DEL', 'DIV', 'EM', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'I', 'INS', 'LI', 'OL', 'P', 'PRE', 'SECTION', 'SPAN', 'STRONG', 'U', 'UL'];
+const ALLOWED_TAGS = ['A', 'B', 'BLOCKQUOTE', 'BR', 'CODE', 'DEL', 'DIV', 'EM', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'I', 'INS', 'LI', 'OL', 'P', 'PRE', 'SECTION', 'SPAN', 'STRONG', 'TABLE', 'THEAD', 'TBODY', 'TFOOT', 'TR', 'TH', 'TD', 'COLGROUP', 'COL', 'U', 'UL'];
+// A cell may span rows and columns: colspan/rowspan are kept on th/td, and only as a positive integer.
+const SPAN_ATTRIBUTES = ['colspan', 'rowspan'];
 // Clio's suggestions (contract 2.2, 2.3): the attributes a suggestion needs, kept only on the tag that uses them
 // (an ins/del is a suggestion mark; a section is a proposed block). Everything else is removed.
 const MARK_ATTRIBUTES = ['data-suggestion-id', 'data-suggestion-author', 'data-suggestion-source', 'data-suggestion-authorid', 'data-suggestion-actedfor', 'data-suggestion-requestid', 'data-suggestion-createdat'];
@@ -53,6 +55,14 @@ function clean(parent) {
                 if (DIAGRAM_LANGUAGES.includes(language)) {
                     kept.push(['data-language', language]);
                 }
+            }
+            if (node.tagName === 'TH' || node.tagName === 'TD') {
+                SPAN_ATTRIBUTES.forEach(name => {
+                    let value = node.getAttribute(name)?.trim();
+                    if (/^[1-9]\d{0,2}$|^1000$/.test(value ?? '')) {
+                        kept.push([name, value]);
+                    }
+                });
             }
             [...node.attributes].forEach(attribute => node.removeAttribute(attribute.name));
             kept.forEach(([name, value]) => node.setAttribute(name, value));
