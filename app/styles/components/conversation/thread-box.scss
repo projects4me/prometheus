@@ -69,6 +69,16 @@
     margin-bottom: var(--p4m-space-0);
   }
 
+  // The reply box sticks to the bottom of the scroll container (the split view body) while the thread is on screen;
+  // sticky stays inside .thread-box, so it lets go when the thread scrolls out of view. Surface, border and padding
+  // come from .conversation-ui-comment-composer. No overflow here: the editor popups must not be clipped.
+  &__composer {
+    position: sticky;
+    bottom: var(--p4m-space-0);
+    z-index: var(--p4m-z-sticky-content);
+    box-shadow: var(--p4m-shadow-overlay);
+  }
+
   // The heading of Conversation::VoterList inside the thread.
   .thread-comments-heading {
     font-size: var(--p4m-font-size-12);
