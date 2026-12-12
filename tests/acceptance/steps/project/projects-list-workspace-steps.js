@@ -1,5 +1,5 @@
 import workspaceOverviewSteps from '../workspace/workspace-overview-steps';
-import { click } from '@ember/test-helpers';
+import { click, getContext } from '@ember/test-helpers';
 
 export default function (assert) {
     const row = (code) => [...document.querySelectorAll('[data-test-projects-list] tr[data-test-data-table-row]')]
@@ -21,5 +21,22 @@ export default function (assert) {
         .when('User filters the projects list by workspace $code', async function (code) {
             let name = server.schema.workspaces.findBy({ shortCode: code }).id;
             await click(`[data-workspace-filter="${name}"]`);
+        })
+        .given('The screen is a small phone', async function () {
+            getContext().owner.lookup('service:viewport').isSmallPhone = true;
+        })
+        .when('User filters the projects list by workspace $code from the phone dropdown', async function (code) {
+            let id = server.schema.workspaces.findBy({ shortCode: code }).id;
+            await click('[data-workspace-dropdown] [data-test-dropdown-trigger]');
+            await click(`[data-workspace-dropdown] [data-workspace-filter="${id}"]`);
+        })
+        .then('The projects list has a workspace dropdown and no workspace row', async function () {
+            assert.ok(document.querySelector('[data-workspace-dropdown]'), 'the dropdown is there');
+            assert.notOk(document.querySelector('.projects-list__workspace'), 'the wide row is gone');
+        })
+        .then('Export is in the projects page menu', async function () {
+            await click('[data-projects-head-menu] [data-test-dropdown-trigger]');
+            assert.ok(document.querySelector('[data-projects-head-menu] [data-btn="export-projects-menu"]'), 'Export is in the menu');
+            assert.notOk(document.querySelector('[data-btn="export-projects"]'), 'no Export icon in the toolbar');
         });
 }
