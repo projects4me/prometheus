@@ -86,6 +86,7 @@ export default class AclService extends Service {
         { name: 'app.project.idea.index', map: 'idea.read' },
         { name: 'app.project.idea.create', map: 'idea.create' },
         { name: 'app.project.idea.page', map: 'idea.read' },
+        { name: 'app.user', map: 'user.read' },
         { name: 'app.user.page', map: 'user.read' },
         { name: 'app.user.create', map: 'user.create' },
         { name: 'app.user.index', map: 'user.read' },

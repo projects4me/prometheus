@@ -1,0 +1,57 @@
+// Users page (templates/app/user.hbs): the page head, the split view and the user rows. Owner: aprom-5585.
+
+.users {
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - 14rem);
+  min-height: 48rem;
+
+  .users-split {
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+
+  .user-search {
+    padding: var(--p4m-space-8) var(--p4m-space-12);
+  }
+
+  .user-row {
+    .user-row__name,
+    .user-row__email {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .user-row__name {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+
+    .user-row__footer {
+      align-items: center;
+      display: flex;
+      gap: var(--p4m-space-8);
+      justify-content: space-between;
+      margin-top: var(--p4m-space-4);
+    }
+
+    .user-row__activity {
+      color: var(--p4m-color-text-muted);
+      white-space: nowrap;
+    }
+  }
+
+  // The user page inside the detail pane: it has the pane's width, not the page's, so its columns stack
+  .user-page {
+    padding: var(--p4m-space-16);
+
+    .user-page__head-inner {
+      grid-template-columns: auto minmax(0, 1fr);
+    }
+
+    .user-page__layout {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+}

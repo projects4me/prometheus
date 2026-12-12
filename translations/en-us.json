@@ -2418,6 +2418,21 @@
           },
           "worksMostWith": "Works Most With"
         },
+        "browser": {
+          "title": "User",
+          "noMatch": "No users match this search",
+          "noEmail": "—",
+          "noActivity": "No activity yet",
+          "sort": {
+            "name": "Name",
+            "dateJoined": "Date joined",
+            "lastActivityAt": "Last activity"
+          },
+          "group": {
+            "none": "None",
+            "accountStatus": "Account status"
+          }
+        },
         "management": {
           "title": "User Management",
           "search": "Search User..",
