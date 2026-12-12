@@ -18,6 +18,12 @@
   .field-text__label-row {
     display: none;
   }
+
+  // The bar never passes an error to the field (it shows its own in .ez-search-bar__error), so the field's reserved
+  // message line is always empty and would only push the input above the centre line of the toolbar row.
+  .field-text .field-text__message {
+    display: none;
+  }
 }
 
 // The unfocused view: the query coloured by kind, on one line, cut with an ellipsis; the field shows in full when

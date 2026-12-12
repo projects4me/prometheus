@@ -413,6 +413,19 @@ module('Integration | Component | ez-search', function (hooks) {
             assert.strictEqual(document.querySelector(INPUT).offsetHeight, 36);
         });
 
+        test('narrow: the input has the same top and bottom as the Search button', async function (assert) {
+            await render(hbs`<EzSearch @schema={{this.schema}} @savedSearches={{this.saved}} @narrow={{true}} @aclContext="issue.read" />`);
+
+            const message = document.querySelector('.ez-search-bar .field-text__message');
+            const messageDisplay = message ? getComputedStyle(message).display : 'none';
+            assert.strictEqual(messageDisplay, 'none', 'the field message line takes no room');
+
+            const input = document.querySelector(INPUT).getBoundingClientRect();
+            const button = document.querySelector('[data-ez-search-apply]').getBoundingClientRect();
+            assert.true(Math.abs(input.top - button.top) <= 1, `top (${input.top} vs ${button.top})`);
+            assert.true(Math.abs(input.bottom - button.bottom) <= 1, `bottom (${input.bottom} vs ${button.bottom})`);
+        });
+
         test('narrow: the saved icon is bookmark-o without an active saved search', async function (assert) {
             await render(hbs`<EzSearch @schema={{this.schema}} @savedSearches={{this.saved}} @narrow={{true}} @aclContext="issue.read" />`);
 
