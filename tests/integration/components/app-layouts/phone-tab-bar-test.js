@@ -12,6 +12,8 @@ import CurrentUserStub from '../../stub-services/current-user-stub';
 import AclStub from '../../stub-services/acl-stub';
 import { setComponentTemplate } from '@ember/component';
 import templateOnly from '@ember/component/template-only';
+import { setupMirage } from 'ember-cli-mirage/test-support';
+import { openSelect, typeInSelectSearch } from 'prometheus/tests/helpers/select';
 
 class ViewportStub extends Service {
     @tracked isSmallPhone = true;
@@ -37,6 +39,7 @@ const routerAt = (currentRouteName) => class extends Service {
 
 module('Integration | Component | app-layouts/phone-tab-bar', function (hooks) {
     setupRenderingTest(hooks);
+    setupMirage(hooks);
 
     hooks.beforeEach(function () {
         this.owner.register('service:acl', AclStub);
@@ -117,6 +120,54 @@ module('Integration | Component | app-layouts/phone-tab-bar', function (hooks) {
         await click('[data-test-pick]');
 
         assert.dom('[data-test-tab-bar-search-modal]').doesNotExist('the modal closes on select');
+        assert.dom('[data-test-tab-bar-search]').hasAttribute('aria-expanded', 'false');
+    });
+
+    test('tapping the search field keeps the modal open: typing shows results, and picking one opens it and closes the modal', async function (assert) {
+        const project = this.server.create('project', { shortCode: 'aprom' });
+        this.server.create('issue', { id: '2', subject: 'beta two', issueNumber: 2, projectId: project.id });
+        this.server.get('/search', (schema, request) => ({
+            data: [{
+                type: 'searchresult',
+                id: 'issue:2',
+                attributes: { module: 'issue', recordId: '2', title: null, snippet: null, score: 1, matchedBy: ['fts'], pinned: false }
+            }],
+            meta: { query: request.queryParams.q, types: ['issue'], semantic: 'ok' }
+        }));
+        const visits = [];
+        this.owner.register('service:router', class extends Service {
+            currentRouteName = 'app.project.issue.index';
+            transitionTo(...args) { visits.push(args); }
+        });
+
+        await render(hbs`<AppLayouts::PhoneTabBar />`);
+        await click('[data-test-tab-bar-search]');
+        await waitFor('dialog.app-ui-modal[open]');
+        assert.dom('[data-test-tab-bar-search-modal] .ember-power-select-trigger').isFocused('the field has the focus');
+
+        // Opening the list re-rendered the modal's dialog setup, which closed the dialog and with it the search (aprom-5556)
+        await openSelect('[data-test-tab-bar-search-modal]');
+        assert.dom('[data-test-tab-bar-search-modal]').exists('the modal stays after the field is tapped');
+        assert.dom('[data-test-tab-bar-search-modal]').hasAttribute('open');
+
+        await typeInSelectSearch('beta');
+        await settled();
+        assert.dom('[data-test-tab-bar-search-modal]').hasAttribute('open', '', 'still open while typing');
+        assert.dom('[data-test-global-search-option="2"]').exists('the results show');
+
+        await click('[data-test-global-search-option="2"]');
+        assert.deepEqual(visits.map((v) => v[0]), ['app.project', 'app.project.issue.page'], 'opens the issue');
+        assert.dom('[data-test-tab-bar-search-modal]').doesNotExist('picking a result closes the modal');
+    });
+
+    test('a tap on the backdrop closes the search modal', async function (assert) {
+        await render(hbs`<AppLayouts::PhoneTabBar />`);
+        await click('[data-test-tab-bar-search]');
+        await waitFor('dialog.app-ui-modal[open]');
+
+        await click('[data-test-tab-bar-search-modal]');
+
+        assert.dom('[data-test-tab-bar-search-modal]').doesNotExist();
         assert.dom('[data-test-tab-bar-search]').hasAttribute('aria-expanded', 'false');
     });
 

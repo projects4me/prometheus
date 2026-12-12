@@ -7,7 +7,6 @@ import { tracked } from '@glimmer/tracking';
 import { action } from '@ember/object';
 import { guidFor } from '@ember/object/internals';
 import { isDestroying, isDestroyed } from '@ember/destroyable';
-import { modifier } from 'ember-modifier';
 import { buildWaiter } from '@ember/test-waiters';
 import { cancelOpen, openInOrder, pushModal, removeModal, topmostModal } from 'prometheus/utils/ui/modal-stack';
 import { placeToastLayer } from 'prometheus/utils/ui/toast-layer';
@@ -171,12 +170,15 @@ export default class AppUiModalComponent extends Component {
 
     /**
      * Open the dialog when it is rendered and wire Esc, backdrop clicks and closing. On teardown
-     * the dialog leaves the stack without calling `@onClose`: the caller removed it.
+     * the dialog leaves the stack without calling `@onClose`: the caller removed it. It runs once
+     * per dialog element through `{{setup-once}}`, whatever tracked state the opening reads (aprom-5556).
      *
      * @method setupDialog
+     * @param {HTMLDialogElement} dialog
+     * @return {Function} the teardown
      * @private
      */
-    setupDialog = modifier((dialog) => {
+    setupDialog = (dialog) => {
         this.dialog = dialog;
         let onCancel = (event) => this.handleCancel(event);
         let onClose = () => this.handleClose();
@@ -216,7 +218,7 @@ export default class AppUiModalComponent extends Component {
             this.restoreFocus();
             this.dialog = null;
         };
-    });
+    };
 
     /**
      * Esc: close through the same path as Cancel, or not at all while busy
