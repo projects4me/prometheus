@@ -89,7 +89,7 @@
       <div class="task-board__lane {{if collapsed "task-board__lane--collapsed"}}" data-lane-name={{status.name}}>
         <div class="task-board__cards" style={{if status.color (status-style status.name "--lane-color")}} data-field-lane-group={{@group}} data-field-milestone-id={{this.milestone.id}} data-field-status={{status.name}} data-issue-status-id={{status.id}} data-row-field={{if this.hasRows row.field}} data-row-value={{if this.hasRows (if row.value row.value "")}}>
           <AccessControl @aclContext="issue.create">
-            <button type="button" class="task-board__lane-add" data-lane-add={{status.name}} {{on "click" (fn this.showAddIssueDialog status.name)}}>
+            <button type="button" class="task-board__lane-add" data-lane-add={{status.name}} {{on "click" (fn this.showAddIssueDialog status.name row)}}>
               <AppUi::Icon @name="plus" />
               <span>{{t "views.app.board.laneAdd"}} <span class="task-board__lane-add-status">{{status-label status.name}}</span></span>
             </button>
@@ -217,6 +217,7 @@
     @issue={{this.movingIssue}}
     @statuses={{@statuses}}
     @members={{@members}}
+    @issueTypes={{@issueTypes}}
     @milestones={{@milestones}}
     @onSave={{this.saveMoveIssue}}
     @onClose={{this.closeMoveIssue}}

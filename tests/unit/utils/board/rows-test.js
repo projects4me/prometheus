@@ -3,7 +3,7 @@
  */
 
 import { module, test } from 'qunit';
-import { buildRows, assigneeRows, typeRows, priorityRows, noneRows } from 'prometheus/utils/board/rows';
+import { buildRows, assigneeRows, typeRows, priorityRows, noneRows, rowDefaults } from 'prometheus/utils/board/rows';
 
 const issue = (id, fields = {}) => ({ id, status: 'new', priority: 'medium', assignee: null, typeId: null, ...fields });
 
@@ -102,5 +102,17 @@ module('Unit | Utility | board/rows', function () {
 
 		assert.deepEqual(rows.map((r) => r.value), ['critical', 'urgent']);
 		assert.strictEqual(rows[1].label, 'urgent');
+	});
+
+	test('rowDefaults presets the row value for a new issue', function (assert) {
+		const user = { id: 'u1' };
+		assert.deepEqual(rowDefaults({ field: 'assignee', value: 'u1', user }), { assignee: 'u1', assignedTo: user });
+		assert.deepEqual(rowDefaults({ field: 'assignee', value: null }), { assignee: null, assignedTo: null }, 'Unassigned clears the assignee');
+		assert.deepEqual(rowDefaults({ field: 'type', value: 't1' }), { typeId: 't1' });
+		assert.deepEqual(rowDefaults({ field: 'type', value: null }), { typeId: null });
+		assert.deepEqual(rowDefaults({ field: 'priority', value: 'high' }), { priority: 'high' });
+		assert.deepEqual(rowDefaults({ field: 'priority', value: null }), {});
+		assert.deepEqual(rowDefaults({ field: 'none', value: null }), {});
+		assert.deepEqual(rowDefaults(undefined), {});
 	});
 });

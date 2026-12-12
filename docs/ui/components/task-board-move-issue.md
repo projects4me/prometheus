@@ -4,7 +4,7 @@
 
 **Group:** Domain · **Today:** Exists, without a library entry · **Phase 4 change:** none (kept as is)
 
-The keyboard and touch alternative to dragging a card: a small modal ("Move #N", `AppUi::Modal @size="sm"` look) that changes an issue's status, assignee and milestone in one save. It opens from the card's Move button and from the quick view.
+The keyboard and touch alternative to dragging a card: a small modal ("Move #N", `AppUi::Modal @size="sm"` look) that changes an issue's status, priority, assignee, type and milestone in one save. It opens from the card's Move button and from the quick view.
 
 ## Components
 
@@ -21,13 +21,14 @@ The keyboard and touch alternative to dragging a card: a small modal ("Move #N",
 | `@issue` | the card's issue record | — |
 | `@statuses` | the project's statuses, in lane order | — |
 | `@members` | the project's people and agents (assignee list, searchable) | — |
+| `@issueTypes` | the project's issue types (type list, searchable) | — |
 | `@milestones` | the board's milestones, Backlog included (searchable) | — |
 | `@onSave(changes)` | called with only the changed fields; returns a promise of true when saved. The modal stays open when it resolves false | — |
 | `@onClose` | closes the modal without saving | — |
 
 ## Behaviour
 
-- Three sections: Status, Assigned to, Milestone. The current value is marked "Current"; a picked one gets a check.
+- Five sections: Status, Priority, Assigned to, Type, Milestone (aprom-5522 added Priority and Type, the fields a Task Board row can stand for). The current value is marked "Current"; a picked one gets a check.
 - Save is disabled until something changed. Saving with no change is not possible.
 - The caller does the saving (`moveIssue` on the board controller); a failed save keeps the modal open and the controller shows a toast.
 

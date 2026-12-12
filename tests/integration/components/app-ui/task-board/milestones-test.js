@@ -4,7 +4,10 @@
 
 import { module, test } from 'qunit';
 import { setupRenderingTest } from 'ember-qunit';
-import { render, click } from '@ember/test-helpers';
+import { render, click, settled } from '@ember/test-helpers';
+import { tracked } from '@glimmer/tracking';
+import Component from '@glimmer/component';
+import { setComponentTemplate } from '@ember/component';
 import { hbs } from 'ember-cli-htmlbars';
 import Service from '@ember/service';
 
@@ -410,6 +413,62 @@ module('Integration | Component | app-ui/task-board/milestones', function (hooks
 
             await renderBoard(this);
             assert.dom('[data-test-row-toggle="assignee:u2"]').hasAttribute('aria-expanded', 'false', 'and survives a new render');
+        });
+
+        test('Add to <status> inside a row presets the status and the row value', async function (assert) {
+            let defaults = [];
+            class QuickCreateStub extends Component {
+                constructor() {
+                    super(...arguments);
+                    defaults.push(this.args.defaults);
+                }
+            }
+            this.owner.register('component:issue/quick-create-modal', setComponentTemplate(hbs``, QuickCreateStub));
+            this.set('rowsBy', 'assignee');
+            await renderBoard(this);
+
+            await click('[data-row-value="u1"] [data-lane-add="open"]');
+            assert.deepEqual(defaults[0], { statusId: 1, status: 'open', milestoneId: 1, assignee: 'u1', assignedTo: this.members[0] });
+        });
+
+        test('Add to <status> in the Unassigned row leaves the new issue unassigned', async function (assert) {
+            let defaults = [];
+            class QuickCreateStub extends Component {
+                constructor() {
+                    super(...arguments);
+                    defaults.push(this.args.defaults);
+                }
+            }
+            this.owner.register('component:issue/quick-create-modal', setComponentTemplate(hbs``, QuickCreateStub));
+            this.set('rowsBy', 'assignee');
+            await renderBoard(this);
+
+            await click('[data-row-value=""] [data-lane-add="done"]');
+            assert.deepEqual(defaults[0], { statusId: 2, status: 'done', milestoneId: 1, assignee: null, assignedTo: null });
+        });
+
+        test('an issue whose assignee or priority changes elsewhere moves to its new row', async function (assert) {
+            class Issue {
+                @tracked assignee;
+                @tracked priority;
+                constructor(fields) {
+                    Object.assign(this, fields);
+                }
+            }
+            this.set('milestone', { ...this.milestone, issues: this.milestone.issues.map((issue) => new Issue(issue)) });
+            this.set('rowsBy', 'assignee');
+            await renderBoard(this);
+
+            this.milestone.issues[0].assignee = 'u1';
+            await settled();
+            assert.deepEqual(cellIssues(this.element, 'assignee', 'u1', 'open'), ['1']);
+            assert.deepEqual(cellIssues(this.element, 'assignee', 'u2', 'open'), ['3']);
+
+            this.set('rowsBy', 'priority');
+            this.milestone.issues[0].priority = 'blocker';
+            await settled();
+            assert.deepEqual(cellIssues(this.element, 'priority', 'blocker', 'open'), ['3', '1']);
+            assert.dom('[data-test-row-head="priority:low"]').doesNotExist('the emptied row goes away');
         });
     });
 });
