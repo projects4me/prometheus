@@ -2,7 +2,8 @@
   AppUi::ListToolbar (docs/ui/components/list-toolbar-and-pager.md): the search and actions above a list, and the
   controls row with the selection bar and the pager. The search takes the width the actions leave and keeps a
   minimum; past that the actions wrap under it. Under 600px of toolbar width (.is-narrow, measured by the
-  component) the actions turn icon-only (the callers read `narrow` from the blocks) and the pager wraps to its own line.
+  component) the actions turn icon-only (the callers read `narrow` from the blocks) and the select-all, actions and
+  pager sit in one list row (--list-row) under the search.
 */
 .app-ui-list-toolbar__header {
   display: flex;
@@ -94,8 +95,30 @@
     display: none;
   }
 
+  .app-ui-list-toolbar__controls--list-row {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    min-height: var(--p4m-tap);
+  }
+
+  .app-ui-list-toolbar__controls--list-row > * {
+    flex: 0 0 auto;
+    min-height: var(--p4m-tap);
+    display: flex;
+    align-items: center;
+  }
+
+  .app-ui-list-toolbar__controls--list-row .app-ui-list-toolbar__actions {
+    flex-wrap: nowrap;
+  }
+
+  .app-ui-list-toolbar__controls--list-row .app-ui-list-toolbar__selection.is-active {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
   .app-ui-list-toolbar__pager {
-    flex-basis: 100%;
+    margin-left: auto;
     justify-content: flex-end;
   }
 }

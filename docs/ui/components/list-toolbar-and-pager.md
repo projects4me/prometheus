@@ -37,4 +37,4 @@ Each has a picture on the card: First page, Unknown total, Last page, Disabled.
 
 | Case | Rule |
 |---|---|
-| Narrow (under 600px) | Actions turn icon-only and the pager wraps to its own line. |
+| Narrow (under 600px) | The header holds only the search. One list row follows: select-all, the actions, a spacer, the pager (44px controls, one line). Selecting rows swaps that row for the selection bar. The bottom toolbar and wide mode are unchanged. |

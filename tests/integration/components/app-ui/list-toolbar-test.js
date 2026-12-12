@@ -103,4 +103,41 @@ module('Integration | Component | app-ui/list-toolbar', function (hooks) {
 		await render(hbs`<AppUi::ListToolbar><:search><input aria-label="Search" data-test-search /></:search></AppUi::ListToolbar>`);
 		assert.dom('[data-test-list-toolbar-search] [data-test-search]').exists();
 	});
+
+	test('narrow puts select-all, actions and pager in one list row and the selection replaces it', async function (assert) {
+		this.selection = new Selection();
+		this.rows = [{ id: '1' }, { id: '2' }];
+		await render(hbs`<div data-test-box><AppUi::ListToolbar @selection={{this.selection}} @rows={{this.rows}}>
+			<:search><input aria-label="Search" data-test-search /></:search>
+			<:actions><button type="button" data-test-create>New</button></:actions>
+			<:bulkActions><button type="button" data-test-bulk>Delete</button></:bulkActions>
+			<:pager><span data-test-range>1-20</span></:pager>
+		</AppUi::ListToolbar></div>`);
+		find('[data-test-box]').style.width = '300px';
+		await waitUntil(() => find('[data-test-list-toolbar-root]').dataset.narrow === 'true');
+		assert.dom('[data-test-list-toolbar-header] [data-test-search]').exists();
+		assert.dom('[data-test-list-toolbar-header] [data-test-create]').doesNotExist();
+		assert.dom('[data-test-list-toolbar-header] [data-test-list-toolbar-idle]').doesNotExist();
+		const row = '.app-ui-list-toolbar__controls--list-row';
+		assert.dom(`${row} [data-test-list-toolbar-idle]`).exists();
+		assert.dom(`${row} [data-test-create]`).exists();
+		assert.dom(`${row} [data-test-range]`).exists();
+		this.selection.set(['1'], true);
+		await waitUntil(() => find('[data-test-list-toolbar-selection-bar]'));
+		assert.dom(`${row} [data-test-bulk]`).exists();
+		assert.dom('[data-test-create]').doesNotExist();
+		assert.dom('[data-test-range]').doesNotExist();
+		await click('[data-test-list-toolbar-clear]');
+		assert.dom(`${row} [data-test-create]`).exists();
+	});
+
+	test('wide keeps the actions in the header and the pager below', async function (assert) {
+		await render(hbs`<AppUi::ListToolbar>
+			<:search><input aria-label="Search" /></:search>
+			<:actions><button type="button" data-test-create>New</button></:actions>
+			<:pager><span data-test-range>1-20</span></:pager>
+		</AppUi::ListToolbar>`);
+		assert.dom('[data-test-list-toolbar-header] [data-test-create]').exists();
+		assert.dom('.app-ui-list-toolbar__controls--list-row').doesNotExist();
+	});
 });

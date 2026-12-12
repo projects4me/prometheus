@@ -21,7 +21,8 @@ export const NARROW_WIDTH = 600;
  * current page) it shows the selection bar itself; without it the `<:selection>` block is used as before.
  *
  * Below NARROW_WIDTH it yields `narrow` to `<:actions>` and passes `@narrow` to the search through the
- * `<:search as |narrow|>` block.
+ * `<:search as |narrow|>` block. Narrow, the header holds only the search and one list row follows: select-all, actions,
+ * a spacer, the pager; the selection bar replaces that row.
  *
  * @class AppUiListToolbarComponent
  * @namespace Prometheus.Components
@@ -32,6 +33,16 @@ export default class AppUiListToolbarComponent extends Component {
 
 	get narrow() {
 		return this.width !== null && this.width < NARROW_WIDTH;
+	}
+
+	/**
+	 * Whether the select-all, the actions and the pager share one list row under the search: narrow box, top position.
+	 *
+	 * @property inListRow
+	 * @type Boolean
+	 */
+	get inListRow() {
+		return this.narrow && this.args.position !== 'bottom';
 	}
 
 	get selection() {
