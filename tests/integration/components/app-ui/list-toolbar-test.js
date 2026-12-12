@@ -131,6 +131,19 @@ module('Integration | Component | app-ui/list-toolbar', function (hooks) {
 		assert.dom(`${row} [data-test-create]`).exists();
 	});
 
+	test('the bulk actions block gets narrow as its third parameter', async function (assert) {
+		this.selection = new Selection();
+		this.rows = [{ id: '1' }];
+		this.selection.set(['1'], true);
+		await render(hbs`<div data-test-box><AppUi::ListToolbar @selection={{this.selection}} @rows={{this.rows}}>
+			<:bulkActions as |ids clear narrow|><span data-test-bulk-mode>{{if narrow "narrow" "wide"}}</span></:bulkActions>
+		</AppUi::ListToolbar></div>`);
+		assert.dom('[data-test-bulk-mode]').hasText('wide');
+		find('[data-test-box]').style.width = '300px';
+		await waitUntil(() => find('[data-test-list-toolbar-root]').dataset.narrow === 'true');
+		assert.dom('[data-test-bulk-mode]').hasText('narrow');
+	});
+
 	test('wide keeps the actions in the header and the pager below', async function (assert) {
 		await render(hbs`<AppUi::ListToolbar>
 			<:search><input aria-label="Search" /></:search>

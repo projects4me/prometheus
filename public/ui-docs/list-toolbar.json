@@ -17,7 +17,7 @@
   "blocks": {
     "search": { "description": "The search in the box header: put EzSearch here and pass it @narrow={{narrow}}", "yields": ["narrow"] },
     "actions": { "description": "Page actions after the search, such as the create button (with AccessControl); show icon-only buttons when narrow", "yields": ["narrow"] },
-    "bulkActions": { "description": "In the selection bar, while rows are selected: the bulk buttons", "yields": ["ids", "clear"] },
+    "bulkActions": { "description": "In the selection bar, while rows are selected: the bulk buttons", "yields": ["ids", "clear", "narrow"] },
     "selection": { "description": "The left of the controls row when @selection is not given: the select-all checkbox and the bulk action buttons", "yields": [] },
     "pager": { "description": "The right of the controls row: AppUi::Pager", "yields": [] }
   },

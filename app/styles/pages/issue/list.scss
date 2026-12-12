@@ -40,13 +40,6 @@
     margin-right: var(--p4m-space-4);
     font-weight: var(--p4m-font-weight-medium);
   }
-
-  // Export is hidden on phones (it stays in the page menu there)
-  @media (max-width: 600px) {
-    .issue-list-export {
-      display: none;
-    }
-  }
 }
 
 // The floating quick view starts below the fixed app header, and stacks above the search bar's z-index (aprom-5229),

@@ -1,7 +1,18 @@
 {{!-- Issue list, docs/ui/screens/issues/issue-list.md. List page pattern with the issue quick view floating over the right. --}}
 <AppUi::PageHead @title={{t "views.app.issue.list.title"}}>
   <:actions>
-    <AppUi::Button class="issue-list-export" data-test-issue-list-export @onClick={{this.showExportDialog}} @icon="download">{{t "global.form.export"}}</AppUi::Button>
+    {{#if this.viewport.isSmallPhone}}
+      <AppUi::Dropdown class="issue-list-more" data-test-issue-list-more @align="end" @title={{t "views.app.issue.list.moreActions"}}>
+        <:button><AppUi::Icon @name="ellipsis-v" /></:button>
+        <:content as |close|>
+          <button type="button" data-test-issue-list-export {{on "click" (fn this.menuAction close this.showExportDialog)}}>
+            {{t "global.form.export"}}
+          </button>
+        </:content>
+      </AppUi::Dropdown>
+    {{else}}
+      <AppUi::Button data-test-issue-list-export @onClick={{this.showExportDialog}} @icon="download">{{t "global.form.export"}}</AppUi::Button>
+    {{/if}}
     <AccessControl @aclContext="issue.create">
       <LinkTo @route="app.project.issue.create" class="app-ui-button app-ui-button--md app-ui-button--primary" data-test-issue-list-create>
         <AppUi::Icon @name="plus" /> {{t "views.app.issue.list.newIssue"}}
@@ -36,11 +47,25 @@
             />
           {{/if}}
         </:search>
-        <:bulkActions>
+        <:bulkActions as |ids clear narrow|>
+          {{#if narrow}}
+            <AccessControl @aclContext="issue.update">
+              <AppUi::Dropdown @align="start" data-test-bulk-change>
+                <:button>{{t "views.app.issue.list.bulk.change"}}</:button>
+                <:content as |close|>
+                  <button type="button" data-btn="bulk-status" {{on "click" (fn this.menuAction close (fn this.openBulk "status"))}}>{{t "views.app.issue.list.bulk.status"}}</button>
+                  <button type="button" data-btn="bulk-priority" {{on "click" (fn this.menuAction close (fn this.openBulk "priority"))}}>{{t "views.app.issue.list.bulk.priority"}}</button>
+                  <button type="button" data-btn="bulk-milestone" {{on "click" (fn this.menuAction close (fn this.openBulk "milestone"))}}>{{t "views.app.issue.list.bulk.milestone"}}</button>
+                </:content>
+              </AppUi::Dropdown>
+            </AccessControl>
+            <AppUi::Button @size="sm" @variant="danger" @icon="trash-o" @iconOnly={{true}} data-btn="delete-issues" aria-label={{t "global.form.delete"}} @aclContext="issue.delete" @onClick={{this.deleteSelected}} />
+          {{else}}
           <AppUi::Button @size="sm" data-btn="bulk-status" @aclContext="issue.update" @onClick={{fn this.openBulk "status"}}>{{t "views.app.issue.list.bulk.status"}}</AppUi::Button>
           <AppUi::Button @size="sm" data-btn="bulk-priority" @aclContext="issue.update" @onClick={{fn this.openBulk "priority"}}>{{t "views.app.issue.list.bulk.priority"}}</AppUi::Button>
           <AppUi::Button @size="sm" data-btn="bulk-milestone" @aclContext="issue.update" @onClick={{fn this.openBulk "milestone"}}>{{t "views.app.issue.list.bulk.milestone"}}</AppUi::Button>
           <AppUi::Button @size="sm" @variant="danger" @icon="trash-o" data-btn="delete-issues" aria-label={{t "global.form.delete"}} @aclContext="issue.delete" @onClick={{this.deleteSelected}}>{{t "global.form.delete"}}</AppUi::Button>
+          {{/if}}
         </:bulkActions>
         <:pager>
           <AppUi::Pager @offset={{this.offset}} @limit={{this.pageSize}} @count={{this.model.length}} @hasMore={{if this.model.meta.links.next true false}} @onPageChange={{this.changeOffset}} />

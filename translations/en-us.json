@@ -2009,7 +2009,9 @@
           "noMatching": "No issues match these filters.",
           "noIssues": "No issues yet.",
           "clearFilters": "Clear filters",
+          "moreActions": "More actions",
           "bulk": {
+            "change": "Change",
             "status": "Move",
             "priority": "Priority",
             "milestone": "Milestone"

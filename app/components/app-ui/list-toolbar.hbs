@@ -43,7 +43,7 @@
           {{t "components.listToolbar.breakdown" onPage=this.onPage otherPages=this.onOtherPages}}
         </span>
         <div class="app-ui-list-toolbar__bulk" data-test-list-toolbar-bulk>
-          {{yield this.ids this.clear to="bulkActions"}}
+          {{yield this.ids this.clear this.narrow to="bulkActions"}}
         </div>
         <AppUi::Button
           @variant="ghost"
