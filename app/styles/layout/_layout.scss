@@ -20,6 +20,10 @@ $p4m-shell-slide: var(--p4m-duration-300) var(--p4m-ease-in-out);
   // The phone tab bar's height (components/app-layouts/phone-tab-bar.hbs); the footer and the notifications panel
   // keep clear of it while it is on the page.
   --p4m-shell-tab-bar-height: var(--p4m-space-60);
+  // Where a sticky composer (idea message box, thread reply box) rests, measured from the bottom edge of its scroll
+  // container. 0 while the container already ends at the tab bar (the page content and the split view body sit
+  // above it); only a container that spans the full viewport would need the bar height plus the safe area.
+  --p4m-sticky-composer-bottom: var(--p4m-space-0);
 
   @include respond-below($p4m-bp-phone) {
     --p4m-shell-header-height: calc(var(--p4m-space-50) + var(--p4m-space-6));

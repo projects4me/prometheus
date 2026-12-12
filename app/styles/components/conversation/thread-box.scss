@@ -74,7 +74,7 @@
   // come from .conversation-ui-comment-composer. No overflow here: the editor popups must not be clipped.
   &__composer {
     position: sticky;
-    bottom: var(--p4m-space-0);
+    bottom: var(--p4m-sticky-composer-bottom);
     z-index: var(--p4m-z-sticky-content);
     box-shadow: var(--p4m-shadow-overlay);
   }
@@ -157,9 +157,4 @@
 
 .edit-thread-form__field {
   margin-bottom: var(--p4m-space-15);
-}
-
-// On phones the reply box sits flush on the tab bar, with no gap.
-body:has(.app-layouts-phone-tab-bar) .thread-box__composer {
-  bottom: calc(var(--p4m-shell-tab-bar-height) + var(--p4m-border-width-1) + env(safe-area-inset-bottom, 0px));
 }
