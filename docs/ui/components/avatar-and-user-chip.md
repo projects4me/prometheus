@@ -35,3 +35,4 @@ Each has a picture on the card: Image failed, No name.
 | Case | Rule |
 |---|---|
 | Long name | The name cuts off with “…” and a tooltip; the avatar never shrinks. |
+| Avatar in a flex row with long text | The avatar keeps its size (`flex-shrink: 0`) and stays round, so it is never squeezed into an oval. |

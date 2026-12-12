@@ -114,6 +114,21 @@ module('Integration | Component | app-ui/avatar', function (hooks) {
         assert.dom('[data-test-avatar-marker]').doesNotExist();
     });
 
+    test('it keeps equal width and height in a narrow flex row next to a long unbroken text', async function (assert) {
+        this.set('user', { id: 7, name: 'Ada Lovelace' });
+        this.set('row', htmlSafe('display: flex; width: 120px'));
+        await render(hbs`
+            <div style={{this.row}}>
+                <AppUi::Avatar @user={{this.user}} />
+                <span>xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx</span>
+            </div>
+        `);
+
+        const box = document.querySelector('[data-test-avatar]');
+        assert.strictEqual(box.offsetWidth, 40, 'the avatar is not shrunk');
+        assert.strictEqual(box.offsetWidth, box.offsetHeight, 'the avatar stays round');
+    });
+
     module('@minSize', function (hooks) {
         // Two animation frames, so a pending width report (sent in the next frame) has been applied.
         const frames = () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
