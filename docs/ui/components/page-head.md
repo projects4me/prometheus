@@ -49,7 +49,8 @@ The title row at the top of every page, inside the page container: the title, an
   them.
 - Detail, create and edit pages pass a `@backRoute` to their list.
 - On phones (≤600px) the actions stay on the title row, right-aligned, at their natural width and the tap height;
-  only when they don't fit (a long title) do they wrap to the next line, still right-aligned and not stretched.
+  they share the row only when the whole title (and meta line) fits beside them unwrapped. A longer title takes the
+  full row and the actions wrap to the next line, still right-aligned and not stretched, so they never squeeze it.
 - Filters and tabs never go in the actions: they belong to the list toolbar or the tabs.
 
 ## Page container

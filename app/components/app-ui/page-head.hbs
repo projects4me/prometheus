@@ -10,7 +10,7 @@
       <AppUi::Icon @name="arrow-left" />
     </LinkTo>
   {{/if}}
-  <div class="app-ui-page-head__text">
+  <div class="app-ui-page-head__text" data-test-page-head-text>
     <h1 class="app-ui-page-head__title" data-test-page-head-title>
       {{#if (has-block "title")}}{{yield to="title"}}{{else}}{{@title}}{{/if}}
     </h1>
