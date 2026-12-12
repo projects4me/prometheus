@@ -41,6 +41,24 @@ export default class AppLayoutsNotificationsSidebarComponent extends Component {
      * @public
      */
     @service('notifications-panel') panel;
+
+    /**
+     * The router, whose route changes close the panel on a phone
+     *
+     * @property router
+     * @type Service
+     * @public
+     */
+    @service('router') router;
+
+    /**
+     * The viewport, which tells whether the panel is full width (phone)
+     *
+     * @property viewport
+     * @type ViewportService
+     * @public
+     */
+    @service('viewport') viewport;
   
     /**
      * Constructor for the notifications sidebar component

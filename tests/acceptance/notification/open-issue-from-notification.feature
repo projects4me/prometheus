@@ -61,3 +61,13 @@ Feature: Notification | open the issue of a notification
     And User clicks on notifications icon
     And User clicks on the issue notification with navigation enabled
     Then The issue page of the notification is opened at its comment
+
+  Scenario: on a phone the panel closes when a notification is opened
+
+    Given User has an unread comment notification for the first issue on the board
+    And The viewport is a phone
+    When User navigates to app/project/project_1/board
+    And User clicks on notifications icon
+    And User clicks on the issue notification
+    Then The board's quick view shows the issue of the notification
+    And The notifications panel is closed

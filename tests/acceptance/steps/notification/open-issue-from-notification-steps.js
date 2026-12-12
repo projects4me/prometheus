@@ -4,7 +4,7 @@
 
 import steps from '../steps';
 import ENV from 'prometheus/config/environment';
-import { click, currentURL, find } from '@ember/test-helpers';
+import { click, currentURL, find, getContext } from '@ember/test-helpers';
 
 /**
  * Creates an unread comment notification that belongs to an issue
@@ -76,6 +76,14 @@ export const given = function () {
 						});
 						assert.ok(true, this.step);
 					}
+		},
+		{
+			'The viewport is a phone': (assert) =>
+				async function () {
+					let viewport = getContext().owner.lookup('service:viewport');
+					viewport.isPhone = true;
+					assert.ok(true, this.step);
+				}
 		},
 		{
 			'User has an unread comment notification for an issue that is not on the board':
@@ -167,6 +175,13 @@ export const then = function () {
 					assert.deepEqual(ctx.get('transitions'), [
 						[`/app/project/${issue.projectShortcode}/issue/${issue.issueNumber}?s_id=1`]
 					]);
+				}
+		},
+		{
+			'The notifications panel is closed': (assert) =>
+				async function () {
+					let panel = this.owner.lookup('service:notifications-panel');
+					assert.false(panel.isOpen, 'The panel is closed after the navigation');
 				}
 		},
 		{
