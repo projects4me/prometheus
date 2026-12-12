@@ -4,7 +4,7 @@
 
 **Group:** Navigation · **Today:** Exists as a component or CSS classes, without a library entry · **Phase 4 change:** Restyle
 
-Menu button (phones), project switcher, breadcrumb, global search, New menu, theme, notifications and account. The same on every page. On phones (≤ 600px) the header is one row (menu, project, current page, account) and search, New and the bell move into the phone tab bar at the bottom of the screen.
+Menu button (phones), project switcher, breadcrumb, global search, New menu, theme, notifications and account. The same on every page. On phones (≤ 600px) the header is one row (menu, project, account; no breadcrumb) and search, New and the bell move into the phone tab bar at the bottom of the screen.
 
 ## Components
 
@@ -40,4 +40,5 @@ The image shows, top to bottom: Desktop.
 - Opening the switcher, New menu, notifications or account menu closes the others.
 - Phones (≤ 600px): the header hides search, New and the bell; the phone tab bar (Issues, Board, New, Search,
   Alerts) holds them. The tab bar hides while a page shows its own bottom action bar (`{{bottom-action-bar}}`).
+- Phones show no breadcrumb; the project chip takes the freed width (at ≤ 767px the name truncates with an ellipsis; the code always stays visible).
 - The breadcrumb never repeats the project; the switcher names it.

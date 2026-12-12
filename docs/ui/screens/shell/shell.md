@@ -182,9 +182,9 @@ The shell is a sidebar on the left and a column on the right: header, optional b
 - **≤ 767px**: the theme toggle is hidden (Dark mode moves into the account menu), New shows only its `+` and the
   breadcrumb hides; the search stays in the header row and shrinks.
 - **≤ 600px (phone)**:
-  - The header is one 56px row (`--p4m-shell-header-height`): menu, project chip, the current page's name and
-    the avatar. Search, New and the bell move to the phone tab bar at the bottom (Regions 9).
-  - The switcher chip shows the tile and short code only.
+  - The header is one 56px row (`--p4m-shell-header-height`): menu, project chip and the avatar. There is no
+    breadcrumb on phones. Search, New and the bell move to the phone tab bar at the bottom (Regions 9).
+  - The switcher chip takes the freed width: at ≤ 767px the name truncates with an ellipsis and the code stays visible.
   - The notifications panel takes the full width, from the header to the top of the tab bar.
   - Popovers are full width with a 16px gutter.
 - Every header control is at least 44×44px on touch.
