@@ -1,0 +1,17 @@
+<AppUi::Dropdown @align="start" @isPrimary={{this.rowsActive}} @title={{t "views.app.board.rows.picker"}} class="task-board__rows" data-test-rows-picker ...attributes>
+  <:button>
+    <AppUi::Icon @name="list-ul" />
+    <span class="task-board__rows-label">{{t "views.app.board.rows.label" choice=(t this.rowsLabelKey)}}</span>
+    <span class="task-board__rows-short">{{t this.rowsLabelKey}}</span>
+  </:button>
+  <:content as |close|>
+    {{#each this.rowsChoices as |choice|}}
+      <button type="button" class={{if choice.active "is-selected"}} data-rows-choice={{choice.value}} aria-pressed={{if choice.active "true" "false"}} {{on "click" (fn this.pickRows choice.value close)}}>
+        {{t choice.label}}
+        {{#if choice.active}}
+          <AppUi::Icon @name="check" aria-hidden="true" />
+        {{/if}}
+      </button>
+    {{/each}}
+  </:content>
+</AppUi::Dropdown>
