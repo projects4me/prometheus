@@ -30,7 +30,7 @@
     <article class="docs-doc__paper" data-test-docs-version-paper>
       <h1 class="docs-doc__title" data-test-docs-version-title>{{this.title}}</h1>
       {{#if this.html}}
-        <div class="docs-doc__body" data-test-docs-version-body>{{sanitize-html this.html}}</div>
+        <div class="docs-doc__body" data-test-docs-version-body {{docs-render-diagrams this.html}}>{{sanitize-html this.html}}</div>
       {{else}}
         <p class="docs-doc__empty" data-test-docs-version-no-content>{{t "views.app.docs.doc.nocontent"}}</p>
       {{/if}}

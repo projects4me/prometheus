@@ -90,7 +90,7 @@
               {{#if this.showEditor}}
                 <Docs::Editor @ydoc={{this.docCollab.ydoc}} @docId={{this.doc.id}} @projectId={{this.doc.projectId}} @clioOff={{eq this.doc.aiMode "off"}} @editable={{this.canEditBody}} @onSuggestionRejected={{this.suggestionRejected}} @onNoteSelect={{this.selectNote}} @onShowNotes={{this.openNotes}} @noteFocus={{this.noteFocus}} />
               {{else if this.html}}
-                <div class="docs-doc__body" data-test-docs-body>{{sanitize-html this.html}}</div>
+                <div class="docs-doc__body" data-test-docs-body {{docs-render-diagrams this.html}}>{{sanitize-html this.html}}</div>
               {{else}}
                 <p class="docs-doc__empty" data-test-docs-no-content>{{t "views.app.docs.doc.nocontent"}}</p>
               {{/if}}

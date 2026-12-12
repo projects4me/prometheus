@@ -6,7 +6,7 @@ import { Extension, textblockTypeInputRule } from '@tiptap/core';
 import { NodeSelection, TextSelection } from '@tiptap/pm/state';
 import { buildWaiter } from '@ember/test-waiters';
 import { renderMermaid } from 'prometheus/utils/docs/mermaid';
-import { setButtonContent, uiButton, uiCallout } from 'prometheus/utils/docs/node-view-ui';
+import { setButtonContent, uiButton, uiCallout, uiDiagramFigure } from 'prometheus/utils/docs/node-view-ui';
 
 /**
  * How the Docs editor shows the Deltos diagram block: a node view that draws the diagram from its Mermaid source,
@@ -251,12 +251,7 @@ export class DiagramView {
       let svg = await this.context.render(source);
       if (run === this.renders && !this.destroyed) {
         // sanitized by the renderer (utils/docs/mermaid.js)
-        let figure = document.createElement('div');
-        figure.className = 'docs-diagram__figure';
-        figure.setAttribute('role', 'img');
-        figure.setAttribute('aria-label', t('label'));
-        figure.innerHTML = svg;
-        this.showResult(null, figure);
+        this.showResult(null, uiDiagramFigure(svg, t('label')));
       }
     } catch (error) {
       if (run === this.renders && !this.destroyed) {

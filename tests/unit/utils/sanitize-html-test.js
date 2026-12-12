@@ -47,4 +47,31 @@ module('Unit | Utility | sanitize-html', function () {
     );
     assert.ok(html.includes('data-proposed-block'));
   });
+
+  test('keeps the diagram type and language on a pre', function (assert) {
+    let pre = parse(
+      sanitizeHtml('<pre data-type="diagram" data-language="mermaid" onclick="x()" style="x">graph TD</pre>'),
+    ).querySelector('pre');
+    assert.strictEqual(pre.getAttribute('data-type'), 'diagram');
+    assert.strictEqual(pre.getAttribute('data-language'), 'mermaid');
+    assert.strictEqual(pre.textContent, 'graph TD');
+    assert.notOk(pre.hasAttribute('onclick'));
+    assert.notOk(pre.hasAttribute('style'));
+  });
+
+  test('drops other diagram values and the attributes on other tags', function (assert) {
+    let doc = parse(
+      sanitizeHtml(
+        '<pre data-type="other" data-language="mermaid">a</pre><pre data-type="diagram" data-language="dot">b</pre><pre data-language="mermaid">c</pre><div data-type="diagram" data-language="mermaid">d</div>',
+      ),
+    );
+    let [first, second, third] = doc.querySelectorAll('pre');
+    assert.notOk(first.hasAttribute('data-type'));
+    assert.notOk(first.hasAttribute('data-language'));
+    assert.strictEqual(second.getAttribute('data-type'), 'diagram');
+    assert.notOk(second.hasAttribute('data-language'));
+    assert.notOk(third.hasAttribute('data-language'));
+    assert.notOk(doc.querySelector('div').hasAttribute('data-type'));
+    assert.notOk(doc.querySelector('div').hasAttribute('data-language'));
+  });
 });

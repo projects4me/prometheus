@@ -124,3 +124,21 @@ export function uiCallout(variant, text) {
   );
   return callout;
 }
+
+/**
+ * The drawn diagram: the figure that holds a renderer's sanitized SVG.
+ *
+ * @method uiDiagramFigure
+ * @param {String} svg The SVG markup, already sanitized by the renderer (utils/docs/mermaid.js)
+ * @param {String} label The accessible label
+ * @return {HTMLElement}
+ * @public
+ */
+export function uiDiagramFigure(svg, label) {
+  let figure = document.createElement('div');
+  figure.className = 'docs-diagram__figure';
+  figure.setAttribute('role', 'img');
+  figure.setAttribute('aria-label', label);
+  figure.innerHTML = svg;
+  return figure;
+}

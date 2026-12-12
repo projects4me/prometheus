@@ -23,6 +23,8 @@ function yesterdayNoon() {
 
 const HISTORY = '[data-test-docs-history]';
 
+const DIAGRAM_HTML = '<p>Flow</p><pre data-type="diagram" data-language="mermaid">graph TD\n  Alpha --> Beta</pre>';
+
 /**
  * Creates a doc of the current project, with its content and tags when given
  */
@@ -140,6 +142,18 @@ export const given = function () {
                 let version = server.create('docversion', { docId: String(ctx.get('currentDoc').id), kind: 'named', name, html, createdUserName: 'Jane Writer', dateCreated: minutesAgo(26 * 60) });
                 ctx.set('currentVersion', version);
                 assert.ok(true, 'the doc has a named version');
+            }
+        },
+        {
+            "The doc has a version with a diagram": (assert, ctx) => async function () {
+                ctx.set('currentVersion', server.create('docversion', { docId: String(ctx.get('currentDoc').id), kind: 'auto', html: DIAGRAM_HTML, dateCreated: minutesAgo(5) }));
+                assert.ok(true, 'the doc has a version with a diagram');
+            }
+        },
+        {
+            "A doc \"$title\" with a diagram": (assert, ctx) => async function (title) {
+                createDoc(ctx, { title, html: DIAGRAM_HTML });
+                assert.ok(true, 'A doc with a diagram');
             }
         },
         {
@@ -407,6 +421,19 @@ export const when = function () {
 
 export const then = function () {
     return [
+        {
+            "The doc body draws the diagram": (assert) => async function () {
+                await waitFor('[data-test-docs-body] [data-test-docs-diagram-preview] svg');
+                assert.dom('[data-test-docs-body] [data-test-docs-diagram-preview] svg').exists();
+                assert.dom('[data-test-docs-body] [data-test-docs-diagram-toggle]').doesNotExist();
+            }
+        },
+        {
+            "The version body draws the diagram": (assert) => async function () {
+                await waitFor('[data-test-docs-version-body] [data-test-docs-diagram-preview] svg');
+                assert.dom('[data-test-docs-version-body] [data-test-docs-diagram-preview] svg').exists();
+            }
+        },
         {
             "The doc scrolls to its last line in the paper pane": (assert) => async function () {
                 let body = document.querySelector('[data-test-split-body="paper"]');

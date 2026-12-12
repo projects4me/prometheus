@@ -11,11 +11,14 @@ const SUGGESTION_ATTRIBUTES = {
     DEL: MARK_ATTRIBUTES,
     SECTION: [...MARK_ATTRIBUTES, 'data-proposed-block', 'data-op', 'data-block-id', 'data-streaming', 'data-suggestion-reason']
 };
+// Deltos saves a diagram as <pre data-type="diagram" data-language="mermaid">: kept on a PRE only, and only these values.
+const DIAGRAM_TYPE = 'diagram';
+const DIAGRAM_LANGUAGES = ['mermaid'];
 const DROPPED_TAGS = ['SCRIPT', 'STYLE', 'IFRAME', 'OBJECT', 'EMBED', 'TEMPLATE'];
 
 /**
  * Reduces stored html to a safe subset: unknown tags are unwrapped, scripts are dropped, all attributes are
- * removed except a safe href on links and the suggestion attributes.
+ * removed except a safe href on links, the suggestion attributes and a diagram block's type and language (on a pre).
  *
  * @method sanitizeHtml
  * @param {String} html
@@ -44,6 +47,13 @@ function clean(parent) {
             let href = node.tagName === 'A' ? node.getAttribute('href') : null;
             let kept = [...node.attributes].filter(attribute => (SUGGESTION_ATTRIBUTES[node.tagName] ?? []).includes(attribute.name))
                 .map(attribute => [attribute.name, attribute.value]);
+            if (node.tagName === 'PRE' && node.getAttribute('data-type') === DIAGRAM_TYPE) {
+                kept.push(['data-type', DIAGRAM_TYPE]);
+                let language = node.getAttribute('data-language');
+                if (DIAGRAM_LANGUAGES.includes(language)) {
+                    kept.push(['data-language', language]);
+                }
+            }
             [...node.attributes].forEach(attribute => node.removeAttribute(attribute.name));
             kept.forEach(([name, value]) => node.setAttribute(name, value));
             if (href && /^(https?:|mailto:|\/|#)/i.test(href.trim())) {

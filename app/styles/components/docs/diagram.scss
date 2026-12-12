@@ -56,3 +56,12 @@
 .docs-diagram[data-error] .docs-diagram__source {
   display: block;
 }
+
+// a saved diagram in the read-only html views (modifiers/docs-render-diagrams.js): the pre is the block, holding the
+// preview and the source (shown only when the diagram can't be drawn)
+.docs-diagram[data-rendered] {
+  background: transparent;
+  color: inherit;
+  font-family: inherit;
+  white-space: normal;
+}
