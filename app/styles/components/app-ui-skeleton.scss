@@ -6,8 +6,8 @@
  * Facebook-style skeleton placeholders with shimmer animation
  */
 
-$skeleton-base: var(--p4m-slate-75);
-$skeleton-highlight: var(--p4m-slate-35);
+$skeleton-base: var(--p4m-color-skeleton);
+$skeleton-highlight: var(--p4m-color-skeleton-highlight);
 
 @keyframes skeleton-shimmer {
   0% {
@@ -101,7 +101,7 @@ $skeleton-highlight: var(--p4m-slate-35);
   padding: 1rem 1.5rem;
 
   &:not(:last-child) {
-    border-bottom: 1px solid var(--p4m-grey-45);
+    border-bottom: 1px solid var(--p4m-color-border);
   }
 
   &__content {
@@ -131,7 +131,7 @@ $skeleton-highlight: var(--p4m-slate-35);
   }
 
   .skeleton-toolbar {
-    border-bottom: 1px solid var(--p4m-grey-45);
+    border-bottom: 1px solid var(--p4m-color-border);
     display: flex;
     gap: 1rem;
     padding: 0 1.5rem 1.2rem;
@@ -150,7 +150,7 @@ $skeleton-highlight: var(--p4m-slate-35);
 .gantt-skeleton {
   .app-ui-box {
     background: var(--p4m-color-surface);
-    border: 1px solid var(--p4m-grey-45);
+    border: 1px solid var(--p4m-color-border);
     border-radius: 0.4rem;
     margin-bottom: 0;
   }
@@ -164,7 +164,7 @@ $skeleton-highlight: var(--p4m-slate-35);
 
   .skeleton-gantt-task-list {
     flex: 0 0 22rem;
-    border-right: 1px solid var(--p4m-grey-45);
+    border-right: 1px solid var(--p4m-color-border);
     background: var(--p4m-color-surface);
     padding: 0.5rem 0;
   }
@@ -174,7 +174,7 @@ $skeleton-highlight: var(--p4m-slate-35);
     align-items: center;
     justify-content: space-between;
     padding: 0.75rem 1rem;
-    border-bottom: 1px solid var(--p4m-grey-45);
+    border-bottom: 1px solid var(--p4m-color-border);
     margin-bottom: 0.5rem;
   }
 
@@ -183,7 +183,7 @@ $skeleton-highlight: var(--p4m-slate-35);
     align-items: center;
     gap: 0.6rem;
     padding: 0.6rem 1rem;
-    background: var(--p4m-grey-25);
+    background: var(--p4m-color-surface-muted);
   }
 
   .skeleton-gantt-task-row {
@@ -211,12 +211,12 @@ $skeleton-highlight: var(--p4m-slate-35);
 
 // ── Kanban skeleton ───────────────────────────────────────────────────────────
 .skeleton-kanban-column__header {
-  border-bottom: 1px solid var(--p4m-grey-45);
+  border-bottom: 1px solid var(--p4m-color-border);
   padding: 1rem 1.5rem;
 }
 
 .skeleton-kanban-column {
-  border: 1px solid var(--p4m-grey-45);
+  border: 1px solid var(--p4m-color-border);
   border-radius: 0.4rem;
   margin-bottom: 1rem;
 }
@@ -301,7 +301,7 @@ $skeleton-highlight: var(--p4m-slate-35);
 }
 
 .skeleton-tab-strip {
-  border-bottom: 1px solid var(--p4m-grey-45);
+  border-bottom: 1px solid var(--p4m-color-border);
   display: flex;
   gap: 2.5rem;
   margin-bottom: 0.75rem;
@@ -315,7 +315,7 @@ $skeleton-highlight: var(--p4m-slate-35);
 }
 
 .skeleton-widget-grid__tile {
-  border: 1px solid var(--p4m-grey-45);
+  border: 1px solid var(--p4m-color-border);
   border-radius: var(--p4m-radius-4);
   padding: 0.75rem;
 }
