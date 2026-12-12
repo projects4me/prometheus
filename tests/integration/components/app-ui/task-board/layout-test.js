@@ -99,4 +99,29 @@ module('Integration | Component | app-ui/task-board layout', function (hooks) {
         await chooseOption('[data-test-milestone-select]', 'Backlog (2)');
         assert.verifySteps(['change backlog'], 'picking reports the milestone key like a tab');
     });
+
+    test('the search row stays below the navigation drawer and above the lane heads', async function (assert) {
+        this.set('milestones', []);
+        this.set('statuses', []);
+        this.set('statusClass', {});
+        this.set('querySchema', { fields: [] });
+        this.set('noop', () => 0);
+
+        await render(hbs`
+            <div class="board">
+                <AppUi::TaskBoard @milestones={{this.milestones}} @querySchema={{this.querySchema}} @statuses={{this.statuses}} @statusClass={{this.statusClass}} @selectIssue={{this.noop}} @getMilestoneProgress={{this.noop}} @getCompletedIssuesCount={{this.noop}} />
+            </div>
+            <div data-test-z-probe></div>
+            <div data-test-z-lane></div>
+        `);
+
+        Object.assign(this.element.querySelector('[data-test-z-probe]').style, { position: 'fixed', zIndex: 'var(--p4m-z-drawer-scrim)' });
+        Object.assign(this.element.querySelector('[data-test-z-lane]').style, { position: 'relative', zIndex: 'var(--p4m-z-local-3)' });
+
+        const z = (selector) => parseInt(getComputedStyle(document.querySelector(selector)).zIndex, 10);
+        const search = z('.task-board__search');
+
+        assert.true(search < z('[data-test-z-probe]'), 'the drawer scrim covers the search row');
+        assert.true(search > z('[data-test-z-lane]'), 'the search menus open above the lane heads');
+    });
 });
