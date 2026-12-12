@@ -37,7 +37,7 @@
       <div class="gantt-toolbar-group gantt-scale-group">
         <div class="app-ui-button-group app-ui-button-group--segmented" role="group" data-test-gantt-scale>
           {{#each this.scales as |scale|}}
-            <AppUi::Button @variant="default" class={{if (eq this.timeScale scale) "is-selected"}} @size="sm" aria-pressed={{if (eq this.timeScale scale) "true" "false"}} data-test-gantt-scale-button={{scale}} @onClick={{fn this.setTimeScale scale}}>{{t (concat "components.gantt.scale." scale)}}</AppUi::Button>
+            <AppUi::Button @variant="default" class={{if (eq this.timeScale scale) "is-selected"}} @size="sm" title={{if this.viewport.isPhone (t (concat "components.gantt.scale." scale))}} aria-label={{if this.viewport.isPhone (t (concat "components.gantt.scale." scale))}} aria-pressed={{if (eq this.timeScale scale) "true" "false"}} data-test-gantt-scale-button={{scale}} @onClick={{fn this.setTimeScale scale}}>{{t (concat (if this.viewport.isPhone "components.gantt.scaleShort." "components.gantt.scale.") scale)}}</AppUi::Button>
           {{/each}}
         </div>
         <AppUi::Button @variant="default" @size="sm" class="gantt-today-button" data-test-gantt-today @onClick={{this.scrollToToday}}>{{t "components.gantt.toolbar.today"}}</AppUi::Button>

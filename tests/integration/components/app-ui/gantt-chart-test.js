@@ -528,6 +528,29 @@ module('Integration | Component | app-ui/gantt-chart', function (hooks) {
         assert.dom('[data-test-gantt-swipe-hint]').doesNotExist();
     });
 
+    test('on phones the scales read H / D / W / M, named by aria-label and tooltip', async function (assert) {
+        this.viewport.isPhone = true;
+        await renderChart();
+        const names = { hours: ['H', 'Hours'], days: ['D', 'Days'], weeks: ['W', 'Weeks'], months: ['M', 'Months'] };
+        Object.entries(names).forEach(([scale, [short, full]]) => {
+            const button = `[data-test-gantt-scale-button="${scale}"]`;
+            assert.dom(button).hasText(short);
+            assert.dom(button).hasAttribute('aria-label', full);
+            assert.dom(button).hasAttribute('title', full);
+        });
+    });
+
+    test('on phones the options button sits in the tabs row', async function (assert) {
+        this.viewport.isPhone = true;
+        await renderChart();
+        assert.dom('[data-test-gantt-phone-tabs] [data-test-gantt-options]').exists();
+    });
+
+    test('on desktop the scales keep their full names', async function (assert) {
+        await renderChart();
+        assert.dom('[data-test-gantt-scale-button="weeks"]').hasText('Weeks');
+    });
+
     test('on phones the Timeline tab shows the scale group and Today only', async function (assert) {
         this.viewport.isPhone = true;
         await renderChart();
