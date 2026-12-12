@@ -80,6 +80,33 @@
   // Above the lane heads (z-local-3), so the search menus are not hidden behind them, but a local layer only: the
   // navigation drawer and its scrim must cover the row on phones
   z-index: var(--p4m-z-local-5);
+  display: flex;
+  align-items: flex-start;
+  gap: var(--p4m-space-8);
+}
+
+.task-board__search > :last-child {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.task-board__rows {
+  flex: none;
+}
+
+// The long "Rows: <choice>" label gives way to the short choice name on narrow widths
+.task-board__rows-short {
+  display: none;
+}
+
+@include respond-below($p4m-bp-phone) {
+  .task-board__rows-label {
+    display: none;
+  }
+
+  .task-board__rows-short {
+    display: inline;
+  }
 }
 
 .task-board__panes {
