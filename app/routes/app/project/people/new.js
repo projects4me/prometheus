@@ -46,7 +46,7 @@ export default class AppProjectPeopleNewRoute extends App {
      */
     async model(params) {
         Logger.debug('AppProjectPeopleNewRoute::model');
-        if (!/^\d+$/.test(params.user_id) || params.user_id === String(this.currentUser.user.id)) {
+        if (!/^[A-Za-z0-9-]+$/.test(params.user_id) || String(params.user_id) === String(this.currentUser.user.id)) {
             this.router.replaceWith('app.project.people.index');
             return undefined;
         }

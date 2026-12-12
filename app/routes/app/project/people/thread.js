@@ -40,7 +40,7 @@ export default class AppProjectPeopleThreadRoute extends App {
     async model(params) {
         Logger.debug('AppProjectPeopleThreadRoute::model');
         let projectId = this.trackedProject.getProjectId();
-        if (!/^\d+$/.test(params.conversation_id)) {
+        if (!/^[A-Za-z0-9-]+$/.test(params.conversation_id)) {
             this.router.replaceWith('app.project.people.index');
             return undefined;
         }
