@@ -1002,6 +1002,9 @@
       "saveError": "The issue could not be saved. Please try again.",
       "commentError": "The issue was saved, but the comment could not be posted. Please try again."
     },
+    "sidePanel": {
+      "close": "Close"
+    },
     "quickView": {
       "close": "Close",
       "previous": "Previous issue",

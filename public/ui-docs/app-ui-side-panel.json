@@ -1,0 +1,35 @@
+{
+  "name": "AppUi::SidePanel",
+  "component": "app-ui/side-panel",
+  "doc": "app-ui-side-panel.md",
+  "description": "The panel surface beside a board, chart, list or calendar: floats over the right side of the caller's container (440px), docks as a column when pinned, and is a peek bar then a full sheet up to 860px. Owns the layout, the remembered pin per @pinKey, Esc and focus; the caller draws the content in the blocks.",
+  "arguments": {
+    "pinKey": { "type": "string", "required": false, "description": "The browser key the pin choice is kept under; without it the choice lasts until reload" },
+    "pinned": { "type": "boolean", "required": false, "default": "the stored choice", "description": "Docked as a column instead of floating" },
+    "peek": { "type": "boolean", "required": false, "default": true, "description": "Up to 860px: a peek bar first, then the sheet; false opens the sheet at once" },
+    "labelledBy": { "type": "string", "required": false, "description": "The id of the title in the header block, for the dialog's aria-labelledby" },
+    "label": { "type": "string", "required": false, "description": "The dialog's aria-label when there is no title to point at" },
+    "testHook": { "type": "string", "required": false, "description": "Adds data-test-<testHook>, -surface, -peek, -peek-open, -close and -panel next to the panel's own data-test-side-panel hooks; the root's holds the layout" }
+  },
+  "events": {
+    "onClose": { "payload": [], "description": "Close: the peek bar's ×, Esc, or the header's closeOrBack outside the phone sheet" },
+    "onPinChange": { "payload": [{ "name": "pinned", "type": "boolean" }], "description": "The header's togglePin" },
+    "onKeydown": { "payload": [{ "name": "event", "type": "object" }], "description": "Every key on the panel except Esc, e.g. for previous / next" }
+  },
+  "blocks": {
+    "peek": { "description": "The peek bar's content, inside the button that opens the sheet", "yields": [] },
+    "header": {
+      "description": "The header row: the caller's title and buttons (AppUi::Button ghost, icon-only, aria-label; aria-pressed on pin)",
+      "yields": [
+        { "name": "panel", "type": "object", "description": "togglePin(), isPinned, isNarrow, layout (floating, pinned or sheet), closeOrBack() and close()" }
+      ]
+    },
+    "body": { "description": "The scrolling content", "yields": [] },
+    "footer": { "description": "Optional footer row; left out when the block is not given", "yields": [] }
+  },
+  "variants": [
+    { "name": "floating", "description": "Over the right side of the caller's container; nothing moves", "arguments": [] },
+    { "name": "pinned", "description": "Docked as a column; the page reflows", "arguments": ["pinned"] },
+    { "name": "sheet", "description": "Up to 860px: a peek bar, then a full-screen sheet", "arguments": ["peek"] }
+  ]
+}

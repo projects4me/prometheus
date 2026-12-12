@@ -1,0 +1,49 @@
+<Developer::EntryHeader @entry={{@entry}} />
+<Developer::Entry @onReset={{this.reset}}>
+  <:demo as |log|>
+    <div class="side-panel-demo-stage" data-test-demo-side-panel-stage>
+      <div class="side-panel-demo-page">
+        <p>A board, chart, list or calendar sits here. The panel floats over its right side, or docks as a column when pinned.</p>
+        {{#unless this.open}}
+          <AppUi::Button @onClick={{this.reopen}} type="button" data-test-demo-side-panel-reopen>Open panel</AppUi::Button>
+        {{/unless}}
+      </div>
+      {{#if this.open}}
+        <AppUi::SidePanel
+          @pinned={{this.pinned}}
+          @peek={{this.peek}}
+          @labelledBy="demo-side-panel-title"
+          @onPinChange={{fn this.pinChanged log}}
+          @onClose={{fn this.closed log}}
+          data-test-demo-side-panel
+        >
+          <:peek>Tuesday, 15 December · 4 issues</:peek>
+          <:header as |panel|>
+            <h2 id="demo-side-panel-title" tabindex="-1" {{autofocus}}>Tuesday, 15 December</h2>
+            <div class="side-panel-demo-actions">
+              {{#unless panel.isNarrow}}
+                <AppUi::Button @variant="ghost" @size="sm" @icon="columns" @iconOnly={{true}} @onClick={{panel.togglePin}}
+                  type="button" aria-pressed={{if panel.isPinned "true" "false"}} aria-label="Pin" data-test-demo-side-panel-pin />
+              {{/unless}}
+              <AppUi::Button @variant="ghost" @size="sm" @icon="times" @iconOnly={{true}} @onClick={{panel.closeOrBack}}
+                type="button" aria-label="Close" data-test-demo-side-panel-close />
+            </div>
+          </:header>
+          <:body>
+            <p>The caller draws the body. It scrolls on its own; the header and footer stay.</p>
+          </:body>
+          <:footer>
+            <span>Footer</span>
+          </:footer>
+        </AppUi::SidePanel>
+      {{/if}}
+    </div>
+  </:demo>
+  <:controls>
+    <FormFields::FieldCheckbox @label="Pinned" @checked={{this.pinned}} @select={{this.togglePinned}} data-control-pinned />
+    <FormFields::FieldCheckbox @label="Peek bar on phones" @checked={{this.peek}} @select={{this.togglePeek}} data-control-peek />
+  </:controls>
+  <:docs>
+    <Developer::Docs @doc="app-ui-side-panel.md" />
+  </:docs>
+</Developer::Entry>

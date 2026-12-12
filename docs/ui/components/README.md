@@ -74,6 +74,7 @@ Build screens only from these. If a screen needs something none of them does, as
 | [Confirm dialog](confirm-dialog.md) | `AppUi::Modal @tone=danger` | New component |
 | [Large modal and bottom sheet](large-modal-and-bottom-sheet.md) | `AppUi::Modal @size=lg`, `Issue::EditSheet` | Restyle |
 | [Tooltip](tooltip.md) | `{{tooltip}} modifier (tippy, theme p4m)` | Restyle |
+| [Side panel](side-panel.md) | `AppUi::SidePanel` (extracted from `Issue::QuickView`) | New component |
 
 ## Navigation
 
