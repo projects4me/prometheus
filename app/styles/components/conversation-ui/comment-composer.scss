@@ -22,6 +22,11 @@
   &__field {
     min-width: 0;
   }
+
+  // Phone reply box: no avatar, the editor takes the full width.
+  &__form--compact {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 .conversation-ui-message-box {
