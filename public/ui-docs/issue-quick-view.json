@@ -6,6 +6,7 @@
   "arguments": {
     "issue": { "type": "object", "required": false, "description": "The open issue" },
     "issueId": { "type": "string", "required": false, "description": "Without @issue: the id it loads with belongsTo rels only" },
+    "backLabel": { "type": "string", "required": false, "description": "The label of the back bar above the header (e.g. the day the issue was opened from); shown only together with @onBack" },
     "order": { "type": "array", "required": false, "description": "Issue ids for previous / next" },
     "editableFields": { "type": "array", "required": false, "default": "all seven", "description": "Editable fields among status, assignee, priority, milestone, start, end, estimate" },
     "pinned": { "type": "boolean", "required": false, "default": "the stored choice", "description": "Docked as a column instead of floating" },
@@ -16,6 +17,7 @@
   },
   "events": {
     "onClose": { "payload": [], "description": "The close button, Esc or Close on the deleted state" },
+    "onBack": { "payload": [], "description": "The back bar above the header; shown only together with @backLabel. × and Esc still call onClose" },
     "onNavigate": { "payload": ["id"], "description": "Open another issue: previous, next or a link" },
     "onFieldChange": { "payload": ["field", "value"], "description": "After a field saved, and after an Undo" },
     "onPinChange": { "payload": ["pinned"], "description": "The pin button" }

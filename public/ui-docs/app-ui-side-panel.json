@@ -18,6 +18,7 @@
   },
   "blocks": {
     "peek": { "description": "The peek bar's content, inside the button that opens the sheet", "yields": [] },
+    "above": { "description": "Optional strip above the header, e.g. a back bar; left out when the block is not given", "yields": [] },
     "header": {
       "description": "The header row: the caller's title and buttons (AppUi::Button ghost, icon-only, aria-label; aria-pressed on pin)",
       "yields": [

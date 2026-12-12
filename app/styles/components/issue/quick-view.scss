@@ -9,6 +9,19 @@
     white-space: nowrap;
   }
 
+  &__back {
+    margin: var(--p4m-space-4) var(--p4m-space-12) 0;
+    max-width: calc(100% - 2 * var(--p4m-space-12));
+    height: auto;
+    text-align: start;
+    white-space: normal;
+
+    &-label {
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+  }
+
   &__key {
     margin: 0;
     font-size: var(--p4m-font-size-sm);

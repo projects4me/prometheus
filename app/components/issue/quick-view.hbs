@@ -22,6 +22,14 @@
       {{/if}}
     {{/if}}
   </:peek>
+  <:above>
+    {{#if (and @backLabel @onBack)}}
+      <AppUi::Button @variant="link" @size="sm" @onClick={{@onBack}} type="button" class="issue-quick-view__back" data-test-issue-quick-view-back>
+        <AppUi::Icon @name="chevron-left" />
+        <span class="issue-quick-view__back-label">{{@backLabel}}</span>
+      </AppUi::Button>
+    {{/if}}
+  </:above>
   <:header as |panel|>
     <h2 class="issue-quick-view__key" id="issue-quick-view-title-{{this.issueKey}}" tabindex="-1" {{autofocus}} data-test-issue-quick-view-key>
       {{this.issueKeyLabel}}
