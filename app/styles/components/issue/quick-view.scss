@@ -53,6 +53,12 @@
     }
   }
 
+  // With the phone tab bar on the page the peek strip ends above the bar. The full sheet (z-index modal) stays
+  // full screen over the bar, so its footer is fully visible.
+  body:has(.app-layouts-phone-tab-bar) &__surface--peek {
+    inset-block-end: calc(var(--p4m-shell-tab-bar-height) + var(--p4m-border-width-1) + env(safe-area-inset-bottom, 0px));
+  }
+
   &__peek {
     display: flex;
     align-items: center;
