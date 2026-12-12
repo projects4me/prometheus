@@ -621,6 +621,12 @@
         "weeks": "Weeks",
         "months": "Months"
       },
+      "scaleShort": {
+        "hours": "H",
+        "days": "D",
+        "weeks": "W",
+        "months": "M"
+      },
       "toolbar": {
         "today": "Today",
         "otherProjects": "Other projects",

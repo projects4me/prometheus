@@ -22,15 +22,6 @@
 
 }
 
-.gantt-toolbar {
-  display: flex;
-  justify-content: flex-end;
-  align-items: center;
-  padding: 10px 20px 0;
-  background: var(--p4m-color-surface);
-  border-bottom: 1px solid var(--p4m-color-border);
-}
-
 .gantt-container {
   position: relative;
   display: flex;
@@ -336,18 +327,21 @@
 /* Phones: List | Timeline tabs under the search, one column at full width */
 @media (max-width: 767px) {
   .gantt-phone-tabs {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
     margin: 0;
-    position: relative;
+    padding: 8px 10px;
 
     .gantt-options {
-      position: absolute;
-      top: 4px;
-      right: 6px;
+      flex: none;
 
       .app-ui-dropdown__trigger {
-        border: 0;
-        background: transparent;
-        box-shadow: none;
+        width: var(--p4m-tap-sm);
+        height: var(--p4m-tap-sm);
+        padding: 0;
+        justify-content: center;
       }
     }
 
@@ -419,7 +413,13 @@
   }
 }
 
-/* One toolbar row under the search band: scale, Today and the two toggles */
+/* One toolbar row under the search band: scale, Today and the two toggles.
+   Every control is 36px (the approved exception to the 44px tap rule, aprom-5532), centred on one line. */
+.gantt-toolbar,
+.gantt-phone-tabs {
+  --p4m-tap-sm: 3.6rem;
+}
+
 .gantt-toolbar {
   display: flex;
   align-items: center;
@@ -430,6 +430,14 @@
 
   .checkbox {
     margin: 0;
+  }
+
+  .field-checkbox {
+    display: flex;
+    align-items: center;
+    min-height: var(--p4m-tap-sm);
+    margin: 0;
+    padding: 0;
   }
 
   /* Desktop: the linear search takes the remaining width; it wraps onto its own row when the controls don't fit */
@@ -452,6 +460,14 @@
     }
   }
 
+  .gantt-legend-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--p4m-tap-sm);
+    height: var(--p4m-tap-sm);
+  }
+
   .gantt-legend-info {
     position: relative;
     color: var(--p4m-grey-535);
@@ -467,6 +483,7 @@
 /* Phones: the visible date range on the toolbar's right */
 .gantt-toolbar .gantt-visible-range {
   margin-left: auto;
+  text-align: right;
   font-size: 12px;
   white-space: nowrap;
 }
@@ -477,6 +494,16 @@
 
   .form-field {
     margin: 0;
+  }
+
+  /* This select never validates: drop the reserved message line that lifts the control */
+  .field-select__message {
+    display: none;
+  }
+
+  .ember-power-select-trigger {
+    min-height: var(--p4m-tap-sm);
+    box-sizing: border-box;
   }
 }
 

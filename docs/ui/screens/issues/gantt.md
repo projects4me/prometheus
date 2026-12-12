@@ -130,7 +130,14 @@ and below the link handles.
 ## Phone and tablet
 - **≤860px:** the Timeline / List switch appears and the chart becomes one column: Timeline shows only the timeline
   (no left grid; labels stay in the bars), List shows only the left grid (today's `AppUi::GanttChart::IssueList`).
-  The toolbar wraps onto two rows; the legend wraps. The quick view becomes the peek bar and full sheet.
+  The toolbar wraps onto two rows; the legend wraps.
+- **Toolbar alignment (aprom-5569):** on desktop every top-bar control (search, scale, Today, links select, the two
+  checkboxes, the legend info icon) is 36px high on one centre line; wrapped rows break between groups and each row
+  stays centred. On phones the tabs row is one flex row: Timeline / List at 36px on the left, the ⋮ options trigger a
+  36px square on the right. The Timeline tab's scale row shows H / D / W / M (full name in the tooltip and
+  aria-label), then Today, with the visible range right-aligned. 36px is the approved exception to the 44px tap rule
+  (as in the search toolbar, aprom-5532).
+- The quick view becomes the peek bar and full sheet.
 - **≤600px:** the timeline opens on Days around today; one finger scrolls sideways (today's swipe hint stays); drag
   to move a bar starts on long-press; Edit dates opens as a bottom sheet. Taps are 44px.
 
