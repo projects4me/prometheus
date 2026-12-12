@@ -1,0 +1,37 @@
+{{#if this.isLink}}
+  <LinkTo @route="app.project.issue.page" @models={{array @projectCode @event.number}} class="app-ui-calendar-event-row" data-test-calendar-agenda-link={{@event.id}} ...attributes>
+    {{#if @day}}<span class="app-ui-calendar-event-row__day" data-test-calendar-agenda-day>{{@day}}</span>{{/if}}
+    <span class="app-ui-calendar-event-row__body">
+      <span class="app-ui-calendar-event-row__title" data-test-calendar-agenda-title>{{this.text}}</span>
+      <span class="app-ui-calendar-event-row__meta">
+        {{#if (eq @event.kind "milestone")}}
+          <AppUi::Icon @name="flag" />
+        {{else if @event.status}}
+          <AppUi::StatusLabel @status={{@event.status}} />
+        {{/if}}
+        {{#if @event.assignee}}
+          <AppUi::UserChip @user={{@event.assignee}} @size="xs" />
+        {{/if}}
+        <span class="app-ui-calendar-event-row__dates" data-test-calendar-agenda-dates>{{@dates}}</span>
+      </span>
+    </span>
+  </LinkTo>
+{{else}}
+  <AppUi::Button @variant="link" class="app-ui-calendar-event-row" @onClick={{this.select}} data-test-calendar-agenda-select={{@event.id}} ...attributes>
+    {{#if @day}}<span class="app-ui-calendar-event-row__day" data-test-calendar-agenda-day>{{@day}}</span>{{/if}}
+    <span class="app-ui-calendar-event-row__body">
+      <span class="app-ui-calendar-event-row__title" data-test-calendar-agenda-title>{{this.text}}</span>
+      <span class="app-ui-calendar-event-row__meta">
+        {{#if (eq @event.kind "milestone")}}
+          <AppUi::Icon @name="flag" />
+        {{else if @event.status}}
+          <AppUi::StatusLabel @status={{@event.status}} />
+        {{/if}}
+        {{#if @event.assignee}}
+          <AppUi::UserChip @user={{@event.assignee}} @size="xs" />
+        {{/if}}
+        <span class="app-ui-calendar-event-row__dates" data-test-calendar-agenda-dates>{{@dates}}</span>
+      </span>
+    </span>
+  </AppUi::Button>
+{{/if}}

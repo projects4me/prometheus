@@ -7,7 +7,6 @@ import { cached } from '@glimmer/tracking';
 import { action } from '@ember/object';
 import { service } from '@ember/service';
 import { agendaRows } from 'prometheus/utils/calendar/agenda';
-import { issueEventText } from 'prometheus/utils/calendar/events';
 import { toCalendarDate, today } from 'prometheus/utils/calendar/range';
 import { formatCalendarDate } from 'prometheus/utils/calendar/format-date';
 
@@ -66,10 +65,7 @@ export default class AppUiCalendarAgendaComponent extends Component {
 			firstOfDay: index === 0 || all[index - 1].date !== date,
 			key: `${event.kind}-${event.id}-${event.start}`,
 			day: this.dayLabel(date),
-			text: event.number == null ? this.subjectText(event) : issueEventText(event),
 			dates: this.datesLabel(event),
-			// Only issues have a page; read-only ones open it, the rest report the choice
-			isLink: event.kind === 'issue' && Boolean(event.readOnly) && Boolean(event.projectCode) && event.number != null,
 			projectCode: String(event.projectCode ?? '').toLowerCase()
 		}));
 	}
@@ -96,18 +92,6 @@ export default class AppUiCalendarAgendaComponent extends Component {
 	@action
 	selectEvent(event) {
 		this.args.onSelectEvent?.(event);
-	}
-
-	/**
-	 * The text of an event without a number: a milestone reads "<name> due".
-	 *
-	 * @method subjectText
-	 * @param {Object} event
-	 * @returns {String}
-	 * @private
-	 */
-	subjectText(event) {
-		return event.kind === 'milestone' ? this.intl.t('components.calendarMonth.milestoneDue', { name: event.subject }) : event.subject;
 	}
 
 	/**

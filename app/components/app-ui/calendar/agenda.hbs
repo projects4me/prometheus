@@ -3,43 +3,7 @@
     <ul class="app-ui-calendar-agenda__list">
       {{#each this.rows key="key" as |row|}}
         <li class="app-ui-calendar-agenda__item {{if row.event.shared 'app-ui-calendar-agenda__item--shared'}}" data-test-calendar-agenda-row={{row.event.id}}>
-          {{#if row.isLink}}
-            <LinkTo @route="app.project.issue.page" @models={{array row.projectCode row.event.number}} class="app-ui-calendar-agenda__row" data-test-calendar-agenda-link={{row.event.id}}>
-              <span class="app-ui-calendar-agenda__day" data-test-calendar-agenda-day>{{row.day}}</span>
-              <span class="app-ui-calendar-agenda__body">
-                <span class="app-ui-calendar-agenda__title" data-test-calendar-agenda-title>{{row.text}}</span>
-                <span class="app-ui-calendar-agenda__meta">
-                  {{#if (eq row.event.kind "milestone")}}
-                    <AppUi::Icon @name="flag" />
-                  {{else if row.event.status}}
-                    <AppUi::StatusLabel @status={{row.event.status}} />
-                  {{/if}}
-                  {{#if row.event.assignee}}
-                    <AppUi::UserChip @user={{row.event.assignee}} @size="xs" />
-                  {{/if}}
-                  <span class="app-ui-calendar-agenda__dates" data-test-calendar-agenda-dates>{{row.dates}}</span>
-                </span>
-              </span>
-            </LinkTo>
-          {{else}}
-            <AppUi::Button @variant="link" class="app-ui-calendar-agenda__row" @onClick={{fn this.selectEvent row.event}} data-test-calendar-agenda-select={{row.event.id}}>
-              <span class="app-ui-calendar-agenda__day" data-test-calendar-agenda-day>{{row.day}}</span>
-              <span class="app-ui-calendar-agenda__body">
-                <span class="app-ui-calendar-agenda__title" data-test-calendar-agenda-title>{{row.text}}</span>
-                <span class="app-ui-calendar-agenda__meta">
-                  {{#if (eq row.event.kind "milestone")}}
-                    <AppUi::Icon @name="flag" />
-                  {{else if row.event.status}}
-                    <AppUi::StatusLabel @status={{row.event.status}} />
-                  {{/if}}
-                  {{#if row.event.assignee}}
-                    <AppUi::UserChip @user={{row.event.assignee}} @size="xs" />
-                  {{/if}}
-                  <span class="app-ui-calendar-agenda__dates" data-test-calendar-agenda-dates>{{row.dates}}</span>
-                </span>
-              </span>
-            </AppUi::Button>
-          {{/if}}
+          <AppUi::Calendar::EventRow @event={{row.event}} @day={{row.day}} @dates={{row.dates}} @projectCode={{row.projectCode}} @onSelect={{this.selectEvent}} />
           {{#if (and @onAddIssue row.firstOfDay)}}
             <AppUi::Button
               @variant="ghost"
