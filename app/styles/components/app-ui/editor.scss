@@ -45,3 +45,73 @@
   margin-top: var(--p4m-space-4);
   color: var(--p4m-color-danger);
 }
+
+// Compact mode (@compact; phone composers, screen phone-compact-composer): one line high, growing with the content to
+// about five lines and then scrolling inside. The box carries the border, the Toast UI editor fills it, and the
+// controls (the "Aa" toolbar toggle and the <:actions> block) sit at its bottom right, aligned to the last line. Their
+// --p4m-tap-sm icon buttons in the 44px box (the phone tap target) follow the toolbar exception (design-system §4.8, --p4m-tap-sm). The formatting
+// toolbar is hidden until "Aa" opens it as one row above the text; the mode tabs are hidden by AppUi::ToastUi.
+.app-ui-editor--compact {
+  --app-ui-editor-compact-line: calc(var(--p4m-font-size-md) * var(--p4m-line-height-1-5));
+
+  .app-ui-editor-box {
+    display: flex;
+    align-items: flex-end;
+    min-height: var(--p4m-space-44);
+    background-color: var(--p4m-color-surface);
+    border: 1px solid var(--p4m-color-border);
+    border-radius: var(--p4m-radius-none);
+  }
+
+  &.app-ui-editor-invalid .app-ui-editor-box {
+    border-color: var(--p4m-color-danger);
+  }
+
+  .toast-ui-editor {
+    flex: 1 1 auto;
+    min-width: 0;
+    align-self: stretch;
+    border: 0;
+  }
+
+  .tui-editor-defaultUI {
+    border: 0;
+  }
+
+  .te-toolbar-section {
+    display: none;
+  }
+
+  &.app-ui-editor--toolbar-open .te-toolbar-section {
+    display: block;
+  }
+
+  .te-ww-container > .te-editor,
+  .te-md-container .CodeMirror-scroll {
+    max-height: calc(5 * var(--app-ui-editor-compact-line) + 2 * var(--p4m-space-8));
+    overflow-y: auto;
+  }
+
+  .te-ww-container .tui-editor-contents {
+    padding: var(--p4m-space-8) var(--p4m-space-10);
+    font-size: var(--p4m-font-size-md);
+    line-height: var(--p4m-line-height-1-5);
+
+    p {
+      margin: 0;
+    }
+  }
+
+  .app-ui-editor-controls {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: var(--p4m-space-4);
+    padding: var(--p4m-space-4);
+  }
+
+  [data-app-ui-editor-format][aria-pressed="true"] {
+    background-color: var(--p4m-color-surface-hover);
+    border-color: var(--p4m-color-border);
+  }
+}

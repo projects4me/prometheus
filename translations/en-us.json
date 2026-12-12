@@ -895,7 +895,9 @@
     "fieldSwitch": {},
     "fieldUpload": {},
     "fieldSearch": {},
-    "editor": {},
+    "editor": {
+      "formatting": "Formatting"
+    },
     "inlineEditable": {
       "notSet": "Not set"
     },

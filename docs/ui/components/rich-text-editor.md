@@ -28,10 +28,14 @@ The image shows, top to bottom: Form field; Read only.
 | `@readonly / @disabled` | boolean | `false` |
 | `@onSubmit` | Ctrl/Cmd+Enter when not empty | — |
 | `@onImage` | paste or drop an image | — |
+| `@compact` | boolean: one line growing to about five, toolbar behind an "Aa" button | `false` |
+| `<:actions>` | block: controls inside a compact box, bottom right (such as Send) | — |
 
 ## States
 
 Each has a picture on the card: Disabled, Invalid.
+
+**Compact** (`@compact`, the phone composers; screen `phone-compact-composer`): a 44px box one line high that grows with the content to about five lines, then scrolls inside. The mode tabs are hidden; the toolbar is hidden until the "Aa" icon button in the box (`aria-pressed`) opens it as one row above the text. The `<:actions>` block sits inside the box at the bottom right, aligned to the last line. The icon buttons inside are `--p4m-tap-sm` (the toolbar exception, design-system §4.8). Mentions, #links, image paste, Ctrl/Cmd+Enter and the clear event work as in the full editor.
 
 ## When it goes wrong
 
