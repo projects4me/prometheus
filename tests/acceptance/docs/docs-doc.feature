@@ -53,3 +53,9 @@ Feature: Docs | Read-only doc page
     Then The doc page shows the skeleton
     When The doc request is released
     Then The doc page shows the content "Finally."
+
+  Scenario: A long doc scrolls in its own pane
+
+    Given A long doc "Long doc"
+    When User opens that doc
+    Then The doc scrolls to its last line in the paper pane

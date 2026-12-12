@@ -72,6 +72,13 @@ export const given = function () {
             }
         },
         {
+            "A long doc \"$title\"": (assert, ctx) => async function (title) {
+                let html = Array.from({ length: 120 }, (_, index) => `<p>Line ${index + 1} of the long doc.</p>`).join('') + '<p>The last line.</p>';
+                createDoc(ctx, { title, html });
+                assert.ok(true, 'the long doc exists');
+            }
+        },
+        {
             "A doc \"$title\" with the content \"$html\" and no tags": (assert, ctx) => async function (title, html) {
                 createDoc(ctx, { title, html });
                 assert.ok(true, 'the doc exists');
@@ -400,6 +407,20 @@ export const when = function () {
 
 export const then = function () {
     return [
+        {
+            "The doc scrolls to its last line in the paper pane": (assert) => async function () {
+                let body = document.querySelector('[data-test-split-body="paper"]');
+                let outer = document.querySelector('[data-test-split-body="doc"]');
+                let info = (el) => `${el.scrollHeight}/${el.clientHeight}`;
+                assert.ok(body.scrollHeight > body.clientHeight + 1, `the paper pane has more content than room (paper ${info(body)}, doc pane ${info(outer)})`);
+                body.scrollTop = body.scrollHeight;
+                assert.ok(body.scrollTop > 0, 'the paper pane scrolled');
+                let last = document.querySelector('[data-test-docs-body] p:last-child').getBoundingClientRect();
+                let room = body.getBoundingClientRect();
+                assert.ok(last.bottom <= room.bottom + 1, `the last line shows inside the pane (${last.bottom} <= ${room.bottom})`);
+                assert.ok(outer.scrollHeight <= outer.clientHeight + 1, `the doc pane itself does not scroll (${info(outer)})`);
+            }
+        },
         {
             "The Pages list has a doc \"$title\"": (assert) => async function (title) {
                 let titles = [...document.querySelectorAll('[data-test-docs-item-title]')].map((el) => el.textContent.trim());
