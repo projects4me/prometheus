@@ -41,9 +41,16 @@ module('Integration | Component | nav-bar', function (hooks) {
         assert.dom('nav.app-ui-nav-bar').hasAttribute('aria-label', 'Main navigation');
         assert.deepEqual(modules(this.element, 'workspace'), ['Dashboard', 'Project', 'Workspaces']);
         assert.deepEqual(modules(this.element, 'project'), ['Overview', 'Issue', 'Board', 'Gantt', 'Calendar', 'Docs', 'Conversation', 'Idea', 'Workspace']);
-        assert.deepEqual(modules(this.element, 'admin'), ['Settings', 'Agents', 'Workflows']);
+        assert.deepEqual(modules(this.element, 'admin'), ['Users', 'Roles', 'Agents', 'Workflows', 'Settings']);
         assert.deepEqual(modules(this.element, 'foot'), ['Developer']);
         assert.dom('[data-navigation-group="workspace"] .app-ui-nav-bar__heading').doesNotExist();
+    });
+
+    test('Users and Roles are hidden without their permissions', async function (assert) {
+        this.owner.lookup('service:acl').deny = ['user.read', 'role.read'];
+        await render(hbs`<AppUi::NavBar />`);
+
+        assert.deepEqual(modules(this.element, 'admin'), ['Agents', 'Workflows', 'Settings']);
     });
 
     test('the Project group is headed by the project name and its code', async function (assert) {
@@ -101,7 +108,7 @@ module('Integration | Component | nav-bar', function (hooks) {
     });
 
     test('an item without access is not shown', async function (assert) {
-        this.owner.lookup('service:acl').deny = ['agent.read', 'workflow.read', 'workspace.read', 'setting.read'];
+        this.owner.lookup('service:acl').deny = ['user.read', 'role.read', 'agent.read', 'workflow.read', 'workspace.read', 'setting.read'];
 
         await render(hbs`<AppUi::NavBar />`);
 

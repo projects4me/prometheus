@@ -176,12 +176,20 @@ export default class MetadataMetadata extends EmberObject {
                 }
             },
             adminItems: {
-                Settings: {
-                    label: 'views.nav.menu.settings.label',
-                    icon: 'cogs',
-                    route: 'app.settings',
-                    anchorRoute: 'settings',
-                    aclContext: 'setting.read',
+                Users: {
+                    label: 'views.nav.menu.user.label',
+                    icon: 'users',
+                    route: 'app.settings.users',
+                    anchorRoute: 'settings/users',
+                    aclContext: 'user.read',
+                    projectRelated: false,
+                },
+                Roles: {
+                    label: 'views.nav.menu.role.label',
+                    icon: 'key',
+                    route: 'app.role',
+                    anchorRoute: 'role',
+                    aclContext: 'role.read',
                     projectRelated: false,
                 },
                 Agents: {
@@ -199,6 +207,14 @@ export default class MetadataMetadata extends EmberObject {
                     anchorRoute: 'workflow',
                     aclContext: 'workflow.read',
                     projectRelated: false,
+                },
+                Settings: {
+                    label: 'views.nav.menu.settings.label',
+                    icon: 'cogs',
+                    route: 'app.settings',
+                    anchorRoute: 'settings',
+                    aclContext: 'setting.read',
+                    projectRelated: false,
                 }
             },
             footItems: {
@@ -212,23 +228,6 @@ export default class MetadataMetadata extends EmberObject {
                 }
             },
             settingsItems: {
-                access: {
-                    label: 'views.nav.menu.settings.group.access',
-                    items: {
-                        Users: {
-                            label: 'views.nav.menu.user.label',
-                            icon: 'users',
-                            route: 'app.settings.users',
-                            aclContext: 'user.read'
-                        },
-                        Roles: {
-                            label: 'views.nav.menu.role.label',
-                            icon: 'key',
-                            route: 'app.role',
-                            aclContext: 'role.read'
-                        }
-                    }
-                },
                 projects: {
                     label: 'views.nav.menu.settings.group.projects',
                     items: {

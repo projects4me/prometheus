@@ -14,13 +14,13 @@ module('Unit | Route | app/settings', function (hooks) {
     };
 
     test('model lists the settings pages the user may access', function (assert) {
-        this.owner.register('service:acl', stubAcl(['role.read', 'setting.read', 'serviceclient.read']));
+        this.owner.register('service:acl', stubAcl(['setting.read']));
         let route = this.owner.lookup('route:app/settings');
 
         let groups = route.model();
 
-        assert.deepEqual(groups.map(group => group.key), ['access']);
-        assert.deepEqual(groups[0].items.map(item => item.name), ['Users']);
+        assert.deepEqual(groups.map(group => group.key), ['system']);
+        assert.deepEqual(groups[0].items.map(item => item.name), ['Services']);
     });
 
     test('model drops groups left without pages', function (assert) {

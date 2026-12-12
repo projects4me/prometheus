@@ -3,6 +3,8 @@
 */
 
 import Component from '@glimmer/component';
+import { service } from '@ember/service';
+import { isActiveRoute } from '../../utils/navigation/active-route';
 
 /**
  * Renders the navbar items.
@@ -19,6 +21,38 @@ import Component from '@glimmer/component';
  * @author Rana Nouman <ranamnouman@gmail.com>
  */
 export default class AppUiNavbarItemsComponent extends Component {
+
+    /**
+     * The router service, read for the current route name.
+     *
+     * @property router
+     * @type Ember.Service
+     * @for AppUiNavbarItemsComponent
+     * @private
+     */
+    @service router;
+
+    /**
+     * Whether an item is the active one: its route is the current route or an ancestor of it, and no other item
+     * of the list matches with a deeper route. So `/settings/users` lights Users only, not its parent Settings.
+     *
+     * @method isActive
+     * @param {Object} definition The item metadata
+     * @return {Boolean}
+     * @public
+     */
+    isActive = (definition) => {
+        let current = this.router.currentRouteName;
+        if (!isActiveRoute(definition.route, current)) {
+            return false;
+        }
+        return !Object.values(this.args.meta ?? {}).some((other) =>
+            other !== definition
+            && other.route.length > definition.route.length
+            && other.route.startsWith(definition.route + '.')
+            && isActiveRoute(other.route, current)
+        );
+    };
 
     /**
      * Returns the href of a navigation item from its scope flags and the tracked short codes.

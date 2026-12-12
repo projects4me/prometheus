@@ -29,7 +29,7 @@ The shell is a sidebar on the left and a column on the right: header, optional b
    - Workspace group, without a heading: Dashboard, Projects, Workspaces.
    - Project group: the heading is the selected project's name plus its short code as a tag. Items: Overview,
      Issues, Task board, Gantt, Calendar, Docs, Threads, Ideas. Issues and Threads show a count on the right.
-   - Administration group: Settings, Agents, Workflows.
+   - Administration group: Users, Roles, Agents, Workflows, Settings.
    - Foot, pinned to the bottom: Component library.
 
    Each item is an [Icon](../../components/icon.md) (`AppUi::Icon`) plus a label. The active item gets the

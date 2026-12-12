@@ -8,7 +8,7 @@
         </a>
       </li>
     {{else}}
-      {{#let (is-active-route definition.route) as |active|}}
+      {{#let (this.isActive definition) as |active|}}
         <li class="app-ui-navbar-items__item" data-navigation-module={{module}}>
           <a
             class="app-ui-navbar-items__link {{if active 'is-active'}}"

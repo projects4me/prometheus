@@ -44,6 +44,18 @@ module('Integration | Component | app-ui/navbar-items', function (hooks) {
 		assert.dom('[data-navigation-module="Workspace"] a').hasAttribute('href', '/app/workspace/agw');
 	});
 
+	test('a child item lights alone, not its parent item', async function (assert) {
+		this.owner.lookup('service:router').currentRouteName = 'app.settings.users';
+		this.set('metadata', {
+			Users: { label: 'views.nav.menu.user.label', icon: 'users', route: 'app.settings.users', anchorRoute: 'settings/users', projectRelated: false },
+			Settings: { label: 'views.nav.menu.settings.label', icon: 'cogs', route: 'app.settings', anchorRoute: 'settings', projectRelated: false }
+		});
+		await render(template);
+
+		assert.dom('[data-navigation-module="Users"] a').hasClass('is-active');
+		assert.dom('[data-navigation-module="Settings"] a').doesNotHaveClass('is-active');
+	});
+
 	test('the active route is marked with is-active and aria-current', async function (assert) {
 		await render(template);
 
