@@ -19,6 +19,7 @@ const LIST_ROUTE = 'app.user';
 const INDEX_ROUTE = 'app.user.index';
 const PAGE_ROUTE = 'app.user.page';
 const CREATE_ROUTE = 'app.user.create';
+const PAGE_LOADING_ROUTE = `${PAGE_ROUTE}_loading`;
 const STATUS_ORDER = ['active', 'inactive', 'invited', 'disabled'];
 
 /**
@@ -220,14 +221,22 @@ export default class AppUserController extends PrometheusCreateController {
     }
 
     /**
-     * Whether the browser is shown: the users index, a user page or the create form, which opens in the detail pane
+     * Whether the browser is shown: the users index, a user page or the create form, which opens in the detail pane.
+     * The page's loading substate (`app.user.page_loading` while the next user loads) counts too once the list has
+     * been loaded, so the skeleton renders in the detail pane and the list stays mounted instead of the whole browser
+     * rendering again. Before the list has loaded (a direct visit from the management page) it renders on its own, so
+     * no empty list shows while the browser loads.
      *
      * @property isBrowserRoute
      * @type Boolean
      * @public
      */
     get isBrowserRoute() {
-        return [INDEX_ROUTE, PAGE_ROUTE, CREATE_ROUTE].includes(this.router.currentRouteName);
+        let routeName = this.router.currentRouteName;
+        if ([INDEX_ROUTE, PAGE_ROUTE, CREATE_ROUTE].includes(routeName)) {
+            return true;
+        }
+        return routeName === PAGE_LOADING_ROUTE && Boolean(this.userList.params);
     }
 
     /**

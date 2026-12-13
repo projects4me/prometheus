@@ -38,3 +38,11 @@ Feature: User | user browser
     And User opens the user Carl Cooper
     Then The user Carl Cooper is open
     And The user browser lists Aaron Archer, Beth Baker, Carl Cooper, User_1
+
+  Scenario: Opening another user keeps the list and changes only the detail pane
+
+    When User opens the users page
+    And User marks the user list
+    And User opens the user Beth Baker
+    Then The user Beth Baker is open
+    And The user list is the marked one

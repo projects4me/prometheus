@@ -7,6 +7,7 @@ import steps from '../steps';
 import { runSearch } from '../ez-search-run';
 
 const BROWSER = '[data-user-browser]';
+const LIST_PANE = '[data-user-list-pane]';
 const INPUT = `${BROWSER} [data-field="ez-search-input"] input, ${BROWSER} input[data-field="ez-search-input"]`;
 
 /**
@@ -70,6 +71,13 @@ export const when = function () {
             }
         },
         {
+            "User marks the user list": (assert) => async function () {
+                // the marker lives on the DOM node, so a list that is torn down and built again loses it
+                document.querySelector(LIST_PANE).dataset.testMarked = 'true';
+                assert.dom(LIST_PANE).exists('the user list is marked');
+            }
+        },
+        {
             'User types "$text" in the user search bar and presses Enter': () => async function (text) {
                 await focus(INPUT);
                 await fillIn(INPUT, text);
@@ -87,6 +95,11 @@ export const then = function () {
                 let id = userNamed(name).id;
                 assert.ok(currentURL().startsWith(`/app/user/${id}`), `${currentURL()} opens ${name}`);
                 assert.dom(`${rowOf(name)}.quick-list-item.is-active`).exists(`${name} is the active row`);
+            }
+        },
+        {
+            "The user list is the marked one": (assert) => async function () {
+                assert.dom(`${LIST_PANE}[data-test-marked="true"]`).exists('the list pane was kept, not rendered again');
             }
         },
         {
