@@ -4,6 +4,7 @@
 
 import Helper from '@ember/component/helper';
 import { service } from '@ember/service';
+import { permissionOptionValues } from 'prometheus/utils/acl/permission-options';
 
 /**
  * Returns permission select options for a module-action resource.
@@ -39,75 +40,11 @@ export default class GetPermissionOptionsHelper extends Helper {
      * @returns {Object[]}
      */
     compute([resourceOrType]) {
-        let aclSettings = this.settings.get('aclSettings') || {};
-        let optionsKey = this.resolveOptionsKey(resourceOrType, aclSettings);
-        let apiOptions = aclSettings[optionsKey] || {};
+        let options = permissionOptionValues(resourceOrType, this.settings.get('aclSettings'));
 
-        let options = Object.assign(
-            {},
-            (Object.keys(apiOptions).length > 0)
-                ? apiOptions
-                : this.defaultOptions(optionsKey)
-        );
-
-        let optionsList = [];
-
-        for (let [key, value] of Object.entries(options)) {
-            optionsList.push({
-                label: this.intl.t(`views.app.role.tabs.permission.options.${key}`),
-                value: value
-            });
-        }
-
-        return optionsList;
-    }
-
-    /**
-     * @param {string} resourceOrType
-     * @param {Object} aclSettings
-     * @returns {string}
-     * @private
-     */
-    resolveOptionsKey(resourceOrType, aclSettings) {
-        if (resourceOrType === 'apiOptions' || resourceOrType === 'scopedApiOptions') {
-            return resourceOrType;
-        }
-
-        let scopedResources = aclSettings.scopedResources || [];
-        if (typeof scopedResources === 'string') {
-            try {
-                scopedResources = JSON.parse(scopedResources);
-            } catch (e) {
-                scopedResources = [];
-            }
-        }
-        if (!Array.isArray(scopedResources)) {
-            scopedResources = [];
-        }
-
-        if (scopedResources.includes(resourceOrType)) {
-            return 'scopedApiOptions';
-        }
-
-        return 'apiOptions';
-    }
-
-    /**
-     * @param {string} optionsKey
-     * @returns {Object}
-     * @private
-     */
-    defaultOptions(optionsKey) {
-        if (optionsKey === 'scopedApiOptions') {
-            return {
-                all: '1',
-                members: '2',
-                none: '0'
-            };
-        }
-        return {
-            allow: '1',
-            none: '0'
-        };
+        return Object.entries(options).map(([key, value]) => ({
+            label: this.intl.t(`views.app.role.tabs.permission.options.${key}`),
+            value: value
+        }));
     }
 }

@@ -3347,6 +3347,8 @@
             "fieldPermissions": "Field permissions",
             "noActions": "No action permissions available",
             "noFields": "No field permissions available",
+            "allowAll": "Allow all",
+            "denyAll": "Deny all",
             "updated": "Permissions Updated",
             "save": "Save Permissions",
             "saving": "Saving {done} of {total}",
