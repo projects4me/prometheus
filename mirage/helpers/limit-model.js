@@ -8,6 +8,7 @@
  */
 
 export default function limtModel(limit, model, page) {
+    page = Number(page) || 1;
     if (limit !== '-1' && !_.isEmpty(limit)) {
         let lowerBound = (page > 1) ? ((page - 1) * limit) : 0;
         let upperBound = limit * page;

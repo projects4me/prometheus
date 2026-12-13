@@ -14,5 +14,8 @@ export default function applyQuery(collection, request) {
 		accepted[field] = accepted[field] || [];
 		accepted[field].push(value);
 	}
+	for (let [, field, list] of query.matchAll(/\w+\.(\w+) CONTAINS ((?:'[^']*',?)+)/g)) {
+		accepted[field] = (accepted[field] || []).concat(list.split(',').map(value => value.replace(/'/g, '')));
+	}
 	return collection.filter(record => Object.entries(accepted).every(([field, values]) => values.includes(String(record[field]))));
 }
