@@ -184,6 +184,19 @@ module('Integration | Component | app-ui/split-view', function (hooks) {
         assert.dom('[data-test-split-strip]').doesNotExist();
     });
 
+    test('a kept expanded layout for a headless pane leaves the panes open', async function (assert) {
+        this.preference.write('demo', { widths: {}, collapsed: [], expanded: 'paper' });
+        await render(hbs`
+          <AppUi::SplitView @storageKey="demo" as |split|>
+            <split.pane @key="paper" @label="Paper" @side={{false}} @headless={{true}}><:body>Paper</:body></split.pane>
+            <split.pane @key="details" @label="Details"><:body>Details</:body></split.pane>
+          </AppUi::SplitView>
+        `);
+
+        assert.dom('[data-test-split-view]').doesNotHaveClass('is-expanded', 'a headless pane has no Restore button');
+        assert.dom('[data-test-split-strip]').doesNotExist();
+    });
+
     test('a drag cut short by an expanded layout ends without keeping a width', async function (assert) {
         await render(THREE_PANES);
 
@@ -194,6 +207,27 @@ module('Integration | Component | app-ui/split-view', function (hooks) {
         assert.dom('[data-test-split-view]').doesNotHaveClass('is-resizing');
         assert.dom('[data-test-split-handle-width]').doesNotExist();
         assert.deepEqual(this.preference.read('demo').widths, {});
+    });
+
+    test('a headless pane renders its body without a header', async function (assert) {
+        await render(hbs`
+          <AppUi::SplitView @storageKey="demo" as |split|>
+            <split.pane @key="paper" @label="Paper" @side={{false}} @headless={{true}}>
+              <:tools><button type="button" data-test-tool>Add</button></:tools>
+              <:body><p data-test-paper-body>Paper</p></:body>
+            </split.pane>
+            <split.pane @key="details" @label="Details"><:body>Details</:body></split.pane>
+          </AppUi::SplitView>
+        `);
+
+        assert.dom('[data-test-split-head="paper"]').doesNotExist();
+        assert.dom('[data-test-split-pane="paper"] [data-test-split-title]').doesNotExist();
+        assert.dom('[data-test-split-expand="paper"]').doesNotExist('no expand of its own');
+        assert.dom('[data-test-tool]').doesNotExist();
+        assert.dom('[data-test-split-body="paper"] [data-test-paper-body]').exists('the body keeps its own scroll area');
+        assert.dom('[data-test-split-pane="paper"]').hasAttribute('aria-label', 'Paper');
+        assert.dom('[data-test-split-head="details"]').exists('other panes keep their heads');
+        assert.dom('[data-test-split-expand="details"]').exists();
     });
 
     test('the phone back button reports the pane, and showPane chooses the pane phones show', async function (assert) {
@@ -261,6 +295,20 @@ module('Integration | Component | app-ui/split-view', function (hooks) {
             `);
             await click('[data-test-split-collapse="list"]');
             assert.deepEqual(shown, ['thread']);
+        });
+
+        test('a headless pane keeps its header for the back button, and only then', async function (assert) {
+            await render(hbs`
+              <AppUi::SplitView @storageKey="demo" as |split|>
+                <split.pane @key="list" @label="Threads" @headless={{true}}><:body>List</:body></split.pane>
+                <split.pane @key="thread" @label="Thread" @side={{false}} @headless={{true}}><:body>Thread</:body></split.pane>
+              </AppUi::SplitView>
+            `);
+            assert.dom('[data-test-split-head="list"]').doesNotExist('the first pane has no back button, so no header');
+            assert.dom('[data-test-split-head="thread"]').exists();
+
+            await click('[data-test-split-back="thread"]');
+            assert.dom('[data-test-split-pane="list"]').hasClass('is-active', 'phones still switch panes');
         });
 
         test('the collapse button is hidden without a main pane', async function (assert) {

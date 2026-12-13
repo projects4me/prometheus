@@ -49,7 +49,7 @@
             </nav>
           </:body>
         </split.pane>
-        <split.pane @key="doc" @label={{t "views.app.docs.title"}} @icon="file-text-o" @side={{false}} data-docs-doc-pane>
+        <split.pane @key="doc" @label={{or this.activeDocTitle (t "views.app.docs.title")}} @icon="file-text-o" @side={{false}} data-docs-doc-pane>
           <:body>
             <div class="docs-detail">
               {{outlet}}

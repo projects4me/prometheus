@@ -15,7 +15,8 @@ import { htmlSafe } from '@ember/template';
  *
  * Arguments: `@key` (unique in the split view), `@label`, `@icon`, `@count`, `@side` (false for the main pane),
  * `@width` / `@minWidth` / `@maxWidth` (px), `@collapsible`, `@expandable`, `@hideOnPhone`, `@edge` (`left` or
- * `right` of the main pane; by default from the order of the panes).
+ * `right` of the main pane; by default from the order of the panes), `@headless` (no header, for a pane whose layout
+ * already has a head that names it; phones still show the back button).
  *
  * @class AppUiSplitViewPaneComponent
  * @namespace Prometheus.Components
@@ -176,6 +177,33 @@ export default class AppUiSplitViewPaneComponent extends Component {
      */
     get expandable() {
         return this.args.expandable !== false;
+    }
+
+    /**
+     * Whether the pane renders without its header (`@headless`). Only for a pane whose layout already has another
+     * head, for example a split view inside the pane of an outer one: the pane then has no title, tools, expand or
+     * collapse of its own. The body keeps its own scroll.
+     *
+     * @property headless
+     * @type Boolean
+     * @for AppUiSplitViewPaneComponent
+     * @public
+     */
+    get headless() {
+        return this.args.headless === true;
+    }
+
+    /**
+     * Whether the header renders: always, except for a headless pane, which still gets it on a phone when it has a
+     * back button, so phones can switch panes.
+     *
+     * @property hasHead
+     * @type Boolean
+     * @for AppUiSplitViewPaneComponent
+     * @public
+     */
+    get hasHead() {
+        return !this.headless || (this.splitView.isPhone && this.hasBack);
     }
 
     /**

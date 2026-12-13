@@ -20,6 +20,7 @@ Feature: Docs | Pages list
     Then The docs are listed in the order "Newest doc, Middle doc, Older doc"
     And The Pages pane counts 3 docs
     And The Docs index asks the user to pick a doc
+    And The doc pane's head says Docs
 
   Scenario: Searching filters the list by title
 

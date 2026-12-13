@@ -30,7 +30,7 @@ The image shows, top to bottom: Live: collapse with ‹, expand with ⤢, restor
 | `@storageKey` **NEW** | remembers widths, collapsed panes and preset per user, per page | `route name` |
 | `@onLayoutChange` **NEW** | action(layout) | — |
 
-Options marked **NEW** were added by this component's Phase 4 issue (aprom-5149), except `@presets`. The component also takes `@flush`, `@phonePane`, `@onPhoneBack` and `@onPhoneShow`, and each pane `@side`, `@hideOnPhone` and `@edge` (see the [pattern](../patterns/split-view.md) and the ui-docs page).
+Options marked **NEW** were added by this component's Phase 4 issue (aprom-5149), except `@presets`. The component also takes `@flush`, `@phonePane`, `@onPhoneBack` and `@onPhoneShow`, and each pane `@side`, `@hideOnPhone`, `@edge` and `@headless` (see the [pattern](../patterns/split-view.md) and the ui-docs page).
 
 ## Blocks
 
@@ -50,4 +50,5 @@ Options marked **NEW** were added by this component's Phase 4 issue (aprom-5149)
 - The divider is a real control: arrows resize by 16px, Home/End go to the min/max width, Enter collapses, double-click resets.
 - Expanding a pane is temporary: Restore or Esc brings back the layout as it was.
 - Nothing changes the layout on its own. A new plan suggests Review plan; it never switches for you (principle 1).
+- A pane is `@headless` (no header, so no title, tools, expand or collapse of its own) only when its layout already has a head that names it: a split view nested in an outer pane, like the Docs paper pane under the doc pane's head. Phones still show its header when it has a back button, so pane switching keeps working.
 - The layout is remembered per user and per page in the browser first. Syncing it to the account is a Gaia contract change, done later.

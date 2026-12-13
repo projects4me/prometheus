@@ -177,6 +177,23 @@ export default class AppProjectDocsController extends Controller {
     }
 
     /**
+     * The title of the doc that is open, for the doc pane's head; null on the index and AI usage pages, or while the
+     * doc isn't loaded. The loaded doc records are the ones the doc page edits, so a rename shows at once.
+     *
+     * @property activeDocTitle
+     * @type String
+     * @readOnly
+     */
+    get activeDocTitle() {
+        let id = this.activeDocId;
+        if (!id) {
+            return null;
+        }
+        let doc = this.docs.find((candidate) => String(candidate.id) === String(id)) ?? this.store.peekRecord('doc', id);
+        return doc?.title || null;
+    }
+
+    /**
      * Loads the docs of the project again. Also the entry point for the issues that change docs.
      *
      * @method reload

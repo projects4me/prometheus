@@ -148,6 +148,11 @@ export const when = function () {
 export const then = function () {
     return [
         {
+            "The doc pane's head says Docs": (assert) => async function () {
+                assert.dom('[data-test-split-head="doc"] [data-test-split-title]').hasText('Docs');
+            }
+        },
+        {
             "The docs are listed in the order \"$titles\"": (assert) => async function (titles) {
                 assert.deepEqual(listedTitles(), titles.split(',').map(title => title.trim()), 'docs order');
             }

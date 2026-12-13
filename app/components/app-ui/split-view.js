@@ -319,7 +319,8 @@ export default class AppUiSplitViewComponent extends Component {
     }
 
     /**
-     * The key of the expanded pane, when it is rendered and the window isn't a phone's; otherwise null.
+     * The key of the expanded pane, when it is rendered and the window isn't a phone's; otherwise null. A headless
+     * pane is never expanded: it has no Restore button, so a layout saved before the pane became headless is ignored.
      *
      * @property expandedKey
      * @type String
@@ -328,7 +329,7 @@ export default class AppUiSplitViewComponent extends Component {
      */
     get expandedKey() {
         let key = this.layout.expanded;
-        return !this.isPhone && key && this.paneList.some((pane) => pane.key === key) ? key : null;
+        return !this.isPhone && key && this.paneList.some((pane) => pane.key === key && !pane.headless) ? key : null;
     }
 
     /**
