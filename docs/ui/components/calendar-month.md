@@ -56,6 +56,7 @@ logic is shared with the time grid in `app/utils/calendar/event-drag.js`.
 ## Rules
 
 - Bars use the status tokens only and always carry text; the status is also in the tooltip.
+- Today's whole cell has the `--p4m-color-brand-subtle` background and a bold number, with no circle; a drop target keeps its brand outline on top.
 - The grid is one tab stop (`role="grid"`, `aria-label` the month); arrow keys move between days, Enter or Space opens a day's
   panel or selects an empty day. Bars repeat the day panel and are hidden from assistive technology.
 - The panel is the page's (aprom-5574): `day` and `issue` are URL params of the calendar, so a reload or a shared link reopens

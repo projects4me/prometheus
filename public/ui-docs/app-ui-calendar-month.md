@@ -1,6 +1,6 @@
 ## Overview
 
-`AppUi::Calendar::Month` draws the month view of the calendar (`docs/ui/screens/issues/calendar.md`): seven equal columns, Monday first, a header row and six week rows. Days outside the month are faint and today's number sits in the accent circle.
+`AppUi::Calendar::Month` draws the month view of the calendar (`docs/ui/screens/issues/calendar.md`): seven equal columns, Monday first, a header row and six week rows. Days outside the month are faint and today's cell has the brand-subtle background.
 
 - **Bars**: an issue is a bar from its start to its end day, "#N subject" in its status tint. A bar that crosses a week ends flat at the row's edge and continues on the next row. A milestone shows on its due day as "<name> due" in the feedback tint. Text cuts off with "…"; the tooltip has the full text, the status, the assignee, the milestone and the dates (the status is never colour alone). Bars that span two days or more show the assignee's avatar.
 - **Lanes**: each week row gives every event a lane, the lowest free on all its days, so a bar keeps its lane across the row (`utils/calendar/month-layout.js`). A day shows three lanes; when it has more events, the third lane holds **"+N more"**, a link-style button that calls `@onOpenDay`, which opens `AppUi::Calendar::DayPanel` with every event of the day.
@@ -13,7 +13,7 @@ Data in, events out: the component never loads anything. The page maps its issue
 | Argument | Type | Default | Meaning |
 |---|---|---|---|
 | @date | String | today | Any day of the month to show, `YYYY-MM-DD` |
-| @today | String | the viewer's today | Today, for the accent circle and the first tab stop |
+| @today | String | the viewer's today | Today, for the brand-subtle cell and the first tab stop |
 | @events | Array | `[]` | The events of `utils/calendar/events.js`, in date order |
 
 ## Events

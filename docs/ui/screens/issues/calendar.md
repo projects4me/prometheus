@@ -43,7 +43,7 @@ projects of the workspace next to this one.
       `aria-pressed`). Below 1180px a "Calendars" button (`AppUi::Button` default `sm`) joins this row.
    3. **Month grid** (`role="grid"`, `aria-label` = the month): seven equal columns, Monday first, a header row
       Mon … Sun (12px, muted, centred), six week rows, each day cell at least 118px high. The day number sits top
-      left (12px, tabular figures); days outside the month are faint; today's number is in an accent circle.
+      left (12px, tabular figures); days outside the month are faint; today's cell has the brand-subtle background.
       **Built (aprom-5252):** each day's total (issues + milestones; an issue counts on every day it spans) sits top
       right of the number row (muted caption, tabular figures), clear of the + and in the day's aria-label; the toolbar
       shows "612 issues · 4 milestones" after Today in every view.
@@ -59,7 +59,7 @@ projects of the workspace next to this one.
       Week has seven day columns, Day has one wide column. Issues sit as blocks at their **planned hours** from
       `utils/gantt/schedule.js` (the schedule the Gantt shows); an issue over several days has one block per day, on
       the hours planned for that day. An **all-day row** above the grid holds milestone due dates and the issues the
-      schedule can't place. Today's column is tinted (accent via `color-mix`). The + of Month sits in each day's
+      schedule can't place. Today's header and column have the brand-subtle background. The + of Month sits in each day's
       all-day cell. Each day header shows the day's total after the date, as Month does.
       **Overflow (aprom-5545):** an overlapping group takes at most three columns in Week (two blocks, then a "+N"
       chip over the group's hours) and in Day as many as keep a block at least `--p4m-space-100` wide. The blocks
