@@ -40,6 +40,14 @@ module('Unit | Utility | page-frame', function () {
         assert.strictEqual(pageWidth('app.project.issue.page'), 'wide');
         assert.strictEqual(pageWidth('app.role.index'), 'wide');
         assert.strictEqual(pageWidth('app.role.page'), 'wide');
+        assert.strictEqual(pageWidth('app.workspace.index'), 'wide');
+        assert.strictEqual(pageWidth('app.workspace.settings'), 'wide');
+        assert.strictEqual(pageWidth('app.workspace.settings.index'), 'wide');
+        assert.strictEqual(pageWidth('app.workspace.settings.projects'), 'wide');
+        assert.strictEqual(pageWidth('app.workspace.settings.environment'), 'wide');
+        assert.strictEqual(pageWidth('app.workspace.settings.agents'), 'wide');
+        assert.strictEqual(pageWidth('app.workspace.settings.delete'), 'wide');
+        assert.strictEqual(pageWidth('app.workspaces.index'), 'default');
         assert.strictEqual(pageWidth('app.project.issue.create'), 'default');
         assert.strictEqual(pageWidth('app.project.issue.edit'), 'default');
         assert.strictEqual(pageWidth('app.project.boarding'), 'default');
