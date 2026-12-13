@@ -120,6 +120,12 @@ module('Integration | Component | app-ui/split-view', function (hooks) {
         assert.strictEqual(this.layouts[this.layouts.length - 1].expanded, null);
     });
 
+    test('the divider shows a grip that screen readers skip', async function (assert) {
+        await render(THREE_PANES);
+
+        assert.dom('[data-test-split-handle="list"] .app-ui-icon').hasAttribute('aria-hidden', 'true');
+    });
+
     test('the divider resizes with the keyboard and resets on double-click', async function (assert) {
         await render(THREE_PANES);
 

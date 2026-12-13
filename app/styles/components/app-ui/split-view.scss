@@ -137,27 +137,36 @@
 
 .app-ui-split-view__handle {
   position: relative;
+  display: flex;
   flex: 0 0 var(--p4m-space-8);
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  border-right: var(--p4m-border-width-1) solid var(--p4m-color-border);
+  border-left: var(--p4m-border-width-1) solid var(--p4m-color-border);
+  background: var(--p4m-color-surface-muted);
+  color: var(--p4m-color-text-muted);
+  font-size: var(--p4m-font-size-xs);
   cursor: col-resize;
   touch-action: none;
+  user-select: none;
+  transition: background-color var(--p4m-duration-fast) var(--p4m-ease-in-out), border-color var(--p4m-duration-fast) var(--p4m-ease-in-out);
 
-  &::before {
-    content: "";
-    position: absolute;
-    inset: 0 auto 0 50%;
-    width: var(--p4m-border-width-1);
-    background: var(--p4m-color-border);
-  }
-
-  &:hover::before,
-  &.is-active::before,
-  &:focus-visible::before {
-    width: var(--p4m-border-width-2);
-    background: var(--p4m-color-brand);
+  &:hover,
+  &.is-active,
+  &:focus-visible {
+    border-color: var(--p4m-color-brand);
+    background: color-mix(in srgb, var(--p4m-color-brand) 12%, transparent);
+    color: var(--p4m-color-brand);
   }
 
   &:focus-visible {
-    outline: none;
+    outline: var(--p4m-border-width-2) solid var(--p4m-color-brand);
+    outline-offset: calc(var(--p4m-border-width-2) * -1);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
   }
 }
 
