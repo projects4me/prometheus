@@ -3,6 +3,9 @@
 .developer {
   // The stand-in page the quick view floats over or docks into
   .issue-quick-view-demo-stage {
+    // The quick view floats in the stage, not below the app header
+    --app-ui-side-panel-inset-block-start: 0;
+
     position: relative;
     display: flex;
     height: 640px;

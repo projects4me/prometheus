@@ -55,6 +55,11 @@ export const when = function () {
             }
         },
         {
+            'User opens the first issue of the calendar day panel': () => async function () {
+                await click('[data-test-day-panel-select]');
+            }
+        },
+        {
             'User closes the calendar day panel': () => async function () {
                 await click('[data-test-day-panel-close]');
             }
@@ -128,6 +133,32 @@ export const then = function () {
             'The issue list search is empty': (assert) => async function () {
                 assert.strictEqual(document.querySelector('[data-ez-query-text]')?.textContent ?? '', '');
                 assert.notOk(decodeURIComponent(currentURL()).includes('Issue.startDate'), currentURL());
+            }
+        },
+        {
+            'The "$hook" button is clickable below the app header': (assert) => async function (hook) {
+                let button = document.querySelector(`[data-test-${hook}]`);
+                assert.ok(button, `[data-test-${hook}] is on the page`);
+                // The test runner scales #ember-testing, a containing block and stacking context of its own; the app
+                // root is the body in production, so take that away while checking what the point hits.
+                let roots = [document.querySelector('#ember-testing'), document.querySelector('#ember-testing-container')];
+                roots.forEach((root) => assert.ok(root, 'the test runner root is on the page'));
+                let saved = roots.map((root) => [root.style.cssText, root.scrollTop, root.scrollLeft]);
+                let scroll = [window.scrollX, window.scrollY];
+                try {
+                    roots.forEach((root) => {
+                        Object.assign(root.style, { transform: 'none', zoom: '1', position: 'static', zIndex: 'auto', overflow: 'visible' });
+                    });
+                    document.querySelector('.app-layouts-application-wrapper').scrollIntoView();
+                    let rect = button.getBoundingClientRect();
+                    let hit = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2);
+                    assert.ok(hit && button.contains(hit), `the button is hit, got ${hit && hit.outerHTML.slice(0, 120)}`);
+                } finally {
+                    roots.forEach((root, index) => {
+                        [root.style.cssText, root.scrollTop, root.scrollLeft] = saved[index];
+                    });
+                    window.scrollTo(...scroll);
+                }
             }
         },
         {

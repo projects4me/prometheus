@@ -3,6 +3,9 @@
 .developer {
   // The stand-in page the panel floats over or docks into
   .side-panel-demo-stage {
+    // The panel floats in the stage, not below the app header
+    --app-ui-side-panel-inset-block-start: 0;
+
     position: relative;
     display: flex;
     height: 480px;

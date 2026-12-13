@@ -201,8 +201,10 @@ Cards are flat (border, no shadow).
 The existing tokens, in this order: `--p4m-z-sticky` (sticky headers, form action bars) → `--p4m-z-dropdown`
 (selects, header menus) → `--p4m-z-dropdown-menu` (`AppUi::Dropdown` menus, above sticky bars) →
 `--p4m-z-drawer` (phone sidebar, docked panels) → `--p4m-z-modal-backdrop` /
-`--p4m-z-modal` → `--p4m-z-toast` (toasts, banners) → `--p4m-z-tooltip`. The floating quick view sits at
-`--p4m-z-drawer`. Never a raw number.
+`--p4m-z-modal` → `--p4m-z-dropdown-raised` (the floating side panel: quick view, calendar day panel) →
+`--p4m-z-toast` (toasts, banners) → `--p4m-z-tooltip`. The floating side panel starts below the app header (its inset,
+not its layer) and sits above the page's toolbars and search menus; `AppUi::Modal` is a native `<dialog>` in the top
+layer, so modals still cover it. Never a raw number.
 
 ### 4.8 Sizes and breakpoints
 
