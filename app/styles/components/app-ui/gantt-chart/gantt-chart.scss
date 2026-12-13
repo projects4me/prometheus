@@ -23,6 +23,9 @@
 }
 
 .gantt-container {
+  // The quick view floats in this box, which already starts below the app header (AppUi::SidePanel)
+  --app-ui-side-panel-inset-block-start: 0;
+
   position: relative;
   display: flex;
   flex: 1;

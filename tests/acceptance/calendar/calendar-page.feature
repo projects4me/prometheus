@@ -63,3 +63,14 @@ Feature: Calendar | the page with its toolbar, search and views
     When User closes the calendar day panel
     Then The calendar day panel is closed
     And The calendar url does not have "day="
+
+  Scenario: The day panel and the quick view opened from it start below the app header
+
+    Given The calendar has the issue "Day one" on 2026-12-02 to 2026-12-03
+    And The calendar has the issue "Day two" on 2026-12-01 to 2026-12-02
+    When User navigates to app/project/project_1/calendar?date=2026-12-02
+    And User opens the panel of the calendar day 2026-12-02
+    Then The "day-panel-close" button is clickable below the app header
+    When User opens the first issue of the calendar day panel
+    Then The "issue-quick-view-back" button is clickable below the app header
+    And The "issue-quick-view-close" button is clickable below the app header

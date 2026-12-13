@@ -35,14 +35,17 @@ on pin), `<:above>` (optional, above the header), `<:body>` (scrolls), `<:footer
 
 | Layout | When | Look |
 |---|---|---|
-| floating | over 860px, not pinned | 440px over the right side of the caller's container, `--p4m-shadow-2`, `--p4m-z-drawer`; nothing moves |
+| floating | over 860px, not pinned | 440px over the right side of the caller's container, starting below the app header, `--p4m-shadow-2`, `--p4m-z-dropdown-raised` (above the page's search bars); nothing moves |
 | pinned | over 860px, pinned | a 440px column of the caller's flex row; the page reflows |
 | sheet | 860px and below | at the end of the body: the peek bar above the phone tab bar, then a full-screen sheet (`--p4m-z-modal`) |
 
 ## Rules
 
-- The caller's container is `position: relative` (floating) and a flex row (pinned). A page with the fixed app header
-  moves `.app-ui-side-panel--floating` below it in its page stylesheet.
+- The floating panel always starts below the fixed app header (`--p4m-shell-header-height` from the top of its
+  containing block, the app wrapper on a page with no positioned container). A caller whose `position: relative`
+  container already starts below the header (the Gantt's `.gantt-container`, Component Library stages) sets
+  `--app-ui-side-panel-inset-block-start: 0` on it. Pages never move the panel in their own stylesheet (aprom-5659).
+- For the pinned column the caller's container is a flex row.
 - Esc closes unless a field took it; in the sheet, close and Esc go back to the peek bar.
 - Focus moves in on open (the caller puts `{{autofocus}}` on its title) and back to the opener on close.
 - One overlay at a time (principle 4): don't open a modal over a floating side panel's own content without closing it.

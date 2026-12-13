@@ -26,8 +26,9 @@ underneath, so open-in-new-tab works.
 The surface below (floating, pinned, peek and sheet, Esc, focus and the remembered pin) is
 [`AppUi::SidePanel`](../components/side-panel.md); the quick view draws the content inside it.
 
-- **Desktop and tablet (>860px): floating.** A 440px panel over the right side of the content, below the header,
-  full height, `--p4m-shadow-2`, at `--p4m-z-drawer`. Nothing on the page moves (principle 1).
+- **Desktop and tablet (>860px): floating.** A 440px panel over the right side of the content, starting below the header,
+  full height, `--p4m-shadow-2`, at `--p4m-z-dropdown-raised` (above the page's search bars). Nothing on the page
+  moves (principle 1).
 - **Pinned.** The pin button docks it as a column: the content area gets a 440px right margin and the page reflows.
   The choice is remembered per user in the browser.
 - **Phone (≤860px): peek, then sheet.** Selecting shows a peek bar at the bottom (status, number, subject, assignee,

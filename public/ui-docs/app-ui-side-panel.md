@@ -6,7 +6,8 @@
 today, the calendar's day list next. It owns the surface and its behaviour; the caller draws what is in it.
 
 - **Layout**: over 860px it floats over the right side of the caller's container (440px, `--p4m-shadow-2`,
-  `--p4m-z-drawer`), so nothing on the page moves. Pinned, it docks as a column of the caller's flex row and the page
+  `--p4m-z-dropdown-raised`, above the page's search bars), starting below the fixed app header, so nothing on the page
+  moves. Pinned, it docks as a column of the caller's flex row and the page
   reflows. Up to 860px (`viewport.isTablet`) it renders at the end of the body: a peek bar at the bottom first, then a
   full-screen sheet; × in the sheet goes back to the bar. With `@peek={{false}}` the sheet opens at once.
 - **Pin**: the header block's `togglePin` docks or floats it and keeps the choice in the browser under `@pinKey`, so
@@ -14,9 +15,11 @@ today, the calendar's day list next. It owns the surface and its behaviour; the 
 - **Keyboard and focus**: focus moves into the panel on open (put `{{autofocus}}` on the title) and back to the
   element that had it on close. Esc closes (or goes back to the peek bar) unless focus is in a field; every other key
   goes to `@onKeydown`.
-- **Container**: the caller's container needs `position: relative` for the floating panel, and to be a flex row for
-  the pinned column. Pages that put it under the fixed app header move `.app-ui-side-panel--floating` down in their
-  page stylesheet (`pages/board/board.scss`, `pages/issue/list.scss`).
+- **Container**: the floating panel is positioned against its nearest positioned ancestor, the app wrapper on a page
+  that has none, and starts `--p4m-shell-header-height` below its top so the fixed app header never covers it. A
+  caller whose own `position: relative` container already starts below the header (the Gantt's `.gantt-container`, a
+  Component Library stage) sets `--app-ui-side-panel-inset-block-start: 0` on that container. No page stylesheet
+  moves the panel. For the pinned column the container is a flex row.
 
 ## Arguments
 
