@@ -91,7 +91,18 @@ export function outputPoint(node, index) {
 }
 
 /**
- * The SVG path of an edge between two points, a curve that leaves to the right and arrives from the left
+ * The distance an edge keeps running straight out of a port and into a port before it turns
+ *
+ * @property EDGE_STUB
+ * @type Number
+ * @public
+ */
+export const EDGE_STUB = 20;
+
+/**
+ * The SVG path of an edge between two points, drawn with horizontal and vertical segments only. It leaves to
+ * the right and arrives from the left, turning half way. When the target is behind the source the edge runs
+ * on past the source, goes vertically between the two rows and comes back, around the nodes
  *
  * @method edgePath
  * @param {Object} from x and y
@@ -100,8 +111,16 @@ export function outputPoint(node, index) {
  * @public
  */
 export function edgePath(from, to) {
-    let bend = Math.max(40, Math.abs(to.x - from.x) / 2);
-    return `M ${from.x} ${from.y} C ${from.x + bend} ${from.y}, ${to.x - bend} ${to.y}, ${to.x} ${to.y}`;
+    let start = `M ${from.x} ${from.y}`;
+    if (to.x - from.x >= 2 * EDGE_STUB) {
+        let midX = (from.x + to.x) / 2;
+        return `${start} H ${midX} V ${to.y} H ${to.x}`;
+    }
+    let outX = from.x + EDGE_STUB;
+    let inX = to.x - EDGE_STUB;
+    let rowsOverlap = Math.abs(to.y - from.y) < nodeHeight(1);
+    let midY = rowsOverlap ? Math.max(from.y, to.y) + nodeHeight(1) / 2 + EDGE_STUB : (from.y + to.y) / 2;
+    return `${start} H ${outX} V ${midY} H ${inX} V ${to.y} H ${to.x}`;
 }
 
 /**
