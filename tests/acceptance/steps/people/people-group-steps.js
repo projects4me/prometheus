@@ -2,6 +2,7 @@ import { click, fillIn, currentURL, waitUntil } from '@ember/test-helpers';
 import { Response } from 'miragejs';
 import steps from '../steps';
 import { chooseOption } from 'prometheus/tests/helpers/select';
+import { waitForModalClosed } from '../common-steps/modal-steps';
 
 const MODAL = '.threads-new-group-modal';
 
@@ -74,7 +75,7 @@ export const then = function () {
         },
         {
             "The group $name is open": (assert) => async function (name) {
-                await waitUntil(() => !document.querySelector(MODAL));
+                await waitForModalClosed(MODAL);
                 let room = server.schema.chatrooms.findBy({ subject: name });
                 assert.ok(currentURL().includes(`/people/${room.id}`), 'thread route');
                 assert.equal(document.querySelector('[data-people-thread-name]')?.textContent.trim(), name, 'head name');

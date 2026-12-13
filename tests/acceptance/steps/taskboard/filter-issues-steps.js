@@ -2,6 +2,7 @@ import { click, currentURL, fillIn, focus, getContext, settled, waitUntil } from
 import Sortable from 'sortablejs';
 import steps from '../steps';
 import { runSearch } from '../ez-search-run';
+import { waitForModalClosed } from '../common-steps/modal-steps';
 
 const SEARCH = '[data-milestones-taskboard-search]';
 const INPUT = `${SEARCH} [data-field="ez-search-input"] input, ${SEARCH} input[data-field="ez-search-input"]`;
@@ -89,7 +90,7 @@ export const then = function () {
         },
         {
             'The board Filter modal and its backdrop are gone': (assert) => async function () {
-                await waitUntil(() => !document.querySelector('dialog.app-ui-modal'));
+                await waitForModalClosed('dialog.app-ui-modal');
                 assert.dom('dialog.app-ui-modal').doesNotExist();
             }
         },

@@ -1,5 +1,6 @@
 import { click, fillIn, settled, waitUntil } from '@ember/test-helpers';
 import steps from '../steps';
+import { waitForModalClosed } from '../common-steps/modal-steps';
 
 const TABLE = '[data-services-table]';
 
@@ -72,7 +73,7 @@ export const when = function () {
                 await click(findByAttr('data-request', name).querySelector('[data-btn="approve-request"]'));
                 assert.ok(document.querySelector('dialog.app-ui-modal [data-request-confirm] [data-request-code]'), 'confirmation shows the code');
                 await click('dialog.app-ui-modal [data-btn="cancel"]');
-                await waitUntil(() => !document.querySelector('dialog.app-ui-modal'), { timeout: 3000 });
+                await waitForModalClosed('dialog.app-ui-modal');
                 await settled();
             }
         },
@@ -91,7 +92,7 @@ export const when = function () {
                 assert.ok(document.querySelector('dialog.app-ui-modal [data-request-confirm]'), 'confirmation is open');
                 await click('dialog.app-ui-modal [data-btn="save"]');
                 await settled();
-                await waitUntil(() => !document.querySelector('dialog.app-ui-modal'), { timeout: 3000 });
+                await waitForModalClosed('dialog.app-ui-modal');
             }
         },
         {
@@ -104,7 +105,7 @@ export const when = function () {
         {
             "User closes the created token": (assert) => async function () {
                 await click('dialog.app-ui-modal [data-btn="cancel"]');
-                await waitUntil(() => !document.querySelector('[data-token-created]'), { timeout: 3000 });
+                await waitForModalClosed('[data-token-created]');
                 await settled();
             }
         },
@@ -121,7 +122,7 @@ export const when = function () {
                 assert.ok(document.querySelector('dialog.app-ui-modal [data-services-confirm]'), 'confirmation is open');
                 await click('dialog.app-ui-modal [data-btn="cancel"]');
                 await settled();
-                await waitUntil(() => !document.querySelector('dialog.app-ui-modal'), { timeout: 3000 });
+                await waitForModalClosed('dialog.app-ui-modal');
             }
         },
         {
@@ -131,7 +132,7 @@ export const when = function () {
                 assert.ok(document.querySelector('dialog.app-ui-modal [data-services-confirm]'), 'confirmation is open');
                 await click('dialog.app-ui-modal [data-btn="save"]');
                 await settled();
-                await waitUntil(() => !document.querySelector('dialog.app-ui-modal'), { timeout: 3000 });
+                await waitForModalClosed('dialog.app-ui-modal');
             }
         }
     ];
