@@ -8,6 +8,7 @@ export default Factory.extend({
 	dateModified() {
 		return date.modifiedDate(1, 4);
 	},
+	workspaceId: null,
 	name: 'Agent Achilles',
 	purpose: 'Implements Projects4Me issues end to end',
 	rolePrompt: '# You are an agent\n\nImplement the issue.',

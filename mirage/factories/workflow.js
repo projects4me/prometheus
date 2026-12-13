@@ -1,6 +1,7 @@
 import { Factory } from 'miragejs';
 
 export default Factory.extend({
+    workspaceId: null,
     name(i) {
         return `Workflow ${i + 1}`;
     },
