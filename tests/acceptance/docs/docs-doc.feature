@@ -81,6 +81,16 @@ Feature: Docs | Read-only doc page
     Then The doc page shows the content "One."
     And The docs list is the same element as before
 
+  Scenario: A link to another doc in the content opens that doc without reloading the page
+
+    Given A doc "Second doc" with the content "<p>Two.</p>" and no tags
+    And A doc "First doc" linking to the doc "Second doc"
+    When User opens the doc titled "First doc"
+    And User remembers the docs list element
+    And User clicks the link in the doc body
+    Then The doc page shows the content "Two."
+    And The docs list is the same element as before
+
   Scenario: A doc has one head with its title above the toolbar, and its expand works
 
     Given A doc "Bulk API decisions" with the content "<p>Decided.</p>" and no tags

@@ -11,6 +11,7 @@ import { suggestionExtensions } from 'prometheus/utils/docs/suggestion-extension
 import { diagramExtensions } from 'prometheus/utils/docs/diagram-view';
 import { ImplicitAccept } from 'prometheus/utils/docs/implicit-accept';
 import { ReviewNoteDecorations } from 'prometheus/utils/docs/note-decorations';
+import { withAppLinks } from 'prometheus/utils/docs/editor-links';
 
 /**
  * Whether a transaction came from the Y.Doc (a remote change, or the content
@@ -64,7 +65,8 @@ export const BlockIdNormalizer = Extension.create({
  * on the doc's Y.Doc (editor fragment `EDITOR_FIELD`; Collaboration owns undo,
  * the schema has history off), the block id normalize step, how edits meet Clio's suggestions (implicit
  * accept, locked delete and streaming suggestions), the markers of Clio's open review notes and the diagram block's
- * view (drawn from its Mermaid source, with the source to edit).
+ * view (drawn from its Mermaid source, with the source to edit). Links are drawn for the app (`withAppLinks`): internal ones
+ * without a new-tab target, so `{{modify-links}}` routes them.
  *
  * @method docEditorExtensions
  * @param {Y.Doc} ydoc The doc's Y.Doc, synced by the collab provider
@@ -76,7 +78,7 @@ export const BlockIdNormalizer = Extension.create({
  */
 export function docEditorExtensions(ydoc, suggestions, notes = {}, diagrams = {}) {
   return [
-    ...diagramExtensions(suggestionExtensions(editorExtensions(), suggestions), {
+    ...diagramExtensions(suggestionExtensions(withAppLinks(editorExtensions()), suggestions), {
       intl: suggestions.intl,
       ...diagrams,
     }),

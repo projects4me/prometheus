@@ -8,7 +8,7 @@
     {{t (concat "views.app.activity." @activity.type)}}
     {{t (concat "global.module.singular." @activity.relatedTo)}}
   </h3>
-  <div class="app-ui-timeline__body" data-activity="description">
+  <div class="app-ui-timeline__body" data-activity="description" {{modify-links @activity.description}}>
     <AppUi::TagParser @content={{@activity.description}} @context={{@activity.context}} />
   </div>
 </div>
