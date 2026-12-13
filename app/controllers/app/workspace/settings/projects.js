@@ -5,21 +5,19 @@
 import { tracked } from '@glimmer/tracking';
 import { action } from '@ember/object';
 import { service } from '@ember/service';
-import AppWorkspacesCreateController from 'prometheus/controllers/app/workspaces/create';
+import AppController from 'prometheus/controllers/app';
 
 /**
- * The controller of the Projects tab of the workspace Settings, it saves the workspace details and pages the member
- * projects. The create controller's validations and Gaia error handling are reused.
+ * The controller of the Projects and members tab of the workspace pages, it pages the projects and the members.
  *
  * @class WorkspaceSettingsProjectsController
  * @namespace Prometheus.Controllers
  * @module App.Workspace
- * @extends AppWorkspacesCreateController
+ * @extends AppController
  */
-export default class WorkspaceSettingsProjectsController extends AppWorkspacesCreateController {
-    layoutName = 'edit';
-
+export default class WorkspaceSettingsProjectsController extends AppController {
     @service intl;
+    @service router;
 
     queryParams = ['page', 'sort', 'order', 'memberPage', 'memberOrder'];
 
@@ -318,18 +316,5 @@ export default class WorkspaceSettingsProjectsController extends AppWorkspacesCr
     @action
     changeOffset(offset) {
         this.page = Math.floor(offset / this.pageSize) + 1;
-    }
-
-    /**
-     * Goes back to the Overview of the workspace, dropping the unsaved changes
-     *
-     * @method afterCancel
-     * @param {Workspace} model
-     * @protected
-     */
-    afterCancel(model) {
-        let shortCode = model.shortCode;
-        model.rollbackAttributes();
-        this.router.transitionTo('app.workspace', shortCode);
     }
 }

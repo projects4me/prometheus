@@ -76,7 +76,7 @@ Feature: Workspace | read-only Overview
     Then The workspace page header links to workspace ENG
     And The workspace breadcrumb ends with "ENG"
     And The workspace facts show 2 projects
-    And The workspace has a Settings button and no delete button
+    And The workspace has the tab bar with Settings as a tab and no delete button
 
   Scenario: The Projects table shows the five columns
 
@@ -111,7 +111,7 @@ Feature: Workspace | read-only Overview
     And Workspace ENG exists with 2 projects
     And Workspace ENG has environment facts with runtime "Talos" online
     When User navigates to app/workspace/ENG
-    Then The workspace header shows 14 cross-project links, 3 blocking, and "Talos online" with a green dot
+    Then The workspace header shows 14 cross-project links, 3 blocking
     And The Environment box shows runtime "Talos" with a green dot, 2 runs, "5 (3 project, 2 workspace)" repositories, 4 agents, 6 tool servers and 7 skills
     And The Environment box links Agents to the agents list
 
@@ -123,8 +123,7 @@ Feature: Workspace | read-only Overview
     And Workspace ENG exists with 2 projects
     And Workspace ENG has environment facts with runtime "Talos" offline
     When User navigates to app/workspace/ENG
-    Then The workspace header shows "Talos offline" with a grey dot
-    And The Environment box shows runtime "Talos" with a grey dot
+    Then The Environment box shows runtime "Talos" with a grey dot
 
   Scenario: A workspace without a runtime
 
@@ -133,7 +132,7 @@ Feature: Workspace | read-only Overview
     And User_1 is logged in
     And Workspace ENG exists with 2 projects
     When User navigates to app/workspace/ENG
-    Then The workspace header shows "No runtime bound"
+    Then The Environment box shows no runtime
 
 
   Scenario: Adding a project to the workspace shows up in the Workspace Activities timeline

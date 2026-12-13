@@ -14,6 +14,6 @@ import App from 'prometheus/routes/app';
  */
 export default class AppWorkspacesEditRoute extends App {
     redirect(model, transition) {
-        this.router.replaceWith('app.workspace.settings', transition.to.params.shortcode);
+        this.router.replaceWith('app.workspace.settings.delete', transition.to.params.shortcode);
     }
 }

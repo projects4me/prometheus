@@ -1,19 +1,34 @@
-<AccessControl @aclContext="workspace.delete">
-  <AppUi::Box @variant="danger" class="workspace-settings-delete">
-    <:header>
-      <h3>{{t "views.app.workspace.delete.title"}}</h3>
-    </:header>
-    <:body>
-      {{#if this.hasProjects}}
-        <p class="workspace-settings__muted" data-delete-blocked>{{t "views.app.workspace.delete.hasProjects"}}</p>
-        <AppUi::Button @variant="danger" disabled data-btn="delete">{{t "global.form.delete"}}</AppUi::Button>
-      {{else}}
-        <p>{{t "views.app.workspace.delete.warning" name=this.model.name}}</p>
-        <AppUi::Button @variant="danger" @onClick={{this.openDelete}} data-btn="delete">{{t "global.form.delete"}}</AppUi::Button>
-      {{/if}}
-    </:body>
-  </AppUi::Box>
-</AccessControl>
+<div class="workspace-settings__column">
+  <AccessControl @aclContext="workspace.update">
+    <Workspace::DetailsForm
+      @model={{this.model}}
+      @message={{this.message}}
+      @validateField={{this.validateField}}
+      @usersList={{this.usersList}}
+      @selectRelated={{fn this.selectRelated this.model 'managerId'}}
+      @aclContext="workspace.update"
+      @onSave={{fn this.save "workspaceCreate"}}
+      @onCancel={{this.cancel}}
+    />
+  </AccessControl>
+
+  <AccessControl @aclContext="workspace.delete">
+    <AppUi::Box @variant="danger" class="workspace-settings-delete">
+      <:header>
+        {{t "views.app.workspace.delete.title"}}
+      </:header>
+      <:body>
+        {{#if this.hasProjects}}
+          <p class="workspace-settings__muted" data-delete-blocked>{{t "views.app.workspace.delete.hasProjects"}}</p>
+          <AppUi::Button @variant="danger" disabled data-btn="delete">{{t "global.form.delete"}}</AppUi::Button>
+        {{else}}
+          <p>{{t "views.app.workspace.delete.warning" name=this.model.name}}</p>
+          <AppUi::Button @variant="danger" @onClick={{this.openDelete}} data-btn="delete">{{t "global.form.delete"}}</AppUi::Button>
+        {{/if}}
+      </:body>
+    </AppUi::Box>
+  </AccessControl>
+</div>
 
 {{#if this.confirmingDelete}}
   <AppUi::Modal

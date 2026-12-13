@@ -6,18 +6,20 @@ import { tracked } from '@glimmer/tracking';
 import { action } from '@ember/object';
 import { service } from '@ember/service';
 import { isDestroying, isDestroyed } from '@ember/destroyable';
-import AppController from 'prometheus/controllers/app';
+import AppWorkspacesCreateController from 'prometheus/controllers/app/workspaces/create';
 
 /**
- * The controller of the Delete tab of the workspace Settings: deletes an empty workspace after confirmation.
+ * The controller of the Settings tab of the workspace pages: saves the workspace details (the create controller's
+ * validations and Gaia error handling are reused) and deletes an empty workspace after confirmation.
  *
  * @class WorkspaceSettingsDeleteController
  * @namespace Prometheus.Controllers
  * @module App.Workspace
- * @extends AppController
+ * @extends AppWorkspacesCreateController
  */
-export default class WorkspaceSettingsDeleteController extends AppController {
-    @service router;
+export default class WorkspaceSettingsDeleteController extends AppWorkspacesCreateController {
+    layoutName = 'edit';
+
     @service intl;
 
     /**
@@ -97,5 +99,18 @@ export default class WorkspaceSettingsDeleteController extends AppController {
         this.confirmingDelete = false;
         this.router.transitionTo('app.workspaces');
         return true;
+    }
+
+    /**
+     * Goes back to the Overview of the workspace, dropping the unsaved changes
+     *
+     * @method afterCancel
+     * @param {Workspace} model
+     * @protected
+     */
+    afterCancel(model) {
+        let shortCode = model.shortCode;
+        model.rollbackAttributes();
+        this.router.transitionTo('app.workspace', shortCode);
     }
 }

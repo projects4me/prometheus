@@ -165,13 +165,12 @@ export default function (assert) {
             assert.equal(workspace.name, name, 'name stored');
         })
         .then('The workspace settings show the tabs "$tabs"',function (tabs) {
-            let shown = [...document.querySelectorAll('.workspace-settings [data-tab]')].map((tab) => tab.dataset.tab);
-            assert.deepEqual(shown, tabs.split(', '), 'the four tabs are shown');
+            let shown = [...document.querySelectorAll('.workspace-head [data-tab]')].map((tab) => tab.dataset.tab);
+            assert.deepEqual(shown, tabs.split(', '), 'the five tabs are shown');
         })
         .then('The workspace settings Projects tab is open', function () {
-            assert.dom('.workspace-settings [data-tab="projects"]').exists();
-            assert.dom('.workspace-settings [data-tab="projects"][aria-selected="true"]').exists('Projects tab is active');
-            assert.dom('.workspace-details-form').exists('details form is shown');
+            assert.dom('.workspace-head [data-tab="projects"]').exists();
+            assert.dom('.workspace-head [data-tab="projects"][aria-selected="true"]').exists('Projects tab is active');
         })
         .given('Service client "$name" of kind runtime exists with status "$status"', async function (name, status) {
             server.create('serviceclient', { name, kind: 'runtime', status });

@@ -1,0 +1,41 @@
+<div class="workspace-head" data-test-workspace-head ...attributes>
+  <AppUi::PageHead @title={{@workspace.name}} @backRoute="app.workspaces.index">
+    <:meta>
+      {{t "views.app.workspace.detail.label"}} &middot; <span class="workspace-shortcode">({{@workspace.shortCode}})</span>
+    </:meta>
+  </AppUi::PageHead>
+
+  <AccessControl @aclContext="workspace.read">
+    <div class="workspace-head__summary" data-test-workspace-summary>
+      <div class="workspace-head__manager workspace-manager">
+        <AppUi::UserChip @user={{@workspace.manager}} @size="l" @linked={{true}} />
+        <span class="workspace-head__muted">{{t "views.app.workspace.detail.manager"}}</span>
+      </div>
+      <dl class="workspace-head__facts workspace-facts">
+        <div>
+          <dt>{{t "views.app.workspace.detail.projects"}}</dt>
+          <dd class="workspace-project-count">{{@workspace.projectCount}}</dd>
+        </div>
+        <div>
+          <dt>{{t "views.app.workspace.detail.members"}}</dt>
+          <dd class="workspace-member-count">{{@workspace.memberCount}}</dd>
+        </div>
+        <div>
+          <dt>{{t "views.app.workspace.detail.crossProjectLinks"}}</dt>
+          <dd class="workspace-cross-project-links">
+            <span data-test-cross-project-links>{{@workspace.crossProjectLinkCount}}</span>
+            <span class="workspace-head__muted" data-test-cross-project-blocking>{{t "views.app.workspace.detail.blocking" count=@workspace.crossProjectBlockingCount}}</span>
+          </dd>
+        </div>
+      </dl>
+    </div>
+  </AccessControl>
+
+  <AppUi::Tabs @active={{this.activeTab}} @onChange={{this.openTab}} data-test-workspace-tabs>
+    <:tabs as |tabs|>
+      {{#each this.tabs as |tab|}}
+        <tabs.tab @name={{tab.name}} data-tab={{tab.name}}>{{t (concat "views.app.workspace.settings.tabs." tab.name)}}</tabs.tab>
+      {{/each}}
+    </:tabs>
+  </AppUi::Tabs>
+</div>
