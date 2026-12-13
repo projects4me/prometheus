@@ -5,6 +5,11 @@ import getValueFromQuery from "../helpers/get-value-from-query";
 export function register(server, ctx) {
     server.get('/project', (schema, request) => {
         let model = schema.projects.all();
+        let containsIds = (request.queryParams.query || '').match(/Project\.id CONTAINS ((?:'[^']*',?)+)/);
+        if (containsIds) {
+            let ids = containsIds[1].split(',').map((id) => id.replace(/'/g, ''));
+            return schema.projects.where((project) => ids.includes(String(project.id)));
+        }
         //check if queryParams have a query object or not
         let projectQuery = request.queryParams.query;
         if (projectQuery && projectQuery.includes('Project.workspaceId')) {

@@ -27,11 +27,6 @@
       "count": 4
     }
   },
-  "app/components/agent/workflows.js": {
-    "no-unused-vars": {
-      "count": 1
-    }
-  },
   "app/components/app-ui/accordion.js": {
     "ember/no-incorrect-calls-with-inline-anonymous-functions": {
       "count": 1
