@@ -114,6 +114,21 @@ module('Integration | Component | app-ui/editor', function (hooks) {
             assert.dom('.te-toolbar-section').isVisible();
         });
 
+        test('a click at the bottom of the empty box focuses the editable element', async function (assert) {
+            await render(hbs`<AppUi::Editor @minLines={{3}} @maxLines={{9}} @value="" />`);
+            const box = document.querySelector('.app-ui-editor-box');
+            const rect = box.querySelector('.te-ww-container > .te-editor').getBoundingClientRect();
+            const hit = document.elementFromPoint(rect.left + rect.width / 2, rect.bottom - 4);
+            await click(hit);
+            assert.ok(document.activeElement.closest('.te-ww-container [contenteditable="true"]'), 'the editable element has focus');
+        });
+
+        test('compact: a click in the box beside the controls focuses the editable element', async function (assert) {
+            await render(hbs`<AppUi::Editor @compact={{true}} @value=""><:actions><button type="button">Send</button></:actions></AppUi::Editor>`);
+            await click('.app-ui-editor-box');
+            assert.ok(document.activeElement.closest('.te-ww-container [contenteditable="true"]'), 'the editable element has focus');
+        });
+
         test('odd values are clamped and compact wins', async function (assert) {
             await render(hbs`<AppUi::Editor @minLines={{-2}} @maxLines={{1}} @value="" />`);
             assert.dom('[data-app-ui-editor]').hasAttribute('style', /min-lines: 1; --app-ui-editor-max-lines: 1/);

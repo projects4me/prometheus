@@ -134,6 +134,9 @@
     font-size: var(--p4m-font-size-md);
     line-height: var(--p4m-line-height-1-5);
 
+    min-height: calc(var(--app-ui-editor-min-lines, 1) * var(--app-ui-editor-compact-line) + 2 * var(--p4m-space-8));
+    box-sizing: border-box;
+
     p {
       margin: 0;
     }

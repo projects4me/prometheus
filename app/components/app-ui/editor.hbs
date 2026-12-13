@@ -13,7 +13,9 @@
     {{#if @readonly}}
       <div class="app-ui-editor-viewer" data-app-ui-editor-viewer {{render-markdown @value}}></div>
     {{else}}
-      <div class="app-ui-editor-box" inert={{@disabled}}>
+      {{! template-lint-disable no-invalid-interactive }}
+      <div class="app-ui-editor-box" inert={{@disabled}} {{on "click" this.focusEditor}}>
+        {{! template-lint-enable no-invalid-interactive }}
         <AppUi::ToastUi
           @value={{@value}}
           @usersList={{@usersList}}

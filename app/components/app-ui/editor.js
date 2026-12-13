@@ -138,4 +138,38 @@ export default class AppUiEditorComponent extends Component {
     toggleToolbar() {
         this.toolbarOpen = !this.toolbarOpen;
     }
+
+    /**
+     * A click in the empty area of the box (below the first line, beside the compact controls) puts the caret at
+     * the end of the editor. Clicks on the editable area, the toolbar, the mode tabs, popups and the controls keep
+     * their own behaviour.
+     *
+     * @method focusEditor
+     * @param {MouseEvent} event
+     */
+    @action
+    focusEditor(event) {
+        const target = event.target;
+        if (this.args.disabled || event.detail > 1 || !target.isConnected || !window.getSelection().isCollapsed || target.closest('.ProseMirror, [contenteditable="true"], .CodeMirror, button, a, input, textarea, select, .te-toolbar-section, .te-mode-switch-section, .tui-popup-wrapper, [data-app-ui-editor-controls]')) {
+            return;
+        }
+        const box = event.currentTarget;
+        const markdown = box.querySelector('.te-md-container .CodeMirror');
+        if (markdown && markdown.offsetParent !== null && markdown.CodeMirror) {
+            markdown.CodeMirror.focus();
+            markdown.CodeMirror.execCommand('goDocEnd');
+            return;
+        }
+        const editable = box.querySelector('.te-ww-container [contenteditable="true"]');
+        if (!editable) {
+            return;
+        }
+        editable.focus();
+        const range = document.createRange();
+        range.selectNodeContents(editable);
+        range.collapse(false);
+        const selection = window.getSelection();
+        selection.removeAllRanges();
+        selection.addRange(range);
+    }
 }
