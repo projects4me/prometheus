@@ -13,7 +13,7 @@ Feature: Calendar | other projects of the workspace as shared calendars
 
   Scenario: Ticking a project shows its issues faint, the tick survives a reload and unticking drops them
 
-    When User navigates to app/project/project_1/calendar?date=2026-12-02
+    When User navigates to app/project/project_1/calendar?date=2026-12-02&view=month
     Then No calendar issues were requested for "AGAIA"
     And No calendar issues were requested for "AH"
     And The calendar does not show "Gaia sync"
@@ -29,13 +29,13 @@ Feature: Calendar | other projects of the workspace as shared calendars
 
   Scenario: A shared issue opens its own issue page
 
-    When User navigates to app/project/project_1/calendar?also=AGAIA&date=2026-12-02
+    When User navigates to app/project/project_1/calendar?also=AGAIA&date=2026-12-02&view=month
     And User clicks the shared calendar issue "Gaia sync"
     Then The url is the issue page of project "AGAIA"
 
   Scenario: A project the user can't read shows an error in the list only
 
-    When User navigates to app/project/project_1/calendar?also=AGAIA%2CSECRET&date=2026-12-02
+    When User navigates to app/project/project_1/calendar?also=AGAIA%2CSECRET&date=2026-12-02&view=month
     Then The shared calendar "SECRET" shows an error
     And The calendar shows the shared issue "Gaia sync"
     And The calendar is still shown

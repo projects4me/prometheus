@@ -10,7 +10,7 @@ Feature: Calendar | drag an issue to another day
 
   Scenario: Dropping an issue on another day shifts both dates and saves them
 
-    When User navigates to app/project/project_1/calendar?date=2026-12-02
+    When User navigates to app/project/project_1/calendar?date=2026-12-02&view=month
     And User drags the calendar issue "Plan the launch" to 2026-12-09
     Then The calendar issue "Plan the launch" is on 2026-12-09
     And The calendar issue "Plan the launch" spans 2 days
@@ -20,7 +20,7 @@ Feature: Calendar | drag an issue to another day
   Scenario: A failed save puts the issue back on its dates
 
     Given Gaia refuses to save issues
-    When User navigates to app/project/project_1/calendar?date=2026-12-02
+    When User navigates to app/project/project_1/calendar?date=2026-12-02&view=month
     And User drags the calendar issue "Plan the launch" to 2026-12-09
     Then The calendar issue "Plan the launch" is on 2026-12-02
     And The calendar issue "Plan the launch" spans 2 days

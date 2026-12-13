@@ -132,7 +132,7 @@ event bar have no component today (see New).
 
 ## Interactions
 - **URL state** (`UrlState`): `?view=day|week|month&date=YYYY-MM-DD` (plus `also=` above). `date` is any day inside
-  the visible range (default today; default view `month`). Back and refresh return to it.
+  the visible range (default today; default view `week`). Back and refresh return to it.
 - ‹ / › move by a month, a week or a day; Today jumps to today and focuses today's cell. Switching view keeps `date`.
 - **Click (desktop) or tap (phone) an issue of this project:** opens `Issue::EditSheet`: start and end date with
   shift buttons (−1 / +1 day, and a shift-both pair), status, assignee, milestone, an optional comment (saved as a
@@ -161,7 +161,7 @@ event bar have no component today (see New).
 - **Saving (edit, drag):** the event shows a pending state; a failure restores it and shows an error toast.
 
 ## Phone and tablet
-- **≤860px:** the grid is hidden and the agenda list shows instead (same data, same order); drag is off and a tap
+- **≤860px:** the grid is hidden and the agenda list shows the month instead, whatever the view (same data, same order); drag is off and a tap
   opens the edit sheet. The toolbar wraps: navigation and Today on the first row, Day/Week/Month and Calendars on the
   second; the search band is a row above.
 - **<1180px:** the side list moves into the "Calendars" sheet.

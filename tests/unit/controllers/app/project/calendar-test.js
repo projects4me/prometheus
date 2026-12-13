@@ -83,16 +83,25 @@ module('Unit | Controller | app/project/calendar', function (hooks) {
 		assert.strictEqual(this.controller.editIssue, null, 'no edit sheet');
 	});
 
-	test('no params show the month of today', function (assert) {
-		assert.strictEqual(this.controller.activeView, 'month');
+	test('no params show the week of today', function (assert) {
+		assert.strictEqual(this.controller.activeView, 'week');
 		assert.strictEqual(this.controller.activeDate, today());
 		this.controller.view = 'year';
 		this.controller.date = 'not-a-date';
-		assert.strictEqual(this.controller.activeView, 'month', 'an unknown view is the month');
+		assert.strictEqual(this.controller.activeView, 'week', 'an unknown view is the week');
 		assert.strictEqual(this.controller.activeDate, today(), 'a bad date is today');
 	});
 
+	test('the agenda layouts list a month whatever the view param is', function (assert) {
+		Object.defineProperty(this.controller, 'viewport', { value: { isPhone: true, isTablet: false }, configurable: true });
+		assert.strictEqual(this.controller.activeView, 'month', 'no view param');
+		this.controller.view = 'week';
+		this.controller.date = '2026-12-02';
+		assert.strictEqual(this.controller.range.first, '2026-11-30', 'the month grid range, not the week');
+	});
+
 	test('changing the view or the date re-queries', async function (assert) {
+		this.controller.view = 'month';
 		this.controller.date = '2026-11-15';
 		await this.controller.load();
 		assert.strictEqual(this.queries.length, 2);
@@ -109,6 +118,7 @@ module('Unit | Controller | app/project/calendar', function (hooks) {
 	});
 
 	test('a date in the same range does not re-query; a new search does', async function (assert) {
+		this.controller.view = 'month';
 		this.controller.date = '2026-11-15';
 		await this.controller.load();
 		this.controller.setDate('2026-11-20');

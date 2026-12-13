@@ -264,12 +264,16 @@ export default class AppProjectCalendarController extends ProjectRelated {
     }
 
     /**
-     * The view the page shows: the one in the URL when it is valid, otherwise `month`.
+     * The view the page shows: the one in the URL when it is valid, otherwise `week`. The agenda
+     * (phone and tablet) lists a whole month, so there it is always `month`.
      *
      * @property activeView
      * @type String
      */
     get activeView() {
+        if (this.useAgenda) {
+            return 'month';
+        }
         return normalizeView(this.urlState.values.view);
     }
 
