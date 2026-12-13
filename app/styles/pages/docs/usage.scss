@@ -50,10 +50,19 @@
   }
 
   .docs-usage__filters {
-    align-items: flex-end;
+    // The four controls are 36px: the fields and the segmented options read these two tokens.
+    --p4m-tap: 3.6rem;
+    --p4m-tap-sm: 3.6rem;
+    align-items: flex-start;
     display: flex;
     flex-wrap: wrap;
     gap: var(--p4m-space-12);
+  }
+
+  // The bordered segmented control adds its 1px border to the option height; take it off to reach 36px, also
+  // below the tablet breakpoint where the options are 44px.
+  .docs-usage__filters .app-ui-segmented__option {
+    min-height: calc(var(--p4m-tap-sm) - 2px);
   }
 
   .docs-usage__tiles {

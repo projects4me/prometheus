@@ -5,6 +5,7 @@
   "description": "A switch between two or more options as a bordered radiogroup row; an option with a route renders as a link.",
   "arguments": {
     "options": { "type": "array", "required": true, "description": "Objects with value, label, optional icon and optional route" },
+    "label": { "type": "string", "required": false, "description": "Text of a field label row above the control, linked to the radiogroup with aria-labelledby" },
     "value": { "type": "string", "required": false, "description": "The value of the selected option" }
   },
   "events": {

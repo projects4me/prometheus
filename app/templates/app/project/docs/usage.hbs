@@ -14,7 +14,7 @@
   <div class="docs-usage__filters" data-test-docs-usage-filters>
     <FormFields::FieldDate @data-field="docs-usage-from" @label={{t "views.app.docs.usage.from"}} @value={{this.fromDay}} @update={{this.setFrom}} @message={{this.rangeMessage}} />
     <FormFields::FieldDate @data-field="docs-usage-to" @label={{t "views.app.docs.usage.to"}} @value={{this.toDay}} @update={{this.setTo}} />
-    <AppUi::Segmented @options={{this.kindOptions}} @value={{this.activeKind}} @onChange={{this.setKind}} aria-label={{t "views.app.docs.usage.kind.label"}} data-test-docs-usage-kind />
+    <AppUi::Segmented @options={{this.kindOptions}} @value={{this.activeKind}} @onChange={{this.setKind}} @label={{t "views.app.docs.usage.kind.label"}} data-test-docs-usage-kind />
     <FormFields::FieldRelate
       @data-field="docs-usage-doc"
       @label={{t "views.app.docs.usage.page"}}

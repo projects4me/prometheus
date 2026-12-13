@@ -150,6 +150,23 @@ export const then = function () {
             }
         },
         {
+            "The AI usage filters line up": (assert) => async function () {
+                const root = `${PAGE} [data-test-docs-usage-filters]`;
+                const top = (selector) => document.querySelector(`${root} ${selector}`).getBoundingClientRect().top;
+                const labels = ['.field-date__label', '[data-test-segmented-label]', '.field-select__label']
+                    .map(top);
+                assert.ok(Math.max(...labels) - Math.min(...labels) < 1, `the label rows share one top: ${labels}`);
+                const controls = ['.field-date__input', '[data-test-segmented]', '.field-select__control']
+                    .map(top);
+                assert.ok(Math.max(...controls) - Math.min(...controls) < 1, `the controls share one top: ${controls}`);
+                const heights = ['.field-date__input', '[data-test-segmented]', '.field-select__control']
+                    .map((selector) => document.querySelector(`${root} ${selector}`).offsetHeight);
+                // 3.6rem: 36px where the root font size is 10px (offsetHeight ignores the test container scale)
+                const expected = 3.6 * parseFloat(getComputedStyle(document.documentElement).fontSize);
+                heights.forEach((height) => assert.ok(Math.abs(height - expected) < 1, `a control is 3.6rem high: ${heights}`));
+            }
+        },
+        {
             "The AI usage shows the empty state": (assert) => async function () {
                 assert.dom('[data-test-docs-usage-empty]').exists();
             }

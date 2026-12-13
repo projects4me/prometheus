@@ -61,4 +61,23 @@ module('Integration | Component | app-ui/segmented', function (hooks) {
 		await triggerKeyEvent('[data-segmented-value="project"]', 'keydown', 'ArrowRight', { altKey: true });
 		assert.strictEqual(this.value, 'project');
 	});
+
+	test('@label renders a label row linked to the radiogroup', async function (assert) {
+		await render(hbs`<AppUi::Segmented @label="Kind" @options={{this.options}} @value={{this.value}} @onChange={{this.onChange}} />`);
+		const labelId = this.element.querySelector('[data-test-segmented-label]').id;
+		assert.ok(labelId, 'the label has an id');
+		assert.dom('[data-test-segmented-label]').hasText('Kind');
+		assert.dom('[data-test-segmented]').hasAttribute('aria-labelledby', labelId);
+	});
+
+	test('without @label there is no label row', async function (assert) {
+		await render(template);
+		assert.dom('[data-test-segmented-label]').doesNotExist();
+		assert.dom('[data-test-segmented]').doesNotHaveAttribute('aria-labelledby');
+	});
+
+	test('@label keeps the passed attributes on the radiogroup', async function (assert) {
+		await render(hbs`<AppUi::Segmented @label="Kind" @options={{this.options}} @value={{this.value}} @onChange={{this.onChange}} data-test-x />`);
+		assert.dom('[role="radiogroup"][data-test-x]').exists();
+	});
 });

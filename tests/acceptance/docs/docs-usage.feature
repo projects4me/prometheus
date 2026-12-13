@@ -19,6 +19,12 @@ Feature: Docs | AI usage
     And The AI usage tile "optouts" shows "1" and "1 paused now"
     And The AI usage table lists "Release plan, Onboarding, Total"
 
+  Scenario: The filter controls and their labels line up
+
+    Given A doc "Release plan" without content
+    When User opens the AI usage of the project for December
+    Then The AI usage filters line up
+
   Scenario: Switching to Unprompted changes the numbers
 
     Given A doc "Release plan" without content

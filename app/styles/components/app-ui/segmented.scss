@@ -59,3 +59,20 @@
     }
   }
 }
+
+// A segmented control with @label: the label row of the form fields (small, medium weight, text colour, 4px
+// below) above the control, so it lines up with FormFields::FieldDate and FieldRelate in a row.
+.app-ui-segmented-field {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+
+  .app-ui-segmented-field__label {
+    margin-bottom: var(--p4m-space-4);
+    font-size: var(--p4m-font-size-small);
+    font-weight: var(--p4m-font-weight-medium);
+    color: var(--p4m-color-text);
+    overflow-wrap: anywhere;
+  }
+}
