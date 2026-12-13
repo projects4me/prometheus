@@ -80,3 +80,14 @@ Feature: Docs | Read-only doc page
     And User clicks the doc "First doc" in the list
     Then The doc page shows the content "One."
     And The docs list is the same element as before
+
+  Scenario: A doc has one head with its title above the toolbar, and its expand works
+
+    Given A doc "Bulk API decisions" with the content "<p>Decided.</p>" and no tags
+    When User opens that doc
+    Then The doc pane's head shows "Bulk API decisions"
+    And The paper has no head of its own and one expand
+    When User expands the doc pane
+    Then The doc pane is expanded
+    When User restores the doc pane
+    Then The doc pane is not expanded

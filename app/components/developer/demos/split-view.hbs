@@ -18,7 +18,7 @@
               </ul>
             </:body>
           </split.pane>
-          <split.pane @key="thread" @label="Release checklist" @icon="comment-o" @side={{false}}>
+          <split.pane @key="thread" @label="Release checklist" @icon="comment-o" @side={{false}} @headless={{this.headless}}>
             <:body>
               <p class="developer-split-view-demo__text">{{this.body}}</p>
             </:body>
@@ -39,6 +39,7 @@
     <FormFields::FieldCheckbox @label="Count badge" @checked={{this.withCount}} @select={{fn this.toggle "withCount"}} data-control-count />
     <FormFields::FieldCheckbox @label="Long label" @checked={{this.longLabel}} @select={{fn this.toggle "longLabel"}} data-control-long-label />
     <FormFields::FieldCheckbox @label="Flush (no border)" @checked={{this.flush}} @select={{fn this.toggle "flush"}} data-control-flush />
+    <FormFields::FieldCheckbox @label="Headless main pane" @checked={{this.headless}} @select={{fn this.toggle "headless"}} data-control-headless />
     <p class="developer-muted">Collapse, expand and drag the dividers; the layout is kept in this browser. Reset forgets it.</p>
   </:controls>
   <:docs>

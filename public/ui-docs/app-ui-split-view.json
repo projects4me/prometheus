@@ -24,7 +24,7 @@
   },
   "blocks": {
     "default": {
-      "description": "The panes, left to right, as split.pane with @key, @label, @icon, @count, @side (false for the one main pane), @width / @minWidth / @maxWidth, @collapsible, @expandable, @hideOnPhone and @edge, and the blocks tools (in the pane header) and body (the pane's scrolling content)",
+      "description": "The panes, left to right, as split.pane with @key, @label, @icon, @count, @side (false for the one main pane), @width / @minWidth / @maxWidth, @collapsible, @expandable, @hideOnPhone, @edge and @headless (no header, for a pane whose layout already has a head; phones keep its back button), and the blocks tools (in the pane header) and body (the pane's scrolling content)",
       "yields": [{ "name": "split", "type": "object", "description": "Holds pane (the contextual pane component), showPane(key) to show a pane on phones, restore() and the current layout" }]
     }
   },

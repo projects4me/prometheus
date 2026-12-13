@@ -206,6 +206,18 @@ function pushDocEvent(owner, ctx, eventName, docId) {
 export const when = function () {
     return [
         {
+            "User expands the doc pane": (assert) => async function () {
+                await click('[data-test-split-expand="doc"]');
+                assert.ok(true, 'User expands the doc pane');
+            }
+        },
+        {
+            "User restores the doc pane": (assert) => async function () {
+                await click('[data-test-split-restore="doc"]');
+                assert.ok(true, 'User restores the doc pane');
+            }
+        },
+        {
             "Another user creates the doc \"$title\"": (assert, ctx) => async function (title) {
                 let doc = server.create('doc', { projectId: ctx.get('currentProject').id, title, modifiedUserName: 'Jane Writer', dateModified: '2030-01-01 10:00:00' });
                 pushDocEvent(this.owner, ctx, 'doc.created', doc.id);
@@ -448,6 +460,34 @@ export const when = function () {
 
 export const then = function () {
     return [
+        {
+            "The doc pane's head shows \"$title\"": (assert) => async function (title) {
+                assert.dom('[data-test-split-head="doc"] [data-test-split-title]').hasText(title);
+            }
+        },
+        {
+            "The paper has no head of its own and one expand": (assert) => async function () {
+                assert.dom('[data-test-split-head="paper"]').doesNotExist('the paper pane is headless');
+                assert.dom('[data-test-split-pane="doc"] [data-test-split-head]').exists({ count: 1 }, 'one head above the paper');
+                assert.dom('[data-test-split-pane="doc"] [data-test-split-expand]').exists({ count: 1 }, 'no second expand');
+                assert.dom('[data-test-split-expand="doc"]').exists();
+                assert.dom('[data-test-docs-toolbar]').exists('the toolbar stays');
+            }
+        },
+        {
+            "The doc pane is expanded": (assert) => async function () {
+                assert.dom('[data-test-split-pane="doc"]').hasClass('is-expanded');
+                assert.dom('[data-test-split-pane="tree"]').hasClass('is-collapsed');
+                assert.dom('[data-test-split-restore="doc"]').exists();
+            }
+        },
+        {
+            "The doc pane is not expanded": (assert) => async function () {
+                assert.dom('[data-test-split-pane="doc"]').doesNotHaveClass('is-expanded');
+                assert.dom('[data-test-split-pane="tree"]').doesNotHaveClass('is-collapsed');
+                assert.dom('[data-test-split-expand="doc"]').exists();
+            }
+        },
         {
             "The doc body draws the diagram": (assert) => async function () {
                 await waitFor('[data-test-docs-body] [data-test-docs-diagram-preview] svg');

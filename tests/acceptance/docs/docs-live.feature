@@ -21,6 +21,7 @@ Feature: Docs | Live updates
     When User opens that doc
     And Another user renames the open doc to "Launch plan"
     Then The doc page shows the title "Launch plan"
+    And The doc pane's head shows "Launch plan"
     And The Pages list has a doc "Launch plan"
     And The Pages list has no doc "Release plan"
 

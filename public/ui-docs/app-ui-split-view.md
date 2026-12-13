@@ -32,6 +32,7 @@ Widths, collapsed panes and the expanded pane are kept per user and per page in 
 | @expandable | Boolean | true | The expand button |
 | @hideOnPhone | Boolean | false | Phones never show this pane |
 | @edge | String | from the order | `left` or `right` of the main pane |
+| @headless | Boolean | false | No header (title, tools, expand, collapse); the body keeps its own scroll. Only for a pane whose layout already has a head that names it, such as a split view inside an outer pane (the Docs paper pane). Phones still show the header when the pane has a back button |
 
 ## Blocks
 

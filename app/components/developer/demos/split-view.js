@@ -50,6 +50,7 @@ export default class DeveloperDemosSplitViewComponent extends Component {
     @tracked withCount = true;
     @tracked longLabel = false;
     @tracked flush = false;
+    @tracked headless = false;
 
     /**
      * One number per rendering of the split view; Reset renders a new one so it reads the forgotten layout.
@@ -82,6 +83,7 @@ export default class DeveloperDemosSplitViewComponent extends Component {
         this.withCount = true;
         this.longLabel = false;
         this.flush = false;
+        this.headless = false;
         this.generations = [this.generations[0] + 1];
     }
 }
