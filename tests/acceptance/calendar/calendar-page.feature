@@ -9,7 +9,7 @@ Feature: Calendar | the page with its toolbar, search and views
 
   Scenario: The arrows move the period and the date stays in the url
 
-    When User navigates to app/project/project_1/calendar?date=2026-12-02
+    When User navigates to app/project/project_1/calendar?date=2026-12-02&view=month
     Then The calendar title is "December 2026"
     When User clicks the calendar next button
     Then The calendar title is "January 2027"
@@ -17,25 +17,38 @@ Feature: Calendar | the page with its toolbar, search and views
     When User clicks the calendar previous button
     Then The calendar title is "December 2026"
 
-  Scenario: Switching the view keeps the date and shows the week grid
+  Scenario: With no view in the url the calendar opens on the week
 
     When User navigates to app/project/project_1/calendar?date=2026-12-02
+    Then The calendar view week is selected
+    And The calendar shows the week grid
+
+  Scenario: Switching the view keeps the date and shows the week grid
+
+    When User navigates to app/project/project_1/calendar?date=2026-12-02&view=month
     And User picks the calendar view week
     Then The calendar view week is selected
-    And The calendar url has "view=week"
+    And The calendar url does not have "view="
     And The calendar url has "date=2026-12-02"
     And The calendar shows the week grid
 
-  Scenario: Running a search keeps it in the url and ANDs it into the range query
+  Scenario: Switching back to the month writes the view to the url
 
     When User navigates to app/project/project_1/calendar?date=2026-12-02
+    And User picks the calendar view month
+    Then The calendar view month is selected
+    And The calendar url has "view=month"
+
+  Scenario: Running a search keeps it in the url and ANDs it into the range query
+
+    When User navigates to app/project/project_1/calendar?date=2026-12-02&view=month
     And User types "subject ~ task" in the calendar search bar and presses Enter
     Then The calendar url has "query="
     And The calendar issues were requested with "Issue.subject" and the range
 
   Scenario: A period with nothing scheduled shows the empty note
 
-    When User navigates to app/project/project_1/calendar?date=2026-12-02
+    When User navigates to app/project/project_1/calendar?date=2026-12-02&view=month
     Then The calendar shows the empty note
 
   Scenario: A day's panel opens the issues of that day in the issue list, and Clear removes the filter
@@ -43,7 +56,7 @@ Feature: Calendar | the page with its toolbar, search and views
     Given The calendar has the issue "Day one" on 2026-12-02 to 2026-12-03
     And The calendar has the issue "Day two" on 2026-12-01 to 2026-12-02
     And The calendar has the issue "Other day" on 2026-12-10 to 2026-12-11
-    When User navigates to app/project/project_1/calendar?date=2026-12-02
+    When User navigates to app/project/project_1/calendar?date=2026-12-02&view=month
     And User opens the panel of the calendar day 2026-12-02
     Then The day panel link reads "Open all 2 in Issues"
     When User follows the day panel link to the issue list
@@ -55,7 +68,7 @@ Feature: Calendar | the page with its toolbar, search and views
   Scenario: The day panel is kept in the url, steps to the next day and closes
 
     Given The calendar has the issue "Day one" on 2026-12-02 to 2026-12-03
-    When User navigates to app/project/project_1/calendar?date=2026-12-02&day=2026-12-02
+    When User navigates to app/project/project_1/calendar?date=2026-12-02&day=2026-12-02&view=month
     Then The calendar day panel is open on 2026-12-02
     When User steps the calendar day panel to the next day
     Then The calendar day panel is open on 2026-12-03
@@ -68,7 +81,7 @@ Feature: Calendar | the page with its toolbar, search and views
 
     Given The calendar has the issue "Day one" on 2026-12-02 to 2026-12-03
     And The calendar has the issue "Day two" on 2026-12-01 to 2026-12-02
-    When User navigates to app/project/project_1/calendar?date=2026-12-02
+    When User navigates to app/project/project_1/calendar?date=2026-12-02&view=month
     And User opens the panel of the calendar day 2026-12-02
     Then The "day-panel-close" button is clickable below the app header
     When User opens the first issue of the calendar day panel

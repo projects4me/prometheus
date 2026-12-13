@@ -10,7 +10,7 @@
  */
 
 /**
- * The calendar views, the first being the default.
+ * The calendar views, in the order of the view switcher.
  *
  * @property VIEWS
  * @type Array
@@ -23,7 +23,7 @@ export const VIEWS = Object.freeze(['month', 'week', 'day']);
  * @property DEFAULT_VIEW
  * @type String
  */
-export const DEFAULT_VIEW = 'month';
+export const DEFAULT_VIEW = 'week';
 
 /**
  * Week rows of the month grid, which always shows six weeks so it keeps its height from month to month.

@@ -36,9 +36,9 @@ module('Unit | Utility | calendar/range', function () {
 		assert.deepEqual(visibleRange('day', '2028-02-29'), { view: 'day', date: '2028-02-29', first: '2028-02-29', last: '2028-02-29' });
 	});
 
-	test('an unknown view is the month view', function (assert) {
-		assert.strictEqual(visibleRange('year', '2026-11-15').view, 'month');
-		assert.strictEqual(normalizeView(undefined), 'month');
+	test('an unknown view is the week view', function (assert) {
+		assert.strictEqual(visibleRange('year', '2026-11-15').view, 'week');
+		assert.strictEqual(normalizeView(undefined), 'week');
 		assert.strictEqual(normalizeView('week'), 'week');
 	});
 

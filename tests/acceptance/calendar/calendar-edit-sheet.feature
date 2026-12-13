@@ -10,7 +10,7 @@ Feature: Calendar | an issue opens in the edit sheet
 
   Scenario: Saving the sheet moves the event to its new dates
 
-    When User navigates to app/project/project_1/calendar?date=2026-12-02
+    When User navigates to app/project/project_1/calendar?date=2026-12-02&view=month
     And User clicks the calendar issue "Plan the launch"
     Then The calendar edit sheet is open
     When User shifts the calendar edit sheet by 7
@@ -20,7 +20,7 @@ Feature: Calendar | an issue opens in the edit sheet
 
   Scenario: Cancel leaves the event where it was
 
-    When User navigates to app/project/project_1/calendar?date=2026-12-02
+    When User navigates to app/project/project_1/calendar?date=2026-12-02&view=month
     And User clicks the calendar issue "Plan the launch"
     And User shifts the calendar edit sheet by 7
     And User cancels the calendar edit sheet
