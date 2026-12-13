@@ -87,6 +87,12 @@ export const given = function () {
             }
         },
         {
+            "A second doc \"$title\" with the content \"$html\" and no tags": (assert, ctx) => async function (title, html) {
+                createDoc(ctx, { title, html });
+                assert.ok(true, 'the second doc exists');
+            }
+        },
+        {
             "A doc \"$title\" without content": (assert, ctx) => async function (title) {
                 createDoc(ctx, { title });
                 assert.ok(true, 'the doc exists');
@@ -286,6 +292,27 @@ export const when = function () {
             "User retries loading the versions": (assert) => async function () {
                 await click('[data-test-docs-versions-retry]');
                 assert.ok(true, 'User retries loading the versions');
+            }
+        },
+        {
+            "User opens the doc titled \"$title\"": (assert, ctx) => async function (title) {
+                wideTestContainer();
+                let doc = server.schema.docs.findBy({ title });
+                await visit(`/app/project/${ctx.get('currentProject').shortCode}/docs/${doc.id}`);
+                assert.ok(true, 'User opens the doc');
+            }
+        },
+        {
+            "User remembers the docs list element": (assert, ctx) => async function () {
+                ctx.set('docsListElement', document.querySelector('[data-test-docs-pages]'));
+                assert.ok(ctx.get('docsListElement'), 'the list is rendered');
+            }
+        },
+        {
+            "User clicks the doc \"$title\" in the list": (assert) => async function (title) {
+                let item = [...document.querySelectorAll('[data-test-docs-item]')].find((el) => el.textContent.includes(title));
+                await click(item);
+                assert.ok(true, 'User clicked the doc');
             }
         },
         {
@@ -489,6 +516,11 @@ export const then = function () {
                 assert.dom('[data-test-docs-title]').hasText(title);
                 assert.dom('[data-test-docs-byline]').includesText('Jane Writer');
                 assert.dom('[data-test-docs-byline]').includesText('edited');
+            }
+        },
+        {
+            "The docs list is the same element as before": (assert, ctx) => async function () {
+                assert.strictEqual(document.querySelector('[data-test-docs-pages]'), ctx.get('docsListElement'), 'the list was not re-rendered');
             }
         },
         {

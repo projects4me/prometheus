@@ -1,9 +1,9 @@
 <div class="member-avatars">
   {{#each this.visibleMembers as |member|}}
     {{#if @linkToUser}}
-      <a href="/app/user/{{member.id}}" data-member-link={{member.id}}>
+      <LinkTo @route="app.user.page" @model={{member.id}} data-member-link={{member.id}}>
         <AppUi::Avatar @user={{member}} @size={{this.size}} class="member-avatar" title="" {{tooltip member.name}} />
-      </a>
+      </LinkTo>
     {{else}}
       <AppUi::Avatar @user={{member}} @size={{this.size}} class="member-avatar" title="" {{tooltip member.name}} />
     {{/if}}

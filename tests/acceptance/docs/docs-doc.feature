@@ -68,3 +68,15 @@ Feature: Docs | Read-only doc page
     Then The doc body draws the diagram
     When User opens that doc with that version selected
     Then The version body draws the diagram
+
+  Scenario: Clicking another doc in the list switches the doc without reloading the page
+
+    Given A doc "First doc" with the content "<p>One.</p>" and no tags
+    And A second doc "Second doc" with the content "<p>Two.</p>" and no tags
+    When User opens the doc titled "First doc"
+    And User clicks the doc "Second doc" in the list
+    Then The doc page shows the content "Two."
+    When User remembers the docs list element
+    And User clicks the doc "First doc" in the list
+    Then The doc page shows the content "One."
+    And The docs list is the same element as before

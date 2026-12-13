@@ -7,7 +7,7 @@
     <div class="conversation-ui-comment-frame__header">
       {{#if @userId}}
         <span class="conversation-ui-comment-frame__author">
-          <a class="conversation-ui-comment-frame__name" href="/app/user/{{@userId}}" {{tooltip @userName}}>{{@userName}}</a>
+          <LinkTo @route="app.user.page" @model={{@userId}} class="conversation-ui-comment-frame__name" {{tooltip @userName}}>{{@userName}}</LinkTo>
           <Agent::UserTag @userId={{@userId}} @showSponsor={{true}} />
         </span>
       {{/if}}
