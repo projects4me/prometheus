@@ -22,6 +22,27 @@
     }
 }
 
+// A split view page's wrapper (page head, then the split view) on phones with the tab bar: it fills the window from
+// the header to the tab bar exactly, so the page itself does not scroll, each pane scrolls on its own and a pane's
+// sticky composer (bottom: 0) rests directly on the tab bar. The negative margin takes back the page root's bottom
+// gutter (--p4m-page-gutter-phone, the page root's padding in layout/page-container.scss: keep the two in step); the
+// height leaves out the header, the tab bar, the safe area and the page root's top gutter. dvh follows the mobile
+// browser's toolbars; vh is the fallback. Include in the wrapper rule, after its desktop height.
+@mixin split-page-fill-above-tab-bar {
+    body:has(.app-layouts-phone-tab-bar) & {
+        --split-page-fill-chrome: calc(
+            var(--p4m-shell-header-height) + var(--p4m-shell-tab-bar-height) + env(safe-area-inset-bottom, 0px) +
+                var(--p4m-page-gutter-phone)
+        );
+
+        height: calc(100vh - var(--split-page-fill-chrome));
+        height: calc(100dvh - var(--split-page-fill-chrome));
+        // On very short screens (phone landscape, zoom) the panes keep a usable size and the page scrolls instead.
+        min-height: 24rem;
+        margin-bottom: calc(-1 * var(--p4m-page-gutter-phone));
+    }
+}
+
 // Include only from the modules layer or later (pages, utilities): earlier layers lose to the vendor/legacy .btn
 // border rules, and this mixin carries no !important.
 @mixin button-no-style {
