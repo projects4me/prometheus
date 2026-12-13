@@ -289,7 +289,10 @@ export default class AppProjectPeopleController extends ProjectRelated {
         // the input is bound two-way to `q`, so the value may already be set: load by whether the rooms are loaded
         this.urlState.set({ q: term ?? '' });
         this.activeIndex = 0;
-        if (!this.isSearching) this.searchRoomsLoaded = false;
+        if (!this.isSearching) {
+            this.searchRoomsLoaded = false;
+            this.refreshStaleList();
+        }
         if (this.isSearching && !this.searchRoomsLoaded) {
             this.loadSearchRooms();
         }
@@ -306,6 +309,7 @@ export default class AppProjectPeopleController extends ProjectRelated {
         this.searchRequest++;
         this.searchLoading = false;
         this.activeIndex = 0;
+        this.listStale = false;
     }
 
     /**
@@ -316,6 +320,41 @@ export default class AppProjectPeopleController extends ProjectRelated {
         this.urlState.set({ q: '' });
         this.searchRoomsLoaded = false;
         this.activeIndex = 0;
+        this.refreshStaleList();
+    }
+
+    /**
+     * Rooms created or moved during a search leave the list behind; it is loaded again (page 1) once the search ends
+     *
+     * @property listStale
+     * @type Boolean
+     * @private
+     */
+    listStale = false;
+
+    /**
+     * @method refreshStaleList
+     * @private
+     */
+    refreshStaleList() {
+        if (!this.listStale) return;
+        this.listStale = false;
+        this.page = 1;
+        Promise.resolve(this.peopleList.run({ page: 1 })).catch(() => {
+            // keep the list marked stale so the next end of a search tries again
+            if (!this.isDestroying && !this.isDestroyed) this.listStale = true;
+        });
+    }
+
+    /**
+     * A thread was started from the draft: it shows at the top of the list, also when a search hides the list
+     *
+     * @method roomStarted
+     * @param {Prometheus.Models.Chatroom} room
+     */
+    roomStarted(room) {
+        if (this.isSearching) this.listStale = true;
+        if (this.page === 1) this.peopleList.promote(room);
     }
 
     /**
@@ -484,7 +523,10 @@ export default class AppProjectPeopleController extends ProjectRelated {
         let room = await this.loadRoom(envelope.resource.id, projectId);
         if (!room || this.isDestroying || this.isDestroyed) return;
         this.searchRoomsLoaded = false;
-        if (this.isSearching) this.loadSearchRooms();
+        if (this.isSearching) {
+            this.listStale = true;
+            this.loadSearchRooms();
+        }
         if (this.page === 1 && !this.isSearching) this.peopleList.promote(room);
     }
 
@@ -518,6 +560,7 @@ export default class AppProjectPeopleController extends ProjectRelated {
         if (!room) room = await this.loadRoom(roomId, this.trackedProject.getProjectId());
         if (!room || this.isDestroying || this.isDestroyed) return;
         if (envelope.changes.dateCreated) room.dateModified = envelope.changes.dateCreated;
+        if (this.isSearching) this.listStale = true;
         if (this.page === 1 && !this.isSearching) this.peopleList.promote(room);
     }
 

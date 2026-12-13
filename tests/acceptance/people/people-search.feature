@@ -70,3 +70,18 @@ Feature: Threads | people search
     Then The people search says no one matches
     When User clears the people search
     Then The people list rows are Design team
+
+  Scenario: A thread started from the search is first in the list once the search is cleared
+
+    Given The people threads of the project are
+    -----------------------------------------------------------------------
+    | roomType | name        | dateModified        |
+    | group    | Design team | 2026-10-31 10:00:00 |
+    -----------------------------------------------------------------------
+    And The project members are User_1, User_2
+    When User opens the people threads of the project
+    And User searches the people for User_2
+    And User picks the people search result User_2
+    And User sends the people message First hello
+    And User empties the people search box
+    Then The people list rows are User_2, Design team

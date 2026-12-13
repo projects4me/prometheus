@@ -66,3 +66,16 @@ Feature: Threads | people live updates
     When User opens the people thread User_2
     And A message Ping arrives in the people thread User_2
     Then The people thread messages are Hello there, Ping
+
+  Scenario: A thread created during a search shows after the search is cleared
+
+    Given The people threads of the project are
+    -----------------------------------------------------------------------
+    | roomType | name        | dateModified        |
+    | group    | Design team | 2026-10-31 10:00:00 |
+    -----------------------------------------------------------------------
+    When User opens the people threads of the project
+    And User searches the people for design
+    And Gaia creates the people group Launch crew and sends chatroom.created
+    And User empties the people search box
+    Then The people list rows are Launch crew, Design team
