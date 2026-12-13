@@ -315,6 +315,20 @@ export const when = function () {
             }
         },
         {
+            "A doc \"$title\" linking to the doc \"$other\"": (assert, ctx) => async function (title, other) {
+                let target = server.schema.docs.findBy({ title: other });
+                let href = `/app/project/${ctx.get('currentProject').shortCode}/docs/${target.id}`;
+                createDoc(ctx, { title, html: `<p>See <a href="${href}">${other}</a>.</p>` });
+                assert.ok(true, 'A doc linking to another doc is created');
+            }
+        },
+        {
+            "User clicks the link in the doc body": (assert) => async function () {
+                await click('[data-test-docs-body] a');
+                assert.ok(true, 'User clicked the link');
+            }
+        },
+        {
             "User remembers the docs list element": (assert, ctx) => async function () {
                 ctx.set('docsListElement', document.querySelector('[data-test-docs-pages]'));
                 assert.ok(ctx.get('docsListElement'), 'the list is rendered');

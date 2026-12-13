@@ -327,11 +327,6 @@
       "count": 2
     }
   },
-  "app/controllers/app/user/management.js": {
-    "ember/classic-decorator-no-classic-methods": {
-      "count": 1
-    }
-  },
   "app/controllers/app/user/page.js": {
     "ember/no-computed-properties-in-native-classes": {
       "count": 4
@@ -425,11 +420,6 @@
       "count": 1
     },
     "no-unused-vars": {
-      "count": 1
-    }
-  },
-  "app/modifiers/modify-links.js": {
-    "no-empty": {
       "count": 1
     }
   },
@@ -1027,16 +1017,6 @@
     "ember/no-settled-after-test-helper": {
       "count": 3
     },
-    "no-unused-vars": {
-      "count": 1
-    }
-  },
-  "tests/acceptance/steps/user-management/change-user-account-status-steps.js": {
-    "no-unused-vars": {
-      "count": 1
-    }
-  },
-  "tests/acceptance/steps/user-management/navigate-to-a-user-steps.js": {
     "no-unused-vars": {
       "count": 1
     }
