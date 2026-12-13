@@ -28,15 +28,16 @@
                 <ul class="docs-pages__list">
                   {{#each this.filteredDocs as |doc|}}
                     <li>
-                      <a
-                        href="/app/project/{{this.trackedProject.shortCode}}/docs/{{doc.id}}"
+                      <LinkTo
+                        @route="app.project.docs.doc"
+                        @models={{array this.trackedProject.shortCode doc.id}}
                         class="docs-pages__item {{if (eq doc.id this.activeDocId) 'docs-pages__item--current'}}"
                         aria-current={{if (eq doc.id this.activeDocId) 'page'}}
                         data-test-docs-item={{doc.id}}
                       >
                         <AppUi::Icon @name="file-text-o" class="docs-pages__icon" />
                         <span class="docs-pages__title" {{tooltip doc.title}} data-test-docs-item-title>{{doc.title}}</span>
-                      </a>
+                      </LinkTo>
                     </li>
                   {{/each}}
                 </ul>

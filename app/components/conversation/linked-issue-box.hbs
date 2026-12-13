@@ -3,7 +3,7 @@
   <:body>
     {{#if @issue.issueNumber}}
       <p>
-        <a href="/app/project/{{@issue.projectShortcode}}/issue/{{@issue.issueNumber}}" data-linked-issue-key>#{{@issue.issueNumber}}</a>
+        <LinkTo @route="app.project.issue.page" @models={{array @issue.projectShortcode @issue.issueNumber}} data-linked-issue-key>#{{@issue.issueNumber}}</LinkTo>
         <span data-linked-issue-subject>{{@issue.subject}}</span>
       </p>
       <p>

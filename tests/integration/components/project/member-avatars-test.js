@@ -36,4 +36,12 @@ module('Integration | Component | project/member-avatars', function (hooks) {
             assert.dom('.member-avatars-overflow').hasClass(`member-avatars-overflow-${size}`);
         });
     });
+
+    test('it renders router links to the users when @linkToUser is set', async function (assert) {
+        this.owner.setupRouter();
+        await render(hbs`<Project::MemberAvatars @members={{this.members}} @linkToUser={{true}} />`);
+
+        assert.dom('a[data-member-link="1"]').hasAttribute('href', '/app/user/1');
+        assert.dom('a[data-member-link="1"]').hasClass('ember-view');
+    });
 });

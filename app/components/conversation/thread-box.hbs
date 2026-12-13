@@ -3,7 +3,11 @@
     <div class="thread-box__head">
       <div class="thread-box__meta" data-thread-started>
         {{t "views.app.conversation.thread.startedBy"}}
-        <a href="/app/user/{{@entity.createdBy.id}}">{{@entity.createdBy.name}}</a> · {{format-date-time date=@entity.dateCreated}}
+        {{#if @entity.createdBy.id}}
+          <LinkTo @route="app.user.page" @model={{@entity.createdBy.id}}>{{@entity.createdBy.name}}</LinkTo>
+        {{else}}
+          {{@entity.createdBy.name}}
+        {{/if}} · {{format-date-time date=@entity.dateCreated}}
       </div>
       <div class="thread-box__actions">
         {{#if this.isOwnConversation}}
