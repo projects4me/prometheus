@@ -5,8 +5,8 @@ Feature: App | Document title
     Given There is no pre-existing data
     And default scenario is loaded
     And User_4 is logged in
-    When User navigates to app/user/management
-    Then Browser tab title should contain "User Management"
+    When User navigates to app/user/create
+    Then Browser tab title should contain "Create User"
     And Browser tab title should not contain "PROJECT"
 
   Scenario: Browser tab shows page label with project shortcode on project routes

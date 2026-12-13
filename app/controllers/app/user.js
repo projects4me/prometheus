@@ -12,11 +12,13 @@ import {
     DEFAULT_PAGE, DEFAULT_SORT, DEFAULT_ORDER, DEFAULT_GROUP, PAGE_SIZE, BROWSER_PARAMS
 } from 'prometheus/utils/user/browser-defaults';
 import { buildUserListRequest } from 'prometheus/utils/user/browser-requests';
+import { statusUpdateErrorMessage } from 'prometheus/utils/user/status-update-error';
 
 const SAVED_SEARCH_MESSAGES = 'views.app.issue.list.savedsearch';
 const LIST_ROUTE = 'app.user';
 const INDEX_ROUTE = 'app.user.index';
 const PAGE_ROUTE = 'app.user.page';
+const CREATE_ROUTE = 'app.user.create';
 const STATUS_ORDER = ['active', 'inactive', 'invited', 'disabled'];
 
 /**
@@ -49,8 +51,7 @@ export default class AppUserController extends PrometheusCreateController {
 
     /**
      * The query params of the user browser, all kept without refreshing the route. Their URL names differ from the
-     * ones of the management table below this route (`sort`, `order`, `page`, `query`, `searchId`), because Ember allows
-     * one controller per query param key along the route chain; the follow-up that removes that page can drop the aliases.
+     * plain ones (`sort`, `order`, `page`, `query`, `searchId`) of the lists elsewhere; the old links keep working.
      *
      * @property queryParams
      * @type Array
@@ -219,15 +220,14 @@ export default class AppUserController extends PrometheusCreateController {
     }
 
     /**
-     * Whether the browser is shown: the users index or a user page; the create and management pages below this route
-     * render on their own
+     * Whether the browser is shown: the users index, a user page or the create form, which opens in the detail pane
      *
      * @property isBrowserRoute
      * @type Boolean
      * @public
      */
     get isBrowserRoute() {
-        return [INDEX_ROUTE, PAGE_ROUTE].includes(this.router.currentRouteName);
+        return [INDEX_ROUTE, PAGE_ROUTE, CREATE_ROUTE].includes(this.router.currentRouteName);
     }
 
     /**
@@ -645,7 +645,196 @@ export default class AppUserController extends PrometheusCreateController {
         UrlState.resetController(this);
         this.userList.reset();
         this.selectedUserId = null;
+        this.selectedIds = [];
         this.searchId = null;
+    }
+
+    /**
+     * The ids of the users ticked in the list, kept by the list's selection
+     *
+     * @property selectedIds
+     * @type Array
+     * @public
+     */
+    @tracked selectedIds = [];
+
+    /**
+     * Whether the bulk status switch is waiting for the users to save
+     *
+     * @property massStatusBusy
+     * @type Boolean
+     * @public
+     */
+    @tracked massStatusBusy = false;
+
+    /**
+     * Keeps the ids the list reports as selected
+     *
+     * @method selectUsers
+     * @param {Array} ids
+     * @public
+     */
+    @action
+    selectUsers(ids) {
+        this.selectedIds = ids;
+    }
+
+    /**
+     * The loaded users that are ticked
+     *
+     * @method getSelectedUsers
+     * @returns {Array}
+     * @public
+     */
+    getSelectedUsers() {
+        return this.selectedIds.map(id => this.store.peekRecord('user', id)).filter(Boolean);
+    }
+
+    /**
+     * Whether every ticked user is active, which is how the bulk status switch shows
+     *
+     * @property allSelectedActive
+     * @type Boolean
+     * @public
+     */
+    get allSelectedActive() {
+        let users = this.getSelectedUsers();
+        return users.length > 0 && users.every(user => user.accountStatus === 'active');
+    }
+
+    /**
+     * Activates or deactivates the ticked users with the bulk switch
+     *
+     * @method changeMultipleUserStatus
+     * @param {Event} evt
+     * @public
+     */
+    @action
+    async changeMultipleUserStatus(evt) {
+        let switchEl = evt.target;
+        let accountStatus = switchEl.checked ? 'active' : 'inactive';
+
+        // Invited and disabled accounts have no status switch of their own, so the bulk switch leaves them alone.
+        let usersToUpdate = this.getSelectedUsers().filter(
+            user => ['active', 'inactive'].includes(user.accountStatus) && user.accountStatus !== accountStatus
+        );
+
+        if (this.massStatusBusy || !usersToUpdate.length) {
+            switchEl.checked = this.allSelectedActive;
+            return;
+        }
+
+        this.massStatusBusy = true;
+        switchEl.disabled = true;
+
+        let results = await Promise.allSettled(usersToUpdate.map(async user => {
+            user.set('accountStatus', accountStatus);
+            await user.save();
+        }));
+        let failed = results.filter(result => result.status === 'rejected');
+
+        try {
+            results.forEach((result, index) => {
+                if (result.status === 'rejected') {
+                    usersToUpdate[index].rollbackAttributes();
+                }
+            });
+            if (failed.length) {
+                this.showStatusUpdateError(failed[0].reason);
+            }
+        } finally {
+            if (!this.isDestroying && !this.isDestroyed) {
+                this.massStatusBusy = false;
+                switchEl.disabled = false;
+                switchEl.checked = this.allSelectedActive;
+            }
+        }
+    }
+
+    /**
+     * Posts a failed account-status update as an error toast
+     *
+     * @method showStatusUpdateError
+     * @param {Object} error
+     * @public
+     */
+    showStatusUpdateError(error) {
+        let text = statusUpdateErrorMessage(error, this.intl.t('views.app.user.management.list.statusUpdateFailed'));
+        this.toasts.show({ kind: 'error', text });
+    }
+
+    /**
+     * Deletes the ticked users after the confirmation, then reloads the list; when the open user is gone the first
+     * listed user opens
+     *
+     * @method deleteSelectedUsers
+     * @param {Function} clearSelection Unticks every user of the list
+     * @public
+     */
+    @action
+    async deleteSelectedUsers(clearSelection) {
+        let ids = [...this.selectedIds];
+        if (!ids.length) {
+            return;
+        }
+        let plural = this.intl.t('global.module.plural.user');
+        let confirmed = await this.confirmPrompt.ask({
+            message: 'views.app.module.list.delete.messageSelected',
+            messageParams: { moduleName: plural, count: ids.length, htmlSafe: true },
+            confirmLabel: 'views.app.module.list.delete.confirmDeleteSelected',
+            confirmParams: { moduleName: plural, htmlSafe: true },
+            closeLabel: 'views.app.module.list.delete.onsecondthought'
+        });
+        if (this.isDestroying || this.isDestroyed) {
+            return;
+        }
+        if (!confirmed) {
+            this.toasts.show({ text: this.intl.t('views.app.module.list.delete.deletecancel'), kind: 'success', duration: 3000 });
+            return;
+        }
+
+        let toast = this.toasts.show({
+            text: this.intl.t('views.app.module.list.delete.deleting', { moduleName: plural }),
+            kind: 'info',
+            duration: 0
+        });
+        let failed = false;
+        for (let id of ids) {
+            let record = this.store.peekRecord('user', id);
+            try {
+                await record?.destroyRecord();
+            } catch {
+                record?.rollbackAttributes();
+                failed = true;
+            }
+        }
+        if (this.isDestroying || this.isDestroyed) {
+            return;
+        }
+        toast.update(failed
+            ? { text: this.intl.t('views.app.module.list.delete.error', { moduleName: plural }), kind: 'error', duration: 4000 }
+            : { text: this.intl.t('views.app.module.list.delete.deleted', { moduleName: plural }), kind: 'success', duration: 3000 });
+        clearSelection?.();
+        await this.userDeleted();
+    }
+
+    /**
+     * Reloads the list after users were deleted; when the open user is gone the first listed user opens
+     *
+     * @method userDeleted
+     * @returns {Promise}
+     * @public
+     */
+    async userDeleted() {
+        let openId = this.selectedUserId;
+        await this.reloadList();
+        if (this.isDestroying || this.isDestroyed) {
+            return;
+        }
+        if (openId && !this.store.peekRecord('user', openId)) {
+            this.selectedUserId = null;
+            this.router.transitionTo(INDEX_ROUTE);
+        }
     }
 
     /**

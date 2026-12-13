@@ -11,6 +11,11 @@
     min-height: 0;
   }
 
+  .user-mass-actions {
+    display: inline-flex;
+    align-items: center;
+  }
+
   .user-search {
     padding: var(--p4m-space-8) var(--p4m-space-12);
   }

@@ -179,8 +179,8 @@ export default class MetadataMetadata extends EmberObject {
                 Users: {
                     label: 'views.nav.menu.user.label',
                     icon: 'users',
-                    route: 'app.settings.users',
-                    anchorRoute: 'settings/users',
+                    route: 'app.user',
+                    anchorRoute: 'user',
                     aclContext: 'user.read',
                     projectRelated: false,
                 },

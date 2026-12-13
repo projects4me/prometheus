@@ -4,6 +4,15 @@
     <div class="users-split" data-user-split>
       <AppUi::SplitView @storageKey="app.user" @flush={{true}} as |split|>
         <split.pane @key="list" @label={{t "global.module.plural.user"}} @icon="users" @width={{340}} @minWidth={{280}} @maxWidth={{520}} data-user-list-pane>
+          <:tools>
+            <AccessControl @aclContext="user.create">
+              <LinkTo @route="app.user.create" data-btn="create-user">
+                <AppUi::Button @variant="primary" @size="sm" @icon="plus" type="button">
+                  {{t "views.nav.menu.user.create"}}
+                </AppUi::Button>
+              </LinkTo>
+            </AccessControl>
+          </:tools>
           <:body>
             <QuickList
               @title={{t "global.module.plural.user"}}
@@ -24,6 +33,8 @@
               @groupBy={{this.group}}
               @onGroup={{this.groupList}}
               @embedded={{true}}
+              @selectable={{true}}
+              @onSelect={{this.selectUsers}}
               class="user-browser"
               data-user-browser
             >
@@ -73,6 +84,18 @@
                   </Item>
                 {{/let}}
               </:item>
+              <:selectionActions as |ids clearSelection|>
+                <AppUi::Button data-btn="delete" type="button" @variant="default" @size="sm" aria-label={{t "global.form.delete"}} {{tooltip (t "global.form.delete")}} @onClick={{fn this.deleteSelectedUsers clearSelection}} @aclContext="user.delete">
+                  <AppUi::Icon @name="trash-o" />
+                </AppUi::Button>
+                <div class="user-mass-actions">
+                  <FormFields::FieldSwitch
+                    @checkedValue={{this.allSelectedActive}}
+                    @callBack={{this.changeMultipleUserStatus}}
+                    @aclContext="user.update"
+                  />
+                </div>
+              </:selectionActions>
             </QuickList>
 
             {{#if this.saveSearchDialog}}

@@ -3,6 +3,7 @@
  */
 
 import App from "prometheus/routes/app";
+import { getOwner } from '@ember/owner';
 
 /**
  * This is the route that will handle the creation of new users.
@@ -14,6 +15,18 @@ import App from "prometheus/routes/app";
  * @author Rana Nouman <ranamnouman@gmail.com>
  */
 export default class AppUserCreateRoute extends App {
+
+    /**
+     * Loads the browser when it was not loaded yet (after a direct visit), as the form opens in its detail pane.
+     *
+     * @method beforeModel
+     * @returns {Promise}
+     * @protected
+     */
+    async beforeModel(transition) {
+        await super.beforeModel(transition);
+        return getOwner(this).lookup('route:app.user').ensureBrowser();
+    }
 
     /**
      * The model hook. In this hook we're creating a new user model and return that model for use 
@@ -35,6 +48,8 @@ export default class AppUserCreateRoute extends App {
      */
     setupController(controller, model) {
         controller.set('model', model);
+        // no user is open while the form is
+        this.controllerFor('app.user').selectedUserId = null;
     }
 
     /**

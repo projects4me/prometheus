@@ -7,6 +7,9 @@ import window from "ember-window-mock";
 import { computed, action } from "@ember/object";
 import { tracked } from "@glimmer/tracking";
 import { service } from "@ember/service";
+import { inject as controller } from '@ember/controller';
+import { confirmToast } from 'prometheus/utils/ui/confirm-toast';
+import { statusUpdateErrorMessage } from 'prometheus/utils/user/status-update-error';
 import * as dates from 'prometheus/utils/date';
 import { toArray } from 'prometheus/utils/array/to-array';
 
@@ -22,6 +25,93 @@ import { toArray } from 'prometheus/utils/array/to-array';
 export default class AppUserPageController extends PrometheusCreateController {
     @service language;
     @service profilePicture;
+    @service toasts;
+
+    /**
+     * The controller of the user browser, reloaded after the open user is deleted.
+     *
+     * @property userBrowser
+     * @type {AppUserController}
+     * @public
+     */
+    @controller('app.user') userBrowser;
+
+    /**
+     * Switches the open user between active and inactive; the switch waits until the user is saved.
+     *
+     * @method changeUserStatus
+     * @param {Event} evt
+     * @public
+     */
+    @action
+    async changeUserStatus(evt) {
+        let user = this.model;
+        let switchEl = evt.target;
+        let previousStatus = user.accountStatus;
+
+        user.set('accountStatus', switchEl.checked ? 'active' : 'inactive');
+        switchEl.disabled = true;
+
+        try {
+            await user.save();
+        } catch (error) {
+            user.rollbackAttributes();
+            if (this.isDestroying || this.isDestroyed) {
+                return;
+            }
+            switchEl.checked = previousStatus === 'active';
+            this.toasts.show({
+                kind: 'error',
+                text: statusUpdateErrorMessage(error, this.intl.t('views.app.user.management.list.statusUpdateFailed'))
+            });
+        } finally {
+            switchEl.disabled = false;
+        }
+    }
+
+    /**
+     * Deletes the open user after a toast confirmation. The browser reloads its page without the user and opens the
+     * first listed user.
+     *
+     * @method deleteUser
+     * @param {Prometheus.Models.User} user
+     * @public
+     */
+    @action
+    deleteUser(user) {
+        let moduleTranslated = this.intl.t('global.module.singular.user');
+
+        let deleting = confirmToast(this.toasts, {
+            text: this.intl.t('views.app.module.list.delete.message', {
+                moduleName: moduleTranslated,
+                name: user.name, htmlSafe: true }),
+            actionLabel: this.intl.t('views.app.module.list.delete.confirmDelete', {
+                moduleName: moduleTranslated, htmlSafe: true }).toString(),
+            onConfirm: () => {
+                deleting.update({
+                    text: this.intl.t('views.app.module.list.delete.deleting', { moduleName: moduleTranslated }),
+                    kind: 'info',
+                    duration: 0
+                });
+
+                return user.destroyRecord().then(() => {
+                    deleting.update({
+                        text: this.intl.t('views.app.module.list.delete.deleted', { moduleName: moduleTranslated }),
+                        kind: 'success',
+                        duration: 3000
+                    });
+                    return this.userBrowser.userDeleted();
+                }, (error) => {
+                    user.rollbackAttributes();
+                    deleting.update({
+                        text: statusUpdateErrorMessage(error, this.intl.t('views.app.module.list.delete.error', { moduleName: moduleTranslated })),
+                        kind: 'error',
+                        duration: 4000
+                    });
+                });
+            }
+        });
+    }
 
     /**
      * Yup schema metadata for the inline-editable fields on the user page.

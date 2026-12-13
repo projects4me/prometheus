@@ -15,6 +15,13 @@
         align-items: start;
     }
 
+    &__actions {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: var(--p4m-space-8);
+    }
+
     &__identity {
         min-width: 0;
         overflow-wrap: anywhere;
