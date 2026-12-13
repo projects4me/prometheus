@@ -17,6 +17,7 @@ A switch between two or more options, such as the Project and People views of th
 | Option | Values | Default |
 |---|---|---|
 | `@options` | `[{ value, label, icon?, route? }]` | required |
+| `@label` | text of a field label row above the control, linked to the radiogroup with `aria-labelledby`; same label style as `FormFields::Field*` | — |
 | `@value` | the selected option's value | — |
 | `@onChange` | action, called with the value | — |
 
