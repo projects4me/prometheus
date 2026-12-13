@@ -19,6 +19,7 @@ Post toasts through the **toasts service**, never by rendering the component: `t
 | @kind | String | ok | ok, err or info (success, error and danger are accepted) |
 | @text | String | none | The message, one sentence; always shown as text |
 | @duration | Number | 5000 | Milliseconds before it leaves; 0 keeps it. Ignored for errors and toasts with an action, which stay |
+| @reference | String | none | A reference to quote when reporting the problem (an API correlation id): a copyable "Reference: …" line under the message. `postApiErrorToast(toasts, intl, key, error)` passes it from a failed API call |
 | @actionLabel | String | none | The text of its one button (Undo, Retry), already translated; shown only with @onAction |
 
 ## Blocks

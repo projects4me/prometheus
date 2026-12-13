@@ -7,6 +7,7 @@
     "kind": { "type": "string", "required": false, "default": "ok", "description": "ok, err or info; success, error and danger are accepted, anything else is info" },
     "text": { "type": "string", "required": true, "description": "The message, one sentence; always shown as text, a SafeString included" },
     "duration": { "type": "number", "required": false, "default": 5000, "description": "Milliseconds before it leaves, paused on hover and focus; 0 keeps it. Errors and toasts with an action stay until closed" },
+    "reference": { "type": "string", "required": false, "description": "A reference to quote when reporting the problem (an API correlation id); shown as a copyable Reference line under the text" },
     "actionLabel": { "type": "string", "required": false, "description": "The text of its one button (Undo, Retry), already translated; shown only with onAction" }
   },
   "events": {

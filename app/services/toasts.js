@@ -62,6 +62,7 @@ export class ToastMessage {
     @tracked duration;
     @tracked actionLabel;
     @tracked onAction;
+    @tracked reference;
 
     /**
      * @constructor
@@ -91,12 +92,13 @@ export class ToastMessage {
      * @param {Object} options See ToastsService.show
      * @private
      */
-    _assign({ kind = 'ok', text = '', duration, actionLabel, onAction } = {}) {
+    _assign({ kind = 'ok', text = '', duration, actionLabel, onAction, reference } = {}) {
         this.kind = toastKind(kind);
         this.text = String(text ?? '');
         this.duration = duration;
         this.actionLabel = actionLabel;
         this.onAction = onAction;
+        this.reference = reference ? String(reference) : undefined;
     }
 
     /**
@@ -137,6 +139,7 @@ export default class ToastsService extends Service {
      *  toasts with an action stay until they are closed.
      * @param {String} [options.actionLabel] The text of its one button (Undo, Retry), already translated
      * @param {Function} [options.onAction] Called when the button is clicked; the toast then leaves
+     * @param {String} [options.reference] A reference to quote when reporting the problem (an API correlation id), shown as a copyable line
      * @return {ToastMessage|null}
      */
     @action

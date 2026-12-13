@@ -119,4 +119,33 @@ module('Unit | Adapter | application | token refresh', function (hooks) {
 		assert.deepEqual(this.tokenGrants, ['refresh_token'], 'refresh was attempted');
 		assert.notOk(currentSession().isAuthenticated, 'session is invalidated');
 	});
+
+	test('every request carries a valid, new traceparent', async function (assert) {
+		await authenticateSession(session());
+		let seen = [];
+		this.server.get('/trace', (schema, request) => {
+			seen.push(request.requestHeaders.traceparent);
+			return { ok: true };
+		});
+		let adapter = this.owner.lookup('adapter:application');
+
+		await adapter.ajax(`${API}/trace`, 'GET');
+		await adapter.ajax(`${API}/trace`, 'GET');
+
+		assert.ok(seen.every((value) => /^00-[0-9a-f]{32}-[0-9a-f]{16}-01$/.test(value)), 'valid format');
+		assert.notStrictEqual(seen[0], seen[1], 'one trace per call');
+	});
+
+	test('a failed call keeps the correlation id from the body or the header on its error', async function (assert) {
+		await authenticateSession(session());
+		this.server.get('/fail-body', () => new Response(500, {}, { error: 'x', correlationId: 'corr-body' }));
+		this.server.get('/fail-header', () => new Response(500, { 'X-Correlation-Id': 'corr-header' }, { error: 'x' }));
+		let adapter = this.owner.lookup('adapter:application');
+
+		let bodyError = await adapter.ajax(`${API}/fail-body`, 'GET').catch((error) => error);
+		let headerError = await adapter.ajax(`${API}/fail-header`, 'GET').catch((error) => error);
+
+		assert.strictEqual(bodyError.correlationId, 'corr-body');
+		assert.strictEqual(headerError.correlationId, 'corr-header');
+	});
 });

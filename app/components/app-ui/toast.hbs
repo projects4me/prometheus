@@ -6,7 +6,24 @@
   ...attributes
 >
   <AppUi::Icon @name={{this.icon}} class="app-ui-toast__icon" />
-  <p class="app-ui-toast__text" data-test-toast-text>{{this.text}}</p>
+  <div class="app-ui-toast__body">
+    <p class="app-ui-toast__text" data-test-toast-text>{{this.text}}</p>
+    {{#if @reference}}
+      <p class="app-ui-toast__reference" data-test-toast-reference>
+        {{t "components.toast.reference"}}
+        <span class="app-ui-toast__reference-id" data-test-toast-reference-id>{{@reference}}</span>
+        <button
+          type="button"
+          class="app-ui-toast__copy"
+          aria-label={{t "components.toast.copyReference"}}
+          data-test-toast-copy
+          {{on "click" this.copyReference}}
+        >
+          <AppUi::Icon @name="files-o" />
+        </button>
+      </p>
+    {{/if}}
+  </div>
   {{#if this.hasAction}}
     <button type="button" class="app-ui-toast__action" data-test-toast-action {{on "click" this.runAction}}>{{@actionLabel}}</button>
   {{/if}}

@@ -25,6 +25,7 @@ The image shows, top to bottom: Kinds.
 | `kind` **NEW** | ok \| err \| info | `ok` |
 | `text` **NEW** | one sentence | — |
 | `action` **NEW** | label + action (Undo, Retry): `@actionLabel` + `@onAction` | — |
+| `reference` | a correlation id: shows a copyable "Reference: …" line under the message (aprom-5609) | — |
 | `duration` **NEW** | ms, paused on hover and focus; `0`, an error or an action keeps it until closed | `5000` |
 
 Options marked **NEW** don't exist today; adding them is part of this component's Phase 4 issue.

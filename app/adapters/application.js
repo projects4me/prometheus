@@ -12,6 +12,7 @@ import ForbiddenError from './errors/forbidden-error';
 import UnauthorizedError from './errors/unauthorized-error';
 import { logAuthEvent } from 'prometheus/utils/auth/auth-log';
 import { waitForPromise } from '@ember/test-waiters';
+import { buildTraceparent, correlationIdFrom } from 'prometheus/utils/traceparent';
 
 /**
  * This is the application adapter that fetches the information from the API.
@@ -62,6 +63,7 @@ export default class ApplicationAdapter extends JSONAPIAdapter {
         if (this.session.isAuthenticated) {
             headers['Authorization'] = `Bearer ${this.session.data.authenticated.access_token}`;
         }
+        headers['traceparent'] = buildTraceparent();
         return headers;
     }
 
@@ -177,7 +179,9 @@ export default class ApplicationAdapter extends JSONAPIAdapter {
      */
     handleResponse(status, headers, payload, requestData) {
         if (!this.isSuccess(status, headers, payload)) {
-            return this._createErrorResponse(status, payload);
+            const adapterError = this._createErrorResponse(status, payload);
+            adapterError.correlationId = correlationIdFrom(payload, headers);
+            return adapterError;
         }
         super.init(status, headers, payload, requestData);
         this.lastResponseMeta = payload.meta;
