@@ -137,6 +137,24 @@ export default class AgentModel extends Model {
     @belongsTo('user', { async: false, inverse: null }) sponsor;
 
     /**
+     * Id of the workspace the agent belongs to, empty when it belongs to none
+     *
+     * @property workspaceId
+     * @type String
+     * @for Agent
+     */
+    @attr('string') workspaceId;
+
+    /**
+     * The workspace the agent belongs to
+     *
+     * @property workspace
+     * @type Workspace
+     * @for Agent
+     */
+    @belongsTo('workspace', { async: true, inverse: null }) workspace;
+
+    /**
      * The model config as an object, whether Gaia returned it as JSON text or as an object.
      *
      * @property config

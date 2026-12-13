@@ -2,7 +2,7 @@
  * Projects4Me Copyright (c) 2017. Licensing : http://legal.projects4.me/LICENSE.txt. Do not remove this line
  */
 
-import Model, { attr } from '@ember-data/model';
+import Model, { attr, belongsTo } from '@ember-data/model';
 
 /**
  * The workflow model, an automation of triggers, conditions, actors and actions. Its graph is kept in the
@@ -75,4 +75,22 @@ export default class WorkflowModel extends Model {
      * @public
      */
     @attr('string') dateModified;
+
+    /**
+     * Id of the workspace the workflow belongs to, empty when it belongs to none
+     *
+     * @property workspaceId
+     * @type String
+     * @for Workflow
+     */
+    @attr('string') workspaceId;
+
+    /**
+     * The workspace the workflow belongs to
+     *
+     * @property workspace
+     * @type Workspace
+     * @for Workflow
+     */
+    @belongsTo('workspace', { async: true, inverse: null }) workspace;
 }

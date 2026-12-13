@@ -1,14 +1,14 @@
 import ApplicationSerializer from './application';
 
 /**
- * Gaia returns `userId` and `sponsorId` of an agent as attributes next to its `user` and `sponsor` relationships.
+ * Gaia returns `userId`, `sponsorId` and `workspaceId` of an agent as attributes next to its `user`, `sponsor` and `workspace` relationships.
  * Mirage turns the foreign keys of the relationships into relationship data only, so they are added back.
  */
 export default ApplicationSerializer.extend({
 	getResourceObjectForModel(model) {
 		let resource = ApplicationSerializer.prototype.getResourceObjectForModel.apply(this, arguments);
 
-		resource.attributes = { ...resource.attributes, userId: model.userId, sponsorId: model.sponsorId };
+		resource.attributes = { ...resource.attributes, userId: model.userId, sponsorId: model.sponsorId, workspaceId: model.workspaceId };
 
 		return resource;
 	}
