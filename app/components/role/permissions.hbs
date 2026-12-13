@@ -3,6 +3,10 @@
     <ui.tab @name="actions" data-tab="actions">{{t "views.app.role.tabs.permission.actions"}}</ui.tab>
     <ui.tab @name="fields" data-tab="fields">{{t "views.app.role.tabs.permission.fields"}}</ui.tab>
   </:tabs>
+  <:tools>
+    <AppUi::Button @size="sm" @icon="check-circle" @onClick={{fn this.setAllOnActiveTab true}} @aclContext="role.update" data-role-allow-all>{{t "views.app.role.tabs.permission.allowAll"}}</AppUi::Button>
+    <AppUi::Button @size="sm" @icon="ban" @onClick={{fn this.setAllOnActiveTab false}} @aclContext="role.update" data-role-deny-all>{{t "views.app.role.tabs.permission.denyAll"}}</AppUi::Button>
+  </:tools>
   <:panes as |ui|>
     {{!-- ── Actions tab ────────────────────────────────────────────────────── --}}
     <ui.pane @name="actions" data-role="permission-actions">

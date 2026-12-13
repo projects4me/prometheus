@@ -7,7 +7,8 @@ import { tracked } from '@glimmer/tracking';
 import { action } from '@ember/object';
 import { service } from '@ember/service';
 import { getModuleScope } from 'prometheus/utils/acl/module-types';
-import { effectiveFieldMode, resolveResolutionMode } from 'prometheus/utils/acl/effective-permission';
+import { widestPermissionValue } from 'prometheus/utils/acl/permission-options';
+import { effectiveActionValue, effectiveFieldMode, resolveResolutionMode } from 'prometheus/utils/acl/effective-permission';
 
 /**
  * Field ACL modes administered in the role UI. API stores one row per field
@@ -401,5 +402,56 @@ export default class RolePermissionsComponent extends Component {
 
         permission.allowed = mode;
         this.fieldAccessRevision = this.fieldAccessRevision + 1;
+    }
+
+    /**
+     * Sets every action of the open Actions tab: the widest option, or None. Allow all skips the
+     * System scope so admin rights are never granted in one click. Only changed values turn dirty.
+     *
+     * @method setAllActions
+     * @param {boolean} allow true for Allow all, false for Deny all
+     */
+    @action setAllActions(allow) {
+        this.actionPermissionModules
+            .filter((moduleGroup) => !(allow && moduleGroup.scope === 'system'))
+            .forEach((moduleGroup) => moduleGroup.controls.forEach(({ permission }) => {
+                let target = allow
+                    ? widestPermissionValue(permission.resourceName, this.settings.get('aclSettings'))
+                    : '0';
+                if (target !== undefined
+                    && effectiveActionValue(permission.allowed, this.resolutionMode) !== target) {
+                    permission.allowed = target;
+                }
+            }));
+    }
+
+    /**
+     * Sets every field of the open Fields tab to Read & write or None, through setFieldAccessMode.
+     * Allow all skips the System scope. Only changed values turn dirty.
+     *
+     * @method setAllFields
+     * @param {boolean} allow true for Allow all, false for Deny all
+     */
+    @action setAllFields(allow) {
+        let mode = allow ? FIELD_ACCESS_WRITE : FIELD_ACCESS_NONE;
+        this.fieldPermissionModules
+            .filter((moduleGroup) => !(allow && moduleGroup.scope === 'system'))
+            .forEach((moduleGroup) => moduleGroup.controls
+                .filter((control) => control.accessMode !== mode)
+                .forEach((control) => this.setFieldAccessMode(control, { value: mode })));
+    }
+
+    /**
+     * Allow all / Deny all for the open tab.
+     *
+     * @method setAllOnActiveTab
+     * @param {boolean} allow
+     */
+    @action setAllOnActiveTab(allow) {
+        if (this.activeTab === 'fields') {
+            this.setAllFields(allow);
+        } else {
+            this.setAllActions(allow);
+        }
     }
 }
