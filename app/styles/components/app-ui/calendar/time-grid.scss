@@ -69,12 +69,13 @@
   color: var(--p4m-color-text-faint);
 }
 
+.app-ui-calendar-time-grid__day-head--today {
+  background: var(--p4m-color-brand-subtle);
+}
+
 .app-ui-calendar-time-grid__day-head--today .app-ui-calendar-time-grid__number {
-  border-radius: var(--p4m-radius-round);
-  background: var(--p4m-color-brand);
-  color: var(--p4m-color-brand-text);
+  color: var(--p4m-color-text);
   font-weight: var(--p4m-font-weight-bold);
-  line-height: var(--p4m-space-20);
 }
 
 // The day's total, after the date as the month's day count.
@@ -92,13 +93,13 @@
   padding: var(--p4m-space-4);
 }
 
-// Weekend columns are muted; today's column carries a light accent tint.
+// Weekend columns are muted; today's column and header carry the brand-subtle background.
 .app-ui-calendar-time-grid__column--weekend {
   background: var(--p4m-color-surface-muted);
 }
 
 .app-ui-calendar-time-grid__column--today {
-  background: color-mix(in srgb, var(--p4m-color-brand) 6%, var(--p4m-color-surface));
+  background: var(--p4m-color-brand-subtle);
 }
 
 .app-ui-calendar-time-grid__hour-label {

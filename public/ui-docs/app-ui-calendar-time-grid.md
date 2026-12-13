@@ -1,6 +1,6 @@
 ## Overview
 
-`AppUi::Calendar::TimeGrid` draws the Week and Day views of the calendar (`docs/ui/screens/issues/calendar.md`): a header row with the days (today's number in the accent circle), an all-day row, then a time grid from 09:00 to 18:00 with the hours in a left gutter. `@days` 7 shows Monday to Sunday of `@date`; 1 shows `@date` alone. Weekend columns are muted and today's column is tinted.
+`AppUi::Calendar::TimeGrid` draws the Week and Day views of the calendar (`docs/ui/screens/issues/calendar.md`): a header row with the days (today's header has the brand-subtle background), an all-day row, then a time grid from 09:00 to 18:00 with the hours in a left gutter. `@days` 7 shows Monday to Sunday of `@date`; 1 shows `@date` alone. Weekend columns are muted and today's column has the brand-subtle background.
 
 - **Blocks**: an issue is drawn at its planned working hours, the planning the Gantt shows on its Hours scale (`utils/gantt/schedule.js`): its window runs from its start day 09:00 to its end day 18:00; it lasts its estimate (or, unestimated, its share of the window) and starts no earlier than the issues blocking it end. Work planned over several days is one block per day, flat on the side where it goes on. A block shows "#N subject", then the status, the assignee's avatar and the milestone, as far as it is tall enough; the tooltip has the full text, the dates and the planned hours.
 - **All-day row**: milestones on their due day ("<name> due", flag icon) and issues the plan has no hours for.
@@ -15,7 +15,7 @@ Data in, events out: the component never loads anything. The page maps its issue
 |---|---|---|---|
 | @days | Number | `7` | `7` for the week of `@date`, `1` for the day |
 | @date | String | today | The day, or any day of the week, `YYYY-MM-DD` |
-| @today | String | the viewer's today | Today, for the tinted column and the accent circle |
+| @today | String | the viewer's today | Today, for the brand-subtle header and column |
 | @events | Array | `[]` | The events of `utils/calendar/events.js` |
 | @blocksLinks | Array | `[]` | `{ sourceId, targetId }` issue record ids: the source blocks the target |
 | @estimates | Map or Object | none | Issue record id → estimated hours |

@@ -15,8 +15,7 @@ Gantt shows.
 |---|---|---|
 | `AppUi::Calendar::TimeGrid` | `app/components/app-ui/calendar/time-grid.js`; planning, all-day row and overlaps in `app/utils/calendar/time-layout.js` | [`public/ui-docs/app-ui-calendar-time-grid.md`](../../../public/ui-docs/app-ui-calendar-time-grid.md) |
 
-> Built in aprom-5208 (Component Library: Display → Calendar::TimeGrid). Visual target: the header row, borders and
-> today circle of [`img/calendar-desktop.png`](../screens/issues/img/calendar-desktop.png); the Gaia attachment
+> Built in aprom-5208 (Component Library: Display → Calendar::TimeGrid). Visual target: the header row and borders of [`img/calendar-desktop.png`](../screens/issues/img/calendar-desktop.png); the Gaia attachment
 > `cal-week` is a layout guide only. Drag came with aprom-5212; the + per day comes with its own issue.
 
 ## Options
@@ -77,6 +76,6 @@ the day column, its header or its all-day cell, and the height is ignored: the h
 ## Rules
 
 - Blocks and chips use the status tokens only and always carry text; the status is also in the tooltip.
-- Weekend columns are muted; today's column is tinted with the brand colour through `color-mix` and its number sits in
-  the accent circle.
+- Weekend columns are muted; today's column and header carry the `--p4m-color-brand-subtle` background and the number is
+  bold, with no circle. Today beats the weekend muting; a drop target keeps its brand outline.
 - Every block and chip is a button: one tab stop each; Enter or Space selects it.

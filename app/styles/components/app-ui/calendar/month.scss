@@ -84,12 +84,14 @@
   color: var(--p4m-color-text-faint);
 }
 
+// Today is marked by the whole cell's brand-subtle background; the drop target and the day panel's outline show on top.
+.app-ui-calendar-month__day--today {
+  background: var(--p4m-color-brand-subtle);
+}
+
 .app-ui-calendar-month__day--today .app-ui-calendar-month__number {
-  border-radius: var(--p4m-radius-round);
-  background: var(--p4m-color-brand);
-  color: var(--p4m-color-brand-text);
+  color: var(--p4m-color-text);
   font-weight: var(--p4m-font-weight-bold);
-  text-align: center;
 }
 
 // The day's total: top right of the number row. The right margin is the room the + takes when it appears over the
