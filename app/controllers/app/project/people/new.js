@@ -5,6 +5,7 @@
 import ProjectRelated from 'prometheus/controllers/prometheus/projectrelated';
 import { tracked } from '@glimmer/tracking';
 import { action } from '@ember/object';
+import { inject as controller } from '@ember/controller';
 import { service } from '@ember/service';
 import directKey from 'prometheus/utils/chat/direct-key';
 import { createChatComment, isConflict } from 'prometheus/utils/chat/chat-comment';
@@ -49,6 +50,13 @@ export default class AppProjectPeopleNewController extends ProjectRelated {
     @service currentUser;
 
     /**
+     * @property peopleController
+     * @type Prometheus.Controllers.App.Project.People
+     * @private
+     */
+    @controller('app.project.people') peopleController;
+
+    /**
      * The person the draft is for
      *
      * @property model
@@ -91,6 +99,7 @@ export default class AppProjectPeopleNewController extends ProjectRelated {
         this.createdRoom = room;
         await createChatComment(this.store, room.id, contents, mentionedIssues);
         if (this.isDestroying || this.isDestroyed) return;
+        this.peopleController.roomStarted(room);
         await this.router.transitionTo('app.project.people.thread', room.id);
     }
 

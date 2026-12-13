@@ -58,6 +58,12 @@ export const when = function () {
             }
         },
         {
+            "User empties the people search box": (assert) => async function () {
+                await fillIn(SEARCH_INPUT, '');
+                assert.ok(true, 'User empties the search box');
+            }
+        },
+        {
             "User clears the people search": (assert) => async function () {
                 await click('[data-btn="clear-people-search"]');
                 assert.ok(true, 'User clears the search');
