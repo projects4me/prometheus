@@ -7,7 +7,7 @@
   top: 0;
   bottom: 0;
   left: var(--gantt-grid-width, #{$gantt-grid-width});
-  z-index: 20;
+  z-index: var(--p4m-z-gantt-resizer);
   box-sizing: border-box;
   width: 6px;
   margin-left: -6px;
