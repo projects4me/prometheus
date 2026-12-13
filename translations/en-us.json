@@ -3911,10 +3911,11 @@
         "settings": {
           "title": "Settings",
           "tabs": {
-            "projects": "Projects",
+            "overview": "Overview",
+            "projects": "Projects and members",
             "environment": "Environment",
             "agents": "Agents",
-            "delete": "Delete"
+            "settings": "Settings"
           },
           "projects": {
             "title": "Member Projects",

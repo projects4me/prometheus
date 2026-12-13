@@ -6,23 +6,23 @@ Feature: Workspace | Settings
     And project scenario is loaded
     And User_1 is logged in
 
-  Scenario: Settings opens on the Projects tab with four tabs
+  Scenario: Settings opens on the Projects and members tab with five tabs
 
     Given Workspace ENG exists with 0 projects
     When User visits app/workspace/ENG/settings
-    Then The workspace settings show the tabs "projects, environment, agents, delete"
+    Then The workspace settings show the tabs "overview, projects, environment, agents, settings"
     And The workspace settings Projects tab is open
 
   Scenario: The old edit link lands on Settings
 
     Given Workspace ENG exists with 0 projects
     When User visits app/workspace/edit/ENG
-    Then User should be in app/workspace/ENG/settings/projects page
+    Then User should be in app/workspace/ENG/settings/delete page
 
   Scenario: The details are saved from Settings
 
     Given Workspace ENG exists with 0 projects
-    When User navigates to app/workspace/ENG/settings/projects
+    When User navigates to app/workspace/ENG/settings/delete
     And User renames the workspace in Settings to "Platform"
     And User saves the workspace details in Settings
     Then Workspace "Platform" with code "ENG" is stored
@@ -30,7 +30,7 @@ Feature: Workspace | Settings
   Scenario: The manager is changed from Settings
 
     Given Workspace ENG exists with 0 projects
-    When User navigates to app/workspace/ENG/settings/projects
+    When User navigates to app/workspace/ENG/settings/delete
     And User picks "User_2" as the manager in Settings
     And User saves the workspace details in Settings
     Then Workspace ENG has manager User 2

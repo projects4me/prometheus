@@ -166,14 +166,15 @@ export default function (assert) {
         .then(
             'The workspace facts show $count projects',
             async function (count) {
-                assert.dom('.workspace-details .workspace-project-count').hasText(String(count), 'The projects fact matches');
-                assert.dom('.workspace-details .workspace-member-count').exists('The members fact is shown');
+                assert.dom('.workspace-head .workspace-project-count').hasText(String(count), 'The projects fact matches');
+                assert.dom('.workspace-head .workspace-member-count').exists('The members fact is shown');
             }
         )
         .then(
-            'The workspace has a Settings button and no delete button',
+            'The workspace has the tab bar with Settings as a tab and no delete button',
             async function () {
-                assert.dom('[data-test-page-head-actions] [data-btn="settings"]').hasText('Settings', 'Settings is translated');
+                assert.dom('[data-test-page-head-actions]').doesNotExist('There is no Settings button');
+                assert.dom('[data-test-workspace-tabs] [data-tab="settings"]').hasText('Settings', 'Settings is a translated tab');
                 assert.dom('[data-btn="delete"]').doesNotExist('Delete moved to Settings');
             }
         )
@@ -234,7 +235,7 @@ export default function (assert) {
             'The workspace header shows $code',
             async function (code) {
                 assert.dom('[data-test-page-head-meta] .workspace-shortcode').hasText(`(${code})`, `The header shows ${code}`);
-                assert.dom('.workspace-details .workspace-manager [data-test-user-chip-name]').exists('The manager is shown');
+                assert.dom('.workspace-head .workspace-manager [data-test-user-chip-name]').exists('The manager is shown');
             }
         )
         .then(
@@ -364,31 +365,21 @@ export default function (assert) {
         .then(
             'The workspace is not found',
             async function () {
-                assert.dom('.workspace-details').doesNotExist('The not-found state replaces the page');
+                assert.dom('.workspace-head').doesNotExist('The not-found state replaces the page');
             }
         )
         .then(
-            'The workspace header shows $links cross-project links, $blocking blocking, and "$text" with a green dot',
-            async function (links, blocking, text) {
+            'The workspace header shows $links cross-project links, $blocking blocking',
+            async function (links, blocking) {
                 assert.dom('[data-test-cross-project-links]').hasText(links, 'The link count is shown');
                 assert.dom('[data-test-cross-project-blocking]').hasText(`(${blocking} blocking)`, 'The blocking count is shown');
-                assert.dom('[data-test-environment-fact]').includesText(text, 'The runtime status is shown');
-                assert.dom('[data-test-environment-dot]').hasClass('workspace-overview__dot--online', 'The dot is green');
             }
         )
         .then(
-            'The workspace header shows "$text" with a grey dot',
-            async function (text) {
-                assert.dom('[data-test-environment-fact]').includesText(text, 'The runtime status is shown');
-                assert.dom('[data-test-environment-dot]').doesNotHaveClass('workspace-overview__dot--online', 'The dot is grey');
-            }
-        )
-        .then(
-            'The workspace header shows "No runtime bound"',
+            'The Environment box shows no runtime',
             async function () {
-                assert.dom('[data-test-environment-fact]').includesText('No runtime bound', 'No runtime is shown');
-                assert.dom('[data-test-environment-dot]').doesNotExist('There is no dot');
-                assert.dom('[data-test-env-runtime]').includesText('No runtime bound', 'The box shows no runtime');
+                assert.dom('[data-test-env-runtime]').includesText('No runtime bound', 'No runtime is shown');
+                assert.dom('[data-test-env-dot]').doesNotExist('There is no dot');
             }
         )
         .then(

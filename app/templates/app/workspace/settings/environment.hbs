@@ -1,6 +1,6 @@
 <AppUi::Box @variant="info" class="workspace-environment-runtime">
   <:header>
-    <h3>{{t "views.app.workspace.settings.environment.runtimeTitle"}}</h3>
+    {{t "views.app.workspace.settings.environment.runtimeTitle"}}
   </:header>
   <:body>
     <p data-test-environment-runtime>
@@ -49,7 +49,7 @@
 
 <AppUi::Box @variant="warning" class="workspace-environment-repositories" @noPadding={{true}}>
   <:header>
-    <h3>{{t "views.app.workspace.settings.environment.repositoriesTitle"}}</h3>
+    {{t "views.app.workspace.settings.environment.repositoriesTitle"}}
   </:header>
   <:body>
     <AppUi::DataTable @columns={{this.columns}} @rows={{this.rows}}>

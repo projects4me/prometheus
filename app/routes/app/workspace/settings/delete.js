@@ -5,7 +5,7 @@
 import App from 'prometheus/routes/app';
 
 /**
- * The Delete tab of the workspace Settings.
+ * The Settings tab of the workspace Settings.
  *
  * @class Delete
  * @namespace Prometheus.Routes.Workspace.Settings
@@ -19,6 +19,7 @@ export default class WorkspaceSettingsDeleteRoute extends App {
 
     setupController(controller, model) {
         controller.set('model', model.workspace);
+        controller.set('message', {});
         controller.set('confirmingDelete', false);
         controller.set('deleteErrors', []);
     }

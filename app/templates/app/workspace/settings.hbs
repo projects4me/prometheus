@@ -3,24 +3,9 @@
 {{else if this.model.failed}}
   <Errors::500/>
 {{else}}
-  <AppUi::PageHead
-    @title={{t "views.app.workspace.settings.title"}}
-    @meta={{this.model.workspace.name}}
-    @backRoute="app.workspace.index"
-    @backModels={{array this.model.workspace.shortCode}}
-  />
+  <Workspace::Head @workspace={{this.model.workspace}} />
 
   <div class="workspace-settings">
-    <AppUi::Tabs @active={{this.activeTab}} @onChange={{this.openTab}}>
-      <:tabs as |tabs|>
-        <tabs.tab @name="projects" data-tab="projects">{{t "views.app.workspace.settings.tabs.projects"}}</tabs.tab>
-        <tabs.tab @name="environment" data-tab="environment">{{t "views.app.workspace.settings.tabs.environment"}}</tabs.tab>
-        <tabs.tab @name="agents" data-tab="agents">{{t "views.app.workspace.settings.tabs.agents"}}</tabs.tab>
-        <tabs.tab @name="delete" data-tab="delete">{{t "views.app.workspace.settings.tabs.delete"}}</tabs.tab>
-      </:tabs>
-      <:panes as |tabs|>
-        <tabs.pane @name={{this.activeTab}}>{{outlet}}</tabs.pane>
-      </:panes>
-    </AppUi::Tabs>
+    {{outlet}}
   </div>
 {{/if}}

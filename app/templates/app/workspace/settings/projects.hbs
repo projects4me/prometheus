@@ -1,8 +1,7 @@
-<div class="workspace-settings__split">
-  <div class="workspace-settings__column">
+<div class="workspace-settings__column">
     <AppUi::Box @variant="info" class="workspace-member-projects" @noPadding={{true}}>
       <:header>
-        <h3>{{t "views.app.workspace.settings.projects.title"}}</h3>
+        {{t "views.app.workspace.settings.projects.title"}}
       </:header>
       <:tools>
         <AccessControl @aclContext="project.update">
@@ -52,7 +51,7 @@
     </AppUi::Box>
     <AppUi::Box @variant="warning" class="workspace-members" @noPadding={{true}}>
       <:header>
-        <h3>{{t "views.app.workspace.settings.members.title"}}</h3>
+        {{t "views.app.workspace.settings.members.title"}}
       </:header>
       <:tools>
         <AccessControl @aclContext="membership.create">
@@ -98,22 +97,6 @@
         {{/if}}
       </:bottom>
     </AppUi::Box>
-  </div>
-
-  <div class="workspace-settings__column">
-    <AccessControl @aclContext="workspace.update">
-      <Workspace::DetailsForm
-        @model={{this.model}}
-        @message={{this.message}}
-        @validateField={{this.validateField}}
-        @usersList={{this.usersList}}
-        @selectRelated={{fn this.selectRelated this.model 'managerId'}}
-        @aclContext="workspace.update"
-        @onSave={{fn this.save "workspaceCreate"}}
-        @onCancel={{this.cancel}}
-      />
-    </AccessControl>
-  </div>
 </div>
 
 {{#if this.addingProject}}
