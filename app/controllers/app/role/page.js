@@ -6,12 +6,10 @@ import PrometheusCreateController from 'prometheus/controllers/prometheus/create
 import { action, computed } from '@ember/object';
 import { inject as controller } from '@ember/controller';
 import { tracked } from '@glimmer/tracking';
-import { task, timeout } from 'ember-concurrency';
 import {
-    ACTION_VERBS, accessSplit, accessTier, actionTotals, coverageByRole, roleInitials, toCoverageEntries
+    accessSplit, accessTier, actionTotals, coverageByRole, roleInitials, toCoverageEntries
 } from 'prometheus/utils/role/access';
 
-import { objectAt } from 'prometheus/utils/array/object-at';
 import { service } from '@ember/service';
 import { confirmToast } from 'prometheus/utils/ui/confirm-toast';
 /**
@@ -42,12 +40,53 @@ export default class AppRolePageController extends PrometheusCreateController {
     @controller('app.role') roleListController;
 
     /**
-     * This object maintains all of the permissions state that are updated by the user.
+     * Gaia's message for each permission it refused in the last save, by resource name.
      *
-     * @property permissionsState
+     * @property permissionMessages
+     * @type {Object}
      * @protected
      */
-    @tracked permissionsState = {};
+    @tracked permissionMessages = {};
+
+    /**
+     * True while the changed permissions are being saved, so a second click on Save is ignored.
+     *
+     * @property isSavingPermissions
+     * @type {Boolean}
+     */
+    @tracked isSavingPermissions = false;
+
+    /**
+     * The progress of the running save, from the bulk service's onProgress.
+     *
+     * @property savingProgress
+     * @type {{done: Number, total: Number}}
+     */
+    @tracked savingProgress = { done: 0, total: 0 };
+
+    /**
+     * Bumped when Discard rolls permissions back, so the field access rows read their values again.
+     *
+     * @property permissionsRevision
+     * @type {Number}
+     */
+    @tracked permissionsRevision = 0;
+
+    /**
+     * The count of changes that Gaia refused in the last save, shown in danger colour in the footer.
+     *
+     * @property failedCount
+     * @type {Number}
+     */
+    @tracked failedCount = 0;
+
+    /**
+     * The bulk service, which saves the changed permissions in batches.
+     *
+     * @property bulk
+     * @type {Prometheus.Services.BulkService}
+     */
+    @service bulk;
 
     /**
      * The open permissions tab, `actions` or `fields`.
@@ -301,7 +340,43 @@ export default class AppRolePageController extends PrometheusCreateController {
      * @return {Promise}
      */
     @action savePermissions() {
-        return this.updatePermission.perform();
+        return this.updatePermission();
+    }
+
+    /**
+     * Rolls the changed permissions back to their stored values, from the Discard button.
+     *
+     * @method discardPermissions
+     */
+    @action discardPermissions() {
+        if (this.isSavingPermissions) {
+            return;
+        }
+        this.getChangedPermissions().forEach((permission) => permission.rollbackAttributes());
+        this.permissionMessages = {};
+        this.failedCount = 0;
+        this.permissionsRevision += 1;
+    }
+
+    /**
+     * Clears the save feedback of the previous role when another role opens.
+     *
+     * @method resetPermissionSaveState
+     */
+    resetPermissionSaveState() {
+        this.permissionMessages = {};
+        this.failedCount = 0;
+        this.savingProgress = { done: 0, total: 0 };
+    }
+
+    /**
+     * The changed permissions, as the footer counts them.
+     *
+     * @property changedPermissions
+     * @type {Array}
+     */
+    get changedPermissions() {
+        return this.getChangedPermissions();
     }
 
     /**
@@ -355,60 +430,97 @@ export default class AppRolePageController extends PrometheusCreateController {
     }
 
     /**
-     * Save all dirty / errored permissions for the role.
+     * Saves all changed permissions through the bulk service: POST for a permission without a stored row, PATCH
+     * otherwise. Saved items become clean; a refused item keeps its value and shows Gaia's message on its control.
      *
      * @method updatePermission
      * @protected
      */
-    updatePermission = task(async () => {
-        let listEl = document.querySelector('[data-role="permissions"]');
+    async updatePermission() {
         let permissions = this.getChangedPermissions();
 
-        if (!permissions.length) {
+        if (this.isSavingPermissions || !permissions.length) {
             return;
         }
 
-        for (let i = 0; i < permissions.length; i++) {
-            let permission = objectAt(permissions, i);
-            let moduleName = permission.moduleName;
+        this.isSavingPermissions = true;
+        this.permissionMessages = {};
+        this.failedCount = 0;
+        this.savingProgress = { done: 0, total: permissions.length };
 
-            this.permissionsState[moduleName] = this.permissionsState[moduleName] || {};
-
-            await this.activateTabForPermission(permission);
-            let permissionEl = listEl
-                ? listEl.querySelector(`[data-module-resource="${permission.resourceName}"]`)
-                : null;
-            if (permissionEl) {
-                permissionEl.classList.add("light-gray");
-                this.scrollToPermission(permissionEl);
+        let items = permissions.map((permission) => {
+            let isCreate = !permission.roleId;
+            let item = {
+                id: permission.resourceName,
+                modelName: 'permission',
+                record: permission,
+                method: isCreate ? 'POST' : 'PATCH',
+                isCreate
+            };
+            if (isCreate) {
+                permission.roleId = this.model.id;
             }
+            return item;
+        });
 
-            this.permissionsState[moduleName][permission.resourceAlias] = this.updatePermissionTask.perform(permission, moduleName, permissions.length);
-
-            this.updatePermissionState(moduleName, permission.resourceAlias, null, null);
-            await this.permissionsState[moduleName][permission.resourceAlias];
-
-            if (this.permissionsState[moduleName][permission.resourceAlias].isErrored) {
-                this.updatePermissionState(moduleName, permission.resourceAlias, null, false);
+        let roleId = this.model.id;
+        let results = {};
+        try {
+            results = await this.bulk.save(items, {
+                onProgress: (done, total) => {
+                    if (this.model?.id === roleId) {
+                        this.savingProgress = { done, total };
+                    }
+                }
+            });
+        } catch (error) {
+            items.forEach((item) => {
+                if (item.isCreate && !item.record.isDestroyed) {
+                    item.record.roleId = null;
+                }
+            });
+            throw error;
+        } finally {
+            if (!this.isDestroying && !this.isDestroyed) {
+                this.isSavingPermissions = false;
             }
-
-            let delay = this.getDelay(permissions.length)
-            await timeout(delay);
-
-            this.updatePermissionState(moduleName, permission.resourceAlias, null, false);
-            if (permissionEl) {
-                permissionEl.classList.remove("light-gray");
-            }
-
-            _.unset(this.permissionsState[moduleName], permission.resourceAlias);
         }
+
+        if (this.isDestroying || this.isDestroyed || this.model?.id !== roleId) {
+            return;
+        }
+
+        let messages = {};
+        items.forEach((item) => {
+            let error = results[item.id]?.error;
+            if (!item.record.isDestroyed && error) {
+                if (item.isCreate) {
+                    // still without a stored row: the next save must POST it again
+                    item.record.roleId = null;
+                }
+                messages[item.id] = this.errorMessageFor(error);
+            }
+        });
+
+        this.permissionMessages = messages;
+        this.failedCount = Object.keys(messages).length;
+        this.permissionsRevision += 1;
 
         // Refresh list-card access % from the role's current permission catalog.
         this.syncListCardCoverage();
+        this.showMessages(items.length, this.failedCount);
+    }
 
-        await this.scrollToLatestCancelledPermission(listEl);
-        this.showMessages();
-    });
+    /**
+     * The message Gaia gave for a refused permission.
+     *
+     * @method errorMessageFor
+     * @param {Error} error
+     * @return {String}
+     */
+    errorMessageFor(error) {
+        return error?.detail?.suggestion || error?.detail?.message || error?.message || this.intl.t('views.app.role.tabs.permission.failed');
+    }
 
     /**
      * Push this role's permissions into the list controller so card coverage
@@ -427,45 +539,6 @@ export default class AppRolePageController extends PrometheusCreateController {
     }
 
     /**
-     * This task is used to update the permission model.
-     *
-     * @param {Prometheus.Model.Permission} permission
-     * @param {String} moduleName
-     * @param {Number} permissionsCount Count of permissions that are to be updated.
-     * @method updatePermissionTask
-     */
-    updatePermissionTask = task(async (permission, moduleName, permissionsCount) => {
-        let delay = this.getDelay(permissionsCount);
-        try {
-            await timeout(delay);
-            permission.shouldCreate = !permission.roleId;
-            if (!permission.roleId) {
-                permission.roleId = this.model.id;
-            }
-            await permission.save();
-            await timeout(delay);
-        } catch (e) {
-            await timeout(delay);
-            this.updatePermissionState(moduleName, permission.resourceAlias, true, false);
-        }
-    });
-
-    /**
-     * This function update the state of the permission by checking the result of the permission.
-     *
-     * @param {String} moduleName
-     * @param {String} resourceAlias
-     * @param {boolean} isError
-     * @param {boolean} isSuccessful
-     * @method updatePermissionState
-     */
-    updatePermissionState(moduleName, resourceAlias, isError = null, isSuccessful = null) {
-        (_.isBoolean(isError)) && (this.permissionsState[moduleName][resourceAlias].isErrored = isError);
-        (_.isBoolean(isSuccessful)) && (this.permissionsState[moduleName][resourceAlias].isSuccessful = isSuccessful);
-        this.permissionsState = { ...this.permissionsState };
-    }
-
-    /**
      * Changed permissions that should be persisted on save.
      *
      * @method getChangedPermissions
@@ -473,7 +546,7 @@ export default class AppRolePageController extends PrometheusCreateController {
      */
     getChangedPermissions() {
         const permissions = this.model.permissions.reduce((changed, permission) => {
-            if (permission.dirtyType === 'updated' || permission.isError) {
+            if (permission.hasDirtyAttributes || permission.isError) {
                 changed.push(permission);
             }
             return changed;
@@ -482,90 +555,18 @@ export default class AppRolePageController extends PrometheusCreateController {
     }
 
     /**
-     * Show success or failure messages once all changed permissions are updated.
+     * One toast once all changed permissions are saved: success, or how many were not saved.
      *
      * @method showMessages
+     * @param {Number} total
+     * @param {Number} failed
      */
-    showMessages() {
-        let showSuccess = true;
-
-        Object.entries(this.permissionsState).forEach(([moduleName, moduleState]) => {
-            Object.entries(moduleState || {}).forEach(([key, value]) => {
-                if (value.isErrored) {
-                    let permission = this.model.permissions.find((item) => item.resourceName === key)
-                        || this.model.permissions.find((item) => item.resourceName === `${moduleName}.${key}`)
-                        || this.model.permissions.find((item) => item.resourceName === moduleName);
-                    this.toasts.show({ kind: 'error', text: `${moduleName} (${key}) | ${permission.adapterError.detail.suggestion}` });
-                    showSuccess = false;
-                }
-            });
-        });
-
-        if (showSuccess) {
-            this.toasts.show({ kind: 'success', text: this.intl.t('views.app.role.tabs.permission.updated') });
+    showMessages(total, failed) {
+        if (failed) {
+            this.toasts.show({ kind: 'error', text: this.intl.t('views.app.role.tabs.permission.notSaved', { failed, total }) });
+            return;
         }
-    }
-
-    /**
-     * Scroll to the first permission that failed to update.
-     *
-     * @param {HTMLElement} listEl
-     * @returns {Promise}
-     */
-    scrollToLatestCancelledPermission(listEl) {
-        if (!listEl) {
-            return Promise.resolve();
-        }
-
-        for (let [moduleName, moduleState] of Object.entries(this.permissionsState || {})) {
-            for (let [key, value] of Object.entries(moduleState || {})) {
-                if (value.isErrored) {
-                    let permissionEl = listEl.querySelector(`[data-module-resource="${key}"]`)
-                        || listEl.querySelector(`[data-module-resource="${moduleName}.${key}"]`)
-                        || listEl.querySelector(`[data-module-resource="${moduleName}"]`);
-                    let permission = this.model.permissions.find((item) => item.resourceName === key)
-                        || this.model.permissions.find((item) => item.resourceName === `${moduleName}.${key}`);
-                    return this.activateTabForPermission(permission).then(() => {
-                        let el = listEl.querySelector(`[data-module-resource="${permission?.resourceName}"]`) || permissionEl;
-                        if (el) {
-                            this.scrollToPermission(el);
-                        }
-                    });
-                }
-            }
-        }
-        return Promise.resolve();
-    }
-
-    /**
-     * Open the Actions/Fields tab that owns a permission and wait until it is rendered,
-     * so the permission row can be found and scrolled to.
-     *
-     * @param {Object} permission
-     * @method activateTabForPermission
-     * @returns {Promise}
-     */
-    activateTabForPermission(permission) {
-        let tab = this.tabForPermission(permission);
-        if (this.permissionsTab === tab) {
-            return Promise.resolve();
-        }
-
-        this.permissionsTab = tab;
-        return new Promise((resolve) => requestAnimationFrame(() => resolve()));
-    }
-
-    /**
-     * The tab that lists a permission: action permissions (`module.get`...) are on Actions, field
-     * permissions (`module.field`) on Fields.
-     *
-     * @param {Object} permission
-     * @method tabForPermission
-     * @returns {String}
-     */
-    tabForPermission(permission) {
-        let parts = (permission?.resourceName || '').split('.');
-        return parts.length === 2 && !ACTION_VERBS.has(parts[1]) ? 'fields' : 'actions';
+        this.toasts.show({ kind: 'success', text: this.intl.t('views.app.role.tabs.permission.updated') });
     }
 
     /**
@@ -576,36 +577,6 @@ export default class AppRolePageController extends PrometheusCreateController {
      */
     @action setPermissionsTab(name) {
         this.permissionsTab = name;
-    }
-
-    /**
-     * Calculate the delay time according to the number of permissions being updated.
-     *
-     * @param {Number} permissionsCount Count of permissions that are to be updated.
-     * @method getDelay
-     * @returns {Number}
-     */
-    getDelay(permissionsCount) {
-        let maxDelay = 1,
-            minDelay = 0.1,
-            thresholdPermissions = 30;
-        let delay = Number((maxDelay - (maxDelay - minDelay) / (thresholdPermissions - 1) * Math.min(permissionsCount, thresholdPermissions - 1)).toFixed(2)) * 1000;
-        return delay;
-    }
-
-    /**
-     * Scroll the page to the given permission element.
-     * Leaves extra space above so the highlight is not clipped by the sticky header.
-     *
-     * @param {HTMLElement} permissionEl
-     * @method scrollToPermission
-     */
-    scrollToPermission(permissionEl) {
-        if (!permissionEl) {
-            return;
-        }
-
-        permissionEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 
     /**

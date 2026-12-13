@@ -235,15 +235,44 @@
     <:body>
       <Role::Permissions
         @permissionsByModule={{this.permissions}}
-        @permissionsState={{this.permissionsState}}
+        @messages={{this.permissionMessages}}
+        @revision={{this.permissionsRevision}}
         @activeTab={{this.permissionsTab}}
         @onTabChange={{this.setPermissionsTab}}
       />
     </:body>
     <:footer>
-      <AppUi::Button @variant="primary" @onClick={{this.savePermissions}} data-btn="save">
-        {{t "views.app.role.tabs.permission.save"}}
-      </AppUi::Button>
+      <div class="role-permissions-footer">
+        <span
+          class="role-permissions-footer__count {{if this.failedCount "role-permissions-footer__count--failed"}}"
+          data-role="unsaved-count"
+        >
+          {{#if this.failedCount}}
+            {{t "views.app.role.tabs.permission.notSavedCount" count=this.failedCount}}
+          {{else}}
+            {{t "views.app.role.tabs.permission.unsaved" count=this.changedPermissions.length}}
+          {{/if}}
+        </span>
+        <AppUi::Button
+          @onClick={{this.discardPermissions}}
+          disabled={{or this.isSavingPermissions (not this.changedPermissions.length)}}
+          data-btn="discard"
+        >
+          {{t "views.app.role.tabs.permission.discard"}}
+        </AppUi::Button>
+        <AppUi::Button
+          @variant="primary"
+          @onClick={{this.savePermissions}}
+          disabled={{or this.isSavingPermissions (not this.changedPermissions.length)}}
+          data-btn="save"
+        >
+          {{#if this.isSavingPermissions}}
+            {{t "views.app.role.tabs.permission.saving" done=this.savingProgress.done total=this.savingProgress.total}}
+          {{else}}
+            {{t "views.app.role.tabs.permission.save"}}
+          {{/if}}
+        </AppUi::Button>
+      </div>
     </:footer>
   </AppUi::Box>
 </div>

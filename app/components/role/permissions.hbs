@@ -37,24 +37,12 @@
                                 @resolutionMode={{this.resolutionMode}}
                                 @permission={{control.permission}}
                                 @flag="allowed"
+                                @message={{call (fn this.messageFor @messages control.permission.resourceName)}}
                               />
                             </div>
                           </div>
                         {{/each}}
                       </div>
-                      <span class="permission-module-row__status" data-module="permission-state">
-                        {{#each moduleGroup.controls as |control|}}
-                          {{#if (get @permissionsState (concat control.moduleName '.' control.resourceAlias '.isRunning'))}}
-                            <AppUi::Icon @name="spinner" @spin={{true}} />
-                          {{/if}}
-                          {{#if (get @permissionsState (concat control.moduleName '.' control.resourceAlias '.isSuccessful'))}}
-                            <AppUi::Icon @name="check-circle" />
-                          {{/if}}
-                          {{#if (get @permissionsState (concat control.moduleName '.' control.resourceAlias '.isErrored'))}}
-                            <AppUi::Icon @name="times-circle" />
-                          {{/if}}
-                        {{/each}}
-                      </span>
                     </div>
                   {{/each}}
                 </div>
@@ -104,26 +92,13 @@
                                 @selected={{control.accessOption}}
                                 @searchEnabled={{false}}
                                 @onchange={{fn this.setFieldAccessMode control}}
+                                @message={{call (fn this.messageFor @messages control.permission.resourceName)}}
+                                @validated={{true}}
                               />
                             </div>
                           </div>
                         {{/each}}
                       </div>
-                      <span class="permission-module-row__status" data-module="permission-state">
-                        {{#each moduleGroup.controls as |control|}}
-                          {{#if control.permission}}
-                            {{#if (get @permissionsState (concat control.permission.moduleName '.' control.permission.resourceAlias '.isRunning'))}}
-                              <AppUi::Icon @name="spinner" @spin={{true}} />
-                            {{/if}}
-                            {{#if (get @permissionsState (concat control.permission.moduleName '.' control.permission.resourceAlias '.isSuccessful'))}}
-                              <AppUi::Icon @name="check-circle" />
-                            {{/if}}
-                            {{#if (get @permissionsState (concat control.permission.moduleName '.' control.permission.resourceAlias '.isErrored'))}}
-                              <AppUi::Icon @name="times-circle" />
-                            {{/if}}
-                          {{/if}}
-                        {{/each}}
-                      </span>
                     </div>
                   {{/each}}
                 </div>

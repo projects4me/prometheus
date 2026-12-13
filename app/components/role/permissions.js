@@ -145,6 +145,7 @@ export default class RolePermissionsComponent extends Component {
      */
     get fieldPermissionModules() {
         void this.fieldAccessRevision;
+        void this.args.revision;
 
         return this.groupPermissionsByModule(
             this.flatPermissions.filter((permission) => this.isFieldModePermission(permission)),
@@ -366,6 +367,18 @@ export default class RolePermissionsComponent extends Component {
         }
 
         return field;
+    }
+
+    /**
+     * Gaia's message for a refused permission, shown on its control's message line.
+     *
+     * @method messageFor
+     * @param {Object} messages The messages by resource name (passed so the template re-reads them when they change)
+     * @param {String} resourceName
+     * @return {String|undefined}
+     */
+    messageFor(messages, resourceName) {
+        return messages?.[resourceName];
     }
 
     /**

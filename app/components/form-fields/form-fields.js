@@ -335,14 +335,15 @@ export default class FormFieldsComponent extends Component {
      * @method enableValidation
      */
     /**
-     * True once the field was left and the parent passed a message: the field shows its invalid state.
+     * True once the field was left (or the parent set `@validated`, e.g. after a submit that Gaia refused) and the
+     * parent passed a message: the field shows its invalid state.
      *
      * @property isInvalid
      * @type Boolean
      * @for FormField
      */
     get isInvalid() {
-        return Boolean(this.args.message) && this.shouldValidate;
+        return Boolean(this.args.message) && (this.shouldValidate || Boolean(this.args.validated));
     }
 
     /**

@@ -314,10 +314,7 @@
       "count": 3
     },
     "no-undef": {
-      "count": 6
-    },
-    "no-unused-vars": {
-      "count": 1
+      "count": 3
     }
   },
   "app/controllers/app/settings/services.js": {

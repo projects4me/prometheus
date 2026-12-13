@@ -37,7 +37,9 @@ Today's control is **not** an on/off switch. Since aprom-4433 every permission i
 | Values, scoped resources (e.g. `project.get`, listed in `aclSettings.scopedResources`) | All / Members / None (`scopedApiOptions`: `1` / `2` / `0`) | All / Project / Own / None |
 | Field permissions | Separate Fields tab; one select per field: None / Read only / Write + Read (`none` / `read` / `write`; Gaia expands to get/create/update) | Fields rows in the same grid, with Read / Create / Edit selects and the same four levels |
 | Grouping | Rows grouped in sections by scope: System, User, Project (`PERMISSION_SCOPES`), with a hint on System | One flat list of modules |
-| Saving | Save button; per-module spinner / check / cross while each permission saves (`permissionsState`) | Discard + Save permissions in the footer; no per-row status |
+| Saving | Save button; per-row spinner / check / cross while each permission saves, one request each | Discard + Save permissions in the footer; no per-row status |
+
+**Built (aprom-5590):** the footer shows an unsaved-changes count on the left ("64 unsaved changes"), **Discard** (rolls the changed permissions back) and **Save permissions**; both buttons are disabled with no changes. Save sends the changed permissions through the bulk service (`bulk.save`: POST for a permission without a stored row, PATCH otherwise; one-by-one when `bulk.create` is missing) and the button reads "Saving 50 of 120" while it runs. There is no per-row status and nothing scrolls or switches tab. A refused permission keeps its value and shows Gaia's message in its control's message line (`@message` + `@validated` on `FormFields::FieldRelate`); one toast reports success or "N of M changes not saved", and the footer shows the same count in danger colour.
 
 So the canvas changes three things:
 1. **Two new levels.** "Own" (only records the user created or is assigned) and a per-action "Project" level do not exist in Gaia's ACL today. Today the only scoped value is "Members", and only on the resources Gaia lists as scoped. This is a Gaia contract change (`aclSettings`, permission values, enforcement in every module), not a UI restyle.
