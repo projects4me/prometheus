@@ -60,6 +60,7 @@ export default class AppRolePageRoute extends AppRoute {
             roleId: model.role.id,
         });
 
+        controller.resetPermissionSaveState();
         controller.set('model', model.role);
         controller.set('model.permissions', model.permissions);
         controller.set('userroles', model.userroles.slice());

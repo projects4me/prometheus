@@ -44,28 +44,6 @@
         padding-left: var(--p4m-space-8);
       }
 
-      .permission-module-row__status {
-        flex: 0 0 2rem;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        align-self: center;
-        min-height: 2rem;
-        width: 2rem;
-
-        i[data-icon="spinner"] {
-          color: var(--p4m-color-text);
-        }
-
-        i[data-icon="check-circle"] {
-          color: var(--p4m-color-success);
-        }
-
-        i[data-icon="times-circle"] {
-          color: var(--p4m-color-danger);
-        }
-      }
-
       .permission-control {
         display: flex;
         flex-direction: column;
@@ -74,11 +52,6 @@
         min-width: 11rem;
         padding: 0.35rem 0.45rem;
         border-radius: var(--p4m-radius-control);
-        scroll-margin-top: 12rem;
-
-        &.light-gray {
-          background-color: var(--p4m-color-surface-muted);
-        }
       }
 
       .permission-control__label {

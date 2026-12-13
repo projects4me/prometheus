@@ -3349,6 +3349,12 @@
             "noFields": "No field permissions available",
             "updated": "Permissions Updated",
             "save": "Save Permissions",
+            "saving": "Saving {done} of {total}",
+            "discard": "Discard",
+            "unsaved": "{count, plural, =0 {No unsaved changes} one {# unsaved change} other {# unsaved changes}}",
+            "notSavedCount": "{count, plural, one {# change not saved} other {# changes not saved}}",
+            "notSaved": "{failed} of {total} changes not saved",
+            "failed": "The permission was not saved",
             "deleteRole": "Delete Role",
             "actionLabels": {
               "get": "Get",
