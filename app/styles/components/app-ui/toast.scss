@@ -61,11 +61,40 @@
     color: var(--p4m-color-info-bg);
   }
 
-  &__text {
+  &__body {
     flex: 1 1 auto;
     min-width: 0;
+  }
+
+  &__text {
     margin: 0;
     overflow-wrap: anywhere;
+  }
+
+  // The reference to quote when reporting an error: one line below the message, the id selectable in one click.
+  &__reference {
+    margin: var(--p4m-space-4) 0 0;
+    font-size: var(--p4m-font-size-sm);
+    color: color-mix(in srgb, var(--p4m-color-surface) 70%, transparent);
+    overflow-wrap: anywhere;
+  }
+
+  &__reference-id {
+    color: var(--p4m-color-surface);
+    user-select: all;
+  }
+
+  &__copy {
+    border: 0;
+    padding: 0 var(--p4m-space-4);
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+
+    &:hover {
+      color: var(--p4m-color-surface);
+    }
   }
 
   &__action,
@@ -102,7 +131,8 @@
 
   @include respond-below($p4m-bp-phone) {
     &__action,
-    &__close {
+    &__close,
+    &__copy {
       min-width: var(--p4m-tap-sm);
       min-height: var(--p4m-tap-sm);
     }

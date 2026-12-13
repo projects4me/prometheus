@@ -144,6 +144,20 @@ export default class AppUiToastComponent extends Component {
     });
 
     /**
+     * Copy the reference to the clipboard; the text stays selectable when the clipboard is not available.
+     *
+     * @method copyReference
+     */
+    @action
+    async copyReference() {
+        try {
+            await navigator.clipboard.writeText(String(this.args.reference));
+        } catch {
+            // the reference is shown as selectable text, so the user can still copy it by hand
+        }
+    }
+
+    /**
      * @method close
      */
     @action

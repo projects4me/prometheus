@@ -125,4 +125,16 @@ module('Integration | Component | app-ui/toast', function (hooks) {
         await new Promise((resolve) => setTimeout(resolve, 60));
         assert.strictEqual(this.closed, 0, 'duration 0 stays');
     });
+
+    test('a reference shows as a copyable line, and none without one', async function (assert) {
+        this.set('reference', 'corr-123');
+        await render(hbs`<AppUi::Toast @kind="err" @text="Failed." @reference={{this.reference}} @onClose={{this.onClose}} />`);
+
+        assert.dom('[data-test-toast-reference]').includesText('Reference:');
+        assert.dom('[data-test-toast-reference-id]').hasText('corr-123');
+        assert.dom('[data-test-toast-copy]').exists();
+
+        this.set('reference', null);
+        assert.dom('[data-test-toast-reference]').doesNotExist();
+    });
 });

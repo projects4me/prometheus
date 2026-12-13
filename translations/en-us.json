@@ -1062,7 +1062,9 @@
       }
     },
     "toast": {
-      "close": "Close message"
+      "close": "Close message",
+      "reference": "Reference:",
+      "copyReference": "Copy reference"
     },
     "banner": {
       "close": "Close message"

@@ -11,6 +11,7 @@ import IssueAttachmentQueue from 'prometheus/utils/upload/issue-attachment-queue
 import { objectAt } from 'prometheus/utils/array/object-at';
 import { pushRecords, removeRecord } from 'prometheus/utils/array/record-list';
 import { saveIssueComment } from 'prometheus/utils/issue/issue-comment-writer';
+import { postApiErrorToast } from 'prometheus/utils/ui/toast-api-error';
 import { toArray } from 'prometheus/utils/array/to-array';
 /**
  * This component is used to render the issue details.
@@ -453,7 +454,7 @@ export default class IssueIssueDetailsComponent extends AppComponent {
             Logger.debug(error);
             pushRecords(this.issue.get('files'), [file]);
             if (!isDestroying(this) && !isDestroyed(this)) {
-                this.toasts.show({ text: this.intl.t('views.app.issue.detail.file.deletefailed'), kind: 'error' });
+                postApiErrorToast(this.toasts, this.intl, 'views.app.issue.detail.file.deletefailed', error);
             }
             return false;
         }
@@ -679,7 +680,7 @@ export default class IssueIssueDetailsComponent extends AppComponent {
             Logger.debug(error);
             log.rollbackAttributes();
             if (!isDestroying(this) && !isDestroyed(this)) {
-                this.toasts.show({ text: this.intl.t('views.app.issue.detail.timelog.deletefailed'), kind: 'error' });
+                postApiErrorToast(this.toasts, this.intl, 'views.app.issue.detail.timelog.deletefailed', error);
             }
             return false;
         }
