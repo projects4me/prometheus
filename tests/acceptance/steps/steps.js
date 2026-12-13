@@ -19,7 +19,6 @@ import * as checkIssuesListIssueToday from './dashboard/recent-issues/check-list
 import * as searchIssueFromIssueToday from './dashboard/recent-issues/search-issue-from-list-steps';
 import * as selectIssueFromIssueToday from './dashboard/recent-issues/select-and-navigate-to-issue-steps';
 import * as renderListOfIssues from './issue/render-list-of-issues-steps';
-import * as renderListOfUsers from './user-management/render-list-of-users-steps';
 import * as projectCreate from './project/create-project-steps';
 import * as projectSearchFromList from './project/search-project-from-list-steps';
 import * as issueSearchFromList from './issue/search-issue-from-list-steps';
@@ -40,16 +39,11 @@ import * as navigateToLatestProject from './profile/navigate-to-one-of-latest-pr
 import * as navigateToLatestIssue from './profile/navigate-to-one-of-latest-issue-steps';
 import * as navigateToMostWorkedMember from './profile/navigate-to-one-of-most-worked-member-steps';
 import * as verifyRecentActivities from './profile/verify-list-of-recent-activities-steps';
-import * as searchUserFromList from './user-management/search-user-from-list-steps';
-import * as navigateToUser from './user-management/navigate-to-a-user-steps';
-import * as changeUserAccountStatus from './user-management/change-user-account-status-steps';
-import * as changeMultipleUserAccountStatus from './user-management/change-multiple-user-account-status-steps';
 import * as createUser from './user/create-a-user-steps';
-import * as checkPaginationFunctionalityOfUser from './user-management/check-pagination-functionality-steps';
-import * as sortUsers from './user-management/sort-users-steps';
 import * as renderRoles from './role/render-roles-steps';
 import * as roleBrowser from './role/role-browser-steps';
 import * as userBrowser from './user/user-browser-steps';
+import * as userActions from './user/user-actions-steps';
 import * as deleteRole from './role/delete-role-steps';
 import * as searchRole from './role/search-role-steps';
 import * as editRoleFields from './role/edit-role-fields-steps';
@@ -119,7 +113,7 @@ export default function (assert) {
 		formField,
 		navigation,
 		issueCreate,
-		date, updateIssueStatus, mirageServerConfig, createListOfFactory, signout, globalSearch, filterIssuesBoard, redirectToSocialLinks, checkIssuesListIssueToday, searchIssueFromIssueToday, selectIssueFromIssueToday, projectCreate, projectSearchFromList, selectAndNavigateToProject, renderListOfIssues, issueSearchFromList, ezSearchIssueList, commentOnIssue, createConversation, addCommentOnConversation, setModel, navigateToUserProfile, selectProjectFromHeader, addAProjectMember, editIssue, setMilestoneIssues, logTimeForIssue, estimateTimeForIssue, verifyLatestProjects, verifyLatestIssues, navigateToLatestProject, navigateToLatestIssue, navigateToMostWorkedMember, verifyRecentActivities, renderListOfUsers, searchUserFromList, navigateToUser, changeUserAccountStatus, createUser, changeMultipleUserAccountStatus, checkPaginationFunctionalityOfUser, sortUsers, renderRoles, updateFactoryField, searchRole, editRoleFields, inlineEditing, enterDataIntoDifferentFields, checkFieldData, createRole, renderPermissions, setRequestQuery, deleteMemberFromProject, timezoneChange, massUpdateIssues, listSteps, renderListOfNotifications, markReadNotifications, openIssueFromNotification, filterIssuesRecentIssues, loadMoreIssues, yaddaContextSteps, widgets, issueDetailsPanel, hermesLive, settingsArea, issueTypes, issueStatuses, services, emailSettings, developerComponentLibrary, conversationBrowser, peopleBrowser, peopleThread, peopleLive, peopleSearch, peopleGuidIds, peopleGroup, peopleDetails, ideaBrowser, docsPages, docsDoc, docsNameVersion, docsEditor, docsClio, docsReviewNotes, docsRestoreVersion, docsSettings, docsUsage, docsLinks, milestonesPagination, projectsListWorkspace, ideaCreate, ideaConversation, ideaPlan, ideaSearch, ganttSearch, ganttFailedLoad, calendarPage, calendarEditSheet, calendarDrag, calendarAddIssue, calendarShared, workflowEditor, workflowRuns, roleBrowser, userBrowser, deleteRole);
+		date, updateIssueStatus, mirageServerConfig, createListOfFactory, signout, globalSearch, filterIssuesBoard, redirectToSocialLinks, checkIssuesListIssueToday, searchIssueFromIssueToday, selectIssueFromIssueToday, projectCreate, projectSearchFromList, selectAndNavigateToProject, renderListOfIssues, issueSearchFromList, ezSearchIssueList, commentOnIssue, createConversation, addCommentOnConversation, setModel, navigateToUserProfile, selectProjectFromHeader, addAProjectMember, editIssue, setMilestoneIssues, logTimeForIssue, estimateTimeForIssue, verifyLatestProjects, verifyLatestIssues, navigateToLatestProject, navigateToLatestIssue, navigateToMostWorkedMember, verifyRecentActivities, createUser, renderRoles, updateFactoryField, searchRole, editRoleFields, inlineEditing, enterDataIntoDifferentFields, checkFieldData, createRole, renderPermissions, setRequestQuery, deleteMemberFromProject, timezoneChange, massUpdateIssues, listSteps, renderListOfNotifications, markReadNotifications, openIssueFromNotification, filterIssuesRecentIssues, loadMoreIssues, yaddaContextSteps, widgets, issueDetailsPanel, hermesLive, settingsArea, issueTypes, issueStatuses, services, emailSettings, developerComponentLibrary, conversationBrowser, peopleBrowser, peopleThread, peopleLive, peopleSearch, peopleGuidIds, peopleGroup, peopleDetails, ideaBrowser, docsPages, docsDoc, docsNameVersion, docsEditor, docsClio, docsReviewNotes, docsRestoreVersion, docsSettings, docsUsage, docsLinks, milestonesPagination, projectsListWorkspace, ideaCreate, ideaConversation, ideaPlan, ideaSearch, ganttSearch, ganttFailedLoad, calendarPage, calendarEditSheet, calendarDrag, calendarAddIssue, calendarShared, workflowEditor, workflowRuns, roleBrowser, userBrowser, userActions, deleteRole);
 	let assertion = assert;
     let ctx = new Context();
     let dictionary = new yadda.Dictionary()

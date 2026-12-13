@@ -243,13 +243,7 @@ export default class BreadCrumbService extends Service {
 			title: 'views.nav.menu.user.create',
 			icon: 'plus',
 			linkable: true,
-			parent: 'app.user.management'
-		},
-		'app.user.management': {
-			title: 'views.nav.menu.user.management',
-			icon: 'users',
-			linkable: true,
-			parent: 'app'
+			parent: 'app.user.index'
 		},
 		'app.user.page': {
 			title: null, // Dynamic from route

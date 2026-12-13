@@ -9,6 +9,7 @@ import { fileToBase64 } from 'prometheus/utils/image-to-base64';
 import ENV from 'prometheus/config/environment';
 import { parse as parseTld } from 'tldts';
 import { service } from '@ember/service';
+import { inject as controller } from '@ember/controller';
 
 /**
  * The controller for user create page.
@@ -28,6 +29,15 @@ export default class AppUserCreateController extends PrometheusCreateController 
 	 * @public
 	 */
 	@service toasts;
+
+	/**
+	 * The controller of the user browser, whose list takes in the new user.
+	 *
+	 * @property userBrowser
+	 * @type {AppUserController}
+	 * @public
+	 */
+	@controller('app.user') userBrowser;
 
 	/**
 	 * This object holds all of the information that we need to create our schema and also need to
@@ -303,7 +313,13 @@ export default class AppUserCreateController extends PrometheusCreateController 
 	 * @method navigateToSuccess
 	 * @param {Prometheus.Models.User} savedUser - The newly saved user record
 	 */
-	navigateToSuccess(savedUser) {
+	async navigateToSuccess(savedUser) {
+		// the new user joins the browser's list before the page opens
+		try {
+			await this.userBrowser.reloadList();
+		} catch {
+			// the list refreshes on the next visit; the new user's page still opens
+		}
 		this.router.transitionTo('app.user.page', savedUser.get('id'));
 	}
 
@@ -341,13 +357,13 @@ export default class AppUserCreateController extends PrometheusCreateController 
 	}
 
 	/**
-	 * Navigates back to the user management list when the user cancels.
+	 * Navigates back to the user browser when the user cancels.
 	 *
 	 * @method afterCancel
 	 * @protected
 	 */
 	afterCancel() {
-		this.router.transitionTo('app.user.management');
+		this.router.transitionTo('app.user');
 	}
 
 	/**

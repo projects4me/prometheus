@@ -64,13 +64,6 @@ export const when = function () {
             }
         },
         {
-            "User opens the users management page and then the users page": (assert) => async function () {
-                await visit('/app/user/management');
-                await visit('/app/user');
-                assert.ok(currentURL().startsWith('/app/user'), `Back on the users page: ${currentURL()}`);
-            }
-        },
-        {
             "User opens the user $name": (assert) => async function (name) {
                 await click(rowOf(name));
                 assert.ok(true, `User opens the user ${name}`);

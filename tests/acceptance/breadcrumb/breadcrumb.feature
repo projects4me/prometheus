@@ -53,16 +53,18 @@ Feature: Breadcrumb | breadcrumb functionality
     When User clicks on "Issues" breadcrumb
     Then User should be in app/project/project_1/issue page
 
-  Scenario: Breadcrumb displays correctly for user management routes
+  Scenario: Breadcrumb displays correctly for the user create route
     Given There is no pre-existing data
     And default scenario is loaded
     And User_4 is logged in
-    When User navigates to app/user/management
+    When User navigates to app/user/create
     Then Breadcrumb should be displayed
-    And Breadcrumb should have 1 items
-    And Breadcrumb item 0 should be "User Management"
-    And Breadcrumb item 0 should not be linkable
-    And Breadcrumb item 0 should have active class
+    And Breadcrumb should have 2 items
+    And Breadcrumb item 0 should be "Users"
+    And Breadcrumb item 0 should be linkable
+    And Breadcrumb item 1 should be "Create User"
+    And Breadcrumb item 1 should not be linkable
+    And Breadcrumb item 1 should have active class
 
   Scenario: Breadcrumb displays correctly for create routes
     Given There is no pre-existing data

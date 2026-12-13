@@ -13,6 +13,6 @@ Feature: App | Route-derived page class
     Then The page root should have the class "page-project-issue-index"
     And The page root should not have the class "page-index"
     And The page root should have the default width
-    When User navigates to app/user/management
-    Then The page root should have the class "page-user-management"
+    When User navigates to app/user/create
+    Then The page root should have the class "page-user-create"
     And The page root should not have the class "page-project-issue-index"

@@ -38,9 +38,3 @@ Feature: User | user browser
     And User opens the user Carl Cooper
     Then The user Carl Cooper is open
     And The user browser lists Aaron Archer, Beth Baker, Carl Cooper, User_1
-
-  Scenario: The browser loads when the users page is reached from the management page
-
-    When User opens the users management page and then the users page
-    Then The user browser lists Aaron Archer, Beth Baker, Carl Cooper, User_1
-    And The user Aaron Archer is open

@@ -312,8 +312,6 @@ add|ember-template-lint|no-autofocus-attribute|48|26|48|26|0d2b98a9093686a223ccc
 add|ember-template-lint|no-autofocus-attribute|74|26|74|26|0d2b98a9093686a223ccc82022c3db762739720f|1794614400000|||app/templates/app/user/page.hbs
 add|ember-template-lint|no-redundant-fn|84|26|84|26|00b78cdfa4dcde23412756f5d526fd0825a788f6|1794614400000|||app/templates/app/user/page.hbs
 add|ember-template-lint|require-input-label|237|10|237|10|04fdcaee3638c895a06c0377f19193b642c936d5|1794614400000|||app/templates/app/settings/services.hbs
-add|ember-template-lint|no-curly-component-invocation|116|30|116|30|550d29882548e8f06492406d86387f93be1ec95c|1794614400000|||app/templates/app/user/management.hbs
-add|ember-template-lint|no-curly-component-invocation|123|30|123|30|48e0531402d52753989f43aa0079cec1dbf112e7|1794614400000|||app/templates/app/user/management.hbs
 add|ember-template-lint|no-curly-component-invocation|113|28|113|28|9e26b6754752f2431390c5511b547b50a2e4a71a|1794614400000|||app/templates/app/workflow/index.hbs
 add|ember-template-lint|no-index-component-invocation|23|12|23|12|fa5b005c581dfba282f39e8b0ba9923eadd78532|1794614400000|||tests/integration/components/activity-blocks/index-test.js
 add|ember-template-lint|no-inline-styles|158|30|158|30|4cebe256de55c7fdbd5de0f23320d30073461fa4|1794614400000|||tests/integration/components/ez-search-compact/index-test.js

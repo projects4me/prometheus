@@ -20,6 +20,30 @@
             </div>
 
             <div class="user-page__identity">
+              <div class="user-page__actions" data-user-actions>
+                {{#if (or (eq this.model.accountStatus "active") (eq this.model.accountStatus "inactive"))}}
+                  <UserManagement::AccountStatus
+                    @user={{this.model}}
+                    @changeUserStatus={{this.changeUserStatus}}
+                    @aclContext="user.update"
+                    @data-field="user-page.account-status"
+                    @switchSize="sm"
+                  />
+                {{else if this.model.accountStatus}}
+                  <AppUi::Tag @variant={{if (eq (lowercase this.model.accountStatus) "invited") "warning" "default"}} data-user-field="account-status">{{t (concat "views.app.user.accountStatus." (lowercase this.model.accountStatus))}}</AppUi::Tag>
+                {{/if}}
+                <AppUi::Button
+                  @variant="ghost"
+                  @size="sm"
+                  @icon="trash"
+                  @iconOnly={{true}}
+                  @onClick={{fn this.deleteUser this.model}}
+                  @aclContext="user.delete"
+                  aria-label={{t "global.form.delete"}}
+                  {{tooltip (t "global.form.delete")}}
+                  data-btn="delete"
+                />
+              </div>
               <div class="user-page__name user-name">
                 <AppUi::InlineEditable
                   @value={{this.model.name}}
