@@ -3,6 +3,7 @@ import { click, currentURL, fillIn, visit, waitUntil } from '@ember/test-helpers
 import ENV from 'prometheus/config/environment';
 import { failMnemosyne, seedMnemosyneStatus } from 'prometheus/mirage/route-handlers/mnemosyne';
 import workspaceOverviewSteps from './workspace-overview-steps';
+import { waitForModalClosed } from '../common-steps/modal-steps';
 
 /** The paths requested while Mnemosyne is not configured, and the way back to its URL (steps do not share `this`). */
 let mnemosyneRequests = [];
@@ -61,12 +62,12 @@ export default function (assert) {
         })
         .when('User confirms the Invite member dialog', async function () {
             await click('.workspace-invite-member-modal [data-btn="confirm-invite-member"]');
+            await waitForModalClosed('.workspace-invite-member-modal');
         })
-        .then('The Members table lists "$name" once with $count of $total projects', function (name, count, total) {
+        .then('The Members table lists "$name" once with $count of $total projects', async function (name, count, total) {
             let rows = [...document.querySelectorAll('.workspace-members [data-member-id]')].filter((row) => row.textContent.includes(name));
             assert.equal(rows.length, 1, 'listed once');
             assert.dom('.workspace-members [data-test-member-projects]').includesText(`${count} of ${total}`);
-            assert.dom('.workspace-invite-member-modal').doesNotExist('dialog closed');
         })
         .given('User $userId has $count open issues in workspace $code', async function (userId, count, code) {
             let workspace = server.schema.workspaces.findBy({ shortCode: code });
@@ -133,7 +134,7 @@ export default function (assert) {
             assert.dom('[data-test-move-out-error]').hasText(message);
         })
         .then('The Move project out dialog is closed', async function () {
-            await waitUntil(() => !document.querySelector('.workspace-move-project-modal'), { timeout: 3000 }).catch(() => {});
+            await waitForModalClosed('.workspace-move-project-modal');
             assert.dom('.workspace-move-project-modal').doesNotExist();
         })
         .when('User visits $path', async function (path) {
@@ -277,7 +278,7 @@ export default function (assert) {
             await click('[data-test-confirm-prompt] [data-btn="save"]');
         })
         .then('The credential dialog is closed and "$name" shows "$text"', async function (name, text) {
-            await waitUntil(() => !document.querySelector('.workspace-credential-modal'), { timeout: 3000 });
+            await waitForModalClosed('.workspace-credential-modal');
             assert.dom('.workspace-credential-modal').doesNotExist();
             let row = [...document.querySelectorAll('.workspace-environment-repositories tbody tr')].find((tr) => tr.textContent.includes(name));
             assert.ok(row.querySelector('[data-test-knowledge-credential]').textContent.includes(text), `${name} shows "${text}"`);

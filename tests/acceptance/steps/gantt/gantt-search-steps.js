@@ -1,6 +1,7 @@
 import { click, currentURL, fillIn, focus, settled, waitUntil } from '@ember/test-helpers';
 import steps from '../steps';
 import { runSearch } from '../ez-search-run';
+import { waitForModalClosed } from '../common-steps/modal-steps';
 
 const BAR = '[data-gantt-search]';
 const INPUT = `${BAR} [data-field="ez-search-input"] input, ${BAR} input[data-field="ez-search-input"]`;
@@ -151,7 +152,7 @@ export const then = function () {
         },
         {
             'The gantt save dialog is closed': (assert) => async function () {
-                await waitUntil(() => !document.querySelector('dialog.app-ui-modal'), { timeout: 3000 });
+                await waitForModalClosed('dialog.app-ui-modal');
                 assert.dom('dialog.app-ui-modal').doesNotExist();
             }
         },

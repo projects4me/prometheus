@@ -3,6 +3,7 @@ import openDetails from '../conversation/open-details';
 import steps from '../steps';
 import { chooseOption, openSelect, searchSelect } from 'prometheus/tests/helpers/select';
 import { fillIn } from '@ember/test-helpers';
+import { waitForModalClosed } from '../common-steps/modal-steps';
 
 const split = (names) => names.split(',').map((name) => name.trim());
 
@@ -65,7 +66,7 @@ export const when = function () {
                 await waitUntil(() => document.querySelector('.threads-rename-modal'));
                 await fillIn('.threads-rename-modal [data-field="group.rename"] input', name);
                 await click('.threads-rename-modal [data-btn="rename-group-save"]');
-                await waitUntil(() => !document.querySelector('.threads-rename-modal'));
+                await waitForModalClosed('.threads-rename-modal');
                 assert.ok(true, `renamed to ${name}`);
             }
         },
@@ -88,7 +89,7 @@ export const when = function () {
                 await searchSelect(field, '77');
                 await chooseOption(field, '#77');
                 await click('.threads-link-issue-modal [data-btn="link-issue-save"]');
-                await waitUntil(() => !document.querySelector('.threads-link-issue-modal'));
+                await waitForModalClosed('.threads-link-issue-modal');
                 assert.ok(true, 'linked');
             }
         },

@@ -1,5 +1,6 @@
 import { click, currentURL, fillIn, settled, waitUntil } from '@ember/test-helpers';
 import steps from '../steps';
+import { waitForModalClosed } from '../common-steps/modal-steps';
 
 /** A Gaia timestamp (UTC) the given minutes ago */
 function minutesAgo(minutes) {
@@ -73,6 +74,7 @@ export const given = function () {
         },
         {
             "The name modal is closed": (assert) => async function () {
+                await waitForModalClosed(MODAL);
                 assert.dom(MODAL).doesNotExist();
             }
         },

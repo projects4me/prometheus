@@ -1,5 +1,6 @@
-import { click, settled, waitUntil } from '@ember/test-helpers';
+import { click, settled } from '@ember/test-helpers';
 import steps from '../steps';
+import { waitForModalClosed } from '../common-steps/modal-steps';
 
 export const given = function () {
     return [
@@ -17,7 +18,7 @@ export const given = function () {
         {
             "User cancels the restore": (assert) => async function () {
                 await click('[data-test-confirm-prompt] [data-btn="cancel"]');
-                await waitUntil(() => !document.querySelector('[data-test-confirm-prompt]'), { timeout: 2000 }).catch(() => {});
+                await waitForModalClosed('[data-test-confirm-prompt]');
                 assert.dom('[data-test-confirm-prompt]').doesNotExist();
             }
         },

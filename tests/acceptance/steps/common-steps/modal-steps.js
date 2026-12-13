@@ -57,3 +57,20 @@ export function removeExistingModals() {
 export function waitForModalClosed(selector = MODAL) {
 	return waitUntil(() => !document.querySelector(selector), { timeout: 3000, timeoutMessage: `${selector} still open` });
 }
+
+/**
+ * Generic "then" steps for modals.
+ *
+ * @method then
+ * @return {Array<Object>} The step definitions.
+ */
+export const then = function () {
+	return [
+		{
+			"The modal is closed": (assert) => async function () {
+				await waitForModalClosed();
+				assert.dom(MODAL).doesNotExist();
+			}
+		}
+	];
+};

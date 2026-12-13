@@ -4,6 +4,7 @@ import { Response } from 'miragejs';
 import applyQuery from '../../../../mirage/helpers/apply-query';
 import sortByFields from '../../../../mirage/helpers/model/sort-by-fields';
 import steps from '../steps';
+import { waitForModalClosed, OPEN_MODAL } from '../common-steps/modal-steps';
 
 const PAGES = '[data-test-docs-pages]';
 
@@ -189,6 +190,7 @@ export const then = function () {
         },
         {
             "The New doc dialog is closed": (assert) => async function () {
+                await waitForModalClosed(OPEN_MODAL);
                 assert.dom('dialog.app-ui-modal[open]').doesNotExist();
             }
         },
