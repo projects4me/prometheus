@@ -4,7 +4,21 @@ import { render, click } from '@ember/test-helpers';
 import { hbs } from 'ember-cli-htmlbars';
 import Service from '@ember/service';
 
-const stamp = (minutes) => new Date(Date.now() - minutes * 60000).toISOString().slice(0, 19).replace('T', ' ');
+/**
+ * A `Y-m-d H:i:s` UTC stamp the given minutes ago, but never before today's UTC midnight when it is meant to be today
+ * (under a day ago): the versions are grouped by the user's day (UTC here), so "1 minute ago" just after midnight
+ * would land on Yesterday.
+ */
+const stamp = (minutes) => {
+	let now = Date.now();
+	let at = now - minutes * 60000;
+	if (minutes < 24 * 60) {
+		let midnight = new Date(now);
+		midnight.setUTCHours(0, 0, 0, 0);
+		at = Math.max(at, midnight.getTime());
+	}
+	return new Date(at).toISOString().slice(0, 19).replace('T', ' ');
+};
 
 module('Integration | Component | app-ui/version-list', function (hooks) {
 	setupRenderingTest(hooks);

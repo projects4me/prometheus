@@ -216,12 +216,16 @@ module('Integration | Component | docs/editor', function (hooks) {
 
     await click('[data-test-docs-format="link"]');
     await fillIn('[data-field="docs-link-url"] input', 'https://example.com');
-    await click('[data-btn="save"]');
+    await click('[data-test-docs-link-modal] [data-btn="save"]');
+    // AppUi::Modal holds a test waiter until its dialog's close event: the first modal is gone before it reopens
+    assert.dom('[data-test-docs-link-modal]').doesNotExist();
     assert.dom(`${CONTENT} a`).hasAttribute('href', 'https://example.com');
 
     renderedEditor().chain().focus().selectAll().run();
     await click('[data-test-docs-format="link"]');
-    await click('[data-btn="left"]');
+    assert.dom('[data-test-docs-link-modal] [data-btn="left"]').exists('Remove shows for a link');
+    await click('[data-test-docs-link-modal] [data-btn="left"]');
+    assert.dom('[data-test-docs-link-modal]').doesNotExist();
     assert.dom(`${CONTENT} a`).doesNotExist();
   });
 });

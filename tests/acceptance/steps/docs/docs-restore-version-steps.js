@@ -1,4 +1,4 @@
-import { click, settled } from '@ember/test-helpers';
+import { click, settled, waitFor, waitUntil } from '@ember/test-helpers';
 import steps from '../steps';
 import { waitForModalClosed } from '../common-steps/modal-steps';
 
@@ -25,7 +25,11 @@ export const given = function () {
         {
             "User confirms the restore": (assert) => async function () {
                 await click('[data-test-confirm-prompt] [data-btn="save"]');
-                assert.ok(true, 'User confirmed');
+                // the restore is sent after the prompt's promise resolves: wait for both, so the next step sees the request
+                await waitForModalClosed('[data-test-confirm-prompt]');
+                let collab = this.owner.lookup('service:doc-collab');
+                await waitUntil(() => collab.sent.some((message) => message.type === 'restore'), { timeout: 3000, timeoutMessage: 'no restore was sent' });
+                assert.dom('[data-test-confirm-prompt]').doesNotExist();
             }
         },
         {
@@ -47,6 +51,8 @@ export const given = function () {
                 server.schema.doccontents.findBy({ docId: String(ctx.get('currentDoc').id) }).update({ html });
                 this.owner.lookup('service:doc-collab').answerRestore({ versionId: '999' });
                 await settled();
+                // the reload after a restore leaves the preview for the current content
+                await waitFor('[data-test-docs-paper]', { timeout: 3000 });
                 assert.ok(true, 'the server restored');
             }
         },
@@ -54,6 +60,7 @@ export const given = function () {
             "The server refuses to restore with \"$code\"": (assert) => async function (code) {
                 this.owner.lookup('service:doc-collab').answerRestore({ code });
                 await settled();
+                await waitFor('[data-test-docs-restore-error]', { timeout: 3000 });
                 assert.ok(true, 'the server refused');
             }
         },
