@@ -33,6 +33,9 @@ module('Unit | Utility | page-frame', function () {
         assert.strictEqual(pageWidth('app.project.people.index'), 'wide');
         assert.strictEqual(pageWidth('app.project.idea_loading'), 'wide');
         assert.strictEqual(pageWidth('app.project.conversation.page'), 'wide');
+        assert.strictEqual(pageWidth('app.project.docs.index'), 'wide');
+        assert.strictEqual(pageWidth('app.project.docs.doc'), 'wide');
+        assert.strictEqual(pageWidth('app.project.docs.usage'), 'wide');
         assert.strictEqual(pageWidth('app.project.index'), 'wide');
         assert.strictEqual(pageWidth('app.project.issue.page'), 'wide');
         assert.strictEqual(pageWidth('app.role.index'), 'wide');
