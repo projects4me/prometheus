@@ -113,6 +113,27 @@ module('Integration | Component | app-ui/gantt-chart', function (hooks) {
         assert.dom(barRow('1')).exists();
     });
 
+    test('a popup from the search band paints over the grid divider', async function (assert) {
+        await render(hbs`<AppUi::GanttChart
+            @milestones={{this.milestones}} @timelineStart={{this.timelineStart}} @timelineEnd={{this.timelineEnd}}
+            @timeTotals={{this.timeTotals}}
+            @expandedMilestones={{this.state.ids}} @isMilestoneExpanded={{this.isExpanded}}
+            @onToggleMilestone={{this.onToggle}} @onIssueClick={{this.onIssueClick}}
+            @onOpenIssuePanel={{this.onOpenPanel}} @selectedIssue={{this.selected}}
+            @onCloseIssuePanel={{this.noop}}>
+            <:search>
+                <div data-test-popup>menu</div>
+            </:search>
+        </AppUi::GanttChart>`);
+        const rect = document.querySelector('[data-test-gantt-grid-resizer]').getBoundingClientRect();
+        const popup = document.querySelector('[data-test-popup]');
+        Object.assign(popup.style, { position: 'absolute', top: '100%', left: '0', width: '2000px', height: '200px', zIndex: 'var(--p4m-z-dropdown)' });
+        const y = Math.max(rect.top + 4, popup.getBoundingClientRect().top + 4);
+        const hit = document.elementFromPoint(rect.left + rect.width / 2, y);
+        assert.true(popup.contains(hit), 'the popup, not the divider, is topmost over the divider');
+        assert.strictEqual(getComputedStyle(document.querySelector('[data-test-gantt-grid-resizer]')).zIndex, '20', 'the divider sits on the gantt resizer layer');
+    });
+
     test('is one panel with the search in the toolbar row, the grid beside the timeline in one scroll container', async function (assert) {
         await renderChart();
         assert.dom('.gantt-chart').exists({ count: 1 });

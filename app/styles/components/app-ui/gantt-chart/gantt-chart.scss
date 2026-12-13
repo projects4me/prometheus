@@ -559,7 +559,9 @@
   }
 }
 
-/* The grid resizer is positioned against the timeline wrapper */
+/* The grid resizer is positioned against the timeline wrapper; isolation keeps its z-index inside the wrapper so
+   the search band and its popups paint above the divider */
 .gantt-timeline-wrapper {
   position: relative;
+  isolation: isolate;
 }
