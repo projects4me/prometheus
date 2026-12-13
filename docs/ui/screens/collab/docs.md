@@ -50,7 +50,7 @@ The page uses the full content width with no padding: an [AppUi::SplitView](../.
         - Page actions (⋮).
         - The split view's Expand / Restore controls (`SvControls`).
       - Phones also get a "Pages" menu button on the left.
-   2. **Paper**, 760px max, centred:
+   2. **Paper**, 1400px max (24px side padding when the pane is 800px or wider, 25px below), centred:
       - The path (parent pages) on the left and tags
         ([Tag](../../components/status-tags-labels-and-priority.md) → `AppUi::Tag`) on the right.
       - The title (H1).

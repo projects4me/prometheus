@@ -19,6 +19,11 @@
     min-height: 0;
   }
 
+  // The paper pane's body is the query container: the paper widens with the pane, not the viewport.
+  .docs-doc__split .app-ui-split-view__body {
+    container: docs-doc-pane / inline-size;
+  }
+
   .docs-doc__history-actions {
     display: flex;
     justify-content: flex-end;
@@ -45,7 +50,7 @@
 
   .docs-doc__paper {
     margin: 0 auto;
-    max-width: 76rem;
+    max-width: 140rem;
     overflow-wrap: anywhere;
     overflow-x: clip;
     padding: var(--p4m-space-32) var(--p4m-space-25);
@@ -59,8 +64,16 @@
 
   .docs-doc__tags {
     display: flex;
+    align-items: center;
     flex-wrap: wrap;
     gap: var(--p4m-space-4);
+  }
+
+  // A wide pane: less side padding so the paper can fill it. Before the phone rule so that wins on phones.
+  @container docs-doc-pane (min-width: 80rem) {
+    .docs-doc__paper {
+      padding-inline: var(--p4m-space-24);
+    }
   }
 
   .docs-doc__title {
