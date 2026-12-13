@@ -59,6 +59,12 @@ $chevron-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'
 
   &.ember-power-select-multiple-trigger {
     flex-wrap: wrap;
+
+    // The options list takes the free width, so the caret sits at the right edge.
+    .ember-power-select-multiple-options {
+      flex: 1 1 0%;
+      min-width: 0;
+    }
   }
 
   .ember-power-select-selected-item,
