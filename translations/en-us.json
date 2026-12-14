@@ -3687,9 +3687,14 @@
           "call_tool": "Call a tool",
           "end": "End"
         },
+        "workflowKinds": {
+          "business": "Business workflow",
+          "integration_flow": "Integration flow"
+        },
         "fields": {
           "name": "Name",
           "status": "Status",
+          "kind": "Type",
           "scope": "Projects"
         },
         "editor": {

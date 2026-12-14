@@ -7,6 +7,7 @@ export default Factory.extend({
     },
     description: null,
     status: 'Draft',
+    kind: 'business',
     scope: '[]',
     version: 0,
     allowWorkflowTriggers: false,

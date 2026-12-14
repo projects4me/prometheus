@@ -56,12 +56,24 @@
 .workflow-details {
   &__fields {
     display: grid;
-    grid-template-columns: minmax(0, 4fr) minmax(0, 3fr) minmax(0, 5fr);
+    grid-template-columns: minmax(0, 4fr) minmax(0, 2fr) minmax(0, 3fr) minmax(0, 4fr);
     gap: var(--p4m-space-16);
 
     @media (max-width: 860px) {
       grid-template-columns: minmax(0, 1fr);
     }
+  }
+
+  &__kind {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--p4m-space-8);
+  }
+
+  &__kind-label {
+    font-size: var(--p4m-font-size-sm);
+    color: var(--p4m-color-text-muted);
   }
 }
 

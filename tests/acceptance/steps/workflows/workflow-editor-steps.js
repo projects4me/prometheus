@@ -122,6 +122,12 @@ export const when = function () {
             }
         },
         {
+            "User chooses $kind as the workflow type": (assert) => async function (kind) {
+                await chooseOption('[data-field="workflow.kind"]', kind);
+                assert.ok(true, 'User chooses the workflow type');
+            }
+        },
+        {
             "User enters $name in the workflow name": (assert) => async function (name) {
                 await fillIn('[data-field="workflow.name"] input', name);
                 assert.ok(true, 'User enters the workflow name');
@@ -303,6 +309,17 @@ export const then = function () {
         {
             "The canvas says the steps are locked": (assert) => async function () {
                 assert.dom('[data-graph-locked]').exists();
+            }
+        },
+        {
+            "The workflow $name has the kind $kind": (assert) => async function (name, kind) {
+                assert.strictEqual(server.schema.workflows.findBy({ name })?.kind, kind);
+            }
+        },
+        {
+            "The workflow type is read-only showing $label": (assert) => async function (label) {
+                assert.dom('[data-workflow-details] [data-workflow-kind]').includesText(label);
+                assert.dom('[data-workflow-details] [data-field="workflow.kind"] .ember-power-select-trigger').doesNotExist();
             }
         },
         {

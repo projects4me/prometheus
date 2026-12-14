@@ -21,6 +21,7 @@ Feature: Workflows | list
     And Workflow "Triage new issues" shows trigger "Issue · Created" and 0 runs
     And Workflow "Triage new issues" shows last run "never"
     And Workflow "Triage new issues" has the actor "Reporter"
+    And Workflow "Triage new issues" shows the kind "Business workflow"
 
   Scenario: User deactivates and activates the selected workflows
 

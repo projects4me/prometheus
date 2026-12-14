@@ -38,6 +38,16 @@ export default class WorkflowModel extends Model {
     @attr('string', { defaultValue: 'Draft' }) status;
 
     /**
+     * `business` or `integration_flow`; chosen on create and read-only afterwards
+     *
+     * @property kind
+     * @type String
+     * @for Workflow
+     * @public
+     */
+    @attr('string', { defaultValue: 'business' }) kind;
+
+    /**
      * Whether changes made by other workflow runs may start this workflow
      *
      * @property allowWorkflowTriggers

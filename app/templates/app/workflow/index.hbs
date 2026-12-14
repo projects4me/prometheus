@@ -44,6 +44,8 @@
               <LinkTo @route="app.workflow.page" @model={{row.id}} data-test-workflow-name>{{row.workflow.name}}</LinkTo>
               <AppUi::Tag @variant={{call (fn this.statusVariant row.workflow.status)}} data-test-workflow-status>{{t (concat "views.app.workflow.status." row.workflow.status)}}</AppUi::Tag>
               <span class="workflows-list__description">{{row.workflow.description}}</span>
+            {{else if (eq column.key "kind")}}
+              <span data-test-workflow-kind>{{t (concat "views.app.workflow.workflowKinds." (or row.workflow.kind "business"))}}</span>
             {{else if (eq column.key "trigger")}}
               {{#if row.trigger}}
                 <strong>{{row.trigger.entity}}</strong>{{#if row.trigger.event}} &middot; {{row.trigger.event}}{{/if}}
