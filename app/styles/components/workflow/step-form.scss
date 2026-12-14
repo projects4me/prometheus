@@ -1,6 +1,14 @@
 // Step form (app/components/workflow/step-form.hbs, config-field.hbs). Owner: aprom-5102, Phase 4 in aprom-5171.
 
 .workflow-step-form {
+  &__switch {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--p4m-space-8);
+    margin: var(--p4m-space-10) 0;
+  }
+
   &__heading {
     margin: var(--p4m-space-10) 0 var(--p4m-space-4);
     font-size: var(--p4m-font-size-body);

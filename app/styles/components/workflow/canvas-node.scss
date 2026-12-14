@@ -79,6 +79,15 @@
     text-align: right;
     font-size: var(--p4m-font-size-xs);
     color: var(--p4m-color-text-muted);
+
+    // error ports sit under the normal ports after a divider; the label is the cue, the colour only adds to it
+    &--error {
+      color: var(--p4m-color-danger);
+    }
+
+    &--divided {
+      box-shadow: inset 0 1px 0 var(--p4m-color-border);
+    }
   }
 }
 

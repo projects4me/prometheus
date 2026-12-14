@@ -74,6 +74,26 @@
     }
   }
 
+  &__label {
+    display: none;
+    fill: var(--p4m-color-text);
+    font-size: var(--p4m-font-size-xs);
+    pointer-events: none;
+  }
+
+  &--selected &__label,
+  &:hover &__label {
+    display: block;
+  }
+
+  &--error &__line {
+    stroke: var(--p4m-color-danger);
+  }
+
+  &--undo &__line {
+    stroke-dasharray: 6 4;
+  }
+
   &--selected &__line {
     stroke: var(--p4m-color-brand);
   }

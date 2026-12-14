@@ -21,6 +21,8 @@
  * @namespace Prometheus.Utils.Workflow
  */
 
+import { supportsErrorPorts } from './node-catalog';
+
 /**
  * The operators a filter or switch condition may use
  *
@@ -77,6 +79,28 @@ export const MIN_JOIN_COUNT = 2;
 export function isBranchCount(value) {
     let text = String(value ?? '').trim();
     return /^\d+$/.test(text) && Number(text) >= MIN_JOIN_COUNT;
+}
+
+/**
+ * The retry settings a step can override, each a whole number sent as a string
+ *
+ * @property RETRY_KEYS
+ * @type Array
+ * @public
+ */
+export const RETRY_KEYS = ['maxAttempts', 'backoffBase', 'backoffMax'];
+
+/**
+ * Whether a value is a whole number of 1 or more
+ *
+ * @method isPositiveWhole
+ * @param {*} value
+ * @return {Boolean}
+ * @public
+ */
+export function isPositiveWhole(value) {
+    let text = String(value ?? '').trim();
+    return /^\d+$/.test(text) && Number(text) >= 1;
 }
 
 const field = (name, type, required = false) => ({ name, type, required });
@@ -283,6 +307,18 @@ export function buildConfig(category, kind, draft = {}) {
             config[name] = value;
         }
     });
+    if (supportsErrorPorts(category, kind)) {
+        let retry = {};
+        RETRY_KEYS.forEach(key => {
+            let value = draft?.retry?.[key];
+            if (isSet(value)) {
+                retry[key] = String(value).trim();
+            }
+        });
+        if (Object.keys(retry).length) {
+            config.retry = retry;
+        }
+    }
     return config;
 }
 

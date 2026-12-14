@@ -25,6 +25,56 @@
       {{t "views.app.workflow.properties.noSettings"}}
     </p>
   {{/each}}
+  {{#if this.hasErrorPorts}}
+    <FormFields::FieldMultiSelect
+      @label={{t "views.app.workflow.errorOutputs.label"}}
+      @options={{this.errorOptions}}
+      @selected={{this.selectedErrors}}
+      @onchange={{this.changeErrors}}
+      @showFieldInfo={{true}}
+      @info={{t "views.app.workflow.errorOutputs.info"}}
+      @validated={{if (get this.fieldErrors "errorOutputs") true false}}
+      @message={{get this.fieldErrors "errorOutputs"}}
+      @data-field="workflownode.errorOutputs"
+    />
+    <AppUi::Accordion @sections={{this.retrySections}} data-retry-section>
+      <:title>{{t "views.app.workflow.retry.title"}}: {{this.retrySummary}}</:title>
+      <:content>
+        {{#each this.retryFields as |retry|}}
+          <FormFields::FieldText
+            @label={{t (concat "views.app.workflow.retry." retry)}}
+            @type="number"
+            @value={{get this.retryDraft retry}}
+            @onInput={{fn this.changeRetry retry}}
+            @readonly={{@locked}}
+            @showFieldInfo={{true}}
+            @info={{t (concat "views.app.workflow.retry." retry "Info")}}
+            @validated={{if (get this.fieldErrors (concat "retry." retry)) true false}}
+            @message={{get this.fieldErrors (concat "retry." retry)}}
+            @data-field={{concat "workflownode.config.retry." retry}}
+            min="1"
+          />
+        {{/each}}
+      </:content>
+    </AppUi::Accordion>
+  {{/if}}
+  {{#if this.canUndo}}
+    <div class="workflow-step-form__switch" data-field="workflownode.undo">
+      <FormFields::FieldSwitch
+        @checkedValue={{this.undoOn}}
+        @callBack={{this.changeUndo}}
+        @disabled={{@locked}}
+        @size="sm"
+      />
+      <span class="workflow-step-form__switch-label">{{t "views.app.workflow.undo.label"}}</span>
+      <button type="button" class="field-select__info" aria-label={{t "views.app.workflow.undo.info"}} {{tooltip (t "views.app.workflow.undo.info")}}>
+        <AppUi::Icon @name="info-circle" />
+      </button>
+      {{#if (get this.fieldErrors "undo")}}
+        <span class="field-select__message" role="alert"><AppUi::Icon @name="warning" /> {{get this.fieldErrors "undo"}}</span>
+      {{/if}}
+    </div>
+  {{/if}}
   {{#if this.ports.length}}
     <h4 class="workflow-step-form__heading">{{t "views.app.workflow.properties.outputs"}}</h4>
     <p class="workflow-step-form__outputs" data-step-outputs>

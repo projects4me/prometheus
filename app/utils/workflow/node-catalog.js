@@ -162,6 +162,101 @@ const CONDITIONAL_PORTS = {
     'actor.ask_user': { port: 'timeout', setting: 'deadline' }
 };
 
+/**
+ * The error ports a step can catch its own failure on, in the order the node draws them
+ *
+ * @property ERROR_PORTS
+ * @type Array
+ * @public
+ */
+export const ERROR_PORTS = ['error', 'error:retryable', 'error:non_retryable', 'error:needs_attention', 'error:timeout'];
+
+/**
+ * The port an action's undo path leaves from
+ *
+ * @property COMPENSATE_PORT
+ * @type String
+ * @public
+ */
+export const COMPENSATE_PORT = 'compensate';
+
+/**
+ * Whether the port catches a failure
+ *
+ * @method isErrorPort
+ * @param {String} port
+ * @return {Boolean}
+ * @public
+ */
+export function isErrorPort(port) {
+    return ERROR_PORTS.includes(port);
+}
+
+/**
+ * Whether the port is one the editor adds on request (an error port or the compensate port) rather than one
+ * the kind and its config give
+ *
+ * @method isOptionalPort
+ * @param {String} port
+ * @return {Boolean}
+ * @public
+ */
+export function isOptionalPort(port) {
+    return isErrorPort(port) || port === COMPENSATE_PORT;
+}
+
+/**
+ * Whether the step can catch its failure on an error port and override its retries: actors and actions that
+ * do work (not triggers, conditions, flow or timer steps, and not End)
+ *
+ * @method supportsErrorPorts
+ * @param {String} category
+ * @param {String} kind
+ * @return {Boolean}
+ * @public
+ */
+export function supportsErrorPorts(category, kind) {
+    return (category === 'actor' || category === 'action') && kind !== 'end';
+}
+
+/**
+ * Whether the step can be undone: action steps that do work
+ *
+ * @method supportsCompensation
+ * @param {String} category
+ * @param {String} kind
+ * @return {Boolean}
+ * @public
+ */
+export function supportsCompensation(category, kind) {
+    return category === 'action' && kind !== 'end';
+}
+
+/**
+ * Puts optional ports in drawing order: the error ports in catalog order, then compensate; repeats and ports
+ * that are neither are dropped
+ *
+ * @method sortOptionalPorts
+ * @param {Array} ports
+ * @return {Array}
+ * @public
+ */
+export function sortOptionalPorts(ports = []) {
+    return [...ERROR_PORTS, COMPENSATE_PORT].filter(port => ports.includes(port));
+}
+
+/**
+ * The translation key of an optional port's label
+ *
+ * @method portLabelKey
+ * @param {String} port
+ * @return {String} the key, or undefined for a port that shows its name
+ * @public
+ */
+export function portLabelKey(port) {
+    return isOptionalPort(port) ? `views.app.workflow.ports.${port.replace(':', '_')}` : undefined;
+}
+
 function isSetting(value) {
     return value !== undefined && value !== null && String(value).trim() !== '';
 }

@@ -29,9 +29,14 @@
     {{/if}}
   </div>
   <ul class="workflow-node__ports">
-    {{#each @node.ports as |port|}}
-      <li class="workflow-node__port" style={{this.portStyle}}>
-        <span class="workflow-node__port-label">{{port}}</span>
+    {{#each this.portViews as |view|}}
+      {{#let view.port as |port|}}
+      <li
+        class="workflow-node__port {{if view.error 'workflow-node__port--error'}} {{if view.undo 'workflow-node__port--undo'}} {{if view.first 'workflow-node__port--divided'}}"
+        style={{this.portStyle}}
+        data-port-row={{port}}
+      >
+        <span class="workflow-node__port-label" title={{if view.unsaved (t "views.app.workflow.ports.notSaved")}}>{{view.label}}</span>
         <span
           class="workflow-port workflow-port--output {{if (eq @pendingPort port) 'workflow-port--active'}}"
           role="button"
@@ -40,6 +45,7 @@
           {{on "pointerdown" (fn @onPortDown @node port)}}
         ></span>
       </li>
+      {{/let}}
     {{else}}
       <li class="workflow-node__port workflow-node__port--none" style={{this.portStyle}}>{{t "views.app.workflow.canvas.noPorts"}}</li>
     {{/each}}

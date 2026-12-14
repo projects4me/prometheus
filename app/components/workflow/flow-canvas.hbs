@@ -37,9 +37,12 @@
       <div class="workflow-canvas__layer" style={{this.layerStyle}}>
         <svg class="workflow-canvas__edges" xmlns="http://www.w3.org/2000/svg">
           {{#each this.edgeViews as |edgeView|}}
-            <g class="workflow-edge {{if edgeView.selected 'workflow-edge--selected'}} {{if edgeView.invalid 'workflow-edge--invalid'}} {{if edgeView.taken 'workflow-edge--taken'}}">
+            <g class="workflow-edge {{if edgeView.kind (concat 'workflow-edge--' edgeView.kind)}} {{if edgeView.selected 'workflow-edge--selected'}} {{if edgeView.invalid 'workflow-edge--invalid'}} {{if edgeView.taken 'workflow-edge--taken'}}">
               <path class="workflow-edge__hit" role="button" d={{edgeView.path}} data-workflow-edge={{edgeView.edge.key}} data-edge-port={{edgeView.edge.port}} {{on "click" (fn this.selectEdge edgeView.edge)}}></path>
               <path class="workflow-edge__line" d={{edgeView.path}}></path>
+              {{#if edgeView.label}}
+                <text class="workflow-edge__label" x={{edgeView.labelX}} y={{edgeView.labelY}} data-edge-label={{edgeView.edge.port}}>{{edgeView.label}}</text>
+              {{/if}}
             </g>
           {{/each}}
           {{#if this.pendingPath}}
@@ -49,6 +52,7 @@
         {{#each @graph.nodes as |node|}}
           <Workflow::CanvasNode
             @node={{node}}
+            @graph={{@graph}}
             @selected={{eq node @selectedNode}}
             @trace={{@trace}}
             @pendingPort={{if (eq node this.pending.node) this.pending.port}}
