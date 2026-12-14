@@ -5,7 +5,7 @@
 import Component from '@glimmer/component';
 import { action } from '@ember/object';
 import { tracked } from '@glimmer/tracking';
-import { RETRY_KEYS, buildConfig, configFields, isBranchCount, isDuration, isPositiveWhole, userTaskKeeps } from 'prometheus/utils/workflow/node-config';
+import { RETRY_KEYS, buildConfig, configFields, isBranchCount, isDuration, invalidNames, isPositiveWhole, toDraft, userTaskKeeps } from 'prometheus/utils/workflow/node-config';
 import {
     COMPENSATE_PORT,
     ERROR_PORTS,
@@ -32,6 +32,7 @@ import { service } from '@ember/service';
  * @argument {Array} payloadFields the trigger's payload paths, as [{ path, type }]
  * @argument {Array} users the user options, as [{ label, value }]
  * @argument {Array} agents the Agent records
+ * @argument {Array} callables the workflows a step can call, as [{ id, name, inputs, outputs }]
  * @argument {Boolean} locked whether the steps can't be changed
  * @argument {Function} onApply called with (node, name, config, optionalPorts); returns the port that refuses the apply, if any
  * @argument {Function} onRemove called with (node)
@@ -60,7 +61,7 @@ export default class StepFormComponent extends Component {
      * @type Object
      * @public
      */
-    @tracked config = JSON.parse(JSON.stringify(this.args.node?.config ?? {}));
+    @tracked config = toDraft(this.args.node?.category, this.args.node?.kind, this.args.node?.config);
 
     /**
      * The error and compensate ports the draft keeps
@@ -118,7 +119,8 @@ export default class StepFormComponent extends Component {
         let { category, kind } = this.args.node ?? {};
         return configFields(category, kind)
             .filter(({ name }) => category !== 'flow' || kind !== 'join' || name !== 'count' || this.config.mode === 'n')
-            .filter(({ name }) => kind !== 'user_task' || userTaskKeeps(name, this.config));
+            .filter(({ name }) => kind !== 'user_task' || userTaskKeeps(name, this.config))
+            .filter(({ name }) => kind !== 'loop_over' || name !== 'maxParallel' || this.config.mode === 'parallel');
     }
 
     /**
@@ -236,6 +238,9 @@ export default class StepFormComponent extends Component {
      */
     @action changeSetting(name, value) {
         let config = { ...this.config, [name]: value };
+        if (name === 'workflowId' && this.args.node?.kind === 'sub_process' && value !== this.config.workflowId) {
+            config.inputs = {};
+        }
         if (name === 'agentId' && this.args.node?.kind === 'run_agent') {
             config = fillAgentDefaults(config, this.agentOf(this.config.agentId), this.agentOf(value));
         }
@@ -326,6 +331,15 @@ export default class StepFormComponent extends Component {
         }
         if (this.args.node?.kind === 'join' && this.config.mode === 'n' && !isBranchCount(this.config.count)) {
             errors.count = this.intl.t('views.app.workflow.config.countInvalid');
+        }
+        let { kind } = this.args.node ?? {};
+        if (kind === 'called') {
+            ['inputs', 'outputs'].filter(name => invalidNames(this.config[name])).forEach(name => {
+                errors[name] = this.intl.t('views.app.workflow.config.namesInvalid');
+            });
+        }
+        if (kind === 'loop_over' && this.config.mode === 'parallel' && String(this.config.maxParallel ?? '').trim() !== '' && !isPositiveWhole(this.config.maxParallel)) {
+            errors.maxParallel = this.intl.t('views.app.workflow.config.maxParallelInvalid');
         }
         return errors;
     }

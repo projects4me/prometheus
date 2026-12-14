@@ -396,3 +396,59 @@ Feature: Workflows | edit the flow of a workflow
     And User saves the workflow
     Then The workflow 1 has the steps issue.created
     And The delay step shows the message config.duration must be at most 365 days.
+
+  Scenario: A called trigger saves the inputs it declares
+
+    Given There is no pre-existing data
+    And default scenario is loaded
+    And User_1 is logged in
+    And The Draft workflow Triage starts with an issue.created trigger
+    When User opens app/workflow/1
+    And User adds a called step from the palette
+    And User adds the called input issue
+    And User applies the step
+    And User saves the workflow
+    Then The called step of workflow 1 has the config {"inputs":["issue"]}
+
+  Scenario: A called input with a name that is not a word is refused
+
+    Given There is no pre-existing data
+    And default scenario is loaded
+    And User_1 is logged in
+    And The Draft workflow Triage starts with an issue.created trigger
+    When User opens app/workflow/1
+    And User adds a called step from the palette
+    And User adds the called input bad-name
+    And User applies the step
+    Then The inputs list shows the message Use letters, digits and _, each name once
+
+  Scenario: A sub-process asks for the inputs of the workflow it calls
+
+    Given There is no pre-existing data
+    And default scenario is loaded
+    And User_1 is logged in
+    And The Active workflow Notify is called with the inputs issue, reason
+    And The Draft workflow Triage starts with an issue.created trigger
+    When User opens app/workflow/2
+    And User adds a sub_process step from the palette
+    Then The step shows the outputs done, failed
+    When User picks Notify as the workflowId
+    And User types {issue.id} in the issue input of the sub-process
+    And User applies the step
+    And User saves the workflow
+    Then The sub_process step of workflow 2 has the config {"workflowId":"1","inputs":{"issue":"{issue.id}"}}
+
+  Scenario: A loop over items asks for how many run at once only in the At once mode
+
+    Given There is no pre-existing data
+    And default scenario is loaded
+    And User_1 is logged in
+    And The Draft workflow Triage starts with an issue.created trigger
+    When User opens app/workflow/1
+    And User adds a loop_over step from the palette
+    Then The step shows the outputs done, failed
+    When User picks parallel on the mode switch
+    And User types 3 in the maxParallel setting
+    And User applies the step
+    And User saves the workflow
+    Then The loop_over step of workflow 1 has the config {"mode":"parallel","maxParallel":"3"}

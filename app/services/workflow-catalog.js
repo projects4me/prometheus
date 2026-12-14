@@ -6,8 +6,34 @@
 import Service, { service } from '@ember/service';
 
 /**
+ * The called trigger of a workflow's active version: its declared inputs and outputs
+ *
+ * @method calledOf
+ * @param {Workflow} workflow
+ * @param {Array} versions the Workflowversion records of the candidates
+ * @return {Object} { id, name, inputs, outputs }, nothing when the active version has no called trigger
+ * @private
+ */
+function calledOf(workflow, versions) {
+    let own = versions.filter(version => String(version.workflowId) === String(workflow.id));
+    let active = own.find(version => Number(version.number) === Number(workflow.version))
+        ?? own.sort((a, b) => Number(b.number) - Number(a.number))[0];
+    let trigger = (active?.graph?.nodes ?? []).find(node => node.category === 'trigger' && node.kind === 'called');
+    if (!trigger) {
+        return null;
+    }
+    let outputs = trigger.config?.outputs;
+    return {
+        id: String(workflow.id),
+        name: workflow.name,
+        inputs: Array.isArray(trigger.config?.inputs) ? trigger.config.inputs.map(String) : [],
+        outputs: outputs && typeof outputs === 'object' ? Object.keys(outputs) : []
+    };
+}
+
+/**
  * Loads what the workflow editor's step forms pick from: Gaia's trigger catalog (the payload paths filters and
- * expressions use) and the agents a run agent step can run. The trigger catalog only changes with a Gaia release, so
+ * expressions use), the agents a run agent step can run and the workflows a sub-process can call. The trigger catalog only changes with a Gaia release, so
  * it is loaded once per session; the agents are read again each time an editor opens.
  *
  * @class WorkflowCatalogService
@@ -35,10 +61,11 @@ export default class WorkflowCatalogService extends Service {
      * The trigger events and the agents. A list the user may not read loads as empty, so the editor still opens.
      *
      * @method load
-     * @return {Promise} resolves to { events, agents }
+     * @param {String} workflowId the workflow being edited, left out of the workflows a step can call
+     * @return {Promise} resolves to { events, agents, callables }
      * @public
      */
-    load() {
+    load(workflowId) {
         if (!this._events) {
             this._events = this._loadEvents().then((events) => {
                 if (!events) {
@@ -47,7 +74,39 @@ export default class WorkflowCatalogService extends Service {
                 return events ?? [];
             });
         }
-        return Promise.all([this._events, this._loadAgents()]).then(([events, agents]) => ({ events, agents }));
+        return Promise.all([this._events, this._loadAgents(), this._loadCallables(workflowId)]).then(([events, agents, callables]) => ({
+            events,
+            agents,
+            callables
+        }));
+    }
+
+    /**
+     * The active workflows other than the edited one whose latest version starts with a called trigger.
+     *
+     * @method _loadCallables
+     * @param {String} workflowId
+     * @return {Promise} resolves to [{ id, name, inputs, outputs }]
+     * @private
+     */
+    async _loadCallables(workflowId) {
+        try {
+            let workflows = (await this.store.query('workflow', { query: '(Workflow.status : Active)', sort: 'Workflow.name', order: 'ASC', limit: -1 }))
+                .slice()
+                .filter(workflow => String(workflow.id) !== String(workflowId));
+            let ids = workflows.map(workflow => String(workflow.id)).filter(id => /^\d+$/.test(id));
+            if (!ids.length) {
+                return [];
+            }
+            let versions = (await this.store.query('workflowversion', {
+                query: `(Workflowversion.workflowId CONTAINS ${ids.map(id => `'${id}'`).join(',')})`,
+                limit: -1
+            })).slice();
+            return workflows.map(workflow => calledOf(workflow, versions)).filter(Boolean);
+        } catch (error) {
+            Logger.debug('WorkflowCatalogService: the callable workflows could not be read', error);
+            return [];
+        }
     }
 
     /**

@@ -121,7 +121,7 @@ module('Unit | Utility | workflow flow steps', function () {
   test('split has one out port and join has done', function (assert) {
     assert.deepEqual(portsOf('flow', 'parallel_split', {}), ['out']);
     assert.deepEqual(portsOf('flow', 'join', {}), ['done']);
-    assert.deepEqual(kindsOf('flow'), ['parallel_split', 'join']);
+    assert.deepEqual(kindsOf('flow'), ['parallel_split', 'join', 'sub_process', 'loop_over']);
   });
 
   test('a split port takes several edges, once per step', function (assert) {
