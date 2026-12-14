@@ -97,6 +97,7 @@ export default class AppWorkflowPageRoute extends App {
         controller.model = model;
         controller.selectedNode = null;
         controller.closePanel();
+        controller.loadVersions();
         this.breadcrumb.setTitle(this.routeName, model?.workflow?.name);
     }
 

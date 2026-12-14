@@ -7,7 +7,6 @@
             {{t "views.app.workflow.editor.newTitle"}}
           {{else}}
             {{this.model.workflow.name}}
-            <small class="workflow-editor__version" data-workflow-version>{{t "views.app.workflow.editor.version" version=this.model.workflow.version}}</small>
           {{/if}}
         </:title>
         <:actions>
@@ -31,26 +30,51 @@
           >
             {{t "views.app.workflow.editor.testRun"}}
           </AppUi::Button>
+          <Workflow::VersionStatus
+            @workflow={{this.model.workflow}}
+            @hasUnpublishedChanges={{this.hasUnpublishedChanges}}
+            @onChange={{this.changeActivity}}
+          />
           <AppUi::Button
-            @variant="primary"
+            @variant="default"
             @icon="floppy-o"
+            disabled={{this.isPublishing}}
             @onClick={{this.save}}
             @aclContext={{if this.model.workflow.isNew "workflow.create" "workflow.update"}}
             data-workflow-save
           >
             {{t "views.app.workflow.editor.save"}}
           </AppUi::Button>
+          {{#unless this.model.workflow.isNew}}
+            <AppUi::Button
+              @variant="primary"
+              @icon="upload"
+              disabled={{or (not this.canPublish) this.isPublishing this.isSaving}}
+              title={{this.publishTitle}}
+              @onClick={{this.publish}}
+              @aclContext="workflow.update"
+              data-workflow-publish
+            >
+              {{t "views.app.workflow.editor.publish"}}
+            </AppUi::Button>
+          {{/unless}}
         </:actions>
       </AppUi::PageHead>
 
       <Workflow::HeaderBox
         @workflow={{this.model.workflow}}
-        @statusOptions={{this.statusOptions}}
         @projectOptions={{this.projectOptions}}
         @selectedScope={{this.selectedScope}}
-        @onStatusChange={{this.changeStatus}}
         @onScopeChange={{this.changeScope}}
       />
+
+      {{#if this.publishErrors.length}}
+        <AppUi::Callout @variant="danger" @title={{t "views.app.workflow.editor.publishRefused"}} @onDismiss={{this.dismissPublishErrors}} data-workflow-publish-errors>
+          {{#each this.publishErrors as |message|}}
+            <p>{{message}}</p>
+          {{/each}}
+        </AppUi::Callout>
+      {{/if}}
 
       <div class="workflow-editor__layout">
         <Workflow::NodePalette @disabled={{this.isGraphLocked}} @onAdd={{this.addNode}} />

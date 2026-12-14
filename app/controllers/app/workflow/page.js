@@ -10,15 +10,7 @@ import { bounds } from 'prometheus/utils/workflow/node-geometry';
 import RunSession from 'prometheus/utils/workflow/run-session';
 import { triggerFields } from 'prometheus/utils/workflow/node-config';
 import { kindLabelKey } from 'prometheus/utils/workflow/node-catalog';
-
-/**
- * The statuses of a workflow
- *
- * @property STATUSES
- * @type Array
- * @private
- */
-const STATUSES = ['Draft', 'Active', 'Disabled'];
+import { draftSnapshot, normaliseSnapshot } from 'prometheus/utils/workflow/snapshot';
 
 /**
  * The gap between a node added from the palette and the nodes above it
@@ -134,6 +126,109 @@ export default class AppWorkflowPageController extends Controller {
     @service store;
 
     /**
+     * Publishes a workflow and reads its versions
+     *
+     * @property workflowVersions
+     * @type Ember.Service
+     * @public
+     */
+    @service workflowVersions;
+
+    /**
+     * Whether a publish is in flight; a second click meanwhile is dropped
+     *
+     * @property isPublishing
+     * @type Boolean
+     * @public
+     */
+    @tracked isPublishing = false;
+
+    /**
+     * The latest published version of the workflow, null when it has none or the versions could not be loaded
+     *
+     * @property latestVersion
+     * @type Workflowversion
+     * @public
+     */
+    @tracked latestVersion = null;
+
+    /**
+     * Whether the versions were loaded; the unpublished-changes marker is hidden while they are not
+     *
+     * @property versionsLoaded
+     * @type Boolean
+     * @public
+     */
+    @tracked versionsLoaded = false;
+
+    /**
+     * The saved draft in the shape of a version's graph, to compare with the latest version
+     *
+     * @property savedSnapshot
+     * @type Object
+     * @public
+     */
+    @tracked savedSnapshot = null;
+
+    /**
+     * The messages of the last refused publish, shown above the editor
+     *
+     * @property publishErrors
+     * @type Array
+     * @public
+     */
+    @tracked publishErrors = [];
+
+    /**
+     * Whether the saved draft differs from the latest version; false for a workflow with no version
+     *
+     * @property hasUnpublishedChanges
+     * @type Boolean
+     * @public
+     */
+    get hasUnpublishedChanges() {
+        if (!this.latestVersion || !this.versionsLoaded || !this.savedSnapshot) {
+            return false;
+        }
+        return JSON.stringify(this.savedSnapshot) !== JSON.stringify(normaliseSnapshot(this.latestVersion.graph));
+    }
+
+    /**
+     * Whether Publish can be used: the workflow has no version yet, or the draft differs from the latest one
+     *
+     * @property canPublish
+     * @type Boolean
+     * @public
+     */
+    get canPublish() {
+        let workflow = this.model?.workflow;
+        if (!workflow || workflow.isNew) {
+            return false;
+        }
+        if (!this.latestVersion) {
+            return true;
+        }
+        return this.hasUnpublishedChanges || this.model.graph.hasUnsavedChanges;
+    }
+
+    /**
+     * The tooltip of a disabled Publish
+     *
+     * @property publishTitle
+     * @type String
+     * @public
+     */
+    get publishTitle() {
+        if (this.model?.workflow?.isNew) {
+            return this.intl.t('views.app.workflow.editor.saveFirst');
+        }
+        if (!this.canPublish && this.latestVersion) {
+            return this.intl.t('views.app.workflow.editor.noChanges', { version: this.latestVersion.number });
+        }
+        return null;
+    }
+
+    /**
      * The milestones a test run of a milestone trigger can pick, as picker options
      *
      * @property milestoneOptions
@@ -181,15 +276,6 @@ export default class AppWorkflowPageController extends Controller {
     }
 
     /**
-     * @property statusOptions
-     * @type Array
-     * @public
-     */
-    get statusOptions() {
-        return STATUSES.map(value => ({ value, label: this.intl.t(`views.app.workflow.status.${value}`) }));
-    }
-
-    /**
      * @property projectOptions
      * @type Array
      * @public
@@ -219,17 +305,8 @@ export default class AppWorkflowPageController extends Controller {
      * @public
      */
     get isGraphLocked() {
-        let workflow = this.model?.workflow;
-        if (!workflow || workflow.isNew) {
-            return false;
-        }
-        // read the tracked status and dirty flag first, so the lock updates when either changes
-        let status = workflow.status;
-        if (!workflow.hasDirtyAttributes) {
-            return status === 'Active';
-        }
-        let savedStatus = workflow.changedAttributes().status?.[0] ?? status;
-        return savedStatus === 'Active';
+        // Gaia lets the draft be edited while a version is active; the lock returns with the read-only version view
+        return false;
     }
 
     /**
@@ -317,15 +394,6 @@ export default class AppWorkflowPageController extends Controller {
      */
     @action runTest(entityId) {
         return this.runSession.testRun(this.model.workflow.id, entityId, this.testEntityType);
-    }
-
-    /**
-     * @method changeStatus
-     * @param {Object} option
-     * @public
-     */
-    @action changeStatus(option) {
-        this.model.workflow.status = option.value;
     }
 
     /**
@@ -435,39 +503,201 @@ export default class AppWorkflowPageController extends Controller {
     }
 
     /**
-     * Saves the workflow and its graph through the workflow-graph service
+     * Saves the workflow fields, then the graph; the status is not changed
      *
      * @method save
      * @public
      */
     @action async save() {
-        let { workflow, graph } = this.model;
-        if (this.isSaving) {
+        if (this.isSaving || this.isPublishing) {
             return;
         }
-        if (!String(workflow.name ?? '').trim()) {
-            this._post(this.intl.t('views.app.workflow.editor.nameRequired'), 'error');
-            return;
-        }
+        await this._saveDraft(true);
+    }
 
+    /**
+     * Saves the draft, then publishes it as a new version of the workflow
+     *
+     * @method publish
+     * @public
+     */
+    @action async publish() {
+        if (this.isSaving || this.isPublishing || !this.canPublish) {
+            return;
+        }
+        this.isPublishing = true;
+        try {
+            let { workflow, graph } = this.model;
+            if (workflow.hasDirtyAttributes || graph.hasUnsavedChanges) {
+                let saved = await this._saveDraft(false);
+                if (!saved) {
+                    return;
+                }
+            }
+            this.publishErrors = [];
+            try {
+                let version = await this.workflowVersions.publish(workflow);
+                this.latestVersion = version;
+                this.versionsLoaded = true;
+                try {
+                    await workflow.reload();
+                } catch {
+                    // the version exists; the status refreshes on the next load
+                }
+                this._post(this.intl.t('views.app.workflow.editor.published', { version: version.number }), 'success');
+            } catch (error) {
+                await this._publishRefused(error);
+            }
+        } finally {
+            if (!this.isDestroying && !this.isDestroyed) {
+                this.isPublishing = false;
+            }
+        }
+    }
+
+    /**
+     * Disables an Active workflow, or activates the latest version of a Disabled one
+     *
+     * @method changeActivity
+     * @param {String} status Active or Disabled
+     * @public
+     */
+    @action async changeActivity(status) {
+        let { workflow } = this.model;
+        if (this.isSaving || this.isPublishing || workflow.hasDirtyAttributes) {
+            return;
+        }
+        if (status === 'Disabled') {
+            let confirmed = await this.confirmPrompt.ask({
+                message: 'views.app.workflow.editor.disableConfirm',
+                messageParams: { name: workflow.name },
+                confirmLabel: 'views.app.workflow.editor.disable',
+                closeLabel: 'global.form.cancel'
+            });
+            if (!confirmed || this.isDestroying || this.isDestroyed || this.isSaving || this.isPublishing) {
+                return;
+            }
+        }
         this.isSaving = true;
         try {
-            let problems = await this.workflowGraph.saveWorkflow(workflow, graph);
-            if (problems && workflow.status === 'Active' && workflow.hasDirtyAttributes) {
-                this._post(this.intl.t('views.app.workflow.editor.notActivated', { count: problems }), 'error');
-            } else if (problems) {
-                this._post(this.intl.t('views.app.workflow.editor.savedWithProblems', { count: problems }), 'error');
-            } else {
-                this._post(this.intl.t('views.app.workflow.editor.saved'), 'success');
-            }
-            this.afterSave(workflow, problems);
+            workflow.status = status;
+            await workflow.save();
         } catch (error) {
+            workflow.rollbackAttributes();
             this._post(this._errorMessage(error, this.intl.t('views.app.workflow.editor.saveFailed')), 'error');
         } finally {
             if (!this.isDestroying && !this.isDestroyed) {
                 this.isSaving = false;
             }
         }
+    }
+
+    /**
+     * Closes the list of steps the last publish was refused for
+     *
+     * @method dismissPublishErrors
+     * @public
+     */
+    @action dismissPublishErrors() {
+        this.publishErrors = [];
+    }
+
+    /**
+     * Reads the latest version and the saved draft, for the unpublished-changes marker
+     *
+     * @method loadVersions
+     * @public
+     */
+    async loadVersions() {
+        let workflow = this.model?.workflow;
+        this.publishErrors = [];
+        this.latestVersion = null;
+        this.versionsLoaded = false;
+        this.refreshSnapshot();
+        if (!workflow || workflow.isNew) {
+            return;
+        }
+        try {
+            let latest = await this.workflowVersions.latest(workflow.id);
+            if (this.model?.workflow === workflow && !this.isDestroying && !this.isDestroyed) {
+                this.latestVersion = latest;
+                this.versionsLoaded = true;
+            }
+        } catch {
+            if (this.model?.workflow === workflow && !this.isDestroying && !this.isDestroyed) {
+                this.versionsLoaded = false;
+            }
+        }
+    }
+
+    /**
+     * Rebuilds the snapshot of the saved draft
+     *
+     * @method refreshSnapshot
+     * @public
+     */
+    refreshSnapshot() {
+        let graph = this.model?.graph;
+        this.savedSnapshot = graph
+            ? draftSnapshot(graph.nodes.map(node => node.record).filter(Boolean), graph.edges.map(edge => edge.record).filter(Boolean))
+            : null;
+    }
+
+    /**
+     * Saves the workflow and its graph through the workflow-graph service and toasts the outcome
+     *
+     * @method _saveDraft
+     * @param {Boolean} announce toast a successful save
+     * @return {Promise} resolves to true when the whole draft was saved
+     * @private
+     */
+    async _saveDraft(announce) {
+        let { workflow, graph } = this.model;
+        if (!String(workflow.name ?? '').trim()) {
+            this._post(this.intl.t('views.app.workflow.editor.nameRequired'), 'error');
+            return false;
+        }
+
+        this.isSaving = true;
+        try {
+            let problems = await this.workflowGraph.saveWorkflow(workflow, graph);
+            this.refreshSnapshot();
+            if (problems) {
+                this._post(this.intl.t('views.app.workflow.editor.savedWithProblems', { count: problems }), 'error');
+            } else if (announce) {
+                this._post(this.intl.t('views.app.workflow.editor.saved'), 'success');
+            }
+            this.afterSave(workflow, problems);
+            return !problems;
+        } catch (error) {
+            this._post(this._errorMessage(error, this.intl.t('views.app.workflow.editor.saveFailed')), 'error');
+            return false;
+        } finally {
+            if (!this.isDestroying && !this.isDestroyed) {
+                this.isSaving = false;
+            }
+        }
+    }
+
+    /**
+     * Shows Gaia's reason for a refused publish; a version taken by another tab or nothing changed also
+     * refreshes the latest version
+     *
+     * @method _publishRefused
+     * @param {Error} error
+     * @private
+     */
+    async _publishRefused(error) {
+        let messages = (Array.isArray(error?.errors) ? error.errors : []).map(entry => entry?.detail).filter(Boolean);
+        if (!messages.length) {
+            messages = [this.intl.t('views.app.workflow.editor.publishFailed')];
+        }
+        if (messages.length === 1 && /no changes/i.test(messages[0])) {
+            this._post(messages[0], 'error');
+            await this.loadVersions();
+            return;
+        }
+        this.publishErrors = messages;
     }
 
     /**

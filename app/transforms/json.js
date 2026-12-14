@@ -57,4 +57,14 @@ export default class JsonTransform extends Transform {
         // For primitive values
         return serialized;
     }
+
+    /**
+     * Serializes a value for the API; objects and arrays are sent as they are
+     *
+     * @param {*} deserialized
+     * @returns {*}
+     */
+    serialize(deserialized) {
+        return deserialized;
+    }
 }

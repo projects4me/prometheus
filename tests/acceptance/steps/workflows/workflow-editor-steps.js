@@ -3,6 +3,7 @@ import { click, currentURL, fillIn, find, findAll, triggerEvent } from '@ember/t
 import { Response } from 'miragejs';
 import steps from '../steps';
 import { chooseOption } from 'prometheus/tests/helpers/select';
+import { draftSnapshot } from 'prometheus/utils/workflow/snapshot';
 
 const CONFIG = name => `[data-field="workflownode.config.${name}"]`;
 
@@ -39,6 +40,19 @@ export const given = function () {
         {
             "The agent $name takes $turns turns": () => async function (name, turns) {
                 server.schema.agents.findBy({ name }).update({ maxTurns: Number(turns) });
+            }
+        },
+        {
+            "The workflow $id is published as version $number": () => async function (id, number) {
+                let nodes = server.schema.workflownodes.where({ workflowId: String(id) }).models;
+                let edges = server.schema.workflowedges.where({ workflowId: String(id) }).models;
+                server.create('workflowversion', { workflowId: String(id), number: Number(number), graph: draftSnapshot(nodes, edges) });
+                server.schema.workflows.find(id).update({ status: 'Active', version: Number(number) });
+            }
+        },
+        {
+            "Gaia refuses to publish with $message": () => async function (message) {
+                server.post('/workflowversion', () => new Response(422, {}, { status: 'ERROR', messages: [message] }));
             }
         },
         {
@@ -124,6 +138,12 @@ export const when = function () {
             }
         },
         {
+            "User publishes the workflow": (assert) => async function () {
+                await click('[data-workflow-publish]');
+                assert.ok(true, 'User publishes the workflow');
+            }
+        },
+        {
             "User saves the workflow": (assert) => async function () {
                 await click('[data-workflow-save]');
                 assert.ok(true, 'User saves the workflow');
@@ -155,6 +175,38 @@ export const then = function () {
         {
             "The canvas shows the steps $kinds": (assert) => async function (kinds) {
                 assert.deepEqual(findAll('[data-workflow-node]').map(node => node.dataset.nodeKind), kinds.split(', '));
+            }
+        },
+        {
+            "The workflow $id is at version $number and $status": (assert) => async function (id, number, status) {
+                let workflow = server.schema.workflows.find(id);
+                assert.strictEqual(workflow.version, Number(number));
+                assert.strictEqual(workflow.status, status);
+            }
+        },
+        {
+            "The status label reads $text": (assert) => async function (text) {
+                assert.dom('[data-workflow-status]').hasText(text);
+            }
+        },
+        {
+            "Publish is disabled": (assert) => async function () {
+                assert.dom('[data-workflow-publish]').isDisabled();
+            }
+        },
+        {
+            "Publish is enabled": (assert) => async function () {
+                assert.dom('[data-workflow-publish]').isNotDisabled();
+            }
+        },
+        {
+            "The unpublished changes marker is shown": (assert) => async function () {
+                assert.dom('[data-workflow-unpublished]').exists();
+            }
+        },
+        {
+            "The publish refusal shows $message": (assert) => async function (message) {
+                assert.dom('[data-workflow-publish-errors]').includesText(message);
             }
         },
         {
