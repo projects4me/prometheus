@@ -24,6 +24,8 @@ module('Unit | Utility | page-frame', function () {
 
     test('pageWidth is wide for the board, gantt and calendar and their sub-states, default elsewhere', function (assert) {
         assert.strictEqual(pageWidth('app.project.board'), 'wide');
+        assert.strictEqual(pageWidth('app.workflow.page'), 'wide');
+        assert.strictEqual(pageWidth('app.workflow.index'), 'default');
         assert.strictEqual(pageWidth('app.project.gantt'), 'wide');
         assert.strictEqual(pageWidth('app.project.calendar'), 'wide');
         assert.strictEqual(pageWidth('app.project.board_loading'), 'wide');
