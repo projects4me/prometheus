@@ -164,6 +164,25 @@ export default function (assert) {
             }
         )
         .then(
+            'The workspace Overview box titles have no headings',
+            async function () {
+                for (const box of ['projects', 'activities', 'members', 'milestones']) {
+                    assert.dom(`.workspace-${box} .app-ui-box__title`).exists(`The ${box} box has a title`);
+                    assert.dom(`.workspace-${box} .app-ui-box__title h2, .workspace-${box} .app-ui-box__title h3`).doesNotExist(`The ${box} box title is plain text`);
+                }
+            }
+        )
+        .then(
+            'The workspace Overview member chips have the default size',
+            async function () {
+                assert.dom('.workspace-members [data-test-user-chip]').exists('The member chips are shown');
+                assert.dom('.workspace-members .app-ui-avatar-ml').doesNotExist('The chips are not the ml size');
+                document.querySelectorAll('.workspace-members [data-test-avatar]').forEach((el) => {
+                    assert.strictEqual(el.dataset.size, 'm', 'Each member chip avatar has the default size');
+                });
+            }
+        )
+        .then(
             'The workspace facts show $count projects',
             async function (count) {
                 assert.dom('.workspace-head .workspace-project-count').hasText(String(count), 'The projects fact matches');
