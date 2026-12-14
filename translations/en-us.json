@@ -3998,9 +3998,11 @@
             }
           },
           "agents": {
-            "title": "Agents, workflows, tools and skills",
-            "tools": "Tools",
-            "skills": "Skills"
+            "loadError": "These records could not be loaded.",
+            "agents": { "title": "Agents", "new": "New agent", "empty": "No agents in this workspace yet", "name": "Agent", "model": "Model", "runtime": "Runtime", "status": "Status" },
+            "workflows": { "title": "Workflows", "new": "New workflow", "empty": "No workflows in this workspace yet", "name": "Workflow", "status": "Status", "version": "Version" },
+            "toolservers": { "title": "Tool servers", "new": "New tool server", "empty": "No tool servers yet", "name": "Tool server", "kind": "Kind / transport", "refreshed": "Schema refreshed", "error": "Refresh error" },
+            "skills": { "title": "Skills", "new": "New skill", "empty": "No skills in this workspace yet", "name": "Skill", "description": "Description", "version": "Version" }
           }
         },
         "detail": {

@@ -1,17 +1,154 @@
-<AppUi::Box @variant="info" class="workspace-settings-agents" @noPadding={{true}}>
-  <:header>
-    {{t "views.app.workspace.settings.agents.title"}}
-  </:header>
-  <:body>
-    <ul class="workspace-settings__links">
-      {{#each this.links as |link|}}
-        <li data-agents-link={{link.name}}>
-          <LinkTo @route={{link.route}} class="workspace-settings__link">
-            {{t link.label}}
-            <span class="app-ui-tabs__count" data-count>{{link.display}}</span>
-          </LinkTo>
-        </li>
-      {{/each}}
-    </ul>
-  </:body>
-</AppUi::Box>
+<div class="workspace-settings__column workspace-settings-agents">
+  <AppUi::Box @variant="danger" class="workspace-agents-box" data-agents-box="agents" @noPadding={{true}}>
+    <:header>
+      {{t "views.app.workspace.settings.agents.agents.title"}}
+    </:header>
+    <:tools>
+      <AccessControl @aclContext="agent.create">
+        <LinkTo @route="app.agent.create" class="app-ui-button app-ui-button--primary app-ui-button--sm" data-btn="new-agents">{{t "views.app.workspace.settings.agents.agents.new"}}</LinkTo>
+      </AccessControl>
+    </:tools>
+    <:body>
+      {{#if this.agents.error}}
+        <AppUi::EmptyState @icon="exclamation-triangle" @message={{this.agents.error}} data-test-box-error />
+      {{else}}
+        <AppUi::DataTable @columns={{this.agentColumns}} @rows={{this.agents.rows}}>
+          <:cell as |row column|>
+            {{#if (eq column.key "name")}}
+              <span data-row-id={{row.id}}><LinkTo @route="app.agent.page" @model={{row.id}}>{{row.name}}</LinkTo></span>
+            {{else if (eq column.key "model")}}
+              {{row.modelConfig.simple}}
+            {{else if (eq column.key "runtime")}}
+              {{row.modelConfig.runtime}}
+            {{else if (eq column.key "status")}}
+              <AppUi::Tag>{{row.accountStatus}}</AppUi::Tag>
+            {{/if}}
+          </:cell>
+          <:empty>
+            <AppUi::EmptyState @message={{t "views.app.workspace.settings.agents.agents.empty"}} />
+          </:empty>
+        </AppUi::DataTable>
+      {{/if}}
+    </:body>
+    <:bottom>
+      {{#if (or (gt this.agentsOffset 0) this.agents.hasNext)}}
+        <div class="workspace-overview__footer" data-agents-pagination="agents">
+          <AppUi::Pager @offset={{this.agentsOffset}} @limit={{this.pageSize}} @hasMore={{this.agents.hasNext}} @count={{this.agents.rows.length}} @onPageChange={{fn this.changeOffset "agents"}} />
+        </div>
+      {{/if}}
+    </:bottom>
+  </AppUi::Box>
+  <AppUi::Box @variant="info" class="workspace-agents-box" data-agents-box="workflows" @noPadding={{true}}>
+    <:header>
+      {{t "views.app.workspace.settings.agents.workflows.title"}}
+    </:header>
+    <:tools>
+      <AccessControl @aclContext="workflow.create">
+        <LinkTo @route="app.workflow.create" class="app-ui-button app-ui-button--primary app-ui-button--sm" data-btn="new-workflows">{{t "views.app.workspace.settings.agents.workflows.new"}}</LinkTo>
+      </AccessControl>
+    </:tools>
+    <:body>
+      {{#if this.workflows.error}}
+        <AppUi::EmptyState @icon="exclamation-triangle" @message={{this.workflows.error}} data-test-box-error />
+      {{else}}
+        <AppUi::DataTable @columns={{this.workflowColumns}} @rows={{this.workflows.rows}}>
+          <:cell as |row column|>
+            {{#if (eq column.key "name")}}
+              <span data-row-id={{row.id}}><LinkTo @route="app.workflow.page" @model={{row.id}}>{{row.name}}</LinkTo></span>
+            {{else if (eq column.key "status")}}
+              <AppUi::Tag>{{row.status}}</AppUi::Tag>
+            {{else if (eq column.key "version")}}
+              {{row.version}}
+            {{/if}}
+          </:cell>
+          <:empty>
+            <AppUi::EmptyState @message={{t "views.app.workspace.settings.agents.workflows.empty"}} />
+          </:empty>
+        </AppUi::DataTable>
+      {{/if}}
+    </:body>
+    <:bottom>
+      {{#if (or (gt this.workflowsOffset 0) this.workflows.hasNext)}}
+        <div class="workspace-overview__footer" data-agents-pagination="workflows">
+          <AppUi::Pager @offset={{this.workflowsOffset}} @limit={{this.pageSize}} @hasMore={{this.workflows.hasNext}} @count={{this.workflows.rows.length}} @onPageChange={{fn this.changeOffset "workflows"}} />
+        </div>
+      {{/if}}
+    </:bottom>
+  </AppUi::Box>
+  <AppUi::Box @variant="warning" class="workspace-agents-box" data-agents-box="toolservers" @noPadding={{true}}>
+    <:header>
+      {{t "views.app.workspace.settings.agents.toolservers.title"}}
+    </:header>
+    <:tools>
+      <AccessControl @aclContext="agent.update">
+        <LinkTo @route="app.agent.tools" class="app-ui-button app-ui-button--primary app-ui-button--sm" data-btn="new-toolservers">{{t "views.app.workspace.settings.agents.toolservers.new"}}</LinkTo>
+      </AccessControl>
+    </:tools>
+    <:body>
+      {{#if this.toolservers.error}}
+        <AppUi::EmptyState @icon="exclamation-triangle" @message={{this.toolservers.error}} data-test-box-error />
+      {{else}}
+        <AppUi::DataTable @columns={{this.toolserverColumns}} @rows={{this.toolservers.rows}}>
+          <:cell as |row column|>
+            {{#if (eq column.key "name")}}
+              <span data-row-id={{row.id}}><LinkTo @route="app.agent.tools">{{row.name}}</LinkTo></span>
+            {{else if (eq column.key "kind")}}
+              {{row.kind}}{{#if row.transport}} / {{row.transport}}{{/if}}
+            {{else if (eq column.key "refreshed")}}
+              {{#if row.schemaRefreshedAt}}{{#let (format-date-time date=row.schemaRefreshedAt humanize=true) as |refreshed|}}{{refreshed}}{{/let}}{{/if}}
+            {{else if (eq column.key "error")}}
+              {{row.refreshError}}
+            {{/if}}
+          </:cell>
+          <:empty>
+            <AppUi::EmptyState @message={{t "views.app.workspace.settings.agents.toolservers.empty"}} />
+          </:empty>
+        </AppUi::DataTable>
+      {{/if}}
+    </:body>
+    <:bottom>
+      {{#if (or (gt this.toolserversOffset 0) this.toolservers.hasNext)}}
+        <div class="workspace-overview__footer" data-agents-pagination="toolservers">
+          <AppUi::Pager @offset={{this.toolserversOffset}} @limit={{this.pageSize}} @hasMore={{this.toolservers.hasNext}} @count={{this.toolservers.rows.length}} @onPageChange={{fn this.changeOffset "toolservers"}} />
+        </div>
+      {{/if}}
+    </:bottom>
+  </AppUi::Box>
+  <AppUi::Box @variant="success" class="workspace-agents-box" data-agents-box="skills" @noPadding={{true}}>
+    <:header>
+      {{t "views.app.workspace.settings.agents.skills.title"}}
+    </:header>
+    <:tools>
+      <AccessControl @aclContext="agent.update">
+        <LinkTo @route="app.agent.skills" class="app-ui-button app-ui-button--primary app-ui-button--sm" data-btn="new-skills">{{t "views.app.workspace.settings.agents.skills.new"}}</LinkTo>
+      </AccessControl>
+    </:tools>
+    <:body>
+      {{#if this.skills.error}}
+        <AppUi::EmptyState @icon="exclamation-triangle" @message={{this.skills.error}} data-test-box-error />
+      {{else}}
+        <AppUi::DataTable @columns={{this.skillColumns}} @rows={{this.skills.rows}}>
+          <:cell as |row column|>
+            {{#if (eq column.key "name")}}
+              <span data-row-id={{row.id}}><LinkTo @route="app.agent.skills">{{row.name}}</LinkTo></span>
+            {{else if (eq column.key "description")}}
+              {{row.description}}
+            {{else if (eq column.key "version")}}
+              {{row.version}}
+            {{/if}}
+          </:cell>
+          <:empty>
+            <AppUi::EmptyState @message={{t "views.app.workspace.settings.agents.skills.empty"}} />
+          </:empty>
+        </AppUi::DataTable>
+      {{/if}}
+    </:body>
+    <:bottom>
+      {{#if (or (gt this.skillsOffset 0) this.skills.hasNext)}}
+        <div class="workspace-overview__footer" data-agents-pagination="skills">
+          <AppUi::Pager @offset={{this.skillsOffset}} @limit={{this.pageSize}} @hasMore={{this.skills.hasNext}} @count={{this.skills.rows.length}} @onPageChange={{fn this.changeOffset "skills"}} />
+        </div>
+      {{/if}}
+    </:bottom>
+  </AppUi::Box>
+</div>

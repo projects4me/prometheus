@@ -21,6 +21,20 @@ export default function (assert) {
             server.patch('/project/:id', () => new Response(422, {}, { status: 'ERROR', messages: [message] }));
             assert.ok(true, 'Gaia refuses');
         })
+        .given('Workspace $code has $a agents, $w workflows, $t tool servers and $s skills, and another workspace has one of each', async function (code, a, w, t, s) {
+            let id = server.schema.workspaces.findBy({ shortCode: code }).id;
+            let other = server.create('workspace', { name: 'Other', shortCode: 'OTHR' }).id;
+            let make = (model, n, workspaceId, extra) => Array.from({ length: n }, (_, i) => server.create(model, { name: `${model} ${workspaceId} ${i}`, workspaceId: String(workspaceId), ...extra }));
+            [['agent', a], ['workflow', w], ['toolserver', t], ['skill', s]].forEach(([model, n]) => {
+                make(model, parseInt(n, 10), id);
+                make(model, 1, other);
+            });
+            assert.ok(true, 'records seeded');
+        })
+        .given('Gaia fails to list the workspace\'s skills', async function () {
+            server.get('/skill', () => new Response(500, {}, { status: 'ERROR', messages: ['Skills are down'] }));
+            assert.ok(true, 'skills fail');
+        })
         .when('User opens the Add project dialog', async function () {
             await click('[data-btn="add-project"]');
         })
@@ -346,10 +360,18 @@ export default function (assert) {
             assert.dom('.workspace-members [data-btn="remove-member"]').exists({ count: parseInt(count, 10) });
             assert.dom('.workspace-members [data-btn="invite-member"]').exists();
         })
-        .then('The Agents tab links to agents, workflows, tools and skills', function () {
-            ['agents', 'workflows', 'tools', 'skills'].forEach((name) => {
-                assert.dom(`[data-agents-link="${name}"]`).exists(name);
+        .then('The Agents tab lists $a agents, $w workflows, $t tool servers and $s skills with links and New buttons', function (a, w, t, s) {
+            let count = { agents: a, workflows: w, toolservers: t, skills: s };
+            Object.entries(count).forEach(([box, n]) => {
+                assert.dom(`[data-agents-box="${box}"] [data-row-id]`).exists({ count: parseInt(n, 10) }, `${box} rows`);
+                assert.dom(`[data-agents-box="${box}"] [data-btn="new-${box}"]`).exists(`${box} New button`);
             });
+            assert.dom('[data-agents-box="agents"] [data-row-id] a').exists({ count: 2 }, 'agent names link');
+            assert.dom('[data-agents-box="toolservers"]').includesText('No tool servers yet');
+        })
+        .then('The Skills box on the Agents tab shows its own error and the Agents box still lists $n agents', function (n) {
+            assert.dom('[data-agents-box="skills"] [data-test-box-error]').exists('skills error');
+            assert.dom('[data-agents-box="agents"] [data-row-id]').exists({ count: parseInt(n, 10) });
         })
         .then('Workspace $code is deleted and the workspaces list is shown', function (code) {
             assert.notOk(server.schema.workspaces.findBy({ shortCode: code }), `Workspace ${code} is deleted`);

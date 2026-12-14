@@ -130,11 +130,20 @@ Feature: Workspace | Settings
     And User saves the runtime on the Environment tab
     Then The Environment tab shows the refusal "The runtime is disabled"
 
-  Scenario: The Agents tab links to the existing views
+  Scenario: The Agents tab lists only this workspace's agents, workflows, tool servers and skills
 
     Given Workspace ENG exists with 0 projects
+    And Workspace ENG has 2 agents, 1 workflows, 0 tool servers and 3 skills, and another workspace has one of each
     When User navigates to app/workspace/ENG/settings/agents
-    Then The Agents tab links to agents, workflows, tools and skills
+    Then The Agents tab lists 2 agents, 1 workflows, 0 tool servers and 3 skills with links and New buttons
+
+  Scenario: A failing box on the Agents tab doesn't empty the others
+
+    Given Workspace ENG exists with 0 projects
+    And Workspace ENG has 2 agents, 1 workflows, 0 tool servers and 3 skills, and another workspace has one of each
+    And Gaia fails to list the workspace's skills
+    When User navigates to app/workspace/ENG/settings/agents
+    Then The Skills box on the Agents tab shows its own error and the Agents box still lists 2 agents
 
   Scenario: A workspace with projects can't be deleted
 
