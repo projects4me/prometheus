@@ -345,6 +345,31 @@ Feature: Workflows | edit the flow of a workflow
     When User types P2D in the deadline setting
     Then The step shows the outputs replied, reassigned, timeout
 
+  Scenario: The timeout output of a user task exists only for a deadline that times out
+
+    Given There is no pre-existing data
+    And default scenario is loaded
+    And User_1 is logged in
+    And The Draft workflow Triage starts with an issue.created trigger
+    When User opens app/workflow/1
+    And User adds a user_task step from the palette
+    Then The step shows the outputs done
+    When User types P2D in the deadline setting
+    Then The step shows the outputs done, timeout
+    When User picks reassign on the escalation switch
+    Then The step shows the outputs done
+
+  Scenario: A user task without a field is refused before it is applied
+
+    Given There is no pre-existing data
+    And default scenario is loaded
+    And User_1 is logged in
+    And The Draft workflow Triage starts with an issue.created trigger
+    When User opens app/workflow/1
+    And User adds a user_task step from the palette
+    And User applies the step
+    Then The formFields list shows the message Add at least one field
+
   Scenario: A duration in the wrong format is refused before it is applied
 
     Given There is no pre-existing data

@@ -6,7 +6,7 @@
  * The settings each node kind takes, so the properties panel can draw a form per kind. It mirrors the config fields
  * of Gaia's NodeKindCatalog and the operators of NodeConfigRules; Gaia still validates every config on save.
  *
- * A field has a name, a type and whether it is required. The types are:
+ * A field has a name, a type and whether it is required, and may name its own translation key (`label`). The types are:
  * - `text` and `longText`: a string that may hold expressions such as `{issue.subject}`;
  * - `cron`: a cron expression;
  * - `duration`: an ISO-8601 duration such as PT15M or P2D, as Gaia stores it;
@@ -14,6 +14,9 @@
  * - `user`, `agent` and `issuetype`: the id of a record, or an expression that names one;
  * - `joinMode`: how many branches a join waits for, one of JOIN_MODES;
  * - `number`: a whole number, sent as a string;
+ * - `formFields`: a list of { field, required }, the record fields a user task asks for;
+ * - `escalation`: what a late user task does, one of ESCALATIONS;
+ * - `users`: a list of user ids;
  * - `conditions`: a list of { field, operator, value };
  * - `cases`: a list of { key, conditions }, one output port per case.
  *
@@ -103,7 +106,16 @@ export function isPositiveWhole(value) {
     return /^\d+$/.test(text) && Number(text) >= 1;
 }
 
-const field = (name, type, required = false) => ({ name, type, required });
+/**
+ * What a user task does when its deadline passes
+ *
+ * @property ESCALATIONS
+ * @type Array
+ * @public
+ */
+export const ESCALATIONS = ['reassign', 'notify', 'timeout'];
+
+const field = (name, type, required = false, label) => (label ? { name, type, required, label } : { name, type, required });
 
 /**
  * The config fields of each kind, by category. Trigger events take none; the schedule takes its cron.
@@ -134,7 +146,16 @@ const FIELDS = {
             field('claimTimeout', 'text'),
             field('timeout', 'text')
         ],
-        ask_user: [field('userId', 'user', true), field('question', 'longText', true), field('deadline', 'duration')]
+        ask_user: [field('userId', 'user', true), field('question', 'longText', true), field('deadline', 'duration')],
+        user_task: [
+            field('title', 'text', true, 'taskTitle'),
+            field('assignee', 'user', true),
+            field('formFields', 'formFields', true),
+            field('deadline', 'duration', false, 'taskDeadline'),
+            field('escalation', 'escalation'),
+            field('escalateTo', 'user'),
+            field('notifyUsers', 'users')
+        ]
     },
     timer: {
         delay: [field('duration', 'duration', true)],
@@ -269,6 +290,40 @@ function cleanCondition(condition = {}) {
 }
 
 /**
+ * The draft with the escalation a deadline implies: a deadline without a choice times out
+ *
+ * @method withEscalation
+ * @param {Object} draft
+ * @return {Object}
+ * @public
+ */
+export function withEscalation(draft = {}) {
+    return isSet(draft.deadline) && !isSet(draft.escalation) ? { ...draft, escalation: 'timeout' } : draft;
+}
+
+/**
+ * Whether a user task keeps a setting: the escalation settings need a deadline, and the targets only
+ * belong to their escalation
+ *
+ * @method userTaskKeeps
+ * @param {String} name
+ * @param {Object} draft
+ * @return {Boolean}
+ * @public
+ */
+export function userTaskKeeps(name, draft = {}) {
+    draft = withEscalation(draft);
+    let late = isSet(draft.deadline);
+    if (name === 'escalation') {
+        return late;
+    }
+    if (name === 'escalateTo') {
+        return late && draft.escalation === 'reassign';
+    }
+    return name !== 'notifyUsers' || (late && draft.escalation === 'notify');
+}
+
+/**
  * The config a form's draft saves as: only the kind's fields, without the unset ones, and with the conditions
  * of filters and switch cases cleaned. Gaia refuses settings a kind doesn't take, so other keys are dropped.
  *
@@ -281,12 +336,21 @@ function cleanCondition(condition = {}) {
  */
 export function buildConfig(category, kind, draft = {}) {
     let config = {};
+    if (category === 'actor' && kind === 'user_task') {
+        draft = withEscalation(draft);
+    }
     configFields(category, kind).forEach(({ name, type }) => {
         let value = draft?.[name];
         if (type === 'joinMode' && !isSet(value)) {
             value = 'all';
         }
-        if (type === 'conditions') {
+        if (type === 'formFields') {
+            value = Array.isArray(value)
+                ? value.filter(row => isSet(row?.field)).map(row => ({ field: row.field, required: Boolean(row.required) }))
+                : value;
+        } else if (type === 'users') {
+            value = Array.isArray(value) ? value.filter(isSet).map(String) : value;
+        } else if (type === 'conditions') {
             value = Array.isArray(value) ? value.map(cleanCondition) : value;
         } else if (type === 'cases') {
             value = Array.isArray(value)
@@ -299,6 +363,9 @@ export function buildConfig(category, kind, draft = {}) {
             value = value.trim();
         } else if (type === 'number' && isSet(value)) {
             value = String(value).trim();
+        }
+        if (category === 'actor' && kind === 'user_task' && !userTaskKeeps(name, draft)) {
+            return;
         }
         if (name === 'count' && category === 'flow' && kind === 'join' && draft?.mode !== 'n') {
             return;
@@ -345,4 +412,26 @@ export function triggerFields(nodes = [], events = []) {
         });
     });
     return fields;
+}
+
+/**
+ * The record fields a user task can ask for: the trigger's payload paths of the form `model.field`, offered
+ * by the bare field name Gaia takes. Gaia still refuses secure and protected fields.
+ *
+ * @method recordFieldOptions
+ * @param {Array} payloadFields the trigger's payload paths, as [{ path, type }]
+ * @return {Array} [{ label, value }], one per field name
+ * @public
+ */
+export function recordFieldOptions(payloadFields = []) {
+    let seen = new Set();
+    let options = [];
+    payloadFields.forEach(({ path }) => {
+        let parts = String(path).split('.');
+        if (parts.length === 2 && !seen.has(parts[1])) {
+            seen.add(parts[1]);
+            options.push({ label: parts[1], value: parts[1] });
+        }
+    });
+    return options;
 }

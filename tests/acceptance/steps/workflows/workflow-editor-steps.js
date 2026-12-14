@@ -168,6 +168,20 @@ export const when = function () {
             }
         },
         {
+            "User picks $value on the $setting switch": (assert) => async function (value, setting) {
+                await click(`${CONFIG(setting)} [data-segmented-value="${value}"]`);
+                assert.ok(true, `User picks ${value} on the ${setting}`);
+            }
+        },
+        {
+            "User adds the form field $field": (assert) => async function (field) {
+                await click('[data-mapping-list="formFields"] [data-add="mapping-row"]');
+                await chooseOption('[data-mapping-row="0"] [data-field="workflownode.config.formFields.field"]', field);
+                await click('[data-mapping-row="0"] [data-select="workflownode.config.formFields.required"]');
+                assert.ok(true, 'User adds a form field');
+            }
+        },
+        {
             "User applies the step": (assert) => async function () {
                 await click('[data-apply-step]');
                 assert.ok(true, 'User applies the step');
@@ -338,6 +352,11 @@ export const then = function () {
         {
             "The $setting setting shows $value": (assert) => async function (setting, value) {
                 assert.equal(find(`${CONFIG(setting)} input`).value, value);
+            }
+        },
+        {
+            "The $setting list shows the message $message": (assert) => async function (setting, message) {
+                assert.dom(`[data-config-field="${setting}"] [role="alert"]`).hasText(message);
             }
         },
         {

@@ -115,6 +115,68 @@
       @locked={{@locked}}
       @onChange={{this.change}}
     />
+  {{else if (eq this.type "formFields")}}
+    <h4 class="workflow-config-field__heading">
+      {{t this.labelKey}}
+      <button type="button" class="field-select__info" aria-label={{t (concat this.labelKey "Info")}} {{tooltip (t (concat this.labelKey "Info"))}}>
+        <AppUi::Icon @name="info-circle" />
+      </button>
+    </h4>
+    <Workflow::MappingList
+      @name={{@field.name}}
+      @rows={{@value}}
+      @newRow={{hash field="" required=false}}
+      @addLabel={{t "views.app.workflow.config.addFormField"}}
+      @removeLabel={{t "views.app.workflow.config.removeFormField"}}
+      @locked={{@locked}}
+      @onChange={{this.change}}
+      as |row set|
+    >
+      <FormFields::FieldRelate
+        @placeholder={{t "views.app.workflow.config.formFieldPick"}}
+        @options={{this.recordFields}}
+        @selected={{this.fieldOption row.field}}
+        @onchange={{fn this.pickRowField set}}
+        @relateType="relate-simple"
+        @searchField="label"
+        @searchEnabled={{true}}
+        @disabled={{@locked}}
+        @data-field="workflownode.config.formFields.field"
+      />
+      <FormFields::FieldCheckbox
+        @size="sm"
+        @label={{t "views.app.workflow.config.formFieldRequired"}}
+        @checked={{row.required}}
+        @disabled={{@locked}}
+        @select={{fn this.toggleRowRequired set}}
+        @data-select="workflownode.config.formFields.required"
+      />
+    </Workflow::MappingList>
+    {{#if @error}}
+      <span class="field-select__message" role="alert"><AppUi::Icon @name="warning" /> {{@error}}</span>
+    {{/if}}
+  {{else if (eq this.type "escalation")}}
+    <AppUi::Segmented
+      @label={{t this.labelKey}}
+      @options={{this.escalationOptions}}
+      @value={{or @value "timeout"}}
+      @onChange={{this.change}}
+      title={{t (concat this.labelKey "Info")}}
+      data-field={{concat "workflownode.config." @field.name}}
+    />
+    {{#if @error}}
+      <span class="field-select__message" role="alert"><AppUi::Icon @name="warning" /> {{@error}}</span>
+    {{/if}}
+  {{else if (eq this.type "users")}}
+    <FormFields::FieldMultiSelect
+      @label={{t this.labelKey}}
+      @options={{this.userLabels}}
+      @selected={{this.selectedUserLabels}}
+      @onchange={{this.pickUsers}}
+      @showFieldInfo={{true}}
+      @info={{t (concat this.labelKey "Info")}}
+      @data-field={{concat "workflownode.config." @field.name}}
+    />
   {{else if (eq this.type "conditions")}}
     <h4 class="workflow-config-field__heading">{{t this.labelKey}}</h4>
     <Workflow::ConditionList

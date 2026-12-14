@@ -5,7 +5,7 @@
 import Component from '@glimmer/component';
 import { action } from '@ember/object';
 import { tracked } from '@glimmer/tracking';
-import { RETRY_KEYS, buildConfig, configFields, isBranchCount, isDuration, isPositiveWhole } from 'prometheus/utils/workflow/node-config';
+import { RETRY_KEYS, buildConfig, configFields, isBranchCount, isDuration, isPositiveWhole, userTaskKeeps } from 'prometheus/utils/workflow/node-config';
 import {
     COMPENSATE_PORT,
     ERROR_PORTS,
@@ -116,7 +116,9 @@ export default class StepFormComponent extends Component {
      */
     get fields() {
         let { category, kind } = this.args.node ?? {};
-        return configFields(category, kind).filter(({ name }) => category !== 'flow' || kind !== 'join' || name !== 'count' || this.config.mode === 'n');
+        return configFields(category, kind)
+            .filter(({ name }) => category !== 'flow' || kind !== 'join' || name !== 'count' || this.config.mode === 'n')
+            .filter(({ name }) => kind !== 'user_task' || userTaskKeeps(name, this.config));
     }
 
     /**
@@ -319,6 +321,9 @@ export default class StepFormComponent extends Component {
                 errors[name] = this.intl.t('views.app.workflow.config.durationInvalid');
             }
         });
+        if (this.args.node?.kind === 'user_task' && !(this.config.formFields ?? []).some(row => String(row?.field ?? '').trim() !== '')) {
+            errors.formFields = this.intl.t('views.app.workflow.config.formFieldsRequired');
+        }
         if (this.args.node?.kind === 'join' && this.config.mode === 'n' && !isBranchCount(this.config.count)) {
             errors.count = this.intl.t('views.app.workflow.config.countInvalid');
         }
@@ -372,7 +377,8 @@ export default class StepFormComponent extends Component {
         } else if (refused === COMPENSATE_PORT) {
             this.fieldErrors = { undo: message };
         } else {
-            this.fieldErrors = conditional ? { [conditional.setting]: message } : {};
+            let late = conditional?.requires && String(this.config[conditional.setting] ?? '').trim() !== '';
+            this.fieldErrors = conditional ? { [late ? Object.keys(conditional.requires)[0] : conditional.setting]: message } : {};
         }
     }
 }

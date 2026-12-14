@@ -222,7 +222,7 @@ Every action and actor step can catch its own failure instead of failing the run
 - Run side: the run takes the status **Compensating** while the undo paths run; see [Run detail](#run-detail).
 
 ### User task
-Gaia contract: agaia-5715 (task), agaia-5716 (deadline and escalation). Built in its own issue (see New).
+Gaia contract: agaia-5715 (task), agaia-5716 (deadline and escalation). The editor half is built in aprom-5726 (the completion callout is not: see the contract gap below).
 
 An actor kind next to Run agent and Ask user: `user_task`, palette label **User task**, port `done` (+ `timeout`, below). Summary "Task for {issue.assignee}: <title>".
 
