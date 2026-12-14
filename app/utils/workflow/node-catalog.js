@@ -27,7 +27,7 @@ export const NODE_DRAG_TYPE = 'application/x-p4m-workflow-node';
  * @type Array
  * @public
  */
-export const CATEGORIES = ['trigger', 'condition', 'actor', 'action'];
+export const CATEGORIES = ['trigger', 'condition', 'actor', 'timer', 'action'];
 
 /**
  * The Font Awesome icon of each category
@@ -40,6 +40,7 @@ export const CATEGORY_ICONS = {
     trigger: 'bolt',
     condition: 'code-fork',
     actor: 'user',
+    timer: 'clock-o',
     action: 'cog'
 };
 
@@ -72,6 +73,10 @@ const KINDS = {
     actor: {
         run_agent: ['done', 'needs_input', 'blocked', 'failed', 'limit'],
         ask_user: ['replied', 'reassigned']
+    },
+    timer: {
+        delay: ['done'],
+        wait_until: ['done']
     },
     action: {
         assign: NEXT,
@@ -124,7 +129,40 @@ export function hasKind(category, kind) {
 export function portsOf(category, kind, config = {}) {
     let cases = Array.isArray(config?.cases) ? config.cases : [];
     let caseKeys = cases.map(entry => entry?.key).filter(key => typeof key === 'string' && key !== '');
-    return [...new Set([...caseKeys, ...(KINDS[category]?.[kind] ?? [])])];
+    let ports = [...caseKeys, ...(KINDS[category]?.[kind] ?? [])];
+    let conditional = CONDITIONAL_PORTS[`${category}.${kind}`];
+    if (conditional && isSetting(config?.[conditional.setting])) {
+        ports.push(conditional.port);
+    }
+    return [...new Set(ports)];
+}
+
+/**
+ * Ports a kind only has while one of its settings is set, with the setting that turns them on
+ *
+ * @property CONDITIONAL_PORTS
+ * @type Object
+ * @public
+ */
+const CONDITIONAL_PORTS = {
+    'actor.ask_user': { port: 'timeout', setting: 'deadline' }
+};
+
+function isSetting(value) {
+    return value !== undefined && value !== null && String(value).trim() !== '';
+}
+
+/**
+ * The port of the kind that exists only while its setting is set, if it has one
+ *
+ * @method conditionalPort
+ * @param {String} category
+ * @param {String} kind
+ * @return {Object} { port, setting } or undefined
+ * @public
+ */
+export function conditionalPort(category, kind) {
+    return CONDITIONAL_PORTS[`${category}.${kind}`];
 }
 
 /**

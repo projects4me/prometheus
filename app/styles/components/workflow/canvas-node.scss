@@ -22,6 +22,10 @@
     border-top-color: var(--p4m-color-brand);
   }
 
+  &--timer {
+    border-top-color: var(--p4m-color-info);
+  }
+
   &--action {
     border-top-color: var(--p4m-color-success);
   }

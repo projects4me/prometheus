@@ -252,6 +252,11 @@ export const then = function () {
             }
         },
         {
+            "The $setting setting shows the message $message": (assert) => async function (setting, message) {
+                assert.dom(`${CONFIG(setting)} [data-field-text="message"]`).hasText(message);
+            }
+        },
+        {
             "The $setting setting is empty": (assert) => async function (setting) {
                 assert.equal(find(`${CONFIG(setting)} input`).value, '');
             }

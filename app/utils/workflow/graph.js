@@ -3,7 +3,7 @@
  */
 
 import { tracked } from '@glimmer/tracking';
-import { hasInput, portsOf } from './node-catalog';
+import { conditionalPort, hasInput, portsOf } from './node-catalog';
 
 let nextKey = 0;
 
@@ -308,6 +308,24 @@ export default class WorkflowGraph {
         node.errors = [];
         let ports = node.ports;
         this.edges.filter(edge => edge.from === node && !ports.includes(edge.port)).forEach(edge => this.removeEdge(edge));
+    }
+
+    /**
+     * Whether applying these settings would drop a connection silently: the port that exists only while a setting
+     * is set (the ask-user timeout) is gone with the setting but still has an edge
+     *
+     * @method refusedPort
+     * @param {GraphNode} node
+     * @param {Object} config
+     * @return {String} the port, or undefined
+     * @public
+     */
+    refusedPort(node, config) {
+        let conditional = conditionalPort(node.category, node.kind);
+        if (!conditional || portsOf(node.category, node.kind, config).includes(conditional.port)) {
+            return undefined;
+        }
+        return this.edgeFrom(node, conditional.port) ? conditional.port : undefined;
     }
 
     /**
