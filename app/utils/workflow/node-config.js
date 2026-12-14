@@ -12,6 +12,8 @@
  * - `duration`: an ISO-8601 duration such as PT15M or P2D, as Gaia stores it;
  * - `field`: a payload path of the trigger, such as `issue.priority`;
  * - `user`, `agent` and `issuetype`: the id of a record, or an expression that names one;
+ * - `joinMode`: how many branches a join waits for, one of JOIN_MODES;
+ * - `number`: a whole number, sent as a string;
  * - `conditions`: a list of { field, operator, value };
  * - `cases`: a list of { key, conditions }, one output port per case.
  *
@@ -46,6 +48,37 @@ export const VALUELESS_OPERATORS = ['empty', 'notEmpty'];
  */
 export const DEFAULT_PORT = 'default';
 
+/**
+ * How many branches a join waits for: all, any or n of them
+ *
+ * @property JOIN_MODES
+ * @type Array
+ * @public
+ */
+export const JOIN_MODES = ['all', 'any', 'n'];
+
+/**
+ * The fewest branches a join with mode n can wait for
+ *
+ * @property MIN_JOIN_COUNT
+ * @type Number
+ * @public
+ */
+export const MIN_JOIN_COUNT = 2;
+
+/**
+ * Whether a value is a whole number of at least the minimum number of branches
+ *
+ * @method isBranchCount
+ * @param {*} value
+ * @return {Boolean}
+ * @public
+ */
+export function isBranchCount(value) {
+    let text = String(value ?? '').trim();
+    return /^\d+$/.test(text) && Number(text) >= MIN_JOIN_COUNT;
+}
+
 const field = (name, type, required = false) => ({ name, type, required });
 
 /**
@@ -62,6 +95,10 @@ const FIELDS = {
     condition: {
         filter: [field('conditions', 'conditions', true)],
         switch: [field('cases', 'cases', true)]
+    },
+    flow: {
+        parallel_split: [],
+        join: [field('mode', 'joinMode', true), field('count', 'number')]
     },
     actor: {
         run_agent: [
@@ -222,6 +259,9 @@ export function buildConfig(category, kind, draft = {}) {
     let config = {};
     configFields(category, kind).forEach(({ name, type }) => {
         let value = draft?.[name];
+        if (type === 'joinMode' && !isSet(value)) {
+            value = 'all';
+        }
         if (type === 'conditions') {
             value = Array.isArray(value) ? value.map(cleanCondition) : value;
         } else if (type === 'cases') {
@@ -233,6 +273,11 @@ export function buildConfig(category, kind, draft = {}) {
                 : value;
         } else if (typeof value === 'string') {
             value = value.trim();
+        } else if (type === 'number' && isSet(value)) {
+            value = String(value).trim();
+        }
+        if (name === 'count' && category === 'flow' && kind === 'join' && draft?.mode !== 'n') {
+            return;
         }
         if (Array.isArray(value) ? value.length > 0 : isSet(value)) {
             config[name] = value;

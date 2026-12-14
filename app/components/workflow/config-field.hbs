@@ -62,6 +62,30 @@
       @info={{t (concat this.labelKey "Info")}}
       @data-field={{concat "workflownode.config." @field.name}}
     />
+  {{else if (eq this.type "joinMode")}}
+    <AppUi::Segmented
+      @label={{t this.labelKey}}
+      @options={{this.joinOptions}}
+      @value={{or @value "all"}}
+      @onChange={{this.change}}
+      title={{t (concat this.labelKey "Info")}}
+      data-field={{concat "workflownode.config." @field.name}}
+    />
+  {{else if (eq this.type "number")}}
+    <FormFields::FieldText
+      @label={{t this.labelKey}}
+      @type="number"
+      min={{this.minNumber}}
+      @value={{this.text}}
+      @onInput={{this.input}}
+      @readonly={{@locked}}
+      @required={{@field.required}}
+      @message={{@error}}
+      @validated={{if @error true false}}
+      @showFieldInfo={{true}}
+      @info={{t (concat this.labelKey "Info")}}
+      @data-field={{concat "workflownode.config." @field.name}}
+    />
   {{else if (eq this.type "field")}}
     <FormFields::FieldRelate
       @label={{t this.labelKey}}
