@@ -48,8 +48,7 @@ See the workspaces (groups of projects that share an environment and agents), op
 - Large counts use thousands separators.
 
 ## Change from today
-- Done (aprom-5172): the AdminLTE content header became `AppUi::PageHead`; the New button moved from the toolbar's selection slot to the page head. Name as a link, the row menu and the avatar stack are still New.
-- Name becomes a link.
+- Done (aprom-5172): the AdminLTE content header became `AppUi::PageHead`; the New button moved from the toolbar's selection slot to the page head. The name is a link to `app.workspace.index` (aprom-5731). The row menu and the avatar stack are still New.
 - Members column: the canvas shows an avatar stack; today it is `memberCount`. Show the count with the stack only if the data is there (see New).
 - Created by: today plain `createdUserName`; becomes a user chip (needs `createdBy` loaded, it is a `belongsTo` on the model).
 
