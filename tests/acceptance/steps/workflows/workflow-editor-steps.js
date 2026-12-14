@@ -174,6 +174,18 @@ export const when = function () {
             }
         },
         {
+            "User switches on triggers from other workflows": (assert) => async function () {
+                await click('[data-field="workflow.allowWorkflowTriggers"] input');
+                assert.ok(true, 'User switches on triggers from other workflows');
+            }
+        },
+        {
+            "User enters $limit in the self-trigger limit": (assert) => async function (limit) {
+                await fillIn('[data-field="workflow.selfTriggerLimit"] input', limit);
+                assert.ok(true, 'User enters the self-trigger limit');
+            }
+        },
+        {
             "User saves the workflow": (assert) => async function () {
                 await click('[data-workflow-save]');
                 assert.ok(true, 'User saves the workflow');
@@ -184,6 +196,13 @@ export const when = function () {
 
 export const then = function () {
     return [
+        {
+            "The workflow $id allows workflow triggers and has the limit $limit": (assert) => async function (id, limit) {
+                let workflow = server.schema.workflows.find(id);
+                assert.strictEqual(workflow.allowWorkflowTriggers, true);
+                assert.strictEqual(Number(workflow.selfTriggerLimit), Number(limit));
+            }
+        },
         {
             "The workflow $id has the steps $kinds": (assert) => async function (id, kinds) {
                 assert.deepEqual(nodeKinds(id).map(node => node.kind), kinds.split(', '));
