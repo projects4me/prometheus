@@ -53,9 +53,59 @@ export default class WorkflowRunsService extends Service {
             order: 'ASC',
             limit: -1
         });
-        return normalizeSteps(steps.slice().map(step => step.getProperties(
-            'sequence', 'nodeId', 'category', 'kind', 'status', 'port', 'inputs', 'outputs', 'error'
-        )));
+        return normalizeSteps(steps.slice().map(step => ({
+            id: step.id,
+            ...step.getProperties(
+                'sequence', 'nodeId', 'category', 'kind', 'status', 'port', 'inputs', 'outputs', 'error',
+                'tokenId', 'errorClass', 'attempts', 'deadline'
+            )
+        })));
+    }
+
+    /**
+     * The child runs of a run (sub-process and loop-over steps), failed first as Gaia orders them
+     *
+     * @method loadChildRuns
+     * @param {String} runId
+     * @return {Promise} resolves to an array of workflowrun records
+     * @public
+     */
+    async loadChildRuns(runId) {
+        let runs = await this.store.query('workflowrun', {
+            query: `(Workflowrun.parentRunId : ${runId})`,
+            limit: -1
+        });
+        return runs.slice();
+    }
+
+    /**
+     * Reloads a stored run
+     *
+     * @method reloadRun
+     * @param {Prometheus.Models.Workflowrun} run
+     * @return {Promise}
+     * @public
+     */
+    reloadRun(run) {
+        return run.reload();
+    }
+
+    /**
+     * Asks Gaia to run a failed run again from its failed step: PATCH of the status
+     *
+     * @method retry
+     * @param {Prometheus.Models.Workflowrun} run
+     * @return {Promise}
+     * @public
+     */
+    async retry(run) {
+        run.status = 'running';
+        try {
+            await run.save();
+        } catch (error) {
+            run.rollbackAttributes();
+            throw error;
+        }
     }
 
     /**

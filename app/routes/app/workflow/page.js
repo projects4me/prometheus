@@ -99,4 +99,18 @@ export default class AppWorkflowPageRoute extends App {
         controller.closePanel();
         this.breadcrumb.setTitle(this.routeName, model?.workflow?.name);
     }
+
+    /**
+     * Stops the run polling when the user leaves the page
+     *
+     * @method resetController
+     * @param {Controller} controller
+     * @param {Boolean} isExiting
+     */
+    resetController(controller, isExiting) {
+        super.resetController?.(...arguments);
+        if (isExiting) {
+            controller.runSession.close();
+        }
+    }
 }

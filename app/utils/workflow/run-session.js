@@ -4,6 +4,10 @@
 
 import { tracked } from '@glimmer/tracking';
 import RunTrace from 'prometheus/utils/workflow/run-trace';
+import { isOpenStatus } from 'prometheus/utils/workflow/run-timeline';
+
+const POLL_MS = 5000;
+const MAX_POLL_FAILURES = 3;
 
 /**
  * The state of the runs panels under the editor: the open panel, the listed runs and the run drawn on the
@@ -48,6 +52,22 @@ export default class RunSession {
     @tracked isBusy = false;
 
     /**
+     * The child runs of the shown run (sub-process and loop-over steps)
+     *
+     * @property childRuns
+     * @type Array
+     */
+    @tracked childRuns = [];
+
+    /**
+     * Whether a retry request is on its way
+     *
+     * @property isRetrying
+     * @type Boolean
+     */
+    @tracked isRetrying = false;
+
+    /**
      * @param {Object} options
      * @param {WorkflowRunsService} options.service
      * @param {Function} options.onFailure called with 'load' or 'test' and the error
@@ -69,6 +89,21 @@ export default class RunSession {
     }
 
     /**
+     * The failed step a retry would start from, null when the shown run can't be retried: it isn't a failed
+     * stored run, it went through Compensating, or it is a child run (retry the child run instead)
+     *
+     * @property retryStep
+     * @type Object
+     */
+    get retryStep() {
+        let run = this.shownRun;
+        if (!run || run.test || run.status !== 'failed' || run.compensated || run.parentRunId) {
+            return null;
+        }
+        return this.runSteps.find(step => step.status === 'failed') ?? null;
+    }
+
+    /**
      * Opens a panel (or closes it with null), clearing the drawn run and dropping answers still on the way
      *
      * @method open
@@ -81,6 +116,9 @@ export default class RunSession {
         this.shownRun = null;
         this.runSteps = [];
         this.isBusy = false;
+        this.childRuns = [];
+        this.isRetrying = false;
+        this._stopPolling();
     }
 
     /**
@@ -111,11 +149,133 @@ export default class RunSession {
      * @param {Prometheus.Models.Workflowrun} run
      */
     async selectRun(run) {
+        let token = this.token;
         let steps = await this._guard('load', () => this.service.loadSteps(run.id));
         if (steps) {
             this.runSteps = steps;
             this.shownRun = run;
+            let children = await this._loadChildren(run);
+            if (token === this.token && this.shownRun === run) {
+                this.childRuns = children;
+                this._schedulePoll(0);
+            }
         }
+    }
+
+    /**
+     * Retries the shown failed run from its failed step: the run goes back to running, then reloads and the
+     * view follows it again
+     *
+     * @method retry
+     * @return {Promise<Boolean>} true when Gaia accepted the retry
+     */
+    async retry() {
+        let run = this.shownRun;
+        if (!run || this.isRetrying) {
+            return false;
+        }
+        let token = this.token;
+        this.isRetrying = true;
+        let accepted = false;
+        try {
+            await this.service.retry(run);
+            accepted = token === this.token;
+        } catch (error) {
+            if (token === this.token) {
+                this.onFailure('retry', error);
+            }
+        }
+        try {
+            if (accepted) {
+                await this._refresh(run);
+                this._schedulePoll(0);
+            }
+        } catch {
+            // the poll reports a reload that keeps failing
+        } finally {
+            if (token === this.token) {
+                this.isRetrying = false;
+            }
+        }
+        return accepted;
+    }
+
+    /**
+     * @method _loadChildren
+     * @param {Prometheus.Models.Workflowrun} run
+     * @return {Promise<Array>} the child runs, empty when they cannot be loaded
+     * @private
+     */
+    async _loadChildren(run) {
+        try {
+            return await this.service.loadChildRuns(run.id);
+        } catch {
+            return [];
+        }
+    }
+
+    /**
+     * Reloads the shown run and its steps
+     *
+     * @method _refresh
+     * @param {Prometheus.Models.Workflowrun} run
+     * @private
+     */
+    async _refresh(run) {
+        let token = this.token;
+        await this.service.reloadRun(run);
+        let steps = await this.service.loadSteps(run.id);
+        if (token === this.token && this.shownRun === run) {
+            let children = await this._loadChildren(run);
+            if (token === this.token && this.shownRun === run) {
+                this.runSteps = steps;
+                this.childRuns = children;
+            }
+        }
+    }
+
+    /**
+     * While the shown stored run is queued, running, waiting or compensating, reloads it every 5 seconds; three
+     * failed reloads in a row stop it with an error
+     *
+     * @method _schedulePoll
+     * @param {Number} failures failed reloads so far, in a row
+     * @private
+     */
+    _schedulePoll(failures) {
+        this._stopPolling();
+        let run = this.shownRun;
+        if (!run || run.test || !isOpenStatus(run.status)) {
+            return;
+        }
+        let token = this.token;
+        this.timer = setTimeout(async () => {
+            if (token !== this.token) {
+                return;
+            }
+            try {
+                await this._refresh(run);
+                failures = 0;
+            } catch (error) {
+                failures++;
+                if (failures >= MAX_POLL_FAILURES && token === this.token) {
+                    this.onFailure('poll', error);
+                    return;
+                }
+            }
+            if (token === this.token) {
+                this._schedulePoll(failures);
+            }
+        }, POLL_MS);
+    }
+
+    /**
+     * @method _stopPolling
+     * @private
+     */
+    _stopPolling() {
+        clearTimeout(this.timer);
+        this.timer = null;
     }
 
     /**

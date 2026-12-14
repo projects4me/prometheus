@@ -38,3 +38,33 @@ Feature: Workflows | runs and test run on the editor
     And User test runs the workflow for the milestone Sprint 1
     Then The test run was posted for the milestone Sprint 1
     And The canvas marks the step milestone.completed as ran
+
+  Scenario: Branches of a run show side by side
+
+    Given There is no pre-existing data
+    And default scenario is loaded
+    And User_1 is logged in
+    And The Draft workflow Triage starts with an issue.created trigger
+    And The workflow 1 has a run that split into two branches
+    When User opens app/workflow/1
+    And User clicks Runs on the workflow editor
+    And User picks the first run in the list
+    Then The run shows 2 branches side by side
+    And The run status shows Completed
+
+  Scenario: A failed run is retried from its failed step
+
+    Given There is no pre-existing data
+    And default scenario is loaded
+    And User_1 is logged in
+    And The Draft workflow Triage starts with an issue.created trigger
+    And The workflow 1 has a failed run whose step ran 2 times
+    When User opens app/workflow/1
+    And User clicks Runs on the workflow editor
+    And User picks the first run in the list
+    Then The failed step shows the error class Can't be retried
+    And The step shows 2 attempts
+    When User retries the run from the failed step
+    Then The step shows 3 attempts
+    And The run status shows Completed
+    And The run offers no retry

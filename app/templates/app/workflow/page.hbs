@@ -88,6 +88,11 @@
               @status={{this.runSession.shownRun.status}}
               @error={{this.runSession.shownRun.error}}
               @test={{this.runSession.shownRun.test}}
+              @childRuns={{this.runSession.childRuns}}
+              @retryStep={{this.runSession.retryStep}}
+              @retrying={{this.runSession.isRetrying}}
+              @onRetry={{this.retryRun}}
+              @onOpenRun={{this.selectRun}}
             />
           {{/if}}
         </div>

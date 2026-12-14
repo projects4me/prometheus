@@ -11,7 +11,7 @@
             <button type="button" class="workflow-runs__open" data-run={{run.id}} aria-pressed={{if (eq run @selected) "true" "false"}} {{on "click" (fn @onSelect run)}}>
               <span class="workflow-runs__started">{{run.startedAt}}</span>
               <span class="workflow-runs__entity">{{run.entityType}} {{run.entityId}}</span>
-              <span class="workflow-runs__status">{{run.status}}</span>
+              <span class="workflow-runs__status"><AppUi::Tag @variant={{run-status-variant run.status}} data-run-list-status>{{t (concat "views.app.workflow.runs.statuses." run.status)}}</AppUi::Tag></span>
             </button>
           </li>
         {{/each}}
