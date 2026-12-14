@@ -148,8 +148,8 @@ Feature: Workspace | read-only Overview
     And Workspace ENG has 12 activities
     When User navigates to app/workspace/ENG
     Then The Workspace Activities box lists 10 activities
-    When User loads more workspace activities
-    Then The Workspace Activities box lists 12 activities
+    When User moves the activities pager to the next page
+    Then The Workspace Activities box lists 2 activities
 
   Scenario: A workspace without activities shows the empty state
 

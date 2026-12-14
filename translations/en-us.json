@@ -4040,7 +4040,7 @@
           "skills": "Skills",
           "activities": "Workspace Activities",
           "noActivities": "No activity has been recorded for this workspace yet",
-          "loadMore": "Load more",
+          "activitiesLoadFailed": "The activities could not be loaded.",
           "milestones": "Workspace Milestones",
           "noMilestones": "No open milestones in this workspace",
           "spansProjects": "spans {count, plural, one {# project} other {# projects}}"

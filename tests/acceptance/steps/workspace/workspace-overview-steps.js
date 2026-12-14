@@ -317,9 +317,9 @@ export default function (assert) {
             }
         )
         .when(
-            'User loads more workspace activities',
+            'User moves the activities pager to the next page',
             async function () {
-                await click('.workspace-activities [data-test-activities-more] button');
+                await click('.workspace-activities [data-test-pager-next]');
             }
         )
         .then(

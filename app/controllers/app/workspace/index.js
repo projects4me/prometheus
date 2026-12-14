@@ -254,7 +254,7 @@ export default class WorkspaceIndexController extends AppController {
     }
 
     /**
-     * The activities of the workspace loaded so far, grouped by the date they were created on
+     * The shown page of activities, grouped by the date they were created on
      *
      * @property activityGroups
      * @type Object
@@ -262,7 +262,15 @@ export default class WorkspaceIndexController extends AppController {
     @tracked activityGroups = {};
 
     /**
-     * Whether Gaia may have more activities than the loaded pages
+     * The offset of the first activity on the shown page, for AppUi::Pager
+     *
+     * @property activitiesOffset
+     * @type Number
+     */
+    @tracked activitiesOffset = 0;
+
+    /**
+     * Whether Gaia may have a page of activities after the shown one
      *
      * @property hasMoreActivities
      * @type Boolean
@@ -278,6 +286,14 @@ export default class WorkspaceIndexController extends AppController {
     @tracked isActivitiesLoading = false;
 
     /**
+     * Whether the last load of activities failed
+     *
+     * @property hasActivitiesError
+     * @type Boolean
+     */
+    @tracked hasActivitiesError = false;
+
+    /**
      * The number of activities per page
      *
      * @property activitiesPageSize
@@ -286,31 +302,49 @@ export default class WorkspaceIndexController extends AppController {
     activitiesPageSize = 10;
 
     /**
-     * The activities loaded so far, newest first
+     * The number of activities on the shown page
      *
-     * @property activities
-     * @type Activity[]
-     * @private
+     * @property activitiesCount
+     * @type Number
      */
-    activities = [];
+    @tracked activitiesCount = 0;
 
     /**
-     * The last page of activities loaded
+     * The counter of activity loads; a load that is no longer the latest drops its result
      *
-     * @property activitiesPage
+     * @property activitiesRequest
      * @type Number
      * @private
      */
-    activitiesPage = 0;
+    activitiesRequest = 0;
 
     /**
-     * Whether the workspace has any activity to show
+     * The offset of the page the last load asked for, which a retry reloads
+     *
+     * @property activitiesRequestedOffset
+     * @type Number
+     * @private
+     */
+    activitiesRequestedOffset = 0;
+
+    /**
+     * Whether the workspace has any activity on the shown page
      *
      * @property hasActivities
      * @type Boolean
      */
     get hasActivities() {
-        return Object.keys(this.activityGroups).length > 0;
+        return this.activitiesCount > 0;
+    }
+
+    /**
+     * Whether the activities need the pager
+     *
+     * @property hasActivitiesPages
+     * @type Boolean
+     */
+    get hasActivitiesPages() {
+        return this.activitiesOffset > 0 || this.hasMoreActivities;
     }
 
     /**
@@ -332,54 +366,73 @@ export default class WorkspaceIndexController extends AppController {
     }
 
     /**
-     * Loads the first page of the workspace's activities, dropping what an earlier workspace left.
+     * Shows the first page of the workspace's activities, dropping what an earlier workspace left.
      *
      * @method resetActivities
      * @return {Promise}
      */
     @action
     resetActivities() {
-        this.activities = [];
-        this.activitiesPage = 0;
         this.activityGroups = {};
+        this.activitiesCount = 0;
+        this.activitiesOffset = 0;
         this.hasMoreActivities = false;
-        this.isActivitiesLoading = false;
-        return this.loadMoreActivities();
+        this.hasActivitiesError = false;
+        return this.loadActivities(0);
     }
 
     /**
-     * Loads the next page of activities (newest first) and adds it to the timeline.
+     * Retries the page of activities that failed to load.
      *
-     * @method loadMoreActivities
+     * @method retryActivities
      * @return {Promise}
      */
     @action
-    async loadMoreActivities() {
+    retryActivities() {
+        return this.loadActivities(this.activitiesRequestedOffset);
+    }
+
+    /**
+     * Loads the page of activities (newest first) that starts at the offset and replaces the timeline with it.
+     *
+     * @method loadActivities
+     * @param {Number} offset
+     * @return {Promise}
+     */
+    @action
+    async loadActivities(offset) {
         let workspace = this.model?.workspace;
-        if (!workspace || this.isActivitiesLoading) {
+        if (!workspace) {
             return;
         }
+        let token = ++this.activitiesRequest;
+        this.activitiesRequestedOffset = offset;
         this.isActivitiesLoading = true;
+        this.hasActivitiesError = false;
         try {
             let rows = await this.store.query('activity', {
                 query: `((Activity.relatedTo : workspace) AND (Activity.relatedId : ${workspace.id}))`,
                 sort: 'Activity.dateCreated',
                 order: 'DESC',
                 limit: this.activitiesPageSize,
-                page: this.activitiesPage + 1
+                page: Math.floor(offset / this.activitiesPageSize) + 1
             });
-            if (isDestroying(this) || isDestroyed(this) || this.model?.workspace !== workspace) {
-                // the controller moved to another workspace while this page was loading
+            if (isDestroying(this) || isDestroyed(this) || this.model?.workspace !== workspace || token !== this.activitiesRequest) {
+                // the controller moved to another workspace, or a newer load started, while this page was loading
                 return;
             }
-            this.activitiesPage += 1;
-            this.activities = [...this.activities, ...rows.slice()];
-            this.activityGroups = this.groupActivities(this.activities);
-            this.hasMoreActivities = rows.length >= this.activitiesPageSize;
+            let activities = rows.slice();
+            this.activityGroups = this.groupActivities(activities);
+            this.activitiesCount = activities.length;
+            this.activitiesOffset = offset;
+            this.hasMoreActivities = rows.meta?.links ? Boolean(rows.meta.links.next) : rows.length >= this.activitiesPageSize;
         } catch (error) {
+            if (!isDestroying(this) && !isDestroyed(this) && this.model?.workspace === workspace && token === this.activitiesRequest) {
+                this.hasActivitiesError = true;
+            }
             this.errorManager.handleLoadError(error, { moduleName: 'workspace' });
         } finally {
-            if (!isDestroying(this) && !isDestroyed(this) && this.model?.workspace === workspace) {
+            if (!isDestroying(this) && !isDestroyed(this) && this.model?.workspace === workspace && token === this.activitiesRequest) {
                 this.isActivitiesLoading = false;
             }
         }
