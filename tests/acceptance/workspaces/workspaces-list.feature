@@ -33,6 +33,13 @@ Feature: Workspaces | list
     When User sorts the workspaces by "Name"
     Then The workspaces are listed in the order "Marketing, Engineering"
 
+  Scenario: User opens a workspace from its name
+
+    Given Workspace "Engineering" with code "ENG" has 3 projects and 5 members
+    When User navigates to app/workspace
+    And User clicks the name of workspace "Engineering"
+    Then The workspace Overview ENG is open
+
   Scenario: User sees the empty state
 
     When User navigates to app/workspace

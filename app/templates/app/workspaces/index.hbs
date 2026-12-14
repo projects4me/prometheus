@@ -33,7 +33,7 @@
             {{else if (eq column.key "dateCreated")}}
               {{#let (format-date date=workspace.dateCreated) as |created|}}{{created}}{{/let}}
             {{else if (eq column.key "name")}}
-              <span data-test-workspace-name>{{workspace.name}}</span>
+              <LinkTo @route="app.workspace.index" @model={{workspace.shortCode}} data-test-workspace-name>{{workspace.name}}</LinkTo>
             {{else}}
               {{get workspace column.key}}
             {{/if}}

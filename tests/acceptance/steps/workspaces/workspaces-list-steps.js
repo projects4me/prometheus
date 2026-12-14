@@ -1,4 +1,4 @@
-import { click, settled } from '@ember/test-helpers';
+import { click, currentURL, settled } from '@ember/test-helpers';
 import steps from '../steps';
 
 const rows = () => Array.from(document.querySelectorAll('[data-test-data-table-row]'));
@@ -9,6 +9,12 @@ export default function (assert) {
 	return steps(assert)
 		.given('Workspace "$name" with code "$code" has $projects projects and $members members', function (name, code, projects, members) {
 			server.create('workspace', { name, shortCode: code, projectCount: Number(projects), memberCount: Number(members) });
+		})
+		.when('User clicks the name of workspace "$name"', async function (name) {
+			await click(row(name).querySelector('a[data-test-workspace-name]'));
+		})
+		.then('The workspace Overview $code is open', function (code) {
+			assert.equal(currentURL().split('?')[0], `/app/workspace/${code}`, 'The workspace Overview is open');
 		})
 		.when('User searches the list for "$query"', async function (query) {
 			this.owner.lookup('controller:app.workspaces.index').set('query', query);
