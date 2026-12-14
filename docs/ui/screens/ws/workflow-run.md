@@ -62,3 +62,4 @@ Follow one run of a workflow: which steps ran, how long each took, what each ste
 - Run log text: no log field on `workflowrun` / `workflowrunstep` today.
 - Cancel run and Re-run: no Gaia action for either today.
 - Live run updates through Hermes.
+- Branches side by side, waits with their deadlines, error classes, the Compensating status, sub-process links and Retry from failed step: specified in the editor spec's [Run detail](workflow.md#run-detail). aprom-5728 builds them in `Workflow::RunStepsBox`; this page takes them over when it is built.
