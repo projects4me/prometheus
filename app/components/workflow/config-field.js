@@ -5,7 +5,7 @@
 import Component from '@glimmer/component';
 import { action } from '@ember/object';
 import { service } from '@ember/service';
-import { expressionOf, isDuration } from 'prometheus/utils/workflow/node-config';
+import { JOIN_MODES, MIN_JOIN_COUNT, expressionOf, isDuration } from 'prometheus/utils/workflow/node-config';
 
 /**
  * The text-like setting types; they take expressions such as `{issue.subject}` inserted from the payload picker
@@ -34,6 +34,12 @@ const TEXT_TYPES = ['text', 'longText', 'issuetype'];
  * @argument {Boolean} locked
  * @argument {Function} onChange called with (name, value)
  */
+const JOIN_LABEL_KEYS = {
+    all: 'views.app.workflow.config.joinAll',
+    any: 'views.app.workflow.config.joinAny',
+    n: 'views.app.workflow.config.joinN'
+};
+
 export default class ConfigFieldComponent extends Component {
     @service intl;
 
@@ -140,6 +146,28 @@ export default class ConfigFieldComponent extends Component {
     }
 
     /**
+     * The options of a join's Wait for switch
+     *
+     * @property joinOptions
+     * @type Array
+     * @public
+     */
+    get joinOptions() {
+        return JOIN_MODES.map(mode => ({ value: mode, label: this.intl.t(JOIN_LABEL_KEYS[mode]) }));
+    }
+
+    /**
+     * The smallest number a number setting takes
+     *
+     * @property minNumber
+     * @type Number
+     * @public
+     */
+    get minNumber() {
+        return MIN_JOIN_COUNT;
+    }
+
+    /**
      * @method input
      * @param {Event} event
      * @public
@@ -178,6 +206,9 @@ export default class ConfigFieldComponent extends Component {
      * @public
      */
     @action change(value) {
+        if (this.args.locked) {
+            return;
+        }
         this.args.onChange(this.args.field.name, value);
     }
 }

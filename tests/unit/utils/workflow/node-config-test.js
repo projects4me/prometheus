@@ -1,6 +1,6 @@
 import { module, test } from 'qunit';
 import WorkflowGraph from 'prometheus/utils/workflow/graph';
-import { actorPaths, buildConfig, configFields, isDuration, isExpression, triggerFields } from 'prometheus/utils/workflow/node-config';
+import { actorPaths, buildConfig, configFields, isBranchCount, isDuration, isExpression, triggerFields } from 'prometheus/utils/workflow/node-config';
 
 module('Unit | Utility | workflow node config', function () {
   test('lists the settings of each kind', function (assert) {
@@ -92,5 +92,21 @@ module('Unit | Utility | workflow node config', function () {
       ['issue.assignee', 'actor.id', 'issue.reportedUser', 'issue.projectId']
     );
     assert.deepEqual(actorPaths(), []);
+  });
+});
+
+module('Unit | Utility | workflow join config', function () {
+  test('a join defaults to all and sends count only for n, as strings', function (assert) {
+    assert.deepEqual(buildConfig('flow', 'join', {}), { mode: 'all' });
+    assert.deepEqual(buildConfig('flow', 'join', { mode: 'any', count: '3' }), { mode: 'any' });
+    assert.deepEqual(buildConfig('flow', 'join', { mode: 'n', count: 3 }), { mode: 'n', count: '3' });
+    assert.deepEqual(buildConfig('flow', 'parallel_split', { mode: 'n' }), {});
+  });
+
+  test('a branch count is a whole number of 2 or more', function (assert) {
+    assert.ok(isBranchCount('2'));
+    assert.notOk(isBranchCount('1'));
+    assert.notOk(isBranchCount('2.5'));
+    assert.notOk(isBranchCount(''));
   });
 });

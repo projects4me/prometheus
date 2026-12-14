@@ -3,7 +3,7 @@
  */
 
 import { tracked } from '@glimmer/tracking';
-import { conditionalPort, hasInput, portsOf } from './node-catalog';
+import { allowsFanOut, conditionalPort, hasInput, portsOf } from './node-catalog';
 
 let nextKey = 0;
 
@@ -343,7 +343,8 @@ export default class WorkflowGraph {
 
     /**
      * Connects an output port of one node to another node. A port leads to one node, so an earlier edge from
-     * the same port is replaced. Returns null when the connection can't be drawn.
+     * the same port is replaced, except at the port of a parallel split, which takes several. Returns null when the
+     * connection can't be drawn, including a second edge to the same step from a split.
      *
      * @method connect
      * @param {GraphNode} from
@@ -357,10 +358,14 @@ export default class WorkflowGraph {
             return null;
         }
         let existing = this.edgeFrom(from, port);
-        if (existing && existing.to === to) {
+        if (allowsFanOut(from.category, from.kind, port)) {
+            existing = this.edges.find(edge => edge.from === from && edge.port === port && edge.to === to);
+            if (existing) {
+                return null;
+            }
+        } else if (existing && existing.to === to) {
             return existing;
-        }
-        if (existing) {
+        } else if (existing) {
             this.removeEdge(existing);
         }
         let edge = new GraphEdge({ from, port, to });

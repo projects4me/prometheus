@@ -27,7 +27,7 @@ export const NODE_DRAG_TYPE = 'application/x-p4m-workflow-node';
  * @type Array
  * @public
  */
-export const CATEGORIES = ['trigger', 'condition', 'actor', 'timer', 'action'];
+export const CATEGORIES = ['trigger', 'condition', 'flow', 'actor', 'timer', 'action'];
 
 /**
  * The Font Awesome icon of each category
@@ -39,12 +39,22 @@ export const CATEGORIES = ['trigger', 'condition', 'actor', 'timer', 'action'];
 export const CATEGORY_ICONS = {
     trigger: 'bolt',
     condition: 'code-fork',
+    flow: 'sitemap',
     actor: 'user',
     timer: 'clock-o',
     action: 'cog'
 };
 
 const NEXT = ['next'];
+
+/**
+ * The one output port of a parallel split; every edge that leaves it starts a branch
+ *
+ * @property SPLIT_PORT
+ * @type String
+ * @public
+ */
+export const SPLIT_PORT = 'out';
 
 /**
  * The fixed output ports of each kind, by category. A switch adds one port per case of its config.
@@ -69,6 +79,10 @@ const KINDS = {
     condition: {
         filter: ['pass', 'fail'],
         switch: ['default']
+    },
+    flow: {
+        parallel_split: [SPLIT_PORT],
+        join: ['done']
     },
     actor: {
         run_agent: ['done', 'needs_input', 'blocked', 'failed', 'limit'],
@@ -163,6 +177,20 @@ function isSetting(value) {
  */
 export function conditionalPort(category, kind) {
     return CONDITIONAL_PORTS[`${category}.${kind}`];
+}
+
+/**
+ * Whether several edges may leave the port: only the port of a parallel split fans out
+ *
+ * @method allowsFanOut
+ * @param {String} category
+ * @param {String} kind
+ * @param {String} port
+ * @return {Boolean}
+ * @public
+ */
+export function allowsFanOut(category, kind, port) {
+    return category === 'flow' && kind === 'parallel_split' && port === SPLIT_PORT;
 }
 
 /**

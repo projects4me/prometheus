@@ -5,7 +5,7 @@
 import Component from '@glimmer/component';
 import { action } from '@ember/object';
 import { tracked } from '@glimmer/tracking';
-import { buildConfig, configFields, isDuration } from 'prometheus/utils/workflow/node-config';
+import { buildConfig, configFields, isBranchCount, isDuration } from 'prometheus/utils/workflow/node-config';
 import { conditionalPort, portsOf } from 'prometheus/utils/workflow/node-catalog';
 import { fillAgentDefaults, modelChoice } from 'prometheus/utils/workflow/agent-defaults';
 import { service } from '@ember/service';
@@ -69,7 +69,8 @@ export default class StepFormComponent extends Component {
      * @public
      */
     get fields() {
-        return configFields(this.args.node?.category, this.args.node?.kind);
+        let { category, kind } = this.args.node ?? {};
+        return configFields(category, kind).filter(({ name }) => category !== 'flow' || kind !== 'join' || name !== 'count' || this.config.mode === 'n');
     }
 
     /**
@@ -144,6 +145,9 @@ export default class StepFormComponent extends Component {
                 errors[name] = this.intl.t('views.app.workflow.config.durationInvalid');
             }
         });
+        if (this.args.node?.kind === 'join' && this.config.mode === 'n' && !isBranchCount(this.config.count)) {
+            errors.count = this.intl.t('views.app.workflow.config.countInvalid');
+        }
         return errors;
     }
 

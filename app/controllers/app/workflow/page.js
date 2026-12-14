@@ -9,7 +9,7 @@ import { tracked } from '@glimmer/tracking';
 import { bounds } from 'prometheus/utils/workflow/node-geometry';
 import RunSession from 'prometheus/utils/workflow/run-session';
 import { triggerFields } from 'prometheus/utils/workflow/node-config';
-import { kindLabelKey } from 'prometheus/utils/workflow/node-catalog';
+import { allowsFanOut, kindLabelKey } from 'prometheus/utils/workflow/node-catalog';
 import { draftSnapshot, normaliseSnapshot } from 'prometheus/utils/workflow/snapshot';
 
 /**
@@ -493,7 +493,10 @@ export default class AppWorkflowPageController extends Controller {
      */
     @action connect(from, port, to) {
         if (!this.isGraphLocked) {
-            this.model.graph.connect(from, port, to);
+            let edge = this.model.graph.connect(from, port, to);
+            if (!edge && allowsFanOut(from?.category, from?.kind, port) && to !== from && to?.hasInput) {
+                this._post(this.intl.t('views.app.workflow.config.branchExists'), 'info');
+            }
         }
     }
 

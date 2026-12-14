@@ -116,3 +116,34 @@ module('Unit | Utility | workflow graph', function () {
     assert.true(graph.hasUnsavedChanges, 'a removed saved node');
   });
 });
+
+module('Unit | Utility | workflow flow steps', function () {
+  test('split has one out port and join has done', function (assert) {
+    assert.deepEqual(portsOf('flow', 'parallel_split', {}), ['out']);
+    assert.deepEqual(portsOf('flow', 'join', {}), ['done']);
+    assert.deepEqual(kindsOf('flow'), ['parallel_split', 'join']);
+  });
+
+  test('a split port takes several edges, once per step', function (assert) {
+    let graph = new WorkflowGraph();
+    let split = graph.addNode('flow', 'parallel_split', 0, 0);
+    let a = graph.addNode('action', 'end', 200, 0);
+    let b = graph.addNode('action', 'end', 200, 100);
+    assert.ok(graph.connect(split, 'out', a));
+    assert.ok(graph.connect(split, 'out', b));
+    assert.strictEqual(graph.edges.length, 2);
+    assert.strictEqual(graph.connect(split, 'out', a), null, 'a second edge to the same step is refused');
+    assert.strictEqual(graph.edges.length, 2);
+  });
+
+  test('other ports still lead to one node', function (assert) {
+    let graph = new WorkflowGraph();
+    let join = graph.addNode('flow', 'join', 0, 0);
+    let a = graph.addNode('action', 'end', 200, 0);
+    let b = graph.addNode('action', 'end', 200, 100);
+    graph.connect(join, 'done', a);
+    graph.connect(join, 'done', b);
+    assert.strictEqual(graph.edges.length, 1);
+    assert.strictEqual(graph.edges[0].to, b);
+  });
+});
