@@ -19,7 +19,7 @@ The earlier prototype is in `docs/ui/prototypes/workspaces/`.
 Run one workspace: see its projects, cross-project blockers, activity, members and milestones; manage projects, members, the environment, agents and the workspace itself.
 
 ## Regions
-1. **Page head**: workspace name as `h1`, a muted line "Workspace · <short code>", a back link to Workspaces. Breadcrumb Workspaces / <name>.
+1. **Page head**: workspace name as `h1`, a muted meta line "Workspace · <short code> · <manager> · projects · members · cross-project links · blocking", a back link to Workspaces. Breadcrumb Workspaces / <name>.
 2. **Tabs** ([Tabs and breadcrumb](../../components/tabs-and-breadcrumb.md) → `AppUi::Tabs`) in a card: Overview · Projects and members · Environment · Agents · Settings. Each tab is a route (see *Data*), not an in-page pane, so URLs and the back button work.
 3. **Overview** (`app.workspace.index`), two columns:
    - left: **Projects** ([Box](../../components/box.md) primary, no padding; count; **Add project** button) with a [Data table](../../components/data-table.md) → `AppUi::DataTable`: Project (badge + name link), Open, Closed, row menu (Move out); **Blocking across projects** (danger variant): rows "<issue> blocks <issue> <subject>"; **Activity**: `AppUi::Timeline` ([Key–value list, timeline](../../components/key-value-list-timeline-accordion-milestone.md)) with Load more;

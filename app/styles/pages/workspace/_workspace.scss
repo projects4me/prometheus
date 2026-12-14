@@ -1,5 +1,5 @@
 // Workspace pages (templates/app/workspace/index.hbs, root class .workspace-overview, and settings.hbs, root class
-// .workspace-settings): the two-column overview, its facts, members, environment and milestones.
+// .workspace-settings): the two-column overview, members, environment and milestones.
 
 .workspace-head {
   display: flex;
@@ -7,36 +7,16 @@
   gap: var(--p4m-space-12);
   margin-bottom: var(--p4m-space-16);
 
-  &__summary {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--p4m-space-12) var(--p4m-space-24);
-  }
+  &__part {
+    display: inline-block;
 
-  &__manager {
-    align-items: center;
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--p4m-space-8);
-  }
-
-  &__muted {
-    color: var(--p4m-color-text-muted);
-  }
-
-  &__facts {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--p4m-space-12) var(--p4m-space-24);
-    margin: 0;
-
-    dt {
-      color: var(--p4m-color-text-muted);
+    &:not(:first-child)::before {
+      content: '\00b7\00a0' / '';
     }
+  }
 
-    dd {
-      margin: 0;
-    }
+  .workspace-shortcode {
+    white-space: nowrap;
   }
 }
 
