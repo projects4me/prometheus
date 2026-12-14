@@ -22,7 +22,7 @@ Build a workflow as a graph of steps (trigger, conditions, actors, actions), set
 3. **Canvas** (centre, box without padding): dotted background; one node card per step (icon, kind, one-line summary that truncates with the full text in a tooltip, a "more" menu) joined by edges. The selected node has the accent border. Wraps `Workflow::FlowCanvas` / `Workflow::CanvasNode`.
 4. **Right column**:
    - **Step: <kind>** (primary): the selected step's form (`Workflow::PropertiesBox` → `Workflow::StepForm`): Name (required), then the kind's fields from `node-config.js` (for `run_agent`: Agent, Prompt, Session, Model, Max turns, Claim timeout, Timeout), Outputs/cases, Apply and Remove.
-   - **Test run** (info): sample record picker (an issue, or a milestone for milestone triggers) and **Run test**. Wraps `Workflow::TestRunBox`.
+   - **Test run** (info): sample record picker (an issue, or a milestone for milestone triggers) and **Run test**. Wraps `Workflow::TestRunBox`. BPM slice E replaces it with the [Dry run](#dry-run) panel.
    - **Recent runs**: last three runs as rows (status label, run number, record, age) linking to the run, footer "View all runs". Replaces opening `Workflow::RunsBox` from a header button.
 5. Name, Status and Scope fields: today in `Workflow::HeaderBox` (Name `FieldText`, Status `FieldRelate`, Scope `FieldRelateMulti` "every project"). The canvas has no place for Name and Scope; see gaps. With publish (below) the Status field leaves the box: status changes only through Publish and the status label's menu. The box gains the [workflow settings](#workflow-settings).
 
@@ -56,7 +56,7 @@ Build a workflow as a graph of steps (trigger, conditions, actors, actions), set
 
 ## Edge cases
 - Long names and step summaries truncate on the node with a tooltip; long names wrap in the head.
-- Branching: conditions and actors have several outputs (`filter`: pass/fail; `run_agent`: done, needs_input, blocked, failed, limit). The canvas draws a straight chain; the editor must keep ports and branches.
+- Branching: conditions and actors have several outputs (`filter`: pass/fail; `run_agent`: done, needs_input, blocked, failed, limit). The canvas draws a straight chain; the editor must keep ports and branches. Parallel branches, error ports and compensation paths: [Flow steps](#flow-steps-parallel-split-and-join), [Error paths](#error-paths).
 - Large graphs: the canvas pans and zooms; nodes keep their saved positions.
 - Publish, version view, timer steps, the ask-user deadline and the settings have their own edge cases in the sections below.
 
@@ -107,7 +107,7 @@ Gaia has no flag (agaia-5696 leaves it to Prometheus). The editor compares the d
 - Palette buttons disabled (the locked look); no drag, connect, edge removal or node menu.
 - The selected step's form shows its values with every field disabled; Apply and Remove are hidden.
 - Save draft and Publish are hidden; the status label and its menu stay.
-- Test run is disabled with the tooltip "Test runs use the draft": Gaia's test run runs the draft graph.
+- Test run is disabled with the tooltip "Test runs use the draft": Gaia's test run runs the draft graph. Once the [Dry run](#dry-run) panel replaces it, the panel stays enabled and its Source is set to the open version.
 - The draft's unsaved edits stay in memory while a version is open; Back to draft shows them again. Leaving the page still asks first when they exist.
 
 ### States and edge cases
@@ -160,6 +160,194 @@ Two fields in the workflow details box (with Name and Scope), saved with **Save 
 - These are workflow fields, not part of a version: they take effect when saved, also on an Active workflow, and never mark the draft as having unpublished changes.
 - Edge cases: a negative or non-whole limit is a field error ("Use 0 or more"); a value above Gaia's maximum shows Gaia's message on save; read-only for users without `workflow.update` (fields disabled, as Name and Scope).
 
+## BPM slices B to F
+Specified in aprom-5723 from the Prometheus doc *Process Platform — Workflow canvas, runs and observability views* (§2, §5, §6) and the Gaia doc *Process Platform — Workflow and BPM engine*. Each section names its Gaia contract issue and the Prometheus issue that builds it. Not built yet.
+
+Rules shared by every new step kind below:
+- Kinds and ports live in `utils/workflow/node-catalog.js`, fields in `utils/workflow/node-config.js`, labels in `translations/en-us.json` (`views.app.workflow.kinds.*`). Config values are sent as strings, as `NodeConfigRules` requires; lists and maps are JSON as today's `conditions` and `cases`.
+- Fields are `FormFields::*` inside `Workflow::StepForm`, help as `@info` tooltips, validation in the field's message line. Gaia validates everything again on Apply (node save) and on Publish (`WorkflowGraph::errors`); its messages use the [publish validation callout](#states-and-edge-cases) and the node's has-errors state.
+- A port that only exists while a setting is on (the ask-user `timeout` rule) can't be switched off while it has an edge: Apply refuses with the field error "Remove the edge from <port> first".
+- Read-only version view, phone and ACL rules are the editor's: nothing here adds a permission beyond `workflow.update`, except where a section says so.
+
+### Flow steps: parallel split and join
+Gaia contract: agaia-5710. Built in aprom-5724.
+
+A new palette category **Flow** (category `flow`), listed after Conditions and before Actors. Category icon `sitemap`; node top rule `--p4m-color-text-muted` (flow steps route, they do no work). The sub-process and loop-over kinds ([below](#sub-process-and-loop-over)) join this category.
+
+| Kind | Palette label | Fields | Ports | Summary on the node |
+|---|---|---|---|---|
+| `parallel_split` | Parallel split | Name only | `out`, **several edges allowed** | "Runs 3 branches at once" (its edge count; "Connect two or more steps" with fewer than two) |
+| `join` | Join | **Wait for** (`mode`, required: `all`, `any`, `n`), **Branches** (`count`, only for `n`) | `done` | "Waits for all branches" · "Continues on the first branch" · "Waits for 2 of 3 branches" |
+
+- **Wait for** is an `AppUi::Segmented` with `@label` ([Segmented](../../components/segmented.md)): All · Any · Some. `@info`: "All: continue once every branch arrives. Any: continue on the first branch; later ones are absorbed. Some: continue once the given number of branches arrive."
+- **Branches** is a `FormFields::FieldText @type="number"`, min 2, whole numbers, shown only for Some. `@info`: "How many branches must arrive before the join continues." The editor checks "Use 2 or more" (whole numbers only) on blur and again on Apply; "more than the incoming edges" is Gaia's publish error. Switching Wait for away from Some drops `count` from the config on Apply.
+- Connecting: from a split's `out` port every drag adds another edge (a second edge to the same step isn't added; the target step flashes its has-errors outline briefly and an info toast says "This branch already exists"). From any other port a new edge still replaces the old one (`graph.connect`, "a port leads to one node"). The split's edges fan out from the one port; each keeps its own remove control.
+- Catalog change: `CATEGORIES` in `node-catalog.js` gains `flow` after `condition` (see [New components](#new-components-for-approval) #1).
+- Edge cases (Gaia's publish errors, shown in the callout): fan-out from any other node can't happen in the editor; a join with fewer than two incoming edges; Branches above the incoming edges; a join fed by branches from different splits. A failure in one branch fails the run and cancels the others (until an [error path](#error-paths) catches it).
+
+### Error paths
+Gaia contract: error ports agaia-5711, retry override agaia-5712, compensation agaia-5714. Built in its own issue (see New).
+
+#### Error ports
+Every action and actor step can catch its own failure instead of failing the run. The ports are named outputs like any other:
+
+| Port | Label on the node | Taken when |
+|---|---|---|
+| `error` | Any error | the step failed and no more specific error port matches |
+| `error:retryable` | Retries used up | a technical failure (timeout, 5xx) still fails after the retries |
+| `error:non_retryable` | Can't be retried | the step failed in a way a retry won't fix |
+| `error:needs_attention` | Needs attention | the step failed in a way a person must look at |
+| `error:timeout` | Timed out | the step ran out of time |
+
+- The step form gains **Error outputs** (`FormFields::FieldMultiSelect`, [Select and relate fields](../../components/select-and-relate-fields.md)), listing the five labels above. `@info`: "Add an output for a kind of failure. The run continues there instead of failing; the error is available to the next step as {error.class} and {error.message}. A specific output wins over Any error."
+- Apply draws the chosen ports under the step's normal ports, after a divider, with their labels in `--p4m-color-danger`; edges from them are drawn in `--p4m-color-danger` (solid; dashed danger stays the invalid-edge look). Colour is secondary: every error edge starts at its labelled port, and hovering or selecting the edge shows the port label ("Any error") at its start, as the port label is the cue that holds without colour. New canvas variant: see [New components](#new-components-for-approval).
+- No config key: Gaia knows an error port from its edge. On load the editor shows the error ports that have an edge. A port chosen but left unconnected stays in editor state while the page is open and is drawn with the tooltip "Not saved until connected"; after a reload it is gone (Publish doesn't need it). Deselecting a port that has an edge is refused with the shared rule's field error "Remove the edge from <port> first" (the editor knows the port from its edge).
+- Not offered on triggers, conditions, flow and timer steps (they don't fail on their own). A sub-process keeps its own `failed` port; Error outputs are offered there too. `run_agent` keeps its own `failed` port (with `needs_input`, `blocked`, `limit`): its error outputs catch only failures of the step itself (the agent couldn't be started or the call broke), while the agent reporting failure still takes `failed`. On any step a specific error port wins over `error`, and `error` wins over failing the run.
+
+#### Retry override
+- The step form gains a **Retries** section (an `AppUi::Accordion` section, closed by default, [Accordion](../../components/key-value-list-timeline-accordion-milestone.md)) on the same steps as Error outputs. Config `retry`: `{ maxAttempts, backoffBase, backoffMax }`, each optional, strings.
+
+| Field | Component | `@info` |
+|---|---|---|
+| Attempts (`retry.maxAttempts`) | `FormFields::FieldText @type="number"`, min 1 | "How many times the step runs before it fails. 1 means no retry. Empty uses the system default." |
+| First wait (`retry.backoffBase`) | `FormFields::FieldText @type="number"`, min 1 | "Seconds before the first retry; each retry waits longer. Empty uses the system default." |
+| Longest wait (`retry.backoffMax`) | `FormFields::FieldText @type="number"`, min 1 | "The most seconds between two retries. Empty uses the system default." |
+
+- Empty fields are left out of the config; an all-empty section saves no `retry` key. The editor checks whole numbers ("Use a whole number of 1 or more"); the system maximum is Gaia's and its message shows on Publish. The section header shows "Default" or a short summary ("3 attempts").
+
+#### Compensation (undo)
+- Action steps get **Undo step** (`FormFields::FieldSwitch`) in the step form. `@info`: "When a later step fails the run, undo what this step did: the steps on its compensate output run, newest first, before the run fails." On, Apply adds the port `compensate` (label "On undo"), after the error ports.
+- Edges from `compensate` are dashed in `--p4m-color-text-muted`, so an undo path reads apart from the normal flow. The undo path is ordinary action steps ending at End.
+- Gaia's publish rules (shown in the callout): an undo path has no triggers, waits, splits or error ports, and is reached only from `compensate`.
+- Run side: the run takes the status **Compensating** while the undo paths run; see [Run detail](#run-detail).
+
+### User task
+Gaia contract: agaia-5715 (task), agaia-5716 (deadline and escalation). Built in its own issue (see New).
+
+An actor kind next to Run agent and Ask user: `user_task`, palette label **User task**, port `done` (+ `timeout`, below). Summary "Task for {issue.assignee}: <title>".
+
+| Field | Component | `@info` |
+|---|---|---|
+| Title (`title`, required) | `FormFields::FieldText` (field type `text`, expressions allowed) | "What the person is asked to do; shown on their task." |
+| Assignee (`assignee`, required) | today's `user` field type (`Workflow::ActorPicker`) | "A person, an expression such as {issue.assignee}, or a role in the record's project as {role:Developer}." |
+| Fields (`fields`, at least one) | a row list: field picker (`FormFields::FieldRelate`, the trigger's payload fields from `workflowCatalog`) + **Required** (`FormFields::FieldCheckbox`) + remove; "Add field" ([Dotted add button](../../components/dotted-add-button.md)) | "The record fields the person fills in to complete the task. Their values are saved on the record under the person's name." |
+| Deadline (`deadline`, optional) | `FormFields::FieldText`, ISO-8601 duration, the Delay format check | "How long the person has, such as P2D. Empty waits until they finish." |
+| When late (`escalation`, shown with a deadline) | `AppUi::Segmented` with `@label`: Reassign · Notify · Timeout output | "Reassign: give the task to someone else. Notify: tell people and keep waiting. Timeout output: continue on the timeout output." |
+| Reassign to / Notify (shown for Reassign or Notify) | `user` field type (`Workflow::ActorPicker`; several for Notify) | "Who gets the task" / "Who is told the task is late" |
+
+- `timeout` is a port only while a deadline is set **and** When late is Timeout output (the ask-user rule: drawn at the bottom, Publish refuses it unconnected, clearing it with an edge is refused).
+- Secure fields aren't offered in the field picker (Gaia refuses them). Removing the last field is refused ("Add at least one field").
+- Config keys for the escalation targets follow agaia-5716; the building issue takes the names from Gaia's `NodeKindCatalog`.
+
+#### Where the assignee completes it
+- The assignee gets a notification (as for Ask user) that opens the record.
+- On the record's page (the issue page first) a task shows as an `AppUi::Callout` (`@variant="info"`, title "Task from <workflow>: <title>") above the comments, with the task's fields as the issue form's own `FormFields::*` controls and **Complete** (`AppUi::Button` primary; loading and disabled while the request runs, so a double click sends once). Required fields follow the form rules (on submit focus the first invalid one). Success: toast "Task completed", the callout goes and the issue re-reads; a 422 shows Gaia's field messages in the fields. If the task was meanwhile completed by another role member, reassigned or timed out, Gaia's 403/409/422 shows its message in an error toast, the task is re-read and the callout goes.
+- Shown only to the assignee (or a member of the assigned role); others see nothing. This is UI only: Gaia must refuse a completion from anyone else.
+- **Contract gap:** agaia-5715 completes the task through the reply path (`UserReplies`), which today reads comments, and comments can't carry field values; it also has no read of "my open tasks on this record". The completing request (e.g. a PATCH on the waiting `workflowactorstep` with the values) and that query need a Gaia issue before this part is built. The issue page spec gains the callout in the same issue.
+
+### Sub-process and loop over
+Gaia contract: agaia-5717 (sub-process, called trigger), agaia-5718 (loop over). Built in its own issue (see New).
+
+| Kind | Category | Palette label | Fields | Ports | Summary |
+|---|---|---|---|---|---|
+| `called` | trigger | Called by a workflow | **Inputs** (`inputs`: names), **Outputs** (`outputs`: name → expression) | `NEXT` (as every trigger) | "Called with issue, reason" (its input names) |
+| `sub_process` | flow | Sub-process | **Workflow** (`workflowId`, required), **Inputs** (`inputs`: name → expression) | `done`, `failed` | "Runs <workflow>" |
+| `loop_over` | flow | Loop over items | **Items** (`items`, required), **Workflow** (`workflowId`, required), **Mode** (`mode`), **At once** (`maxParallel`) | `done`, `failed` | "For each in {issue.subtasks}: <workflow>" |
+
+- **Workflow** is a `FormFields::FieldRelate` (relate-simple, searchable) of the workflows in scope other than this one whose active version has a `called` trigger (`store.query('workflow', …)`, then each candidate's latest `workflowversion`). `@info`: "The workflow to run. It must start with Called by a workflow and be active; the run uses its version active when this run started." A workflow picked earlier that no longer qualifies (disabled, deleted or its trigger changed) is kept in the config and shown as its saved name with the has-errors state and Gaia's publish error, since the field has no option for it; picking another clears it. Cycles (A calls B calls A, at any depth) are Gaia's publish error; the picker only leaves out this workflow.
+- **Inputs** on a sub-process: one row per input the called trigger declares (read from the chosen workflow's active version), the name fixed, the value a `FormFields::FieldText` (field type `text`). Changing the workflow resets the rows. `@info`: "What the called workflow gets. Use expressions such as {issue.id}."
+- **Inputs** on the called trigger: rows of a name (`FormFields::FieldText`) with remove and "Add input"; **Outputs**: rows of name + expression. Names are letters, digits and underscores ("Use letters, digits and _").
+- The rows are one new domain component, `Workflow::MappingList` (name, optional value; fixed or free names); see [New components](#new-components-for-approval). Proposed: `Workflow::MappingList` takes an optional per-row block for the value control, and the user task field list uses it with `FormFields::FieldRelate` + `FormFields::FieldCheckbox` (one component, not two). New components #5 is the fallback if the reviewer turns the block down.
+- **Items** is a `FormFields::FieldText` (field type `text`). `@info`: "An expression that gives a list, such as {issue.subtasks}. Each item starts one run of the workflow with item and index. At most 1,000 items by default."
+- **Mode** is an `AppUi::Segmented` with `@label`: One at a time · At once. **At once** (`maxParallel`) is a `FormFields::FieldText @type="number"`, min 1, shown only for At once. `@info`: "How many runs go at the same time. Gaia caps it."
+- The node's "more" menu gains **Open <workflow>** (opens the called workflow's editor) on both kinds.
+- Edge cases: the child's outputs become the step's outputs (`done`); a failed child takes `failed`; an empty list goes straight to `done`; too many items fails the step at run time (run page). A workflow whose trigger is `called` can't be started by events or test runs: its dry run needs sample inputs (see [Dry run](#dry-run)), and Recent runs lists the runs other workflows started, each with a link to its parent run.
+
+### Workflow kind
+Gaia contract: `Workflow.kind` (agaia-5722, PP-010). Built in aprom-5730.
+
+- Create (`app.workflow.create`): the details box shows **Kind** first, an `AppUi::Segmented` with `@label`: Business workflow · Integration flow. `@info`: "Business workflows run project processes on the full canvas. Integration flows connect outside systems and are managed by workspace admins." Default Business workflow.
+- Integration flow is offered only to users with `workspace.update` (the workspace-admin right in `services/acl.js`); without it the control isn't shown and the kind is Business workflow. Gaia enforces the rule; a 403 on save shows its message in an error toast. A user without `workspace.update` who opens an existing integration flow sees it read-only (as without `workflow.update`: the read-only version view rules, no Save draft or Publish); it stays in the workflows list with its kind.
+- After the first save the kind is read-only: the details box shows it as text ("Business workflow") with no control; an integration flow also shows an `AppUi::Tag` "Integration flow" next to the status label in the head.
+- The workflows list shows the kind (aprom-5730 adds the column to [Workflows](workflows.md)).
+- Today the kind changes nothing else in the editor; the integration palette group and the guided integration-flow builder are out of scope (Integrations admin UI doc).
+
+### Dry run
+Gaia contract: the dry-run executor agaia-5720 and `Workflowdryrun` agaia-5721 (PP-018). Built in aprom-5729. Replaces the **Test run** box and `Workflow::TestRunBox`; the box keeps its place in the right column.
+
+**Dry run** box (`AppUi::Box` info), top to bottom:
+1. **Source** (`FormFields::FieldRelate`, relate-simple): Draft (default; the saved draft), then Version N, newest first, from the version list the page already loads. In the read-only version view it starts on that version.
+2. **Sample**: today's picker (an issue id, or the milestone picker for milestone triggers). For a `called` trigger: one `FormFields::FieldText` per declared input instead.
+3. **Outcomes for waiting steps** (`AppUi::Accordion` section, closed, its header "Outcomes (3 waiting steps)"): one `FormFields::FieldRelate` per wait step in the chosen graph (actors, timers), labelled with the step's name, options its ports, default the first port. The rows are rebuilt from the chosen graph whenever Source changes or the draft is saved; a choice is kept only while its node and port still exist. Waiting steps inside a called sub-process or loop child are not listed: the dry run doesn't enter child workflows (the step shows as "Not simulated" in the trace and takes `done`). `@info` on the section: "Waiting steps don't wait in a dry run; pick the output each one takes."
+4. **Run dry run** (`AppUi::Button` primary, icon `play`) and the hint "Nothing is saved or sent: changes are only shown."
+5. The result (below).
+
+Flow:
+- `store.createRecord('workflowdryrun', { workflowId, source: 'draft' | <version id>, sample, outcomes: { <nodeId>: <port> } }).save()` answers 201 with status `queued`; the editor then polls `findRecord('workflowdryrun', id, { reload: true })` every 2 seconds until the status is anything other than `queued` or `running` (`done`, `failed`, or a status Gaia adds later, such as `cancelled`, shown with Gaia's message). The polling stops when the user leaves the page. It gives up after 2 minutes or three failed polls in a row (network error, 404 because the dry run is gone): an `AppUi::Callout` `@variant="danger"` "The dry run didn't finish. Try again." and the button is enabled again. Only the response for the current dry run id is applied; a late answer for an older id is dropped.
+- While it runs the button shows its loading state and is disabled (one dry run at a time); after 5 seconds the hint becomes "Still working…" (the interactive-call pattern of the canvas doc §4, without the later notification: there is no completion event yet).
+- Any change to the graph, the Source, the Sample or the Outcomes clears the shown result and the path highlight (a result never names nodes that changed under it).
+- Disabled with "Save first" while the draft has unsaved changes and the Source is Draft (today's `saveFirst` / `saveGraphFirst`); without `workflow.update` the box is hidden.
+
+Result:
+- The canvas highlights the path: the nodes and edges in `result.path` take the existing ran / taken look (`@trace`); steps not reached stay as they are.
+- Under the button, the **trace**: an `AppUi::Accordion`, one section per step in trace order; the header has the step name, its kind, the port taken and the duration; the body has Inputs, Outputs, **Change** (the recorded effect: for an internal write the fields it would change, old → new, as a key–value list ([Key–value list](../../components/key-value-list-timeline-accordion-milestone.md), `.app-ui-key-value-list`); a recorded agent request as JSON) and the error, JSON preformatted and wrapping anywhere. Steps of parallel branches show their branch ("Branch 2") in the header.
+- Selecting a node on the canvas opens its section; a step with an error opens by default and its node takes the has-errors state.
+- Validation errors in the result: an `AppUi::Callout` `@variant="danger"` at the top of the box, "The dry run found problems:" with one line per message.
+- Status `failed`: an `AppUi::Callout` `@variant="danger"` with Gaia's message; the trace shows what ran before it.
+
+Edge cases: a sample outside the user's projects is Gaia's 403 (error toast); the step budget stops a long graph (Gaia's message in the callout); a dry run older than 7 days is gone (the panel never reopens old ones); the capacity verdict and recorded-event samples are out of scope (canvas doc §6).
+
+### Run detail
+Gaia contract: tokens agaia-5708 / agaia-5709, split and join agaia-5710, error classes agaia-5711, retry agaia-5713, compensation agaia-5714, sub-processes agaia-5717 / agaia-5718. Built in aprom-5728.
+
+Today a run's steps show in `Workflow::RunStepsBox` under the editor (`Workflow::RunsBox` lists the runs); the [Workflow run](workflow-run.md) page is planned for them. aprom-5728 builds these rules in `Workflow::RunStepsBox`, the surface that exists today; when the run page is built it takes the box over with them. The model attributes used below (`workflowrunstep.tokenId`, attempts and deadline, `workflowrun.parentRunId`) don't exist in `app/models/` yet: aprom-5728 adds them from Gaia's fields.
+
+Step timeline:
+- Steps are grouped by `tokenId` (`workflowrunstep.tokenId`). The run's first token is one column in `sequence` order. After a split step, its branches show **side by side**, one column per token, ordered by each token's first `sequence`, under a small heading "Branch 1", "Branch 2"; the join's step continues in one column. A branch absorbed by a join ends with the muted line "Absorbed by <join>".
+- Nested splits nest the columns when Gaia gives a token its parent (`Runtoken.parentTokenId`); without it every branch is a column at the same level.
+- Each step row keeps today's content (kind, status, port, error, inputs and outputs) and adds:
+  - **Waiting** steps: "Waiting until <date>" (the step's deadline as Gaia exposes it; relative date with the exact one in the tooltip), or "Waiting" with none.
+  - **Failed** steps: the error class as an `AppUi::Tag` ("Retries used up", "Can't be retried", "Needs attention", "Timed out"), and the error port taken when one caught it ("Continued on Can't be retried").
+  - **Attempts**: "3 attempts" when a step ran more than once.
+  - **Sub-process** steps: a link "Run #<n> of <workflow>" to the child run (`store.query('workflowrun', { query: '(Workflowrun.parentRunId : <id>)' })`); loop-over steps: "5 runs" with the first 20 child run links, failed first (sorted by Gaia: the query orders by status, then sequence) and "View all" to the runs list filtered by the parent run.
+- ≤860px: branches stack one under another, each under its "Branch N" heading; nothing scrolls the page sideways.
+
+Statuses: an `AppUi::Tag` with `@variant`, as the run status badge (today `runs-box.hbs` prints `run.status` raw). `AppUi::StatusLabel` isn't used: it is the issue-status badge, coloured from the store's issue statuses.
+
+| Run status | Label | `AppUi::Tag @variant` |
+|---|---|---|
+| `queued` | Queued | default |
+| `running` | Running | primary |
+| `waiting` | Waiting | info |
+| `compensating` | Compensating | warning |
+| `completed` | Completed | success |
+| `failed` | Failed | danger |
+| `cancelled` | Cancelled | default |
+
+- While a run is `queued`, `running`, `waiting` or `compensating` the open steps view reloads the run and its steps every 5 seconds, stopping on any other status or when the user leaves; three failed reloads in a row stop it with an error toast.
+- **Compensating**: the undo steps follow the failed step under the heading "Undo", newest first, each as a normal step row; a failed undo step shows its error and the next one still runs. When they finish the run shows Failed.
+
+Retry from failed step:
+- On a failed run that isn't a test run and didn't compensate (a run that went through Compensating has undone its steps, so it isn't offered), and whose failed step isn't inside a sub-process or loop child (retry the child run instead): **Retry from failed step** (`AppUi::Button` secondary, icon `refresh`) in the run's tools (the run page head once built). Shown only with `workflow.update`, the right Gaia checks for changing a run (agaia-5649 / agaia-5713; the building issue confirms the key from Gaia and maps it in `services/acl.js`); a user with only `workflow.read` doesn't see it. A 403 despite the button shows Gaia's message in an error toast.
+- Click: `run.status = 'running'; run.save()` (PATCH `/workflowrun/{id}`). First a confirm (`AppUi::Modal`, [Confirm dialog](../../components/confirm-dialog.md), not `@tone=danger`): "Retry from <step name>? The step runs again, including anything it sends or creates." The button shows its loading state and stays disabled until the run has reloaded, so a double click or a second user's click sends once (the late one gets the 422 below); success: toast "Retrying from <step name>", the run and its steps reload and the view reloads as for a running run (above); the retried step shows a second attempt.
+- A 422 (the run isn't failed any more, the chain budget refuses it) shows Gaia's message in an error toast and reloads the run.
+- Out of scope: replay with the same input, retry from any step, the stuck-runs list, trace links (canvas doc §5).
+
+### New components for approval
+Design-system §13 R1 and §17: everything below is built from documented components, but these are new components, variants or options and need the reviewer's approval before their issues are built.
+
+| # | What | Kind | Used by |
+|---|---|---|---|
+| 1 | `Workflow::CanvasNode` flow category look (top rule `--p4m-color-text-muted`, icon `sitemap`), and the `flow` entry in `CATEGORIES` (`node-catalog.js`) | variant of a documented component ([Workflow canvas](../../components/workflow-canvas.md)) | split, join, sub-process, loop over |
+| 2 | `Workflow::CanvasNode` error port group (divider, danger labels) and the `compensate` port; `Workflow::FlowCanvas` danger edges from error ports and dashed muted edges from `compensate` | variant | error paths |
+| 3 | `Workflow::FlowCanvas` / `utils/workflow/graph` several edges from a split's `out` port | behaviour change of a documented component | split |
+| 4 | `Workflow::MappingList`: rows of a name (fixed or free) and an optional value, remove, "Add" | new domain component (`FormFields::FieldText` + `AppUi::Button` + Dotted add button) | called trigger, sub-process, user task field list (per-row block) |
+| 5 | User task field list (field picker + Required + remove) | fallback only, if #4's per-row block is turned down | user task |
+| 6 | `Workflow::RunStepsBox` branch columns and the Undo group | new layout of a documented part | run detail |
+| 7 | Run status badge: `AppUi::Tag` with a `@variant` per run status (the table above, `compensating` new) | new use of a documented component (replaces the raw status text) | run detail, recent runs |
+| 8 | `Workflow::DryRunBox` replacing `Workflow::TestRunBox` | new domain component (Box, FieldRelate, Accordion, Callout, key–value list) | dry run |
+| 9 | The user-task callout on the issue page | composition of `AppUi::Callout` + `FormFields::*` (needs the Gaia contract above) | user task |
+
 ## Change from today
 - Header box becomes the page head; Save becomes Save draft + Publish; the Status select is replaced by the status label's menu (Disable / Activate) and Publish; Runs and Test run header buttons become the Test run and Recent runs boxes on the right.
 - **Gap:** the Name field and the Scope (projects) field from `Workflow::HeaderBox` have no place on the canvas. Keep them: Name inline-editable in the head (`AppUi::InlineEditable`), Scope as a field at the top of the right column (or in a "Workflow" box shown when no step is selected).
@@ -183,4 +371,13 @@ The editor is on `AppUi::PageHead`, `AppUi::Box`, `AppUi::Button`, `AppUi::Tag` 
   - Publish as a separate action from Save draft (today it is a status value), the Unpublished changes tag, Disable / Activate in the status menu, the version switcher and the read-only version view: aprom-5702.
   - The Timer category (Delay, Wait until; replaces the "Wait" step listed here before) and the ask-user deadline with its timeout port: aprom-5704.
   - Workflow settings (allow triggers from other workflows, self-trigger limit): aprom-5705.
-- Out of slice A: a diff between versions, the run timeline, an "automation running" indicator, a masked duration input for the timer fields.
+- BPM slices B to F, specified above (aprom-5723):
+  - Parallel split and join: aprom-5724.
+  - Run detail (branches side by side, waits with deadlines, error classes, Compensating, sub-process links, Retry from failed step): aprom-5728.
+  - Dry run panel replacing the test run: aprom-5729.
+  - Kind on create: aprom-5730.
+  - Error ports, retry override and compensation: no Prometheus issue yet (Gaia agaia-5711, agaia-5712, agaia-5714).
+  - User task with deadline and escalation, and where the assignee completes it: no Prometheus issue yet (agaia-5715, agaia-5716); completing it needs a Gaia contract first (see [User task](#where-the-assignee-completes-it)).
+  - Called trigger, sub-process and loop over: no Prometheus issue yet (agaia-5717, agaia-5718).
+  - The new components and variants in [New components for approval](#new-components-for-approval).
+- Still out: a diff between versions, an "automation running" indicator, a masked duration input for the timer fields, the integration palette group, the stuck-runs list, replay with the same input, the capacity verdict in the dry run.

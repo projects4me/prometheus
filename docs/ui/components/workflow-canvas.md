@@ -35,7 +35,7 @@ The step form (`Workflow::PropertiesBox`, `StepForm`, `ConfigField`, `ActorPicke
 | Default | Card with a 3px top rule in the category colour: trigger `--p4m-color-warning`, condition `--p4m-color-link`, actor `--p4m-color-brand`, action `--p4m-color-success`, timer `--p4m-color-info` |
 | Selected, or run by a test run | Accent border (`--p4m-color-brand`) |
 | Has errors, or its test step failed | `--p4m-color-danger` border and an error icon whose tooltip lists the messages |
-| Edge | Muted line; selected and taken edges `--p4m-color-brand`; an invalid edge (not allowed between the two steps) dashed in `--p4m-color-danger`; the edge being drawn dashed in brand |
+| Edge | Muted line; selected and taken edges `--p4m-color-brand`; an invalid edge (not allowed between the two steps) dashed in `--p4m-color-danger`; the edge being drawn dashed in brand. Specified, not built (BPM slices, [New components](../screens/ws/workflow.md#new-components-for-approval)): edges from error ports solid in `--p4m-color-danger`, which stays distinct from the dashed danger invalid edge, and edges from `compensate` dashed in `--p4m-color-text-muted` |
 | Locked | Palette buttons disabled; the canvas shows the locked hint in its header |
 | Read-only (a published version is open) | As Locked, and no node menu, connect or edge removal; selecting a node and zoom still work. The page shows the read-only banner ([workflow editor](../screens/ws/workflow.md#read-only-version-view)) |
 | Empty | The empty hint in the middle of the dotted canvas |
@@ -60,3 +60,4 @@ The step form (`Workflow::PropertiesBox`, `StepForm`, `ConfigField`, `ActorPicke
 - Keep the output ports and branches: a `filter` step has pass and fail, a `run_agent` step has done, needs_input, blocked, failed and limit, a timer step (`delay`, `wait_until`) has done, and an `ask_user` step has replied and reassigned plus timeout only while its deadline is set.
 - Pointer handlers stay on the canvas (`pointerdown` / `pointermove` / `pointerup`); do not turn the nodes into links.
 - State classes are BEM modifiers (`workflow-node--selected`), never bare `.selected` or `.active`.
+- BPM slices B to F (specified, not built) add the flow category, error and `compensate` ports, and several edges from a parallel split: see the editor spec's [New components for approval](../screens/ws/workflow.md#new-components-for-approval). This page changes with the issue that builds each one.
