@@ -3,8 +3,8 @@
  */
 
 // EzSearch (Phase 4, docs/ui/components/search-and-filters.md): the toolbar of saved searches, the query bar, the
-// builder toggle and Search / Clear; the builder opens below it. In a narrow box (`--narrow`, set from the
-// component's own width) the toolbar is one row of 36px icon buttons (saved searches: at least 36px wide with a caret; builder, Search, Clear: squares)
+// builder toggle and Search / Clear; the builder opens below it. The toolbar is one row of 36px controls at every width; in a narrow box (`--narrow`, set from the
+// component's own width) the buttons are icon-only (saved searches: at least 36px wide with a caret; builder, Search, Clear: squares)
 // around the field.
 .ez-search {
   min-width: 0;
@@ -12,8 +12,8 @@
 
 .ez-search__toolbar {
   display: flex;
-  align-items: flex-start;
-  gap: var(--p4m-space-8);
+  align-items: center;
+  gap: var(--p4m-space-4);
 }
 
 .ez-search__field {
@@ -24,7 +24,7 @@
 
 .ez-search__actions {
   display: flex;
-  gap: var(--p4m-space-8);
+  gap: var(--p4m-space-4);
 }
 
 // The Saved Searches button comes first: its menu lines up with the button's left edge (@align="start"). Long
@@ -78,24 +78,22 @@
   width: 100%;
 }
 
-// A message under the bar (an unparsed stored query): danger text, wraps anywhere.
+// A message under the toolbar (an unparsed stored query): danger text, wraps anywhere.
 .ez-search__error {
+  // Its own rows under the toolbar (not inside the field), so an error never grows the field and moves the centred buttons.
   display: block;
   color: var(--p4m-color-danger);
   font-size: var(--p4m-font-size-caption);
   overflow-wrap: anywhere;
 }
 
-// Narrow box: one row of 36px-high controls (saved trigger: icon + caret, at least 36px wide; builder, Search, Clear: 36px squares) around a 36px input that
-// takes the rest. An approved exception to the 44px tap rule (docs/ui/components/search-and-filters.md).
-.ez-search--narrow {
+// The toolbar at every width: one centre-aligned row of 36px-high controls (saved trigger: icon + caret, at least 36px wide, plus the picked name when not narrow;
+// builder, Search, Clear: 36px squares) around a 36px input that takes the rest. An approved exception to the 44px tap rule (docs/ui/components/search-and-filters.md).
+.ez-search {
   --ez-search-control: 3.6rem;
 }
 
-.ez-search--narrow .ez-search__toolbar {
-  align-items: center;
-  gap: var(--p4m-space-4);
-
+.ez-search .ez-search__toolbar {
   .ez-search__field {
     flex: 1 1 auto;
     min-width: 0;

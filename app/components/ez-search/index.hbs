@@ -52,9 +52,6 @@
           @menuAnchor={{if this.isNarrow ".ez-search__toolbar"}}
         />
       {{/each}}
-      {{#each this.storedMessages as |message|}}
-        <span class="ez-search__error" data-ez-stored-error>{{message}}</span>
-      {{/each}}
     </div>
 
     <button
@@ -84,6 +81,9 @@
       <AppUi::Button @variant="default" @size="sm" @iconOnly={{true}} @onClick={{this.clear}} title={{t "global.form.clear"}} aria-label={{t "global.form.clear"}} data-ez-search-clear><AppUi::Icon @name="times" /></AppUi::Button>
     </div>
   </div>
+  {{#each this.storedMessages as |message|}}
+    <span class="ez-search__error" data-ez-stored-error>{{message}}</span>
+  {{/each}}
 
   {{#if this.builderOpen}}
     <div class="ez-search__builder-area">

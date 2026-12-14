@@ -43,6 +43,10 @@ The schema comes from `views.<Module>.search` of the metadata, built by `service
 
 An `enum` or `user` field lists its values with `values: { source, ...params }`. The sources are registered in `utils/query/value-sources.js`: `translation` lists a translation key's values, `users` lists the project's members, and others read the store. The service loads each source once per schema and project.
 
+### Toolbar
+
+The toolbar is one centre-aligned row of 36px controls at every width (saved trigger, input, builder, Search and Clear); when not narrow the saved trigger also keeps the picked search's name and the Edited mark.
+
 ### Narrow box
 
 EzSearch measures its own box. Below 560px it adds `ez-search--narrow`: Saved Searches (a filled bookmark while a saved search is active, an outline one otherwise), Builder, Search and Clear are separate icon-only buttons, fixed 36px squares (an approved exception to the 44px tap rule), each with a title and label for screen readers (Saved Searches carries the saved name as its title), and the input takes all the remaining width. The xs viewport behaviour stays. Use `@narrow` to force either mode. EzSearchCompact does the same in both its layouts (`ez-search-compact--narrow`): icon-only Saved Searches and Filter (the condition count stays), 36px Search and Clear, one row, chips below.

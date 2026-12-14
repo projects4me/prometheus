@@ -373,6 +373,34 @@ module('Integration | Component | ez-search', function (hooks) {
         assert.deepEqual(this.changes, [null]);
     });
 
+    test('wide box: saved trigger, input, builder, Search and Clear are one centred 36px row', async function (assert) {
+        await render(hbs`<EzSearch @schema={{this.schema}} @savedSearches={{this.saved}} @narrow={{false}} @aclContext="issue.read" />`);
+
+        const toolbar = document.querySelector('.ez-search__toolbar');
+        assert.strictEqual(getComputedStyle(toolbar).alignItems, 'center');
+        const controls = ['.ez-search__saved .app-ui-button', INPUT, '[data-ez-builder-toggle]', '[data-ez-search-apply]', '[data-ez-search-clear]'];
+        controls.forEach((selector) => assert.strictEqual(document.querySelector(selector).offsetHeight, 36, `${selector} height`));
+        const middles = controls.map((selector) => {
+            const r = document.querySelector(selector).getBoundingClientRect();
+            return r.top + r.height / 2;
+        });
+        assert.ok(Math.max(...middles) - Math.min(...middles) <= 1, `one centre line (${middles.join(', ')})`);
+    });
+
+    test('wide box: a stored-query error shows under the toolbar without moving the buttons', async function (assert) {
+        this.query = '((Issue.status : ';
+        await render(hbs`<EzSearch @schema={{this.schema}} @query={{this.query}} @narrow={{false}} @aclContext="issue.read" />`);
+
+        const before = document.querySelector('[data-ez-search-apply]').getBoundingClientRect().top;
+        const error = document.querySelector('[data-ez-stored-error]');
+        assert.ok(error, 'the error is shown');
+        assert.ok(error.getBoundingClientRect().top >= document.querySelector('.ez-search__toolbar').getBoundingClientRect().bottom - 1, 'the error sits below the toolbar');
+        this.set('query', '((Issue.status : done))');
+        await settled();
+        const after = document.querySelector('[data-ez-search-apply]').getBoundingClientRect().top;
+        assert.ok(Math.abs(before - after) <= 1, 'Search does not move');
+    });
+
     module('narrow mode', function () {
         test('@narrow={{true}} shows icon-only buttons that keep their title and label', async function (assert) {
             this.activeId = 's1';
