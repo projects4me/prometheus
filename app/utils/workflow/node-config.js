@@ -9,6 +9,7 @@
  * A field has a name, a type and whether it is required. The types are:
  * - `text` and `longText`: a string that may hold expressions such as `{issue.subject}`;
  * - `cron`: a cron expression;
+ * - `duration`: an ISO-8601 duration such as PT15M or P2D, as Gaia stores it;
  * - `field`: a payload path of the trigger, such as `issue.priority`;
  * - `user`, `agent` and `issuetype`: the id of a record, or an expression that names one;
  * - `conditions`: a list of { field, operator, value };
@@ -72,7 +73,11 @@ const FIELDS = {
             field('claimTimeout', 'text'),
             field('timeout', 'text')
         ],
-        ask_user: [field('userId', 'user', true), field('question', 'longText', true)]
+        ask_user: [field('userId', 'user', true), field('question', 'longText', true), field('deadline', 'duration')]
+    },
+    timer: {
+        delay: [field('duration', 'duration', true)],
+        wait_until: [field('until', 'text', true)]
     },
     action: {
         assign: [field('assigneeId', 'user', true)],
@@ -92,6 +97,27 @@ const FIELDS = {
         call_tool: [field('toolId', 'text', true)]
     }
 };
+
+/**
+ * An ISO-8601 duration with at least one part, such as PT15M, P2D or P1DT12H
+ *
+ * @property DURATION_PATTERN
+ * @type RegExp
+ * @public
+ */
+export const DURATION_PATTERN = /^P(?=\d|T\d)(\d+W)?(\d+D)?(T(?=\d)(\d+H)?(\d+M)?(\d+S)?)?$/;
+
+/**
+ * Whether a value is a duration Gaia can read; Gaia still enforces the maximum
+ *
+ * @method isDuration
+ * @param {String} value
+ * @return {Boolean}
+ * @public
+ */
+export function isDuration(value) {
+    return DURATION_PATTERN.test(String(value ?? '').trim());
+}
 
 /**
  * The config fields of a kind, empty for a kind that takes none

@@ -49,6 +49,19 @@
       @info={{t (concat this.labelKey "Info")}}
       @data-field={{concat "workflownode.config." @field.name}}
     />
+  {{else if (eq this.type "duration")}}
+    <FormFields::FieldText
+      @label={{t this.labelKey}}
+      @value={{this.text}}
+      @onInput={{this.input}}
+      @readonly={{@locked}}
+      @required={{@field.required}}
+      @message={{this.durationMessage}}
+      @validated={{if @error true false}}
+      @showFieldInfo={{true}}
+      @info={{t (concat this.labelKey "Info")}}
+      @data-field={{concat "workflownode.config." @field.name}}
+    />
   {{else if (eq this.type "field")}}
     <FormFields::FieldRelate
       @label={{t this.labelKey}}

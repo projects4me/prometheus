@@ -269,3 +269,69 @@ Feature: Workflows | edit the flow of a workflow
     And Gaia fails to list the versions
     When User opens app/workflow/1
     Then The version switcher is disabled
+
+  Scenario: A delay step is added with its duration and saved
+
+    Given There is no pre-existing data
+    And default scenario is loaded
+    And User_1 is logged in
+    And The Draft workflow Triage starts with an issue.created trigger
+    When User opens app/workflow/1
+    And User adds a delay step from the palette
+    And User types PT15M in the duration setting
+    And User applies the step
+    And User saves the workflow
+    Then The delay step of workflow 1 has the config {"duration":"PT15M"}
+    And The step shows the outputs done
+
+  Scenario: A wait until step is added with its date and saved
+
+    Given There is no pre-existing data
+    And default scenario is loaded
+    And User_1 is logged in
+    And The Draft workflow Triage starts with an issue.created trigger
+    When User opens app/workflow/1
+    And User adds a wait_until step from the palette
+    And User types {issue.endDate} in the until setting
+    And User applies the step
+    And User saves the workflow
+    Then The wait_until step of workflow 1 has the config {"until":"{issue.endDate}"}
+
+  Scenario: The timeout output of ask user exists only while a deadline is set
+
+    Given There is no pre-existing data
+    And default scenario is loaded
+    And User_1 is logged in
+    And The Draft workflow Triage starts with an issue.created trigger
+    When User opens app/workflow/1
+    And User adds a ask_user step from the palette
+    Then The step shows the outputs replied, reassigned
+    When User types P2D in the deadline setting
+    Then The step shows the outputs replied, reassigned, timeout
+
+  Scenario: A duration in the wrong format is refused before it is applied
+
+    Given There is no pre-existing data
+    And default scenario is loaded
+    And User_1 is logged in
+    And The Draft workflow Triage starts with an issue.created trigger
+    When User opens app/workflow/1
+    And User adds a delay step from the palette
+    And User types soon in the duration setting
+    And User applies the step
+    Then The duration setting shows the message Use a duration such as PT15M or P2D
+
+  Scenario: A duration Gaia refuses is marked with its message and stays unsaved
+
+    Given There is no pre-existing data
+    And default scenario is loaded
+    And User_1 is logged in
+    And The Draft workflow Triage starts with an issue.created trigger
+    And Gaia refuses new steps with config.duration must be at most 365 days.
+    When User opens app/workflow/1
+    And User adds a delay step from the palette
+    And User types P400D in the duration setting
+    And User applies the step
+    And User saves the workflow
+    Then The workflow 1 has the steps issue.created
+    And The delay step shows the message config.duration must be at most 365 days.

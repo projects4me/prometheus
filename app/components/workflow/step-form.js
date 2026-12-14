@@ -5,8 +5,8 @@
 import Component from '@glimmer/component';
 import { action } from '@ember/object';
 import { tracked } from '@glimmer/tracking';
-import { buildConfig, configFields } from 'prometheus/utils/workflow/node-config';
-import { portsOf } from 'prometheus/utils/workflow/node-catalog';
+import { buildConfig, configFields, isDuration } from 'prometheus/utils/workflow/node-config';
+import { conditionalPort, portsOf } from 'prometheus/utils/workflow/node-catalog';
 import { fillAgentDefaults, modelChoice } from 'prometheus/utils/workflow/agent-defaults';
 import { service } from '@ember/service';
 
@@ -23,7 +23,7 @@ import { service } from '@ember/service';
  * @argument {Array} users the user options, as [{ label, value }]
  * @argument {Array} agents the Agent records
  * @argument {Boolean} locked whether the steps can't be changed
- * @argument {Function} onApply called with (node, name, config)
+ * @argument {Function} onApply called with (node, name, config); returns the port that refuses the apply, if any
  * @argument {Function} onRemove called with (node)
  */
 export default class StepFormComponent extends Component {
@@ -51,6 +51,15 @@ export default class StepFormComponent extends Component {
      * @public
      */
     @tracked config = JSON.parse(JSON.stringify(this.args.node?.config ?? {}));
+
+    /**
+     * The field errors the last Apply found, by setting name
+     *
+     * @property fieldErrors
+     * @type Object
+     * @public
+     */
+    @tracked fieldErrors = {};
 
     /**
      * The settings the kind takes
@@ -115,6 +124,27 @@ export default class StepFormComponent extends Component {
             config = fillAgentDefaults(config, this.agentOf(this.config.agentId), this.agentOf(value));
         }
         this.config = config;
+        if (this.fieldErrors[name]) {
+            this.fieldErrors = { ...this.fieldErrors, [name]: undefined };
+        }
+    }
+
+    /**
+     * The format errors of the draft's duration settings, by setting name
+     *
+     * @method durationErrors
+     * @return {Object}
+     * @private
+     */
+    durationErrors() {
+        let errors = {};
+        this.fields.filter(({ type }) => type === 'duration').forEach(({ name }) => {
+            let value = String(this.config[name] ?? '').trim();
+            if (value !== '' && !isDuration(value)) {
+                errors[name] = this.intl.t('views.app.workflow.config.durationInvalid');
+            }
+        });
+        return errors;
     }
 
     /**
@@ -135,6 +165,15 @@ export default class StepFormComponent extends Component {
      */
     @action apply() {
         let { node } = this.args;
-        this.args.onApply(node, this.name.trim(), buildConfig(node.category, node.kind, this.config));
+        let errors = this.durationErrors();
+        if (Object.keys(errors).length) {
+            this.fieldErrors = errors;
+            return;
+        }
+        let refused = this.args.onApply(node, this.name.trim(), buildConfig(node.category, node.kind, this.config));
+        let conditional = conditionalPort(node.category, node.kind);
+        this.fieldErrors = refused && conditional
+            ? { [conditional.setting]: this.intl.t('views.app.workflow.config.removeEdgeFirst', { port: refused }) }
+            : {};
     }
 }
