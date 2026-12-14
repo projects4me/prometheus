@@ -4,6 +4,7 @@ FROM node:22-bookworm AS build
 
 ENV API_HOST_PRODUCTION='https://devapi.projects4.me'
 ENV HERMES_URL_PRODUCTION='https://hermes.projects4.me'
+ENV COLLAB_URL_PRODUCTION='wss://collab.projects4.me'
 
 WORKDIR /prometheus
 
