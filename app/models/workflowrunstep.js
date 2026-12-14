@@ -90,4 +90,40 @@ export default class WorkflowrunstepModel extends Model {
      * @public
      */
     @attr('number') durationMs;
+
+    /**
+     * The token (branch) the step ran on; steps of one branch share it
+     *
+     * @property tokenId
+     * @for Workflowrunstep
+     * @public
+     */
+    @attr('string') tokenId;
+
+    /**
+     * The class of the error of a failed step: retries_exhausted, permanent, needs_attention or timeout
+     *
+     * @property errorClass
+     * @for Workflowrunstep
+     * @public
+     */
+    @attr('string') errorClass;
+
+    /**
+     * How many times the step ran
+     *
+     * @property attempts
+     * @for Workflowrunstep
+     * @public
+     */
+    @attr('number') attempts;
+
+    /**
+     * When a waiting step gives up waiting
+     *
+     * @property deadline
+     * @for Workflowrunstep
+     * @public
+     */
+    @attr('string') deadline;
 }

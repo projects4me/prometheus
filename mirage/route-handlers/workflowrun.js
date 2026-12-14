@@ -42,6 +42,20 @@ export function register(server) {
 		return schema.workflowruns.find(request.params.id);
 	});
 
+	server.patch('/workflowrun/:id', (schema, request) => {
+		let run = schema.workflowruns.find(request.params.id);
+		run.update(getRequestData(request).attributes);
+		// Gaia's engine picks a retried run up at once: the failed step runs again
+		if (run.status === 'running') {
+			let failed = schema.workflowrunsteps.where({ runId: String(run.id), status: 'failed' }).models.pop();
+			if (failed) {
+				failed.update({ attempts: (failed.attempts || 1) + 1, status: 'completed', error: null, errorClass: null });
+			}
+			run.update({ status: 'completed' });
+		}
+		return run;
+	});
+
 	server.post('/workflowrun', (schema, request) => {
 		let attributes = getRequestData(request).attributes;
 		let steps = simulate(schema, attributes.workflowId);

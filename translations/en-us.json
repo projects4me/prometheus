@@ -3715,7 +3715,36 @@
           "inputs": "Inputs",
           "outputs": "Outputs",
           "noSteps": "The run took no steps.",
-          "loadFailed": "The runs could not be loaded."
+          "loadFailed": "The runs could not be loaded.",
+    "pollFailed": "The run could not be reloaded. Reload the page to follow it.",
+    "branch": "Branch {index}",
+    "absorbedBy": "Absorbed by {step}",
+    "undo": "Undo",
+    "attempts": "{count} attempts",
+    "waiting": "Waiting",
+    "waitingUntil": "Waiting until {date}",
+    "continuedOn": "Continued on {port}",
+    "childRuns": "{count} runs",
+    "childRun": "Run #{id}",
+    "retry": "Retry from failed step",
+    "retryConfirm": "Retry from {step}? The step runs again, including anything it sends or creates.",
+    "retrying": "Retrying from {step}",
+    "retryFailed": "The run could not be retried.",
+    "errorClass": {
+      "retries_exhausted": "Retries used up",
+      "permanent": "Can't be retried",
+      "needs_attention": "Needs attention",
+      "timeout": "Timed out"
+    },
+    "statuses": {
+      "queued": "Queued",
+      "running": "Running",
+      "waiting": "Waiting",
+      "compensating": "Compensating",
+      "completed": "Completed",
+      "failed": "Failed",
+      "cancelled": "Cancelled"
+    }
         },
         "testRun": {
           "title": "Test run",

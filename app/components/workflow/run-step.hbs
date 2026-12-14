@@ -1,0 +1,38 @@
+<div class="workflow-run-step" data-run-step={{@step.sequence}} data-step-kind={{@step.kind}} data-step-status-value={{@step.status}}>
+  <h4 class="workflow-run-step__title">
+    {{@step.sequence}}. {{t (kind-label @step.kind)}}
+    <small data-step-status>{{@step.status}}</small>
+    {{#if @step.port}}<small data-step-port>&rarr; {{@step.port}}</small>{{/if}}
+    {{#if (gt @step.attempts 1)}}<small data-step-attempts>{{t "views.app.workflow.runs.attempts" count=@step.attempts}}</small>{{/if}}
+  </h4>
+  {{#if (eq @step.status "waiting")}}
+    <p class="workflow-run-step__note" data-step-waiting>
+      {{#if @step.deadline}}
+        {{t "views.app.workflow.runs.waitingUntil" date=(date-from-now @step.deadline)}}
+      {{else}}
+        {{t "views.app.workflow.runs.waiting"}}
+      {{/if}}
+    </p>
+  {{/if}}
+  {{#if @step.errorClass}}
+    <p class="workflow-run-step__note">
+      <AppUi::Tag @variant="danger" data-step-error-class={{@step.errorClass}}>{{t (concat "views.app.workflow.runs.errorClass." @step.errorClass)}}</AppUi::Tag>
+      {{#if @step.port}}<span data-step-error-port>{{t "views.app.workflow.runs.continuedOn" port=@step.port}}</span>{{/if}}
+    </p>
+  {{/if}}
+  {{#if @step.error}}
+    <p class="workflow-run-steps__error" data-step-error><AppUi::Icon @name="exclamation-circle" /> {{@step.error}}</p>
+  {{/if}}
+  {{#if @children.runs.length}}
+    <p class="workflow-run-step__note" data-step-children>
+      {{#if (gt @children.total 1)}}<span>{{t "views.app.workflow.runs.childRuns" count=@children.total}}</span>{{/if}}
+      {{#each @children.runs as |child|}}
+        <button type="button" class="workflow-run-step__child" data-child-run={{child.id}} {{on "click" (fn @onOpenRun child)}}>{{t "views.app.workflow.runs.childRun" id=child.id}}</button>
+      {{/each}}
+    </p>
+  {{/if}}
+  <h5 class="workflow-run-step__heading">{{t "views.app.workflow.runs.inputs"}}</h5>
+  <pre class="workflow-run-step__data" data-step-inputs>{{@step.inputsText}}</pre>
+  <h5 class="workflow-run-step__heading">{{t "views.app.workflow.runs.outputs"}}</h5>
+  <pre class="workflow-run-step__data" data-step-outputs>{{@step.outputsText}}</pre>
+</div>

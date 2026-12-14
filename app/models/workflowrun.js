@@ -109,4 +109,31 @@ export default class WorkflowrunModel extends Model {
      * @public
      */
     @attr('string') dateCreated;
+
+    /**
+     * The run that started this one, for a sub-process or loop-over child run
+     *
+     * @property parentRunId
+     * @for Workflowrun
+     * @public
+     */
+    @attr('string') parentRunId;
+
+    /**
+     * The step of the parent run that started this one
+     *
+     * @property parentStepId
+     * @for Workflowrun
+     * @public
+     */
+    @attr('string') parentStepId;
+
+    /**
+     * Whether the run went through Compensating
+     *
+     * @property compensated
+     * @for Workflowrun
+     * @public
+     */
+    @attr('boolean') compensated;
 }

@@ -9,6 +9,7 @@ import { tracked } from '@glimmer/tracking';
 import { bounds } from 'prometheus/utils/workflow/node-geometry';
 import RunSession from 'prometheus/utils/workflow/run-session';
 import { triggerFields } from 'prometheus/utils/workflow/node-config';
+import { kindLabelKey } from 'prometheus/utils/workflow/node-catalog';
 
 /**
  * The statuses of a workflow
@@ -80,6 +81,13 @@ export default class AppWorkflowPageController extends Controller {
      * @public
      */
     @service workflowRuns;
+
+    /**
+     * @property confirmPrompt
+     * @type Ember.Service
+     * @private
+     */
+    @service confirmPrompt;
 
     /**
      * The app controller, for the users the actor pickers list
@@ -275,6 +283,29 @@ export default class AppWorkflowPageController extends Controller {
      */
     @action selectRun(run) {
         return this.runSession.selectRun(run);
+    }
+
+    /**
+     * Retries the shown failed run from its failed step, after the user confirms
+     *
+     * @method retryRun
+     * @public
+     */
+    @action async retryRun() {
+        let step = this.runSession.retryStep;
+        if (!step) {
+            return;
+        }
+        let name = this.intl.t(kindLabelKey(step.kind));
+        let confirmed = await this.confirmPrompt.ask({
+            message: 'views.app.workflow.runs.retryConfirm',
+            messageParams: { step: name },
+            confirmLabel: 'views.app.workflow.runs.retry',
+            closeLabel: 'global.form.cancel'
+        });
+        if (confirmed && this.runSession.retryStep === step && (await this.runSession.retry())) {
+            this._post(this.intl.t('views.app.workflow.runs.retrying', { step: name }), 'success');
+        }
     }
 
     /**
@@ -505,7 +536,11 @@ export default class AppWorkflowPageController extends Controller {
      * @private
      */
     _postRunFailure(kind, error) {
-        if (kind === 'test') {
+        if (kind === 'retry') {
+            this._post(this._errorMessage(error, this.intl.t('views.app.workflow.runs.retryFailed')), 'error');
+        } else if (kind === 'poll') {
+            this._post(this.intl.t('views.app.workflow.runs.pollFailed'), 'error');
+        } else if (kind === 'test') {
             this._post(this._errorMessage(error, this.intl.t('views.app.workflow.testRun.failed')), 'error');
         } else {
             this._post(this.intl.t('views.app.workflow.runs.loadFailed'), 'error');

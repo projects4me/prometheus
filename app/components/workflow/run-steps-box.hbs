@@ -5,29 +5,51 @@
     {{else}}
       {{t "views.app.workflow.runs.steps"}}
     {{/if}}
-    {{#if @status}}<small data-run-status>{{@status}}</small>{{/if}}
+    {{#if @status}}
+      <AppUi::Tag @variant={{run-status-variant @status}} data-run-status>{{t (concat "views.app.workflow.runs.statuses." @status)}}</AppUi::Tag>
+    {{/if}}
   </:header>
+  <:tools>
+    {{#if @retryStep}}
+      <AppUi::Button @variant="secondary" @size="sm" @icon="refresh" disabled={{@retrying}} data-retry-run @aclContext="workflow.update" @onClick={{@onRetry}}>
+        {{t "views.app.workflow.runs.retry"}}
+      </AppUi::Button>
+    {{/if}}
+  </:tools>
   <:body>
     {{#if @error}}
       <p class="workflow-run-steps__error" data-run-error><AppUi::Icon @name="exclamation-circle" /> {{@error}}</p>
     {{/if}}
-    {{#each @steps as |step|}}
-      <div class="workflow-run-step" data-run-step={{step.sequence}} data-step-kind={{step.kind}}>
-        <h4 class="workflow-run-step__title">
-          {{step.sequence}}. {{t (kind-label step.kind)}}
-          <small data-step-status>{{step.status}}</small>
-          {{#if step.port}}<small data-step-port>&rarr; {{step.port}}</small>{{/if}}
-        </h4>
-        {{#if step.error}}
-          <p class="workflow-run-steps__error" data-step-error><AppUi::Icon @name="exclamation-circle" /> {{step.error}}</p>
-        {{/if}}
-        <h5 class="workflow-run-step__heading">{{t "views.app.workflow.runs.inputs"}}</h5>
-        <pre class="workflow-run-step__data" data-step-inputs>{{step.inputsText}}</pre>
-        <h5 class="workflow-run-step__heading">{{t "views.app.workflow.runs.outputs"}}</h5>
-        <pre class="workflow-run-step__data" data-step-outputs>{{step.outputsText}}</pre>
-      </div>
+    {{#each this.timeline.segments as |segment|}}
+      {{#if segment.branches}}
+        <div class="workflow-run-branches" data-run-branches>
+          {{#each segment.branches as |branch|}}
+            <section class="workflow-run-branch" data-run-branch={{branch.index}}>
+              <h4 class="workflow-run-branch__heading">{{t "views.app.workflow.runs.branch" index=branch.index}}</h4>
+              {{#each branch.steps as |step|}}
+                <Workflow::RunStep @step={{step}} @children={{get this.childrenByStep step.id}} @onOpenRun={{@onOpenRun}} />
+              {{/each}}
+              {{#if branch.absorbedBy}}
+                <p class="workflow-run-step__note" data-branch-absorbed>{{t "views.app.workflow.runs.absorbedBy" step=(t (kind-label branch.absorbedBy.kind))}}</p>
+              {{/if}}
+            </section>
+          {{/each}}
+        </div>
+      {{else}}
+        {{#each segment.steps as |step|}}
+          <Workflow::RunStep @step={{step}} @children={{get this.childrenByStep step.id}} @onOpenRun={{@onOpenRun}} />
+        {{/each}}
+      {{/if}}
     {{else}}
       <AppUi::EmptyState @icon="info-circle" @message={{t "views.app.workflow.runs.noSteps"}} data-no-steps />
     {{/each}}
+    {{#if this.timeline.undo.length}}
+      <section class="workflow-run-undo" data-run-undo>
+        <h4 class="workflow-run-branch__heading">{{t "views.app.workflow.runs.undo"}}</h4>
+        {{#each this.timeline.undo as |step|}}
+          <Workflow::RunStep @step={{step}} />
+        {{/each}}
+      </section>
+    {{/if}}
   </:body>
 </AppUi::Box>

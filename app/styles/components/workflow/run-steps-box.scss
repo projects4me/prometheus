@@ -23,3 +23,48 @@
     white-space: pre-wrap;
   }
 }
+
+.workflow-run-branches {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--p4m-space-12);
+
+  @media (max-width: 860px) {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
+.workflow-run-branch {
+  flex: 1 1 0;
+  min-width: 0;
+
+  &__heading {
+    margin: var(--p4m-space-8) 0;
+    font-size: var(--p4m-font-size-small);
+    font-weight: var(--p4m-font-weight-section);
+    color: var(--p4m-color-text-muted);
+  }
+}
+
+.workflow-run-undo {
+  margin-top: var(--p4m-space-12);
+}
+
+.workflow-run-step {
+  &__note {
+    margin: var(--p4m-space-4) 0;
+    color: var(--p4m-color-text-muted);
+    overflow-wrap: anywhere;
+  }
+
+  &__child {
+    margin-right: var(--p4m-space-8);
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--p4m-color-brand);
+    font: inherit;
+    cursor: pointer;
+  }
+}
