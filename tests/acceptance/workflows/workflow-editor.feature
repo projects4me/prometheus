@@ -32,16 +32,44 @@ Feature: Workflows | edit the flow of a workflow
     Then The workflow 1 has the steps issue.created, end
     And The workflow 1 has no connections
 
-  Scenario: The steps of an Active workflow can't be changed
+  Scenario: Publishing a draft workflow makes version 1 active
+
+    Given There is no pre-existing data
+    And default scenario is loaded
+    And User_1 is logged in
+    And The Draft workflow Triage starts with an issue.created trigger
+    When User opens app/workflow/1
+    And User publishes the workflow
+    Then The workflow 1 is at version 1 and Active
+    And The status label reads Version 1 active
+    And Publish is disabled
+
+  Scenario: Saving the draft of an Active workflow keeps it active and marks the changes
 
     Given There is no pre-existing data
     And default scenario is loaded
     And User_1 is logged in
     And The Active workflow Triage starts with an issue.created trigger
+    And The workflow 1 is published as version 1
     When User opens app/workflow/1
-    And User adds a filter step from the palette
-    Then The canvas shows the steps issue.created
-    And The canvas says the steps are locked
+    And User adds a end step from the palette
+    And User saves the workflow
+    Then The workflow 1 has the steps issue.created, end
+    And The workflow 1 is at version 1 and Active
+    And The unpublished changes marker is shown
+    And Publish is enabled
+
+  Scenario: A publish Gaia refuses shows its message
+
+    Given There is no pre-existing data
+    And default scenario is loaded
+    And User_1 is logged in
+    And The Draft workflow Triage starts with an issue.created trigger
+    And Gaia refuses to publish with The issue.created step is not connected.
+    When User opens app/workflow/1
+    And User publishes the workflow
+    Then The publish refusal shows The issue.created step is not connected.
+    And The workflow 1 is at version 0 and Draft
 
   Scenario: A new workflow is created with its steps and opens on its page
 

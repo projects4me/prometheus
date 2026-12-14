@@ -1,0 +1,29 @@
+<span class="workflow-version-status" data-workflow-version-status>
+  {{#if (or @workflow.isNew (eq @workflow.status "Draft"))}}
+    <AppUi::StatusLabel @status="Draft" data-workflow-status>{{t "views.app.workflow.editor.statusDraft"}}</AppUi::StatusLabel>
+  {{else}}
+    <AppUi::Dropdown @align="end">
+      <:button>
+        <AppUi::StatusLabel @status={{@workflow.status}} data-workflow-status>
+          {{t (if (eq @workflow.status "Active") "views.app.workflow.editor.versionActive" "views.app.workflow.editor.versionDisabled") version=@workflow.version}}
+        </AppUi::StatusLabel>
+      </:button>
+      <:content as |close|>
+        {{#if (eq @workflow.status "Active")}}
+          <button type="button" data-workflow-disable {{on "click" (fn this.choose close "Disabled")}}>
+            {{t "views.app.workflow.editor.disable"}}
+          </button>
+        {{else if @hasUnpublishedChanges}}
+          <span data-workflow-publish-to-activate>{{t "views.app.workflow.editor.publishToActivate"}}</span>
+        {{else}}
+          <button type="button" data-workflow-activate {{on "click" (fn this.choose close "Active")}}>
+            {{t "views.app.workflow.editor.activateVersion" version=@workflow.version}}
+          </button>
+        {{/if}}
+      </:content>
+    </AppUi::Dropdown>
+  {{/if}}
+  {{#if @hasUnpublishedChanges}}
+    <AppUi::Tag data-workflow-unpublished>{{t "views.app.workflow.editor.unpublishedChanges"}}</AppUi::Tag>
+  {{/if}}
+</span>
