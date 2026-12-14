@@ -23,18 +23,25 @@
           <AppUi::Button
             @variant="default"
             @icon="play"
-            disabled={{or this.model.workflow.isNew this.model.graph.hasUnsavedChanges}}
-            title={{if this.model.workflow.isNew (t "views.app.workflow.editor.saveFirst") (if this.model.graph.hasUnsavedChanges (t "views.app.workflow.editor.saveGraphFirst"))}}
+            disabled={{or this.model.workflow.isNew this.model.graph.hasUnsavedChanges this.viewedVersion}}
+            title={{if this.model.workflow.isNew (t "views.app.workflow.editor.saveFirst") (if this.viewedVersion (t "views.app.workflow.editor.testRunUsesDraft") (if this.model.graph.hasUnsavedChanges (t "views.app.workflow.editor.saveGraphFirst")))}}
             data-workflow-test-run
             @onClick={{this.showTestRun}}
           >
             {{t "views.app.workflow.editor.testRun"}}
           </AppUi::Button>
+          <Workflow::VersionSwitcher
+            @items={{this.versionItems}}
+            @viewed={{this.viewedVersion.number}}
+            @failed={{this.versionsFailed}}
+            @onPick={{this.openVersion}}
+          />
           <Workflow::VersionStatus
             @workflow={{this.model.workflow}}
             @hasUnpublishedChanges={{this.hasUnpublishedChanges}}
             @onChange={{this.changeActivity}}
           />
+          {{#unless this.viewedVersion}}
           <AppUi::Button
             @variant="default"
             @icon="floppy-o"
@@ -58,6 +65,7 @@
               {{t "views.app.workflow.editor.publish"}}
             </AppUi::Button>
           {{/unless}}
+          {{/unless}}
         </:actions>
       </AppUi::PageHead>
 
@@ -68,6 +76,16 @@
         @onScopeChange={{this.changeScope}}
       />
 
+      {{#if this.viewedVersion}}
+        <AppUi::Banner
+          @kind="info"
+          @dismissible={{false}}
+          @text={{t "views.app.workflow.editor.viewingVersion" version=this.viewedVersion.number date=(format-date date=this.viewedVersion.publishedAt) user=this.viewedPublisher}}
+          @actions={{this.backToDraftActions}}
+          data-workflow-version-banner
+        />
+      {{/if}}
+
       {{#if this.publishErrors.length}}
         <AppUi::Callout @variant="danger" @title={{t "views.app.workflow.editor.publishRefused"}} @onDismiss={{this.dismissPublishErrors}} data-workflow-publish-errors>
           {{#each this.publishErrors as |message|}}
@@ -77,9 +95,11 @@
       {{/if}}
 
       <div class="workflow-editor__layout">
-        <Workflow::NodePalette @disabled={{this.isGraphLocked}} @onAdd={{this.addNode}} />
+        {{#unless this.viewedVersion}}
+          <Workflow::NodePalette @disabled={{this.isGraphLocked}} @onAdd={{this.addNode}} />
+        {{/unless}}
         <Workflow::FlowCanvas
-          @graph={{this.model.graph}}
+          @graph={{this.shownGraph}}
           @selectedNode={{this.selectedNode}}
           @locked={{this.isGraphLocked}}
           @trace={{this.trace}}

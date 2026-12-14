@@ -5,6 +5,8 @@
 /* global Logger */
 import App from 'prometheus/routes/app';
 import { service } from '@ember/service';
+import UrlState from 'prometheus/utils/state/url-state';
+import { WORKFLOW_PARAMS } from 'prometheus/controllers/app/workflow/page';
 
 /**
  * The editor of a saved workflow: the workflow, its graph and the projects it can be scoped to
@@ -15,6 +17,15 @@ import { service } from '@ember/service';
  * @extends App
  */
 export default class AppWorkflowPageRoute extends App {
+    /**
+     * The open version is a query param that doesn't reload the model
+     *
+     * @property queryParams
+     * @type Object
+     * @public
+     */
+    queryParams = UrlState.queryParamsConfig(WORKFLOW_PARAMS);
+
     /**
      * @property workflowGraph
      * @type Ember.Service
@@ -111,6 +122,7 @@ export default class AppWorkflowPageRoute extends App {
     resetController(controller, isExiting) {
         super.resetController?.(...arguments);
         if (isExiting) {
+            UrlState.resetController(controller);
             controller.runSession.close();
         }
     }
