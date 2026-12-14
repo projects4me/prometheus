@@ -3,7 +3,9 @@
  */
 
 import steps from '../steps';
+import { settled } from '@ember/test-helpers';
 import { toArray } from 'prometheus/utils/array/to-array';
+import { emitDomainEvent } from '../../../helpers/hermes-fake';
 
 /**
  * #UNCOMMON steps for issue-page-live-updates.feature only.
@@ -54,6 +56,44 @@ export default function (assert) {
 		.then('The open issue lists the comment $id once', async function (id) {
 			let comments = toArray(pageController(this).issue.comments).filter((comment) => comment.id === id);
 			assert.equal(comments.length, 1, 'Comment is listed once');
+		})
+		.when('A workflow changes the subject of issue $number to "$subject"', async function (number, subject) {
+			let issue = server.schema.issues.findBy({ issueNumber: parseInt(number, 10) });
+			issue.update({ subject });
+			assert.ok(true, `Issue ${number} is now "${subject}" in the API`);
+		})
+		.when('The workflow run $runId on issue $number finished with status $status', async function (runId, number, status) {
+			let issue = server.schema.issues.findBy({ issueNumber: parseInt(number, 10) });
+			server.create('workflowrun', { id: runId, workflowId: 'live-flow', status, entityType: 'Issue', entityId: issue.id, test: false });
+			// Without the record in meta, the page reads the run by id
+			emitDomainEvent(this.owner, {
+				eventName: 'workflow.run.finished',
+				projectId: '1',
+				resourceType: 'workflowRun',
+				resourceId: runId,
+				actorId: null,
+				meta: { workflowId: 'live-flow', status, test: false }
+			});
+			await settled();
+			assert.ok(true, `Run ${runId} on issue ${number} finished`);
+		})
+		.when('Hermes reconnects', async function () {
+			let socket = this.owner.lookup('service:hermes').socket;
+			socket.connected = false;
+			socket.simulateConnect();
+			await settled();
+			assert.ok(true, 'Hermes reconnected');
+		})
+		.then('The open issue has the subject "$subject"', async function (subject) {
+			assert.equal(pageController(this).issue.subject, subject, 'The issue was read again');
+		})
+		.then('The open issue does not have the subject "$subject"', async function (subject) {
+			assert.notEqual(pageController(this).issue.subject, subject, 'Another issue\'s run is ignored');
+		})
+		.then('A toast says the automation failed', async function () {
+			let failed = toasts.filter((toast) => toast.kind === 'error');
+			assert.equal(failed.length, 1, 'One failure toast');
+			assert.ok(failed[0].actionLabel, 'It links to the workflow runs');
 		})
 		.then('$count toasts were shown', async function (count) {
 			assert.equal(toasts.length, parseInt(count, 10), 'One toast per remote change');

@@ -184,13 +184,15 @@ browser session in these tests.
 |---|---|
 | Transport retry | Socket.IO client defaults (`reconnection: true`); Prometheus does not disable them |
 | Intent resubscribe | On `connect`, `reconcileIntents(true)` resends the full snapshot |
+| Missed events | Hermes is at-most-once: events sent while the socket was down are lost. On a reconnect (not the first connect) the service calls each registration's `onReconnect` (`hermes.register(owner, projectId, handlers, { onReconnect })`) so the screen re-reads what it shows; the issue page re-reads the open issue |
 | User-visible error | `connect_error` only sets `lastError` + `console.error` — no Messenger toast |
 
 ### Unit / integration (QUnit)
 
 | File | Covers |
 |---|---|
-| `tests/integration/services/hermes-test.js` | Intent aggregation, dispatch filters, echo TTL, invalid envelopes, handler isolation, acks, reconnect R1–R5 |
+| `tests/integration/services/hermes-test.js` | Intent aggregation, dispatch filters, echo TTL, invalid envelopes, handler isolation, acks, reconnect R1–R7 |
+| `tests/unit/controllers/app/project/issue-page-workflow-run-test.js` | `workflow.run.finished` → re-read of the open issue (latest wins), other records ignored, run read by id, failure toast, reconnect re-read |
 | `tests/unit/controllers/app/project/board-live-test.js` | Status / assignee / milestone / created → reload prompt; unregister |
 | `tests/unit/controllers/app/project/gantt-live-test.js` | Dates, dependencies, assignee, created → prompt; unregister |
 | `tests/unit/controllers/app/project/conversation-live-test.js` | Comment / vote CRUD, other-room ignore, created → prompt; unregister |

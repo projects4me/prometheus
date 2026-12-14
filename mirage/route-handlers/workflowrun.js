@@ -38,6 +38,10 @@ export function register(server) {
 		return applyQuery(schema.workflowruns.where(run => !run.test), request);
 	});
 
+	server.get('/workflowrun/:id', (schema, request) => {
+		return schema.workflowruns.find(request.params.id);
+	});
+
 	server.post('/workflowrun', (schema, request) => {
 		let attributes = getRequestData(request).attributes;
 		let steps = simulate(schema, attributes.workflowId);

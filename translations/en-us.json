@@ -2076,7 +2076,9 @@
             "statusChanged": "{user} changed the status to {status}",
             "assigneeChanged": "{user} assigned this issue to {assignee}",
             "commented": "{user} commented",
-            "commentEdited": "{user} edited a comment"
+            "commentEdited": "{user} edited a comment",
+            "workflowRunFailed": "An automation on this issue failed",
+            "viewRuns": "View runs"
           },
           "statusUpdated": "Issue status updated to {status}",
           "statusUpdateFailed": "Failed to update issue to status {status}",

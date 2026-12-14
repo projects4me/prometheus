@@ -7,6 +7,9 @@ import { action } from '@ember/object';
 import { service } from '@ember/service';
 
 import { objectAt } from 'prometheus/utils/array/object-at';
+import { issuePageQuery } from 'prometheus/utils/issue/page-query';
+import { groupActivitiesByDay } from 'prometheus/utils/issue/group-activities';
+
 /**
  * The issues route
  *
@@ -112,13 +115,7 @@ export default class PageRoute extends App {
     async loadIssue(params) {
         let _self = this;
         let projectId = _self.trackedProject.getProjectId();
-        let options = {
-            query: `((Issue.issueNumber : ${params.issue_number}) AND (Issue.projectId : ${projectId}))`,
-            sort: 'Issue.issueNumber,comments.dateCreated',
-            order: 'ASC',
-            rels: 'comments,activities,parentissue,assignedTo,ownedBy,modifiedBy,reportedBy,issuetype,files,spent,estimated,conversationroom,issuemilestone,watchers',
-            limit: -1,
-        };
+        let options = issuePageQuery(projectId, params.issue_number);
 
         let _projectOptions = {
             query: `(Project.id : ${projectId})`,
@@ -159,24 +156,7 @@ export default class PageRoute extends App {
      * @private
      */
     setupActivities(controller, model) {
-        let activities = {};
-        controller.set('activities', activities);
-        Logger.debug('AppProjectIssuePageRoute::setupActivities');
-
-        if (model.activities !== undefined) {
-            // Group the activities with respect to the dateCreated
-            model.activities.forEach(function (activity) {
-                let dateCreated = activity.get('dateCreated').substring(0, 10);
-                if (activities[dateCreated] !== undefined) {
-                    activities[dateCreated]['data'].push(activity);
-                }
-                else {
-                    activities[dateCreated] = { dateCreated: dateCreated, data: [activity] };
-                }
-            });
-            controller.set('activities', activities);
-        }
-        Logger.debug('-AppProjectIssuePageRoute::setupActivities');
+        controller.set('activities', groupActivitiesByDay(model.activities));
     }
 
 
