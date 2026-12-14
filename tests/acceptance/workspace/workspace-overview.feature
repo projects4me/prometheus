@@ -103,7 +103,7 @@ Feature: Workspace | read-only Overview
     When User moves the projects pager to the next page
     Then Project 11 of workspace BIG shows 0 open issues, milestone "Sprint 2", repository "big-repo-11" and a manager
 
-  Scenario: The Environment box and header facts show Gaia's values for an online runtime
+  Scenario: The setup tiles and header facts show Gaia's values for an online runtime
 
     Given There is no pre-existing data
     And project scenario is loaded
@@ -112,10 +112,12 @@ Feature: Workspace | read-only Overview
     And Workspace ENG has environment facts with runtime "Talos" online
     When User navigates to app/workspace/ENG
     Then The workspace header shows 14 cross-project links, 3 blocking
-    And The Environment box shows runtime "Talos" with a green dot, 2 runs, "5 (3 project, 2 workspace)" repositories, 4 agents, 6 tool servers and 7 skills
-    And The Environment box links Agents to the agents list
+    And The setup tiles show runtime "Talos", 2 runs, 5 repositories, 4 agents, 6 tool servers and 7 skills
+    And The setup tiles show no warning
+    And The runtime tile is online
+    And The Agents tile links to the agents tab
 
-  Scenario: The status dot is grey when the runtime is offline
+  Scenario: The runtime tile shows the runtime when it is offline
 
     Given There is no pre-existing data
     And project scenario is loaded
@@ -123,7 +125,8 @@ Feature: Workspace | read-only Overview
     And Workspace ENG exists with 2 projects
     And Workspace ENG has environment facts with runtime "Talos" offline
     When User navigates to app/workspace/ENG
-    Then The Environment box shows runtime "Talos" with a grey dot
+    Then The setup tiles show runtime "Talos", 2 runs, 5 repositories, 4 agents, 6 tool servers and 7 skills
+    And The runtime tile is offline
 
   Scenario: A workspace without a runtime
 
@@ -132,7 +135,8 @@ Feature: Workspace | read-only Overview
     And User_1 is logged in
     And Workspace ENG exists with 2 projects
     When User navigates to app/workspace/ENG
-    Then The Environment box shows no runtime
+    Then The runtime tile warns that no runtime is set
+    And The Agents tile warns and links to the agents tab
 
 
   Scenario: Adding a project to the workspace shows up in the Workspace Activities timeline

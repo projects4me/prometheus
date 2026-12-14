@@ -6,6 +6,62 @@
   <Workspace::Head @workspace={{this.model.workspace}} />
 
   <div class="workspace workspace-overview">
+    <AccessControl @aclContext="workspace.read">
+      <div class="workspace-overview__tiles" data-test-workspace-tiles>
+        <LinkTo @route="app.workspace.settings.environment" @model={{this.model.workspace.shortCode}} class="workspace-overview__tile-link" data-test-tile-link="runtime">
+          <AppUi::StatTile
+            @icon="server"
+            @tone={{if this.runtimeName (if this.model.workspace.runtimeOnline "ok" "info") "warn"}}
+            @label={{t "views.app.workspace.detail.runtime"}}
+            @value={{or this.runtimeName (t "views.app.workspace.detail.noRuntimeShort")}}
+            data-test-tile="runtime"
+          >
+            {{#if this.runtimeName}}<span class="workspace-overview__tile-note" data-test-runtime-state>{{if this.model.workspace.runtimeOnline (t "views.app.workspace.settings.environment.online") (t "views.app.workspace.settings.environment.offline")}}</span>{{/if}}
+            <span class="workspace-overview__tile-note" data-test-runtime-runs>{{t "views.app.workspace.detail.runsNote" count=this.model.workspace.runsInProgress}}</span>
+          </AppUi::StatTile>
+        </LinkTo>
+        <LinkTo @route="app.workspace.settings.environment" @model={{this.model.workspace.shortCode}} class="workspace-overview__tile-link" data-test-tile-link="repositories">
+          <AppUi::StatTile
+            @icon="code-fork"
+            @tone={{if this.model.workspace.repositoryCount "accent" "warn"}}
+            @label={{t "views.app.workspace.detail.repositories"}}
+            @value={{this.model.workspace.repositoryCount}}
+            data-test-tile="repositories"
+          >
+            <span class="workspace-overview__tile-note">{{t "views.app.workspace.detail.repositoriesNote" project=this.model.workspace.projectRepositoryCount rest=this.workspaceRepositoryCount}}</span>
+          </AppUi::StatTile>
+        </LinkTo>
+        <LinkTo @route="app.workspace.settings.agents" @model={{this.model.workspace.shortCode}} class="workspace-overview__tile-link" data-test-tile-link="agents">
+          <AppUi::StatTile
+            @icon="users"
+            @tone={{if this.model.workspace.agentCount "accent" "warn"}}
+            @label={{t "views.app.workspace.detail.agents"}}
+            @value={{this.model.workspace.agentCount}}
+            data-test-tile="agents"
+          />
+        </LinkTo>
+        <LinkTo @route="app.workspace.settings.agents" @model={{this.model.workspace.shortCode}} class="workspace-overview__tile-link" data-test-tile-link="toolservers">
+          <AppUi::StatTile
+            @icon="wrench"
+            @tone={{if this.model.workspace.toolserverCount "accent" "warn"}}
+            @label={{t "views.app.workspace.detail.toolServers"}}
+            @value={{this.model.workspace.toolserverCount}}
+            data-test-tile="toolservers"
+          />
+        </LinkTo>
+        <LinkTo @route="app.workspace.settings.agents" @model={{this.model.workspace.shortCode}} class="workspace-overview__tile-link" data-test-tile-link="skills">
+          <AppUi::StatTile
+            @icon="book"
+            @tone={{if this.model.workspace.skillCount "accent" "warn"}}
+            @label={{t "views.app.workspace.detail.skills"}}
+            @value={{this.model.workspace.skillCount}}
+            data-test-tile="skills"
+          />
+        </LinkTo>
+      </div>
+    </AccessControl>
+
+    <div class="workspace-overview__grid">
       <div class="workspace-overview__main">
 
         {{!-- The projects of the workspace --}}
@@ -134,46 +190,6 @@
           </AppUi::Box>
         </AccessControl>
 
-        {{!-- The environment of the workspace: its runtime and what runs in it --}}
-        <AccessControl @aclContext="workspace.read">
-          <AppUi::Box @variant="info" @noPadding={{true}} class="workspace-environment">
-            <:header>
-              <h3>{{t "views.app.workspace.detail.environment"}}</h3>
-            </:header>
-            <:body>
-              <dl class="workspace-overview__env">
-                <dt>{{t "views.app.workspace.detail.runtime"}}</dt>
-                <dd data-test-env-runtime>
-                  {{#if this.runtimeName}}
-                    <AppUi::Icon @name="circle" class="workspace-overview__dot {{if this.model.workspace.runtimeOnline "workspace-overview__dot--online"}}" data-test-env-dot />
-                    {{this.runtimeName}}
-                  {{else}}
-                    {{t "views.app.workspace.detail.noRuntime"}}
-                  {{/if}}
-                </dd>
-                <dt>{{t "views.app.workspace.detail.runsInProgress"}}</dt>
-                <dd data-test-env-runs>{{this.model.workspace.runsInProgress}}</dd>
-                <dt>{{t "views.app.workspace.detail.repositories"}}</dt>
-                <dd data-test-env-repositories>{{t "views.app.workspace.detail.repositoriesValue" total=this.model.workspace.repositoryCount project=this.model.workspace.projectRepositoryCount rest=this.workspaceRepositoryCount}}</dd>
-                <dt>{{t "views.app.workspace.detail.agents"}}</dt>
-                <dd data-test-env-agents>{{this.model.workspace.agentCount}}</dd>
-                <dt>{{t "views.app.workspace.detail.toolServers"}}</dt>
-                <dd data-test-env-toolservers>{{this.model.workspace.toolserverCount}}</dd>
-                <dt>{{t "views.app.workspace.detail.skills"}}</dt>
-                <dd data-test-env-skills>{{this.model.workspace.skillCount}}</dd>
-              </dl>
-            </:body>
-            <:bottom>
-              <div class="workspace-overview__more" data-test-env-links>
-                <LinkTo @route="app.workspaces.edit" @model={{this.model.workspace.shortCode}} data-test-env-link-environment>{{t "views.app.workspace.detail.environmentLink"}}</LinkTo>
-                |
-                <LinkTo @route="app.agent" data-test-env-link-agents>{{t "views.app.workspace.detail.agentsLink"}}</LinkTo>
-              </div>
-            </:bottom>
-          </AppUi::Box>
-        </AccessControl>
-
-
         {{!-- The open milestones of the workspace, grouped by name across its projects --}}
         <AccessControl @aclContext="workspace.read">
           <AppUi::Box @variant="success" class="workspace-milestones">
@@ -220,6 +236,7 @@
         </AccessControl>
 
       </div>
+    </div>
   </div>
 {{/if}}
 

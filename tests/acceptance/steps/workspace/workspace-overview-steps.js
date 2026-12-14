@@ -376,36 +376,49 @@ export default function (assert) {
             }
         )
         .then(
-            'The Environment box shows no runtime',
+            'The runtime tile warns that no runtime is set',
             async function () {
-                assert.dom('[data-test-env-runtime]').includesText('No runtime bound', 'No runtime is shown');
-                assert.dom('[data-test-env-dot]').doesNotExist('There is no dot');
+                assert.dom('[data-test-tile="runtime"]').hasClass('app-ui-stat-tile--warn', 'The runtime tile warns');
+                assert.dom('[data-test-tile="runtime"] [data-test-stat-tile-value]').hasText('Not set', 'No runtime is shown');
             }
         )
         .then(
-            'The Environment box shows runtime "$name" with a green dot, $runs runs, "$repos" repositories, $agents agents, $tools tool servers and $skills skills',
+            'The runtime tile is $state',
+            async function (state) {
+                let tone = state === 'online' ? 'ok' : 'info';
+                assert.dom('[data-test-tile="runtime"]').hasClass(`app-ui-stat-tile--${tone}`, 'The runtime tile tone');
+                assert.dom('[data-test-runtime-state]').hasText(state, 'The runtime state is written');
+            }
+        )
+        .then(
+            'The setup tiles show runtime "$name", $runs runs, $repos repositories, $agents agents, $tools tool servers and $skills skills',
             async function (name, runs, repos, agents, tools, skills) {
-                assert.dom('[data-test-env-runtime]').includesText(name, 'The runtime name is shown');
-                assert.dom('[data-test-env-dot]').hasClass('workspace-overview__dot--online', 'The dot is green');
-                assert.dom('[data-test-env-runs]').hasText(runs, 'Runs in progress');
-                assert.dom('[data-test-env-repositories]').hasText(repos, 'Repositories');
-                assert.dom('[data-test-env-agents]').hasText(agents, 'Agents');
-                assert.dom('[data-test-env-toolservers]').hasText(tools, 'Tool servers');
-                assert.dom('[data-test-env-skills]').hasText(skills, 'Skills');
+                let value = (tile) => `[data-test-tile="${tile}"] [data-test-stat-tile-value]`;
+                assert.dom(value('runtime')).hasText(name, 'The runtime name is shown');
+                assert.dom('[data-test-runtime-runs]').includesText(`${runs} run`, 'Runs in progress');
+                assert.dom(value('repositories')).hasText(repos, 'Repositories');
+                assert.dom(value('agents')).hasText(agents, 'Agents');
+                assert.dom(value('toolservers')).hasText(tools, 'Tool servers');
+                assert.dom(value('skills')).hasText(skills, 'Skills');
             }
         )
         .then(
-            'The Environment box shows runtime "$name" with a grey dot',
-            async function (name) {
-                assert.dom('[data-test-env-runtime]').includesText(name, 'The runtime name is shown');
-                assert.dom('[data-test-env-dot]').doesNotHaveClass('workspace-overview__dot--online', 'The dot is grey');
-            }
-        )
-        .then(
-            'The Environment box links Agents to the agents list',
+            'The setup tiles show no warning',
             async function () {
-                assert.dom('[data-test-env-link-agents]').hasAttribute('href', /\/agent$/, 'Agents link goes to the agents list');
-                assert.dom('[data-test-env-link-environment]').exists('The Environment link is shown');
+                assert.dom('[data-test-workspace-tiles] .app-ui-stat-tile--warn').doesNotExist('No tile warns');
+            }
+        )
+        .then(
+            'The Agents tile links to the agents tab',
+            async function () {
+                assert.dom('[data-test-tile-link="agents"]').hasAttribute('href', /\/settings\/agents$/, 'Agents tile goes to the Agents tab');
+            }
+        )
+        .then(
+            'The Agents tile warns and links to the agents tab',
+            async function () {
+                assert.dom('[data-test-tile="agents"]').hasClass('app-ui-stat-tile--warn', 'The agents tile warns');
+                assert.dom('[data-test-tile-link="agents"]').hasAttribute('href', /\/settings\/agents$/, 'Agents tile goes to the Agents tab');
             }
         );
 }
