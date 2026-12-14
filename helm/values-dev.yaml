@@ -1,7 +1,7 @@
 replicaCount: 1
 
 image:
-  repository: rananoman/prometheus
+  repository: ghcr.io/projects4me/prometheus
   pullPolicy: Always
   tag: dev-latest
 
