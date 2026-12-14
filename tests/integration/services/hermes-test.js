@@ -394,6 +394,61 @@ module("Integration | Service | hermes reconnect", function (hooks) {
     assert.strictEqual(calls, 1);
   });
 
+  test("R6: a reconnect calls onReconnect of live owners, the first connect does not", function (assert) {
+    let hermes = this.owner.lookup("service:hermes");
+    hermes.connect();
+    let calls = [];
+    let ownerA = {};
+    let ownerB = {};
+    hermes.register(ownerA, "project-1", { "issue.created": () => {} }, { onReconnect: () => calls.push("a") });
+    let disposeB = hermes.register(ownerB, "project-1", { "issue.created": () => {} }, { onReconnect: () => calls.push("b") });
+    hermes.register({}, "project-1", { "issue.created": () => {} });
+    assert.deepEqual(calls, [], "no call on the first connect");
+
+    disposeB();
+    hermes.socket.connected = false;
+    hermes.socket.simulateConnect();
+
+    assert.deepEqual(calls, ["a"], "only the owner still registered is told");
+  });
+
+  test("R7: a failing onReconnect does not stop the others or the intents", function (assert) {
+    let hermes = this.owner.lookup("service:hermes");
+    hermes.connect();
+    let calls = 0;
+    hermes.register({}, "project-1", { "issue.created": () => {} }, {
+      onReconnect: () => {
+        throw new Error("boom");
+      },
+    });
+    hermes.register({}, "project-1", { "issue.updated": () => {} }, { onReconnect: () => calls++ });
+    let socket = hermes.socket;
+    let before = socket.emissions.filter((e) => e.name === "intents:set").length;
+    let error = console.error;
+    console.error = () => {};
+    try {
+      socket.connected = false;
+      socket.simulateConnect();
+    } finally {
+      console.error = error;
+    }
+    assert.strictEqual(calls, 1);
+    assert.ok(socket.emissions.filter((e) => e.name === "intents:set").length > before, "intents resent");
+  });
+
+  test("R8: a connect after disconnect() is a reconnect for the kept registrations", function (assert) {
+    let hermes = this.owner.lookup("service:hermes");
+    hermes.connect();
+    let calls = 0;
+    hermes.register({}, "project-1", { "issue.created": () => {} }, { onReconnect: () => calls++ });
+    assert.strictEqual(calls, 0, "no call on the first connect");
+
+    hermes.disconnect();
+    hermes.connect();
+
+    assert.strictEqual(calls, 1, "the new socket's connect re-reads");
+  });
+
   test("R3: reconcile is a no-op while disconnected", function (assert) {
     let hermes = this.owner.lookup("service:hermes");
     hermes.connect();

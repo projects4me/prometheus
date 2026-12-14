@@ -232,6 +232,17 @@ export default class HermesService extends Service {
     localWriteTtlMs = 5000;
 
     /**
+     * Whether a socket of this service has connected before, so the next connect (also a new socket
+     * after `disconnect()`, whose registrations are kept) is a reconnect.
+     *
+     * @property hasConnected
+     * @type Boolean
+     * @for HermesService
+     * @private
+     */
+    hasConnected = false;
+
+    /**
      * Opens the session socket, or reuses the open one. The handshake `auth`
      * is a callback, so every handshake and reconnect sends the session's
      * current access token; the service keeps no copy of it.
@@ -257,7 +268,7 @@ export default class HermesService extends Service {
 
         this.connectHandler = () => {
             this.authRetries = 0;
-            this.reconcileIntents(true);
+            this.handleConnect();
         };
         this.disconnectHandler = (reason) => {
             if (reason === "io server disconnect") {
@@ -286,6 +297,34 @@ export default class HermesService extends Service {
         this.socket.on("connect_error", this.connectErrorHandler);
         this.socket.on("domain:event", this.domainEventHandler);
         return this.socket;
+    }
+
+    /**
+     * On every connect of the socket, resends the intent snapshot (Hermes keeps it per socket). On a
+     * reconnect, also tells the owners that asked for it: events published while the socket was down
+     * are lost (Hermes is at-most-once), so they re-read what they show.
+     *
+     * @method handleConnect
+     * @returns {void}
+     * @public
+     */
+    handleConnect() {
+        let isReconnect = this.hasConnected;
+        this.hasConnected = true;
+        this.reconcileIntents(true);
+        if (!isReconnect) {
+            return;
+        }
+        Array.from(this.registrations.values()).forEach((registration) => {
+            if (typeof registration.onReconnect !== "function") {
+                return;
+            }
+            try {
+                registration.onReconnect();
+            } catch (error) {
+                console.error("Hermes reconnect handler failed", error);
+            }
+        });
     }
 
     /**
@@ -374,10 +413,13 @@ export default class HermesService extends Service {
      * @param {Object} owner The controller or service that owns the handlers
      * @param {String} projectId Project id, or user:<userId> for notifications
      * @param {Object} handlers Map of eventName → function(envelope)
+     * @param {Object} [options]
+     * @param {Function} [options.onReconnect] Called after the socket reconnects, to re-read what the
+     *  owner shows: events sent while it was down are not replayed
      * @returns {Function} Disposer that unregisters this owner
      * @public
      */
-    register(owner, projectId, handlers) {
+    register(owner, projectId, handlers, { onReconnect } = {}) {
         if (!owner || !projectId || !handlers) {
             throw new Error("Hermes register requires owner, projectId and handlers");
         }
@@ -385,6 +427,7 @@ export default class HermesService extends Service {
         let registration = {
             projectId: String(projectId),
             handlers: { ...handlers },
+            onReconnect,
         };
         this.registrations.set(owner, registration);
         this.connect();

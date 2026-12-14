@@ -157,7 +157,7 @@ export function installFakeHermes(hooks) {
 			hermes.socket = socket;
 
 			hermes.connectHandler = () => {
-				hermes.reconcileIntents(true);
+				hermes.handleConnect();
 			};
 			hermes.connectErrorHandler = (err) => {
 				hermes.lastError = err;

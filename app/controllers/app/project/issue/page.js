@@ -5,12 +5,18 @@
 import PrometheusController from "prometheus/controllers/prometheus";
 import { inject as controller } from '@ember/controller';
 import { service } from '@ember/service';
+import { set } from '@ember/object';
 import { issueStatusLabel } from 'prometheus/utils/issue-status/label';
 import { postToast } from 'prometheus/utils/ui/post-toast';
 import { pushIfMissing, removeById } from 'prometheus/utils/live/collection';
 import { applyIssueAssigneeChange } from 'prometheus/utils/live/assignee';
 import { isOpenIssueEvent, isIssueRoomEvent, resolveStatusName, findOrLoad } from 'prometheus/utils/live/issue';
 import { toArray } from 'prometheus/utils/array/to-array';
+import { objectAt } from 'prometheus/utils/array/object-at';
+import AsyncResource from 'prometheus/utils/state/async-resource';
+import { issuePageQuery } from 'prometheus/utils/issue/page-query';
+import { groupActivitiesByDay } from 'prometheus/utils/issue/group-activities';
+import { resolveFinishedRun, isRunOnIssue, RUN_FAILED } from 'prometheus/utils/live/workflow-run';
 
 /**
  * This controller is used to manage the issues detail/page view
@@ -56,6 +62,15 @@ export default class AppProjectIssuePageController extends PrometheusController 
     @service hermes;
 
     /**
+     * Route access, for the button to the workflow's runs
+     *
+     * @property acl
+     * @type Ember.Service
+     * @private
+     */
+    @service acl;
+
+    /**
      * Disposer of the Hermes registration, null when not registered
      *
      * @property hermesDisposer
@@ -74,6 +89,27 @@ export default class AppProjectIssuePageController extends PrometheusController 
     deletedCommentIds = new Set();
 
     /**
+     * The project the Hermes registration is for, which the re-read of the open issue queries in
+     *
+     * @property hermesProjectId
+     * @type String|null
+     * @private
+     */
+    hermesProjectId = null;
+
+    /**
+     * Re-reads the open issue with its relations; only the newest read is applied (latest request wins)
+     *
+     * @property issueRefresh
+     * @type AsyncResource
+     * @private
+     */
+    issueRefresh = new AsyncResource({
+        owner: this,
+        load: ({ projectId, issueNumber }) => this.store.query('issue', issuePageQuery(projectId, issueNumber))
+    });
+
+    /**
      * Registers the events of the open issue with Hermes for the tracked project
      *
      * @method registerHermesIntents
@@ -84,6 +120,7 @@ export default class AppProjectIssuePageController extends PrometheusController 
     registerHermesIntents(projectId) {
         this.unregisterHermesIntents();
         this.deletedCommentIds = new Set();
+        this.hermesProjectId = projectId || null;
         if (!projectId) {
             return;
         }
@@ -112,6 +149,13 @@ export default class AppProjectIssuePageController extends PrometheusController 
                 if (isIssueRoomEvent(this.issue, envelope)) {
                     this.applyCommentDeleted(envelope);
                 }
+            },
+            'workflow.run.finished': envelope => {
+                this.applyWorkflowRunFinished(envelope);
+            }
+        }, {
+            onReconnect: () => {
+                this.refreshIssue();
             }
         });
     }
@@ -126,6 +170,7 @@ export default class AppProjectIssuePageController extends PrometheusController 
     unregisterHermesIntents() {
         this.hermesDisposer?.();
         this.hermesDisposer = null;
+        this.issueRefresh.reset();
     }
 
     /**
@@ -299,6 +344,79 @@ export default class AppProjectIssuePageController extends PrometheusController 
         }
         removeById(this.issue.comments, id);
         comment.unloadRecord();
+    }
+
+    /**
+     * Re-reads the open issue when a workflow run on it finished, and toasts a failed run
+     *
+     * Gaia sends only ids: the run's record comes from the event, or from the run when the event lacks it.
+     *
+     * @method applyWorkflowRunFinished
+     * @param {Object} envelope Domain-event envelope
+     * @returns {Promise}
+     * @private
+     */
+    async applyWorkflowRunFinished(envelope) {
+        let issue = this.issue;
+        let run;
+        try {
+            run = await resolveFinishedRun(this.store, envelope);
+        } catch (error) {
+            this.logLiveFailure(error);
+            return;
+        }
+        if (!this.hermesDisposer || !this.isStillOpen(issue) || !isRunOnIssue(run, issue)) {
+            return;
+        }
+        if (run.status === RUN_FAILED && !run.test) {
+            this.notifyRunFailed(run);
+        }
+        await this.refreshIssue();
+    }
+
+    /**
+     * Toasts that a workflow run on the open issue failed, with a button to the workflow's runs when the
+     * user may open the workflow
+     *
+     * @method notifyRunFailed
+     * @param {Object} run As returned by resolveFinishedRun
+     * @returns {void}
+     * @private
+     */
+    notifyRunFailed(run) {
+        let workflowId = run.workflowId;
+        let canOpen = Boolean(workflowId) && this.acl.hasRouteAccess('app.workflow.page');
+        this.toasts.show({
+            kind: 'error',
+            text: this.intl.t('views.app.issue.detail.live.workflowRunFailed'),
+            actionLabel: canOpen ? this.intl.t('views.app.issue.detail.live.viewRuns') : undefined,
+            onAction: canOpen ? () => this.router.transitionTo('app.workflow.page', workflowId) : undefined
+        });
+    }
+
+    /**
+     * Re-reads the open issue with its comments and activities and regroups the activities.
+     * The newest read wins; a read that finishes after the page left the issue is dropped.
+     *
+     * @method refreshIssue
+     * @returns {Promise}
+     * @public
+     */
+    async refreshIssue() {
+        let issue = this.issue;
+        if (!issue || !this.hermesProjectId) {
+            return;
+        }
+        let result = await this.issueRefresh.run({ projectId: this.hermesProjectId, issueNumber: issue.issueNumber });
+        if (this.issueRefresh.error) {
+            this.logLiveFailure(this.issueRefresh.error);
+            return;
+        }
+        let fresh = result ? objectAt(result, 0) : null;
+        if (!fresh || !this.isStillOpen(issue) || String(fresh.id) !== String(issue.id)) {
+            return;
+        }
+        set(this, 'activities', groupActivitiesByDay(fresh.activities));
     }
 
     /**
