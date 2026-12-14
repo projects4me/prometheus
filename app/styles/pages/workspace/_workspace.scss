@@ -103,41 +103,6 @@
   &__footer {
     border-top: 0.1rem solid var(--p4m-color-border);
   }
-
-  &__milestone {
-    border-bottom: 0.1rem solid var(--p4m-color-border);
-    padding: var(--p4m-space-8) 0;
-
-    &:last-child {
-      border-bottom: 0;
-    }
-  }
-
-  &__milestone-name {
-    display: block;
-    overflow-wrap: anywhere;
-  }
-
-  &__milestone-meta {
-    color: var(--p4m-color-text-muted);
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--p4m-space-8);
-    justify-content: space-between;
-  }
-
-  &__progress {
-    background: var(--p4m-color-border);
-    border-radius: var(--p4m-radius-2);
-    height: 0.8rem;
-    margin: var(--p4m-space-4) 0;
-    overflow: hidden;
-  }
-
-  &__progress-bar {
-    background: var(--p4m-color-success);
-    height: 100%;
-  }
 }
 
 @media (max-width: 860px) {
