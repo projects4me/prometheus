@@ -4,7 +4,8 @@
 
 import Component from '@glimmer/component';
 import { action } from '@ember/object';
-import { expressionOf } from 'prometheus/utils/workflow/node-config';
+import { service } from '@ember/service';
+import { expressionOf, isDuration } from 'prometheus/utils/workflow/node-config';
 
 /**
  * The text-like setting types; they take expressions such as `{issue.subject}` inserted from the payload picker
@@ -28,11 +29,30 @@ const TEXT_TYPES = ['text', 'longText', 'issuetype'];
  * @argument {Array} payloadFields the trigger's payload paths, as [{ path, type }]
  * @argument {Array} users the user options
  * @argument {Array} agents the Agent records
+ * @argument {String} error the message of a refused value, shown on the field
  * @argument {String} placeholder the hint an empty text setting shows
  * @argument {Boolean} locked
  * @argument {Function} onChange called with (name, value)
  */
 export default class ConfigFieldComponent extends Component {
+    @service intl;
+
+    /**
+     * The message of a duration setting: the refused apply's error, else the format error of the typed value
+     *
+     * @property durationMessage
+     * @type String
+     * @public
+     */
+    get durationMessage() {
+        if (this.args.error) {
+            return this.args.error;
+        }
+        return this.text.trim() !== '' && !isDuration(this.text)
+            ? this.intl.t('views.app.workflow.config.durationInvalid')
+            : '';
+    }
+
     /**
      * The text the input shows, for text-like settings
      *

@@ -1,10 +1,10 @@
 import { module, test } from 'qunit';
 import WorkflowGraph from 'prometheus/utils/workflow/graph';
-import { actorPaths, buildConfig, configFields, isExpression, triggerFields } from 'prometheus/utils/workflow/node-config';
+import { actorPaths, buildConfig, configFields, isDuration, isExpression, triggerFields } from 'prometheus/utils/workflow/node-config';
 
 module('Unit | Utility | workflow node config', function () {
   test('lists the settings of each kind', function (assert) {
-    assert.deepEqual(configFields('actor', 'ask_user').map(field => field.name), ['userId', 'question']);
+    assert.deepEqual(configFields('actor', 'ask_user').map(field => field.name), ['userId', 'question', 'deadline']);
     assert.deepEqual(configFields('trigger', 'schedule'), [{ name: 'cron', type: 'cron', required: true }]);
     assert.deepEqual(configFields('trigger', 'issue.created'), [], 'trigger events take no settings');
     assert.deepEqual(configFields('action', 'end'), []);
@@ -32,6 +32,15 @@ module('Unit | Utility | workflow node config', function () {
       { cases: [{ key: 'bug', conditions: [{ field: 'issue.typeId', operator: 'equals', value: '1' }] }] }
     );
     assert.deepEqual(buildConfig('condition', 'filter', { conditions: [] }), {}, 'an empty list is unset');
+  });
+
+  test('timer steps take a duration or a date, and ask user an optional deadline', function (assert) {
+    assert.deepEqual(configFields('timer', 'delay'), [{ name: 'duration', type: 'duration', required: true }]);
+    assert.deepEqual(configFields('timer', 'wait_until'), [{ name: 'until', type: 'text', required: true }]);
+    assert.deepEqual(buildConfig('timer', 'delay', { duration: ' PT15M ' }), { duration: 'PT15M' });
+    assert.deepEqual(buildConfig('actor', 'ask_user', { userId: '1', question: 'Ok?', deadline: '' }), { userId: '1', question: 'Ok?' });
+    ['PT15M', 'PT2H', 'P2D', 'P1DT12H'].forEach(value => assert.true(isDuration(value), value));
+    ['', 'P', 'PT', '15 minutes', 'PT15'].forEach(value => assert.false(isDuration(value), value));
   });
 
   test('tells expressions from ids', function (assert) {

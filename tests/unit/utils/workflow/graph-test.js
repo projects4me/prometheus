@@ -13,6 +13,25 @@ module('Unit | Utility | workflow graph', function () {
     assert.strictEqual(kindLabelKey('issue.assignee.changed'), 'views.app.workflow.kinds.issue_assignee_changed');
   });
 
+  test('timer steps have a done port and ask user adds timeout only with a deadline', function (assert) {
+    assert.deepEqual(portsOf('timer', 'delay', {}), ['done']);
+    assert.deepEqual(portsOf('timer', 'wait_until', {}), ['done']);
+    assert.deepEqual(portsOf('actor', 'ask_user', {}), ['replied', 'reassigned']);
+    assert.deepEqual(portsOf('actor', 'ask_user', { deadline: ' ' }), ['replied', 'reassigned']);
+    assert.deepEqual(portsOf('actor', 'ask_user', { deadline: 'P2D' }), ['replied', 'reassigned', 'timeout']);
+  });
+
+  test('clearing a deadline is refused while the timeout port has an edge', function (assert) {
+    let graph = new WorkflowGraph();
+    let ask = graph.addNode('actor', 'ask_user', 0, 0);
+    let end = graph.addNode('action', 'end', 200, 0);
+    ask.config = { deadline: 'P2D' };
+    assert.strictEqual(graph.refusedPort(ask, {}), undefined, 'no edge yet');
+    graph.connect(ask, 'timeout', end);
+    assert.strictEqual(graph.refusedPort(ask, {}), 'timeout');
+    assert.strictEqual(graph.refusedPort(ask, { deadline: 'P1D' }), undefined);
+  });
+
   test('builds the graph of saved records and reads their config', function (assert) {
     let nodes = [
       { id: '1', category: 'trigger', kind: 'issue.created', config: '{}', name: 'Start', positionX: 10, positionY: 20 },
