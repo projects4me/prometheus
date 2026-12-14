@@ -8,5 +8,7 @@ export default Factory.extend({
     description: null,
     status: 'Draft',
     scope: '[]',
-    version: 0
+    version: 0,
+    allowWorkflowTriggers: false,
+    selfTriggerLimit: 0
 });

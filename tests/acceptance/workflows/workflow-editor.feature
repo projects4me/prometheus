@@ -201,6 +201,18 @@ Feature: Workflows | edit the flow of a workflow
     And User saves the workflow
     Then The notify step of workflow 1 has the config {}
 
+  Scenario: The workflow settings are saved with the draft
+
+    Given There is no pre-existing data
+    And default scenario is loaded
+    And User_1 is logged in
+    And The Draft workflow Triage starts with an issue.created trigger
+    When User opens app/workflow/1
+    And User switches on triggers from other workflows
+    And User enters 3 in the self-trigger limit
+    And User saves the workflow
+    Then The workflow 1 allows workflow triggers and has the limit 3
+
   Scenario: A delay step is added with its duration and saved
 
     Given There is no pre-existing data

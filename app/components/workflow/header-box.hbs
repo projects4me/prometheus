@@ -19,5 +19,33 @@
         @data-field="workflow.scope"
       />
     </div>
+    <div class="workflow-details__settings" data-workflow-settings>
+      <div class="workflow-details__switch" data-field="workflow.allowWorkflowTriggers">
+        <FormFields::FieldSwitch
+          @checkedValue={{@workflow.allowWorkflowTriggers}}
+          @callBack={{this.toggleAllow}}
+          @aclContext="workflow.update"
+        />
+        <span class="workflow-details__switch-label">{{t "views.app.workflow.editor.allowWorkflowTriggers"}}</span>
+        <button type="button" class="workflow-details__info" aria-label={{t "views.app.workflow.editor.allowWorkflowTriggersInfo"}} {{tooltip (t "views.app.workflow.editor.allowWorkflowTriggersInfo")}}>
+          <AppUi::Icon @name="info-circle" />
+        </button>
+      </div>
+      <div class="workflow-details__limit" title={{unless @workflow.allowWorkflowTriggers (t "views.app.workflow.editor.selfTriggerLimitLocked")}}>
+        <FormFields::FieldText
+          @label={{t "views.app.workflow.editor.selfTriggerLimit"}}
+          @info={{t "views.app.workflow.editor.selfTriggerLimitInfo"}}
+          @type="number"
+          @value={{@workflow.selfTriggerLimit}}
+          @message={{this.limitMessage}}
+          @validated={{true}}
+          @aclContext="workflow.update"
+          @data-field="workflow.selfTriggerLimit"
+          disabled={{not @workflow.allowWorkflowTriggers}}
+          min="0"
+          step="1"
+        />
+      </div>
+    </div>
   </:body>
 </AppUi::Box>
