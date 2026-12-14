@@ -185,7 +185,7 @@ export default function (assert) {
         .then(
             'The workspace facts show $count projects',
             async function (count) {
-                assert.dom('.workspace-head .workspace-project-count').hasText(String(count), 'The projects fact matches');
+                assert.dom('.workspace-head .workspace-project-count').hasText(`${count} ${Number(count) === 1 ? 'project' : 'projects'}`, 'The projects fact matches');
                 assert.dom('.workspace-head .workspace-member-count').exists('The members fact is shown');
             }
         )
@@ -390,8 +390,8 @@ export default function (assert) {
         .then(
             'The workspace header shows $links cross-project links, $blocking blocking',
             async function (links, blocking) {
-                assert.dom('[data-test-cross-project-links]').hasText(links, 'The link count is shown');
-                assert.dom('[data-test-cross-project-blocking]').hasText(`(${blocking} blocking)`, 'The blocking count is shown');
+                assert.dom('[data-test-cross-project-links]').hasText(`${links} ${Number(links) === 1 ? 'cross-project link' : 'cross-project links'}`, 'The link count is shown');
+                assert.dom('[data-test-cross-project-blocking]').hasText(`${blocking} blocking`, 'The blocking count is shown');
             }
         )
         .then(

@@ -21,18 +21,31 @@ module('Integration | Component | workspace/head', function (hooks) {
 
     hooks.beforeEach(function () {
         this.owner.register('service:router', RouterStub);
-        this.workspace = { name: 'Engineering', shortCode: 'ENG', projectCount: 3, memberCount: 5, crossProjectLinkCount: 14, crossProjectBlockingCount: 2 };
+        this.workspace = { name: 'Engineering', shortCode: 'ENG', projectCount: 3, memberCount: 5, crossProjectLinkCount: 14, crossProjectBlockingCount: 2, manager: { id: 'u1', name: 'Ada Lovelace' } };
     });
 
     test('it shows the name, the counts and the five tabs', async function (assert) {
         await render(hbs`<Workspace::Head @workspace={{this.workspace}} />`);
 
         assert.dom('[data-test-page-head-title]').hasText('Engineering');
-        assert.dom('.workspace-project-count').hasText('3');
-        assert.dom('.workspace-member-count').hasText('5');
-        assert.dom('[data-test-cross-project-links]').hasText('14');
+        assert.dom('[data-test-page-head-meta]').includesText('3 projects');
+        assert.dom('[data-test-page-head-meta]').includesText('5 members');
+        assert.dom('[data-test-cross-project-links]').hasText('14 cross-project links');
+        assert.dom('[data-test-cross-project-blocking]').hasText('2 blocking');
+        assert.dom('[data-test-workspace-manager] [data-test-user-chip-name]').hasText('Ada Lovelace');
+        assert.dom('[data-test-workspace-summary]').doesNotExist();
         let tabs = [...document.querySelectorAll('[data-test-workspace-tabs] [data-tab]')].map((tab) => tab.dataset.tab);
         assert.deepEqual(tabs, ['overview', 'projects', 'environment', 'agents', 'settings']);
+    });
+
+    test('it uses singular counts and leaves out the manager when none is set', async function (assert) {
+        this.workspace = { ...this.workspace, manager: null, projectCount: 1, memberCount: 1, crossProjectLinkCount: 1 };
+        await render(hbs`<Workspace::Head @workspace={{this.workspace}} />`);
+
+        assert.dom('.workspace-project-count').hasText('1 project');
+        assert.dom('.workspace-member-count').hasText('1 member');
+        assert.dom('[data-test-cross-project-links]').hasText('1 cross-project link');
+        assert.dom('[data-test-workspace-manager]').doesNotExist();
     });
 
     [
