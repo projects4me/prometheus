@@ -5,12 +5,21 @@
 import Controller, { inject as controller } from '@ember/controller';
 import { action } from '@ember/object';
 import { service } from '@ember/service';
-import { tracked } from '@glimmer/tracking';
+import { cached, tracked } from '@glimmer/tracking';
 import { bounds } from 'prometheus/utils/workflow/node-geometry';
 import RunSession from 'prometheus/utils/workflow/run-session';
 import { triggerFields } from 'prometheus/utils/workflow/node-config';
 import { allowsFanOut, kindLabelKey } from 'prometheus/utils/workflow/node-catalog';
 import { draftSnapshot, normaliseSnapshot } from 'prometheus/utils/workflow/snapshot';
+import WorkflowGraph from 'prometheus/utils/workflow/graph';
+import UrlState from 'prometheus/utils/state/url-state';
+
+/**
+ * The editor's URL param: the number of the published version shown read-only, empty for the draft
+ */
+export const WORKFLOW_PARAMS = Object.freeze({
+    version: { default: '', type: 'string' }
+});
 
 /**
  * The gap between a node added from the palette and the nodes above it
@@ -133,6 +142,151 @@ export default class AppWorkflowPageController extends Controller {
      * @public
      */
     @service workflowVersions;
+
+    /**
+     * @property queryParams
+     * @type Array
+     * @public
+     */
+    queryParams = Object.keys(WORKFLOW_PARAMS);
+
+    /**
+     * The version in the URL, empty for the draft
+     *
+     * @property version
+     * @type String
+     * @public
+     */
+    version = '';
+
+    /**
+     * @property urlState
+     * @type UrlState
+     * @public
+     */
+    urlState = new UrlState(this, { schema: WORKFLOW_PARAMS, routeName: 'app.workflow.page' });
+
+    /**
+     * Every version of the workflow, newest first
+     *
+     * @property versions
+     * @type Array
+     * @public
+     */
+    @tracked versions = [];
+
+    /**
+     * Whether the version list failed to load
+     *
+     * @property versionsFailed
+     * @type Boolean
+     * @public
+     */
+    @tracked versionsFailed = false;
+
+    /**
+     * The version open read-only, null while the draft is edited
+     *
+     * @property viewedVersion
+     * @type Workflowversion
+     * @public
+     */
+    get viewedVersion() {
+        let number = this.urlState.values.version;
+        if (!number) {
+            return null;
+        }
+        return this.versions.find(version => String(version.number) === String(number)) ?? null;
+    }
+
+    /**
+     * Whether the URL names a version the list has not resolved yet
+     *
+     * @property isVersionPending
+     * @type Boolean
+     * @public
+     */
+    get isVersionPending() {
+        return Boolean(this.urlState.values.version) && !this.viewedVersion && !this.versionsLoaded && !this.versionsFailed;
+    }
+
+    /**
+     * The graph the canvas draws: the open version's snapshot, or the draft
+     *
+     * @property shownGraph
+     * @type WorkflowGraph
+     * @public
+     */
+    @cached get shownGraph() {
+        let version = this.viewedVersion;
+        if (!version) {
+            return this.model?.graph;
+        }
+        return WorkflowGraph.fromSnapshot(version.graph);
+    }
+
+    /**
+     * The versions as switcher items: publisher and age muted, the active one marked
+     *
+     * @property versionItems
+     * @type Array
+     * @public
+     */
+    get versionItems() {
+        let workflow = this.model?.workflow;
+        let activeNumber = workflow?.status === 'Active' ? Number(workflow.version) : null;
+        return this.versions.map(version => ({
+            number: version.number,
+            publisher: this._userName(version.publishedBy),
+            publishedAt: version.publishedAt,
+            active: Number(version.number) === activeNumber
+        }));
+    }
+
+    /**
+     * Who published the open version
+     *
+     * @property viewedPublisher
+     * @type String
+     * @public
+     */
+    get viewedPublisher() {
+        return this._userName(this.viewedVersion?.publishedBy);
+    }
+
+    /**
+     * The action of the read-only banner
+     *
+     * @property backToDraftActions
+     * @type Array
+     * @public
+     */
+    get backToDraftActions() {
+        return [{ label: this.intl.t('views.app.workflow.editor.backToDraft'), onAction: () => this.openVersion(null) }];
+    }
+
+    /**
+     * Opens a version read-only, or the draft when no number is given
+     *
+     * @method openVersion
+     * @param {Number} number
+     * @public
+     */
+    @action openVersion(number) {
+        this.selectedNode = null;
+        this.urlState.set({ version: number ? String(number) : '' });
+    }
+
+    /**
+     * @method _userName
+     * @param {String} id
+     * @return {String}
+     * @private
+     */
+    _userName(id) {
+        let user = (this.users ?? []).find(entry => String(entry.value ?? entry.id) === String(id));
+        return user?.label ?? user?.name ?? '';
+    }
 
     /**
      * Whether a publish is in flight; a second click meanwhile is dropped
@@ -305,8 +459,9 @@ export default class AppWorkflowPageController extends Controller {
      * @public
      */
     get isGraphLocked() {
-        // Gaia lets the draft be edited while a version is active; the lock returns with the read-only version view
-        return false;
+        // Gaia lets the draft be edited while a version is active; only an open version is read-only.
+        // A version asked for in the URL stays locked until the list resolves it.
+        return Boolean(this.viewedVersion) || this.isVersionPending;
     }
 
     /**
@@ -548,6 +703,8 @@ export default class AppWorkflowPageController extends Controller {
                 let version = await this.workflowVersions.publish(workflow);
                 this.latestVersion = version;
                 this.versionsLoaded = true;
+                this.versions = [version, ...this.versions.filter(entry => entry.id !== version.id)];
+                this.versionsFailed = false;
                 try {
                     await workflow.reload();
                 } catch {
@@ -626,15 +783,31 @@ export default class AppWorkflowPageController extends Controller {
         if (!workflow || workflow.isNew) {
             return;
         }
+        if (this._versionsFor !== workflow) {
+            this._versionsFor = workflow;
+            this.versions = [];
+        }
+        let token = (this._versionsToken = (this._versionsToken ?? 0) + 1);
+        this.versionsFailed = false;
         try {
-            let latest = await this.workflowVersions.latest(workflow.id);
-            if (this.model?.workflow === workflow && !this.isDestroying && !this.isDestroyed) {
-                this.latestVersion = latest;
+            let versions = await this.workflowVersions.list(workflow.id);
+            if (this._versionsToken === token && this.model?.workflow === workflow && !this.isDestroying && !this.isDestroyed) {
+                this.versions = versions;
+                this.latestVersion = versions[0] ?? null;
                 this.versionsLoaded = true;
+                let wanted = this.urlState.values.version;
+                if (wanted && !this.viewedVersion) {
+                    this._post(this.intl.t('views.app.workflow.editor.versionNotFound', { version: wanted }), 'warn');
+                    this.urlState.set({ version: '' });
+                }
             }
         } catch {
-            if (this.model?.workflow === workflow && !this.isDestroying && !this.isDestroyed) {
+            if (this._versionsToken === token && this.model?.workflow === workflow && !this.isDestroying && !this.isDestroyed) {
                 this.versionsLoaded = false;
+                this.versionsFailed = true;
+                if (this.urlState.values.version) {
+                    this.urlState.set({ version: '' });
+                }
             }
         }
     }

@@ -201,6 +201,75 @@ Feature: Workflows | edit the flow of a workflow
     And User saves the workflow
     Then The notify step of workflow 1 has the config {}
 
+  Scenario: Switching to a version shows its old graph read-only and back to draft restores editing
+
+    Given There is no pre-existing data
+    And default scenario is loaded
+    And User_1 is logged in
+    And The Active workflow Triage starts with an issue.created trigger
+    And The workflow 1 is published as version 1
+    And The workflow 1 has an end step in its draft
+    When User opens app/workflow/1
+    Then The canvas shows the steps issue.created, end
+    And The editor can be edited
+    When User picks the version 1 in the switcher
+    Then The canvas shows the steps issue.created
+    And The editor is read-only
+    And The workflow URL has the version 1
+    When User goes back to the draft from the banner
+    Then The canvas shows the steps issue.created, end
+    And The editor can be edited
+    And The workflow URL has no version
+
+  Scenario: A version opens from the URL
+
+    Given There is no pre-existing data
+    And default scenario is loaded
+    And User_1 is logged in
+    And The Active workflow Triage starts with an issue.created trigger
+    And The workflow 1 is published as version 1
+    When User opens app/workflow/1?version=1
+    Then The editor is read-only
+
+  Scenario: A version that does not exist is dropped from the URL
+    Given There is no pre-existing data
+    And default scenario is loaded
+    And User_1 is logged in
+    And The Active workflow Triage starts with an issue.created trigger
+    And The workflow 1 is published as version 1
+    When User opens app/workflow/1?version=99
+    Then The workflow URL has no version
+
+  Scenario: The switcher lists the versions newest first
+
+    Given There is no pre-existing data
+    And default scenario is loaded
+    And User_1 is logged in
+    And The Active workflow Triage starts with an issue.created trigger
+    And The workflow 1 is published as version 1
+    And The workflow 1 is published as version 2
+    When User opens app/workflow/1
+    Then The version switcher lists the versions 2, 1
+
+  Scenario: A never-published workflow has no switcher
+
+    Given There is no pre-existing data
+    And default scenario is loaded
+    And User_1 is logged in
+    And The Draft workflow Triage starts with an issue.created trigger
+    When User opens app/workflow/1
+    Then The version switcher is hidden
+
+  Scenario: A version list that fails to load disables the switcher
+
+    Given There is no pre-existing data
+    And default scenario is loaded
+    And User_1 is logged in
+    And The Active workflow Triage starts with an issue.created trigger
+    And Gaia fails to list the versions
+    When User opens app/workflow/1
+    Then The version switcher is disabled
+
   Scenario: The workflow settings are saved with the draft
 
     Given There is no pre-existing data

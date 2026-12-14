@@ -38,6 +38,24 @@ export default class WorkflowVersionsService extends Service {
     }
 
     /**
+     * All versions of a workflow, newest first
+     *
+     * @method list
+     * @param {String} workflowId
+     * @return {Promise} resolves to an array of Workflowversion
+     * @public
+     */
+    async list(workflowId) {
+        let versions = await this.store.query('workflowversion', {
+            query: `(Workflowversion.workflowId : ${workflowId})`,
+            sort: 'Workflowversion.number',
+            order: 'DESC',
+            limit: -1
+        });
+        return versions.slice().sort((a, b) => Number(b.number) - Number(a.number));
+    }
+
+    /**
      * Publishes the saved draft of a workflow as its next version. Gaia checks the graph, numbers the version
      * and makes the workflow Active; it refuses with a 422 when the graph has errors or has not changed.
      *

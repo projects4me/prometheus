@@ -1,0 +1,29 @@
+{{#if (or @failed @items.length)}}
+  <span class="workflow-version-switcher" data-workflow-version-switcher>
+    {{#if @failed}}
+      <AppUi::Button @variant="default" disabled={{true}} title={{t "views.app.workflow.editor.versionsFailed"}} data-workflow-version-failed>
+        {{t "views.app.workflow.editor.switcherDraft"}}
+      </AppUi::Button>
+    {{else}}
+      <AppUi::Dropdown @align="end">
+        <:button>
+          <span data-workflow-version-current>
+            {{if @viewed (t "views.app.workflow.editor.switcherVersion" version=@viewed) (t "views.app.workflow.editor.switcherDraft")}}
+          </span>
+        </:button>
+        <:content as |close|>
+          <button type="button" class="workflow-version-switcher__item" aria-current={{if @viewed "false" "true"}} data-workflow-version-draft {{on "click" (fn this.pick close null)}}>
+            {{t "views.app.workflow.editor.switcherDraft"}}
+          </button>
+          {{#each @items as |item|}}
+            <button type="button" class="workflow-version-switcher__item" aria-current={{if (eq item.number @viewed) "true" "false"}} data-workflow-version-item={{item.number}} {{on "click" (fn this.pick close item.number)}}>
+              {{t "views.app.workflow.editor.switcherVersion" version=item.number}}
+              <span class="workflow-version-switcher__meta">{{item.publisher}} · {{date-from-now item.publishedAt}}</span>
+              {{#if item.active}}<AppUi::Tag>{{t "views.app.workflow.editor.switcherActive"}}</AppUi::Tag>{{/if}}
+            </button>
+          {{/each}}
+        </:content>
+      </AppUi::Dropdown>
+    {{/if}}
+  </span>
+{{/if}}

@@ -264,6 +264,36 @@ export default class WorkflowGraph {
     }
 
     /**
+     * Builds a read-only graph from the snapshot of a published version (no saved records)
+     *
+     * @method fromSnapshot
+     * @param {Object} snapshot a workflowversion's graph { nodes, edges }
+     * @return {WorkflowGraph}
+     * @static
+     */
+    static fromSnapshot(snapshot) {
+        let graph = new WorkflowGraph();
+        graph.nodes = (snapshot?.nodes ?? []).map(node => new GraphNode({
+            category: node.category,
+            kind: node.kind,
+            name: node.name ?? '',
+            config: node.config && typeof node.config === 'object' ? node.config : parseConfig(node.config),
+            x: Number(node.positionX) || 0,
+            y: Number(node.positionY) || 0,
+            snapshotId: String(node.id)
+        }));
+        let byId = new Map(graph.nodes.map(node => [node.snapshotId, node]));
+        graph.edges = (snapshot?.edges ?? [])
+            .filter(edge => byId.has(String(edge.fromNodeId)) && byId.has(String(edge.toNodeId)))
+            .map(edge => new GraphEdge({
+                port: edge.fromPort,
+                from: byId.get(String(edge.fromNodeId)),
+                to: byId.get(String(edge.toNodeId))
+            }));
+        return graph;
+    }
+
+    /**
      * Adds a node of a kind at a canvas point
      *
      * @method addNode

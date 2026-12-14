@@ -51,6 +51,16 @@ export const given = function () {
             }
         },
         {
+            "The workflow $id has an end step in its draft": () => async function (id) {
+                server.create('workflownode', { workflowId: String(id), category: 'end', kind: 'end' });
+            }
+        },
+        {
+            "Gaia fails to list the versions": () => async function () {
+                server.get('/workflowversion', () => new Response(500, {}, { status: 'ERROR', messages: ['down'] }));
+            }
+        },
+        {
             "Gaia refuses to publish with $message": () => async function (message) {
                 server.post('/workflowversion', () => new Response(422, {}, { status: 'ERROR', messages: [message] }));
             }
@@ -65,6 +75,26 @@ export const given = function () {
 
 export const when = function () {
     return [
+        {
+            "User picks the version $number in the switcher": (assert) => async function (number) {
+                await click('[data-workflow-version-switcher] [data-test-dropdown-trigger]');
+                await click(`[data-workflow-version-item="${number}"]`);
+                assert.ok(true, `User opens version ${number}`);
+            }
+        },
+        {
+            "User picks the draft in the switcher": (assert) => async function () {
+                await click('[data-workflow-version-switcher] [data-test-dropdown-trigger]');
+                await click('[data-workflow-version-draft]');
+                assert.ok(true, 'User opens the draft');
+            }
+        },
+        {
+            "User goes back to the draft from the banner": (assert) => async function () {
+                await click('[data-workflow-version-banner] [data-test-banner-action="0"]');
+                assert.ok(true, 'User goes back to the draft');
+            }
+        },
         {
             "User adds a $kind step from the palette": (assert) => async function (kind) {
                 await click(`[data-palette-kind="${kind}"]`);
@@ -189,6 +219,48 @@ export const then = function () {
         {
             "The workflow $id has no connections": (assert) => async function (id) {
                 assert.strictEqual(server.schema.workflowedges.where({ workflowId: String(id) }).models.length, 0);
+            }
+        },
+        {
+            "The editor is read-only": (assert) => async function () {
+                assert.dom('[data-workflow-version-banner]').exists();
+                assert.dom('[data-palette-kind]').doesNotExist();
+                assert.dom('[data-workflow-save]').doesNotExist();
+                assert.dom('[data-workflow-publish]').doesNotExist();
+            }
+        },
+        {
+            "The editor can be edited": (assert) => async function () {
+                assert.dom('[data-workflow-version-banner]').doesNotExist();
+                assert.dom('[data-palette-kind="filter"]').exists();
+                assert.dom('[data-workflow-save]').exists();
+            }
+        },
+        {
+            "The version switcher is hidden": (assert) => async function () {
+                assert.dom('[data-workflow-version-switcher]').doesNotExist();
+            }
+        },
+        {
+            "The version switcher is disabled": (assert) => async function () {
+                assert.dom('[data-workflow-version-failed]').isDisabled();
+            }
+        },
+        {
+            "The version switcher lists the versions $numbers": (assert) => async function (numbers) {
+                await click('[data-workflow-version-switcher] [data-test-dropdown-trigger]');
+                assert.deepEqual(findAll('[data-workflow-version-item]').map(item => item.dataset.workflowVersionItem), numbers.split(', '));
+                await click('[data-workflow-version-switcher] [data-test-dropdown-trigger]');
+            }
+        },
+        {
+            "The workflow URL has the version $number": (assert) => async function (number) {
+                assert.ok(currentURL().includes(`version=${number}`), `URL ${currentURL()} has version ${number}`);
+            }
+        },
+        {
+            "The workflow URL has no version": (assert) => async function () {
+                assert.notOk(currentURL().includes('version='), currentURL());
             }
         },
         {
