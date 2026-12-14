@@ -7,6 +7,22 @@
         @value={{@workflow.name}}
         @data-field="workflow.name"
       />
+      {{#if @workflow.isNew}}
+        <FormFields::FieldRelate
+          @label={{t "views.app.workflow.fields.kind"}}
+          @options={{this.kindOptions}}
+          @selected={{this.selectedKind}}
+          @onchange={{this.changeKind}}
+          @relateType="relate-simple"
+          @searchField="label"
+          @data-field="workflow.kind"
+        />
+      {{else}}
+        <div class="workflow-details__kind" data-field="workflow.kind" data-workflow-kind={{@workflow.kind}}>
+          <span class="workflow-details__kind-label">{{t "views.app.workflow.fields.kind"}}</span>
+          <AppUi::Tag @variant="default">{{this.selectedKind.label}}</AppUi::Tag>
+        </div>
+      {{/if}}
       <FormFields::FieldRelateMulti
         @label={{t "views.app.workflow.fields.scope"}}
         @placeholder={{t "views.app.workflow.editor.scopeEveryProject"}}

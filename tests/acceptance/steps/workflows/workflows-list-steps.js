@@ -47,6 +47,9 @@ export default function (assert) {
 			assert.equal(text(name, 'trigger'), trigger, `Workflow ${name} shows trigger ${trigger}`);
 			assert.equal(text(name, 'runs'), runs, `Workflow ${name} shows ${runs} runs`);
 		})
+		.then('Workflow "$name" shows the kind "$kind"', function (name, kind) {
+			assert.equal(text(name, 'kind'), kind, `Workflow ${name} shows the kind ${kind}`);
+		})
 		.then('Workflow "$name" shows last run "$last"', function (name, last) {
 			assert.equal(text(name, 'last-run'), last, `Workflow ${name} shows last run ${last}`);
 		})

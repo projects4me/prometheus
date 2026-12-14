@@ -87,6 +87,30 @@ Feature: Workflows | edit the flow of a workflow
     And The workflow 1 has the connections issue.created next end
     And User is on the page of workflow 1
 
+  Scenario: A new workflow is created as an integration flow and its kind is read-only afterwards
+
+    Given There is no pre-existing data
+    And default scenario is loaded
+    And User_1 is logged in
+    When User opens app/workflow/create
+    And User enters Sync in the workflow name
+    And User chooses Integration flow as the workflow type
+    And User adds a issue.created step from the palette
+    And User saves the workflow
+    Then The workflow Sync has the kind integration_flow
+    And The workflow type is read-only showing Integration flow
+
+  Scenario: A new workflow is a business workflow unless another type is chosen
+
+    Given There is no pre-existing data
+    And default scenario is loaded
+    And User_1 is logged in
+    When User opens app/workflow/create
+    And User enters Escalate in the workflow name
+    And User adds a issue.created step from the palette
+    And User saves the workflow
+    Then The workflow Escalate has the kind business
+
   Scenario: A workflow without a name is not saved
 
     Given There is no pre-existing data

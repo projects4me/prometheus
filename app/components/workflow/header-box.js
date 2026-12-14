@@ -16,6 +16,41 @@ import { service } from '@ember/service';
 export default class WorkflowHeaderBoxComponent extends Component {
 
     @service intl;
+    @service acl;
+
+    /**
+     * The kinds the user may create: integration flows are for workspace admins (`workspace.update`)
+     *
+     * @property kindOptions
+     * @type Array
+     * @public
+     */
+    get kindOptions() {
+        let kinds = this.acl.checkAccess('workspace.update') ? ['business', 'integration_flow'] : ['business'];
+        return kinds.map(value => ({ value, label: this.intl.t(`views.app.workflow.workflowKinds.${value}`) }));
+    }
+
+    /**
+     * @property selectedKind
+     * @type Object
+     * @public
+     */
+    get selectedKind() {
+        let kind = this.args.workflow?.kind || 'business';
+        return this.kindOptions.find(option => option.value === kind)
+            ?? { value: kind, label: this.intl.t(`views.app.workflow.workflowKinds.${kind}`) };
+    }
+
+    /**
+     * @method changeKind
+     * @param {Object} option
+     */
+    @action
+    changeKind(option) {
+        if (option) {
+            this.args.workflow.kind = option.value;
+        }
+    }
 
     /**
      * The field error of the self-trigger limit; empty when it is a whole number of 0 or more
