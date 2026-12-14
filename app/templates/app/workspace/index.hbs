@@ -131,21 +131,32 @@
               <h3>{{t "views.app.workspace.detail.activities"}}</h3>
             </:header>
             <:body>
-              {{#if this.hasActivities}}
+              {{#if this.hasActivitiesError}}
+                <AppUi::ErrorState @message={{t "views.app.workspace.detail.activitiesLoadFailed"}} @onRetry={{this.retryActivities}} data-test-activities-error />
+              {{else if this.hasActivities}}
                 <AppUi::Timeline @activities={{this.activityGroups}} @dataKey="data" as |key|>
                   {{date-format key "Do MMM. YYYY"}}
                 </AppUi::Timeline>
-                {{#if this.hasMoreActivities}}
-                  <div class="workspace-overview__more" data-test-activities-more>
-                    <button type="button" class="app-ui-button app-ui-button--sm" disabled={{this.isActivitiesLoading}} {{on "click" this.loadMoreActivities}}>{{t "views.app.workspace.detail.loadMore"}}</button>
-                  </div>
-                {{/if}}
               {{else if this.isActivitiesLoading}}
                 <AppUi::Loader />
               {{else}}
                 <AppUi::EmptyState @icon="clock-o" @message={{t "views.app.workspace.detail.noActivities"}} />
               {{/if}}
             </:body>
+            <:bottom>
+              {{#if this.hasActivitiesPages}}
+                <div class="workspace-overview__footer" data-activities-pagination>
+                  <AppUi::Pager
+                    @offset={{this.activitiesOffset}}
+                    @limit={{this.activitiesPageSize}}
+                    @hasMore={{this.hasMoreActivities}}
+                    @count={{this.activitiesCount}}
+                    @disabled={{this.isActivitiesLoading}}
+                    @onPageChange={{this.loadActivities}}
+                  />
+                </div>
+              {{/if}}
+            </:bottom>
           </AppUi::Box>
         </AccessControl>
 
