@@ -13,6 +13,14 @@ function minutesAgo(minutes) {
     return new Date(Date.now() - minutes * 60000).toISOString().slice(0, 19).replace('T', ' ');
 }
 
+/** A Gaia timestamp (UTC) of about a minute ago, clamped to the start of today (local), so it is "Today" at any time of day */
+function recentToday() {
+    let startOfToday = new Date();
+    startOfToday.setHours(0, 0, 0, 0);
+    let date = new Date(Math.max(Date.now() - 60000, startOfToday.getTime()));
+    return date.toISOString().slice(0, 19).replace('T', ' ');
+}
+
 /** A Gaia timestamp (UTC) of yesterday at noon local time, so it is "Yesterday" at any time of day */
 function yesterdayNoon() {
     let date = new Date();
@@ -116,7 +124,7 @@ export const given = function () {
         {
             "The doc has an auto version from a minute ago and a named version from a day ago": (assert, ctx) => async function () {
                 let docId = String(ctx.get('currentDoc').id);
-                server.create('docversion', { docId, kind: 'auto', createdUserName: 'Jane Writer', dateCreated: minutesAgo(1) });
+                server.create('docversion', { docId, kind: 'auto', createdUserName: 'Jane Writer', dateCreated: recentToday() });
                 server.create('docversion', { docId, kind: 'named', name: 'Yesterday draft', createdUserName: 'Jane Writer', dateCreated: yesterdayNoon() });
                 assert.ok(true, 'versions from today and yesterday');
             }
@@ -124,7 +132,7 @@ export const given = function () {
         {
             "The doc has only auto-saved versions": (assert, ctx) => async function () {
                 let docId = String(ctx.get('currentDoc').id);
-                server.create('docversion', { docId, kind: 'auto', dateCreated: minutesAgo(1) });
+                server.create('docversion', { docId, kind: 'auto', dateCreated: recentToday() });
                 assert.ok(true, 'only auto versions');
             }
         },
