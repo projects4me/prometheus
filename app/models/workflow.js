@@ -38,6 +38,26 @@ export default class WorkflowModel extends Model {
     @attr('string', { defaultValue: 'Draft' }) status;
 
     /**
+     * Whether changes made by other workflow runs may start this workflow
+     *
+     * @property allowWorkflowTriggers
+     * @type Boolean
+     * @for Workflow
+     * @public
+     */
+    @attr('boolean', { defaultValue: false }) allowWorkflowTriggers;
+
+    /**
+     * How many times the workflow may start itself again within one chain of runs
+     *
+     * @property selfTriggerLimit
+     * @type Number
+     * @for Workflow
+     * @public
+     */
+    @attr('number', { defaultValue: 0 }) selfTriggerLimit;
+
+    /**
      * The ids of the projects the workflow runs in, as JSON text; empty means every project
      *
      * @property scope

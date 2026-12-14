@@ -64,3 +64,35 @@
     }
   }
 }
+
+.workflow-details {
+  &__settings {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: var(--p4m-space-16);
+    margin-top: var(--p4m-space-16);
+  }
+
+  &__switch {
+    display: flex;
+    align-items: center;
+    gap: var(--p4m-space-8);
+    font-size: var(--p4m-font-size-small);
+    font-weight: var(--p4m-font-weight-medium);
+    color: var(--p4m-color-text);
+  }
+
+  &__info {
+    display: inline-flex;
+    padding: 0;
+    color: var(--p4m-color-text-muted);
+    background: none;
+    border: 0;
+    cursor: help;
+  }
+
+  &__limit {
+    min-width: 12rem;
+  }
+}
