@@ -302,12 +302,12 @@ export default function (assert) {
         .then(
             'The Workspace Milestones box shows "$name" once, "$spans", dates and $done done of $total issues',
             async function (name, spans, done, total) {
-                let rows = [...document.querySelectorAll('.workspace-milestones [data-test-workspace-milestone]')].filter((row) => row.querySelector('[data-test-milestone-name]').textContent.trim() === name);
+                let rows = [...document.querySelectorAll('.workspace-milestones [data-test-workspace-milestone]')].filter((row) => row.querySelector('[data-milestone="details"]').textContent.replace(/\s+/g, ' ').trim().startsWith(`${name} -`));
                 assert.equal(rows.length, 1, 'The name is listed once');
-                assert.ok(rows[0].querySelector('[data-test-milestone-spans]').textContent.includes(spans), 'It spans the projects');
-                assert.ok(rows[0].querySelector('[data-test-milestone-status]').textContent.includes('In Progress'), 'The status label is shown');
-                assert.ok(rows[0].querySelector('[data-test-milestone-dates]').textContent.includes('2026'), 'The date range is shown');
-                assert.ok(rows[0].querySelector('[data-test-milestone-issues]').textContent.includes(`${done}/${total}`), 'The done and total issues are shown');
+                assert.ok(rows[0].querySelector('[data-milestone="projects"]').textContent.includes(spans), 'It spans the projects');
+                assert.ok(rows[0].querySelector('.project-milestone__status').textContent.includes('In Progress'), 'The status label is shown');
+                assert.ok(rows[0].querySelector('[data-milestone="dates"]').textContent.includes('2026'), 'The date range is shown');
+                assert.ok(rows[0].querySelector('[data-milestone="issues"]').textContent.includes(`${done}/${total}`), 'The done and total issues are shown');
             }
         )
         .then(

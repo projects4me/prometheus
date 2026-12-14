@@ -203,31 +203,20 @@
 
         {{!-- The open milestones of the workspace, grouped by name across its projects --}}
         <AccessControl @aclContext="workspace.read">
-          <AppUi::Box @variant="success" class="workspace-milestones">
+          <AppUi::Box @variant="primary" @noPadding={{true}} class="workspace-milestones project-milestones-section" data-test-milestones-box>
             <:header>
               <h3>{{t "views.app.workspace.detail.milestones"}}</h3>
             </:header>
             <:body>
-              {{#each this.milestones as |milestone|}}
-                <div class="workspace-overview__milestone" data-milestone-id={{milestone.id}} data-test-workspace-milestone>
-                  <div data-milestone-status={{milestone.status}}>
-                    <span class="workspace-overview__muted" data-test-milestone-status>{{t (concat "views.app.milestone.lists.status." milestone.status)}}</span>
-                    <strong class="workspace-overview__milestone-name" data-test-milestone-name>{{milestone.name}}</strong>
-                    <span class="workspace-overview__muted" data-test-milestone-spans>{{t "views.app.workspace.detail.spansProjects" count=milestone.projectCount}}</span>
-                    <div class="workspace-overview__progress">
-                      <div class="workspace-overview__progress-bar" style={{progress-width milestone.progress}}></div>
-                    </div>
-                    <span class="workspace-overview__milestone-meta">
-                      <span data-test-milestone-dates>{{date-format milestone.startDate 'Do MMM. YYYY'}} - {{date-format milestone.endDate 'Do MMM. YYYY'}}</span>
-                      <span data-test-milestone-issues>({{milestone.doneIssueCount}}/{{milestone.issueCount}} {{t "global.module.plural.issue"}})</span>
-                    </span>
-                  </div>
-                </div>
-                {{else}}
-                {{#unless this.isMilestonesLoading}}
-                  <AppUi::EmptyState @icon="flag" @message={{t "views.app.workspace.detail.noMilestones"}} />
-                {{/unless}}
-              {{/each}}
+              {{#if this.hasMilestonesError}}
+                <AppUi::ErrorState @message={{t "components.quickList.error"}} @onRetry={{this.retryMilestones}} data-test-milestones-error />
+              {{else if this.milestones.length}}
+                {{#each this.milestones as |milestone|}}
+                  <Project::Milestones @milestone={{milestone}} data-test-workspace-milestone />
+                {{/each}}
+              {{else if (not this.isMilestonesLoading)}}
+                <AppUi::EmptyState @icon="flag" @message={{t "views.app.workspace.detail.noMilestones"}} />
+              {{/if}}
             </:body>
             <:bottom>
               {{#if this.hasMilestonesPages}}

@@ -7,17 +7,30 @@
   ...attributes
 >
   <div class="project-milestone__head">
-    {{! prettier-ignore }}
-    <LinkTo
-      @route="app.project.issue.index"
-      @model={{@projectShortcode}}
-      @query={{hash
-        query=(concat "((issuemilestone.name : " @milestone.name "))")
-      }}
-      class="project-milestone__name"
-      title="{{t (concat 'views.app.milestone.lists.type.' @milestone.milestoneType)}} {{@milestone.name}}"
-      data-milestone="details"
-    >{{@milestone.name}} - {{this.totalIssues}} {{t "global.module.plural.issue"}}</LinkTo>
+    {{#if @projectShortcode}}
+      {{! prettier-ignore }}
+      <LinkTo
+        @route="app.project.issue.index"
+        @model={{@projectShortcode}}
+        @query={{hash
+          query=(concat "((issuemilestone.name : " @milestone.name "))")
+        }}
+        class="project-milestone__name"
+        title="{{t (concat 'views.app.milestone.lists.type.' @milestone.milestoneType)}} {{@milestone.name}}"
+        data-milestone="details"
+      >{{@milestone.name}} - {{this.totalIssues}} {{t "global.module.plural.issue"}}</LinkTo>
+    {{else}}
+      <span
+        class="project-milestone__name"
+        title="{{t
+          (concat 'views.app.milestone.lists.type.' @milestone.milestoneType)
+        }} {{@milestone.name}}"
+        data-milestone="details"
+      >{{@milestone.name}}
+        -
+        {{this.totalIssues}}
+        {{t "global.module.plural.issue"}}</span>
+    {{/if}}
     <span class="project-milestone__status">{{t
         (concat "views.app.milestone.lists.status." @milestone.status)
       }}</span>
@@ -25,16 +38,18 @@
       class="project-milestone__percent"
       data-milestone="progress"
     >{{this.progress}}%</span>
-    <AppUi::Button
-      @variant="ghost"
-      @iconOnly={{true}}
-      @icon="pencil"
-      aria-label={{t "global.form.edit"}}
-      {{tooltip (t "global.form.edit")}}
-      @onClick={{fn @editMilestone @milestone}}
-      @eventRequired={{true}}
-      data-milestone-action="edit"
-    />
+    {{#if @editMilestone}}
+      <AppUi::Button
+        @variant="ghost"
+        @iconOnly={{true}}
+        @icon="pencil"
+        aria-label={{t "global.form.edit"}}
+        {{tooltip (t "global.form.edit")}}
+        @onClick={{fn @editMilestone @milestone}}
+        @eventRequired={{true}}
+        data-milestone-action="edit"
+      />
+    {{/if}}
   </div>
   <AppUi::StatTile::Progress
     @value={{this.progress}}
@@ -58,7 +73,13 @@
       }}
       -
       {{date-format @milestone.endDate "Do MMM. YYYY"}}</span>
-    <span>({{this.closedIssues}}/{{this.totalIssues}}
+    {{#if @milestone.projectCount}}
+      <span data-milestone="projects">{{t
+          "views.app.workspace.detail.spansProjects"
+          count=@milestone.projectCount
+        }}</span>
+    {{/if}}
+    <span data-milestone="issues">({{this.closedIssues}}/{{this.totalIssues}}
       {{t "global.module.plural.issue"}})</span>
   </div>
 </div>

@@ -95,11 +95,28 @@ export default class WorkspaceIndexController extends AppController {
      */
     get columns() {
         return [
-            { key: 'name', label: this.intl.t('views.app.workspace.detail.projectColumn') },
-            { key: 'openIssueCount', label: this.intl.t('views.app.workspace.detail.openIssues'), sortable: true, sortKey: 'Project.openIssueCount' },
-            { key: 'activeMilestoneName', label: this.intl.t('views.app.workspace.detail.activeMilestone') },
-            { key: 'repository', label: this.intl.t('views.app.workspace.detail.repository') },
-            { key: 'manager', label: this.intl.t('views.app.workspace.detail.projectManager') }
+            {
+                key: 'name',
+                label: this.intl.t('views.app.workspace.detail.projectColumn'),
+            },
+            {
+                key: 'openIssueCount',
+                label: this.intl.t('views.app.workspace.detail.openIssues'),
+                sortable: true,
+                sortKey: 'Project.openIssueCount',
+            },
+            {
+                key: 'activeMilestoneName',
+                label: this.intl.t('views.app.workspace.detail.activeMilestone'),
+            },
+            {
+                key: 'repository',
+                label: this.intl.t('views.app.workspace.detail.repository'),
+            },
+            {
+                key: 'manager',
+                label: this.intl.t('views.app.workspace.detail.projectManager'),
+            },
         ];
     }
 
@@ -163,7 +180,11 @@ export default class WorkspaceIndexController extends AppController {
      */
     get workspaceRepositoryCount() {
         let workspace = this.model?.workspace;
-        return Math.max(0, (workspace?.repositoryCount || 0) - (workspace?.projectRepositoryCount || 0));
+        return Math.max(
+            0,
+            (workspace?.repositoryCount || 0) -
+                (workspace?.projectRepositoryCount || 0),
+        );
     }
 
     /**
@@ -235,7 +256,7 @@ export default class WorkspaceIndexController extends AppController {
                 query: `((Workspacemember.workspaceId : ${workspace.id}))`,
                 rels: 'user',
                 limit: this.membersPageSize,
-                page: Math.floor(offset / this.membersPageSize) + 1
+                page: Math.floor(offset / this.membersPageSize) + 1,
             });
             let users = await Promise.all(rows.map((row) => row.user));
             if (isDestroying(this) || isDestroyed(this)) {
@@ -415,9 +436,14 @@ export default class WorkspaceIndexController extends AppController {
                 sort: 'Activity.dateCreated',
                 order: 'DESC',
                 limit: this.activitiesPageSize,
-                page: Math.floor(offset / this.activitiesPageSize) + 1
+                page: Math.floor(offset / this.activitiesPageSize) + 1,
             });
-            if (isDestroying(this) || isDestroyed(this) || this.model?.workspace !== workspace || token !== this.activitiesRequest) {
+            if (
+                isDestroying(this) ||
+                isDestroyed(this) ||
+                this.model?.workspace !== workspace ||
+                token !== this.activitiesRequest
+            ) {
                 // the controller moved to another workspace, or a newer load started, while this page was loading
                 return;
             }
@@ -425,14 +451,26 @@ export default class WorkspaceIndexController extends AppController {
             this.activityGroups = this.groupActivities(activities);
             this.activitiesCount = activities.length;
             this.activitiesOffset = offset;
-            this.hasMoreActivities = rows.meta?.links ? Boolean(rows.meta.links.next) : rows.length >= this.activitiesPageSize;
+            this.hasMoreActivities = rows.meta?.links
+                ? Boolean(rows.meta.links.next)
+                : rows.length >= this.activitiesPageSize;
         } catch (error) {
-            if (!isDestroying(this) && !isDestroyed(this) && this.model?.workspace === workspace && token === this.activitiesRequest) {
+            if (
+                !isDestroying(this) &&
+                !isDestroyed(this) &&
+                this.model?.workspace === workspace &&
+                token === this.activitiesRequest
+            ) {
                 this.hasActivitiesError = true;
             }
             this.errorManager.handleLoadError(error, { moduleName: 'workspace' });
         } finally {
-            if (!isDestroying(this) && !isDestroyed(this) && this.model?.workspace === workspace && token === this.activitiesRequest) {
+            if (
+                !isDestroying(this) &&
+                !isDestroyed(this) &&
+                this.model?.workspace === workspace &&
+                token === this.activitiesRequest
+            ) {
                 this.isActivitiesLoading = false;
             }
         }
@@ -471,6 +509,43 @@ export default class WorkspaceIndexController extends AppController {
     @tracked isMilestonesLoading = false;
 
     /**
+     * Whether the latest page of milestones failed to load, for the retry state
+     *
+     * @property hasMilestonesError
+     * @type Boolean
+     */
+    @tracked hasMilestonesError = false;
+
+    /**
+     * The offset of the page the last milestones load asked for, which a retry reloads
+     *
+     * @property pendingMilestonesOffset
+     * @type Number
+     * @private
+     */
+    pendingMilestonesOffset = 0;
+
+    /**
+     * Sequence number of the latest milestones request; older responses are ignored.
+     *
+     * @property milestonesRequest
+     * @type Number
+     * @private
+     */
+    milestonesRequest = 0;
+
+    /**
+     * Loads the milestones page again, the retry of a failed load
+     *
+     * @method retryMilestones
+     * @return {Promise}
+     */
+    @action
+    retryMilestones() {
+        return this.loadMilestones(this.pendingMilestonesOffset);
+    }
+
+    /**
      * The number of milestones per page
      *
      * @property milestonesPageSize
@@ -502,23 +577,42 @@ export default class WorkspaceIndexController extends AppController {
         if (!workspace) {
             return;
         }
+        let token = ++this.milestonesRequest;
         this.isMilestonesLoading = true;
+        this.hasMilestonesError = false;
+        this.pendingMilestonesOffset = offset;
         try {
             let rows = await this.store.query('workspacemilestone', {
                 query: `((Workspacemilestone.workspaceId : ${workspace.id}))`,
                 limit: this.milestonesPageSize,
-                page: Math.floor(offset / this.milestonesPageSize) + 1
+                page: Math.floor(offset / this.milestonesPageSize) + 1,
             });
-            if (isDestroying(this) || isDestroyed(this) || this.model?.workspace !== workspace) {
+            if (
+                isDestroying(this) ||
+                isDestroyed(this) ||
+                this.model?.workspace !== workspace ||
+                token !== this.milestonesRequest
+            ) {
                 return;
             }
             this.milestones = rows.slice();
             this.milestonesOffset = offset;
             this.hasMoreMilestones = rows.length >= this.milestonesPageSize;
         } catch (error) {
+            if (
+                !isDestroying(this) &&
+                !isDestroyed(this) &&
+                token === this.milestonesRequest
+            ) {
+                this.hasMilestonesError = true;
+            }
             this.errorManager.handleLoadError(error, { moduleName: 'workspace' });
         } finally {
-            if (!isDestroying(this) && !isDestroyed(this)) {
+            if (
+                !isDestroying(this) &&
+                !isDestroyed(this) &&
+                token === this.milestonesRequest
+            ) {
                 this.isMilestonesLoading = false;
             }
         }
