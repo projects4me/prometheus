@@ -1,0 +1,18 @@
+// Mapping list (app/components/workflow/mapping-list.hbs): rows of a block's controls with remove and add.
+
+.workflow-mapping-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--p4m-space-10);
+}
+
+.workflow-mapping-list__row {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--p4m-space-10);
+}
+
+.workflow-mapping-list__value {
+  flex: 1 1 auto;
+  min-width: 0;
+}

@@ -1,0 +1,11 @@
+<div class="workflow-mapping-list" data-mapping-list={{@name}}>
+  {{#each this.entries key="index" as |entry|}}
+    <div class="workflow-mapping-list__row" data-mapping-row={{entry.index}}>
+      <div class="workflow-mapping-list__value">
+        {{yield entry.row (fn this.set entry.index)}}
+      </div>
+      <AppUi::Button @variant="ghost" @size="sm" @iconOnly={{true}} @icon="times" disabled={{@locked}} title={{@removeLabel}} aria-label={{@removeLabel}} data-remove-row @onClick={{fn this.remove entry.index}} />
+    </div>
+  {{/each}}
+  <AppUi::DottedAddButton @title={{@addLabel}} @data-add="mapping-row" @onClick={{this.add}} />
+</div>

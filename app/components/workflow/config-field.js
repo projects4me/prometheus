@@ -5,7 +5,7 @@
 import Component from '@glimmer/component';
 import { action } from '@ember/object';
 import { service } from '@ember/service';
-import { JOIN_MODES, MIN_JOIN_COUNT, expressionOf, isDuration } from 'prometheus/utils/workflow/node-config';
+import { ESCALATIONS, JOIN_MODES, MIN_JOIN_COUNT, expressionOf, isDuration, recordFieldOptions } from 'prometheus/utils/workflow/node-config';
 
 /**
  * The text-like setting types; they take expressions such as `{issue.subject}` inserted from the payload picker
@@ -120,7 +120,7 @@ export default class ConfigFieldComponent extends Component {
      * @public
      */
     get labelKey() {
-        return `views.app.workflow.config.${this.args.field.name}`;
+        return `views.app.workflow.config.${this.args.field.label ?? this.args.field.name}`;
     }
 
     /**
@@ -165,6 +165,98 @@ export default class ConfigFieldComponent extends Component {
      */
     get minNumber() {
         return MIN_JOIN_COUNT;
+    }
+
+    /**
+     * The record fields a user task can ask for, as select options
+     *
+     * @property recordFields
+     * @type Array
+     * @public
+     */
+    get recordFields() {
+        return recordFieldOptions(this.args.payloadFields);
+    }
+
+    /**
+     * The options of a user task's When late switch
+     *
+     * @property escalationOptions
+     * @type Array
+     * @public
+     */
+    get escalationOptions() {
+        return ESCALATIONS.map(value => ({ value, label: this.intl.t(`views.app.workflow.config.escalation_${value}`) }));
+    }
+
+    /**
+     * The users as labels, for a list of users
+     *
+     * @property userLabels
+     * @type Array
+     * @public
+     */
+    get userLabels() {
+        return (this.args.users ?? []).map(user => user.label);
+    }
+
+    /**
+     * The labels of the users in the list setting
+     *
+     * @property selectedUserLabels
+     * @type Array
+     * @public
+     */
+    get selectedUserLabels() {
+        let ids = (Array.isArray(this.args.value) ? this.args.value : []).map(String);
+        return (this.args.users ?? []).filter(user => ids.includes(String(user.value))).map(user => user.label);
+    }
+
+    /**
+     * Sets the list of users from the picked labels
+     *
+     * @method pickUsers
+     * @param {Array} labels
+     * @public
+     */
+    @action pickUsers(labels) {
+        let users = this.args.users ?? [];
+        let known = users.map(user => String(user.value));
+        let kept = (Array.isArray(this.args.value) ? this.args.value : []).map(String).filter(id => !known.includes(id));
+        let picked = users.filter(user => (labels ?? []).includes(user.label));
+        this.change([...kept, ...picked.map(user => String(user.value))]);
+    }
+
+    /**
+     * The option of a record field for a form row
+     *
+     * @method fieldOption
+     * @param {String} name
+     * @return {Object}
+     * @public
+     */
+    @action fieldOption(name) {
+        return this.recordFields.find(option => option.value === name) ?? (name ? { label: name, value: name } : null);
+    }
+
+    /**
+     * @method pickRowField
+     * @param {Function} set the row's setter
+     * @param {Object} option the picked record field
+     * @public
+     */
+    @action pickRowField(set, option) {
+        set('field', option?.value ?? '');
+    }
+
+    /**
+     * @method toggleRowRequired
+     * @param {Function} set the row's setter
+     * @param {Event} event
+     * @public
+     */
+    @action toggleRowRequired(set, event) {
+        set('required', event.target.checked);
     }
 
     /**

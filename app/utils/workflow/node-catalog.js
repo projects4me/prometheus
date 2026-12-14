@@ -86,7 +86,8 @@ const KINDS = {
     },
     actor: {
         run_agent: ['done', 'needs_input', 'blocked', 'failed', 'limit'],
-        ask_user: ['replied', 'reassigned']
+        ask_user: ['replied', 'reassigned'],
+        user_task: ['done']
     },
     timer: {
         delay: ['done'],
@@ -145,7 +146,7 @@ export function portsOf(category, kind, config = {}) {
     let caseKeys = cases.map(entry => entry?.key).filter(key => typeof key === 'string' && key !== '');
     let ports = [...caseKeys, ...(KINDS[category]?.[kind] ?? [])];
     let conditional = CONDITIONAL_PORTS[`${category}.${kind}`];
-    if (conditional && isSetting(config?.[conditional.setting])) {
+    if (conditional && isSetting(config?.[conditional.setting]) && matchesRequired(conditional.requires, config)) {
         ports.push(conditional.port);
     }
     return [...new Set(ports)];
@@ -159,8 +160,23 @@ export function portsOf(category, kind, config = {}) {
  * @public
  */
 const CONDITIONAL_PORTS = {
-    'actor.ask_user': { port: 'timeout', setting: 'deadline' }
+    'actor.ask_user': { port: 'timeout', setting: 'deadline' },
+    'actor.user_task': { port: 'timeout', setting: 'deadline', requires: { escalation: 'timeout' } }
 };
+
+/**
+ * Whether the config holds every value a conditional port also requires, such as escalation `timeout`;
+ * an unset value counts as the required one, because a deadline without a choice means `timeout`
+ *
+ * @method matchesRequired
+ * @param {Object} requires setting name => required value, if any
+ * @param {Object} config
+ * @return {Boolean}
+ * @private
+ */
+function matchesRequired(requires, config) {
+    return Object.entries(requires ?? {}).every(([name, value]) => (config?.[name] ?? value) === value);
+}
 
 /**
  * The error ports a step can catch its own failure on, in the order the node draws them
