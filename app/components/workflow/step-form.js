@@ -5,8 +5,18 @@
 import Component from '@glimmer/component';
 import { action } from '@ember/object';
 import { tracked } from '@glimmer/tracking';
-import { buildConfig, configFields, isBranchCount, isDuration } from 'prometheus/utils/workflow/node-config';
-import { conditionalPort, portsOf } from 'prometheus/utils/workflow/node-catalog';
+import { RETRY_KEYS, buildConfig, configFields, isBranchCount, isDuration, isPositiveWhole } from 'prometheus/utils/workflow/node-config';
+import {
+    COMPENSATE_PORT,
+    ERROR_PORTS,
+    conditionalPort,
+    isErrorPort,
+    portLabelKey,
+    portsOf,
+    sortOptionalPorts,
+    supportsCompensation,
+    supportsErrorPorts
+} from 'prometheus/utils/workflow/node-catalog';
 import { fillAgentDefaults, modelChoice } from 'prometheus/utils/workflow/agent-defaults';
 import { service } from '@ember/service';
 
@@ -23,7 +33,7 @@ import { service } from '@ember/service';
  * @argument {Array} users the user options, as [{ label, value }]
  * @argument {Array} agents the Agent records
  * @argument {Boolean} locked whether the steps can't be changed
- * @argument {Function} onApply called with (node, name, config); returns the port that refuses the apply, if any
+ * @argument {Function} onApply called with (node, name, config, optionalPorts); returns the port that refuses the apply, if any
  * @argument {Function} onRemove called with (node)
  */
 export default class StepFormComponent extends Component {
@@ -53,6 +63,42 @@ export default class StepFormComponent extends Component {
     @tracked config = JSON.parse(JSON.stringify(this.args.node?.config ?? {}));
 
     /**
+     * The error and compensate ports the draft keeps
+     *
+     * @property optionalPorts
+     * @type Array
+     * @public
+     */
+    @tracked optionalPorts = [...(this.args.node?.optionalPorts ?? [])];
+
+    /**
+     * The retries section of the form: a single closed accordion section
+     *
+     * @property retrySections
+     * @type Object
+     * @public
+     */
+    retrySections = { retries: true };
+
+    /**
+     * The retry settings in drawing order
+     *
+     * @property retryFields
+     * @type Array
+     * @public
+     */
+    retryFields = RETRY_KEYS;
+
+    /**
+     * @property retryDraft
+     * @type Object
+     * @public
+     */
+    get retryDraft() {
+        return this.config.retry ?? {};
+    }
+
+    /**
      * The field errors the last Apply found, by setting name
      *
      * @property fieldErrors
@@ -71,6 +117,73 @@ export default class StepFormComponent extends Component {
     get fields() {
         let { category, kind } = this.args.node ?? {};
         return configFields(category, kind).filter(({ name }) => category !== 'flow' || kind !== 'join' || name !== 'count' || this.config.mode === 'n');
+    }
+
+    /**
+     * Whether the step can catch failures on error ports and override its retries
+     *
+     * @property hasErrorPorts
+     * @type Boolean
+     * @public
+     */
+    get hasErrorPorts() {
+        let { category, kind } = this.args.node ?? {};
+        return supportsErrorPorts(category, kind);
+    }
+
+    /**
+     * Whether the step can be undone
+     *
+     * @property canUndo
+     * @type Boolean
+     * @public
+     */
+    get canUndo() {
+        let { category, kind } = this.args.node ?? {};
+        return supportsCompensation(category, kind);
+    }
+
+    /**
+     * @property undoOn
+     * @type Boolean
+     * @public
+     */
+    get undoOn() {
+        return this.optionalPorts.includes(COMPENSATE_PORT);
+    }
+
+    /**
+     * The labels of the error outputs the draft offers
+     *
+     * @property errorOptions
+     * @type Array
+     * @public
+     */
+    get errorOptions() {
+        return ERROR_PORTS.map(port => this.intl.t(portLabelKey(port)));
+    }
+
+    /**
+     * The labels of the error outputs the draft has chosen
+     *
+     * @property selectedErrors
+     * @type Array
+     * @public
+     */
+    get selectedErrors() {
+        return this.optionalPorts.filter(isErrorPort).map(port => this.intl.t(portLabelKey(port)));
+    }
+
+    /**
+     * The retries accordion's header: "Default", or the attempts the draft sets
+     *
+     * @property retrySummary
+     * @type String
+     * @public
+     */
+    get retrySummary() {
+        let attempts = String(this.config.retry?.maxAttempts ?? '').trim();
+        return attempts === '' ? this.intl.t('views.app.workflow.retry.default') : this.intl.t('views.app.workflow.retry.attempts', { count: attempts });
     }
 
     /**
@@ -131,6 +244,67 @@ export default class StepFormComponent extends Component {
     }
 
     /**
+     * Sets the error outputs of the draft from the picked labels
+     *
+     * @method changeErrors
+     * @param {Array} labels
+     * @public
+     */
+    @action changeErrors(labels) {
+        if (this.args.locked) {
+            return;
+        }
+        let options = this.errorOptions;
+        let ports = ERROR_PORTS.filter((port, index) => (labels ?? []).includes(options[index]));
+        this.optionalPorts = sortOptionalPorts([...ports, ...this.optionalPorts.filter(port => !isErrorPort(port))]);
+        this.fieldErrors = { ...this.fieldErrors, errorOutputs: undefined };
+    }
+
+    /**
+     * Turns the undo path of the step on or off in the draft
+     *
+     * @method changeUndo
+     * @param {Event} event
+     * @public
+     */
+    @action changeUndo(event) {
+        let rest = this.optionalPorts.filter(port => port !== COMPENSATE_PORT);
+        this.optionalPorts = sortOptionalPorts(event.target.checked ? [...rest, COMPENSATE_PORT] : rest);
+        this.fieldErrors = { ...this.fieldErrors, undo: undefined };
+    }
+
+    /**
+     * Sets one retry setting of the draft
+     *
+     * @method changeRetry
+     * @param {String} key
+     * @param {Event} event
+     * @public
+     */
+    @action changeRetry(key, event) {
+        this.config = { ...this.config, retry: { ...this.config.retry, [key]: event.target.value } };
+        this.fieldErrors = { ...this.fieldErrors, [`retry.${key}`]: undefined };
+    }
+
+    /**
+     * The format errors of the draft's retry settings, by `retry.<key>`
+     *
+     * @method retryErrors
+     * @return {Object}
+     * @private
+     */
+    retryErrors() {
+        let errors = {};
+        RETRY_KEYS.forEach(key => {
+            let value = String(this.config.retry?.[key] ?? '').trim();
+            if (value !== '' && !isPositiveWhole(value)) {
+                errors[`retry.${key}`] = this.intl.t('views.app.workflow.retry.invalid');
+            }
+        });
+        return errors;
+    }
+
+    /**
      * The format errors of the draft's duration settings, by setting name
      *
      * @method durationErrors
@@ -152,6 +326,19 @@ export default class StepFormComponent extends Component {
     }
 
     /**
+     * The label of a port: the optional ports have one, every other port shows its name
+     *
+     * @method portLabel
+     * @param {String} port
+     * @return {String}
+     * @public
+     */
+    portLabel(port) {
+        let key = portLabelKey(port);
+        return key ? this.intl.t(key) : port;
+    }
+
+    /**
      * @method agentOf
      * @param {String} id
      * @return {Agent} the Agent record with the id; nothing for an expression or an unknown id
@@ -169,15 +356,23 @@ export default class StepFormComponent extends Component {
      */
     @action apply() {
         let { node } = this.args;
-        let errors = this.durationErrors();
+        let errors = { ...this.durationErrors(), ...(this.hasErrorPorts ? this.retryErrors() : {}) };
         if (Object.keys(errors).length) {
             this.fieldErrors = errors;
             return;
         }
-        let refused = this.args.onApply(node, this.name.trim(), buildConfig(node.category, node.kind, this.config));
+        let ports = this.optionalPorts.filter(port => (node.optionalPorts ?? []).includes(port) || (isErrorPort(port) ? this.hasErrorPorts : this.canUndo));
+        let refused = this.args.onApply(node, this.name.trim(), buildConfig(node.category, node.kind, this.config), ports);
         let conditional = conditionalPort(node.category, node.kind);
-        this.fieldErrors = refused && conditional
-            ? { [conditional.setting]: this.intl.t('views.app.workflow.config.removeEdgeFirst', { port: refused }) }
-            : {};
+        let message = refused ? this.intl.t('views.app.workflow.config.removeEdgeFirst', { port: this.portLabel(refused) }) : '';
+        if (!refused) {
+            this.fieldErrors = {};
+        } else if (isErrorPort(refused)) {
+            this.fieldErrors = { errorOutputs: message };
+        } else if (refused === COMPENSATE_PORT) {
+            this.fieldErrors = { undo: message };
+        } else {
+            this.fieldErrors = conditional ? { [conditional.setting]: message } : {};
+        }
     }
 }

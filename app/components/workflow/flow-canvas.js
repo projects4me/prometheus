@@ -4,11 +4,12 @@
 
 import Component from '@glimmer/component';
 import { action } from '@ember/object';
+import { service } from '@ember/service';
 import { htmlSafe } from '@ember/template';
 import { tracked } from '@glimmer/tracking';
 import Viewport from 'prometheus/utils/workflow/viewport';
 import { HEADER_HEIGHT, NODE_WIDTH, bounds, edgePath, inputPoint, outputPoint } from 'prometheus/utils/workflow/node-geometry';
-import { NODE_DRAG_TYPE } from 'prometheus/utils/workflow/node-catalog';
+import { COMPENSATE_PORT, NODE_DRAG_TYPE, isErrorPort, portLabelKey } from 'prometheus/utils/workflow/node-catalog';
 
 /**
  * How far the pointer moves before a press counts as a drag
@@ -39,6 +40,8 @@ const ZOOM_STEP = 1.2;
  * @extends Glimmer.Component
  */
 export default class WorkflowFlowCanvasComponent extends Component {
+    @service intl;
+
     /**
      * @property viewport
      * @type Viewport
@@ -108,9 +111,15 @@ export default class WorkflowFlowCanvasComponent extends Component {
     get edgeViews() {
         return (this.args.graph?.edges ?? []).map(edge => {
             let index = Math.max(edge.from.ports.indexOf(edge.port), 0);
+            let start = outputPoint(edge.from, index);
+            let labelKey = portLabelKey(edge.port);
             return {
                 edge,
-                path: edgePath(outputPoint(edge.from, index), inputPoint(edge.to)),
+                kind: isErrorPort(edge.port) ? 'error' : edge.port === COMPENSATE_PORT ? 'undo' : '',
+                label: labelKey ? this.intl.t(labelKey) : '',
+                labelX: start.x + 6,
+                labelY: start.y - 6,
+                path: edgePath(start, inputPoint(edge.to)),
                 selected: edge === this.selectedEdge,
                 invalid: edge.errors.length > 0,
                 taken: !!this.args.trace?.tookEdge(edge)

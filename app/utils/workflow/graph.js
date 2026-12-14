@@ -3,7 +3,7 @@
  */
 
 import { tracked } from '@glimmer/tracking';
-import { allowsFanOut, conditionalPort, hasInput, portsOf } from './node-catalog';
+import { allowsFanOut, conditionalPort, hasInput, isOptionalPort, portsOf, sortOptionalPorts } from './node-catalog';
 
 let nextKey = 0;
 
@@ -93,6 +93,16 @@ export class GraphNode {
     @tracked y = 0;
 
     /**
+     * The error and compensate ports the user added. Gaia knows them from their edges, so they are editor state:
+     * one with no edge is gone after a reload.
+     *
+     * @property optionalPorts
+     * @type Array
+     * @public
+     */
+    @tracked optionalPorts = [];
+
+    /**
      * The messages of the last save that failed, empty when it saved
      *
      * @property errors
@@ -106,12 +116,15 @@ export class GraphNode {
     }
 
     /**
+     * The ports the kind and its config give, then the error ports and the compensate port added to the step
+     *
      * @property ports
      * @type Array
      * @public
      */
     get ports() {
-        return portsOf(this.category, this.kind, this.config);
+        let base = portsOf(this.category, this.kind, this.config);
+        return [...base, ...sortOptionalPorts(this.optionalPorts).filter(port => !base.includes(port))];
     }
 
     /**
@@ -252,6 +265,12 @@ export default class WorkflowGraph {
             y: Number(record.positionY) || 0
         }));
         let byId = new Map(graph.nodes.map(node => [String(node.record.id), node]));
+        edgeRecords.forEach(record => {
+            let node = byId.get(String(record.fromNodeId));
+            if (node && isOptionalPort(record.fromPort) && !node.optionalPorts.includes(record.fromPort)) {
+                node.optionalPorts = [...node.optionalPorts, record.fromPort];
+            }
+        });
         graph.edges = edgeRecords
             .filter(record => byId.has(String(record.fromNodeId)) && byId.has(String(record.toNodeId)))
             .map(record => new GraphEdge({
@@ -330,11 +349,13 @@ export default class WorkflowGraph {
      * @param {GraphNode} node
      * @param {String} name
      * @param {Object} config
+     * @param {Array} optionalPorts the error and compensate ports the step keeps
      * @public
      */
-    updateNode(node, name, config) {
+    updateNode(node, name, config, optionalPorts = node.optionalPorts) {
         node.name = name ?? '';
         node.config = config ?? {};
+        node.optionalPorts = sortOptionalPorts(optionalPorts);
         node.errors = [];
         let ports = node.ports;
         this.edges.filter(edge => edge.from === node && !ports.includes(edge.port)).forEach(edge => this.removeEdge(edge));
@@ -347,10 +368,15 @@ export default class WorkflowGraph {
      * @method refusedPort
      * @param {GraphNode} node
      * @param {Object} config
+     * @param {Array} optionalPorts the error and compensate ports the draft keeps
      * @return {String} the port, or undefined
      * @public
      */
-    refusedPort(node, config) {
+    refusedPort(node, config, optionalPorts = node.optionalPorts) {
+        let dropped = this.edges.find(edge => edge.from === node && isOptionalPort(edge.port) && !optionalPorts.includes(edge.port));
+        if (dropped) {
+            return dropped.port;
+        }
         let conditional = conditionalPort(node.category, node.kind);
         if (!conditional || portsOf(node.category, node.kind, config).includes(conditional.port)) {
             return undefined;

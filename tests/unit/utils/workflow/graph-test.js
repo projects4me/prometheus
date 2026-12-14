@@ -1,6 +1,6 @@
 import { module, test } from 'qunit';
 import WorkflowGraph from 'prometheus/utils/workflow/graph';
-import { portsOf, kindLabelKey, kindsOf } from 'prometheus/utils/workflow/node-catalog';
+import { portsOf, kindLabelKey, kindsOf, portLabelKey, supportsCompensation, supportsErrorPorts } from 'prometheus/utils/workflow/node-catalog';
 import Viewport from 'prometheus/utils/workflow/viewport';
 import { bounds, inputPoint, nodeHeight, outputPoint } from 'prometheus/utils/workflow/node-geometry';
 
@@ -145,5 +145,55 @@ module('Unit | Utility | workflow flow steps', function () {
     graph.connect(join, 'done', b);
     assert.strictEqual(graph.edges.length, 1);
     assert.strictEqual(graph.edges[0].to, b);
+  });
+});
+
+module('Unit | Utility | workflow error ports and undo', function () {
+  test('only actor and action steps that do work offer error ports; only actions offer undo', function (assert) {
+    assert.true(supportsErrorPorts('actor', 'run_agent'));
+    assert.true(supportsErrorPorts('action', 'notify'));
+    assert.false(supportsErrorPorts('action', 'end'));
+    assert.false(supportsErrorPorts('condition', 'filter'));
+    assert.false(supportsErrorPorts('timer', 'delay'));
+    assert.true(supportsCompensation('action', 'assign'));
+    assert.false(supportsCompensation('actor', 'run_agent'));
+  });
+
+  test('a step draws its added error ports in catalog order, then compensate, after its own ports', function (assert) {
+    let graph = new WorkflowGraph();
+    let node = graph.addNode('action', 'notify', 0, 0);
+    graph.updateNode(node, '', {}, ['compensate', 'error:timeout', 'error']);
+    assert.deepEqual(node.ports, ['next', 'error', 'error:timeout', 'compensate']);
+  });
+
+  test('error ports with an edge are shown on load', function (assert) {
+    let nodes = [
+      { id: '1', category: 'action', kind: 'notify', config: '{}' },
+      { id: '2', category: 'action', kind: 'end', config: '{}' }
+    ];
+    let edges = [{ id: '9', fromNodeId: '1', fromPort: 'error:non_retryable', toNodeId: '2' }];
+    let graph = WorkflowGraph.fromRecords(nodes, edges);
+    assert.deepEqual(graph.nodes[0].ports, ['next', 'error:non_retryable']);
+    assert.strictEqual(graph.edges.length, 1);
+  });
+
+  test('removing a port that has an edge is refused, so no edge is dropped silently', function (assert) {
+    let graph = new WorkflowGraph();
+    let node = graph.addNode('action', 'notify', 0, 0);
+    let end = graph.addNode('action', 'end', 200, 0);
+    graph.updateNode(node, '', {}, ['error', 'compensate']);
+    graph.connect(node, 'error', end);
+    assert.strictEqual(graph.refusedPort(node, {}, ['compensate']), 'error');
+    assert.strictEqual(graph.refusedPort(node, {}, ['error']), undefined, 'an unconnected port can go');
+    graph.updateNode(node, '', {}, ['error']);
+    assert.strictEqual(graph.edges.length, 1);
+    graph.updateNode(node, '', {}, []);
+    assert.strictEqual(graph.edges.length, 0, 'the edge goes when the port is removed');
+  });
+
+  test('labels exist for the optional ports only', function (assert) {
+    assert.strictEqual(portLabelKey('error:retryable'), 'views.app.workflow.ports.error_retryable');
+    assert.strictEqual(portLabelKey('compensate'), 'views.app.workflow.ports.compensate');
+    assert.strictEqual(portLabelKey('done'), undefined);
   });
 });

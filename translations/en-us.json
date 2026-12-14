@@ -3804,6 +3804,35 @@
           "output": "Drag to a step input to connect",
           "noPorts": "Ends the path"
         },
+        "ports": {
+          "error": "Any error",
+          "error_retryable": "Retries used up",
+          "error_non_retryable": "Can't be retried",
+          "error_needs_attention": "Needs attention",
+          "error_timeout": "Timed out",
+          "compensate": "On undo",
+          "notSaved": "Not saved until connected"
+        },
+        "errorOutputs": {
+          "label": "Error outputs",
+          "info": "Add an output for a kind of failure. The run continues there instead of failing; the error is available to the next step as '{error.class}' and '{error.message}'. A specific output wins over Any error."
+        },
+        "retry": {
+          "title": "Retries",
+          "default": "Default",
+          "attempts": "{count} attempts",
+          "maxAttempts": "Attempts",
+          "maxAttemptsInfo": "How many times the step runs before it fails. 1 means no retry. Empty uses the system default.",
+          "backoffBase": "First wait",
+          "backoffBaseInfo": "Seconds before the first retry; each retry waits longer. Empty uses the system default.",
+          "backoffMax": "Longest wait",
+          "backoffMaxInfo": "The most seconds between two retries. Empty uses the system default.",
+          "invalid": "Use a whole number of 1 or more"
+        },
+        "undo": {
+          "label": "Undo step",
+          "info": "When a later step fails the run, undo what this step did: the steps on its compensate output run, newest first, before the run fails."
+        },
         "properties": {
           "title": "Properties",
           "remove": "Delete step",

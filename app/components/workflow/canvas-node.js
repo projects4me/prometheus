@@ -4,7 +4,8 @@
 
 import Component from '@glimmer/component';
 import { htmlSafe } from '@ember/template';
-import { CATEGORY_ICONS } from 'prometheus/utils/workflow/node-catalog';
+import { service } from '@ember/service';
+import { CATEGORY_ICONS, isErrorPort, isOptionalPort, portLabelKey } from 'prometheus/utils/workflow/node-catalog';
 import { HEADER_HEIGHT, NODE_WIDTH, PORT_HEIGHT, nodeHeight } from 'prometheus/utils/workflow/node-geometry';
 
 /**
@@ -16,6 +17,35 @@ import { HEADER_HEIGHT, NODE_WIDTH, PORT_HEIGHT, nodeHeight } from 'prometheus/u
  * @extends Glimmer.Component
  */
 export default class WorkflowCanvasNodeComponent extends Component {
+    @service intl;
+
+    /**
+     * The output ports to draw: the name or label shown, and whether the port is an error port, the undo port,
+     * the first of the error ports (after the divider) or one the user added that has no edge yet
+     *
+     * @property portViews
+     * @type Array
+     * @public
+     */
+    get portViews() {
+        let { node, graph } = this.args;
+        let seenError = false;
+        return node.ports.map(port => {
+            let key = portLabelKey(port);
+            let error = isErrorPort(port);
+            let view = {
+                port,
+                label: key ? this.intl.t(key) : port,
+                error,
+                undo: port === 'compensate',
+                first: error && !seenError,
+                unsaved: isOptionalPort(port) && !graph?.edgeFrom(node, port)
+            };
+            seenError = seenError || error;
+            return view;
+        });
+    }
+
     /**
      * The position and size of the node, all numbers
      *

@@ -376,7 +376,7 @@ The editor is on `AppUi::PageHead`, `AppUi::Box`, `AppUi::Button`, `AppUi::Tag` 
   - Run detail (branches side by side, waits with deadlines, error classes, Compensating, sub-process links, Retry from failed step): aprom-5728.
   - Dry run panel replacing the test run: aprom-5729.
   - Kind on create: aprom-5730.
-  - Error ports, retry override and compensation: no Prometheus issue yet (Gaia agaia-5711, agaia-5712, agaia-5714).
+  - Error ports, retry override and compensation: aprom-5725 (Gaia agaia-5711, agaia-5712, agaia-5714).
   - User task with deadline and escalation, and where the assignee completes it: no Prometheus issue yet (agaia-5715, agaia-5716); completing it needs a Gaia contract first (see [User task](#where-the-assignee-completes-it)).
   - Called trigger, sub-process and loop over: no Prometheus issue yet (agaia-5717, agaia-5718).
   - The new components and variants in [New components for approval](#new-components-for-approval).

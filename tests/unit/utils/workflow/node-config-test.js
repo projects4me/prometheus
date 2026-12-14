@@ -1,6 +1,6 @@
 import { module, test } from 'qunit';
 import WorkflowGraph from 'prometheus/utils/workflow/graph';
-import { actorPaths, buildConfig, configFields, isBranchCount, isDuration, isExpression, triggerFields } from 'prometheus/utils/workflow/node-config';
+import { actorPaths, buildConfig, configFields, isBranchCount, isDuration, isExpression, isPositiveWhole, triggerFields } from 'prometheus/utils/workflow/node-config';
 
 module('Unit | Utility | workflow node config', function () {
   test('lists the settings of each kind', function (assert) {
@@ -108,5 +108,21 @@ module('Unit | Utility | workflow join config', function () {
     assert.notOk(isBranchCount('1'));
     assert.notOk(isBranchCount('2.5'));
     assert.notOk(isBranchCount(''));
+  });
+});
+
+module('Unit | Utility | workflow retry override config', function () {
+  test('retry is sent only on steps that can fail, without empty settings, as strings', function (assert) {
+    assert.deepEqual(buildConfig('action', 'notify', { userId: '1', message: 'x', retry: { maxAttempts: 3, backoffBase: '', backoffMax: ' 60 ' } }),
+      { userId: '1', message: 'x', retry: { maxAttempts: '3', backoffMax: '60' } });
+    assert.notOk('retry' in buildConfig('action', 'notify', { userId: '1', message: 'x', retry: { maxAttempts: '' } }), 'all empty saves no key');
+    assert.notOk('retry' in buildConfig('flow', 'join', { retry: { maxAttempts: '2' } }), 'a join does not fail on its own');
+  });
+
+  test('whole numbers of 1 or more are valid', function (assert) {
+    assert.true(isPositiveWhole('1'));
+    assert.false(isPositiveWhole('0'));
+    assert.false(isPositiveWhole('1.5'));
+    assert.false(isPositiveWhole('-2'));
   });
 });
