@@ -68,7 +68,7 @@
         <AccessControl @aclContext="project.read">
           <AppUi::Box @variant="info" @noPadding={{true}} class="workspace-projects">
             <:header>
-              <h3>{{t "views.app.workspace.detail.projects"}}</h3>
+              {{t "views.app.workspace.detail.projects"}}
             </:header>
             <:tools>
               <AccessControl @aclContext="project.update">
@@ -128,7 +128,7 @@
         <AccessControl @aclContext="workspace.read">
           <AppUi::Box @variant="primary" class="workspace-activities">
             <:header>
-              <h3>{{t "views.app.workspace.detail.activities"}}</h3>
+              {{t "views.app.workspace.detail.activities"}}
             </:header>
             <:body>
               {{#if this.hasActivitiesError}}
@@ -168,14 +168,14 @@
         <AccessControl @aclContext="workspace.read">
           <AppUi::Box @variant="warning" @noPadding={{true}} class="workspace-members">
             <:header>
-              <h3>{{t "views.app.workspace.detail.members"}} ({{this.model.workspace.memberCount}})</h3>
+              {{t "views.app.workspace.detail.members"}} ({{this.model.workspace.memberCount}})
             </:header>
             <:body>
               <ul class="workspace-overview__members">
                 {{#if this.members.length}}
                   {{#each this.members as |member|}}
                     <li data-member-id={{member.id}} class="member-item">
-                      <AppUi::UserChip @user={{member}} @size="ml" @linked={{true}} />
+                      <AppUi::UserChip @user={{member}} @linked={{true}} />
                     </li>
                   {{/each}}
                 {{else}}
@@ -205,7 +205,7 @@
         <AccessControl @aclContext="workspace.read">
           <AppUi::Box @variant="primary" @noPadding={{true}} class="workspace-milestones project-milestones-section" data-test-milestones-box>
             <:header>
-              <h3>{{t "views.app.workspace.detail.milestones"}}</h3>
+              {{t "views.app.workspace.detail.milestones"}}
             </:header>
             <:body>
               {{#if this.hasMilestonesError}}

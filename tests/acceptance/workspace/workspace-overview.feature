@@ -17,6 +17,17 @@ Feature: Workspace | read-only Overview
     And The workspace members were requested through workspacemember with a limit of 20 and no OR
     And The workspace members box links Manage members to the Settings page of workspace ENG
 
+  Scenario: The box titles are plain text and the member chips are default size
+
+    Given There is no pre-existing data
+    And project scenario is loaded
+    And User_1 is logged in
+    And Workspace ENG exists with 2 projects
+    And User 2 is a member of 2 projects of workspace ENG
+    When User navigates to app/workspace/ENG
+    Then The workspace Overview box titles have no headings
+    And The workspace Overview member chips have the default size
+
   Scenario: The Projects box is paged
 
     Given There is no pre-existing data
