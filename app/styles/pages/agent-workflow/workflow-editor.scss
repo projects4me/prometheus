@@ -27,6 +27,17 @@
     @media (max-width: 860px) {
       grid-template-columns: minmax(0, 1fr);
     }
+
+    // With the palette beside the canvas the canvas fills the window below the shell header, the page head, the
+    // details box and the canvas box header (--workflow-canvas-chrome, an estimate of those); 560px stays the minimum.
+    @media (min-width: 1181px) {
+      --workflow-canvas-chrome: calc(var(--p4m-shell-header-height) + 21rem);
+
+      .workflow-canvas {
+        height: max(560px, calc(100vh - var(--workflow-canvas-chrome)));
+        height: max(560px, calc(100dvh - var(--workflow-canvas-chrome)));
+      }
+    }
   }
 
   &__runs {

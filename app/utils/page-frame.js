@@ -14,7 +14,7 @@
 
 /**
  * The routes whose page has no maximum width (`wide`): the board, the gantt and the calendar scroll sideways
- * inside their own region; ideas, conversations, people, docs (the list, a doc and AI usage), the project overview, the issue detail, the roles, the workspace (overview and settings), the workspaces list (not its create and edit forms) and the users
+ * inside their own region; ideas, conversations, people, docs (the list, a doc and AI usage), the project overview, the issue detail, the roles, the workspace (overview and settings), the workspaces list (not its create and edit forms), the workflow editor and the users
  * fill the width of the content area. A route matches itself and its child routes, so the issue routes are listed
  * one by one: `app.project.issue.page` is wide, while `issue.index`, `issue.create` and `issue.edit` keep the
  * default width.
@@ -37,6 +37,7 @@ export const WIDE_ROUTES = [
     'app.role',
     'app.workspace',
     'app.workspaces.index',
+    'app.workflow.page',
     'app.user.index',
     'app.user.page'
 ];
