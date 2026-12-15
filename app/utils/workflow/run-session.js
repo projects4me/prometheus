@@ -18,7 +18,7 @@ const MAX_POLL_FAILURES = 3;
  */
 export default class RunSession {
     /**
-     * The open panel: 'runs', 'test' or null
+     * The open panel: 'runs', 'dryrun' or null
      *
      * @property panel
      * @type String
@@ -70,7 +70,7 @@ export default class RunSession {
     /**
      * @param {Object} options
      * @param {WorkflowRunsService} options.service
-     * @param {Function} options.onFailure called with 'load' or 'test' and the error
+     * @param {Function} options.onFailure called with 'load' and the error
      */
     constructor({ service, onFailure }) {
         this.service = service;
@@ -276,22 +276,6 @@ export default class RunSession {
     _stopPolling() {
         clearTimeout(this.timer);
         this.timer = null;
-    }
-
-    /**
-     * Simulates the workflow for a record and draws the path
-     *
-     * @method testRun
-     * @param {String} workflowId
-     * @param {String} entityId
-     * @param {String} entityType
-     */
-    async testRun(workflowId, entityId, entityType) {
-        let result = await this._guard('test', () => this.service.testRun(workflowId, entityId, entityType));
-        if (result) {
-            this.runSteps = result.steps;
-            this.shownRun = result.run;
-        }
     }
 
     /**

@@ -46,6 +46,8 @@ export function normalizeSteps(raw) {
             tokenId: step.tokenId ? String(step.tokenId) : null,
             errorClass: step.errorClass || null,
             attempts: Number(step.attempts) || 1,
+            effect: step.effect ?? null,
+            durationMs: step.durationMs ?? null,
             deadline: step.deadline || null,
             id: step.id ?? null,
             inputs,
@@ -85,7 +87,8 @@ export default class RunTrace {
      * @public
      */
     stepsOf(node) {
-        return node.record ? this.byNode.get(String(node.record.id)) || [] : [];
+        let id = node.record?.id ?? node.snapshotId;
+        return id ? this.byNode.get(String(id)) || [] : [];
     }
 
     /**

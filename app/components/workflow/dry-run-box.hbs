@@ -1,0 +1,138 @@
+<AppUi::Box @variant="info" class="workflow-dry-run" data-workflow-dry-run-box>
+  <:header>{{t "views.app.workflow.dryRun.title"}}</:header>
+  <:tools>
+    <AppUi::Button @variant="ghost" @size="sm" @iconOnly={{true}} @icon="times" title={{t "views.app.workflow.runs.close"}} aria-label={{t "views.app.workflow.runs.close"}} data-close-dry-run @onClick={{@onClose}} />
+  </:tools>
+  <:body>
+    {{#if @result.validationErrors.length}}
+      <AppUi::Callout @variant="danger" data-dry-run-problems>
+        {{t "views.app.workflow.dryRun.problems"}}
+        <ul class="workflow-dry-run__list">
+          {{#each @result.validationErrors as |message|}}
+            <li>{{message}}</li>
+          {{/each}}
+        </ul>
+      </AppUi::Callout>
+    {{/if}}
+    {{#if @gaveUp}}
+      <AppUi::Callout @variant="danger" data-dry-run-gave-up>{{t "views.app.workflow.dryRun.gaveUp"}}</AppUi::Callout>
+    {{/if}}
+    {{#if @failedMessage}}
+      <AppUi::Callout @variant="danger" data-dry-run-failed>{{@failedMessage}}</AppUi::Callout>
+    {{/if}}
+
+    <FormFields::FieldRelate
+      @label={{t "views.app.workflow.dryRun.source"}}
+      @options={{this.sourceOptions}}
+      @selected={{this.selectedSource}}
+      @searchEnabled={{false}}
+      @onchange={{this.pickSource}}
+      @relateType="relate-simple"
+      @data-field="workflowdryrun.source"
+    />
+    {{#if this.isCalled}}
+      {{#each this.calledInputs as |name|}}
+        <FormFields::FieldText
+          @label={{name}}
+          @value={{get this.inputValues name}}
+          @data-field={{concat "workflowdryrun.input." name}}
+          {{on "input" (fn this.changeInput name)}}
+        />
+      {{/each}}
+    {{else if this.isMilestone}}
+      <FormFields::FieldRelate
+        @label={{t "views.app.workflow.testRun.milestone"}}
+        @placeholder={{t "views.app.workflow.testRun.milestonePlaceholder"}}
+        @options={{@milestones}}
+        @selected={{this.selectedMilestone}}
+        @searchField="label"
+        @searchEnabled={{true}}
+        @onchange={{this.pickMilestone}}
+        @relateType="relate-simple"
+        @data-field="workflowdryrun.milestone"
+      />
+    {{else}}
+      <FormFields::FieldText
+        @label={{t "views.app.workflow.testRun.entityId"}}
+        @placeholder={{t "views.app.workflow.testRun.entityPlaceholder"}}
+        @value={{this.entityId}}
+        @data-field="workflowdryrun.entityId"
+        {{on "input" this.changeEntity}}
+      />
+    {{/if}}
+
+    {{#if this.waiting.length}}
+      <AppUi::Accordion @sections={{this.outcomeSections}} data-dry-run-outcomes>
+        <:title>{{t "views.app.workflow.dryRun.outcomes" count=this.waiting.length}}</:title>
+        <:content>
+          <p class="workflow-dry-run__hint">{{t "views.app.workflow.dryRun.outcomesInfo"}}</p>
+          {{#each this.waiting as |step|}}
+            <FormFields::FieldRelate
+              @label={{step.name}}
+              @options={{step.options}}
+              @selected={{step.selected}}
+              @searchEnabled={{false}}
+              @onchange={{fn this.pickOutcome step.id}}
+              @relateType="relate-simple"
+              @data-field={{concat "workflowdryrun.outcome." step.id}}
+            />
+          {{/each}}
+        </:content>
+      </AppUi::Accordion>
+    {{/if}}
+
+    <AppUi::Button
+      @variant="primary"
+      @icon="play"
+      disabled={{this.cannotRun}}
+      title={{if this.blocker (t "views.app.workflow.editor.saveGraphFirst")}}
+      data-run-dry-run
+      @onClick={{this.run}}
+    >
+      {{t "views.app.workflow.dryRun.run"}}
+    </AppUi::Button>
+    <p class="workflow-dry-run__hint" data-dry-run-hint>
+      {{if @stalled (t "views.app.workflow.dryRun.stillWorking") (t "views.app.workflow.dryRun.hint")}}
+    </p>
+
+    {{#if @result.steps.length}}
+      <AppUi::Accordion @sections={{this.traceSections}} @canOpenMultipleSections={{true}} data-dry-run-trace>
+        <:title as |key|>
+          {{#let (get this.traceSections key) as |step|}}
+            <span class="workflow-dry-run__step" data-dry-run-step={{step.nodeId}}>
+              <strong>{{t (kind-label step.kind)}}</strong>
+              {{#if step.branch}}<AppUi::Tag>{{t "views.app.workflow.runs.branch" index=step.branch}}</AppUi::Tag>{{/if}}
+              {{#if step.port}}<AppUi::Tag>{{step.port}}</AppUi::Tag>{{/if}}
+              {{#if step.durationMs}}<span class="workflow-dry-run__hint">{{step.durationMs}} ms</span>{{/if}}
+              {{#if step.error}}<AppUi::Icon @name="exclamation-circle" />{{/if}}
+            </span>
+          {{/let}}
+        </:title>
+        <:content as |key|>
+          {{#let (get this.traceSections key) as |step|}}
+            <h5 class="workflow-dry-run__label">{{t "views.app.workflow.dryRun.inputs"}}</h5>
+            <pre class="workflow-dry-run__json">{{step.inputsText}}</pre>
+            <h5 class="workflow-dry-run__label">{{t "views.app.workflow.dryRun.outputs"}}</h5>
+            <pre class="workflow-dry-run__json">{{step.outputsText}}</pre>
+            {{#if step.changes.length}}
+              <h5 class="workflow-dry-run__label">{{t "views.app.workflow.dryRun.change"}}</h5>
+              <dl class="app-ui-key-value-list" data-dry-run-change>
+                {{#each step.changes as |change|}}
+                  <dt class="app-ui-key-value-list__key">{{change.field}}</dt>
+                  <dd class="app-ui-key-value-list__value">{{change.from}} → {{change.to}}</dd>
+                {{/each}}
+              </dl>
+            {{else if step.effectText}}
+              <h5 class="workflow-dry-run__label">{{t "views.app.workflow.dryRun.change"}}</h5>
+              <pre class="workflow-dry-run__json">{{step.effectText}}</pre>
+            {{/if}}
+            {{#if step.error}}
+              <h5 class="workflow-dry-run__label">{{t "views.app.workflow.dryRun.error"}}</h5>
+              <pre class="workflow-dry-run__json" data-dry-run-step-error>{{step.error}}</pre>
+            {{/if}}
+          {{/let}}
+        </:content>
+      </AppUi::Accordion>
+    {{/if}}
+  </:body>
+</AppUi::Box>

@@ -1,5 +1,5 @@
 /* global server */
-import { click, fillIn } from '@ember/test-helpers';
+import { click, fillIn, waitFor } from '@ember/test-helpers';
 import steps from '../steps';
 import { chooseOption } from 'prometheus/tests/helpers/select';
 
@@ -60,23 +60,25 @@ export const when = function () {
             }
         },
         {
-            "User clicks Test run on the workflow editor": (assert) => async function () {
-                await click('[data-workflow-test-run]');
-                assert.ok(true, 'User opens the test run');
+            "User clicks Dry run on the workflow editor": (assert) => async function () {
+                await click('[data-workflow-dry-run]');
+                assert.ok(true, 'User opens the dry run');
             }
         },
         {
-            "User test runs the workflow for the milestone $name": (assert) => async function (name) {
-                await chooseOption('[data-field="workflowrun.milestone"]', name);
-                await click('[data-run-test]');
-                assert.ok(true, 'User test runs the workflow for a milestone');
+            "User dry runs the workflow for the milestone $name": (assert) => async function (name) {
+                await chooseOption('[data-field="workflowdryrun.milestone"]', name);
+                await click('[data-run-dry-run]');
+                await waitFor('[data-dry-run-trace]', { timeout: 8000 });
+                assert.ok(true, 'User dry runs the workflow for a milestone');
             }
         },
         {
-            "User test runs the workflow for the record $id": (assert) => async function (id) {
-                await fillIn('[data-field="workflowrun.entityId"] input', id);
-                await click('[data-run-test]');
-                assert.ok(true, 'User test runs the workflow');
+            "User dry runs the workflow for the record $id": (assert) => async function (id) {
+                await fillIn('[data-field="workflowdryrun.entityId"] input', id);
+                await click('[data-run-dry-run]');
+                await waitFor('[data-dry-run-trace]', { timeout: 8000 });
+                assert.ok(true, 'User dry runs the workflow');
             }
         }
     ];
@@ -85,11 +87,22 @@ export const when = function () {
 export const then = function () {
     return [
         {
-            "The test run was posted for the milestone $name": (assert) => async function (name) {
+            "The dry run was posted for the milestone $name": (assert) => async function (name) {
                 let milestone = server.schema.milestones.findBy({ name });
-                let run = server.schema.workflowruns.all().models.pop();
-                assert.equal(run.entityType, 'Milestone');
-                assert.equal(String(run.entityId), String(milestone.id));
+                let run = server.schema.workflowdryruns.all().models.pop();
+                assert.equal(run.source, 'draft');
+                assert.equal(run.sample.entityType, 'Milestone');
+                assert.equal(String(run.sample.entityId), String(milestone.id));
+            }
+        },
+        {
+            "The dry run trace shows $count step": (assert) => async function (count) {
+                assert.dom('[data-dry-run-trace] [data-dry-run-step]').exists({ count: Number(count) });
+            }
+        },
+        {
+            "The dry run source is $label": (assert) => async function (label) {
+                assert.dom('[data-field="workflowdryrun.source"]').includesText(label);
             }
         },
         {

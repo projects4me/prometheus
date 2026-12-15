@@ -1,5 +1,5 @@
 @setupApplicationTest
-Feature: Workflows | runs and test run on the editor
+Feature: Workflows | runs and dry run on the editor
 
   Scenario: A stored run is drawn on the flow with its steps
 
@@ -14,19 +14,19 @@ Feature: Workflows | runs and test run on the editor
     Then The canvas marks the step issue.created as ran
     And The run shows 1 step
 
-  Scenario: A test run draws the simulated path
+  Scenario: A dry run draws the path it took
 
     Given There is no pre-existing data
     And default scenario is loaded
     And User_1 is logged in
     And The Draft workflow Triage starts with an issue.created trigger
     When User opens app/workflow/1
-    And User clicks Test run on the workflow editor
-    And User test runs the workflow for the record 5
+    And User clicks Dry run on the workflow editor
+    And User dry runs the workflow for the record 5
     Then The canvas marks the step issue.created as ran
-    And The run shows 1 step
+    And The dry run trace shows 1 step
 
-  Scenario: A test run of a Milestone completed workflow picks a milestone
+  Scenario: A dry run of a Milestone completed workflow picks a milestone
 
     Given There is no pre-existing data
     And default scenario is loaded
@@ -34,10 +34,20 @@ Feature: Workflows | runs and test run on the editor
     And The Draft workflow Release starts with a milestone.completed trigger
     And There is a milestone named Sprint 1
     When User opens app/workflow/1
-    And User clicks Test run on the workflow editor
-    And User test runs the workflow for the milestone Sprint 1
-    Then The test run was posted for the milestone Sprint 1
+    And User clicks Dry run on the workflow editor
+    And User dry runs the workflow for the milestone Sprint 1
+    Then The dry run was posted for the milestone Sprint 1
     And The canvas marks the step milestone.completed as ran
+
+  Scenario: The dry run panel stays enabled on a saved workflow and starts on the draft
+
+    Given There is no pre-existing data
+    And default scenario is loaded
+    And User_1 is logged in
+    And The Draft workflow Triage starts with an issue.created trigger
+    When User opens app/workflow/1
+    And User clicks Dry run on the workflow editor
+    Then The dry run source is Draft
 
   Scenario: Branches of a run show side by side
 

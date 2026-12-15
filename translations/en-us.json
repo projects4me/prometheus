@@ -3706,7 +3706,7 @@
           "saveFirst": "Save the workflow first",
           "saveGraphFirst": "Save the changes to the flow first",
           "runs": "Runs",
-          "testRun": "Test run",
+          "dryRun": "Dry run",
           "save": "Save draft",
           "publish": "Publish",
           "published": "Version {version} published.",
@@ -3724,7 +3724,6 @@
           "versionNotFound": "Version {version} not found",
           "viewingVersion": "Viewing version {version}, published {date} by {user}. It can't be edited.",
           "backToDraft": "Back to draft",
-          "testRunUsesDraft": "Test runs use the draft",
           "disable": "Disable",
           "disableConfirm": "Disable {name}? New events won't start runs. Runs already going finish on their version.",
           "activateVersion": "Activate version {version}",
@@ -3787,14 +3786,28 @@
     }
         },
         "testRun": {
-          "title": "Test run",
           "entityId": "Record id",
           "milestone": "Milestone",
           "milestonePlaceholder": "The milestone to run the workflow for",
-          "entityPlaceholder": "The id of the record the trigger is about",
-          "hint": "Simulates the workflow for the record. Nothing is written and no agent runs.",
-          "run": "Run test",
-          "failed": "The test run failed."
+          "entityPlaceholder": "The id of the record the trigger is about"
+        },
+        "dryRun": {
+          "title": "Dry run",
+          "draft": "Draft",
+          "version": "Version {number}",
+          "source": "Source",
+          "outcomes": "Outcomes ({count} waiting steps)",
+          "outcomesInfo": "Waiting steps don't wait in a dry run; pick the output each one takes.",
+          "run": "Run dry run",
+          "hint": "Nothing is saved or sent: changes are only shown.",
+          "stillWorking": "Still working…",
+          "problems": "The dry run found problems:",
+          "gaveUp": "The dry run didn't finish. Try again.",
+          "failed": "The dry run could not be started.",
+          "inputs": "Inputs",
+          "outputs": "Outputs",
+          "change": "Change",
+          "error": "Error"
         },
         "palette": {
           "title": "Steps",
