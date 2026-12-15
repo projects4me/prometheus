@@ -131,6 +131,14 @@ export default class AppAgentCreateController extends PrometheusCreateController
     @tracked active = true;
 
     /**
+     * Whether the agent is the AI agent of every project of its workspace; written to the agent on save.
+     *
+     * @property aiAllProjects
+     * @type Boolean
+     */
+    @tracked aiAllProjects = false;
+
+    /**
      * The delegation scopes chosen for the agent, as `{label, value}`.
      *
      * @property selectedScopes
@@ -217,6 +225,7 @@ export default class AppAgentCreateController extends PrometheusCreateController
         this.modelConfig = { ...this.model.config };
         this.selectedScopes = (this.model.delegationScopes ?? []).map((value) => ({ label: value, value }));
         this.active = this.model.isNew ? true : this.model.isActive;
+        this.aiAllProjects = Boolean(this.model.aiAllProjects);
         this.message = {};
     }
 
@@ -297,7 +306,18 @@ export default class AppAgentCreateController extends PrometheusCreateController
     }
 
     /**
-     * Writes the model config and, for a new agent, the account status into the record before it is saved.
+     * Makes the agent the AI agent of every project of its workspace, or not; Gaia applies it when the agent is saved.
+     *
+     * @method toggleAiAllProjects
+     * @param {Event} event the change event of the checkbox
+     */
+    @action toggleAiAllProjects(event) {
+        this.aiAllProjects = event.target.checked;
+    }
+
+    /**
+     * Writes the model config, scopes, AI for all projects and, for a new agent, the account status into the record
+     * before it is saved.
      *
      * @method beforeSave
      * @param {Prometheus.Models.Agent} model the agent
@@ -305,6 +325,7 @@ export default class AppAgentCreateController extends PrometheusCreateController
     beforeSave(model) {
         model.set('modelConfig', { ...this.modelConfig });
         model.set('delegationScopes', this.selectedScopes.map((scope) => scope.value));
+        model.set('aiAllProjects', this.aiAllProjects);
         if (model.isNew) {
             model.set('accountStatus', this.active ? 'active' : 'inactive');
         }

@@ -28,9 +28,51 @@ function refuseRuntime(schema, runtimeId) {
 }
 
 /**
+ * An agent's delegation scopes as a list, whether they come as an array or as Gaia's JSON string.
+ *
+ * @param {Array|String|null} scopes the scopes as stored or sent
+ * @return {Array} the scopes
+ */
+function scopesOf(scopes) {
+	if (typeof scopes === 'string') {
+		try {
+			scopes = JSON.parse(scopes);
+		} catch {
+			return scopes.trim() ? [scopes] : [];
+		}
+	}
+	return Array.isArray(scopes) ? scopes : [];
+}
+
+/**
+ * Gaia's refusal of an agent's AI for all projects (Docs D-019): an agent that has it on needs delegation scopes and
+ * is the only one of its workspace with it on. Like Gaia, an update is checked only when it turns the switch on or
+ * changes the scopes. Gaia's 403 for a caller who is not a workspace admin is not modelled: tests stub it.
+ *
+ * @param {Object} schema the Mirage schema
+ * @param {Object} attributes the agent as it would be saved
+ * @param {String} [agentId] the agent being updated
+ * @return {Response|null} the 422, or null when it is allowed
+ */
+function refuseAiAllProjects(schema, attributes, agentId) {
+	if (!attributes.aiAllProjects) {
+		return null;
+	}
+	if (scopesOf(attributes.delegationScopes).length === 0) {
+		return new Response(422, {}, { status: 'ERROR', messages: ['AI for all projects needs a delegable agent (one with delegation scopes).'] });
+	}
+	let taken = schema.agents.where((agent) => agent.workspaceId === attributes.workspaceId && agent.aiAllProjects && agent.id !== agentId).models.length > 0;
+	if (taken) {
+		return new Response(422, {}, { status: 'ERROR', messages: ['Another agent of this workspace already has AI for all projects turned on.'] });
+	}
+	return null;
+}
+
+/**
  * Agents as Gaia serves them: an agent row tied to a users row of type agent. A new agent creates its user from
  * the `email` and `accountStatus` of the payload, as Gaia's AgentController does. Like Gaia (Workspaces D-006), a
- * new agent needs a workspace and becomes a member of every project of it.
+ * new agent needs a workspace and becomes a member of every project of it. AI for all projects follows Gaia's
+ * refusals.
  *
  * @param {Object} server the Mirage server
  */
@@ -55,7 +97,7 @@ export function register(server) {
 		if (!schema.workspaces.find(agentAttributes.workspaceId)) {
 			return new Response(422, {}, { status: 'ERROR', messages: ['workspaceId must be the id of an existing workspace'] });
 		}
-		let refusal = refuseRuntime(schema, agentAttributes.runtimeId);
+		let refusal = refuseRuntime(schema, agentAttributes.runtimeId) || refuseAiAllProjects(schema, agentAttributes);
 		if (refusal) {
 			return refusal;
 		}
@@ -83,6 +125,16 @@ export function register(server) {
 			let refusal = refuseRuntime(schema, agentAttributes.runtimeId);
 			if (refusal) {
 				return refusal;
+			}
+		}
+
+		let turnsOn = agentAttributes.aiAllProjects === true && !agent.aiAllProjects;
+		let scopesChange = agentAttributes.delegationScopes !== undefined
+			&& JSON.stringify(scopesOf(agentAttributes.delegationScopes)) !== JSON.stringify(scopesOf(agent.delegationScopes));
+		if (turnsOn || scopesChange) {
+			let aiRefusal = refuseAiAllProjects(schema, { ...agent.attrs, ...agentAttributes }, agent.id);
+			if (aiRefusal) {
+				return aiRefusal;
 			}
 		}
 

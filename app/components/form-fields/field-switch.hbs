@@ -1,6 +1,25 @@
 <AccessControl @aclContext={{@aclContext}}>
-  <label class="field-switch {{this.sizeClass}}" ...attributes>
-    <input type="checkbox" class="field-switch__input" checked={{this.checked}} disabled={{@disabled}} {{on "change" (fn @callBack)}} data-input-type="switch">
-    <span class="field-switch__track" aria-hidden="true"></span>
-  </label>
+  {{#if @label}}
+    {{#let (unique-id) as |inputId|}}
+      <div class="field-switch-row">
+        <span class="field-switch-row__text">
+          <label class="field-switch-row__label" for={{inputId}}>{{@label}}</label>
+          {{#if @info}}
+            <button type="button" class="field-switch-row__info" aria-label={{@info}} {{tooltip @info}} data-test-field-switch-info>
+              <AppUi::Icon @name="info-circle" />
+            </button>
+          {{/if}}
+        </span>
+        <span class="field-switch {{this.sizeClass}}" ...attributes>
+          <input type="checkbox" id={{inputId}} class="field-switch__input" checked={{this.checked}} disabled={{@disabled}} {{on "change" @callBack}} data-input-type="switch">
+          <span class="field-switch__track" aria-hidden="true"></span>
+        </span>
+      </div>
+    {{/let}}
+  {{else}}
+    <label class="field-switch {{this.sizeClass}}" ...attributes>
+      <input type="checkbox" class="field-switch__input" checked={{this.checked}} disabled={{@disabled}} {{on "change" @callBack}} data-input-type="switch">
+      <span class="field-switch__track" aria-hidden="true"></span>
+    </label>
+  {{/if}}
 </AccessControl>

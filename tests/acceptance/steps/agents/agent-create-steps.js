@@ -7,9 +7,26 @@ import { chooseOption, clearSelect, isSelectOpen, openSelect, removeSelectedOpti
 
 const FIELDS = { scopes: '[data-field="agent.delegationScopes"]', workspace: '[data-field="agent.workspaceId"]', runtime: '[data-field="agent.runtimeId"]', roles: '[data-field="agent.roles"]' };
 
+const AI_SWITCH = '[data-test-agent-ai-all-projects]';
+
 const names = (list) => list.split(',').map((name) => name.trim());
 
 const texts = (selector) => findAll(selector).map((element) => element.textContent.trim());
+
+/**
+ * An agent of the workspace with delegation scopes, and AI for all projects on or off.
+ *
+ * @param {String} name the agent's name
+ * @param {String} code the workspace's short code
+ * @param {Array} scopes the delegation scopes
+ * @param {Boolean} aiAllProjects whether AI for all projects is on
+ * @return {Object} the agent
+ */
+function createScopedAgent(name, code, scopes, aiAllProjects) {
+	let workspace = server.schema.workspaces.findBy({ shortCode: code });
+	let email = `${name.toLowerCase().replace(/\s+/g, '.')}@projects4.me`;
+	return createAgent(name).update({ email, workspaceId: workspace.id, delegationScopes: JSON.stringify(scopes), aiAllProjects });
+}
 
 export default function (assert) {
 	return agentFixtureSteps(workspaceOverviewSteps(assert))
@@ -26,6 +43,27 @@ export default function (assert) {
 			let runtime = server.schema.serviceclients.findBy({ name: client });
 			createAgent(name).update({ email: 'agent.served@projects4.me', workspaceId: workspace.id, runtimeId: runtime.id });
 			assert.ok(true, `Agent ${name} is served by ${client}`);
+		})
+		.given('There is an agent "$name" in the workspace "$code" with AI for all projects', function (name, code) {
+			createScopedAgent(name, code, ['issue.*'], true);
+			assert.ok(true, `Agent ${name} has AI for all projects`);
+		})
+		.given('There is an agent "$name" in the workspace "$code" with the delegation scopes "$scopes"', function (name, code, scopes) {
+			createScopedAgent(name, code, names(scopes), false);
+			assert.ok(true, `Agent ${name} has the delegation scopes ${scopes}`);
+		})
+		.when('User turns AI for all projects $state', async function (state) {
+			let input = find(`${AI_SWITCH} input`);
+			if (input.checked !== (state === 'on')) {
+				await click(input);
+			}
+			assert.equal(input.checked, state === 'on', `AI for all projects is ${state}`);
+		})
+		.then('The AI for all projects switch is $state', function (state) {
+			assert.equal(find(`${AI_SWITCH} input`).checked, state === 'on', `The switch is ${state}`);
+		})
+		.then('Agent "$name" has AI for all projects $state', function (name, state) {
+			assert.strictEqual(server.schema.agents.findBy({ name }).aiAllProjects, state === 'on', `Agent ${name} has AI for all projects ${state}`);
 		})
 		.given('Service client "$name" is disabled while the form is open', function (name) {
 			server.schema.serviceclients.findBy({ name }).update({ status: 'disabled' });

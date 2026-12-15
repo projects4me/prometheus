@@ -198,10 +198,20 @@
                 @info={{t "views.app.agent.form.scopesInfo"}}
                 @data-field="agent.delegationScopes"
               />
-              <div class="agent-form__status" data-field="agent.status">
-                <span>{{t "views.app.agent.status.active"}}</span>
-                <FormFields::FieldSwitch @callBack={{this.toggleActive}} @checkedValue={{this.active}} data-select="agent-active" />
+              <div data-field="agent.status">
+                <FormFields::FieldSwitch @label={{t "views.app.agent.status.active"}} @callBack={{this.toggleActive}} @checkedValue={{this.active}} data-select="agent-active" />
               </div>
+              <AccessControl @aclContext="workspace.update">
+                <div data-field="agent.aiAllProjects">
+                  <FormFields::FieldSwitch
+                    @label={{t "views.app.agent.form.aiAllProjects"}}
+                    @info={{t "views.app.agent.form.aiAllProjectsInfo"}}
+                    @callBack={{this.toggleAiAllProjects}}
+                    @checkedValue={{this.aiAllProjects}}
+                    data-test-agent-ai-all-projects
+                  />
+                </div>
+              </AccessControl>
             </:body>
           </AppUi::Box>
         </AccessControl>
