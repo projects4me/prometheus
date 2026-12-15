@@ -30,6 +30,7 @@ The image shows, top to bottom: Date (native picker); Day and month (no year); C
 | `FieldDayMonth @value` | DD-MM | — |
 | `FieldCheckbox @checked @label @disabled @size` | sm | — |
 | `FieldSwitch @checkedValue @size` | sm \| md \| lg | `md` |
+| `FieldSwitch @label @info` | text; with `@label` the switch sits in a row with its label (which names it) and an optional info icon whose tooltip is `@info` | none: the switch alone |
 | `FieldUpload @uploadFile` | ready \| drag \| uploading | `ready` |
 | `FieldSearch @onInput` | debounced 200ms | — |
 
@@ -38,7 +39,8 @@ The image shows, top to bottom: Date (native picker); Day and month (no year); C
 | Case | Rule |
 |---|---|
 | Long checkbox label | The label wraps; the box stays on the first line. |
+| Long switch label | The label wraps anywhere; the switch keeps its size at the end of the row. |
 
 ## Markup (restyled)
 
-Each field sits in its own root class: `.field-date` (shared frame with `FieldDayMonth`: label row, info icon, reserved message line), `.field-checkbox` (own box and check mark, hidden native input), `.field-switch` (native checkbox, state exposed by the input), `.field-upload` (dashed zone with ready, active and uploading states) and `.field-search` (icon inside one bordered box). awesome-bootstrap-checkbox is no longer used by these fields.
+Each field sits in its own root class: `.field-date` (shared frame with `FieldDayMonth`: label row, info icon, reserved message line), `.field-checkbox` (own box and check mark, hidden native input), `.field-switch` (native checkbox, state exposed by the input; with `@label`, inside a `.field-switch-row` with the label and info icon), `.field-upload` (dashed zone with ready, active and uploading states) and `.field-search` (icon inside one bordered box). awesome-bootstrap-checkbox is no longer used by these fields.

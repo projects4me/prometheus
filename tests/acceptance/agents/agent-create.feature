@@ -284,3 +284,92 @@ Feature: Agents | create
     And User saves the agent
     Then User is on the page of agent "Agent Clio Two"
     And Agent "Agent Clio Two" is served by "Talos"
+
+  Scenario: User makes a new agent the AI agent of every project of its workspace
+
+    Given There is no pre-existing data
+    And default scenario is loaded
+    And User_1 is logged in
+    And Workspace ENG exists with 0 projects
+    When User navigates to app/agent/create
+    And User enters "Agent Clio" in agent name field
+    And User enters "agent.clio@projects4.me" in agent email field
+    And User picks "ENG workspace" in the agent workspace field
+    And User picks "issue.*" in the agent scopes field
+    And User turns AI for all projects on
+    And User saves the agent
+    Then Agent "Agent Clio" has AI for all projects on
+
+  Scenario: User turns AI for all projects off for an agent
+
+    Given There is no pre-existing data
+    And default scenario is loaded
+    And User_1 is logged in
+    And Workspace ENG exists with 0 projects
+    And There is an agent "Agent Clio" in the workspace "ENG" with AI for all projects
+    When User opens the edit page of agent "Agent Clio"
+    Then The AI for all projects switch is on
+    When User turns AI for all projects off
+    And User saves the agent
+    Then Agent "Agent Clio" has AI for all projects off
+
+  Scenario: Gaia refuses a second agent with AI for all projects in the workspace
+
+    Given There is no pre-existing data
+    And default scenario is loaded
+    And User_1 is logged in
+    And Workspace ENG exists with 0 projects
+    And There is an agent "Agent Clio" in the workspace "ENG" with AI for all projects
+    When User navigates to app/agent/create
+    And User enters "Agent Iris" in agent name field
+    And User enters "agent.iris@projects4.me" in agent email field
+    And User picks "ENG workspace" in the agent workspace field
+    And User picks "issue.*" in the agent scopes field
+    And User turns AI for all projects on
+    And User saves the agent
+    Then User sees the error message "Another agent of this workspace already has AI for all projects turned on."
+
+  Scenario: Gaia refuses AI for all projects for an agent without delegation scopes
+
+    Given There is no pre-existing data
+    And default scenario is loaded
+    And User_1 is logged in
+    And Workspace ENG exists with 0 projects
+    When User navigates to app/agent/create
+    And User enters "Agent Clio" in agent name field
+    And User enters "agent.clio@projects4.me" in agent email field
+    And User picks "ENG workspace" in the agent workspace field
+    And User turns AI for all projects on
+    And User saves the agent
+    Then User sees the error message "AI for all projects needs a delegable agent (one with delegation scopes)."
+
+  Scenario: Gaia refuses AI for all projects from a user who is not a workspace admin
+
+    Given There is no pre-existing data
+    And default scenario is loaded
+    And User_1 is logged in
+    And Workspace ENG exists with 0 projects
+    And Gaia refuses to create an agent with "Only a workspace admin can turn AI for all projects on or off."
+    When User navigates to app/agent/create
+    And User enters "Agent Clio" in agent name field
+    And User enters "agent.clio@projects4.me" in agent email field
+    And User picks "ENG workspace" in the agent workspace field
+    And User picks "issue.*" in the agent scopes field
+    And User turns AI for all projects on
+    And User saves the agent
+    Then User sees the error message "Only a workspace admin can turn AI for all projects on or off."
+
+  Scenario: Gaia refuses AI for all projects for an agent while another agent of the workspace has it
+
+    Given There is no pre-existing data
+    And default scenario is loaded
+    And User_1 is logged in
+    And Workspace ENG exists with 0 projects
+    And There is an agent "Agent Clio" in the workspace "ENG" with AI for all projects
+    And There is an agent "Agent Iris" in the workspace "ENG" with the delegation scopes "issue.*"
+    When User opens the edit page of agent "Agent Iris"
+    And User turns AI for all projects on
+    And User saves the agent
+    Then User sees the error message "Another agent of this workspace already has AI for all projects turned on."
+    And The AI for all projects switch is on
+    And Agent "Agent Iris" has AI for all projects off

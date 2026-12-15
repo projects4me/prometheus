@@ -7,6 +7,10 @@ import Component from '@glimmer/component';
 /**
  * This renders a checkbox of type switch which represents user account status.
  *
+ * With `@label` it renders a row: the label, an optional `@info` icon whose tooltip explains the field, and the
+ * switch; the label is the switch's `<label>`, so it names it and a click on it toggles it. Without `@label` it
+ * renders the switch alone.
+ *
  * @class FieldSwitch
  * @namespace Prometheus.Components
  * @extends Component

@@ -4346,7 +4346,9 @@
           "status": "Status",
           "scopes": "Delegation scopes",
           "scopesPlaceholder": "Select or type permission names, such as issue.*",
-          "scopesInfo": "The permissions a runtime may use when it runs this agent. Empty means the agent can't run on a runtime."
+          "scopesInfo": "The permissions a runtime may use when it runs this agent. Empty means the agent can't run on a runtime.",
+          "aiAllProjects": "AI for all projects",
+          "aiAllProjectsInfo": "Makes this agent the AI assistant of every project in its workspace, including projects added later. Turning it off switches AI off in those projects. Only one agent per workspace can have it, and the agent needs delegation scopes."
         },
         "detail": {
           "noDelegation": "No delegation",

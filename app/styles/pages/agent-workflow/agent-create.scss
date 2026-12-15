@@ -19,13 +19,6 @@
     column-gap: var(--p4m-space-16);
   }
 
-  &__status {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--p4m-space-10);
-  }
-
   &__actions {
     display: flex;
     justify-content: flex-end;

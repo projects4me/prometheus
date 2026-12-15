@@ -165,6 +165,16 @@ export default class AgentModel extends Model {
     @attr('string') runtimeId;
 
     /**
+     * Whether the agent is the AI (doc assist) agent of every project of its workspace (Gaia Docs D-019): Gaia then
+     * keeps each project's AI settings enabled with this agent. Only a workspace admin may change it.
+     *
+     * @property aiAllProjects
+     * @type Boolean
+     * @for Agent
+     */
+    @attr('boolean', { defaultValue: false }) aiAllProjects;
+
+    /**
      * The model config as an object, whether Gaia returned it as JSON text or as an object.
      *
      * @property config

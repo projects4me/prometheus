@@ -80,3 +80,51 @@ $toggle-control-ease: ease-in;
   --toggle-width: 36px;
   --toggle-height: 18px;
 }
+
+// With @label: the label (and its info icon) on the left, the switch on the right.
+.field-switch-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--p4m-space-10);
+  min-width: 0;
+
+  .field-switch-row__text {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--p4m-space-6);
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .field-switch-row__info {
+    display: inline-flex;
+    padding: 0;
+    color: var(--p4m-color-text-muted);
+    background: none;
+    border: 0;
+    cursor: help;
+  }
+
+  .field-switch-row__label {
+    cursor: pointer;
+  }
+
+  // The switch is no <label> here (the text is): the hidden input covers the track and takes the clicks.
+  // Nested like the base rules above (.field-switch .field-switch__input), so it matches their specificity.
+  .field-switch {
+    flex-shrink: 0;
+  }
+
+  .field-switch .field-switch__input {
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+  }
+
+  .field-switch .field-switch__track {
+    pointer-events: none;
+  }
+}
