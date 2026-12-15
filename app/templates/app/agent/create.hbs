@@ -169,6 +169,22 @@
                 @message={{this.message.agentForm.workspaceId}}
                 @data-field="agent.workspaceId"
               />
+              <AccessControl @aclContext="serviceclient.read">
+                <FormFields::FieldRelate
+                  @placeholder={{t "views.app.agent.form.runtimePlaceholder"}}
+                  @label={{t "views.app.agent.form.runtime"}}
+                  @options={{this.runtimesList}}
+                  @selected={{find-by "value" this.model.runtimeId this.runtimesList}}
+                  @searchField="label"
+                  @searchEnabled={{true}}
+                  @allowClear={{true}}
+                  @onchange={{this.selectRuntime}}
+                  @relateType="relate-simple"
+                  @showFieldInfo={{this.showFieldInfo}}
+                  @info={{t "views.app.agent.form.runtimeInfo"}}
+                  @data-field="agent.runtimeId"
+                />
+              </AccessControl>
               <FormFields::FieldRelateMulti
                 @placeholder={{t "views.app.agent.form.scopesPlaceholder"}}
                 @label={{t "views.app.agent.form.scopes"}}

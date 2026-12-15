@@ -32,6 +32,32 @@ export default class AppAgentCreateRoute extends AppRoute {
     }
 
     /**
+     * The service clients that may serve an agent in place of its workspace's runtime (kinds runtime and ares, RBAC
+     * D-080). Empty for a user who may not read service clients, or when the list fails: the field is optional, so
+     * the form still works.
+     *
+     * @method loadRuntimes
+     * @return {Promise<Array>}
+     */
+    async loadRuntimes() {
+        if (!this.acl.checkAccess('serviceclient.read')) {
+            return [];
+        }
+        try {
+            let clients = await this.store.query('serviceclient', {
+                query: '((Serviceclient.kind : runtime) OR (Serviceclient.kind : ares))',
+                sort: 'Serviceclient.name',
+                order: 'ASC',
+                limit: -1
+            });
+            return clients.slice();
+        } catch (error) {
+            this.errorManager.handleLoadError(error, { moduleName: 'serviceclient' });
+            return [];
+        }
+    }
+
+    /**
      * The workspaces and roles to choose from, or empty lists when they fail to load.
      *
      * @method loadOptions
@@ -83,7 +109,8 @@ export default class AppAgentCreateRoute extends AppRoute {
      * @return {Promise}
      */
     async afterModel() {
-        this.options = await this.loadOptions();
+        let [options, runtimes] = await Promise.all([this.loadOptions(), this.loadRuntimes()]);
+        this.options = { ...options, runtimes };
     }
 
     /**

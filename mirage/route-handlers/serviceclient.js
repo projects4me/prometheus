@@ -1,8 +1,9 @@
+import applyQuery from '../helpers/apply-query';
 import getRequestData from '../helpers/parse-request';
 
 export function register(server) {
-    server.get('/serviceclient', (schema) => {
-        return schema.serviceclients.all().sort((a, b) => a.name.localeCompare(b.name));
+    server.get('/serviceclient', (schema, request) => {
+        return applyQuery(schema.serviceclients.all(), request).sort((a, b) => a.name.localeCompare(b.name));
     });
 
     server.get('/serviceclient/:id', (schema, request) => {

@@ -155,6 +155,16 @@ export default class AgentModel extends Model {
     @belongsTo('workspace', { async: true, inverse: null }) workspace;
 
     /**
+     * Record id of the service client (kind runtime or ares) that serves the agent in place of its workspace's
+     * runtime (Gaia RBAC D-080); empty when the workspace's runtime serves it
+     *
+     * @property runtimeId
+     * @type String
+     * @for Agent
+     */
+    @attr('string') runtimeId;
+
+    /**
      * The model config as an object, whether Gaia returned it as JSON text or as an object.
      *
      * @property config
