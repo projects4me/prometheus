@@ -1,34 +1,33 @@
 /* global server */
-import { click, currentURL, fillIn, find, findAll, settled, visit } from '@ember/test-helpers';
+import { click, currentURL, fillIn, find, findAll, visit } from '@ember/test-helpers';
 import { Response } from 'miragejs';
-import steps from '../steps';
-import { chooseOption, isSelectOpen, openSelect, removeSelectedOption, searchSelect, selectOptionTexts, selectedOptionTexts } from 'prometheus/tests/helpers/select';
+import workspaceOverviewSteps from '../workspace/workspace-overview-steps';
+import agentFixtureSteps, { createAgent } from './agent-fixtures';
+import { chooseOption, isSelectOpen, openSelect, removeSelectedOption, searchSelect, selectOptionTexts, placeholderSelector, selectTrigger, selectedItemSelector, selectedOptionTexts } from 'prometheus/tests/helpers/select';
 
-const FIELDS = { scopes: '[data-field="agent.delegationScopes"]', projects: '[data-field="agent.projects"]', roles: '[data-field="agent.roles"]' };
+const FIELDS = { scopes: '[data-field="agent.delegationScopes"]', workspace: '[data-field="agent.workspaceId"]', roles: '[data-field="agent.roles"]' };
 
 const names = (list) => list.split(',').map((name) => name.trim());
 
 const texts = (selector) => findAll(selector).map((element) => element.textContent.trim());
 
 export default function (assert) {
-	return steps(assert)
-		.given('There is a role "$role" and a project "$project"', function (role, project) {
-			server.create('role', { name: role });
-			server.create('project', { name: project });
-			assert.ok(true, `There is a role ${role} and a project ${project}`);
+	return agentFixtureSteps(workspaceOverviewSteps(assert))
+		.given('Agent "$name" with the email "$email" has no workspace', function (name, email) {
+			createAgent(name).update({ email, workspaceId: null });
+			assert.ok(true, `Agent ${name} has no workspace`);
 		})
-		.given('Saving a project membership fails', function () {
-			server.post('/membership', () => new Response(500, {}, { status: 'ERROR' }));
-			assert.ok(true, 'Saving a project membership fails');
+		.given('Saving a role assignment fails', function () {
+			server.post('/userrole', () => new Response(500, {}, { status: 'ERROR' }));
+			assert.ok(true, 'Saving a role assignment fails');
 		})
-		.when('User selects the role "$role" and the project "$project" for the agent', async function (role, project) {
-			await chooseOption('[data-field="agent.roles"]', role);
-			await chooseOption('[data-field="agent.projects"]', project);
-			assert.ok(true, `User selected the role ${role} and the project ${project}`);
+		.given('Gaia refuses to create an agent with "$message"', function (message) {
+			server.post('/agent', () => new Response(403, {}, { error: message }));
+			assert.ok(true, `Gaia refuses to create an agent with ${message}`);
 		})
-		.given('Projects "$items" exist', function (list) {
-			names(list).forEach((name) => server.create('project', { name }));
-			assert.ok(true, `Projects ${list} exist`);
+		.when('User clicks the New agent button on the Agents tab', async function () {
+			await click('[data-btn="new-agents"]');
+			assert.ok(true, 'User clicked the New agent button');
 		})
 		.given('Roles "$items" exist', function (list) {
 			names(list).forEach((name) => server.create('role', { name }));
@@ -53,8 +52,25 @@ export default function (assert) {
 			assert.ok(true, `User removed ${name} from the ${field} field`);
 		})
 		.then('The agent $field field shows "$items"', function (field, list) {
-			let picked = selectedOptionTexts(FIELDS[field]);
+			// The workspace is a single select, the others are multiple selects.
+			let picked = field === 'workspace'
+				? findAll(selectedItemSelector(FIELDS.workspace)).map((element) => element.textContent.trim())
+				: selectedOptionTexts(FIELDS[field]);
 			assert.deepEqual(picked, names(list), `The ${field} field shows ${list}`);
+		})
+		.then('The agent workspace field shows the placeholder "$text"', function (text) {
+			assert.equal(find(placeholderSelector(FIELDS.workspace)).textContent.trim(), text, `The workspace field shows ${text}`);
+		})
+		.then('The agent workspace field is disabled', function () {
+			assert.equal(selectTrigger(FIELDS.workspace).getAttribute('aria-disabled'), 'true', 'The workspace cannot be changed');
+		})
+		.then('Agent "$name" belongs to the workspace "$code"', function (name, code) {
+			let workspace = server.schema.workspaces.findBy({ shortCode: code });
+			assert.equal(server.schema.agents.findBy({ name }).workspaceId, workspace.id, `Agent ${name} belongs to ${code}`);
+		})
+		.then('Agent "$name" is active', function (name) {
+			let agent = server.schema.agents.findBy({ name });
+			assert.equal(server.schema.users.find(agent.userId).accountStatus, 'active', `Agent ${name} is active`);
 		})
 		.when('User enters "$value" in agent name field', async function (value) {
 			await fillIn('[data-field="agent.name"] input', value);
@@ -66,12 +82,10 @@ export default function (assert) {
 		})
 		.when('User opens the edit page of agent "$name"', async function (name) {
 			await visit(`/app/agent/edit/${server.schema.agents.findBy({ name }).id}`);
-			await settled();
 			assert.ok(true, `User opened the edit page of ${name}`);
 		})
 		.when('User saves the agent', async function () {
 			await click('[data-btn="save"]');
-			await settled();
 			assert.ok(true, 'User saved the agent');
 		})
 		.then('Agent "$name" is saved with the email "$email"', function (name, email) {
@@ -82,16 +96,6 @@ export default function (assert) {
 		.then('Agent "$name" has the model config simple "$simple", complex "$complex" and escalation "$escalation"', function (name, simple, complex, escalation) {
 			let config = server.schema.agents.findBy({ name }).modelConfig;
 			assert.deepEqual(config, { simple, complex, escalation }, 'The model config is saved');
-		})
-		.then('Agent "$name" has the role "$role" and is a member of "$project"', function (name, role, project) {
-			let agent = server.schema.agents.findBy({ name });
-			let roleId = server.schema.roles.findBy({ name: role }).id;
-			let projectId = server.schema.projects.findBy({ name: project }).id;
-			let membership = server.schema.memberships.findBy({ userId: agent.userId, projectId });
-			assert.ok(server.schema.userroles.findBy({ userId: agent.userId, roleId }), `Agent ${name} has the role ${role}`);
-			assert.ok(membership, `Agent ${name} is a member of ${project}`);
-			assert.notEqual(membership.deleted, '0', 'The membership is not sent a deleted flag, a field Gaia does not have');
-			assert.equal(server.schema.users.find(agent.userId).accountStatus, 'active', `Agent ${name} is active`);
 		})
 		.when('User types the scope "$scope" in the agent scopes field', async function (scope) {
 			await searchSelect(FIELDS.scopes, scope);

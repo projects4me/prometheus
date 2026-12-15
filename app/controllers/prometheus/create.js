@@ -215,7 +215,7 @@ export default class PrometheusCreateController extends PrometheusController {
                 (data) => this._finishSave(data, showDefaultSuccessMessage)
                     .catch((error) => Logger.error('PrometheusCreateController::_finishSave failed', error))
                     .then(() => resolve()),
-                () => reject()
+                (error) => reject(error)
             );
     }
 

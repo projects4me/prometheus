@@ -4257,10 +4257,16 @@
         "autonomous": "Autonomous",
         "saved": "Agent {name} saved",
         "savedWithErrors": "Agent {name} saved, but these could not be saved: {steps}",
+        "saveFailed": "The agent could not be saved.",
         "saveStep": {
           "status": "Active",
-          "roles": "Roles",
-          "projects": "Projects"
+          "roles": "Roles"
+        },
+        "fields": {
+          "name": "Name",
+          "email": "Email",
+          "purpose": "Purpose",
+          "workspaceId": "Workspace"
         },
         "status": {
           "active": "Active",
@@ -4330,8 +4336,9 @@
           "accessBox": "Access",
           "roles": "Roles",
           "rolesPlaceholder": "Select roles",
-          "projects": "Projects",
-          "projectsPlaceholder": "Select projects",
+          "workspace": "Workspace",
+          "workspacePlaceholder": "Select a workspace",
+          "workspaceInfo": "The agent works in every project of this workspace. It can't be changed later.",
           "status": "Status",
           "scopes": "Delegation scopes",
           "scopesPlaceholder": "Select or type permission names, such as issue.*",

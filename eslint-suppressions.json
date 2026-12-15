@@ -732,9 +732,6 @@
     }
   },
   "tests/acceptance/steps/agents/agent-create-steps.js": {
-    "ember/no-settled-after-test-helper": {
-      "count": 2
-    },
     "no-redeclare": {
       "count": 1
     },

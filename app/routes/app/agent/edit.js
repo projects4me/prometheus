@@ -6,7 +6,7 @@ import AppAgentCreateRoute from 'prometheus/routes/app/agent/create';
 
 import { objectAt } from 'prometheus/utils/array/object-at';
 /**
- * The route to edit an agent: the create form, filled with the agent and its roles and project memberships.
+ * The route to edit an agent: the create form, filled with the agent and its roles.
  *
  * @class AppAgentEditRoute
  * @namespace Prometheus.Routes
@@ -39,7 +39,7 @@ export default class AppAgentEditRoute extends AppAgentCreateRoute {
     }
 
     /**
-     * Loads the roles and projects to choose from, and the ones the agent's user already has. When any of these
+     * Loads the workspaces and roles to choose from, and the roles the agent's user already has. When any of these
      * fails the form is not set up (`loadFailed`): saving it would delete the assignments it could not show.
      *
      * @method afterModel
@@ -47,18 +47,17 @@ export default class AppAgentEditRoute extends AppAgentCreateRoute {
      * @return {Promise}
      */
     async afterModel(agent) {
-        this.current = { userroles: [], memberships: [] };
+        this.current = { userroles: [] };
         if (!agent) {
             return;
         }
         try {
-            let [options, userroles, memberships] = await Promise.all([
+            let [options, userroles] = await Promise.all([
                 this.queryOptions(),
-                this.store.query('userrole', { query: `(Userrole.userId : ${agent.userId})`, limit: -1 }),
-                this.store.query('membership', { query: `(Membership.userId : ${agent.userId})`, limit: -1 })
+                this.store.query('userrole', { query: `(Userrole.userId : ${agent.userId})`, limit: -1 })
             ]);
             this.options = options;
-            this.current = { userroles: userroles.slice(), memberships: memberships.slice() };
+            this.current = { userroles: userroles.slice() };
         } catch (error) {
             this.errorManager.handleLoadError(error, { moduleName: 'agent' });
             this.loadFailed = true;
