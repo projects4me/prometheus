@@ -124,6 +124,7 @@ export default class AppWorkflowPageRoute extends App {
         if (isExiting) {
             UrlState.resetController(controller);
             controller.runSession.close();
+            controller.dryRun.clear();
         }
     }
 }

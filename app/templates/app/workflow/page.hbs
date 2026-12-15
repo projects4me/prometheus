@@ -23,12 +23,12 @@
           <AppUi::Button
             @variant="default"
             @icon="play"
-            disabled={{or this.model.workflow.isNew this.model.graph.hasUnsavedChanges this.viewedVersion}}
-            title={{if this.model.workflow.isNew (t "views.app.workflow.editor.saveFirst") (if this.viewedVersion (t "views.app.workflow.editor.testRunUsesDraft") (if this.model.graph.hasUnsavedChanges (t "views.app.workflow.editor.saveGraphFirst")))}}
-            data-workflow-test-run
-            @onClick={{this.showTestRun}}
+            disabled={{this.model.workflow.isNew}}
+            title={{if this.model.workflow.isNew (t "views.app.workflow.editor.saveFirst")}}
+            data-workflow-dry-run
+            @onClick={{this.showDryRun}}
           >
-            {{t "views.app.workflow.editor.testRun"}}
+            {{t "views.app.workflow.editor.dryRun"}}
           </AppUi::Button>
           <Workflow::VersionSwitcher
             @items={{this.versionItems}}
@@ -125,9 +125,26 @@
           {{#if (eq this.runSession.panel "runs")}}
             <Workflow::RunsBox @runs={{this.runSession.runs}} @selected={{this.runSession.shownRun}} @onSelect={{this.selectRun}} @onClose={{this.closePanel}} />
           {{else}}
-            <Workflow::TestRunBox @entityType={{this.testEntityType}} @milestones={{this.milestoneOptions}} @running={{this.runSession.isBusy}} @onRun={{this.runTest}} @onClose={{this.closePanel}} />
+            <Workflow::DryRunBox
+              @draftGraph={{this.model.graph}}
+              @versions={{this.versions}}
+              @initialSource={{if this.viewedVersion this.viewedVersion.id "draft"}}
+              @draftLabel={{t "views.app.workflow.dryRun.draft"}}
+              @versionLabel={{this.versionLabel}}
+              @hasUnsavedChanges={{this.model.graph.hasUnsavedChanges}}
+              @entityType={{this.dryRunEntityType}}
+              @milestones={{this.milestoneOptions}}
+              @running={{this.dryRun.isRunning}}
+              @stalled={{this.dryRun.isStalled}}
+              @gaveUp={{this.dryRun.gaveUp}}
+              @failedMessage={{this.dryRun.message}}
+              @result={{this.dryRun.result}}
+              @onChange={{this.clearDryRun}}
+              @onRun={{this.runDryRun}}
+              @onClose={{this.closePanel}}
+            />
           {{/if}}
-          {{#if this.runSession.shownRun}}
+          {{#if (and this.runSession.shownRun (not-eq this.runSession.panel "dryrun"))}}
             <Workflow::RunStepsBox
               @steps={{this.runSession.runSteps}}
               @status={{this.runSession.shownRun.status}}

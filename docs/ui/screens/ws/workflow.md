@@ -22,7 +22,7 @@ Build a workflow as a graph of steps (trigger, conditions, actors, actions), set
 3. **Canvas** (centre, box without padding): dotted background; one node card per step (icon, kind, one-line summary that truncates with the full text in a tooltip, a "more" menu) joined by edges. The selected node has the accent border. Wraps `Workflow::FlowCanvas` / `Workflow::CanvasNode`.
 4. **Right column**:
    - **Step: <kind>** (primary): the selected step's form (`Workflow::PropertiesBox` → `Workflow::StepForm`): Name (required), then the kind's fields from `node-config.js` (for `run_agent`: Agent, Prompt, Session, Model, Max turns, Claim timeout, Timeout), Outputs/cases, Apply and Remove.
-   - **Test run** (info): sample record picker (an issue, or a milestone for milestone triggers) and **Run test**. Wraps `Workflow::TestRunBox`. BPM slice E replaces it with the [Dry run](#dry-run) panel.
+   - **Test run** (info): sample record picker (an issue, or a milestone for milestone triggers) and **Run test**. Wraps `Workflow::DryRunBox` (the [Dry run](#dry-run) panel, built in aprom-5729; it replaced `Workflow::TestRunBox`).
    - **Recent runs**: last three runs as rows (status label, run number, record, age) linking to the run, footer "View all runs". Replaces opening `Workflow::RunsBox` from a header button.
 5. Name, Status and Scope fields: today in `Workflow::HeaderBox` (Name `FieldText`, Status `FieldRelate`, Scope `FieldRelateMulti` "every project"). The canvas has no place for Name and Scope; see gaps. With publish (below) the Status field leaves the box: status changes only through Publish and the status label's menu. The box gains the [workflow settings](#workflow-settings).
 

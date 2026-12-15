@@ -8,6 +8,7 @@ import { service } from '@ember/service';
 import { cached, tracked } from '@glimmer/tracking';
 import { bounds } from 'prometheus/utils/workflow/node-geometry';
 import RunSession from 'prometheus/utils/workflow/run-session';
+import DryRunSession from 'prometheus/utils/workflow/dry-run-session';
 import { triggerFields } from 'prometheus/utils/workflow/node-config';
 import { allowsFanOut, kindLabelKey } from 'prometheus/utils/workflow/node-catalog';
 import { draftSnapshot, normaliseSnapshot } from 'prometheus/utils/workflow/snapshot';
@@ -109,6 +110,18 @@ export default class AppWorkflowPageController extends Controller {
     runSession = new RunSession({
         service: this.workflowRuns,
         onFailure: (kind, error) => this._postRunFailure(kind, error)
+    });
+
+    /**
+     * The dry run of the dry-run panel and the result drawn on the flow
+     *
+     * @property dryRun
+     * @type DryRunSession
+     * @public
+     */
+    dryRun = new DryRunSession({
+        store: this.store,
+        onFailure: error => this._post(this._errorMessage(error, this.intl.t('views.app.workflow.dryRun.failed')), 'error')
     });
 
     /**
@@ -395,11 +408,11 @@ export default class AppWorkflowPageController extends Controller {
      * The module of the record the test run runs against: the module of the workflow's trigger, when it is a
      * Milestone; Gaia assumes Issue otherwise
      *
-     * @property testEntityType
+     * @property dryRunEntityType
      * @type String
      * @public
      */
-    get testEntityType() {
+    get dryRunEntityType() {
         let kinds = (this.model?.graph?.nodes ?? []).filter(node => node.category === 'trigger').map(node => node.kind);
         let events = this.model?.catalog?.events ?? [];
         let isMilestone = kinds.includes('milestone.completed')
@@ -472,7 +485,7 @@ export default class AppWorkflowPageController extends Controller {
      * @public
      */
     get trace() {
-        return this.runSession.trace;
+        return this.dryRun.trace ?? this.runSession.trace;
     }
 
     /**
@@ -482,17 +495,19 @@ export default class AppWorkflowPageController extends Controller {
      * @public
      */
     @action showRuns() {
+        this.dryRun.clear();
         return this.runSession.showRuns(this.model.workflow.id);
     }
 
     /**
-     * Opens the test run form
+     * Opens the dry-run panel
      *
-     * @method showTestRun
+     * @method showDryRun
      * @public
      */
-    @action showTestRun() {
-        this.runSession.open('test');
+    @action showDryRun() {
+        this.dryRun.clear();
+        this.runSession.open('dryrun');
         return this._loadMilestones();
     }
 
@@ -503,6 +518,7 @@ export default class AppWorkflowPageController extends Controller {
      * @public
      */
     @action closePanel() {
+        this.dryRun.clear();
         this.runSession.close();
     }
 
@@ -514,6 +530,7 @@ export default class AppWorkflowPageController extends Controller {
      * @public
      */
     @action selectRun(run) {
+        this.dryRun.clear();
         return this.runSession.selectRun(run);
     }
 
@@ -541,14 +558,31 @@ export default class AppWorkflowPageController extends Controller {
     }
 
     /**
-     * Simulates the workflow for a record and draws the path it takes
+     * Dry-runs the draft or a version for a sample and draws the path it takes
      *
-     * @method runTest
-     * @param {String} entityId
+     * @method runDryRun
+     * @param {Object} request source, sample, outcomes
      * @public
      */
-    @action runTest(entityId) {
-        return this.runSession.testRun(this.model.workflow.id, entityId, this.testEntityType);
+    @action runDryRun({ source, sample, outcomes }) {
+        return this.dryRun.start({ workflowId: this.model.workflow.id, source, sample, outcomes });
+    }
+
+    /**
+     * @property versionLabel
+     * @type Function
+     * @public
+     */
+    versionLabel = number => this.intl.t('views.app.workflow.dryRun.version', { number });
+
+    /**
+     * Drops the shown dry run when the panel's form changes
+     *
+     * @method clearDryRun
+     * @public
+     */
+    @action clearDryRun() {
+        this.dryRun.clear();
     }
 
     /**
@@ -570,6 +604,7 @@ export default class AppWorkflowPageController extends Controller {
      * @public
      */
     @action addNode(category, kind, point = null) {
+        this.dryRun.clear();
         if (this.isGraphLocked) {
             return;
         }
@@ -593,6 +628,7 @@ export default class AppWorkflowPageController extends Controller {
      * @public
      */
     @action applyNode(node, name, config, optionalPorts) {
+        this.dryRun.clear();
         if (this.isGraphLocked) {
             return undefined;
         }
@@ -631,6 +667,7 @@ export default class AppWorkflowPageController extends Controller {
      * @public
      */
     @action removeNode(node) {
+        this.dryRun.clear();
         if (this.isGraphLocked) {
             return;
         }
@@ -648,6 +685,7 @@ export default class AppWorkflowPageController extends Controller {
      * @public
      */
     @action connect(from, port, to) {
+        this.dryRun.clear();
         if (!this.isGraphLocked) {
             let edge = this.model.graph.connect(from, port, to);
             if (!edge && allowsFanOut(from?.category, from?.kind, port) && to !== from && to?.hasInput) {
@@ -662,6 +700,7 @@ export default class AppWorkflowPageController extends Controller {
      * @public
      */
     @action removeEdge(edge) {
+        this.dryRun.clear();
         if (!this.isGraphLocked) {
             this.model.graph.removeEdge(edge);
         }
@@ -674,6 +713,7 @@ export default class AppWorkflowPageController extends Controller {
      * @public
      */
     @action async save() {
+        this.dryRun.clear();
         if (this.isSaving || this.isPublishing) {
             return;
         }
@@ -902,7 +942,7 @@ export default class AppWorkflowPageController extends Controller {
      * @private
      */
     async _loadMilestones() {
-        if (this.testEntityType !== 'Milestone') {
+        if (this.dryRunEntityType !== 'Milestone') {
             return;
         }
         let request = this._milestoneRequest = (this._milestoneRequest ?? 0) + 1;
@@ -944,7 +984,7 @@ export default class AppWorkflowPageController extends Controller {
      * Toasts a failed runs request
      *
      * @method _postRunFailure
-     * @param {String} kind 'load' or 'test'
+     * @param {String} kind 'load'
      * @param {Error} error
      * @private
      */
@@ -953,8 +993,6 @@ export default class AppWorkflowPageController extends Controller {
             this._post(this._errorMessage(error, this.intl.t('views.app.workflow.runs.retryFailed')), 'error');
         } else if (kind === 'poll') {
             this._post(this.intl.t('views.app.workflow.runs.pollFailed'), 'error');
-        } else if (kind === 'test') {
-            this._post(this._errorMessage(error, this.intl.t('views.app.workflow.testRun.failed')), 'error');
         } else {
             this._post(this.intl.t('views.app.workflow.runs.loadFailed'), 'error');
         }
