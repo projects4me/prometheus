@@ -3,9 +3,9 @@ import { click, currentURL, fillIn, find, findAll, visit } from '@ember/test-hel
 import { Response } from 'miragejs';
 import workspaceOverviewSteps from '../workspace/workspace-overview-steps';
 import agentFixtureSteps, { createAgent } from './agent-fixtures';
-import { chooseOption, isSelectOpen, openSelect, removeSelectedOption, searchSelect, selectOptionTexts, placeholderSelector, selectTrigger, selectedItemSelector, selectedOptionTexts } from 'prometheus/tests/helpers/select';
+import { chooseOption, clearSelect, isSelectOpen, openSelect, removeSelectedOption, searchSelect, selectOptionTexts, placeholderSelector, selectTrigger, selectedItemSelector, selectedOptionTexts } from 'prometheus/tests/helpers/select';
 
-const FIELDS = { scopes: '[data-field="agent.delegationScopes"]', workspace: '[data-field="agent.workspaceId"]', roles: '[data-field="agent.roles"]' };
+const FIELDS = { scopes: '[data-field="agent.delegationScopes"]', workspace: '[data-field="agent.workspaceId"]', runtime: '[data-field="agent.runtimeId"]', roles: '[data-field="agent.roles"]' };
 
 const names = (list) => list.split(',').map((name) => name.trim());
 
@@ -16,6 +16,38 @@ export default function (assert) {
 		.given('Agent "$name" with the email "$email" has no workspace', function (name, email) {
 			createAgent(name).update({ email, workspaceId: null });
 			assert.ok(true, `Agent ${name} has no workspace`);
+		})
+		.given('Service client "$name" of kind $kind is $status', function (name, kind, status) {
+			server.create('serviceclient', { name, kind, status });
+			assert.ok(true, `Service client ${name} of kind ${kind} is ${status}`);
+		})
+		.given('There is an agent "$name" in the workspace "$code" bound to "$client"', function (name, code, client) {
+			let workspace = server.schema.workspaces.findBy({ shortCode: code });
+			let runtime = server.schema.serviceclients.findBy({ name: client });
+			createAgent(name).update({ email: 'agent.served@projects4.me', workspaceId: workspace.id, runtimeId: runtime.id });
+			assert.ok(true, `Agent ${name} is served by ${client}`);
+		})
+		.given('Service client "$name" is disabled while the form is open', function (name) {
+			server.schema.serviceclients.findBy({ name }).update({ status: 'disabled' });
+			assert.ok(true, `Service client ${name} is disabled`);
+		})
+		.given('Gaia fails to list the service clients', function () {
+			server.get('/serviceclient', () => new Response(500, {}, { errors: [{ status: '500', title: 'Internal Server Error' }] }));
+			assert.ok(true, 'Gaia fails to list the service clients');
+		})
+		.then('The agent form has no runtime field', function () {
+			assert.equal(findAll(FIELDS.runtime).length, 0, 'The runtime field is hidden');
+		})
+		.when('User clears the agent runtime field', async function () {
+			await clearSelect(FIELDS.runtime);
+			assert.ok(true, 'User cleared the runtime');
+		})
+		.then('Agent "$name" is served by "$client"', function (name, client) {
+			let runtime = server.schema.serviceclients.findBy({ name: client });
+			assert.equal(server.schema.agents.findBy({ name }).runtimeId, runtime.id, `Agent ${name} is served by ${client}`);
+		})
+		.then('Agent "$name" is served by its workspace\'s runtime', function (name) {
+			assert.strictEqual(server.schema.agents.findBy({ name }).runtimeId, null, `Agent ${name} has no runtime of its own`);
 		})
 		.given('Saving a role assignment fails', function () {
 			server.post('/userrole', () => new Response(500, {}, { status: 'ERROR' }));
@@ -52,9 +84,9 @@ export default function (assert) {
 			assert.ok(true, `User removed ${name} from the ${field} field`);
 		})
 		.then('The agent $field field shows "$items"', function (field, list) {
-			// The workspace is a single select, the others are multiple selects.
-			let picked = field === 'workspace'
-				? findAll(selectedItemSelector(FIELDS.workspace)).map((element) => element.textContent.trim())
+			// The workspace and the runtime are single selects, the others are multiple selects.
+			let picked = ['workspace', 'runtime'].includes(field)
+				? findAll(selectedItemSelector(FIELDS[field])).map((element) => element.textContent.trim())
 				: selectedOptionTexts(FIELDS[field]);
 			assert.deepEqual(picked, names(list), `The ${field} field shows ${list}`);
 		})

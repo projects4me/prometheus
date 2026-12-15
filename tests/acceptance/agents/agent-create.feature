@@ -182,3 +182,105 @@ Feature: Agents | create
     And User picks "ENG workspace" in the agent workspace field
     And User saves the agent
     Then The agent page shows "No delegation" as its delegation scopes
+
+  Scenario: User binds a new agent to a runtime of its own
+
+    Given There is no pre-existing data
+    And default scenario is loaded
+    And User_1 is logged in
+    And Workspace ENG exists with 0 projects
+    And Service client "Talos" of kind runtime is active
+    And Service client "Ares" of kind ares is active
+    And Service client "Old runtime" of kind runtime is disabled
+    And Service client "Hermes" of kind hermes is active
+    When User navigates to app/agent/create
+    And User enters "Agent Clio" in agent name field
+    And User enters "agent.clio@projects4.me" in agent email field
+    And User picks "ENG workspace" in the agent workspace field
+    Then The agent runtime list shows "Ares, Talos" in that order
+    When User picks "Ares" in the agent runtime field
+    And User saves the agent
+    Then Agent "Agent Clio" is served by "Ares"
+
+  Scenario: User changes and clears an agent's runtime
+
+    Given There is no pre-existing data
+    And default scenario is loaded
+    And User_1 is logged in
+    And Workspace ENG exists with 0 projects
+    And Service client "Talos" of kind runtime is active
+    And Service client "Old runtime" of kind runtime is disabled
+    And There is an agent "Agent Clio" in the workspace "ENG" bound to "Old runtime"
+    When User opens the edit page of agent "Agent Clio"
+    Then The agent runtime field shows "Old runtime"
+    When User picks "Talos" in the agent runtime field
+    And User saves the agent
+    Then Agent "Agent Clio" is served by "Talos"
+    When User opens the edit page of agent "Agent Clio"
+    And User clears the agent runtime field
+    And User saves the agent
+    Then Agent "Agent Clio" is served by its workspace's runtime
+
+  Scenario: Gaia refuses a runtime that was disabled while the new agent's form was open
+
+    Given There is no pre-existing data
+    And default scenario is loaded
+    And User_1 is logged in
+    And Workspace ENG exists with 0 projects
+    And Service client "Ares" of kind ares is active
+    When User navigates to app/agent/create
+    And User enters "Agent Clio" in agent name field
+    And User enters "agent.clio@projects4.me" in agent email field
+    And User picks "ENG workspace" in the agent workspace field
+    And User picks "Ares" in the agent runtime field
+    And Service client "Ares" is disabled while the form is open
+    And User saves the agent
+    Then User sees the error message "runtimeId must be the id of an active service client of kind runtime or ares."
+
+  Scenario: Gaia refuses a runtime that was disabled while the agent's form was open
+
+    Given There is no pre-existing data
+    And default scenario is loaded
+    And User_1 is logged in
+    And Workspace ENG exists with 0 projects
+    And Service client "Talos" of kind runtime is active
+    And Service client "Ares" of kind ares is active
+    And There is an agent "Agent Clio" in the workspace "ENG" bound to "Talos"
+    When User opens the edit page of agent "Agent Clio"
+    And User picks "Ares" in the agent runtime field
+    And Service client "Ares" is disabled while the form is open
+    And User saves the agent
+    Then User sees the error message "runtimeId must be the id of an active service client of kind runtime or ares."
+    And Agent "Agent Clio" is served by "Talos"
+
+  Scenario: A user who may not read service clients edits an agent without touching its runtime
+
+    Given There is no pre-existing data
+    And default scenario is loaded
+    And User_1 is logged in
+    And User_1 has serviceclient.get permission set to 0
+    And Workspace ENG exists with 0 projects
+    And Service client "Talos" of kind runtime is active
+    And There is an agent "Agent Clio" in the workspace "ENG" bound to "Talos"
+    When User opens the edit page of agent "Agent Clio"
+    Then The agent form has no runtime field
+    When User enters "Agent Clio Two" in agent name field
+    And User saves the agent
+    Then User is on the page of agent "Agent Clio Two"
+    And Agent "Agent Clio Two" is served by "Talos"
+
+  Scenario: The agent form opens when the service clients fail to load
+
+    Given There is no pre-existing data
+    And default scenario is loaded
+    And User_1 is logged in
+    And Workspace ENG exists with 0 projects
+    And Service client "Talos" of kind runtime is active
+    And There is an agent "Agent Clio" in the workspace "ENG" bound to "Talos"
+    And Gaia fails to list the service clients
+    When User opens the edit page of agent "Agent Clio"
+    Then The agent runtime field shows "Its current runtime (not in the list)"
+    When User enters "Agent Clio Two" in agent name field
+    And User saves the agent
+    Then User is on the page of agent "Agent Clio Two"
+    And Agent "Agent Clio Two" is served by "Talos"

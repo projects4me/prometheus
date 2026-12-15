@@ -106,6 +106,15 @@ export default class AppAgentCreateController extends PrometheusCreateController
     @tracked workspacesList = [];
 
     /**
+     * The service clients that may serve the agent in place of its workspace's runtime, as `{label, value}`: the
+     * active ones, and the one the agent is bound to even when it is no longer active.
+     *
+     * @property runtimesList
+     * @type Array
+     */
+    @tracked runtimesList = [];
+
+    /**
      * The roles chosen for the agent's user.
      *
      * @property selectedRoles
@@ -193,13 +202,14 @@ export default class AppAgentCreateController extends PrometheusCreateController
      * Fills the form from the route's data.
      *
      * @method setupForm
-     * @param {Object} options the `workspaces` and `roles` to choose from
+     * @param {Object} options the `workspaces`, `roles` and `runtimes` to choose from
      * @param {Object} current the `userroles` the user has already
      */
     setupForm(options, current) {
         this.current = { userroles: current.userroles ?? [] };
         this.rolesList = options.roles;
         this.workspacesList = options.workspaces;
+        this.runtimesList = this.toRuntimeOptions(options.runtimes ?? []);
         this.selectedRoles = this.rolesList.filter((role) => this.current.userroles.some((userrole) => userrole.roleId === role.value));
         if (this.model.isNew && !this.workspacesList.some((workspace) => workspace.value === this.model.workspaceId)) {
             this.model.workspaceId = '';
@@ -208,6 +218,36 @@ export default class AppAgentCreateController extends PrometheusCreateController
         this.selectedScopes = (this.model.delegationScopes ?? []).map((value) => ({ label: value, value }));
         this.active = this.model.isNew ? true : this.model.isActive;
         this.message = {};
+    }
+
+    /**
+     * The service clients as select options, sorted by name: the active ones and the agent's own. A binding the list
+     * doesn't hold (it failed to load) stays as an option of its own, so the form never shows a bound agent as unbound.
+     *
+     * @method toRuntimeOptions
+     * @param {Array} clients the service clients of kind runtime or ares
+     * @return {Array} `{ label, value }` options
+     */
+    toRuntimeOptions(clients) {
+        let boundId = this.model.runtimeId ? String(this.model.runtimeId) : null;
+        let options = clients
+            .filter((client) => client.status === 'active' || String(client.id) === boundId)
+            .map((client) => ({ label: client.name, value: String(client.id) }))
+            .sort((a, b) => (a.label ?? '').localeCompare(b.label ?? '', undefined, { sensitivity: 'base' }));
+        if (boundId && !options.some((option) => option.value === boundId)) {
+            options.unshift({ label: this.intl.t('views.app.agent.form.runtimeUnlisted'), value: boundId });
+        }
+        return options;
+    }
+
+    /**
+     * Binds the agent to a service client, or to none (its workspace's runtime) when the select is cleared.
+     *
+     * @method selectRuntime
+     * @param {Object} option the chosen option, null when cleared
+     */
+    @action selectRuntime(option) {
+        this.model.runtimeId = option ? option.value : null;
     }
 
     /**

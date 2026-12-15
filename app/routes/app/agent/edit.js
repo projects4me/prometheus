@@ -52,11 +52,12 @@ export default class AppAgentEditRoute extends AppAgentCreateRoute {
             return;
         }
         try {
-            let [options, userroles] = await Promise.all([
+            let [options, userroles, runtimes] = await Promise.all([
                 this.queryOptions(),
-                this.store.query('userrole', { query: `(Userrole.userId : ${agent.userId})`, limit: -1 })
+                this.store.query('userrole', { query: `(Userrole.userId : ${agent.userId})`, limit: -1 }),
+                this.loadRuntimes()
             ]);
-            this.options = options;
+            this.options = { ...options, runtimes };
             this.current = { userroles: userroles.slice() };
         } catch (error) {
             this.errorManager.handleLoadError(error, { moduleName: 'agent' });
