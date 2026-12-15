@@ -62,25 +62,17 @@ function run(testCase) {
 // The JS catalog's groups plus core (literals, fields, validation, limits)
 const described = catalog.describe();
 const groups = ['core', ...Object.keys(described)];
-// Gaia's groups the JavaScript catalog does not have yet, each with the issue that ports it
-const NOT_PORTED = Object.freeze({ strings: 'aprom-5805', text: 'aprom-5805' });
 
 module('Unit | Utility | transform | conformance', function () {
   test('the copied catalog version is the JavaScript catalog version', function (assert) {
     assert.strictEqual(catalogs.version.version, CATALOG_VERSION);
   });
 
-  test('every Gaia group is ported or listed as not ported yet', function (assert) {
+  test('every Gaia group is ported', function (assert) {
     let expected = Object.keys(fixtures)
-      .filter((name) => name !== 'core' && !(name in NOT_PORTED))
+      .filter((name) => name !== 'core')
       .sort();
     assert.deepEqual(Object.keys(described).sort(), expected);
-    for (let name of Object.keys(NOT_PORTED)) {
-      assert.notOk(
-        name in described,
-        `${name} is ported: remove it from NOT_PORTED`,
-      );
-    }
   });
 
   test("every JavaScript group has Gaia's catalog and fixtures", function (assert) {

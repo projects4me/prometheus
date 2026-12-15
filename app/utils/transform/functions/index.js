@@ -4,6 +4,8 @@
 
 import compare from 'prometheus/utils/transform/functions/compare';
 import logic from 'prometheus/utils/transform/functions/logic';
+import strings from 'prometheus/utils/transform/functions/strings';
+import text from 'prometheus/utils/transform/functions/text';
 
 /**
  * The function groups the JavaScript catalog has, each `{ name, definitions }`
@@ -13,4 +15,4 @@ import logic from 'prometheus/utils/transform/functions/logic';
  * @property groups
  * @type {Object[]}
  */
-export default Object.freeze([compare, logic]);
+export default Object.freeze([compare, logic, strings, text]);
