@@ -27,6 +27,7 @@
     "test:lint-rules": "node --test \"lib/template-lint/**/*.test.mjs\"",
     "test:lint-styles": "node --test scripts/check-styles.test.mjs scripts/style-guards.test.mjs",
     "start": "ember serve",
+    "sync:transform-fixtures": "node scripts/sync-transform-fixtures.mjs",
     "test": "COVERAGE=true ember exam --load-balance --parallel=2 && ember coverage-merge"
   },
   "devDependencies": {
