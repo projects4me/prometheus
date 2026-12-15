@@ -74,7 +74,8 @@ const KINDS = {
         'wiki.modified': NEXT,
         'time.logged': NEXT,
         'milestone.completed': NEXT,
-        'schedule': NEXT
+        'schedule': NEXT,
+        'called': NEXT
     },
     condition: {
         filter: ['pass', 'fail'],
@@ -82,7 +83,9 @@ const KINDS = {
     },
     flow: {
         parallel_split: [SPLIT_PORT],
-        join: ['done']
+        join: ['done'],
+        sub_process: ['done', 'failed'],
+        loop_over: ['done', 'failed']
     },
     actor: {
         run_agent: ['done', 'needs_input', 'blocked', 'failed', 'limit'],

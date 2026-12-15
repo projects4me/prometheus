@@ -71,7 +71,7 @@ export default class AppWorkflowPageRoute extends App {
                 this.store.findRecord('workflow', params.workflow_id, { reload: true }),
                 this.workflowGraph.load(params.workflow_id),
                 this.loadProjects(),
-                this.workflowCatalog.load()
+                this.workflowCatalog.load(params.workflow_id)
             ]);
             return { workflow, graph, projects, catalog };
         } catch (error) {

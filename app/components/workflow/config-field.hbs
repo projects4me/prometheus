@@ -185,6 +185,88 @@
       @locked={{@locked}}
       @onChange={{this.change}}
     />
+  {{else if (eq this.type "workflow")}}
+    <FormFields::FieldRelate
+      @label={{t this.labelKey}}
+      @options={{this.callableOptions}}
+      @selected={{this.selectedCallable}}
+      @onchange={{this.pickCallable}}
+      @relateType="relate-simple"
+      @searchField="label"
+      @searchEnabled={{true}}
+      @disabled={{@locked}}
+      @required={{@field.required}}
+      @showFieldInfo={{true}}
+      @info={{t (concat this.labelKey "Info")}}
+      @data-field={{concat "workflownode.config." @field.name}}
+    />
+  {{else if (eq this.type "loopMode")}}
+    <AppUi::Segmented
+      @label={{t this.labelKey}}
+      @options={{this.loopOptions}}
+      @value={{or @value "sequential"}}
+      @onChange={{this.change}}
+      title={{t (concat this.labelKey "Info")}}
+      data-field={{concat "workflownode.config." @field.name}}
+    />
+  {{else if (eq this.type "inputMap")}}
+    <h4 class="workflow-config-field__heading">
+      {{t this.labelKey}}
+      <button type="button" class="field-select__info" aria-label={{t (concat this.labelKey "Info")}} {{tooltip (t (concat this.labelKey "Info"))}}>
+        <AppUi::Icon @name="info-circle" />
+      </button>
+    </h4>
+    {{#each this.inputNames as |name|}}
+      <FormFields::FieldText
+        @label={{name}}
+        @value={{get @value name}}
+        @onInput={{fn this.inputValue name}}
+        @readonly={{@locked}}
+        @data-field={{concat "workflownode.config.inputs." name}}
+      />
+    {{else}}
+      <p class="workflow-step-form__hint" data-step-no-inputs>
+        <AppUi::Icon @name="info-circle" />
+        {{t "views.app.workflow.config.noCalledInputs"}}
+      </p>
+    {{/each}}
+  {{else if (or (eq this.type "nameList") (eq this.type "outputMap"))}}
+    <h4 class="workflow-config-field__heading">
+      {{t this.labelKey}}
+      <button type="button" class="field-select__info" aria-label={{t (concat this.labelKey "Info")}} {{tooltip (t (concat this.labelKey "Info"))}}>
+        <AppUi::Icon @name="info-circle" />
+      </button>
+    </h4>
+    <Workflow::MappingList
+      @name={{@field.name}}
+      @rows={{@value}}
+      @newRow={{hash name="" value=""}}
+      @addLabel={{t (concat this.labelKey "Add")}}
+      @removeLabel={{t (concat this.labelKey "Remove")}}
+      @locked={{@locked}}
+      @onChange={{this.change}}
+      as |row set|
+    >
+      <FormFields::FieldText
+        @placeholder={{t "views.app.workflow.config.mappingName"}}
+        @value={{row.name}}
+        @onInput={{fn this.pickRowName set}}
+        @readonly={{@locked}}
+        @data-field={{concat "workflownode.config." @field.name ".name"}}
+      />
+      {{#if (eq this.type "outputMap")}}
+        <FormFields::FieldText
+          @placeholder={{t "views.app.workflow.config.mappingValue"}}
+          @value={{row.value}}
+          @onInput={{fn this.pickRowValue set}}
+          @readonly={{@locked}}
+          @data-field={{concat "workflownode.config." @field.name ".value"}}
+        />
+      {{/if}}
+    </Workflow::MappingList>
+    {{#if @error}}
+      <span class="field-select__message" role="alert"><AppUi::Icon @name="warning" /> {{@error}}</span>
+    {{/if}}
   {{else if (eq this.type "cases")}}
     <h4 class="workflow-config-field__heading">{{t this.labelKey}}</h4>
     <Workflow::CaseList

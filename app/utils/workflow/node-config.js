@@ -17,6 +17,11 @@
  * - `formFields`: a list of { field, required }, the record fields a user task asks for;
  * - `escalation`: what a late user task does, one of ESCALATIONS;
  * - `users`: a list of user ids;
+ * - `nameList`: a list of names, drawn as rows `{ name }` in the draft and saved as a list of strings;
+ * - `outputMap`: name => expression, drawn as rows `{ name, value }` in the draft and saved as an object;
+ * - `inputMap`: name => expression for the inputs the called workflow declares, kept as an object;
+ * - `workflow`: the id of the workflow a step runs;
+ * - `loopMode`: how a loop runs its items, one of LOOP_MODES;
  * - `conditions`: a list of { field, operator, value };
  * - `cases`: a list of { key, conditions }, one output port per case.
  *
@@ -115,6 +120,24 @@ export function isPositiveWhole(value) {
  */
 export const ESCALATIONS = ['reassign', 'notify', 'timeout'];
 
+/**
+ * How a loop over items runs them: one after the other, or several at once
+ *
+ * @property LOOP_MODES
+ * @type Array
+ * @public
+ */
+export const LOOP_MODES = ['sequential', 'parallel'];
+
+/**
+ * The names of a called workflow's inputs and outputs: letters, digits and underscores
+ *
+ * @property NAME_PATTERN
+ * @type RegExp
+ * @public
+ */
+export const NAME_PATTERN = /^\w+$/;
+
 const field = (name, type, required = false, label) => (label ? { name, type, required, label } : { name, type, required });
 
 /**
@@ -126,7 +149,8 @@ const field = (name, type, required = false, label) => (label ? { name, type, re
  */
 const FIELDS = {
     trigger: {
-        schedule: [field('cron', 'cron', true)]
+        schedule: [field('cron', 'cron', true)],
+        called: [field('inputs', 'nameList', false, 'calledInputs'), field('outputs', 'outputMap', false, 'calledOutputs')]
     },
     condition: {
         filter: [field('conditions', 'conditions', true)],
@@ -134,7 +158,14 @@ const FIELDS = {
     },
     flow: {
         parallel_split: [],
-        join: [field('mode', 'joinMode', true), field('count', 'number')]
+        join: [field('mode', 'joinMode', true), field('count', 'number')],
+        sub_process: [field('workflowId', 'workflow', true), field('inputs', 'inputMap', false, 'subProcessInputs')],
+        loop_over: [
+            field('items', 'text', true),
+            field('workflowId', 'workflow', true),
+            field('mode', 'loopMode', false, 'loopMode'),
+            field('maxParallel', 'number', false)
+        ]
     },
     actor: {
         run_agent: [
@@ -324,6 +355,42 @@ export function userTaskKeeps(name, draft = {}) {
 }
 
 /**
+ * The rows of a list setting in the draft: names with their expression, or names alone
+ *
+ * @method toDraft
+ * @param {String} category
+ * @param {String} kind
+ * @param {Object} config the step's saved config
+ * @return {Object} a copy of the config with the name lists and output maps as rows
+ * @public
+ */
+export function toDraft(category, kind, config = {}) {
+    let draft = JSON.parse(JSON.stringify(config ?? {}));
+    configFields(category, kind).forEach(({ name, type }) => {
+        if (type === 'nameList') {
+            draft[name] = (Array.isArray(draft[name]) ? draft[name] : []).map(entry => ({ name: String(entry) }));
+        } else if (type === 'outputMap') {
+            let map = draft[name] && typeof draft[name] === 'object' && !Array.isArray(draft[name]) ? draft[name] : {};
+            draft[name] = Object.entries(map).map(([key, value]) => ({ name: key, value: String(value ?? '') }));
+        }
+    });
+    return draft;
+}
+
+/**
+ * Whether the name rows hold a name that isn't letters, digits and underscores, or one twice
+ *
+ * @method invalidNames
+ * @param {Array} rows [{ name }]
+ * @return {Boolean}
+ * @public
+ */
+export function invalidNames(rows) {
+    let names = (Array.isArray(rows) ? rows : []).map(row => String(row?.name ?? '').trim()).filter(name => name !== '');
+    return names.some(name => !NAME_PATTERN.test(name)) || new Set(names).size !== names.length;
+}
+
+/**
  * The config a form's draft saves as: only the kind's fields, without the unset ones, and with the conditions
  * of filters and switch cases cleaned. Gaia refuses settings a kind doesn't take, so other keys are dropped.
  *
@@ -344,7 +411,17 @@ export function buildConfig(category, kind, draft = {}) {
         if (type === 'joinMode' && !isSet(value)) {
             value = 'all';
         }
-        if (type === 'formFields') {
+        if (type === 'nameList') {
+            value = Array.isArray(value) ? value.map(row => String(row?.name ?? '').trim()).filter(isSet) : value;
+        } else if (type === 'outputMap') {
+            value = Array.isArray(value)
+                ? Object.fromEntries(value.map(row => [String(row?.name ?? '').trim(), String(row?.value ?? '').trim()]).filter(([key]) => key !== ''))
+                : value;
+        } else if (type === 'inputMap') {
+            value = value && typeof value === 'object'
+                ? Object.fromEntries(Object.entries(value).map(([key, entry]) => [key, String(entry ?? '').trim()]).filter(([, entry]) => entry !== ''))
+                : value;
+        } else if (type === 'formFields') {
             value = Array.isArray(value)
                 ? value.filter(row => isSet(row?.field)).map(row => ({ field: row.field, required: Boolean(row.required) }))
                 : value;
@@ -370,7 +447,11 @@ export function buildConfig(category, kind, draft = {}) {
         if (name === 'count' && category === 'flow' && kind === 'join' && draft?.mode !== 'n') {
             return;
         }
-        if (Array.isArray(value) ? value.length > 0 : isSet(value)) {
+        if (name === 'maxParallel' && category === 'flow' && kind === 'loop_over' && draft?.mode !== 'parallel') {
+            return;
+        }
+        let isMap = value && typeof value === 'object' && !Array.isArray(value);
+        if (isMap ? Object.keys(value).length > 0 : Array.isArray(value) ? value.length > 0 : isSet(value)) {
             config[name] = value;
         }
     });

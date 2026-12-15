@@ -22,6 +22,13 @@ export const given = function () {
             }
         },
         {
+            "The Active workflow $name is called with the inputs $inputs": () => async function (name, inputs) {
+                let workflow = server.create('workflow', { name, status: 'Active', version: 1 });
+                let graph = { nodes: [{ category: 'trigger', kind: 'called', config: { inputs: inputs.split(', ') } }], edges: [] };
+                server.create('workflowversion', { workflowId: String(workflow.id), number: 1, graph });
+            }
+        },
+        {
             "The $status workflow $name starts with a milestone.completed trigger": () => async function (status, name) {
                 let workflow = server.create('workflow', { name, status });
                 server.create('workflownode', { workflowId: workflow.id, category: 'trigger', kind: 'milestone.completed' });
@@ -179,6 +186,19 @@ export const when = function () {
                 await chooseOption('[data-mapping-row="0"] [data-field="workflownode.config.formFields.field"]', field);
                 await click('[data-mapping-row="0"] [data-select="workflownode.config.formFields.required"]');
                 assert.ok(true, 'User adds a form field');
+            }
+        },
+        {
+            "User adds the called input $name": (assert) => async function (name) {
+                await click('[data-mapping-list="inputs"] [data-add="mapping-row"]');
+                await fillIn('[data-mapping-row="0"] [data-field="workflownode.config.inputs.name"] input', name);
+                assert.ok(true, 'User adds a called input');
+            }
+        },
+        {
+            "User types $text in the $name input of the sub-process": (assert) => async function (text, name) {
+                await fillIn(`[data-field="workflownode.config.inputs.${name}"] input`, text);
+                assert.ok(true, `User types in the ${name} input`);
             }
         },
         {

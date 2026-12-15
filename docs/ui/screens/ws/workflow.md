@@ -186,7 +186,7 @@ A new palette category **Flow** (category `flow`), listed after Conditions and b
 - Edge cases (Gaia's publish errors, shown in the callout): fan-out from any other node can't happen in the editor; a join with fewer than two incoming edges; Branches above the incoming edges; a join fed by branches from different splits. A failure in one branch fails the run and cancels the others (until an [error path](#error-paths) catches it).
 
 ### Error paths
-Gaia contract: error ports agaia-5711, retry override agaia-5712, compensation agaia-5714. Built in its own issue (see New).
+Gaia contract: error ports agaia-5711, retry override agaia-5712, compensation agaia-5714. Built in aprom-5727 (the "Open <workflow>" menu item is not built yet).
 
 #### Error ports
 Every action and actor step can catch its own failure instead of failing the run. The ports are named outputs like any other:
@@ -246,7 +246,7 @@ An actor kind next to Run agent and Ask user: `user_task`, palette label **User 
 - **Contract gap:** agaia-5715 completes the task through the reply path (`UserReplies`), which today reads comments, and comments can't carry field values; it also has no read of "my open tasks on this record". The completing request (e.g. a PATCH on the waiting `workflowactorstep` with the values) and that query need a Gaia issue before this part is built. The issue page spec gains the callout in the same issue.
 
 ### Sub-process and loop over
-Gaia contract: agaia-5717 (sub-process, called trigger), agaia-5718 (loop over). Built in its own issue (see New).
+Gaia contract: agaia-5717 (sub-process, called trigger), agaia-5718 (loop over). Built in aprom-5727 (the "Open <workflow>" menu item is not built yet).
 
 | Kind | Category | Palette label | Fields | Ports | Summary |
 |---|---|---|---|---|---|

@@ -5,7 +5,7 @@
 import Component from '@glimmer/component';
 import { action } from '@ember/object';
 import { service } from '@ember/service';
-import { ESCALATIONS, JOIN_MODES, MIN_JOIN_COUNT, expressionOf, isDuration, recordFieldOptions } from 'prometheus/utils/workflow/node-config';
+import { ESCALATIONS, JOIN_MODES, LOOP_MODES, MIN_JOIN_COUNT, expressionOf, isDuration, recordFieldOptions } from 'prometheus/utils/workflow/node-config';
 
 /**
  * The text-like setting types; they take expressions such as `{issue.subject}` inserted from the payload picker
@@ -29,6 +29,8 @@ const TEXT_TYPES = ['text', 'longText', 'issuetype'];
  * @argument {Array} payloadFields the trigger's payload paths, as [{ path, type }]
  * @argument {Array} users the user options
  * @argument {Array} agents the Agent records
+ * @argument {Array} callables the workflows a step can call, as [{ id, name, inputs, outputs }]
+ * @argument {Object} config the step's draft, for settings that depend on another
  * @argument {String} error the message of a refused value, shown on the field
  * @argument {String} placeholder the hint an empty text setting shows
  * @argument {Boolean} locked
@@ -164,7 +166,99 @@ export default class ConfigFieldComponent extends Component {
      * @public
      */
     get minNumber() {
-        return MIN_JOIN_COUNT;
+        return this.args.field.name === 'maxParallel' ? 1 : MIN_JOIN_COUNT;
+    }
+
+    /**
+     * The workflows a step can call, as select options
+     *
+     * @property callableOptions
+     * @type Array
+     * @public
+     */
+    get callableOptions() {
+        return (this.args.callables ?? []).map(callable => ({ label: callable.name, value: callable.id }));
+    }
+
+    /**
+     * The picked workflow: its option, or, for one that no longer qualifies, its id as a stand-in
+     *
+     * @property selectedCallable
+     * @type Object
+     * @public
+     */
+    get selectedCallable() {
+        let id = String(this.args.value ?? '');
+        if (id === '') {
+            return null;
+        }
+        return this.callableOptions.find(option => option.value === id)
+            ?? { label: this.intl.t('views.app.workflow.config.workflowGone', { id }), value: id };
+    }
+
+    /**
+     * The names a sub-process passes: the inputs the picked workflow declares, else the names already saved
+     *
+     * @property inputNames
+     * @type Array
+     * @public
+     */
+    get inputNames() {
+        let id = String(this.args.config?.workflowId ?? '');
+        let callable = (this.args.callables ?? []).find(entry => entry.id === id);
+        return callable ? callable.inputs : Object.keys(this.args.value ?? {});
+    }
+
+    /**
+     * The options of a loop's mode switch
+     *
+     * @property loopOptions
+     * @type Array
+     * @public
+     */
+    get loopOptions() {
+        return LOOP_MODES.map(mode => ({ value: mode, label: this.intl.t(`views.app.workflow.config.loop_${mode}`) }));
+    }
+
+    /**
+     * @method pickCallable
+     * @param {Object} option
+     * @public
+     */
+    @action pickCallable(option) {
+        this.change(option?.value ?? '');
+    }
+
+    /**
+     * Sets the value of one input of a sub-process
+     *
+     * @method inputValue
+     * @param {String} name
+     * @param {Event} event
+     * @public
+     */
+    @action inputValue(name, event) {
+        this.change({ ...(this.args.value ?? {}), [name]: event.target.value });
+    }
+
+    /**
+     * @method pickRowName
+     * @param {Function} set the row's setter
+     * @param {Event} event
+     * @public
+     */
+    @action pickRowName(set, event) {
+        set('name', event.target.value);
+    }
+
+    /**
+     * @method pickRowValue
+     * @param {Function} set the row's setter
+     * @param {Event} event
+     * @public
+     */
+    @action pickRowValue(set, event) {
+        set('value', event.target.value);
     }
 
     /**
