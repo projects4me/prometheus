@@ -5,7 +5,8 @@
 import AppRoute from 'prometheus/routes/app';
 
 /**
- * The route to create an agent. It also loads the roles and projects the agent can be given access to.
+ * The route to create an agent. It also loads the workspaces the agent can belong to and the roles it can be given.
+ * A `workspace` query param picks the workspace up front (the New button of a workspace's Agents tab).
  *
  * @class AppAgentCreateRoute
  * @namespace Prometheus.Routes
@@ -14,24 +15,24 @@ import AppRoute from 'prometheus/routes/app';
  */
 export default class AppAgentCreateRoute extends AppRoute {
     /**
-     * Queries the roles and projects for the access box; rejects when either query fails.
+     * Queries the workspaces and roles to choose from; rejects when either query fails.
      *
      * @method queryOptions
      * @return {Promise<Object>}
      */
     async queryOptions() {
-        let [roles, projects] = await Promise.all([
+        let [roles, workspaces] = await Promise.all([
             this.store.query('role', { limit: -1 }),
-            this.store.query('project', { limit: -1 })
+            this.store.query('workspace', { limit: -1 })
         ]);
         return {
             roles: this.toOptions(roles),
-            projects: this.toOptions(projects)
+            workspaces: this.toOptions(workspaces)
         };
     }
 
     /**
-     * The roles and projects for the access box, or empty lists when they fail to load.
+     * The workspaces and roles to choose from, or empty lists when they fail to load.
      *
      * @method loadOptions
      * @return {Promise<Object>}
@@ -41,7 +42,7 @@ export default class AppAgentCreateRoute extends AppRoute {
             return await this.queryOptions();
         } catch (error) {
             this.errorManager.handleError(error, { moduleName: 'agent' });
-            return { roles: [], projects: [] };
+            return { roles: [], workspaces: [] };
         }
     }
 
@@ -50,7 +51,7 @@ export default class AppAgentCreateRoute extends AppRoute {
      * case-insensitive.
      *
      * @method toOptions
-     * @param {Array} records the roles or projects
+     * @param {Array} records the roles or workspaces
      * @return {Array<Object>} `{ label, value }` options
      */
     toOptions(records) {
@@ -60,13 +61,15 @@ export default class AppAgentCreateRoute extends AppRoute {
     }
 
     /**
-     * The new agent, with the defaults the edit mockup shows.
+     * The new agent, with the defaults the edit mockup shows, in the workspace of the `workspace` query param.
      *
      * @method model
+     * @param {Object} params the route params
      * @return {Prometheus.Models.Agent}
      */
-    model() {
+    model(params) {
         return this.store.createRecord('agent', {
+            workspaceId: params.workspace || '',
             accountStatus: 'active',
             maxTurns: 80,
             maxRunsPerIssue: 10,
@@ -94,14 +97,19 @@ export default class AppAgentCreateRoute extends AppRoute {
     }
 
     /**
-     * Drops the unsaved agent when the user leaves.
+     * Drops the unsaved agent when the user leaves, and the `workspace` query param, so the next new agent does
+     * not start in it.
      *
      * @method resetController
      * @param {Prometheus.Controllers.App.Agent.Create} controller the controller of this route
+     * @param {Boolean} isExiting whether the user leaves the route
      */
-    resetController(controller) {
+    resetController(controller, isExiting) {
         if (controller.model?.isNew) {
             controller.model.unloadRecord();
+        }
+        if (isExiting) {
+            controller.workspace = null;
         }
     }
 }

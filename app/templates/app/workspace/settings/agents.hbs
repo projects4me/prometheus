@@ -5,7 +5,7 @@
     </:header>
     <:tools>
       <AccessControl @aclContext="agent.create">
-        <LinkTo @route="app.agent.create" class="app-ui-button app-ui-button--primary app-ui-button--sm" data-btn="new-agents">{{t "views.app.workspace.settings.agents.agents.new"}}</LinkTo>
+        <LinkTo @route="app.agent.create" @query={{hash workspace=this.model.id}} class="app-ui-button app-ui-button--primary app-ui-button--sm" data-btn="new-agents">{{t "views.app.workspace.settings.agents.agents.new"}}</LinkTo>
       </AccessControl>
     </:tools>
     <:body>

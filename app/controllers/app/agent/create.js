@@ -25,9 +25,10 @@ const MODELS = ['haiku', 'sonnet', 'opus'];
 const PERMISSION_MODES = ['default', 'acceptEdits', 'auto', 'plan'];
 
 /**
- * The controller to create and edit an agent. It owns the form state: the model selects that read and write
- * `modelConfig`, the access selections (roles, projects, active) that become the agent user's memberships and
- * status, and saves them after the agent itself.
+ * The controller to create and edit an agent. It owns the form state: the workspace the agent belongs to (chosen
+ * on create, fixed afterwards; Gaia makes the agent a member of every project of it), the model selects that read
+ * and write `modelConfig`, and the access selections (roles, active) that become the agent user's role assignments
+ * and status, saved after the agent itself.
  *
  * @class AppAgentCreateController
  * @namespace Prometheus.Controllers
@@ -36,7 +37,8 @@ const PERMISSION_MODES = ['default', 'acceptEdits', 'auto', 'plan'];
  */
 export default class AppAgentCreateController extends PrometheusCreateController {
     /**
-     * Validation rules of the form.
+     * Validation rules of the form: `agentForm` on create, `agentEditForm` on edit, where the workspace can't change
+     * (an agent from before workspaces may have none).
      *
      * @property metadata
      * @type Object
@@ -48,6 +50,15 @@ export default class AppAgentCreateController extends PrometheusCreateController
                 fields: [
                     { name: 'name', validations: { default: { type: 'string', rules: [{ name: 'required' }] } } },
                     { name: 'email', validations: { default: { type: 'string', rules: [{ name: 'required' }, { name: 'email' }] } } },
+                    { name: 'purpose', validations: { default: { type: 'string', rules: [] } } },
+                    { name: 'workspaceId', validations: { default: { type: 'string', rules: [{ name: 'required' }] } } }
+                ]
+            },
+            {
+                name: 'agentEditForm',
+                fields: [
+                    { name: 'name', validations: { default: { type: 'string', rules: [{ name: 'required' }] } } },
+                    { name: 'email', validations: { default: { type: 'string', rules: [{ name: 'required' }, { name: 'email' }] } } },
                     { name: 'purpose', validations: { default: { type: 'string', rules: [] } } }
                 ]
             }
@@ -56,6 +67,20 @@ export default class AppAgentCreateController extends PrometheusCreateController
 
     module = 'agent';
     showFieldInfo = true;
+
+    /**
+     * The `workspace` query param: the workspace a new agent starts in.
+     *
+     * @property queryParams
+     * @type Array
+     */
+    queryParams = ['workspace'];
+
+    /**
+     * @property workspace
+     * @type String
+     */
+    @tracked workspace = null;
 
     constructor() {
         super(...arguments);
@@ -73,12 +98,12 @@ export default class AppAgentCreateController extends PrometheusCreateController
     @tracked rolesList = [];
 
     /**
-     * The projects to choose from, as `{label, value}`.
+     * The workspaces to choose from, as `{label, value}`.
      *
-     * @property projectsList
+     * @property workspacesList
      * @type Array
      */
-    @tracked projectsList = [];
+    @tracked workspacesList = [];
 
     /**
      * The roles chosen for the agent's user.
@@ -87,14 +112,6 @@ export default class AppAgentCreateController extends PrometheusCreateController
      * @type Array
      */
     @tracked selectedRoles = [];
-
-    /**
-     * The projects chosen for the agent's user.
-     *
-     * @property selectedProjects
-     * @type Array
-     */
-    @tracked selectedProjects = [];
 
     /**
      * Whether the agent's user is active.
@@ -121,12 +138,12 @@ export default class AppAgentCreateController extends PrometheusCreateController
     @tracked modelConfig = {};
 
     /**
-     * The roles and project memberships the agent's user has already (edit only).
+     * The role assignments the agent's user has already (edit only).
      *
      * @property current
      * @type Object
      */
-    current = { userroles: [], memberships: [] };
+    current = { userroles: [] };
 
     /**
      * Whether this form edits an existing agent.
@@ -176,15 +193,17 @@ export default class AppAgentCreateController extends PrometheusCreateController
      * Fills the form from the route's data.
      *
      * @method setupForm
-     * @param {Object} options the `roles` and `projects` to choose from
-     * @param {Object} current the `userroles` and `memberships` the user has already
+     * @param {Object} options the `workspaces` and `roles` to choose from
+     * @param {Object} current the `userroles` the user has already
      */
     setupForm(options, current) {
-        this.current = { userroles: current.userroles ?? [], memberships: current.memberships ?? [] };
+        this.current = { userroles: current.userroles ?? [] };
         this.rolesList = options.roles;
-        this.projectsList = options.projects;
+        this.workspacesList = options.workspaces;
         this.selectedRoles = this.rolesList.filter((role) => this.current.userroles.some((userrole) => userrole.roleId === role.value));
-        this.selectedProjects = this.projectsList.filter((project) => this.current.memberships.some((membership) => membership.projectId === project.value));
+        if (this.model.isNew && !this.workspacesList.some((workspace) => workspace.value === this.model.workspaceId)) {
+            this.model.workspaceId = '';
+        }
         this.modelConfig = { ...this.model.config };
         this.selectedScopes = (this.model.delegationScopes ?? []).map((value) => ({ label: value, value }));
         this.active = this.model.isNew ? true : this.model.isActive;
@@ -230,14 +249,6 @@ export default class AppAgentCreateController extends PrometheusCreateController
     }
 
     /**
-     * @method selectProjects
-     * @param {Array} projects the chosen projects
-     */
-    @action selectProjects(projects) {
-        this.selectedProjects = projects;
-    }
-
-    /**
      * @method toggleActive
      * @param {Event} event the change event of the checkbox
      */
@@ -260,8 +271,8 @@ export default class AppAgentCreateController extends PrometheusCreateController
     }
 
     /**
-     * Saves what lives on the agent's user: its status, role assignments and project memberships. When one of
-     * them fails it rejects with the names of the failed steps in `failedSteps` and the first failure in `cause`.
+     * Saves what lives on the agent's user: its status and role assignments. Its project memberships come from
+     * its workspace, in Gaia. When a step fails it rejects with the names of the failed steps in `failedSteps` and the first failure in `cause`.
      *
      * @method afterSave
      * @param {Prometheus.Models.Agent} agent the saved agent
@@ -277,7 +288,6 @@ export default class AppAgentCreateController extends PrometheusCreateController
             steps.status = [agent.user.save()];
         }
         steps.roles = this.syncMembers('userrole', 'roleId', this.selectedRoles, this.current.userroles, userId);
-        steps.projects = this.syncMembers('membership', 'projectId', this.selectedProjects, this.current.memberships, userId);
 
         let names = Object.keys(steps);
         let results = await Promise.all(names.map((name) => Promise.allSettled(steps[name])));
@@ -293,7 +303,7 @@ export default class AppAgentCreateController extends PrometheusCreateController
      * Makes the user's records of one kind match the selection: creates the added ones, deletes the removed ones.
      *
      * @method syncMembers
-     * @param {String} modelName `userrole` or `membership`
+     * @param {String} modelName `userrole`
      * @param {String} field the attribute holding the chosen id
      * @param {Array} selected the chosen options
      * @param {Array} existing the records the user has
@@ -309,6 +319,40 @@ export default class AppAgentCreateController extends PrometheusCreateController
             ...added.map((id) => this.store.createRecord(modelName, { userId, [field]: id }).save()),
             ...removed.map((record) => record.destroyRecord())
         ];
+    }
+
+    /**
+     * Saves the agent; when Gaia refuses it (no workspace, a workspace the user may not add agents to) the refusal
+     * is shown, since the base save reports nothing.
+     *
+     * @method _save
+     * @param {Prometheus.Models.Agent} model the agent
+     * @param {Function} resolve resolves the save
+     * @param {Function} reject rejects the save
+     * @param {Boolean} showDefaultSuccessMessage whether to show the success message
+     * @return {Promise}
+     * @private
+     */
+    _save(model, resolve, reject, showDefaultSuccessMessage = true) {
+        return super._save(model, resolve, (error) => {
+            this.toasts.show({ text: this.saveErrorMessage(error), kind: 'error', duration: 5000 });
+            reject(error);
+        }, showDefaultSuccessMessage);
+    }
+
+    /**
+     * Gaia's reason for refusing the save: a 403 carries it as text, a 422 as the detail of its first error.
+     *
+     * @method saveErrorMessage
+     * @param {Object} error the adapter error
+     * @return {String}
+     */
+    saveErrorMessage(error) {
+        if (typeof error?.errors === 'string' && error.errors) {
+            return error.errors;
+        }
+        let detail = Array.isArray(error?.errors) ? error.errors[0]?.detail : null;
+        return typeof detail === 'string' && detail ? detail : this.intl.t('views.app.agent.saveFailed');
     }
 
     /**

@@ -152,17 +152,22 @@
           <AppUi::Box @variant="warning">
             <:header>{{t "views.app.agent.form.accessBox"}}</:header>
             <:body>
-              <FormFields::FieldRelateMulti
-                @placeholder={{t "views.app.agent.form.projectsPlaceholder"}}
-                @label={{t "views.app.agent.form.projects"}}
-                @options={{this.projectsList}}
-                @selected={{this.selectedProjects}}
+              <FormFields::FieldRelate
+                @placeholder={{t "views.app.agent.form.workspacePlaceholder"}}
+                @label={{t "views.app.agent.form.workspace"}}
+                @options={{this.workspacesList}}
+                @selected={{find-by "value" this.model.workspaceId this.workspacesList}}
                 @searchField="label"
                 @searchEnabled={{true}}
-                @onchange={{this.selectProjects}}
+                @onchange={{fn this.selectRelated this.model "workspaceId"}}
                 @relateType="relate-simple"
-                @aclContext="membership.create"
-                @data-field="agent.projects"
+                @required={{true}}
+                @disabled={{this.isEdit}}
+                @showFieldInfo={{this.showFieldInfo}}
+                @info={{t "views.app.agent.form.workspaceInfo"}}
+                @validate={{fn this.validateField "agentForm" (hash name="workspaceId" value=this.model.workspaceId)}}
+                @message={{this.message.agentForm.workspaceId}}
+                @data-field="agent.workspaceId"
               />
               <FormFields::FieldRelateMulti
                 @placeholder={{t "views.app.agent.form.scopesPlaceholder"}}
@@ -189,7 +194,7 @@
 
     <div class="agent-form__actions">
       <AppUi::Button data-btn="cancel" @variant="default" @onClick={{this.cancel}}>{{t "global.form.cancel"}}</AppUi::Button>
-      <AppUi::Button data-btn="save" @variant="primary" @onClick={{fn this.save "agentForm" "agent"}} @disableOnSuccess={{true}} @aclContext={{if this.isEdit "agent.update" "agent.create"}}>{{t "global.form.save"}}</AppUi::Button>
+      <AppUi::Button data-btn="save" @variant="primary" @onClick={{fn this.save (if this.isEdit "agentEditForm" "agentForm") "agent"}} @disableOnSuccess={{true}} @aclContext={{if this.isEdit "agent.update" "agent.create"}}>{{t "global.form.save"}}</AppUi::Button>
     </div>
   </div>
 {{/if}}
