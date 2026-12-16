@@ -18,7 +18,32 @@ module('Unit | Utility | workflow/dry-run', function () {
     });
 
     test('readResult tolerates an empty result', function (assert) {
-        assert.deepEqual(readResult(null), { steps: [], path: [], validationErrors: [] });
+        assert.deepEqual(readResult(null), { steps: [], path: [], validationErrors: [], egress: null, reportsEgress: false, cost: null });
+    });
+
+    test('readResult reads a connector request, the egress and the costs', function (assert) {
+        let result = readResult({
+            steps: [{
+                sequence: 1, nodeId: 1, kind: 'connector', status: 'completed',
+                effect: { connector: 'slack', operation: 'post', request: { method: 'POST', url: 'https://x.test', body: { a: 1 } } },
+                cost: { durationMs: 4, dbWrites: 0, externalCalls: 1, payloadBytes: 9 }
+            }],
+            egress: [{ stepId: 1, connector: 'slack', operation: 'post', fields: [{ path: 'body.a', value: 1 }] }],
+            cost: { durationMs: 4, dbWrites: 0, externalCalls: 1, payloadBytes: 9 }
+        });
+        assert.strictEqual(result.steps[0].request.url, 'https://x.test');
+        assert.strictEqual(result.steps[0].effectText, null);
+        assert.deepEqual(result.steps[0].cost, { durationMs: 4, dbWrites: 0, externalCalls: 1, payloadBytes: 9 });
+        assert.deepEqual(result.egress[0].fields, [{ path: 'body.a', value: '1' }]);
+        assert.strictEqual(result.cost.externalCalls, 1);
+    });
+
+    test('readResult reads an old result without egress or costs', function (assert) {
+        let result = readResult({ steps: [{ sequence: 1, nodeId: 1, kind: 'set_field', status: 'completed', durationMs: 3 }] });
+        assert.strictEqual(result.egress, null);
+        assert.strictEqual(result.cost, null);
+        assert.strictEqual(result.steps[0].cost, null);
+        assert.strictEqual(result.steps[0].request, null);
     });
 
     test('waitingSteps lists saved actors and timers with their ports', function (assert) {

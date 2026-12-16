@@ -3831,7 +3831,13 @@
           "inputs": "Inputs",
           "outputs": "Outputs",
           "change": "Change",
-          "error": "Error"
+          "error": "Error",
+          "request": "Request",
+          "connector": "Connector",
+          "egress": "What leaves",
+          "egressEmpty": "Nothing leaves Gaia.",
+          "costLine": "{ms} ms · {writes, plural, one {# write} other {# writes}} · {calls, plural, one {# external call} other {# external calls}} · {bytes, plural, one {# byte} other {# bytes}}",
+          "costTotal": "Total: {ms} ms · {writes, plural, one {# write} other {# writes}} · {calls, plural, one {# external call} other {# external calls}} · {bytes, plural, one {# byte} other {# bytes}}"
         },
         "palette": {
           "title": "Steps",

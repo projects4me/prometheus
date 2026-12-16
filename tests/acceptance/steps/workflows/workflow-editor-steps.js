@@ -22,6 +22,13 @@ export const given = function () {
             }
         },
         {
+            "The workflow $id has a connector step after the trigger": () => async function (id) {
+                let trigger = server.schema.workflownodes.findBy({ workflowId: String(id), category: 'trigger' });
+                let step = server.create('workflownode', { workflowId: String(id), category: 'action', kind: 'connector' });
+                server.create('workflowedge', { workflowId: String(id), fromNodeId: String(trigger.id), toNodeId: String(step.id), fromPort: 'next' });
+            }
+        },
+        {
             "The Active workflow $name is called with the inputs $inputs": () => async function (name, inputs) {
                 let workflow = server.create('workflow', { name, status: 'Active', version: 1 });
                 let graph = { nodes: [{ category: 'trigger', kind: 'called', config: { inputs: inputs.split(', ') } }], edges: [] };

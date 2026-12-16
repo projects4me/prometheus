@@ -101,6 +101,26 @@ export const then = function () {
             }
         },
         {
+            "The dry run shows the request of the connector step": (assert) => async function () {
+                let rows = document.querySelectorAll('[data-dry-run-step] strong');
+                await click(rows[rows.length - 1]);
+                assert.dom('[data-dry-run-request]').includesText('https://slack.com/api/chat.postMessage');
+            }
+        },
+        {
+            "The dry run egress lists $count request": (assert) => async function (count) {
+                assert.dom('[data-dry-run-egress-request]').exists({ count: Number(count) });
+                assert.dom('[data-dry-run-egress]').includesText('body.text');
+                assert.dom('[data-dry-run-cost-total]').exists();
+                assert.dom('[data-dry-run-step-cost]').exists();
+            }
+        },
+        {
+            "The dry run egress is empty": (assert) => async function () {
+                assert.dom('[data-dry-run-egress-empty]').exists();
+            }
+        },
+        {
             "The dry run source is $label": (assert) => async function (label) {
                 assert.dom('[data-field="workflowdryrun.source"]').includesText(label);
             }

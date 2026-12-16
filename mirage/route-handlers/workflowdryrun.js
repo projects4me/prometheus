@@ -14,12 +14,19 @@ function dryRun(schema, attributes) {
 	let edges = schema.workflowedges.where({ workflowId: String(attributes.workflowId) }).models;
 	let outcomes = attributes.outcomes ?? {};
 	let steps = [];
+	let egress = [];
 	let node = nodes.find(candidate => candidate.category === 'trigger');
 	while (node && steps.length < nodes.length) {
 		let outgoing = edges.filter(candidate => String(candidate.fromNodeId) === String(node.id));
 		let picked = outcomes[String(node.id)];
 		let edge = outgoing.find(candidate => candidate.fromPort === picked) ?? outgoing[0];
 		let isAction = node.category === 'action';
+		let isConnector = node.kind === 'connector';
+		let cost = null;
+		if (isConnector) {
+			cost = { durationMs: 12, dbWrites: 0, externalCalls: 1, payloadBytes: 64 };
+			egress.push({ stepId: String(node.id), connectionId: '1', connector: 'slack', operation: 'post_message', fields: [{ path: 'body.text', value: 'Issue 5 is done' }] });
+		}
 		steps.push({
 			sequence: steps.length + 1,
 			nodeId: String(node.id),
@@ -30,13 +37,15 @@ function dryRun(schema, attributes) {
 			port: edge ? edge.fromPort : null,
 			inputs: { sample: attributes.sample },
 			outputs: {},
-			effect: isAction ? { type: 'preview', change: { model: 'Issue', id: '5', changes: { status: { from: 'new', to: 'done' } } } } : null,
+			cost,
+			effect: isConnector ? { type: 'preview', connectionId: '1', connector: 'slack', operation: 'post_message', request: { method: 'POST', url: 'https://slack.com/api/chat.postMessage', headers: { Authorization: '***' }, body: { text: 'Issue 5 is done' } } } : isAction ? { type: 'preview', change: { model: 'Issue', id: '5', changes: { status: { from: 'new', to: 'done' } } } } : null,
 			error: null,
 			durationMs: 3
 		});
 		node = edge && nodes.find(candidate => String(candidate.id) === String(edge.toNodeId));
 	}
-	return { path: steps.map(step => step.nodeId), steps, validationErrors: [] };
+	let cost = { durationMs: steps.length * 3, dbWrites: 0, externalCalls: egress.length, payloadBytes: egress.length * 64 };
+	return { path: steps.map(step => step.nodeId), steps, validationErrors: [], egress, cost };
 }
 
 export function register(server) {
