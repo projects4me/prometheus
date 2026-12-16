@@ -33,6 +33,21 @@ module('Unit | Utility | transform | evaluate', function () {
     );
   });
 
+  test('a number result past 100 characters is number_too_large', function (assert) {
+    let nines = new Decimal('9'.repeat(100));
+    let context = { n: nines, d: new Decimal('1') };
+    assert.strictEqual(
+      errorOf({ add: [{ field: 'n' }, { field: 'd' }] }, context).code,
+      'number_too_large',
+      'a carry into a 101st digit',
+    );
+    assert.strictEqual(
+      errorOf({ round: [{ field: 'n' }, 50, 'down'] }, context).code,
+      'number_too_large',
+      'padding zeros',
+    );
+  });
+
   test('an empty object matches a list parameter, as in Gaia', function (assert) {
     assert.false(
       evaluate({ in: [1, { field: 'o' }] }, { o: {} }, CATALOG_VERSION),

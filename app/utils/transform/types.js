@@ -2,6 +2,8 @@
  * Projects4Me Copyright (c) 2026. Licensing : http://legal.projects4.me/LICENSE.txt. Do not remove this line
  */
 
+import { MAX_LENGTH, PATTERN } from 'prometheus/utils/transform/decimal';
+
 /**
  * The language's values and types (Transform doc §3), as Gaia's `Decimal` and
  * `TransformTypes`. A value is null, a boolean, an integer within ±2^53, a
@@ -53,8 +55,6 @@ const VALUE_TYPES = {
   object: ['object'],
 };
 
-const DECIMAL_PATTERN = /^-?(0|[1-9][0-9]*)(\.[0-9]+)?$/;
-
 /**
  * An exact decimal value: its digits kept as a string with the scale they were
  * written in, never a binary float. It is written as JSON as `{"decimal": "12.50"}`.
@@ -86,7 +86,11 @@ export class Decimal {
    * @return {Boolean} Whether the value is a decimal string, e.g. `12.50` or `-3`
    */
   static isValid(digits) {
-    return typeof digits === 'string' && DECIMAL_PATTERN.test(digits);
+    return (
+      typeof digits === 'string' &&
+      digits.length <= MAX_LENGTH &&
+      PATTERN.test(digits)
+    );
   }
 
   /**
