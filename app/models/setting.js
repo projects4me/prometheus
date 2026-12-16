@@ -65,4 +65,15 @@ export default class SettingModel extends Model {
      * @public
      */
     @attr('boolean') isSet;
+
+    /**
+     * For a reliability limit: `{unit, default, maximum, overridableBy, effective}`,
+     * read from the resource meta. Read-only; null for other settings.
+     *
+     * @property limit
+     * @type Object
+     * @for SettingModel
+     * @public
+     */
+    @attr() limit;
 }

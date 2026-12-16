@@ -1,0 +1,39 @@
+<section class="settings-limits">
+  <AccessControl @aclContext="setting.read">
+    {{#each this.groups as |group|}}
+      <AppUi::Box @variant="info" data-limits-area={{group.area}}>
+        <:header>{{group.label}}</:header>
+        <:body>
+          {{#each group.rows as |row|}}
+            <div class="settings-limits__row" data-limit-row={{row.name}}>
+              <FormFields::FieldText
+                @label={{row.name}}
+                @info={{row.info}}
+                @placeholder={{t "views.app.settings.limits.placeholder"}}
+                @value={{row.value}}
+                @data-field={{concat "limit." row.name}}
+                @message={{row.error}}
+                @validated={{true}}
+                {{on "input" (fn this.setValue row.name)}}
+              />
+              <dl class="settings-limits__facts">
+                <dt>{{t "views.app.settings.limits.effective"}}</dt>
+                <dd data-limit-effective>{{row.effective}} {{row.unit}}</dd>
+                <dt>{{t "views.app.settings.limits.default"}}</dt>
+                <dd data-limit-default>{{row.default}} {{row.unit}}</dd>
+                <dt>{{t "views.app.settings.limits.maximum"}}</dt>
+                <dd data-limit-maximum>{{row.maximum}} {{row.unit}}</dd>
+              </dl>
+            </div>
+          {{/each}}
+        </:body>
+      </AppUi::Box>
+    {{else}}
+      <AppUi::Callout @variant="info" data-limits-empty>{{t "views.app.settings.limits.empty"}}</AppUi::Callout>
+    {{/each}}
+    <div class="settings-limits__footer">
+      <AppUi::Button @variant="default" @onClick={{this.cancelLimits}} data-btn="cancel-limits">{{t "global.form.cancel"}}</AppUi::Button>
+      <AppUi::Button @variant="primary" @onClick={{this.saveLimits}} @aclContext="setting.update" data-btn="save-limits">{{t "global.form.save"}}</AppUi::Button>
+    </div>
+  </AccessControl>
+</section>

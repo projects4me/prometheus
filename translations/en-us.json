@@ -2842,6 +2842,30 @@
             "copiedIt": "I have copied it"
           }
         },
+        "limits": {
+          "title": "Reliability limits",
+          "default": "Default",
+          "maximum": "Maximum",
+          "effective": "In effect",
+          "unit": "Unit",
+          "placeholder": "Default",
+          "info": "Empty uses the default. Can be overridden by: {layers}.",
+          "overridableNone": "nothing (system only)",
+          "empty": "There are no limits to tune.",
+          "saved": "The limits have been saved",
+          "saveFailed": "The limits could not be saved. Please try again.",
+          "aboveMaximum": "The value is above the maximum of {maximum}.",
+          "notNumber": "Enter a whole number or leave it empty.",
+          "area": {
+            "externalCalls": "External calls",
+            "retries": "Retries",
+            "circuit": "Circuit breaker",
+            "concurrency": "Concurrency",
+            "workflowBudgets": "Workflow budgets",
+            "backpressure": "Backpressure",
+            "other": "Other"
+          }
+        },
         "email": {
           "title": "Outgoing mail (SMTP)",
           "host": "Host",
@@ -4553,6 +4577,9 @@
           },
           "email": {
             "label": "Email"
+          },
+          "limits": {
+            "label": "Limits"
           },
           "services": {
             "label": "Services"

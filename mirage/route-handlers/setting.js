@@ -46,6 +46,12 @@ export function register(server) {
 	server.patch('/setting/:id', (schema, request) => {
 		let requestData = getRequestData(request);
 		let setting = schema.settings.find(request.params.id);
+		let maximum = setting.limit?.maximum;
+		let value = requestData.attributes.settingValue;
+
+		if (maximum !== undefined && value !== null && value !== '' && Number(value) > maximum) {
+			return new Response(422, {}, { status: 'ERROR', messages: [`Above the maximum of ${maximum}`] });
+		}
 
 		if (setting.secure) {
 			setting.update({ storedValue: requestData.attributes.settingValue });
