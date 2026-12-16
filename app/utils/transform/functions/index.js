@@ -3,6 +3,7 @@
  */
 
 import compare from 'prometheus/utils/transform/functions/compare';
+import dates from 'prometheus/utils/transform/functions/dates';
 import logic from 'prometheus/utils/transform/functions/logic';
 import numbers from 'prometheus/utils/transform/functions/numbers';
 import strings from 'prometheus/utils/transform/functions/strings';
@@ -16,4 +17,4 @@ import text from 'prometheus/utils/transform/functions/text';
  * @property groups
  * @type {Object[]}
  */
-export default Object.freeze([compare, logic, numbers, strings, text]);
+export default Object.freeze([compare, dates, logic, numbers, strings, text]);

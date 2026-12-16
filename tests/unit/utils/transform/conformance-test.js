@@ -60,7 +60,7 @@ function run(testCase) {
 }
 
 // Gaia groups whose JS port has its own issue; the fixtures are copied already
-const NOT_PORTED = ['dates', 'lists', 'mapping'];
+const NOT_PORTED = ['lists', 'mapping'];
 
 // The JS catalog's groups plus core (literals, fields, validation, limits)
 const described = catalog.describe();
