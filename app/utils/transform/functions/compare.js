@@ -2,22 +2,24 @@
  * Projects4Me Copyright (c) 2026. Licensing : http://legal.projects4.me/LICENSE.txt. Do not remove this line
  */
 
+import { compare as compareDecimals } from 'prometheus/utils/transform/decimal';
 import { ERROR_CODES } from 'prometheus/utils/transform/errors';
 import FunctionDefinition, {
   NULL_HANDLE,
   NULL_PROPAGATE,
 } from 'prometheus/utils/transform/function-definition';
-import { typeOf } from 'prometheus/utils/transform/types';
+import { Decimal, typeOf } from 'prometheus/utils/transform/types';
 
 /**
  * The Compare group (Transform doc §4), as Gaia's `CompareFunctions`: eq, ne,
  * lt, le, gt, ge, in, between.
- * Values compare within one type: string, integer, boolean, date
+ * Values compare within one type: string, number (an integer or a decimal,
+ * compared by value: `1` equals `1.00`), boolean, date
  * (`YYYY-MM-DD`) and datetime (`YYYY-MM-DDTHH:MM[:SS[.fraction]]` with `Z` or
  * an offset, compared as an instant in UTC). A string of one of those shapes
  * is that type; any other string is a plain string, compared by code point
  * (the order of its UTF-8 bytes, as PHP's strcmp). Comparing two different
- * types, or a list, an object or a decimal, is a type_mismatch. Null equals
+ * types, or a list or an object, is a type_mismatch. Null equals
  * only null: `eq`, `ne` and `in` handle it, the others give null.
  *
  * @class CompareFunctions
@@ -108,7 +110,10 @@ function classify(call, value) {
     return ['boolean', value ? 1 : 0];
   }
   if (Number.isInteger(value)) {
-    return ['integer', value];
+    return ['number', String(value)];
+  }
+  if (value instanceof Decimal) {
+    return ['number', value.digits];
   }
   if (typeof value !== 'string') {
     throw call.error(
@@ -146,6 +151,9 @@ function order(call, left, right) {
   }
   if (leftType === 'string') {
     return compareCodePoints(leftKey, rightKey);
+  }
+  if (leftType === 'number') {
+    return compareDecimals(leftKey, rightKey);
   }
   if (leftType === 'datetime') {
     return sign(leftKey[0], rightKey[0]) || sign(leftKey[1], rightKey[1]);
