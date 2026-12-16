@@ -40,7 +40,7 @@ function sign(left, right) {
 /**
  * Compare two strings by code point, which is the order of their UTF-8 bytes.
  */
-function compareCodePoints(left, right) {
+export function compareCodePoints(left, right) {
   let leftPoints = Array.from(left, (character) => character.codePointAt(0));
   let rightPoints = Array.from(right, (character) => character.codePointAt(0));
   let length = Math.min(leftPoints.length, rightPoints.length);

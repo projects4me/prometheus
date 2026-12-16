@@ -59,9 +59,6 @@ function run(testCase) {
   }
 }
 
-// Gaia groups whose JS port has its own issue; the fixtures are copied already
-const NOT_PORTED = ['lists', 'mapping'];
-
 // The JS catalog's groups plus core (literals, fields, validation, limits)
 const described = catalog.describe();
 const groups = ['core', ...Object.keys(described)];
@@ -73,7 +70,7 @@ module('Unit | Utility | transform | conformance', function () {
 
   test('every Gaia group is ported', function (assert) {
     let expected = Object.keys(fixtures)
-      .filter((name) => name !== 'core' && !NOT_PORTED.includes(name))
+      .filter((name) => name !== 'core')
       .sort();
     assert.deepEqual(Object.keys(described).sort(), expected);
   });
