@@ -254,6 +254,12 @@ export default class MetadataMetadata extends EmberObject {
                             route: 'app.settings.email',
                             aclContext: 'setting.read'
                         },
+                        Limits: {
+                            label: 'views.nav.menu.settings.limits.label',
+                            icon: 'sliders',
+                            route: 'app.settings.limits',
+                            aclContext: 'setting.read'
+                        },
                         Services: {
                             label: 'views.nav.menu.settings.services.label',
                             icon: 'plug',

@@ -98,3 +98,40 @@
     }
   }
 }
+
+/* Limits page (app/templates/app/settings/limits.hbs), under its root class .settings-limits. */
+.settings-limits {
+  display: flex;
+  flex-direction: column;
+  gap: var(--p4m-space-20);
+
+  .settings-limits__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: var(--p4m-space-10) var(--p4m-space-20);
+  }
+
+  .settings-limits__row > :first-child {
+    flex: 1 1 16rem;
+    min-width: 0;
+  }
+
+  .settings-limits__facts {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: var(--p4m-space-5) var(--p4m-space-10);
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .settings-limits__facts dd {
+    margin: 0;
+  }
+
+  .settings-limits__footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--p4m-space-10);
+  }
+}

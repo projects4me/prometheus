@@ -317,6 +317,12 @@ export default class BreadCrumbService extends Service {
 			linkable: true,
 			parent: 'app.settings'
 		},
+		'app.settings.limits': {
+			title: 'views.nav.menu.settings.limits.label',
+			icon: 'sliders',
+			linkable: true,
+			parent: 'app.settings'
+		},
 		'app.settings.services': {
 			title: 'views.nav.menu.settings.services.label',
 			icon: 'plug',
