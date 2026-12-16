@@ -103,7 +103,9 @@
               <strong>{{t (kind-label step.kind)}}</strong>
               {{#if step.branch}}<AppUi::Tag>{{t "views.app.workflow.runs.branch" index=step.branch}}</AppUi::Tag>{{/if}}
               {{#if step.port}}<AppUi::Tag>{{step.port}}</AppUi::Tag>{{/if}}
-              {{#if step.durationMs}}<span class="workflow-dry-run__hint">{{step.durationMs}} ms</span>{{/if}}
+              {{#if step.cost}}
+                <span class="workflow-dry-run__hint" data-dry-run-step-cost>{{t "views.app.workflow.dryRun.costLine" ms=step.cost.durationMs writes=step.cost.dbWrites calls=step.cost.externalCalls bytes=step.cost.payloadBytes}}</span>
+              {{else if step.durationMs}}<span class="workflow-dry-run__hint">{{step.durationMs}} ms</span>{{/if}}
               {{#if step.error}}<AppUi::Icon @name="exclamation-circle" />{{/if}}
             </span>
           {{/let}}
@@ -114,7 +116,17 @@
             <pre class="workflow-dry-run__json">{{step.inputsText}}</pre>
             <h5 class="workflow-dry-run__label">{{t "views.app.workflow.dryRun.outputs"}}</h5>
             <pre class="workflow-dry-run__json">{{step.outputsText}}</pre>
-            {{#if step.changes.length}}
+            {{#if step.request}}
+              <h5 class="workflow-dry-run__label">{{t "views.app.workflow.dryRun.request"}}</h5>
+              <dl class="app-ui-key-value-list" data-dry-run-request>
+                <dt class="app-ui-key-value-list__key">{{t "views.app.workflow.dryRun.connector"}}</dt>
+                <dd class="app-ui-key-value-list__value">{{step.request.connector}} · {{step.request.operation}}</dd>
+                <dt class="app-ui-key-value-list__key">{{step.request.method}}</dt>
+                <dd class="app-ui-key-value-list__value">{{step.request.url}}</dd>
+              </dl>
+              {{#if step.request.headersText}}<pre class="workflow-dry-run__json">{{step.request.headersText}}</pre>{{/if}}
+              {{#if step.request.bodyText}}<pre class="workflow-dry-run__json">{{step.request.bodyText}}</pre>{{/if}}
+            {{else if step.changes.length}}
               <h5 class="workflow-dry-run__label">{{t "views.app.workflow.dryRun.change"}}</h5>
               <dl class="app-ui-key-value-list" data-dry-run-change>
                 {{#each step.changes as |change|}}
@@ -133,6 +145,27 @@
           {{/let}}
         </:content>
       </AppUi::Accordion>
+    {{/if}}
+    {{#if @result.reportsEgress}}
+      <h5 class="workflow-dry-run__label">{{t "views.app.workflow.dryRun.egress"}}</h5>
+      {{#if @result.egress.length}}
+        <div data-dry-run-egress>
+          {{#each @result.egress as |entry|}}
+            <h6 class="workflow-dry-run__label" data-dry-run-egress-request>{{entry.connector}} · {{entry.operation}}</h6>
+            <dl class="app-ui-key-value-list">
+              {{#each entry.fields as |field|}}
+                <dt class="app-ui-key-value-list__key">{{field.path}}</dt>
+                <dd class="app-ui-key-value-list__value">{{field.value}}</dd>
+              {{/each}}
+            </dl>
+          {{/each}}
+        </div>
+      {{else}}
+        <p class="workflow-dry-run__hint" data-dry-run-egress-empty>{{t "views.app.workflow.dryRun.egressEmpty"}}</p>
+      {{/if}}
+      {{#if @result.cost}}
+        <p class="workflow-dry-run__hint" data-dry-run-cost-total>{{t "views.app.workflow.dryRun.costTotal" ms=@result.cost.durationMs writes=@result.cost.dbWrites calls=@result.cost.externalCalls bytes=@result.cost.payloadBytes}}</p>
+      {{/if}}
     {{/if}}
   </:body>
 </AppUi::Box>
