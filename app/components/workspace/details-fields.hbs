@@ -1,0 +1,55 @@
+<div class="workspace-details-fields" {{setup-once this.setupRoot}} ...attributes>
+  <div class="field-group">
+    <FormFields::FieldText
+      @label={{t "views.app.workspace.list.name"}}
+      @value={{@model.name}}
+      @required={{true}}
+      @data-field="workspace.name"
+      @validate={{fn @validateField "workspaceCreate" (hash name="name" value=@model.name)}}
+      @message={{@message.workspaceCreate.name}}
+      @validated={{@validated}}
+      @onInput={{if @onFieldInput (fn @onFieldInput "name")}}
+      disabled={{@disabled}}
+      {{setup-once this.setupNameAutofocus}}
+      {{autofocus}}
+    />
+  </div>
+  <div class="field-group">
+    <FormFields::FieldText
+      @label={{t "views.app.workspace.list.shortCode"}}
+      @value={{@model.shortCode}}
+      @required={{true}}
+      @length="10"
+      @lengthRequired={{true}}
+      @data-field="workspace.shortCode"
+      @validate={{fn @validateField "workspaceCreate" (hash name="shortCode" value=@model.shortCode)}}
+      @message={{@message.workspaceCreate.shortCode}}
+      @validated={{@validated}}
+      @onInput={{if @onFieldInput (fn @onFieldInput "shortCode")}}
+      disabled={{@disabled}}
+    />
+  </div>
+  <div class="field-group">
+    <FormFields::FieldTextArea
+      @label={{t "views.app.workspace.form.description"}}
+      @value={{@model.description}}
+      @data-field="workspace.description"
+      @onInput={{if @onFieldInput (fn @onFieldInput "description")}}
+      disabled={{@disabled}}
+    />
+  </div>
+  <div class="field-group">
+    <FormFields::FieldRelate
+      @placeholder={{t "views.app.workspace.form.selectManager"}}
+      @label={{t "views.app.workspace.form.manager"}}
+      @value={{@model.managerId}}
+      @options={{@usersList}}
+      @selected={{find-by "value" @model.managerId @usersList}}
+      @searchField="label"
+      @onchange={{@selectRelated}}
+      @relateType="relate-simple"
+      @disabled={{@disabled}}
+      @data-field="workspace.managerId"
+    />
+  </div>
+</div>

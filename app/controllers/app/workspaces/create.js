@@ -4,6 +4,7 @@
 
 import PrometheusCreateController from 'prometheus/controllers/prometheus/create';
 import _ from 'lodash';
+import { workspaceCreateMetadata } from 'prometheus/utils/workspace/create-metadata';
 
 /**
  * The controller of the workspace create form, the edit controller extends it.
@@ -22,17 +23,7 @@ export default class AppWorkspacesCreateController extends PrometheusCreateContr
      * @type Object
      * @protected
      */
-    metadata = {
-        sections: [
-            {
-                name: 'workspaceCreate',
-                fields: [
-                    { name: 'name', validations: { default: { type: 'string', rules: [{ name: 'required' }] } } },
-                    { name: 'shortCode', validations: { default: { type: 'string', rules: [{ name: 'required' }] } } }
-                ]
-            }
-        ]
-    };
+    metadata = workspaceCreateMetadata();
 
     /**
      * The module of the form
