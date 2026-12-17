@@ -1,0 +1,27 @@
+<AppUi::Modal
+  @title="views.app.workspace.create.title"
+  @closeLabel="global.form.cancel"
+  @onClose={{this.close}}
+  @confirmLabel="views.app.workspace.create.confirm"
+  @confirm={{this.create}}
+  @dataSaveBtn="confirm-create-workspace"
+  @containerClass="workspace-create-modal"
+  data-test-workspace-create-dialog
+>
+  <Workspace::DetailsFields
+    @model={{this.workspace}}
+    @message={{this.message}}
+    @validateField={{this.validateField}}
+    @usersList={{this.usersList}}
+    @selectRelated={{this.selectManager}}
+    @validated={{this.validated}}
+    @disabled={{this.saving}}
+    @dialogAutofocus={{true}}
+    @onRegisterFocus={{this.registerFocusField}}
+    @onFieldInput={{this.onFieldInput}}
+  />
+
+  {{#each this.errors as |message|}}
+    <AppUi::Callout @variant="danger" data-test-create-workspace-error>{{message}}</AppUi::Callout>
+  {{/each}}
+</AppUi::Modal>

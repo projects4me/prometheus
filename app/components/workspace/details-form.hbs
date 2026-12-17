@@ -4,47 +4,13 @@
       {{t "views.app.workspace.form.information"}}
     </:header>
     <:body>
-      <div>
-        <div class="field-group">
-          <FormFields::FieldText
-            @label={{t "views.app.workspace.list.name"}}
-            @value={{@model.name}}
-            @data-field="workspace.name"
-            @validate={{fn @validateField "workspaceCreate" (hash name="name" value=@model.name)}}
-            @message={{@message.workspaceCreate.name}}
-            {{autofocus}}
-          />
-        </div>
-        <div class="field-group">
-          <FormFields::FieldText
-            @label={{t "views.app.workspace.list.shortCode"}}
-            @value={{@model.shortCode}}
-            @data-field="workspace.shortCode"
-            @validate={{fn @validateField "workspaceCreate" (hash name="shortCode" value=@model.shortCode)}}
-            @message={{@message.workspaceCreate.shortCode}}
-          />
-        </div>
-        <div class="field-group">
-          <FormFields::FieldTextArea
-            @label={{t "views.app.workspace.form.description"}}
-            @value={{@model.description}}
-            @data-field="workspace.description"
-          />
-        </div>
-        <div class="field-group">
-          <FormFields::FieldRelate
-            @placeholder={{t "views.app.workspace.form.selectManager"}}
-            @label={{t "views.app.workspace.form.manager"}}
-            @value={{@model.managerId}}
-            @options={{@usersList}}
-            @selected={{find-by "value" @model.managerId @usersList}}
-            @searchField="label"
-            @onchange={{@selectRelated}}
-            @relateType="relate-simple"
-            @data-field="workspace.managerId"
-          />
-        </div>
-      </div>
+      <Workspace::DetailsFields
+        @model={{@model}}
+        @message={{@message}}
+        @validateField={{@validateField}}
+        @usersList={{@usersList}}
+        @selectRelated={{@selectRelated}}
+      />
     </:body>
   </AppUi::Box>
 

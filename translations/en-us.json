@@ -4256,7 +4256,9 @@
           "spansProjects": "spans {count, plural, one {# project} other {# projects}}"
         },
         "create": {
-          "header": "Create Workspace"
+          "header": "Create Workspace",
+          "title": "New workspace",
+          "confirm": "Create workspace"
         },
         "edit": {
           "header": "Edit Workspace"
