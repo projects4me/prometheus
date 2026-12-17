@@ -24,5 +24,15 @@ module(
 				.dom('[data-test-application-footer] p')
 				.doesNotIncludeText('..');
 		});
+
+		test('it links the company name to prom.projects4.me', async function (assert) {
+			await render(hbs`<AppLayouts::ApplicationFooter />`);
+
+			assert
+				.dom('[data-footer="copyright"] a')
+				.hasAttribute('href', 'https://prom.projects4.me')
+				.hasAttribute('target', '_blank')
+				.hasAttribute('rel', 'noopener noreferrer');
+		});
 	}
 );
