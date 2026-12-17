@@ -50,7 +50,6 @@ module('Unit | Utility | page-frame', function () {
         assert.strictEqual(pageWidth('app.workspace.settings.agents'), 'wide');
         assert.strictEqual(pageWidth('app.workspace.settings.delete'), 'wide');
         assert.strictEqual(pageWidth('app.workspaces.index'), 'wide');
-        assert.strictEqual(pageWidth('app.workspaces.create'), 'default');
         assert.strictEqual(pageWidth('app.workspaces.edit'), 'default');
         assert.strictEqual(pageWidth('app.project.issue.create'), 'default');
         assert.strictEqual(pageWidth('app.project.issue.edit'), 'default');

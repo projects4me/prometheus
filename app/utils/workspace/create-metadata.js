@@ -6,7 +6,7 @@ import generateSchemaFromMeta from 'prometheus/utils/yup/generate-schema';
 
 /**
  * Validation metadata for the `workspaceCreate` form section, shared by `Workspace::CreateDialog` and
- * `AppWorkspacesCreateController` (and `WorkspaceSettingsDeleteController`, which extends it).
+ * `WorkspaceSettingsDeleteController`.
  *
  * @method workspaceCreateSection
  * @return {Object} the metadata section

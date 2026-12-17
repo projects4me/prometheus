@@ -186,12 +186,6 @@ export default class BreadCrumbService extends Service {
 			linkable: true,
 			parent: 'app'
 		},
-		'app.workspaces.create': {
-			title: 'views.app.workspace.list.create',
-			icon: 'plus',
-			linkable: true,
-			parent: 'app.workspaces.index'
-		},
 		'app.workspaces.edit': {
 			title: 'views.app.workspace.edit.header',
 			icon: 'pencil',

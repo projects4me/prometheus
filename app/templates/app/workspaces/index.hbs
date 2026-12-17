@@ -1,10 +1,14 @@
 <AppUi::PageHead @title={{t "global.module.plural.workspace"}} @meta={{t "views.app.workspace.list.subtitle"}}>
   <:actions>
-    <AccessControl @aclContext="workspace.create">
-      <LinkTo @route="app.workspaces.create" class="app-ui-button app-ui-button--primary" data-test-list-action="create">
-        <AppUi::Icon @name="plus" /> {{t "views.app.workspace.list.create"}}
-      </LinkTo>
-    </AccessControl>
+    <AppUi::Button
+      @icon="plus"
+      @variant="primary"
+      @aclContext="workspace.create"
+      @onClick={{this.openCreateDialog}}
+      data-test-list-action="create"
+    >
+      {{t "views.app.workspace.list.create"}}
+    </AppUi::Button>
   </:actions>
 </AppUi::PageHead>
 
@@ -53,3 +57,11 @@
     </AppUi::Box>
   </AccessControl>
 </div>
+
+{{#if this.creatingWorkspace}}
+  <Workspace::CreateDialog
+    @usersList={{this.usersList}}
+    @onClose={{this.closeCreateDialog}}
+    @onCreated={{this.workspaceCreated}}
+  />
+{{/if}}
