@@ -5,9 +5,6 @@
     }
   },
   "app/adapters/permission.js": {
-    "ember/no-ember-super-in-es-classes": {
-      "count": 1
-    },
     "no-undef": {
       "count": 1
     }

@@ -4,6 +4,7 @@
 
 import ApplicationAdapter from './application';
 import PermissionAdapterError from './errors/permission-adapter-error';
+import { isUnsetPermission } from 'prometheus/utils/acl/effective-permission';
 
 /**
  * This is the JSONAPI adapter for permission model.
@@ -33,16 +34,43 @@ export default class PermissionAdapter extends ApplicationAdapter {
         const serializer = store.serializerFor(type);
         const adapterMethod = method === 'POST' ? 'createRecord' : 'updateRecord';
 
-        serializer.serializeIntoHash(data, type, snapshot, { includeId: true });
+        serializer.serializeIntoHash(data, type, snapshot, { includeId: method !== 'POST' });
+
+        let resourceName = data.data.attributes.resourceName;
+        let roleId = data.data.attributes.roleId;
+        let allowed = data.data.attributes.allowed;
+
+        if (!resourceName || !roleId || isUnsetPermission(allowed)) {
+            throw new Error(
+                `permission: refusing to ${method} without resourceName, roleId and allowed `
+                + `(resourceName="${resourceName ?? ''}", roleId="${roleId ?? ''}", allowed="${allowed ?? ''}")`
+            );
+        }
 
         let updatedAttributes = _.pick(data.data.attributes, Object.keys(snapshot.changedAttributes()));
         // resourceName, roleId, and allowed are required by server to create or update permission.
-        updatedAttributes['resourceName'] = data.data.attributes.resourceName;
-        updatedAttributes['roleId'] = data.data.attributes.roleId;
-        updatedAttributes['allowed'] = data.data.attributes.allowed;
+        updatedAttributes['resourceName'] = resourceName;
+        updatedAttributes['roleId'] = roleId;
+        updatedAttributes['allowed'] = allowed;
         data.data.attributes = updatedAttributes;
 
-        return { method, url: this.buildURL(type, snapshot.id, snapshot, adapterMethod), data };
+        return { method, url: this.buildURL(type, method === 'POST' ? null : snapshot.id, snapshot, adapterMethod), data };
+    }
+
+    /**
+     * Handles save() for new permission records (POST) using saveRequestFor so
+     * required attributes are validated and the payload shape matches bulk.save().
+     *
+     * @method createRecord
+     * @param {*} store
+     * @param {*} schema
+     * @param {*} snapshot
+     * @returns {Promise}
+     */
+    createRecord(store, schema, snapshot) {
+        const request = this.saveRequestFor(store, snapshot, 'POST');
+
+        return this.ajax(request.url, request.method, { data: request.data });
     }
 
     /**
@@ -81,7 +109,6 @@ export default class PermissionAdapter extends ApplicationAdapter {
         if (status === 422) {
             throw new PermissionAdapterError("Permission not created", payload);
         }
-        this._super(status, headers, payload, requestData);
-        return payload;
+        return super.handleResponse(status, headers, payload, requestData);
     }
 }

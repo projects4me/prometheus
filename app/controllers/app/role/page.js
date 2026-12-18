@@ -3,12 +3,13 @@
  */
 
 import PrometheusCreateController from 'prometheus/controllers/prometheus/create';
-import { action, computed } from '@ember/object';
+import { action, computed, set } from '@ember/object';
 import { inject as controller } from '@ember/controller';
 import { tracked } from '@glimmer/tracking';
 import {
     accessSplit, accessTier, actionTotals, coverageByRole, roleInitials, toCoverageEntries
 } from 'prometheus/utils/role/access';
+import { isUnsetPermission } from 'prometheus/utils/acl/effective-permission';
 
 import { service } from '@ember/service';
 import { confirmToast } from 'prometheus/utils/ui/confirm-toast';
@@ -437,9 +438,10 @@ export default class AppRolePageController extends PrometheusCreateController {
      * @protected
      */
     async updatePermission() {
+        let roleId = this.model?.id;
         let permissions = this.getChangedPermissions();
 
-        if (this.isSavingPermissions || !permissions.length) {
+        if (this.isSavingPermissions || !roleId || !permissions.length) {
             return;
         }
 
@@ -455,52 +457,79 @@ export default class AppRolePageController extends PrometheusCreateController {
                 modelName: 'permission',
                 record: permission,
                 method: isCreate ? 'POST' : 'PATCH',
-                isCreate
+                isCreate,
+                previousRoleId: permission.roleId
             };
             if (isCreate) {
-                permission.roleId = this.model.id;
+                permission.roleId = roleId;
             }
             return item;
         });
 
-        let roleId = this.model.id;
         let results = {};
         try {
             results = await this.bulk.save(items, {
                 onProgress: (done, total) => {
-                    if (this.model?.id === roleId) {
+                    if (!this.isDestroying && !this.isDestroyed && this.model?.id === roleId) {
                         this.savingProgress = { done, total };
                     }
                 }
             });
         } catch (error) {
             items.forEach((item) => {
-                if (item.isCreate && !item.record.isDestroyed) {
-                    item.record.roleId = null;
+                if (item.isCreate && !item.record.isDestroyed && !item.record.isDestroying) {
+                    item.record.roleId = item.previousRoleId;
                 }
             });
-            throw error;
+            if (!this.isDestroying && !this.isDestroyed) {
+                if (this.model?.id === roleId) {
+                    this.failedCount = items.length;
+                }
+                this.toasts.show({ kind: 'error', text: this.errorMessageFor(error) });
+            }
+            return;
         } finally {
             if (!this.isDestroying && !this.isDestroyed) {
                 this.isSavingPermissions = false;
             }
         }
 
-        if (this.isDestroying || this.isDestroyed || this.model?.id !== roleId) {
+        let isActiveRole = !this.isDestroying && !this.isDestroyed && this.model?.id === roleId;
+        let messages = {};
+        let replaced = new Map();
+        items.forEach((item) => {
+            let result = results[item.id];
+            let error = result?.error;
+            let recordAlive = !item.record.isDestroyed && !item.record.isDestroying;
+            if (recordAlive && error) {
+                if (item.isCreate) {
+                    // still without a stored row: the next save must POST it again
+                    item.record.roleId = item.previousRoleId;
+                }
+                if (isActiveRole) {
+                    messages[item.id] = this.errorMessageFor(error);
+                }
+            } else if (item.isCreate && result?.record && result.record !== item.record) {
+                replaced.set(item.record, result.record);
+            }
+        });
+
+        replaced.forEach((_, placeholder) => {
+            if (!placeholder.isDestroyed && !placeholder.isDestroying) {
+                placeholder.rollbackAttributes?.();
+            }
+        });
+
+        if (!isActiveRole) {
             return;
         }
 
-        let messages = {};
-        items.forEach((item) => {
-            let error = results[item.id]?.error;
-            if (!item.record.isDestroyed && error) {
-                if (item.isCreate) {
-                    // still without a stored row: the next save must POST it again
-                    item.record.roleId = null;
-                }
-                messages[item.id] = this.errorMessageFor(error);
-            }
-        });
+        if (replaced.size) {
+            let nextPermissions = Array.from(this.model.permissions).map(
+                (permission) => replaced.get(permission) || permission
+            );
+            set(this.model, 'permissions', nextPermissions);
+        }
 
         this.permissionMessages = messages;
         this.failedCount = Object.keys(messages).length;
@@ -545,8 +574,8 @@ export default class AppRolePageController extends PrometheusCreateController {
      * @returns {Array}
      */
     getChangedPermissions() {
-        const permissions = this.model.permissions.reduce((changed, permission) => {
-            if (permission.hasDirtyAttributes || permission.isError) {
+        const permissions = (this.model?.permissions || []).reduce((changed, permission) => {
+            if ((permission.hasDirtyAttributes || permission.isError) && !isUnsetPermission(permission.allowed)) {
                 changed.push(permission);
             }
             return changed;

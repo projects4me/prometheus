@@ -280,13 +280,16 @@ module('Unit | Service | bulk', function (hooks) {
     }
 
     test('save sends each item with the URL and body record.save() sends', async function (assert) {
-        let [direct, batched, directNew, batchedNew] = permissions(this, 4);
+        let [direct, batched, batchedNew] = permissions(this, 3);
+        let directNew = this.store.createRecord('permission', {
+            resourceName: 'bulktest.actiondirectNew',
+            roleId: 'role-1',
+            allowed: '1'
+        });
         let host = ENV.api.host;
 
         direct.allowed = '1';
         await direct.save();
-        directNew.allowed = '1';
-        directNew.shouldCreate = true;
         await directNew.save();
         let [patch, post] = this.writes;
 
@@ -294,12 +297,12 @@ module('Unit | Service | bulk', function (hooks) {
 
         assert.strictEqual(this.bulkCalls.length, 1, 'one bulk request');
         let [patchItem, postItem] = this.bulkCalls[0];
-        // the direct save's body, for the batched record (its own id and resourceName)
+        // the direct save's body, for the batched record (its own id when present, and resourceName)
         let like = (body, record) => ({
             ...body,
             data: {
                 ...body.data,
-                id: record.id,
+                ...(body.data.id !== undefined ? { id: record.id } : {}),
                 attributes: {
                     ...body.data.attributes,
                     resourceName: record.resourceName
@@ -320,7 +323,11 @@ module('Unit | Service | bulk', function (hooks) {
         assert.strictEqual(results[batched.id].record, batched, 'the saved record');
         assert.strictEqual(this.store.peekRecord('permission', batched.id).allowed, '1', 'pushed into the store');
         assert.false(batched.hasDirtyAttributes, 'the saved change is no longer dirty');
-        assert.strictEqual(this.server.schema.permissions.find(batchedNew.id).allowed, '1', 'Mirage ran the POST');
+        assert.strictEqual(
+            this.server.schema.permissions.find(results[batchedNew.id].payload.data.id).allowed,
+            '1',
+            'Mirage ran the POST'
+        );
     });
 
     test('save defaults to POST for a new record', async function (assert) {
