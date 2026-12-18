@@ -1,4 +1,5 @@
 <section class="settings-limits">
+  <Settings::CapacityBaseline />
   <AccessControl @aclContext="setting.read">
     {{#each this.groups as |group|}}
       <AppUi::Box @variant="info" data-limits-area={{group.area}}>

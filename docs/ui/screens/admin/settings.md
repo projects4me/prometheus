@@ -84,3 +84,8 @@ Admins maintain the system lists (issue types and statuses), the outgoing email 
 - Modals keep their per-locale fields, colour editing and Counts-as-done checkbox (`FieldSwitch` and the inline switch are not built).
 - Not built, as the spec leaves them to later issues: Move up / Move down buttons, the New token modal (the inline form stays), a Retry state per box.
 - Classes whose last template use this removed: `callout-success`, `text-green`, `lead`. `compat-classes.mjs` and `legacy/` are untouched.
+
+## Limits: Server capacity (aprom-5864)
+- A `Settings::CapacityBaseline` box (`AppUi::Box` info) sits above the limit boxes on the Limits page. It shows the latest finished calibration: when it was measured, the database writes per hour, and per lane the workers, job overhead (median / 95th percentile) and worker-seconds per hour. With no calibration it shows an `AppUi::EmptyState`.
+- **Run calibration** creates a `capacitycalibration` and polls it (2 s, gives up after 2 min or 3 failed reads) until it is done, skipped (callout: the core is under pressure) or failed. A skipped or failed newest calibration keeps the last finished baseline above its callout.
+- The whole box is hidden without `capacitycalibration.read`; the button needs `capacitycalibration.create`.

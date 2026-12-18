@@ -2893,6 +2893,26 @@
           "saveFailed": "The limits could not be saved. Please try again.",
           "aboveMaximum": "The value is above the maximum of {maximum}.",
           "notNumber": "Enter a whole number or leave it empty.",
+          "capacity": {
+            "title": "Server capacity",
+            "loading": "Reading the server capacity",
+            "empty": "No calibration has been measured yet. Run one to see what this server can sustain.",
+            "measuredAt": "Measured",
+            "dbWrites": "Database writes per hour",
+            "lane": "Lane",
+            "workers": "Workers",
+            "overhead": "Job overhead (median / 95th percentile)",
+            "overheadValue": "{p50} ms / {p95} ms",
+            "workerSeconds": "Worker-seconds per hour",
+            "run": "Run calibration",
+            "running": "The calibration is running. This can take a minute.",
+            "gaveUp": "The calibration is taking longer than expected. Reload the page later to see its result.",
+            "error": "The calibration could not be started or read. Please try again.",
+            "status": {
+              "skipped": "The last calibration was skipped because the core is under pressure. Try again when it is quieter.",
+              "failed": "The last calibration failed."
+            }
+          },
           "area": {
             "externalCalls": "External calls",
             "retries": "Retries",
