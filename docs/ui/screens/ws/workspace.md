@@ -74,3 +74,4 @@ Run one workspace: see its projects, cross-project blockers, activity, members a
 - Per-workspace agent rows with an Enabled switch: today agents aren't enabled per workspace.
 - Deleting a workspace that still has projects (moving them out first): Gaia rejects it today.
 - Typing the workspace name to confirm delete.
+- **Stuck runs** tab (`app.workspace.runs`, after Agents): failed and overdue workflow runs of the workspace's projects, specified in [Workflow run](workflow-run.md#stuck-runs): aprom-5878.

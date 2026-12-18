@@ -55,6 +55,8 @@ Read one issue in full and work on it: change its status, discuss it, link it, l
       preview), size and uploader, and Download. Below: the drop zone
       ([Upload](../../components/date-checkbox-switch-upload-search.md) → `FormFields::FieldUpload`, "Drag files here
       or select a file · Up to 20 MB each").
+   5. **Automation runs** box (`default`, count): the issue's workflow runs; see
+      [Automation runs and the running tag](#automation-runs-and-the-running-tag).
 
 ## Data
 - **Issue.** `store.query('issue', { query: '((Issue.projectId : X) AND (Issue.issueNumber : N))', rels, limit: 1 })`
@@ -114,9 +116,9 @@ Read one issue in full and work on it: change its status, discuss it, link it, l
 
 ## Phone and tablet
 - **≤860px:** one column. The order is: issue head, Description, Linked issues, Discussion, then Details, People,
-  Time, Files (side boxes move below).
+  Time, Files, Automation runs (side boxes move below).
 - **≤600px, full page only** (not the quick view): the two columns dissolve and the boxes follow this order:
-  Description, Details, People, Linked issues, Time, Files, Discussion (CSS `order`; the markup and so the keyboard
+  Description, Details, People, Linked issues, Time, Files, Automation runs, Discussion (CSS `order`; the markup and so the keyboard
   and screen-reader order stay as on desktop).
 - **≤600px:** the meta row wraps (the Blocked pill drops to its own line); the action row keeps Edit, Watch, Log
   time, Link and moves Copy link and Delete to the next line on the right. Linked-issue rows wrap the subject next to
@@ -133,6 +135,43 @@ Read one issue in full and work on it: change its status, discuss it, link it, l
 - **No assignee / owner:** the chip shows "Unassigned" / "—".
 - **Changed by someone else** while open: Hermes updates status and assignee in place; a field being edited is not
   overwritten.
+
+## Automation runs and the running tag
+Canvas doc *Workflow canvas, runs and observability views* §3 (saving never waits for workflows, PP-003) and §5 (runs
+per record). The run page and run status badge are in [Workflow run](../ws/workflow-run.md) and the editor spec's
+[run status table](../ws/workflow.md#run-detail).
+
+### Automation runs box (aprom-5873)
+- Side column, after Files. Box `default`, title "Automation runs", the total count in the header.
+- Rows, newest first: the run status badge (`AppUi::Tag`), the workflow name (wraps anywhere), Started (relative,
+  exact time in the tooltip) and Duration ("Running for 2m" while active) muted on the second line. The status badge
+  links to the run page (`app.workflow.run`); one tab stop per row.
+- Data: `store.query('workflowrun', { query: '((Workflowrun.entityType : Issue) AND (Workflowrun.entityId : <issue
+  id>))', sort: 'Workflowrun.startedAt', order: 'DESC', limit: 5 })`, then the workflows of those rows in one
+  `anyOf('Workflow', 'id', ids)` query. **Show more** loads the next 5. Its own query, never `rels` on the issue.
+- Visibility: today's run ACL. The box is hidden when the ACL service doesn't grant reading workflow runs; a run
+  Gaia doesn't return isn't shown (Gaia decides).
+- Live: on `workflow.run.finished` for this issue (aprom-5706's handler) reload the first page; on Hermes reconnect,
+  too.
+- States: loading, three skeleton rows; empty, `AppUi::EmptyState` small "No automation has run on this issue.";
+  error, "Couldn't load the runs" with Try again, the rest of the page works.
+- 1440px: in the side column. ≤860px (820px): after Files, as the side boxes move below. ≤600px (390px): after Files
+  in the CSS order; rows wrap, 44px tap on the badge.
+
+### Automation running tag (aprom-5877)
+- While runs the issue triggered are active (`queued`, `running`, `waiting`, `compensating`): an `AppUi::Tag`
+  `@variant="primary"` with a small spinner icon, "Automation running", at the end of the issue head's meta row
+  (after the Blocked pill). One run: it links to that run's page. Several: "2 automations running", linking to the
+  Automation runs box (scrolls to it).
+- It appears later than the page: it takes no reserved space in the meta row, and its appearing must not move the
+  subject or the action rows (the meta row keeps its height: the tag is no taller than the status button). It goes
+  when the last active run finishes.
+- Data: on page load and on Hermes reconnect, `store.query('workflowrun', { query: '((Workflowrun.entityType :
+  Issue) AND (Workflowrun.entityId : <id>) AND (Workflowrun.status CONTAINS queued,running,waiting,compensating))',
+  limit: 10 })`. `workflow.run.started` for this issue adds the run; `workflow.run.finished` removes it and re-reads
+  the issue when the event says the run changed it (canvas doc §3). Needs Gaia agaia-5866 and Hermes ah-5867.
+- Same visibility as the box. Not shown in the quick view.
+- ≤600px (390px): the tag wraps with the meta row like the Blocked pill, on its own line when it doesn't fit.
 
 ## Change from today
 - The single record box with the subject in its header becomes a page head (meta row, `h1`, action row) plus boxes.
@@ -151,6 +190,8 @@ Read one issue in full and work on it: change its status, discuss it, link it, l
 Built on `AppUi::PageHead`, `AppUi::Box`, `AppUi::Tabs`, the key-value list, `AppUi::UserChip`, `AppUi::DottedAddButton` and `AppUi::EmptyState`; the two-column grid is `.issue-detail__layout`, one column from 860px down and in the quick view. Still to build, each its own issue: Link button in the action row (Link issue is the `+` tool of the Linked issues box), count on Linked issues, Copy link, Delete issue, in-place description edit, Estimated/Spent/Left totals, masked time input, per-box child queries and "load more", the Add watchers stack, and moving file delete into the preview modal (it stays a row icon).
 
 ## New (needs its own issue)
+- Automation runs box: aprom-5873. Automation running tag: aprom-5877 (with agaia-5866, ah-5867). A non-blocking
+  notice when a run that touched the issue fails (canvas doc §3): no issue yet.
 - Delete issue and Copy link on the detail page: not in the app today (delete is only in the list's row menu).
 - Inline edit of the description from the Description box: not in the app today (description is edited on the edit
   page).
