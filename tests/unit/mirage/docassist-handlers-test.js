@@ -57,13 +57,14 @@ module('Unit | Mirage | docassist handlers', function (hooks) {
 		});
 	});
 
-	[['ai_disabled', 403], ['doc_locked', 423], ['ares_unavailable', 502], ['ares_refused', 502]].forEach(([scenario, status]) => {
+	[['ai_disabled', 422], ['ai_mode_off', 422], ['doc_locked', 423], ['ares_unavailable', 502], ['ares_refused', 502]].forEach(([scenario, status]) => {
 		test(`${scenario} answers ${status} and saves no row`, async function (assert) {
 			setDocassistScenario(this.server, scenario);
 			const { error } = await request(this);
 
 			assert.ok(error);
 			assert.strictEqual(lastRequest(this).status, status);
+			assert.strictEqual(error.errors?.[0]?.meta?.reason, scenario);
 			assert.strictEqual(this.server.db.docassists.length, 0);
 		});
 	});

@@ -384,6 +384,7 @@
           "userBudget": "You have used your Clio budget of {limit}. Try again when it renews.",
           "projectBudget": "This project has used its Clio budget of {limit}. Try again when it renews.",
           "aiDisabled": "AI is off for this project",
+          "aiModeOff": "AI is off for this doc.",
           "docLocked": "The doc is locked, so Clio can't work on it.",
           "aresUnavailable": "Clio is not available right now. Try again in a moment.",
           "aresRefused": "Clio could not take this request. Try again in a moment.",

@@ -8,6 +8,7 @@ const KEYS = {
   user_budget: 'userBudget',
   project_budget: 'projectBudget',
   ai_disabled: 'aiDisabled',
+  ai_mode_off: 'aiModeOff',
   doc_locked: 'docLocked',
   ares_unavailable: 'aresUnavailable',
   ares_refused: 'aresRefused',
