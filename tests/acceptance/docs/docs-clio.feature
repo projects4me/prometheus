@@ -85,6 +85,12 @@ Feature: Docs | Ask Clio and Review
     Then The refusal at the toolbar says "AI is off for this project"
     And The Ask Clio popover is closed
 
+  Scenario: A refused request with ai_mode_off shows one readable message at the toolbar
+
+    Given Clio answers requests with the scenario "ai_mode_off"
+    When User chooses Review
+    Then The refusal at the toolbar says "AI is off for this doc."
+
   Scenario: A refused request with doc_locked shows one readable message at the toolbar
 
     Given Clio answers requests with the scenario "doc_locked"

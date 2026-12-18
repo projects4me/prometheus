@@ -1,7 +1,7 @@
 import { Response } from 'miragejs';
 import getRequestData from '../helpers/parse-request';
 import applyQuery from '../helpers/apply-query';
-import { LIMIT_REASONS, ERROR_STATUS, getDocassistScenario, now } from '../helpers/docassist-scenario';
+import { LIMIT_REASONS, ERROR_STATUS, ERROR_MESSAGES, getDocassistScenario, now } from '../helpers/docassist-scenario';
 
 const error = (status, message) => new Response(status, {}, { status: 'ERROR', messages: [message] });
 const notFound = () => error(404, 'Not Found');
@@ -27,7 +27,7 @@ export function register(server, ctx) {
 			return new Response(429, {}, { status: 'ERROR', messages: [scenario], reason: scenario, limit });
 		}
 		if (ERROR_STATUS[scenario]) {
-			return error(ERROR_STATUS[scenario], scenario);
+			return error(ERROR_STATUS[scenario], ERROR_MESSAGES[scenario] ?? scenario);
 		}
 
 		let record = server.create('docassist', {

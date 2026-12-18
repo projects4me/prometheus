@@ -3,15 +3,26 @@
  * waits for Clio. The default scenario accepts every request.
  *
  * Scenarios: accepted (default), user_rate, project_rate, user_budget, project_budget (429 with a
- * saved rejected row), ai_disabled, doc_locked (plain errors, no row), ares_unavailable,
- * ares_refused (502).
+ * saved rejected row), ai_disabled, ai_mode_off (422 with reason prefix, no row), doc_locked (423),
+ * ares_unavailable, ares_refused (502).
  */
 export const LIMIT_REASONS = ['user_rate', 'project_rate', 'user_budget', 'project_budget'];
 export const STATUSES = ['sent', 'running', 'done', 'failed', 'stopped'];
 const FINISHED = ['done', 'failed', 'stopped'];
 
 /** Status code of the scenarios that answer a plain error and save no row. */
-export const ERROR_STATUS = { ai_disabled: 403, doc_locked: 423, ares_unavailable: 502, ares_refused: 502 };
+export const ERROR_STATUS = {
+	ai_disabled: 422,
+	ai_mode_off: 422,
+	doc_locked: 423,
+	ares_unavailable: 502,
+	ares_refused: 502
+};
+/** Message bodies for scenarios where Gaia prefixes `messages[0]` with `<code>:`. */
+export const ERROR_MESSAGES = {
+	ai_disabled: 'ai_disabled: AI is not enabled for the project of the doc.',
+	ai_mode_off: 'ai_mode_off: AI is off for this doc.'
+};
 export const SCENARIOS = ['accepted', ...LIMIT_REASONS, ...Object.keys(ERROR_STATUS)];
 
 /** Mirage date string for the current moment. */
