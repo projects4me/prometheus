@@ -1,0 +1,76 @@
+/*
+  Project settings pages (app/templates/app/project/settings.hbs and settings/ai.hbs).
+  Tokens only, no dark-mode overrides, breakpoints through respond-below.
+*/
+.project-settings__project-name {
+  overflow-wrap: anywhere;
+}
+
+.project-settings__project-code {
+  padding: var(--p4m-space-2) var(--p4m-space-6);
+  background: var(--p4m-color-brand-subtle);
+  color: var(--p4m-color-brand-text);
+  border-radius: var(--p4m-radius-control);
+  font-family: var(--p4m-font-family-mono);
+  font-size: var(--p4m-font-size-small);
+}
+
+.project-settings-ai__skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: var(--p4m-space-16);
+}
+
+.project-settings-ai__form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--p4m-space-16);
+}
+
+.project-settings-ai__error-line {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.project-settings-ai__toggle {
+  padding-bottom: var(--p4m-space-12);
+  border-bottom: var(--p4m-border-width-1) solid var(--p4m-color-border);
+}
+
+.project-settings-ai__limits {
+  display: flex;
+  flex-direction: column;
+  gap: var(--p4m-space-12);
+  padding-top: var(--p4m-space-8);
+  border-top: var(--p4m-border-width-1) solid var(--p4m-color-border);
+}
+
+.project-settings-ai__section-title {
+  margin: 0;
+  color: var(--p4m-color-text);
+  font-size: var(--p4m-font-size-body);
+  font-weight: var(--p4m-font-weight-600);
+}
+
+.project-settings-ai__pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--p4m-space-16);
+
+  @include respond-below($p4m-bp-phone) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--p4m-space-12);
+  }
+}
+
+.project-settings-ai__footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--p4m-space-12);
+  padding-top: var(--p4m-space-16);
+  border-top: var(--p4m-border-width-1) solid var(--p4m-color-border);
+
+  @include respond-below($p4m-bp-phone) {
+    flex-direction: column-reverse;
+  }
+}

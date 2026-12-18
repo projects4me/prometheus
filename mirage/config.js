@@ -18,6 +18,7 @@ import * as Membership from './route-handlers/membership';
 import * as Userrole from './route-handlers/userrole';
 import * as Milestone from './route-handlers/milestone';
 import * as Project from './route-handlers/project';
+import * as Projectai from './route-handlers/projectai';
 import * as Role from './route-handlers/role';
 import * as Serviceclient from './route-handlers/serviceclient';
 import * as Serviceenrollment from './route-handlers/serviceenrollment';
@@ -104,6 +105,7 @@ function routes() {
     Userrole.register(this, ctx);
     Milestone.register(this, ctx);
     Project.register(this, ctx);
+    Projectai.register(this);
     Role.register(this, ctx);
     Serviceclient.register(this, ctx);
     Serviceenrollment.register(this, ctx);

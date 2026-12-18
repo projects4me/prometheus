@@ -23,6 +23,7 @@ The visual baseline in [`../baseline/`](../baseline/README.md) stays. Images her
 | [Projects](home/projects.md) | `app.projects.index` | restyle · layout change | [desktop](home/img/projects-desktop.png) · [phone](home/img/projects-phone.png) |
 | [New project](home/project-create.md) | `app.projects.create` | restyle · layout change | [desktop](home/img/project-create-desktop.png) · [phone](home/img/project-create-phone.png) |
 | [Project overview](home/project-overview.md) | `app.project.index` | layout change | [desktop](home/img/project-overview-desktop.png) · [phone](home/img/project-overview-phone.png) |
+| [Project settings](home/project-settings.md) | `app.project.settings.ai` | new screen (from existing components) | — |
 
 ## Issues and planning
 

@@ -173,6 +173,15 @@ export default class MetadataMetadata extends EmberObject {
                     projectRelated: true,
                     workspaceRelated: true,
                     order: 12
+                },
+                ProjectSettings: {
+                    label: 'views.nav.menu.projectSettings.label',
+                    icon: 'cogs',
+                    route: 'app.project.settings',
+                    anchorRoute: 'settings',
+                    projectRelated: true,
+                    aclContext: 'projectai.read',
+                    order: 13
                 }
             },
             adminItems: {
@@ -265,6 +274,19 @@ export default class MetadataMetadata extends EmberObject {
                             icon: 'plug',
                             route: 'app.settings.services',
                             aclContext: 'serviceclient.read'
+                        }
+                    }
+                }
+            },
+            projectSettingsItems: {
+                project: {
+                    label: 'views.app.project.settings.group.project',
+                    items: {
+                        Ai: {
+                            label: 'views.app.project.settings.ai.navLabel',
+                            icon: 'bolt',
+                            route: 'app.project.settings.ai',
+                            aclContext: 'projectai.read'
                         }
                     }
                 }
