@@ -1,0 +1,167 @@
+<section class="project-settings-ai" data-test-project-settings-ai>
+  <AccessControl @aclContext="projectai.read">
+    <AppUi::Box @variant="primary" data-test-project-ai-box>
+      <:header>{{t "views.app.project.settings.ai.title"}}</:header>
+      <:body>
+        {{#if this.isLoading}}
+          <div class="project-settings-ai__skeleton" aria-busy="true" data-test-project-ai-skeleton>
+            <span class="skeleton-line skeleton-line--medium"></span>
+            <span class="skeleton-line"></span>
+            <div class="project-settings-ai__pair">
+              <span class="skeleton-line"></span>
+              <span class="skeleton-line"></span>
+            </div>
+            <div class="project-settings-ai__pair">
+              <span class="skeleton-line"></span>
+              <span class="skeleton-line"></span>
+            </div>
+          </div>
+        {{else if this.loadError}}
+          <AppUi::ErrorState
+            @message={{this.loadError}}
+            @onRetry={{this.reload}}
+            data-test-project-ai-load-error
+          />
+        {{else}}
+          <div class="project-settings-ai__form" {{focus-field this.focusRequest}}>
+            {{#if this.formErrors.length}}
+              <AppUi::Callout @variant="danger" data-test-project-ai-form-error>
+                {{#each this.formErrors as |errorMessage|}}
+                  <p class="project-settings-ai__error-line">{{errorMessage}}</p>
+                {{/each}}
+              </AppUi::Callout>
+            {{/if}}
+
+            {{#if this.hasNoWorkspace}}
+              <AppUi::Callout @variant="info" data-test-project-ai-no-workspace>
+                {{t "views.app.project.settings.ai.noWorkspace"}}
+              </AppUi::Callout>
+            {{/if}}
+
+            {{#if this.isReadOnly}}
+              <AppUi::Callout @variant="info" data-test-project-ai-readonly>
+                {{t "views.app.project.settings.ai.readOnly"}}
+              </AppUi::Callout>
+            {{/if}}
+
+            <div class="project-settings-ai__toggle" data-field="projectai.enabled" data-test-project-ai-enabled>
+              <FormFields::FieldSwitch
+                @label={{t "views.app.project.settings.ai.enabledLabel"}}
+                @info={{t "views.app.project.settings.ai.enabledInfo"}}
+                @checkedValue={{this.draft.enabled}}
+                @callBack={{this.toggleEnabled}}
+                @disabled={{this.isEnabledDisabled}}
+                @aclContext="projectai.enabled.read"
+                data-test-project-ai-enabled-switch
+              />
+            </div>
+
+            <div class="project-settings-ai__agent" data-test-project-ai-agent>
+              <FormFields::FieldRelate
+                @label={{t "views.app.project.settings.ai.agentLabel"}}
+                @placeholder={{t "views.app.project.settings.ai.agentPlaceholder"}}
+                @info={{t "views.app.project.settings.ai.agentInfo"}}
+                @showFieldInfo={{true}}
+                @required={{this.draft.enabled}}
+                @options={{this.agentOptions}}
+                @selected={{this.selectedAgent}}
+                @searchEnabled={{true}}
+                @searchField="label"
+                @allowClear={{true}}
+                @relateType="relate-user"
+                @onchange={{this.selectAgent}}
+                @validate={{fn this.validateOne "agentId"}}
+                @message={{this.errors.agentId}}
+                @validated={{true}}
+                @disabled={{this.isAgentDisabled}}
+                @aclContext="projectai.agentId.read"
+                @data-field="projectai.agentId"
+              />
+            </div>
+
+            <div class="project-settings-ai__limits">
+              <h3 class="project-settings-ai__section-title">{{t "views.app.project.settings.ai.limitsTitle"}}</h3>
+              <div class="project-settings-ai__pair">
+                <FormFields::FieldText
+                  @label={{t "views.app.project.settings.ai.userRequestsPerHourLabel"}}
+                  @info={{t "views.app.project.settings.ai.userRequestsPerHourInfo"}}
+                  @placeholder={{t "views.app.project.settings.ai.noLimitPlaceholder"}}
+                  @value={{this.draft.userRequestsPerHour}}
+                  @data-field="projectai.userRequestsPerHour"
+                  @message={{this.errors.userRequestsPerHour}}
+                  @validated={{true}}
+                  @readonly={{this.isUserRequestsReadOnly}}
+                  @aclContext="projectai.userRequestsPerHour.read"
+                  @onInput={{fn this.setLimit "userRequestsPerHour"}}
+                  @validate={{fn this.validateOne "userRequestsPerHour"}}
+                  data-test-project-ai-user-requests
+                />
+                <FormFields::FieldText
+                  @label={{t "views.app.project.settings.ai.projectRequestsPerHourLabel"}}
+                  @info={{t "views.app.project.settings.ai.projectRequestsPerHourInfo"}}
+                  @placeholder={{t "views.app.project.settings.ai.noLimitPlaceholder"}}
+                  @value={{this.draft.projectRequestsPerHour}}
+                  @data-field="projectai.projectRequestsPerHour"
+                  @message={{this.errors.projectRequestsPerHour}}
+                  @validated={{true}}
+                  @readonly={{this.isProjectRequestsReadOnly}}
+                  @aclContext="projectai.projectRequestsPerHour.read"
+                  @onInput={{fn this.setLimit "projectRequestsPerHour"}}
+                  @validate={{fn this.validateOne "projectRequestsPerHour"}}
+                  data-test-project-ai-project-requests
+                />
+              </div>
+
+              <div class="project-settings-ai__pair">
+                <FormFields::FieldText
+                  @label={{t "views.app.project.settings.ai.userBudgetUsdLabel"}}
+                  @info={{t "views.app.project.settings.ai.userBudgetUsdInfo"}}
+                  @placeholder={{t "views.app.project.settings.ai.noLimitPlaceholder"}}
+                  @value={{this.draft.userBudgetUsd}}
+                  @data-field="projectai.userBudgetUsd"
+                  @message={{this.errors.userBudgetUsd}}
+                  @validated={{true}}
+                  @readonly={{this.isUserBudgetReadOnly}}
+                  @aclContext="projectai.userBudgetUsd.read"
+                  @onInput={{fn this.setLimit "userBudgetUsd"}}
+                  @validate={{fn this.validateOne "userBudgetUsd"}}
+                  data-test-project-ai-user-budget
+                />
+                <FormFields::FieldText
+                  @label={{t "views.app.project.settings.ai.projectBudgetUsdLabel"}}
+                  @info={{t "views.app.project.settings.ai.projectBudgetUsdInfo"}}
+                  @placeholder={{t "views.app.project.settings.ai.noLimitPlaceholder"}}
+                  @value={{this.draft.projectBudgetUsd}}
+                  @data-field="projectai.projectBudgetUsd"
+                  @message={{this.errors.projectBudgetUsd}}
+                  @validated={{true}}
+                  @readonly={{this.isProjectBudgetReadOnly}}
+                  @aclContext="projectai.projectBudgetUsd.read"
+                  @onInput={{fn this.setLimit "projectBudgetUsd"}}
+                  @validate={{fn this.validateOne "projectBudgetUsd"}}
+                  data-test-project-ai-project-budget
+                />
+              </div>
+            </div>
+
+            {{#if this.canEdit}}
+              <div class="project-settings-ai__footer" data-test-project-ai-actions>
+                <AppUi::Button
+                  @variant="default"
+                  @onClick={{this.cancel}}
+                  disabled={{or this.saving (not this.isDirty)}}
+                  data-test-project-ai-cancel
+                >{{t "global.form.cancel"}}</AppUi::Button>
+                <AppUi::Button
+                  @variant="primary"
+                  @onClick={{this.save}}
+                  data-test-project-ai-save
+                >{{t "global.form.save"}}</AppUi::Button>
+              </div>
+            {{/if}}
+          </div>
+        {{/if}}
+      </:body>
+    </AppUi::Box>
+  </AccessControl>
+</section>

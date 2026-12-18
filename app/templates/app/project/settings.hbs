@@ -1,0 +1,31 @@
+<AppUi::PageHead @title={{t "views.app.project.settings.title"}}>
+  <:meta>
+    {{#if this.model.project}}
+      <span class="project-settings__project-name">{{this.model.project.name}}</span>
+      <code class="project-settings__project-code">{{this.model.project.shortCode}}</code>
+    {{/if}}
+  </:meta>
+</AppUi::PageHead>
+
+<div class="settings-frame" data-test-project-settings-frame>
+  <nav class="settings-nav" aria-label={{t "views.app.project.settings.title"}} data-test-project-settings-nav>
+    {{#each this.model.groups as |group|}}
+      <div class="settings-nav__group" data-test-project-settings-group={{group.key}}>
+        <span class="settings-nav__heading">{{t group.label}}</span>
+        <ul class="settings-nav__list">
+          {{#each group.items as |item|}}
+            <li class="settings-nav__item {{if (is-active-route item.route) "settings-nav__item--active"}}" data-test-project-settings-item={{item.name}}>
+              <LinkTo @route={{item.route}} class="settings-nav__link" aria-current={{if (is-active-route item.route) "page"}}>
+                <AppUi::Icon @name={{item.icon}} />
+                <span class="settings-nav__label">{{t item.label}}</span>
+              </LinkTo>
+            </li>
+          {{/each}}
+        </ul>
+      </div>
+    {{/each}}
+  </nav>
+  <div class="settings-frame__content">
+    {{outlet}}
+  </div>
+</div>

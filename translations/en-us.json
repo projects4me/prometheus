@@ -1447,6 +1447,42 @@
             "government": "Government",
             "other": "Other"
           }
+        },
+        "settings": {
+          "title": "Project settings",
+          "group": {
+            "project": "Project"
+          },
+          "ai": {
+            "navLabel": "AI",
+            "title": "AI",
+            "enabledLabel": "Enable AI for this project",
+            "enabledInfo": "Turns Clio (Docs AI Ask and Review) on or off for this project.",
+            "agentLabel": "Acting agent",
+            "agentPlaceholder": "Select an agent from this project's workspace",
+            "agentInfo": "The workspace agent Clio acts as on this project. Must be active, delegable and in this project's workspace when AI is enabled.",
+            "staleAgent": "Saved agent (unavailable)",
+            "limitsTitle": "Limits",
+            "noLimitPlaceholder": "No limit",
+            "userRequestsPerHourLabel": "User requests per hour",
+            "userRequestsPerHourInfo": "Maximum AI requests one person may send per rolling hour. Leave empty for no limit.",
+            "projectRequestsPerHourLabel": "Project requests per hour",
+            "projectRequestsPerHourInfo": "Maximum AI requests across the whole project per rolling hour. Leave empty for no limit.",
+            "userBudgetUsdLabel": "User monthly budget (USD)",
+            "userBudgetUsdInfo": "Maximum AI spend per person per calendar month (UTC), in USD. Leave empty for no limit.",
+            "projectBudgetUsdLabel": "Project monthly budget (USD)",
+            "projectBudgetUsdInfo": "Maximum AI spend across the whole project per calendar month (UTC), in USD. Leave empty for no limit.",
+            "noWorkspace": "This project does not belong to a workspace yet, so no workspace agents are available to pick.",
+            "readOnly": "You can view this project's AI settings, but you do not have permission to change them.",
+            "loadError": "Could not load AI settings for this project.",
+            "saved": "Project AI settings saved.",
+            "saveFailed": "Could not save project AI settings.",
+            "validation": {
+              "agentRequired": "Choose an acting agent before turning AI on.",
+              "notWholeNumber": "Enter a whole number of 0 or more, or leave empty for no limit.",
+              "notNumber": "Enter a number of 0 or more, or leave empty for no limit."
+            }
+          }
         }
       },
       "conversation": {
@@ -4571,6 +4607,9 @@
         },
         "role": {
           "label": "Roles"
+        },
+        "projectSettings": {
+          "label": "Settings"
         },
         "settings": {
           "label": "Settings",

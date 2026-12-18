@@ -34,4 +34,25 @@ module('Unit | Service | acl', function (hooks) {
         }));
         assert.false(service.checkAccess('project.read'), 'none (0) denies project.read');
     });
+
+    test('hasRouteAccess maps app.project.settings routes to projectai.read', function (assert) {
+        let service = this.owner.lookup('service:acl');
+        let currentUser = this.owner.lookup('service:current-user');
+
+        currentUser.set('user', EmberObject.create({
+            aclPermissions: [
+                EmberObject.create({ entity: 'projectai.get', allowed: '1' })
+            ]
+        }));
+        assert.true(service.hasRouteAccess('app.project.settings'), 'allows app.project.settings with projectai.get = 1');
+        assert.true(service.hasRouteAccess('app.project.settings.ai'), 'allows app.project.settings.ai with projectai.get = 1');
+
+        currentUser.set('user', EmberObject.create({
+            aclPermissions: [
+                EmberObject.create({ entity: 'projectai.get', allowed: '0' })
+            ]
+        }));
+        assert.false(service.hasRouteAccess('app.project.settings'), 'denies app.project.settings with projectai.get = 0');
+        assert.false(service.hasRouteAccess('app.project.settings.ai'), 'denies app.project.settings.ai with projectai.get = 0');
+    });
 });

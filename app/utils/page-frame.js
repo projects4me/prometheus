@@ -51,7 +51,7 @@ export const WIDE_ROUTES = [
  * @final
  * @for PageFrame
  */
-export const NARROW_ROUTES = ['app.settings'];
+export const NARROW_ROUTES = ['app.settings', 'app.project.settings'];
 
 /**
  * The page class of a route: `page-` and the route name without the `app.` root, its dots and underscores as

@@ -40,7 +40,7 @@ module('Integration | Component | nav-bar', function (hooks) {
 
         assert.dom('nav.app-ui-nav-bar').hasAttribute('aria-label', 'Main navigation');
         assert.deepEqual(modules(this.element, 'workspace'), ['Dashboard', 'Project', 'Workspaces']);
-        assert.deepEqual(modules(this.element, 'project'), ['Overview', 'Issue', 'Board', 'Gantt', 'Calendar', 'Docs', 'Conversation', 'Idea', 'Workspace']);
+        assert.deepEqual(modules(this.element, 'project'), ['Overview', 'Issue', 'Board', 'Gantt', 'Calendar', 'Docs', 'Conversation', 'Idea', 'Workspace', 'ProjectSettings']);
         assert.deepEqual(modules(this.element, 'admin'), ['Users', 'Roles', 'Agents', 'Workflows', 'Settings']);
         assert.deepEqual(modules(this.element, 'foot'), ['Developer']);
         assert.dom('[data-navigation-group="workspace"] .app-ui-nav-bar__heading').doesNotExist();
@@ -69,7 +69,7 @@ module('Integration | Component | nav-bar', function (hooks) {
 
         assert.dom('[data-navigation-group="project"] .app-ui-nav-bar__heading-name').hasText('Select a project');
         assert.dom('[data-navigation-group="project"] .app-ui-nav-bar__code').doesNotExist();
-        assert.dom('[data-navigation-group="project"] .app-ui-navbar-items__item.is-disabled').exists({ count: 9 });
+        assert.dom('[data-navigation-group="project"] .app-ui-navbar-items__item.is-disabled').exists({ count: 10 });
         assert.dom('.is-disabled a').hasAttribute('aria-disabled', 'true');
         assert.dom('.is-disabled').hasAttribute('title', 'Select a project');
         assert.dom('.is-disabled a[href]').doesNotExist();
@@ -83,6 +83,7 @@ module('Integration | Component | nav-bar', function (hooks) {
         assert.ok(href('Overview').endsWith('/project/aprom/'), href('Overview'));
         assert.ok(href('Calendar').endsWith('/project/aprom/calendar'), href('Calendar'));
         assert.ok(href('Docs').endsWith('/project/aprom/docs'), href('Docs'));
+        assert.ok(href('ProjectSettings').endsWith('/project/aprom/settings'), href('ProjectSettings'));
         assert.ok(href('Workspaces').endsWith('/workspace'), href('Workspaces'));
         assert.ok(href('Agents').endsWith('/agent'), href('Agents'));
         assert.ok(href('Workflows').endsWith('/workflow'), href('Workflows'));
@@ -90,12 +91,14 @@ module('Integration | Component | nav-bar', function (hooks) {
         assert.dom('[data-navigation-module="Developer"] a').hasText('Component library');
     });
 
-    test('the Workspace item is the last Project item, one link to the workspace overview', async function (assert) {
+    test('the Workspace item links to the workspace overview and ProjectSettings sits last', async function (assert) {
         await render(hbs`<AppUi::NavBar />`);
 
         let project = modules(this.element, 'project');
-        assert.strictEqual(project[project.length - 1], 'Workspace');
+        assert.strictEqual(project[project.length - 2], 'Workspace');
+        assert.strictEqual(project[project.length - 1], 'ProjectSettings');
         assert.dom('[data-navigation-module="Workspace"] a').hasText('Workspace').hasAttribute('href', /\/workspace\/agw$/);
+        assert.dom('[data-navigation-module="ProjectSettings"] a').hasText('Settings');
     });
 
     test('the Workspace item is disabled without a workspace', async function (assert) {
@@ -108,13 +111,14 @@ module('Integration | Component | nav-bar', function (hooks) {
     });
 
     test('an item without access is not shown', async function (assert) {
-        this.owner.lookup('service:acl').deny = ['user.read', 'role.read', 'agent.read', 'workflow.read', 'workspace.read', 'setting.read'];
+        this.owner.lookup('service:acl').deny = ['user.read', 'role.read', 'agent.read', 'workflow.read', 'workspace.read', 'setting.read', 'projectai.read'];
 
         await render(hbs`<AppUi::NavBar />`);
 
         assert.deepEqual(modules(this.element, 'admin'), []);
         assert.deepEqual(modules(this.element, 'foot'), []);
         assert.deepEqual(modules(this.element, 'workspace'), ['Dashboard', 'Project']);
+        assert.false(modules(this.element, 'project').includes('ProjectSettings'));
     });
 
     test('there are no submenus', async function (assert) {

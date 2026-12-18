@@ -70,6 +70,10 @@ Router.map(function() {
             this.route('page',{path:'/:issue_number'});
             this.route('edit',{path:'/edit/:issue_number'});
         });
+        this.route('settings',function(){
+            this.route('index',{path:'/'});
+            this.route('ai');
+        });
     });
     this.route('user',function(){
       this.route('index',{path:'/'});

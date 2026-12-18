@@ -281,6 +281,18 @@ export default class BreadCrumbService extends Service {
 			linkable: true,
 			parent: 'app.project'
 		},
+		'app.project.settings': {
+			title: 'views.nav.menu.projectSettings.label',
+			icon: 'cogs',
+			linkable: true,
+			parent: 'app.project'
+		},
+		'app.project.settings.ai': {
+			title: 'views.app.project.settings.ai.navLabel',
+			icon: 'bolt',
+			linkable: false,
+			parent: 'app.project.settings'
+		},
 		'app.settings': {
 			title: 'views.nav.menu.settings.label',
 			icon: 'cogs',

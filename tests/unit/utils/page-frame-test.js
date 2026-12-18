@@ -55,6 +55,8 @@ module('Unit | Utility | page-frame', function () {
         assert.strictEqual(pageWidth('app.project.issue.edit'), 'default');
         assert.strictEqual(pageWidth('app.project.boarding'), 'default');
         assert.strictEqual(pageWidth('app.project.issue.index'), 'default');
+        assert.strictEqual(pageWidth('app.project.settings'), 'narrow');
+        assert.strictEqual(pageWidth('app.project.settings.ai'), 'narrow');
         assert.strictEqual(pageWidth(undefined), 'default');
     });
 });
