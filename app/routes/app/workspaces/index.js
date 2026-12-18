@@ -49,4 +49,17 @@ export default class AppWorkspacesIndexRoute extends AppRoute {
         controller.set('savedsearches', []);
         controller.set('querySchema', this.schema);
     }
+
+    /**
+     * Closes the create dialog when leaving the workspaces list route
+     *
+     * @method resetController
+     * @param {AppWorkspacesIndexController} controller
+     * @param {Boolean} isExiting
+     */
+    resetController(controller, isExiting) {
+        if (isExiting) {
+            controller.creatingWorkspace = false;
+        }
+    }
 }

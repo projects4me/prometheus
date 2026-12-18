@@ -23,7 +23,6 @@ Router.map(function() {
         this.route('edit',{path:'/edit/:shortcode'});
     });
     this.route('workspaces',{path:'workspace'},function(){
-        this.route('create');
         this.route('edit',{path:'/edit/:shortcode'});
     });
     this.route('workspace',{ path: "workspace/:shortcode" },function(){

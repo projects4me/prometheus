@@ -4,7 +4,7 @@
 
 | | |
 |---|---|
-| Route | `app.workspaces.index` (`/app/workspace`), from `app/router.js`. Create is `app.workspaces.create` (`/app/workspace/create`). |
+| Route | `app.workspaces.index` (`/app/workspace`), from `app/router.js`. Create is a modal (`Workspace::CreateDialog`) opened from the list. |
 | Today | `app/templates/app/workspaces/index.hbs` (`AppUi::Box`, `AppUi::ListToolbar`, `EzSearch`, `AppUi::DataTable`, `AppUi::Pager`); columns in `controllers/app/workspaces/index.js` |
 | Page pattern | list |
 | Change | restyle |
@@ -17,7 +17,7 @@
 See the workspaces (groups of projects that share an environment and agents), open one, or create one.
 
 ## Regions
-1. **Page head**: title "Workspaces" and **New workspace** (primary, [Button](../../components/button.md)) linking to `app.workspaces.create` (needs `workspace.create`). Breadcrumb Workspaces. The sidebar shows Workspaces as a top-level item ([Sidebar](../../components/sidebar.md)); today it sits under Projects in the nav metadata (`views.nav.menu.project.workspaces`).
+1. **Page head**: title "Workspaces" and **New workspace** (primary, [Button](../../components/button.md)) opening `Workspace::CreateDialog` (needs `workspace.create`). Breadcrumb Workspaces. The sidebar shows Workspaces as a top-level item ([Sidebar](../../components/sidebar.md)); today it sits under Projects in the nav metadata (`views.nav.menu.project.workspaces`).
 2. **List box** ([Box](../../components/box.md) → `AppUi::Box`, primary, no padding):
    - top: [List toolbar](../../components/list-toolbar-and-pager.md) → `AppUi::ListToolbar` with search. The canvas draws a plain search field; keep today's `EzSearch` ([Search and filters](../../components/search-and-filters.md)), which renders as that field;
    - body: [Data table](../../components/data-table.md) → `AppUi::DataTable`, columns Name (main, sortable, link), Short code (code), Projects (right-aligned number), Members, Created by (`AppUi::UserChip`), Created on; a row "more" [Dropdown](../../components/dropdown.md);
@@ -48,7 +48,7 @@ See the workspaces (groups of projects that share an environment and agents), op
 - Large counts use thousands separators.
 
 ## Change from today
-- Done (aprom-5172): the AdminLTE content header became `AppUi::PageHead`; the New button moved from the toolbar's selection slot to the page head. The name is a link to `app.workspace.index` (aprom-5731). The row menu and the avatar stack are still New.
+- Done (aprom-5172): the AdminLTE content header became `AppUi::PageHead`; the New button moved from the toolbar's selection slot to the page head. The name is a link to `app.workspace.index` (aprom-5731). New workspace opens `Workspace::CreateDialog` over the list and `/app/workspace/create` is removed (aprom-5736). The row menu and the avatar stack are still New.
 - Members column: the canvas shows an avatar stack; today it is `memberCount`. Show the count with the stack only if the data is there (see New).
 - Created by: today plain `createdUserName`; becomes a user chip (needs `createdBy` loaded, it is a `belongsTo` on the model).
 
