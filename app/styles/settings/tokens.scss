@@ -659,6 +659,8 @@
   --p4m-duration-200: 0.2s;
   --p4m-duration-fast: var(--p4m-duration-120);
   --p4m-duration: var(--p4m-duration-200);
+  // the sign-in logo pulse (design-system §4.9): one slow, ambient cycle
+  --p4m-duration-pulse: 2.4s;
 
   /* ── Sizes (design-system §4.8): control heights; 44px taps at the tablet breakpoint, below ── */
   --p4m-tap: 3.4rem;

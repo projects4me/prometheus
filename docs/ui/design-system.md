@@ -224,8 +224,8 @@ viewport breakpoints.
 
 ### 4.9 Motion
 
-`--p4m-duration-fast` 120ms (hover, focus), `--p4m-duration` 200ms (menus, drawers, panels). Respect
-`prefers-reduced-motion`: no movement, only opacity.
+`--p4m-duration-fast` 120ms (hover, focus), `--p4m-duration` 200ms (menus, drawers, panels), `--p4m-duration-pulse` 2.4s (the sign-in logo pulse, one slow ambient cycle). Respect
+`prefers-reduced-motion`: no movement, only opacity (ambient loops stop).
 
 ## 5. Shell
 

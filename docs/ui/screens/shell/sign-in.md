@@ -17,7 +17,7 @@
 Sign in with email and password, or go to the forgot-password step.
 
 ## Regions
-1. **Brand**: logo tile and "Projects4Me", centred above the card.
+1. **Brand**: 56px logo and "Projects4Me", centred above the card. Two decorative rings (`.auth-page__pulse`, `aria-hidden`) pulse behind the logo: CSS only, `transform: scale()` and `opacity` on `::before`/`::after`, cycle `--p4m-duration-pulse` (2.4s), second ring delayed by half. Under `prefers-reduced-motion: reduce` they are not shown. The 56px box is reserved, so the layout never shifts.
 2. **Card** ([Box](../../components/box.md) → `AppUi::Box`, no header), 420px max wide, centred:
    1. Title "Sign in" and the subtitle "Projects, issues, docs and agents in one place."
    2. Error [Callout](../../components/callout-and-alert.md) (danger), shown only after a failed attempt.
