@@ -51,6 +51,36 @@ export const given = function () {
                 });
                 assert.ok(true, `Catalog permissions given to role ${roleId}`);
             }
+        },
+        {
+            "Gaia returns numeric denies for role $roleId": (assert) => async function (roleId) {
+                server.get('/permission', (schema, request) => {
+                    if (String(request.queryParams.roleId) !== String(roleId)) {
+                        return { data: [], meta: { count: 0 } };
+                    }
+                    return {
+                        data: [
+                            {
+                                type: 'Permission',
+                                id: 'perm-issue-delete',
+                                attributes: { resourceName: 'issue.delete', allowed: 0, roleId: String(roleId) }
+                            },
+                            {
+                                type: 'Permission',
+                                id: 'perm-project-get',
+                                attributes: { resourceName: 'project.get', allowed: 1, roleId: String(roleId) }
+                            },
+                            {
+                                type: 'Permission',
+                                id: 'perm-inbox-event',
+                                attributes: { resourceName: 'integrationinbox.eventType', allowed: '', roleId: '' }
+                            }
+                        ],
+                        meta: { count: 3 }
+                    };
+                });
+                assert.ok(true, `Gaia returns numeric denies for role ${roleId}`);
+            }
         }
     ];
 }

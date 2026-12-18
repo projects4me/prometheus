@@ -42,3 +42,16 @@ Feature: Role | render permissions
     Then Action permission issue.delete shows None
     And Action permission project.get shows None
     And Field subject shows None
+
+  Scenario: Stored numeric denies from Gaia show None in permissive mode
+
+    Given There is no pre-existing data
+    And default scenario is loaded
+    And There are 10 roles in system
+    And There are 10 projects in system
+    And Gaia returns numeric denies for role 2
+    And User_1 is logged in
+    When User opens the roles page
+    And User selects role 2
+    Then Action permission issue.delete shows None
+    And Action permission project.get shows All
