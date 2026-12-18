@@ -17,8 +17,8 @@
 Ask for a reset link by email. Then, from the emailed link, choose a new password.
 
 ## Regions
-Both steps use the same card as [Sign in](sign-in.md): the brand row, a [Box](../../components/box.md)
-(`AppUi::Box`, no header) 420px max wide, and a footer line.
+Both steps use the same card as [Sign in](sign-in.md): the brand row (with the logo pulse), a
+[Box](../../components/box.md) (`AppUi::Box`, no header) 420px max wide, and a footer line.
 
 **Request step (the artboard)**
 1. Title "Reset your password" and the subtitle "We'll email you a link to choose a new one."
