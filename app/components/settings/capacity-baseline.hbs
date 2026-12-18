@@ -1,0 +1,55 @@
+<AccessControl @aclContext="capacitycalibration.read">
+  <AppUi::Box @variant="info" data-capacity>
+    <:header>{{t "views.app.settings.limits.capacity.title"}}</:header>
+    <:body>
+      {{#if this.loading}}
+        <AppUi::Loader @message={{t "views.app.settings.limits.capacity.loading"}} />
+      {{else}}
+        {{#if this.baseline}}
+          <dl class="settings-capacity__facts" data-capacity-baseline>
+            <dt>{{t "views.app.settings.limits.capacity.measuredAt"}}</dt>
+            <dd data-capacity-date>{{#let (format-date date=(or this.baseline.measuredAt this.baselineRecord.dateCreated)) as |measured|}}{{measured}}{{/let}}</dd>
+            <dt>{{t "views.app.settings.limits.capacity.dbWrites"}}</dt>
+            <dd data-capacity-db-writes>{{this.baseline.dbWritesPerHour}}</dd>
+          </dl>
+          <table class="settings-capacity__lanes">
+            <thead>
+              <tr>
+                <th scope="col">{{t "views.app.settings.limits.capacity.lane"}}</th>
+                <th scope="col">{{t "views.app.settings.limits.capacity.workers"}}</th>
+                <th scope="col">{{t "views.app.settings.limits.capacity.overhead"}}</th>
+                <th scope="col">{{t "views.app.settings.limits.capacity.workerSeconds"}}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {{#each this.baseline.lanes as |lane|}}
+                <tr data-capacity-lane={{lane.lane}}>
+                  <th scope="row">{{lane.lane}}</th>
+                  <td data-capacity-workers>{{lane.workers}}</td>
+                  <td data-capacity-overhead>{{if lane.overheadP50 (t "views.app.settings.limits.capacity.overheadValue" p50=lane.overheadP50 p95=lane.overheadP95) "-"}}</td>
+                  <td data-capacity-worker-seconds>{{lane.workerSecondsPerHour}}</td>
+                </tr>
+              {{/each}}
+            </tbody>
+          </table>
+        {{else if (not (or this.notice this.failed))}}
+          <AppUi::EmptyState @message={{t "views.app.settings.limits.capacity.empty"}} data-capacity-empty />
+        {{/if}}
+
+        {{#if this.isRunning}}
+          <AppUi::Callout @variant="info" data-capacity-notice="running" role="status">{{t "views.app.settings.limits.capacity.running"}}</AppUi::Callout>
+        {{else if this.gaveUp}}
+          <AppUi::Callout @variant="warning" data-capacity-notice="gaveUp" role="status">{{t "views.app.settings.limits.capacity.gaveUp"}}</AppUi::Callout>
+        {{else if this.failed}}
+          <AppUi::Callout @variant="danger" data-capacity-notice="error" role="status">{{t "views.app.settings.limits.capacity.error"}}</AppUi::Callout>
+        {{else if this.notice}}
+          <AppUi::Callout @variant={{if (eq this.notice "skipped") "warning" "danger"}} data-capacity-notice={{this.notice}} role="status">{{t (concat "views.app.settings.limits.capacity.status." this.notice)}}</AppUi::Callout>
+        {{/if}}
+
+        <div class="settings-capacity__footer">
+          <AppUi::Button @variant="primary" @onClick={{this.run}} @aclContext="capacitycalibration.create" data-btn="run-calibration">{{t "views.app.settings.limits.capacity.run"}}</AppUi::Button>
+        </div>
+      {{/if}}
+    </:body>
+  </AppUi::Box>
+</AccessControl>

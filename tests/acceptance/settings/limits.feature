@@ -58,3 +58,62 @@ Feature: Settings | limits
     And User saves the limits
     Then The limit limits.externalCalls.timeout shows an error
     And The limit limits.externalCalls.timeout is stored as 30
+
+  Scenario: Without a calibration the Server capacity box shows an empty state
+
+    Given There is no pre-existing data
+    And default scenario is loaded
+    And User_1 is logged in
+    And User_1 has setting.get permission set to 1
+    And User_1 has capacitycalibration.get permission set to 1
+    And User_1 has capacitycalibration.create permission set to 1
+    When User opens app/settings/limits
+    Then The server capacity box shows the empty state
+
+  Scenario: A finished calibration shows its baseline per lane
+
+    Given There is no pre-existing data
+    And default scenario is loaded
+    And User_1 is logged in
+    And User_1 has setting.get permission set to 1
+    And User_1 has capacitycalibration.get permission set to 1
+    And User_1 has capacitycalibration.create permission set to 1
+    And A calibration is done with 2 workers and 90000 database writes per hour
+    When User opens app/settings/limits
+    Then The server capacity box shows the lane default with 2 workers
+    And The server capacity box shows 90000 database writes per hour
+
+  Scenario: Run calibration follows a calibration that is skipped under pressure
+
+    Given There is no pre-existing data
+    And default scenario is loaded
+    And User_1 is logged in
+    And User_1 has setting.get permission set to 1
+    And User_1 has capacitycalibration.get permission set to 1
+    And User_1 has capacitycalibration.create permission set to 1
+    And The next calibration is skipped
+    When User opens app/settings/limits
+    And User runs the calibration
+    Then The server capacity box says the calibration was skipped
+
+  Scenario: Run calibration follows a calibration until it is done
+
+    Given There is no pre-existing data
+    And default scenario is loaded
+    And User_1 is logged in
+    And User_1 has setting.get permission set to 1
+    And User_1 has capacitycalibration.get permission set to 1
+    And User_1 has capacitycalibration.create permission set to 1
+    When User opens app/settings/limits
+    And User runs the calibration
+    Then The server capacity box shows the lane default with 2 workers
+
+  Scenario: Without capacitycalibration permissions the box is hidden
+
+    Given There is no pre-existing data
+    And default scenario is loaded
+    And User_1 is logged in
+    And User_1 has setting.get permission set to 1
+    And User_1 has capacitycalibration.get permission set to 0
+    When User opens app/settings/limits
+    Then The server capacity box is hidden

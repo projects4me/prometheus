@@ -135,3 +135,34 @@
     gap: var(--p4m-space-10);
   }
 }
+
+/* Server capacity box of the Limits page (app/components/settings/capacity-baseline.hbs). */
+.settings-capacity__facts {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--p4m-space-5) var(--p4m-space-10);
+  margin: 0 0 var(--p4m-space-10);
+  overflow-wrap: anywhere;
+}
+
+.settings-capacity__facts dd {
+  margin: 0;
+}
+
+.settings-capacity__lanes {
+  width: 100%;
+  margin-bottom: var(--p4m-space-10);
+  border-collapse: collapse;
+}
+
+.settings-capacity__lanes th,
+.settings-capacity__lanes td {
+  padding: var(--p4m-space-5) var(--p4m-space-10);
+  text-align: left;
+}
+
+.settings-capacity__footer {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: var(--p4m-space-10);
+}
