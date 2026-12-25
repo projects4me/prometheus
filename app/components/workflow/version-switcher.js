@@ -26,4 +26,16 @@ export default class WorkflowVersionSwitcherComponent extends Component {
         close();
         this.args.onPick?.(number);
     }
+
+    /**
+     * Closes the menu and asks the editor to open the compare dialog
+     *
+     * @method compare
+     * @param {Function} close
+     * @public
+     */
+    @action compare(close) {
+        close();
+        this.args.onCompare?.();
+    }
 }
