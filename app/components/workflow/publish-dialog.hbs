@@ -1,0 +1,68 @@
+<AppUi::Modal
+  @title="views.app.workflow.publish.title"
+  @size="lg"
+  @closeLabel="global.form.cancel"
+  @confirmLabel={{this.confirmLabel}}
+  @confirm={{this.confirm}}
+  @onClose={{@onClose}}
+  class="workflow-publish"
+  data-workflow-publish-dialog
+>
+  {{#if this.loading}}
+    <p class="workflow-publish__loading" data-workflow-publish-loading>
+      <AppUi::Icon @name="spinner" @spin={{true}} /> {{t "views.app.workflow.publish.loading"}}
+    </p>
+  {{else}}
+    <AppUi::Callout @variant={{this.variant}} data-workflow-publish-verdict={{this.verdict}}>
+      {{t (concat "views.app.workflow.publish.verdict." this.verdict)}}
+    </AppUi::Callout>
+    {{#if this.estimate}}
+      <table class="workflow-publish__table" data-workflow-publish-figures>
+        <tbody>
+          <tr>
+            <th scope="row">{{t "views.app.workflow.publish.runsPerDay"}}</th>
+            <td>{{this.estimate.expectedRunsPerDay}}</td>
+          </tr>
+          {{#if this.peakHour}}
+            <tr>
+              <th scope="row">{{t "views.app.workflow.publish.peakHour"}}</th>
+              <td>{{t "views.app.workflow.publish.peakValue" hour=this.peakHour runs=this.estimate.peak.runs}}</td>
+            </tr>
+          {{/if}}
+          {{#each this.lanes as |lane|}}
+            <tr data-workflow-publish-lane={{lane.name}}>
+              <th scope="row">{{t "views.app.workflow.publish.lane" name=lane.name}}</th>
+              <td>{{#if (not-eq lane.percent null)}}{{lane.percent}}%{{else}}{{t "views.app.workflow.publish.noCapacity"}}{{/if}}</td>
+            </tr>
+          {{/each}}
+          {{#each this.quotas as |quota|}}
+            <tr data-workflow-publish-quota>
+              <th scope="row">{{t "views.app.workflow.publish.quota" connector=quota.connector}}</th>
+              <td>{{quota.percent}}% ({{quota.callsAtPeak}} / {{quota.limit}})</td>
+            </tr>
+          {{/each}}
+          <tr>
+            <th scope="row">{{t "views.app.workflow.publish.dbWrites"}}</th>
+            <td>{{this.estimate.dbWritesPerDay}}{{#if (not-eq this.estimate.dbWritePercent null)}} ({{this.estimate.dbWritePercent}}%){{/if}}</td>
+          </tr>
+        </tbody>
+      </table>
+    {{/if}}
+    {{#if this.advice.length}}
+      <h3 class="workflow-publish__heading">{{t "views.app.workflow.publish.advice"}}</h3>
+      <ul class="workflow-publish__list" data-workflow-publish-advice>
+        {{#each this.advice as |text|}}
+          <li>{{text}}</li>
+        {{/each}}
+      </ul>
+    {{/if}}
+    {{#if this.notes.length}}
+      <h3 class="workflow-publish__heading">{{t "views.app.workflow.publish.notes"}}</h3>
+      <ul class="workflow-publish__list" data-workflow-publish-notes>
+        {{#each this.notes as |text|}}
+          <li>{{text}}</li>
+        {{/each}}
+      </ul>
+    {{/if}}
+  {{/if}}
+</AppUi::Modal>

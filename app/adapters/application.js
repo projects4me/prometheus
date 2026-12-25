@@ -215,13 +215,13 @@ export default class ApplicationAdapter extends JSONAPIAdapter {
                 // the thing to create exists already (a direct chat room): callers read `errors[0].status`
                 adapterError = new ConflictError(Array.isArray(payload?.messages) && payload.messages.length
                     ? payload.messages.map(message => ({ status: '409', title: 'Conflict', detail: message }))
-                    : [{ status: '409', title: 'Conflict', detail: payload?.error ? String(payload.error) : 'The record exists already' }]);
+                    : [{ status: '409', title: 'Conflict', detail: payload?.error_description ?? (payload?.error ? String(payload.error) : 'The record exists already'), ...(payload?.error && { code: payload.error }), ...(payload?.meta && { meta: payload.meta }) }]);
                 break;
             case 422:
                 // Gaia answers a rejected save with { status: 'ERROR', messages: [...] }; keep the messages
                 adapterError = Array.isArray(payload?.messages)
                     ? new AdapterError(payload.messages.map(message => ({ title: 'Unprocessable Entity', detail: message })))
-                    : new AdapterError(payload?.error ? [{ title: 'Unprocessable Entity', detail: String(payload.error) }] : undefined);
+                    : new AdapterError(payload?.error ? [{ title: 'Unprocessable Entity', detail: payload.error_description ?? String(payload.error), ...(payload.meta && { code: payload.error, meta: payload.meta }) }] : undefined);
                 break;
             default:
                 adapterError = new AdapterError(payload.error);

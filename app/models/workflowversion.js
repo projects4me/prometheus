@@ -58,4 +58,13 @@ export default class WorkflowversionModel extends Model {
      * @public
      */
     @attr('string') publishedAt;
+
+    /**
+     * Sent only on a publish the person confirmed after the load warning; Gaia reads it and does not store it
+     *
+     * @property confirmLoad
+     * @for Workflowversion
+     * @public
+     */
+    @attr('boolean') confirmLoad;
 }
