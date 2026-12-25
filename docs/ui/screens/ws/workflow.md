@@ -99,6 +99,7 @@ Gaia has no flag (agaia-5696 leaves it to Prometheus). The editor compares the d
 - Loads with the page: `store.query('workflowversion', { query: '(Workflowversion.workflowId : <id>)', sort: 'Workflowversion.number', order: 'DESC', limit: -1 })`.
 - Menu: "Draft" (checked while editing) first, then one item per version, newest first: "Version N", with the publisher and age muted ("<user> · 2 days ago"), and an `AppUi::Tag` "Active" on the active one (none when Disabled).
 - Picking a version opens it **read-only** and sets the route's `version` query param (`/app/workflow/:id?version=N`), so a run page can link to the version it ran on. Picking "Draft" clears it.
+- Under a divider, the last item **Compare versions…** opens [Compare versions](#compare-versions). Shown when the workflow has at least one version.
 - Never-published workflow: the switcher is hidden.
 
 ### Read-only version view
@@ -121,6 +122,24 @@ Gaia has no flag (agaia-5696 leaves it to Prometheus). The editor compares the d
 | Version list fails to load | Switcher disabled with the tooltip "Couldn't load versions"; the Unpublished changes tag is hidden (unknown) |
 | Old workflow made Active before versions | Gaia backfills version N from its graph at worker start, so it shows "Version N active" like any other |
 | Phone | The switcher and status label wrap under the title with the buttons; the banner sits at the bottom (Banner rule) |
+
+### Compare versions
+Canvas doc §2 "diff between versions", §8 open question settled: a **change list**, not a graph overlay. Built in aprom-5879; no Gaia change (the snapshots are already on `workflowversion.graph`).
+
+Dialog: `AppUi::Modal @size=lg` ([Large modal and bottom sheet](../../components/large-modal-and-bottom-sheet.md)), title "Compare versions".
+1. **From** and **To**: two `FormFields::FieldRelate` side by side, options "Draft" (the saved draft) and every version ("Version N · <date>"), newest first. Defaults: From = the version before the open one (or before the active one from the draft), To = the open version or the draft. With one version and no unsaved-draft difference, From = Version 1 and To = Draft. Choosing the same entry twice shows "Pick two different versions." in the To field's message line.
+2. **Summary line**: "3 steps added, 1 removed, 2 changed · 4 connections added, 1 removed", or "No differences." with an `AppUi::EmptyState` small when nothing changed.
+3. **Steps** (heading with the count): one row per changed node, grouped Added, Removed, Changed in that order, each row: an `AppUi::Tag` (Added `success`, Removed `danger`, Changed `warning`), the step name (wraps anywhere), its kind label muted. A Changed row expands (`AppUi::Accordion`) into a key–value list of the changed settings: the config key's field label from `node-config.js` (the raw key when unknown), old value → new value (values longer than one line as preformatted JSON, wrapping anywhere). A rename shows as the Name setting. Steps that only moved on the canvas are not rows; one muted line at the end says "2 steps only moved."
+4. **Connections** (heading with the count): Added and Removed rows "<from step> · <port label> → <to step>", the same tags.
+5. Footer: Close.
+
+Rules:
+- The util (`utils/workflow/version-diff.js`) takes two graph snapshots in the version shape (the draft is built with the same snapshot builder as [Unpublished changes](#unpublished-changes)) and compares nodes and edges by id; a node is Changed when `name`, `kind` or any `config` key differs (deep compare, key order ignored). An edge has no settings: a changed port or target is one Removed and one Added connection.
+- Removed steps and connections take the names from the From snapshot; added ones from the To snapshot.
+- From the read-only version view and from the draft the dialog is the same; the canvas doesn't change (highlighting changes on the canvas is out of scope).
+- Unsaved draft edits are not part of "Draft"; the dialog says "Unsaved changes aren't included." under the selectors while `graph.hasUnsavedChanges`.
+- States: the versions come from the switcher's list (already loaded); if it failed, the menu item is disabled with the same tooltip. Large graphs: the lists render in full; the modal scrolls with the page (design-system §3).
+- 1440px: the dialog at `lg` width. ≤860px (820px): same, the selectors stay side by side. ≤600px (390px): bottom sheet; From and To stack; rows wrap; tags stay on the first line.
 
 ## Timer steps
 BPM slice A. Gaia contract: timer nodes (agaia-5697). Built in aprom-5704.
@@ -300,7 +319,7 @@ Edge cases: a sample outside the user's projects is Gaia's 403 (error toast); th
 ### Run detail
 Gaia contract: tokens agaia-5708 / agaia-5709, split and join agaia-5710, error classes agaia-5711, retry agaia-5713, compensation agaia-5714, sub-processes agaia-5717 / agaia-5718. Built in aprom-5728.
 
-Today a run's steps show in `Workflow::RunStepsBox` under the editor (`Workflow::RunsBox` lists the runs); the [Workflow run](workflow-run.md) page is planned for them. aprom-5728 builds these rules in `Workflow::RunStepsBox`, the surface that exists today; when the run page is built it takes the box over with them. The model attributes used below (`workflowrunstep.tokenId`, attempts and deadline, `workflowrun.parentRunId`) don't exist in `app/models/` yet: aprom-5728 adds them from Gaia's fields.
+Today a run's steps show in `Workflow::RunStepsBox` under the editor (`Workflow::RunsBox` lists the runs); the [Workflow run](workflow-run.md#run-page) page (aprom-5871) is specified for them. aprom-5728 builds these rules in `Workflow::RunStepsBox`, the surface that exists today; when the run page is built it takes the box over with them. The model attributes used below (`workflowrunstep.tokenId`, attempts and deadline, `workflowrun.parentRunId`) don't exist in `app/models/` yet: aprom-5728 adds them from Gaia's fields.
 
 Step timeline:
 - Steps are grouped by `tokenId` (`workflowrunstep.tokenId`). The run's first token is one column in `sequence` order. After a split step, its branches show **side by side**, one column per token, ordered by each token's first `sequence`, under a small heading "Branch 1", "Branch 2"; the join's step continues in one column. A branch absorbed by a join ends with the muted line "Absorbed by <join>".
@@ -331,7 +350,7 @@ Retry from failed step:
 - On a failed run that isn't a test run and didn't compensate (a run that went through Compensating has undone its steps, so it isn't offered), and whose failed step isn't inside a sub-process or loop child (retry the child run instead): **Retry from failed step** (`AppUi::Button` secondary, icon `refresh`) in the run's tools (the run page head once built). Shown only with `workflow.update`, the right Gaia checks for changing a run (agaia-5649 / agaia-5713; the building issue confirms the key from Gaia and maps it in `services/acl.js`); a user with only `workflow.read` doesn't see it. A 403 despite the button shows Gaia's message in an error toast.
 - Click: `run.status = 'running'; run.save()` (PATCH `/workflowrun/{id}`). First a confirm (`AppUi::Modal`, [Confirm dialog](../../components/confirm-dialog.md), not `@tone=danger`): "Retry from <step name>? The step runs again, including anything it sends or creates." The button shows its loading state and stays disabled until the run has reloaded, so a double click or a second user's click sends once (the late one gets the 422 below); success: toast "Retrying from <step name>", the run and its steps reload and the view reloads as for a running run (above); the retried step shows a second attempt.
 - A 422 (the run isn't failed any more, the chain budget refuses it) shows Gaia's message in an error toast and reloads the run.
-- Out of scope: replay with the same input, retry from any step, the stuck-runs list, trace links (canvas doc §5).
+- Out of scope here: retry from any step (canvas doc §5). Replay with the same input, step detail, the trace link and the stuck-runs list are specified in [Workflow run](workflow-run.md).
 
 ### New components for approval
 Design-system §13 R1 and §17: everything below is built from documented components, but these are new components, variants or options and need the reviewer's approval before their issues are built.
@@ -347,6 +366,7 @@ Design-system §13 R1 and §17: everything below is built from documented compon
 | 7 | Run status badge: `AppUi::Tag` with a `@variant` per run status (the table above, `compensating` new) | new use of a documented component (replaces the raw status text) | run detail, recent runs |
 | 8 | `Workflow::DryRunBox` replacing `Workflow::TestRunBox` | new domain component (Box, FieldRelate, Accordion, Callout, key–value list) | dry run |
 | 9 | The user-task callout on the issue page | composition of `AppUi::Callout` + `FormFields::*` (needs the Gaia contract above) | user task |
+| 10 | Compare versions dialog: two `FormFields::FieldRelate`, a change list of Added / Removed / Changed rows (`AppUi::Tag` + accordion with a key–value list) | new composition in `AppUi::Modal @size=lg` | [Compare versions](#compare-versions) |
 
 ## Change from today
 - Header box becomes the page head; Save becomes Save draft + Publish; the Status select is replaced by the status label's menu (Disable / Activate) and Publish; Runs and Test run header buttons become the Test run and Recent runs boxes on the right.
@@ -380,4 +400,13 @@ The editor is on `AppUi::PageHead`, `AppUi::Box`, `AppUi::Button`, `AppUi::Tag` 
   - User task with deadline and escalation, and where the assignee completes it: no Prometheus issue yet (agaia-5715, agaia-5716); completing it needs a Gaia contract first (see [User task](#where-the-assignee-completes-it)).
   - Called trigger, sub-process and loop over: no Prometheus issue yet (agaia-5717, agaia-5718).
   - The new components and variants in [New components for approval](#new-components-for-approval).
-- Still out: a diff between versions, an "automation running" indicator, a masked duration input for the timer fields, the integration palette group, the stuck-runs list, replay with the same input, the capacity verdict in the dry run.
+- Run screens (aprom-5865), each specified with its issue:
+  - Compare versions as a change list: [Compare versions](#compare-versions), aprom-5879.
+  - The run page with Cancel, the pinned version and the correlation id: [Workflow run](workflow-run.md#run-page), aprom-5871; the editor's run panel becomes a recent-runs box linking there.
+  - The runs list of a workflow: [Runs list](workflow-run.md#runs-list), aprom-5872.
+  - Step detail with attempts and deliveries: [Step detail](workflow-run.md#step-detail), aprom-5874.
+  - Replay with the same input: [Replay](workflow-run.md#replay), aprom-5875 (needs a Gaia replay action).
+  - Open trace for operators: [Correlation id and trace](workflow-run.md#correlation-id-and-trace), aprom-5876.
+  - Stuck runs in the workspace: [Stuck runs](workflow-run.md#stuck-runs), aprom-5878.
+  - The issue's Automation runs box and the "Automation running" tag: [Issue detail](../issues/issue-detail.md#automation-runs-and-the-running-tag), aprom-5873 and aprom-5877.
+- Still out: a masked duration input for the timer fields, the integration palette group, the capacity verdict in the dry run, interactive calls (canvas doc §4).
