@@ -25,7 +25,10 @@
   {{/if}}
   {{#if @children.runs.length}}
     <p class="workflow-run-step__note" data-step-children>
-      {{#if (gt @children.total 1)}}<span>{{t "views.app.workflow.runs.childRuns" count=@children.total}}</span>{{/if}}
+      {{#if (gt @children.total 1)}}
+        <span>{{t "views.app.workflow.runs.childRuns" count=@children.total}}</span>
+        <LinkTo @route="app.workflow.runs" @model={{@children.firstRun.workflowId}} @query={{hash parent=@children.firstRun.parentRunId}} data-view-all-children>{{t "views.app.workflow.runs.viewAllChildren"}}</LinkTo>
+      {{/if}}
       {{#each @children.runs as |child|}}
         <button type="button" class="workflow-run-step__child" data-child-run={{child.id}} {{on "click" (fn @onOpenRun child)}}>{{t "views.app.workflow.runs.childRun" id=child.id}}</button>
       {{/each}}

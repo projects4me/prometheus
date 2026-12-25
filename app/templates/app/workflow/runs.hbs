@@ -1,0 +1,91 @@
+<section class="workflow-runs-list" data-test-workflow-runs-page>
+  {{#if (eq this.model.state "ok")}}
+    <AppUi::PageHead @backRoute="app.workflow.page" @backModels={{array this.model.workflowId}} @title={{t "views.app.workflow.runsList.title"}}>
+      <:meta>
+        <LinkTo @route="app.workflow.page" @model={{this.model.workflowId}} data-runs-workflow>{{this.model.workflow.name}}</LinkTo>
+        {{#if this.isChildList}}
+          <span data-runs-parent>
+            {{t "views.app.workflow.runsList.childrenOf" ref=this.parentReference}}
+            {{#if this.parentRun}}
+              <LinkTo @route="app.workflow.run" @models={{array this.parentRun.workflowId this.parentRun.id}} data-runs-parent-link>{{t "views.app.workflow.runsList.backToRun"}}</LinkTo>
+            {{/if}}
+          </span>
+        {{/if}}
+      </:meta>
+    </AppUi::PageHead>
+
+    <AppUi::Box @variant="primary" @noPadding={{true}} data-runs-list>
+      <:body>
+        <AppUi::ListToolbar>
+          <:search>
+            <AppUi::Segmented @options={{this.filterOptions}} @value={{this.filter}} @onChange={{this.setStatus}} aria-label={{t "views.app.workflow.runsList.filterLabel"}} data-runs-filter />
+          </:search>
+          <:actions>
+            <AppUi::Button @variant="ghost" @icon="refresh" disabled={{this.runList.isLoading}} data-runs-refresh @onClick={{this.refresh}}>{{t "views.app.workflow.runsList.refresh"}}</AppUi::Button>
+          </:actions>
+          <:pager>
+            <AppUi::Pager @offset={{this.offset}} @limit={{this.pageSize}} @count={{this.runs.length}} @hasMore={{this.runList.hasNext}} @disabled={{this.runList.isLoading}} @onPageChange={{this.changePage}} />
+          </:pager>
+        </AppUi::ListToolbar>
+
+        {{#if this.runList.error}}
+          <AppUi::EmptyState @icon="exclamation-circle" @message={{t "views.app.workflow.runs.loadFailed"}} data-runs-error>
+            <:action>
+              <AppUi::Button @variant="secondary" @onClick={{this.retry}}>{{t "views.app.workflow.run.tryAgain"}}</AppUi::Button>
+            </:action>
+          </AppUi::EmptyState>
+        {{else}}
+          <AppUi::DataTable @columns={{this.columns}} @rows={{this.runs}} @isLoading={{this.runList.isLoading}} data-runs-table>
+            <:cell as |run column|>
+              {{#if (eq column.key "status")}}
+                <LinkTo @route="app.workflow.run" @models={{array run.workflowId run.id}} class="workflow-runs-list__open" data-run={{run.id}}>
+                  <AppUi::Tag @variant={{run-status-variant run.status}} data-run-list-status>{{t (concat "views.app.workflow.runs.statuses." run.status)}}</AppUi::Tag>
+                </LinkTo>
+              {{else if (eq column.key "trigger")}}
+                {{#if (call this.triggerLabel run)}}{{call this.triggerLabel run}}{{else}}&mdash;{{/if}}
+              {{else if (eq column.key "record")}}
+                {{#let (call this.issueOf run) as |issue|}}
+                  {{#if issue}}
+                    <LinkTo @route="app.project.issue.page" @models={{array (lowercase issue.projectShortcode) issue.issueNumber}} data-run-issue-link>{{issue.projectShortcode}}-{{issue.issueNumber}} {{issue.subject}}</LinkTo>
+                  {{else if run.entityType}}
+                    {{run.entityType}} {{run.entityId}}
+                  {{else}}
+                    &mdash;
+                  {{/if}}
+                {{/let}}
+              {{else if (eq column.key "startedAt")}}
+                <span title={{run.startedAt}}>{{date-from-now run.startedAt}}</span>
+              {{else if (eq column.key "duration")}}
+                {{#let (call this.durationOf run) as |duration|}}{{if duration duration "—"}}{{/let}}
+              {{else if (eq column.key "version")}}
+                {{#if run.workflowVersion}}{{t "views.app.workflow.dryRun.version" number=run.workflowVersion}}{{else}}&mdash;{{/if}}
+              {{/if}}
+            </:cell>
+            <:empty>
+              {{#if this.hasNoRuns}}
+                <AppUi::EmptyState @icon="info-circle" @title={{t "views.app.workflow.runsList.emptyTitle"}} @message={{t "views.app.workflow.runsList.emptyMessage"}} data-runs-empty>
+                  <:action>
+                    <LinkTo @route="app.workflow.page" @model={{this.model.workflowId}} class="app-ui-button app-ui-button--secondary">{{t "views.app.workflow.runsList.openEditor"}}</LinkTo>
+                  </:action>
+                </AppUi::EmptyState>
+              {{else}}
+                <AppUi::EmptyState @icon="info-circle" @message={{t "views.app.workflow.runsList.emptyFiltered" status=this.filterName}} data-runs-empty-filtered>
+                  <:action>
+                    <AppUi::Button @variant="secondary" @onClick={{this.showAll}}>{{t "views.app.workflow.runsList.showAll"}}</AppUi::Button>
+                  </:action>
+                </AppUi::EmptyState>
+              {{/if}}
+            </:empty>
+          </AppUi::DataTable>
+        {{/if}}
+      </:body>
+    </AppUi::Box>
+  {{else}}
+    <AppUi::PageHead @backRoute="app.workflow.page" @backModels={{array this.model.workflowId}} @title={{t "views.app.workflow.runsList.title"}} />
+    {{#if (eq this.model.state "notFound")}}
+      <AppUi::EmptyState @icon="info-circle" @message={{t "views.app.workflow.runsList.notFound"}} data-runs-not-found />
+    {{else}}
+      <AppUi::EmptyState @icon="exclamation-circle" @message={{t "views.app.workflow.runs.loadFailed"}} data-runs-page-error />
+    {{/if}}
+  {{/if}}
+</section>

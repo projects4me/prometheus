@@ -40,7 +40,7 @@ export default class WorkflowRunStepsBoxComponent extends Component {
         });
         Object.keys(result).forEach(key => {
             let runs = result[key].sort((a, b) => Number(b.status === 'failed') - Number(a.status === 'failed'));
-            result[key] = { total: runs.length, runs: runs.slice(0, CHILD_LIMIT) };
+            result[key] = { total: runs.length, firstRun: runs[0], runs: runs.slice(0, CHILD_LIMIT) };
         });
         return result;
     }

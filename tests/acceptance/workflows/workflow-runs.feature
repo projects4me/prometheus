@@ -140,3 +140,82 @@ Feature: Workflows | runs and dry run on the editor
     And There is another workflow named Other
     When User opens the run page of the workflow 1 under the other workflow
     Then The run is not found
+
+  Scenario: The runs list shows every run of the workflow, newest first
+
+    Given There is no pre-existing data
+    And default scenario is loaded
+    And User_1 is logged in
+    And The Draft workflow Triage starts with an issue.created trigger
+    And The workflow 1 has runs: 2 completed, 1 failed, 1 running
+    When User opens app/workflow/1/runs
+    Then The runs list shows 4 runs
+
+  Scenario: The status filter narrows the list and is kept in the URL
+
+    Given There is no pre-existing data
+    And default scenario is loaded
+    And User_1 is logged in
+    And The Draft workflow Triage starts with an issue.created trigger
+    And The workflow 1 has runs: 2 completed, 1 failed, 1 running
+    When User opens app/workflow/1/runs
+    And User filters the runs by Failed
+    Then The runs list shows 1 runs
+    And The runs URL has the status failed
+    When User filters the runs by Active
+    Then The runs list shows 1 runs
+
+  Scenario: An unknown status in the URL shows all runs
+
+    Given There is no pre-existing data
+    And default scenario is loaded
+    And User_1 is logged in
+    And The Draft workflow Triage starts with an issue.created trigger
+    And The workflow 1 has runs: 2 completed, 1 failed, 1 running
+    When User opens app/workflow/1/runs?status=bogus
+    Then The runs list shows 4 runs
+
+  Scenario: A filter without runs offers to show all runs
+
+    Given There is no pre-existing data
+    And default scenario is loaded
+    And User_1 is logged in
+    And The Draft workflow Triage starts with an issue.created trigger
+    And The workflow 1 has runs: 2 completed
+    When User opens app/workflow/1/runs?status=failed
+    Then The runs list is empty for the filter
+    When User shows all runs
+    Then The runs list shows 2 runs
+
+  Scenario: A workflow that never ran shows the empty state
+
+    Given There is no pre-existing data
+    And default scenario is loaded
+    And User_1 is logged in
+    And The Draft workflow Triage starts with an issue.created trigger
+    When User opens app/workflow/1/runs
+    Then The runs list is empty
+
+  Scenario: The editor's runs box links to the full list
+
+    Given There is no pre-existing data
+    And default scenario is loaded
+    And User_1 is logged in
+    And The Draft workflow Triage starts with an issue.created trigger
+    And The workflow 1 has runs: 1 completed
+    When User opens app/workflow/1
+    And User clicks Runs on the workflow editor
+    And User clicks View all runs
+    Then The runs list shows 1 runs
+
+  Scenario: The child runs of one run are listed on their own
+
+    Given There is no pre-existing data
+    And default scenario is loaded
+    And User_1 is logged in
+    And The Draft workflow Triage starts with an issue.created trigger
+    And The workflow 1 has runs: 2 completed
+    And The first run of the workflow 1 has 2 child runs
+    When User opens app/workflow/1/runs?parent=1
+    Then The runs list shows 2 runs
+    And The runs list names the parent run

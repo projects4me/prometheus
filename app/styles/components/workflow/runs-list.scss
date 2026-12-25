@@ -1,0 +1,14 @@
+// Workflow runs list (app/templates/app/workflow/runs.hbs). Owner: aprom-5872.
+
+.workflow-runs-list {
+  &__open {
+    text-decoration: none;
+  }
+
+  // Version and Duration hide on tablets and phones; the data table turns its rows into cards on phones.
+  @media (min-width: 601px) and (max-width: 860px) {
+    &__optional {
+      display: none;
+    }
+  }
+}
