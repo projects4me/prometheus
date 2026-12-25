@@ -39,6 +39,46 @@ export default class WorkflowRunsService extends Service {
     }
 
     /**
+     * One page of the runs a record triggered, newest started first, with the workflows of those runs
+     *
+     * @method loadRecordRuns
+     * @param {String} entityType e.g. 'Issue'
+     * @param {String|Number} entityId
+     * @param {Number} page 1-based
+     * @param {Number} limit
+     * @return {Promise} resolves to `{ runs, hasMore, workflows }`: records, whether more rows follow the page and a map of workflow id to record
+     * @public
+     */
+    async loadRecordRuns(entityType, entityId, page = 1, limit = 5) {
+        let result = await this.store.query('workflowrun', {
+            query: `((Workflowrun.entityType : ${entityType}) AND (Workflowrun.entityId : ${entityId}))`,
+            sort: 'Workflowrun.startedAt',
+            order: 'DESC',
+            page,
+            limit
+        });
+        let runs = result.slice();
+        let ids = [...new Set(runs.map(run => run.workflowId).filter(Boolean))];
+        let workflows = {};
+        if (ids.length) {
+            try {
+                let found = await this.store.query('workflow', {
+                    query: `(${ids.map(id => `(Workflow.id : ${id})`).join(' OR ')})`,
+                    limit: -1
+                });
+                found.slice().forEach(workflow => {
+                    workflows[workflow.id] = workflow;
+                });
+            } catch (error) {
+                // The names are decoration (e.g. no workflow.read): the rows still show, with the unknown-workflow label
+                console.warn('WorkflowRunsService: the workflows of the runs could not be loaded', error);
+            }
+        }
+        let hasMore = result.meta?.links ? Boolean(result.meta.links.next) : runs.length >= limit;
+        return { runs, hasMore, workflows };
+    }
+
+    /**
      * The steps of a stored run
      *
      * @method loadSteps

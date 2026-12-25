@@ -1,0 +1,105 @@
+<AppUi::Modal
+  @title="views.app.workflow.compare.title"
+  @size="lg"
+  @closeLabel="global.form.close"
+  @onClose={{@onClose}}
+  class="workflow-compare"
+  data-workflow-compare
+>
+  <div class="workflow-compare__selectors">
+    <FormFields::FieldRelate
+      @label={{t "views.app.workflow.compare.from"}}
+      @options={{this.options}}
+      @selected={{this.selectedFrom}}
+      @searchEnabled={{false}}
+      @renderInPlace={{true}}
+      @onchange={{this.pickFrom}}
+      @relateType="relate-simple"
+      @data-field="workflowcompare.from"
+    />
+    <FormFields::FieldRelate
+      @label={{t "views.app.workflow.compare.to"}}
+      @options={{this.options}}
+      @selected={{this.selectedTo}}
+      @searchEnabled={{false}}
+      @renderInPlace={{true}}
+      @onchange={{this.pickTo}}
+      @relateType="relate-simple"
+      @message={{this.sameMessage}}
+      @validated={{this.isSame}}
+      @data-field="workflowcompare.to"
+    />
+  </div>
+  {{#if @hasUnsavedChanges}}
+    <p class="workflow-compare__note" data-workflow-compare-unsaved>{{t "views.app.workflow.compare.unsaved"}}</p>
+  {{/if}}
+
+  {{#if this.unavailable}}
+    <p class="workflow-compare__note" data-workflow-compare-unavailable>{{t "views.app.workflow.compare.unavailable"}}</p>
+  {{/if}}
+
+  {{#if this.diff}}
+    {{#if this.diff.isEmpty}}
+      {{#unless this.diff.moved}}
+      <AppUi::EmptyState @message={{t "views.app.workflow.compare.noDifferences"}} data-workflow-compare-empty />
+      {{/unless}}
+    {{else}}
+      <p class="workflow-compare__summary" data-workflow-compare-summary>{{this.summary}}</p>
+    {{/if}}
+
+    {{#if this.stepCount}}
+      <h3 class="workflow-compare__heading">{{t "views.app.workflow.compare.steps" count=this.stepCount}}</h3>
+      <ul class="workflow-compare__list" data-workflow-compare-steps>
+        {{#each this.stepRows as |row|}}
+          <li class="workflow-compare__row" data-workflow-compare-step={{row.state}}>
+            <AppUi::Tag @variant={{if (eq row.state "added") "success" "danger"}}>{{t (concat "views.app.workflow.compare." row.state)}}</AppUi::Tag>
+            <span class="workflow-compare__name">{{row.label}}</span>
+            <span class="workflow-compare__kind">{{row.kind}}</span>
+          </li>
+        {{/each}}
+      </ul>
+      {{#if this.diff.steps.changed.length}}
+        <AppUi::Accordion @sections={{this.changedSections}} data-workflow-compare-changed>
+          <:title as |key|>
+            {{#let (get this.changedSections key) as |section|}}
+              <span class="workflow-compare__row" data-workflow-compare-step="changed">
+                <AppUi::Tag @variant="warning">{{t "views.app.workflow.compare.changed"}}</AppUi::Tag>
+                <span class="workflow-compare__name">{{section.label}}</span>
+                <span class="workflow-compare__kind">{{section.kind}}</span>
+              </span>
+            {{/let}}
+          </:title>
+          <:content as |key|>
+            {{#let (get this.changedSections key) as |section|}}
+              <dl class="app-ui-key-value-list">
+                {{#each section.changes as |change|}}
+                  <dt class="app-ui-key-value-list__key">{{change.label}}</dt>
+                  <dd class="app-ui-key-value-list__value" data-workflow-compare-change>
+                    {{#if change.from.block}}<pre class="workflow-compare__value">{{change.from.text}}</pre>{{else}}{{change.from.text}}{{/if}}
+                    <AppUi::Icon @name="long-arrow-right" />
+                    {{#if change.to.block}}<pre class="workflow-compare__value">{{change.to.text}}</pre>{{else}}{{change.to.text}}{{/if}}
+                  </dd>
+                {{/each}}
+              </dl>
+            {{/let}}
+          </:content>
+        </AppUi::Accordion>
+      {{/if}}
+    {{/if}}
+    {{#if this.diff.moved}}
+      <p class="workflow-compare__note" data-workflow-compare-moved>{{t "views.app.workflow.compare.moved" count=this.diff.moved}}</p>
+    {{/if}}
+
+    {{#if this.connectionCount}}
+      <h3 class="workflow-compare__heading">{{t "views.app.workflow.compare.connections" count=this.connectionCount}}</h3>
+      <ul class="workflow-compare__list" data-workflow-compare-connections>
+        {{#each this.connectionRows as |row|}}
+          <li class="workflow-compare__row" data-workflow-compare-connection={{row.state}}>
+            <AppUi::Tag @variant={{if (eq row.state "added") "success" "danger"}}>{{t (concat "views.app.workflow.compare." row.state)}}</AppUi::Tag>
+            <span class="workflow-compare__name">{{row.text}}</span>
+          </li>
+        {{/each}}
+      </ul>
+    {{/if}}
+  {{/if}}
+</AppUi::Modal>

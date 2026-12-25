@@ -1,0 +1,61 @@
+// Workflow::CompareVersions (docs/ui/screens/ws/workflow.md#compare-versions)
+.workflow-compare {
+  &__selectors {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--p4m-space-16);
+  }
+
+  &__summary {
+    margin: var(--p4m-space-8) 0;
+    font-weight: var(--p4m-font-weight-medium);
+  }
+
+  &__note {
+    margin: var(--p4m-space-8) 0;
+    color: var(--p4m-color-text-muted);
+    font-size: var(--p4m-font-size-sm);
+  }
+
+  &__heading {
+    margin: var(--p4m-space-16) 0 var(--p4m-space-8);
+    font-size: var(--p4m-font-size-md);
+  }
+
+  &__list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--p4m-space-8);
+    padding: var(--p4m-space-4) 0;
+  }
+
+  &__name {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  &__kind {
+    color: var(--p4m-color-text-muted);
+    font-size: var(--p4m-font-size-sm);
+    overflow-wrap: anywhere;
+  }
+
+  &__value {
+    margin: 0;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+}
+
+.workflow-version-switcher__divider {
+  margin: var(--p4m-space-1) 0;
+  border: 0;
+  border-top: 1px solid var(--p4m-color-border);
+}

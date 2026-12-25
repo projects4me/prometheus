@@ -275,6 +275,30 @@ Feature: Workflows | edit the flow of a workflow
     When User opens app/workflow/1
     Then The version switcher lists the versions 2, 1
 
+  Scenario: Comparing the draft with the version before the active one lists the added step
+
+    Given There is no pre-existing data
+    And default scenario is loaded
+    And User_1 is logged in
+    And The Active workflow Triage starts with an issue.created trigger
+    And The workflow 1 is published as version 1
+    And The workflow 1 has an end step in its draft
+    And The workflow 1 is published as version 2
+    When User opens app/workflow/1
+    And User opens the compare dialog
+    Then The comparison lists 1 added step
+
+  Scenario: Comparing identical versions says there are no differences
+
+    Given There is no pre-existing data
+    And default scenario is loaded
+    And User_1 is logged in
+    And The Active workflow Triage starts with an issue.created trigger
+    And The workflow 1 is published as version 1
+    When User opens app/workflow/1
+    And User opens the compare dialog
+    Then The comparison says there are no differences
+
   Scenario: A never-published workflow has no switcher
 
     Given There is no pre-existing data

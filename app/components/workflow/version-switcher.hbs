@@ -22,6 +22,12 @@
               {{#if item.active}}<AppUi::Tag>{{t "views.app.workflow.editor.switcherActive"}}</AppUi::Tag>{{/if}}
             </button>
           {{/each}}
+          {{#if @items.length}}
+            <hr class="workflow-version-switcher__divider">
+            <button type="button" class="workflow-version-switcher__item" data-workflow-compare-open {{on "click" (fn this.compare close)}}>
+              {{t "views.app.workflow.compare.menuItem"}}
+            </button>
+          {{/if}}
         </:content>
       </AppUi::Dropdown>
     {{/if}}

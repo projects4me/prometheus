@@ -291,6 +291,31 @@ export default class AppWorkflowPageController extends Controller {
     }
 
     /**
+     * Whether the compare-versions dialog is open
+     *
+     * @property showCompare
+     * @type Boolean
+     * @public
+     */
+    @tracked showCompare = false;
+
+    /**
+     * @method openCompare
+     * @public
+     */
+    @action openCompare() {
+        this.showCompare = true;
+    }
+
+    /**
+     * @method closeCompare
+     * @public
+     */
+    @action closeCompare() {
+        this.showCompare = false;
+    }
+
+    /**
      * @method _userName
      * @param {String} id
      * @return {String}

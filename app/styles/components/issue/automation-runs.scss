@@ -1,0 +1,59 @@
+/*
+  Issue::AutomationRuns (app/components/issue/automation-runs.hbs), under its root .automation-runs (an AppUi::Box) (aprom-5873).
+*/
+.app-ui-box.automation-runs {
+  .automation-runs__list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .automation-runs__row {
+    padding: var(--p4m-space-8) 0;
+    border-bottom: 1px solid var(--p4m-color-border);
+
+    &:last-child {
+      border-bottom: 0;
+    }
+  }
+
+  .automation-runs__main {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--p4m-space-8);
+  }
+
+  .automation-runs__status {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    text-decoration: none;
+  }
+
+  .automation-runs__workflow {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .automation-runs__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--p4m-space-8);
+    color: var(--p4m-color-text-muted);
+  }
+
+  .automation-runs__skeleton {
+    display: flex;
+    flex-direction: column;
+    gap: var(--p4m-space-8);
+  }
+
+  .automation-runs__error {
+    color: var(--p4m-color-danger);
+  }
+
+  .automation-runs__more {
+    padding-top: var(--p4m-space-8);
+  }
+}
