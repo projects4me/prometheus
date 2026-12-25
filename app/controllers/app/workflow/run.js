@@ -188,7 +188,7 @@ export default class AppWorkflowRunController extends Controller {
             closeLabel: 'views.app.workflow.run.keep'
         });
         if (!this.isDestroying && !this.isDestroyed && confirmed && this.runSession.canCancel && (await this.runSession.cancel())) {
-            this.toasts.show({ kind: 'success', text: this.intl.t('views.app.workflow.run.cancelled') });
+            this._toast({ kind: 'success', text: this.intl.t('views.app.workflow.run.cancelled') });
         }
     }
 
@@ -211,7 +211,7 @@ export default class AppWorkflowRunController extends Controller {
             closeLabel: 'global.form.cancel'
         });
         if (!this.isDestroying && !this.isDestroyed && confirmed && this.runSession.retryStep === step && (await this.runSession.retry())) {
-            this.toasts.show({ kind: 'success', text: this.intl.t('views.app.workflow.runs.retrying', { step: name }) });
+            this._toast({ kind: 'success', text: this.intl.t('views.app.workflow.runs.retrying', { step: name }) });
         }
     }
 
@@ -290,9 +290,9 @@ export default class AppWorkflowRunController extends Controller {
     @action async copyCorrelationId() {
         try {
             await navigator.clipboard.writeText(this.correlationId);
-            this.toasts.show({ kind: 'success', text: this.intl.t('views.app.workflow.run.copied') });
+            this._toast({ kind: 'success', text: this.intl.t('views.app.workflow.run.copied') });
         } catch {
-            this.toasts.show({ kind: 'error', text: this.intl.t('views.app.workflow.run.copyFailed') });
+            this._toast({ kind: 'error', text: this.intl.t('views.app.workflow.run.copyFailed') });
         }
     }
 
@@ -322,6 +322,20 @@ export default class AppWorkflowRunController extends Controller {
         }[kind] ?? 'views.app.workflow.runs.loadFailed';
         let messages = (Array.isArray(error?.errors) ? error.errors : []).map(entry => entry?.detail).filter(Boolean);
         let text = ['retry', 'cancel'].includes(kind) && messages.length ? messages.join('; ') : this.intl.t(fallback);
-        this.toasts.show({ kind: 'error', text });
+        this._toast({ kind: 'error', text });
+    }
+
+    /**
+     * Shows a toast unless the controller is already torn down: a request finishing after the page was
+     * destroyed must not look up a service on a dead owner.
+     *
+     * @method _toast
+     * @param {Object} toast
+     * @private
+     */
+    _toast(toast) {
+        if (!this.isDestroying && !this.isDestroyed) {
+            this.toasts.show(toast);
+        }
     }
 }
