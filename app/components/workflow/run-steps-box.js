@@ -15,13 +15,7 @@ const CHILD_LIMIT = 20;
  * @namespace Prometheus.Components
  * @extends Glimmer.Component
  * @param {Array} steps the normalized steps
- * @param {String} status the run status
- * @param {String} error the run error
- * @param {Boolean} test whether the run is a simulation
  * @param {Array} childRuns the child runs of the run
- * @param {Object} retryStep the failed step a retry would start from, none when the run can't be retried
- * @param {Boolean} retrying whether a retry is on its way
- * @param {Function} onRetry
  * @param {Function} onOpenRun called with a child run
  */
 export default class WorkflowRunStepsBoxComponent extends Component {

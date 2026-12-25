@@ -1,25 +1,6 @@
-<AppUi::Box @variant="info" class="workflow-run-steps" data-workflow-run-steps>
-  <:header>
-    {{#if @test}}
-      {{t "views.app.workflow.runs.testResult"}}
-    {{else}}
-      {{t "views.app.workflow.runs.steps"}}
-    {{/if}}
-    {{#if @status}}
-      <AppUi::Tag @variant={{run-status-variant @status}} data-run-status>{{t (concat "views.app.workflow.runs.statuses." @status)}}</AppUi::Tag>
-    {{/if}}
-  </:header>
-  <:tools>
-    {{#if @retryStep}}
-      <AppUi::Button @variant="secondary" @size="sm" @icon="refresh" disabled={{@retrying}} data-retry-run @aclContext="workflow.update" @onClick={{@onRetry}}>
-        {{t "views.app.workflow.runs.retry"}}
-      </AppUi::Button>
-    {{/if}}
-  </:tools>
+<AppUi::Box @variant="primary" @noPadding={{true}} class="workflow-run-steps" data-workflow-run-steps>
+  <:header>{{t "views.app.workflow.runs.steps"}}</:header>
   <:body>
-    {{#if @error}}
-      <p class="workflow-run-steps__error" data-run-error><AppUi::Icon @name="exclamation-circle" /> {{@error}}</p>
-    {{/if}}
     {{#each this.timeline.segments as |segment|}}
       {{#if segment.branches}}
         <div class="workflow-run-branches" data-run-branches>

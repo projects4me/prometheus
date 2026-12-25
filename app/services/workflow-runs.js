@@ -107,4 +107,22 @@ export default class WorkflowRunsService extends Service {
             throw error;
         }
     }
+
+    /**
+     * Cancels a queued, running or waiting run: PATCH of the status
+     *
+     * @method cancel
+     * @param {Prometheus.Models.Workflowrun} run
+     * @return {Promise}
+     * @public
+     */
+    async cancel(run) {
+        run.status = 'cancelled';
+        try {
+            await run.save();
+        } catch (error) {
+            run.rollbackAttributes();
+            throw error;
+        }
+    }
 }

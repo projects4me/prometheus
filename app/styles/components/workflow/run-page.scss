@@ -1,0 +1,65 @@
+// Workflow run page (app/templates/app/workflow/run.hbs). Owner: aprom-5871.
+
+.workflow-run-page {
+  &__body {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    gap: var(--p4m-space-16);
+    align-items: start;
+  }
+
+  &__main {
+    display: grid;
+    gap: var(--p4m-space-16);
+    min-width: 0;
+  }
+
+  &__facts {
+    min-width: 0;
+  }
+
+  &__pin {
+    margin-top: var(--p4m-space-4);
+    color: var(--p4m-color-text-muted);
+    overflow-wrap: anywhere;
+  }
+
+  &__correlation {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--p4m-space-4);
+  }
+
+  &__trace-id {
+    min-width: 0;
+    font-family: var(--p4m-font-family-mono);
+    overflow-wrap: anywhere;
+  }
+
+  .app-ui-key-value-list__value {
+    overflow-wrap: anywhere;
+  }
+
+  // One column: the Run box comes before the error and the steps
+  @media (max-width: 860px) {
+    &__body {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    &__facts {
+      order: -1;
+    }
+  }
+
+  // Head buttons wrap under the title, full width and 44px tall
+  @media (max-width: 600px) {
+    .app-ui-page-head__actions {
+      flex-basis: 100%;
+
+      .app-ui-button {
+        width: 100%;
+        min-height: 44px;
+      }
+    }
+  }
+}

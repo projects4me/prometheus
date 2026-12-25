@@ -1,7 +1,7 @@
 @setupApplicationTest
 Feature: Workflows | runs and dry run on the editor
 
-  Scenario: A stored run is drawn on the flow with its steps
+  Scenario: A run opens on its own page with its steps
 
     Given There is no pre-existing data
     And default scenario is loaded
@@ -11,7 +11,7 @@ Feature: Workflows | runs and dry run on the editor
     When User opens app/workflow/1
     And User clicks Runs on the workflow editor
     And User picks the first run in the list
-    Then The canvas marks the step issue.created as ran
+    Then The run page is open
     And The run shows 1 step
 
   Scenario: A dry run draws the path it took
@@ -103,3 +103,40 @@ Feature: Workflows | runs and dry run on the editor
     Then The step shows 3 attempts
     And The run status shows Completed
     And The run offers no retry
+
+  Scenario: A running run is cancelled after the user confirms
+
+    Given There is no pre-existing data
+    And default scenario is loaded
+    And User_1 is logged in
+    And The Draft workflow Triage starts with an issue.created trigger
+    And The workflow 1 has a running run with trace 4bf92f3577b34da6a3ce929d0e0e4736 pinned to version 3
+    When User opens the run page of the workflow 1
+    Then The run offers a cancel
+    And The correlation id is 4bf92f3577b34da6a3ce929d0e0e4736
+    And The run version links to version 3
+    When User cancels the run
+    Then The run status shows Cancelled
+    And The run offers no cancel
+
+  Scenario: A finished run has no cancel and a run without a trace shows a dash
+
+    Given There is no pre-existing data
+    And default scenario is loaded
+    And User_1 is logged in
+    And The Draft workflow Triage starts with an issue.created trigger
+    And The workflow 1 has a run that took the issue.created step
+    When User opens the run page of the workflow 1
+    Then The run offers no cancel
+    And The run has no correlation id
+
+  Scenario: A run of another workflow is not found
+
+    Given There is no pre-existing data
+    And default scenario is loaded
+    And User_1 is logged in
+    And The Draft workflow Triage starts with an issue.created trigger
+    And The workflow 1 has a run that took the issue.created step
+    And There is another workflow named Other
+    When User opens the run page of the workflow 1 under the other workflow
+    Then The run is not found

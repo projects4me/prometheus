@@ -10,7 +10,7 @@ import { bounds } from 'prometheus/utils/workflow/node-geometry';
 import RunSession from 'prometheus/utils/workflow/run-session';
 import DryRunSession from 'prometheus/utils/workflow/dry-run-session';
 import { triggerFields } from 'prometheus/utils/workflow/node-config';
-import { allowsFanOut, kindLabelKey } from 'prometheus/utils/workflow/node-catalog';
+import { allowsFanOut } from 'prometheus/utils/workflow/node-catalog';
 import { draftSnapshot, normaliseSnapshot } from 'prometheus/utils/workflow/snapshot';
 import WorkflowGraph from 'prometheus/utils/workflow/graph';
 import UrlState from 'prometheus/utils/state/url-state';
@@ -523,41 +523,6 @@ export default class AppWorkflowPageController extends Controller {
     }
 
     /**
-     * Draws a stored run on the flow with its steps
-     *
-     * @method selectRun
-     * @param {Prometheus.Models.Workflowrun} run
-     * @public
-     */
-    @action selectRun(run) {
-        this.dryRun.clear();
-        return this.runSession.selectRun(run);
-    }
-
-    /**
-     * Retries the shown failed run from its failed step, after the user confirms
-     *
-     * @method retryRun
-     * @public
-     */
-    @action async retryRun() {
-        let step = this.runSession.retryStep;
-        if (!step) {
-            return;
-        }
-        let name = this.intl.t(kindLabelKey(step.kind));
-        let confirmed = await this.confirmPrompt.ask({
-            message: 'views.app.workflow.runs.retryConfirm',
-            messageParams: { step: name },
-            confirmLabel: 'views.app.workflow.runs.retry',
-            closeLabel: 'global.form.cancel'
-        });
-        if (confirmed && this.runSession.retryStep === step && (await this.runSession.retry())) {
-            this._post(this.intl.t('views.app.workflow.runs.retrying', { step: name }), 'success');
-        }
-    }
-
-    /**
      * Dry-runs the draft or a version for a sample and draws the path it takes
      *
      * @method runDryRun
@@ -957,7 +922,7 @@ export default class AppWorkflowPageController extends Controller {
             if (!this.isDestroying && !this.isDestroyed && request === this._milestoneRequest) {
                 this.milestoneOptions = milestones.slice().map(milestone => ({ value: String(milestone.id), label: milestone.name }));
             }
-        } catch (error) {
+        } catch {
             if (request === this._milestoneRequest) {
                 this.milestoneOptions = [];
             }
@@ -975,7 +940,7 @@ export default class AppWorkflowPageController extends Controller {
         try {
             let ids = JSON.parse(this.model?.workflow?.scope || '[]');
             return Array.isArray(ids) ? ids.map(String) : [];
-        } catch (e) {
+        } catch {
             return [];
         }
     }
@@ -988,10 +953,8 @@ export default class AppWorkflowPageController extends Controller {
      * @param {Error} error
      * @private
      */
-    _postRunFailure(kind, error) {
-        if (kind === 'retry') {
-            this._post(this._errorMessage(error, this.intl.t('views.app.workflow.runs.retryFailed')), 'error');
-        } else if (kind === 'poll') {
+    _postRunFailure(kind) {
+        if (kind === 'poll') {
             this._post(this.intl.t('views.app.workflow.runs.pollFailed'), 'error');
         } else {
             this._post(this.intl.t('views.app.workflow.runs.loadFailed'), 'error');

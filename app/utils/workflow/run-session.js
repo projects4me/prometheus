@@ -68,6 +68,14 @@ export default class RunSession {
     @tracked isRetrying = false;
 
     /**
+     * Whether a cancel request is on its way
+     *
+     * @property isCancelling
+     * @type Boolean
+     */
+    @tracked isCancelling = false;
+
+    /**
      * @param {Object} options
      * @param {WorkflowRunsService} options.service
      * @param {Function} options.onFailure called with 'load' and the error
@@ -104,6 +112,18 @@ export default class RunSession {
     }
 
     /**
+     * Whether the shown run can be cancelled: a stored queued, running or waiting run (not compensating: its
+     * undo steps must finish)
+     *
+     * @property canCancel
+     * @type Boolean
+     */
+    get canCancel() {
+        let run = this.shownRun;
+        return Boolean(run) && !run.test && ['queued', 'running', 'waiting'].includes(run.status);
+    }
+
+    /**
      * Opens a panel (or closes it with null), clearing the drawn run and dropping answers still on the way
      *
      * @method open
@@ -118,6 +138,7 @@ export default class RunSession {
         this.isBusy = false;
         this.childRuns = [];
         this.isRetrying = false;
+        this.isCancelling = false;
         this._stopPolling();
     }
 
@@ -149,9 +170,9 @@ export default class RunSession {
      * @param {Prometheus.Models.Workflowrun} run
      */
     async selectRun(run) {
-        let token = this.token;
         let steps = await this._guard('load', () => this.service.loadSteps(run.id));
         if (steps) {
+            let token = this.token;
             this.runSteps = steps;
             this.shownRun = run;
             let children = await this._loadChildren(run);
@@ -195,6 +216,44 @@ export default class RunSession {
         } finally {
             if (token === this.token) {
                 this.isRetrying = false;
+            }
+        }
+        return accepted;
+    }
+
+    /**
+     * Cancels the shown run, then reloads it and its steps. A refused cancel (409: the run ended in the
+     * meantime) reloads the run too, so the page shows how it ended.
+     *
+     * @method cancel
+     * @return {Promise<Boolean>} true when Gaia accepted the cancel
+     */
+    async cancel() {
+        let run = this.shownRun;
+        if (!run || this.isCancelling) {
+            return false;
+        }
+        let token = this.token;
+        this.isCancelling = true;
+        let accepted = false;
+        try {
+            await this.service.cancel(run);
+            accepted = token === this.token;
+        } catch (error) {
+            if (token === this.token) {
+                this.onFailure('cancel', error);
+            }
+        }
+        try {
+            if (token === this.token) {
+                await this._refresh(run);
+                this._schedulePoll(0);
+            }
+        } catch {
+            // the poll reports a reload that keeps failing
+        } finally {
+            if (token === this.token) {
+                this.isCancelling = false;
             }
         }
         return accepted;

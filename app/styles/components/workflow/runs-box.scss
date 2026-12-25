@@ -28,6 +28,7 @@
     text-align: left;
     overflow-wrap: anywhere;
     cursor: pointer;
+    text-decoration: none;
 
     &:hover {
       background-color: var(--p4m-color-surface-hover);
