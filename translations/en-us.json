@@ -3047,6 +3047,7 @@
               "export": "Export"
             },
             "modules": {
+              "integrationdelivery": "Integration delivery",
               "project": "Project",
               "issue": "Issue",
               "wiki": "Wiki",
@@ -3889,6 +3890,16 @@
           "testResult": "Simulated path",
           "inputs": "Inputs",
           "outputs": "Outputs",
+          "deliveries": {
+            "title": "Deliveries",
+            "operation": "Operation",
+            "outcome": "Outcome",
+            "httpStatus": "HTTP status",
+            "durationMs": "Duration",
+            "remoteRequestId": "Remote request id",
+            "loadFailed": "Couldn't load the deliveries.",
+            "retry": "Try again"
+          },
           "noSteps": "The run took no steps.",
           "loadFailed": "The runs could not be loaded.",
     "pollFailed": "The run could not be reloaded. Reload the page to follow it.",

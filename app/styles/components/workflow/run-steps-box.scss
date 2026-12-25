@@ -68,3 +68,43 @@
     cursor: pointer;
   }
 }
+
+.workflow-run-step__toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--p4m-space-4);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.workflow-data-tree {
+  margin: 0;
+
+  &__key {
+    color: var(--p4m-color-text-muted);
+    overflow-wrap: anywhere;
+  }
+
+  &__value {
+    margin: 0 0 var(--p4m-space-4) var(--p4m-space-12);
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+  }
+}
+
+.workflow-step-deliveries {
+  margin-top: var(--p4m-space-8);
+
+  &__error {
+    color: var(--p4m-color-danger);
+    overflow-wrap: anywhere;
+  }
+
+  &__remote {
+    overflow-wrap: anywhere;
+  }
+}

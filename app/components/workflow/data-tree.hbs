@@ -1,0 +1,16 @@
+{{#if this.isScalar}}
+  <span class="workflow-data-tree__value">{{this.scalarText}}</span>
+{{else}}
+  <dl class="workflow-data-tree" ...attributes>
+    {{#each this.entries as |entry|}}
+      <dt class="workflow-data-tree__key">{{entry.key}}</dt>
+      <dd class="workflow-data-tree__value">
+        {{#if entry.nested}}
+          <Workflow::DataTree @value={{entry.value}} />
+        {{else}}
+          {{entry.text}}
+        {{/if}}
+      </dd>
+    {{/each}}
+  </dl>
+{{/if}}

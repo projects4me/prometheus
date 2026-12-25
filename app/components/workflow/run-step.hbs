@@ -1,9 +1,13 @@
 <div class="workflow-run-step" data-run-step={{@step.sequence}} data-step-kind={{@step.kind}} data-step-status-value={{@step.status}}>
   <h4 class="workflow-run-step__title">
-    {{@step.sequence}}. {{t (kind-label @step.kind)}}
+    <button type="button" class="workflow-run-step__toggle" aria-expanded={{if this.isOpen "true" "false"}} data-step-toggle {{on "click" this.toggle}}>
+      <AppUi::Icon @name={{if this.isOpen "caret-down" "caret-right"}} />
+      {{@step.sequence}}. {{t (kind-label @step.kind)}}
+    </button>
     <small data-step-status>{{@step.status}}</small>
     {{#if @step.port}}<small data-step-port>&rarr; {{@step.port}}</small>{{/if}}
     {{#if (gt @step.attempts 1)}}<small data-step-attempts>{{t "views.app.workflow.runs.attempts" count=@step.attempts}}</small>{{/if}}
+    {{#if @step.errorClass}}<AppUi::Tag @variant="danger" data-step-error-class={{@step.errorClass}}>{{t (concat "views.app.workflow.runs.errorClass." @step.errorClass)}}</AppUi::Tag>{{/if}}
   </h4>
   {{#if (eq @step.status "waiting")}}
     <p class="workflow-run-step__note" data-step-waiting>
@@ -16,7 +20,6 @@
   {{/if}}
   {{#if @step.errorClass}}
     <p class="workflow-run-step__note">
-      <AppUi::Tag @variant="danger" data-step-error-class={{@step.errorClass}}>{{t (concat "views.app.workflow.runs.errorClass." @step.errorClass)}}</AppUi::Tag>
       {{#if @step.port}}<span data-step-error-port>{{t "views.app.workflow.runs.continuedOn" port=@step.port}}</span>{{/if}}
     </p>
   {{/if}}
@@ -34,8 +37,15 @@
       {{/each}}
     </p>
   {{/if}}
+  {{#if this.isOpen}}
+  <div class="workflow-run-step__detail" data-step-detail>
   <h5 class="workflow-run-step__heading">{{t "views.app.workflow.runs.inputs"}}</h5>
-  <pre class="workflow-run-step__data" data-step-inputs>{{@step.inputsText}}</pre>
+  <div class="workflow-run-step__data" data-step-inputs><Workflow::DataTree @value={{@step.inputs}} /></div>
   <h5 class="workflow-run-step__heading">{{t "views.app.workflow.runs.outputs"}}</h5>
-  <pre class="workflow-run-step__data" data-step-outputs>{{@step.outputsText}}</pre>
+  <div class="workflow-run-step__data" data-step-outputs><Workflow::DataTree @value={{@step.outputs}} /></div>
+  {{#if this.canReadDeliveries}}
+    <Workflow::StepDeliveries @stepId={{@step.id}} />
+  {{/if}}
+  </div>
+  {{/if}}
 </div>
