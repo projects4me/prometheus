@@ -24,7 +24,7 @@ module('Integration | Component | workspace/head', function (hooks) {
         this.workspace = { name: 'Engineering', shortCode: 'ENG', projectCount: 3, memberCount: 5, crossProjectLinkCount: 14, crossProjectBlockingCount: 2, manager: { id: 'u1', name: 'Ada Lovelace' } };
     });
 
-    test('it shows the name, the counts and the five tabs', async function (assert) {
+    test('it shows the name, the counts and the six tabs', async function (assert) {
         await render(hbs`<Workspace::Head @workspace={{this.workspace}} />`);
 
         assert.dom('[data-test-page-head-title]').hasText('Engineering');
@@ -35,7 +35,7 @@ module('Integration | Component | workspace/head', function (hooks) {
         assert.dom('[data-test-workspace-manager] [data-test-user-chip-name]').hasText('Ada Lovelace');
         assert.dom('[data-test-workspace-summary]').doesNotExist();
         let tabs = [...document.querySelectorAll('[data-test-workspace-tabs] [data-tab]')].map((tab) => tab.dataset.tab);
-        assert.deepEqual(tabs, ['overview', 'projects', 'environment', 'agents', 'settings']);
+        assert.deepEqual(tabs, ['overview', 'projects', 'environment', 'agents', 'runs', 'settings']);
     });
 
     test('it uses singular counts and leaves out the manager when none is set', async function (assert) {

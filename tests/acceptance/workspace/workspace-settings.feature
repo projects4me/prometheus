@@ -6,11 +6,11 @@ Feature: Workspace | Settings
     And project scenario is loaded
     And User_1 is logged in
 
-  Scenario: Settings opens on the Projects and members tab with five tabs
+  Scenario: Settings opens on the Projects and members tab with six tabs
 
     Given Workspace ENG exists with 0 projects
     When User visits app/workspace/ENG/settings
-    Then The workspace settings show the tabs "overview, projects, environment, agents, settings"
+    Then The workspace settings show the tabs "overview, projects, environment, agents, runs, settings"
     And The workspace settings Projects tab is open
 
   Scenario: The old edit link lands on Settings

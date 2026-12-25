@@ -13,6 +13,7 @@ export const WORKSPACE_TABS = [
     { name: 'projects', route: 'app.workspace.settings.projects' },
     { name: 'environment', route: 'app.workspace.settings.environment' },
     { name: 'agents', route: 'app.workspace.settings.agents' },
+    { name: 'runs', route: 'app.workspace.runs' },
     { name: 'settings', route: 'app.workspace.settings.delete' }
 ];
 

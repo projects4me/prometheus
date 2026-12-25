@@ -102,6 +102,12 @@ export default class BreadCrumbService extends Service {
 			linkable: false,
 			parent: 'app.workspace'
 		},
+		'app.workspace.runs': {
+			title: 'views.app.workspace.runs.title',
+			icon: 'exclamation-triangle',
+			linkable: false,
+			parent: 'app.workspace'
+		},
 		'app.workspace.settings.delete': {
 			title: 'views.app.workspace.settings.title',
 			icon: 'cogs',
