@@ -3792,6 +3792,26 @@
           "kind": "Type",
           "scope": "Projects"
         },
+        "publish": {
+          "title": "Publish workflow",
+          "loading": "Checking the load this workflow would add…",
+          "publishAnyway": "Publish anyway",
+          "verdict": {
+            "fits": "This workflow fits the system's capacity.",
+            "near": "This workflow would bring the system near its capacity limit. Publish anyway to go ahead.",
+            "exceeds": "This workflow would take the system above its capacity ceiling, so it can't be published.",
+            "unknown": "The load of this workflow couldn't be checked. You can still publish it."
+          },
+          "runsPerDay": "Expected runs per day",
+          "peakHour": "Peak hour (UTC)",
+          "peakValue": "{hour}, {runs} runs",
+          "lane": "{name} lane",
+          "noCapacity": "No capacity",
+          "quota": "{connector} quota",
+          "dbWrites": "Database writes per day",
+          "advice": "Advice",
+          "notes": "Notes"
+        },
         "editor": {
           "newTitle": "New workflow",
           "saveFirst": "Save the workflow first",
@@ -4266,6 +4286,31 @@
           "hasProjects": "A workspace with projects cannot be deleted. Move or delete its projects first.",
           "failed": "The workspace could not be deleted."
         },
+        "runs": {
+          "title": "Stuck runs",
+          "views": {
+            "failed": "Failed",
+            "overdue": "Overdue"
+          },
+          "columns": {
+            "workflow": "Workflow",
+            "project": "Project",
+            "record": "Record",
+            "reason": "Reason",
+            "since": "Since",
+            "deadline": "Deadline"
+          },
+          "reasons": {
+            "failed": "Failed and not retried",
+            "overdue": "Waiting past its deadline"
+          },
+          "empty": "Nothing stuck. Failed runs and runs waiting past their deadline show here.",
+          "emptyFailed": "No failed runs.",
+          "emptyOverdue": "No runs waiting past their deadline.",
+          "error": "The stuck runs could not be loaded.",
+          "retry": "Try again",
+          "openRun": "Run {ref}"
+        },
         "settings": {
           "title": "Settings",
           "tabs": {
@@ -4273,6 +4318,7 @@
             "projects": "Projects and members",
             "environment": "Environment",
             "agents": "Agents",
+            "runs": "Stuck runs",
             "settings": "Settings"
           },
           "projects": {

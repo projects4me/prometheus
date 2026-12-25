@@ -27,6 +27,7 @@ Router.map(function() {
     });
     this.route('workspace',{ path: "workspace/:shortcode" },function(){
         this.route('index',{path:'/'});
+        this.route('runs');
         this.route('settings',function(){
             this.route('index',{path:'/'});
             this.route('projects');

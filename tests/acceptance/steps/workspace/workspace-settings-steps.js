@@ -180,7 +180,7 @@ export default function (assert) {
         })
         .then('The workspace settings show the tabs "$tabs"',function (tabs) {
             let shown = [...document.querySelectorAll('.workspace-head [data-tab]')].map((tab) => tab.dataset.tab);
-            assert.deepEqual(shown, tabs.split(', '), 'the five tabs are shown');
+            assert.deepEqual(shown, tabs.split(', '), 'the six tabs are shown');
         })
         .then('The workspace settings Projects tab is open', function () {
             assert.dom('.workspace-head [data-tab="projects"]').exists();
