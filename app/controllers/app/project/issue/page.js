@@ -6,6 +6,7 @@ import PrometheusController from "prometheus/controllers/prometheus";
 import { inject as controller } from '@ember/controller';
 import { service } from '@ember/service';
 import { set } from '@ember/object';
+import { tracked } from '@glimmer/tracking';
 import { issueStatusLabel } from 'prometheus/utils/issue-status/label';
 import { postToast } from 'prometheus/utils/ui/post-toast';
 import { pushIfMissing, removeById } from 'prometheus/utils/live/collection';
@@ -78,6 +79,15 @@ export default class AppProjectIssuePageController extends PrometheusController 
      * @private
      */
     hermesDisposer = null;
+
+    /**
+     * Counts the live events that make the Automation runs box reload
+     *
+     * @property runsVersion
+     * @type Number
+     * @public
+     */
+    @tracked runsVersion = 0;
 
     /**
      * Ids of comments deleted remotely, so a pending created lookup does not add them back
@@ -155,6 +165,7 @@ export default class AppProjectIssuePageController extends PrometheusController 
             }
         }, {
             onReconnect: () => {
+                this.runsVersion++;
                 this.refreshIssue();
             }
         });
@@ -368,6 +379,7 @@ export default class AppProjectIssuePageController extends PrometheusController 
         if (!this.hermesDisposer || !this.isStillOpen(issue) || !isRunOnIssue(run, issue)) {
             return;
         }
+        this.runsVersion++;
         if (run.status === RUN_FAILED && !run.test) {
             this.notifyRunFailed(run);
         }

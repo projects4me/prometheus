@@ -526,6 +526,13 @@
           </:body>
         </AppUi::Box>
       </AccessControl>
+
+      {{!-- Automation runs --}}
+      {{#unless @quickView}}
+        <AccessControl @aclContext="workflowrun.read">
+          <Issue::AutomationRuns @issue={{this.issue}} @refreshKey={{@runsVersion}} />
+        </AccessControl>
+      {{/unless}}
     </div>
   </div>
 </div>
