@@ -1,5 +1,5 @@
 import { module, test } from 'qunit';
-import { formatSpan, runReference, spanBetween, traceIdOf } from 'prometheus/utils/workflow/run-facts';
+import { formatSpan, grafanaTraceUrl, runReference, spanBetween, traceIdOf } from 'prometheus/utils/workflow/run-facts';
 
 module('Unit | Utility | workflow/run-facts', function () {
     test('traceIdOf reads the trace id of a W3C traceparent', function (assert) {
@@ -19,5 +19,20 @@ module('Unit | Utility | workflow/run-facts', function () {
         assert.strictEqual(formatSpan(3780000), '1h 3m');
         assert.strictEqual(spanBetween('2026-12-25 10:00:00', '2026-12-25 10:02:14'), 134000);
         assert.strictEqual(spanBetween(null, null), null);
+    });
+
+    test('grafanaTraceUrl builds the Explore link of the trace', function (assert) {
+        let url = new URL(grafanaTraceUrl('https://grafana.example.com/', 'abc123'));
+        assert.strictEqual(url.origin + url.pathname, 'https://grafana.example.com/explore');
+        let state = JSON.parse(url.searchParams.get('left'));
+        assert.strictEqual(state.queries[0].query, 'abc123');
+        assert.strictEqual(state.datasource, 'tempo');
+    });
+
+    test('grafanaTraceUrl is null without a Grafana url or a trace id', function (assert) {
+        assert.strictEqual(grafanaTraceUrl('', 'abc123'), null);
+        assert.strictEqual(grafanaTraceUrl(undefined, 'abc123'), null);
+        assert.strictEqual(grafanaTraceUrl('https://grafana.example.com', null), null);
+        assert.strictEqual(grafanaTraceUrl('javascript:alert(1)', 'abc123'), null);
     });
 });

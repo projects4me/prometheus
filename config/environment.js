@@ -75,7 +75,10 @@ module.exports = function(environment) {
             // when it is created
 
             // services/bulk.js: most calls one POST /api/v1/bulk may hold; keep it at Gaia's BULK_MAX_REQUESTS (25)
-            bulkMaxRequests: 25
+            bulkMaxRequests: 25,
+
+            // Origin of Grafana (Tempo is behind it), for "Open trace" on the run page; empty hides the link (see utils/workflow/run-facts.js)
+            grafanaUrl: ''
         },
 
         'ember-cli-mirage': {
@@ -99,6 +102,7 @@ module.exports = function(environment) {
         ENV.hermes.url = process.env.HERMES_URL_DEV || ENV.hermes.url;
         ENV.collab.url = process.env.COLLAB_URL_DEV || ENV.collab.url;
         ENV.mnemosyne.url = process.env.MNEMOSYNE_URL_DEV || ENV.mnemosyne.url;
+        ENV.APP.grafanaUrl = process.env.GRAFANA_URL_DEV || ENV.APP.grafanaUrl;
     }
 
     if (environment === 'test') {
@@ -126,6 +130,9 @@ module.exports = function(environment) {
 
         // Mnemosyne is answered by Mirage on a fixed fake host (mirage/route-handlers/mnemosyne.js)
         ENV.mnemosyne.url = 'http://mnemosyne.test';
+
+        // the run page's "Open trace" link is on in tests
+        ENV.APP.grafanaUrl = 'http://grafana.test';
     }
 
     if (environment === 'production') {
@@ -133,6 +140,7 @@ module.exports = function(environment) {
         ENV.hermes.url = process.env.HERMES_URL_PRODUCTION || ENV.hermes.url;
         ENV.collab.url = process.env.COLLAB_URL_PRODUCTION || ENV.collab.url;
         ENV.mnemosyne.url = process.env.MNEMOSYNE_URL_PRODUCTION || ENV.mnemosyne.url;
+        ENV.APP.grafanaUrl = process.env.GRAFANA_URL_PRODUCTION || ENV.APP.grafanaUrl;
     }
     return ENV;
 };

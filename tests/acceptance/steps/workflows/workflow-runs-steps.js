@@ -262,6 +262,17 @@ export const then = function () {
             }
         },
         {
+            "The run offers to open its trace in Grafana": (assert) => async function () {
+                assert.dom('[data-open-trace]').exists();
+                assert.dom('[data-open-trace]').hasAttribute('href', /^http:\/\/grafana\.test\/explore\?left=.*4bf92f3577b34da6a3ce929d0e0e4736/);
+            }
+        },
+        {
+            "The run does not offer to open its trace": (assert) => async function () {
+                assert.dom('[data-open-trace]').doesNotExist();
+            }
+        },
+        {
             "The run has no correlation id": (assert) => async function () {
                 assert.dom('[data-run-trace-id]').doesNotExist();
                 assert.dom('[data-run-no-trace]').exists();
