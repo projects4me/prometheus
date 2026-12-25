@@ -1,0 +1,28 @@
+{{#if this.failed}}
+  <p class="workflow-step-deliveries__failed" data-step-deliveries-failed>
+    {{t "views.app.workflow.runs.deliveries.loadFailed"}}
+    <AppUi::Button @variant="ghost" @size="sm" data-step-deliveries-retry @disabled={{this.isLoading}} @onClick={{this.load}}>{{t "views.app.workflow.runs.deliveries.retry"}}</AppUi::Button>
+  </p>
+{{else if this.deliveries.length}}
+  <section class="workflow-step-deliveries" data-step-deliveries>
+    <h5 class="workflow-run-step__heading">{{t "views.app.workflow.runs.deliveries.title"}}</h5>
+    <AppUi::DataTable @columns={{this.columns}} @rows={{this.deliveries}} data-step-deliveries-table>
+      <:cell as |delivery column|>
+        {{#if (eq column.key "outcome")}}
+          <span data-delivery-outcome>
+            <AppUi::Tag @variant={{if (eq delivery.outcome "success") "success" "danger"}}>{{delivery.outcome}}</AppUi::Tag>
+          </span>
+          {{#if delivery.error}}<div class="workflow-step-deliveries__error" data-delivery-error>{{delivery.error}}</div>{{/if}}
+        {{else if (eq column.key "durationMs")}}
+          <span data-delivery-duration>{{if delivery.durationMs (concat delivery.durationMs " ms") "—"}}</span>
+        {{else if (eq column.key "remoteRequestId")}}
+          <span class="workflow-step-deliveries__remote" data-delivery-remote-id>{{if delivery.remoteRequestId delivery.remoteRequestId "—"}}</span>
+        {{else if (eq column.key "httpStatus")}}
+          <span data-delivery-http-status>{{if delivery.httpStatus delivery.httpStatus "—"}}</span>
+        {{else}}
+          <span data-delivery-operation>{{delivery.operation}}</span>
+        {{/if}}
+      </:cell>
+    </AppUi::DataTable>
+  </section>
+{{/if}}

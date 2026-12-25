@@ -63,6 +63,7 @@ const MODULES = [
     'workflowreference',
     'workflowrun',
     'workflowrunstep',
+    'integrationdelivery',
     'workspace',
     'workspacemember',
     'workspacemilestone'

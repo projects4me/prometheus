@@ -1,0 +1,66 @@
+/*
+ * Projects4Me Copyright (c) 2017. Licensing : http://legal.projects4.me/LICENSE.txt. Do not remove this line
+ */
+
+import Component from '@glimmer/component';
+import { tracked } from '@glimmer/tracking';
+import { action } from '@ember/object';
+import { service } from '@ember/service';
+
+/**
+ * One step of a run. Selecting the step opens its detail: inputs and outputs as key–value trees, the error
+ * class, the attempts and, for users who may read them, the deliveries the step made. A failed step opens by
+ * default.
+ *
+ * @class WorkflowRunStepComponent
+ * @namespace Prometheus.Components
+ * @extends Glimmer.Component
+ * @param {Object} step the normalized step
+ * @param {Object} children the child runs of the step
+ * @param {Function} onOpenRun called with a child run
+ */
+export default class WorkflowRunStepComponent extends Component {
+    /**
+     * @property acl
+     * @type Ember.Service
+     * @public
+     */
+    @service acl;
+
+    /**
+     * Whether the user picked the open state; null follows the default (open for a failed step)
+     *
+     * @property picked
+     * @type Boolean
+     */
+    @tracked picked = null;
+
+    /**
+     * @property isOpen
+     * @type Boolean
+     */
+    get isOpen() {
+        return this.picked ?? this.args.step?.status === 'failed';
+    }
+
+    /**
+     * Deliveries are for users who may read them (Gaia grants it to workspace admins); a step that was never
+     * stored has no id to ask for
+     *
+     * @property canReadDeliveries
+     * @type Boolean
+     */
+    get canReadDeliveries() {
+        return Boolean(this.args.step?.id) && this.acl.checkAccess('integrationdelivery.read');
+    }
+
+    /**
+     * Opens or closes the detail
+     *
+     * @method toggle
+     * @public
+     */
+    @action toggle() {
+        this.picked = !this.isOpen;
+    }
+}
