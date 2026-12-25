@@ -97,6 +97,13 @@ export const when = function () {
             }
         },
         {
+            "User opens the compare dialog": (assert) => async function () {
+                await click('[data-workflow-version-switcher] [data-test-dropdown-trigger]');
+                await click('[data-workflow-compare-open]');
+                assert.dom('[data-workflow-compare]').exists();
+            }
+        },
+        {
             "User picks the draft in the switcher": (assert) => async function () {
                 await click('[data-workflow-version-switcher] [data-test-dropdown-trigger]');
                 await click('[data-workflow-version-draft]');
@@ -281,6 +288,17 @@ export const then = function () {
                 assert.dom('[data-workflow-version-banner]').doesNotExist();
                 assert.dom('[data-palette-kind="filter"]').exists();
                 assert.dom('[data-workflow-save]').exists();
+            }
+        },
+        {
+            "The comparison lists $count added step": (assert) => async function (count) {
+                assert.dom('[data-workflow-compare-step="added"]').exists({ count: Number(count) });
+                assert.dom('[data-workflow-compare-summary]').includesText(`${count} steps added`);
+            }
+        },
+        {
+            "The comparison says there are no differences": (assert) => async function () {
+                assert.dom('[data-workflow-compare-empty]').exists();
             }
         },
         {

@@ -3872,6 +3872,26 @@
           "milestonePlaceholder": "The milestone to run the workflow for",
           "entityPlaceholder": "The id of the record the trigger is about"
         },
+        "compare": {
+          "title": "Compare versions",
+          "menuItem": "Compare versions…",
+          "from": "From",
+          "to": "To",
+          "option": "Version {version} · {date}",
+          "same": "Pick two different versions.",
+          "unavailable": "One of these versions can't be shown right now.",
+          "unsaved": "Unsaved changes aren't included.",
+          "noDifferences": "No differences.",
+          "summary": "{added} steps added, {removed} removed, {changed} changed · {connectionsAdded} connections added, {connectionsRemoved} removed",
+          "steps": "Steps ({count})",
+          "connections": "Connections ({count})",
+          "added": "Added",
+          "removed": "Removed",
+          "changed": "Changed",
+          "moved": "{count, plural, one {# step only moved.} other {# steps only moved.}}",
+          "connection": "{from} · {port} → {to}",
+          "empty": "(empty)"
+        },
         "dryRun": {
           "title": "Dry run",
           "draft": "Draft",

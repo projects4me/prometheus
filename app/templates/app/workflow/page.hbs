@@ -35,6 +35,7 @@
             @viewed={{this.viewedVersion.number}}
             @failed={{this.versionsFailed}}
             @onPick={{this.openVersion}}
+            @onCompare={{this.openCompare}}
           />
           <Workflow::VersionStatus
             @workflow={{this.model.workflow}}
@@ -161,4 +162,14 @@
       {{/if}}
     {{/if}}
   </AccessControl>
+  {{#if this.showCompare}}
+    <Workflow::CompareVersions
+      @versions={{this.versions}}
+      @draft={{this.savedSnapshot}}
+      @viewed={{this.viewedVersion.number}}
+      @activeNumber={{if (eq this.model.workflow.status "Active") this.model.workflow.version}}
+      @hasUnsavedChanges={{this.model.graph.hasUnsavedChanges}}
+      @onClose={{this.closeCompare}}
+    />
+  {{/if}}
 </section>
