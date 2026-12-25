@@ -165,6 +165,15 @@ export default class WorkflowrunModel extends Model {
     @attr('string') pins;
 
     /**
+     * Sent on a POST to start a replay of that run with the same input; on a stored run, the run it replays
+     *
+     * @property replayOfRunId
+     * @for Workflowrun
+     * @public
+     */
+    @attr('string') replayOfRunId;
+
+    /**
      * @property workflowVersionId
      * @for Workflowrun
      * @public

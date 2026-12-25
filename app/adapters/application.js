@@ -219,9 +219,9 @@ export default class ApplicationAdapter extends JSONAPIAdapter {
                 break;
             case 422:
                 // Gaia answers a rejected save with { status: 'ERROR', messages: [...] }; keep the messages
-                adapterError = Array.isArray(payload?.messages)
-                    ? new AdapterError(payload.messages.map(message => ({ title: 'Unprocessable Entity', detail: message })))
-                    : new AdapterError(payload?.error ? [{ title: 'Unprocessable Entity', detail: String(payload.error) }] : undefined);
+                adapterError = Array.isArray(payload?.messages) && payload.messages.length
+                    ? new AdapterError(payload.messages.map(message => ({ status: '422', title: 'Unprocessable Entity', detail: message })))
+                    : new AdapterError([{ status: '422', title: 'Unprocessable Entity', detail: payload?.error ? String(payload.error) : 'The request was rejected' }]);
                 break;
             default:
                 adapterError = new AdapterError(payload.error);

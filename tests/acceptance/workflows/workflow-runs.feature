@@ -219,3 +219,37 @@ Feature: Workflows | runs and dry run on the editor
     When User opens app/workflow/1/runs?parent=1
     Then The runs list shows 2 runs
     And The runs list names the parent run
+
+  Scenario: A finished run is replayed after the user confirms
+
+    Given There is no pre-existing data
+    And default scenario is loaded
+    And User_1 is logged in
+    And The Draft workflow Triage starts with an issue.created trigger
+    And The workflow 1 has a completed run
+    When User opens the run page of the workflow 1
+    Then The run offers a replay
+    When User replays the run
+    Then The run page shows a replay of the first run
+
+  Scenario: A running run offers no replay
+
+    Given There is no pre-existing data
+    And default scenario is loaded
+    And User_1 is logged in
+    And The Draft workflow Triage starts with an issue.created trigger
+    And The workflow 1 has a running run with trace 4bf92f3577b34da6a3ce929d0e0e4736 pinned to version 3
+    When User opens the run page of the workflow 1
+    Then The run offers no replay
+
+  Scenario: A refused replay shows Gaia's reason in the dialog
+
+    Given There is no pre-existing data
+    And default scenario is loaded
+    And User_1 is logged in
+    And The Draft workflow Triage starts with an issue.created trigger
+    And The workflow 1 has a completed run
+    And The workflow 1 is disabled
+    When User opens the run page of the workflow 1
+    And User replays the run
+    Then The replay is refused with the reason The workflow is disabled
