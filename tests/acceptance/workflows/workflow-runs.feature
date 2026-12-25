@@ -119,6 +119,28 @@ Feature: Workflows | runs and dry run on the editor
     Then The run status shows Cancelled
     And The run offers no cancel
 
+  Scenario: Operators open the trace of a run in Grafana
+
+    Given There is no pre-existing data
+    And default scenario is loaded
+    And User_1 is logged in
+    And The Draft workflow Triage starts with an issue.created trigger
+    And The workflow 1 has a running run with trace 4bf92f3577b34da6a3ce929d0e0e4736 pinned to version 3
+    When User opens the run page of the workflow 1
+    Then The run offers to open its trace in Grafana
+
+  Scenario: Users who may not read jobs get no trace link
+
+    Given There is no pre-existing data
+    And default scenario is loaded
+    And User_1 is logged in
+    And User_1 has job.get permission set to 0
+    And The Draft workflow Triage starts with an issue.created trigger
+    And The workflow 1 has a running run with trace 4bf92f3577b34da6a3ce929d0e0e4736 pinned to version 3
+    When User opens the run page of the workflow 1
+    Then The correlation id is 4bf92f3577b34da6a3ce929d0e0e4736
+    And The run does not offer to open its trace
+
   Scenario: A finished run has no cancel and a run without a trace shows a dash
 
     Given There is no pre-existing data
@@ -129,6 +151,7 @@ Feature: Workflows | runs and dry run on the editor
     When User opens the run page of the workflow 1
     Then The run offers no cancel
     And The run has no correlation id
+    And The run does not offer to open its trace
 
   Scenario: A run of another workflow is not found
 

@@ -3871,6 +3871,7 @@
           "copied": "Correlation id copied",
           "copyFailed": "The correlation id could not be copied.",
           "notRecorded": "Not recorded for this run",
+          "openTrace": "Open trace",
           "cancel": "Cancel run",
           "keep": "Keep running",
           "cancelTitle": "Cancel run?",

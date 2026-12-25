@@ -75,3 +75,24 @@ export function spanBetween(startedAt, finishedAt, now = Date.now()) {
 export function isKnownTrigger(eventName) {
     return Boolean(eventName) && hasKind('trigger', eventName);
 }
+
+/**
+ * The Grafana Explore link of a trace: Tempo's TraceQL query for the trace id, over the last 7 days
+ *
+ * @function grafanaTraceUrl
+ * @param {String} grafanaUrl the origin of Grafana, empty when not configured
+ * @param {String} traceId
+ * @return {String|null} null when Grafana is not configured or there is no trace id
+ */
+export function grafanaTraceUrl(grafanaUrl, traceId) {
+    let base = String(grafanaUrl ?? '').trim().replace(/\/+$/, '');
+    if (!/^https?:\/\//i.test(base) || !traceId) {
+        return null;
+    }
+    let state = {
+        datasource: 'tempo',
+        queries: [{ refId: 'A', queryType: 'traceql', query: traceId }],
+        range: { from: 'now-7d', to: 'now' }
+    };
+    return `${base}/explore?left=${encodeURIComponent(JSON.stringify(state))}`;
+}

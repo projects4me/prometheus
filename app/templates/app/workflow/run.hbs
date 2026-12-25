@@ -96,6 +96,11 @@
               {{#if this.correlationId}}
                 <code class="workflow-run-page__trace-id" data-run-trace-id>{{this.correlationId}}</code>
                 <AppUi::Button @variant="ghost" @size="sm" @iconOnly={{true}} @icon="copy" title={{t "views.app.workflow.run.copy"}} aria-label={{t "views.app.workflow.run.copy"}} data-copy-correlation-id @onClick={{this.copyCorrelationId}} />
+                {{#if this.traceUrl}}
+                  <a class="app-ui-button app-ui-button--ghost app-ui-button--sm" href={{this.traceUrl}} target="_blank" rel="noopener noreferrer" data-open-trace>
+                    <AppUi::Icon @name="external-link" /> {{t "views.app.workflow.run.openTrace"}}
+                  </a>
+                {{/if}}
               {{else}}
                 <span title={{t "views.app.workflow.run.notRecorded"}} data-run-no-trace>&mdash;</span>
               {{/if}}

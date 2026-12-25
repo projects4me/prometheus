@@ -6,9 +6,10 @@ import Controller from '@ember/controller';
 import { action } from '@ember/object';
 import { tracked } from '@glimmer/tracking';
 import { service } from '@ember/service';
+import ENV from 'prometheus/config/environment';
 import RunSession from 'prometheus/utils/workflow/run-session';
 import {
-    isKnownTrigger, formatSpan, runReference, spanBetween, traceIdOf
+    isKnownTrigger, formatSpan, grafanaTraceUrl, runReference, spanBetween, traceIdOf
 } from 'prometheus/utils/workflow/run-facts';
 import { kindLabelKey } from 'prometheus/utils/workflow/node-catalog';
 import { isOpenStatus } from 'prometheus/utils/workflow/run-timeline';
@@ -56,6 +57,13 @@ export default class AppWorkflowRunController extends Controller {
      * @public
      */
     @service workflowRuns;
+
+    /**
+     * @property acl
+     * @type Ember.Service
+     * @public
+     */
+    @service acl;
 
     /**
      * The shown run, its steps, the polling and the retry and cancel requests
@@ -122,6 +130,17 @@ export default class AppWorkflowRunController extends Controller {
      */
     get correlationId() {
         return traceIdOf(this.run?.traceparent);
+    }
+
+    /**
+     * The Grafana link to the run's trace: only for operators (the users who may read jobs), when Grafana is
+     * configured and the run has a trace id; null otherwise
+     *
+     * @property traceUrl
+     * @type String
+     */
+    get traceUrl() {
+        return this.acl.checkAccess('job.read') ? grafanaTraceUrl(ENV.APP.grafanaUrl, this.correlationId) : null;
     }
 
     /**
@@ -315,6 +334,9 @@ export default class AppWorkflowRunController extends Controller {
      * @private
      */
     _postFailure(kind, error) {
+        if (this.isDestroying || this.isDestroyed) {
+            return;
+        }
         let fallback = {
             retry: 'views.app.workflow.runs.retryFailed',
             cancel: 'views.app.workflow.run.cancelFailed',
