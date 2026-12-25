@@ -251,6 +251,9 @@ export default class AppWorkflowRunController extends Controller {
      * @private
      */
     _postFailure(kind, error) {
+        if (this.isDestroying || this.isDestroyed) {
+            return;
+        }
         let fallback = {
             retry: 'views.app.workflow.runs.retryFailed',
             cancel: 'views.app.workflow.run.cancelFailed',
