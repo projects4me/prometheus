@@ -1,0 +1,67 @@
+{{#if this.model.notFound}}
+  <Errors::404/>
+{{else if this.model.failed}}
+  <Errors::500/>
+{{else}}
+  <Workspace::Head @workspace={{this.model.workspace}} />
+
+  <div class="workspace-settings workspace-runs" data-test-stuck-runs>
+    <div class="workspace-settings__column">
+    <AppUi::Box @variant="danger" @listView={{true}} @noPadding={{true}}>
+      <:header>
+        {{t "views.app.workspace.runs.title"}}
+      </:header>
+      <:top>
+        <AppUi::ListToolbar>
+          <:search>
+            <AppUi::Segmented @options={{this.viewOptions}} @value={{this.activeView}} @onChange={{this.changeView}} data-test-stuck-view />
+          </:search>
+        </AppUi::ListToolbar>
+      </:top>
+      <:body>
+        {{#if this.list.error}}
+          <AppUi::EmptyState @icon="exclamation-triangle" @message={{t "views.app.workspace.runs.error"}} data-test-stuck-error>
+            <:action>
+              <AppUi::Button @variant="default" @size="sm" @onClick={{this.retry}} data-test-stuck-retry>{{t "views.app.workspace.runs.retry"}}</AppUi::Button>
+            </:action>
+          </AppUi::EmptyState>
+        {{else if (and this.list.isLoading (not this.rows.length))}}
+          <div aria-busy="true" data-test-stuck-loading><AppUi::Skeleton::ListView /></div>
+        {{else}}
+          <AppUi::DataTable @columns={{this.columns}} @rows={{this.rows}}>
+            <:cell as |row column|>
+              {{#if (eq column.key "workflow")}}
+                <LinkTo @route="app.workflow.run" @models={{array row.workflowId row.runId}} data-test-stuck-run>{{or row.workflow.name (t "views.app.workspace.runs.openRun" ref=(run-reference row.runId))}}</LinkTo>
+              {{else if (eq column.key "project")}}
+                <span data-test-stuck-project>{{row.project.name}}</span>
+              {{else if (eq column.key "record")}}
+                <span data-test-stuck-record>{{#if row.run.entityType}}{{row.run.entityType}} {{row.run.entityId}}{{else}}&mdash;{{/if}}</span>
+              {{else if (eq column.key "reason")}}
+                <AppUi::Tag @variant={{if (eq row.reason "failed") "danger" "warning"}} data-test-stuck-reason>{{t (concat "views.app.workspace.runs.reasons." row.reason)}}</AppUi::Tag>
+              {{else if (eq column.key "since")}}
+                {{#let (format-date-time date=row.since) (format-date-time date=row.since humanize=true) as |exact relative|}}<span title={{exact}} data-test-stuck-since>{{relative}}</span>{{/let}}
+              {{else if (eq column.key "deadline")}}
+                {{#if row.deadline}}
+                  {{#let (format-date-time date=row.deadline) (format-date-time date=row.deadline humanize=true) as |exact relative|}}<span title={{exact}} data-test-stuck-deadline>{{relative}}</span>{{/let}}
+                {{else}}
+                  &mdash;
+                {{/if}}
+              {{/if}}
+            </:cell>
+            <:empty>
+              <AppUi::EmptyState @message={{t this.emptyMessageKey}} data-test-stuck-empty />
+            </:empty>
+          </AppUi::DataTable>
+        {{/if}}
+      </:body>
+      <:bottom>
+        {{#if (or (gt this.offset 0) this.list.hasNext)}}
+          <div class="workspace-overview__footer" data-test-stuck-pager>
+            <AppUi::Pager @offset={{this.offset}} @limit={{this.pageSize}} @hasMore={{this.list.hasNext}} @count={{this.rows.length}} @onPageChange={{this.changeOffset}} />
+          </div>
+        {{/if}}
+      </:bottom>
+    </AppUi::Box>
+    </div>
+  </div>
+{{/if}}

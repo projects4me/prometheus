@@ -53,6 +53,7 @@ export default class AclService extends Service {
         { name: 'app.projects.edit', map: 'project.update' },
         { name: 'app.workspace', map: 'workspace.read' },
         { name: 'app.workspace.index', map: 'workspace.read' },
+        { name: 'app.workspace.runs', map: 'workspace.update' },
         { name: 'app.workspaces.edit', map: 'workspace.update' },
         { name: 'app.workspace.settings', map: 'workspace.update' },
         { name: 'app.workspace.settings.index', map: 'workspace.update' },

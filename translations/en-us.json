@@ -4259,6 +4259,31 @@
           "hasProjects": "A workspace with projects cannot be deleted. Move or delete its projects first.",
           "failed": "The workspace could not be deleted."
         },
+        "runs": {
+          "title": "Stuck runs",
+          "views": {
+            "failed": "Failed",
+            "overdue": "Overdue"
+          },
+          "columns": {
+            "workflow": "Workflow",
+            "project": "Project",
+            "record": "Record",
+            "reason": "Reason",
+            "since": "Since",
+            "deadline": "Deadline"
+          },
+          "reasons": {
+            "failed": "Failed and not retried",
+            "overdue": "Waiting past its deadline"
+          },
+          "empty": "Nothing stuck. Failed runs and runs waiting past their deadline show here.",
+          "emptyFailed": "No failed runs.",
+          "emptyOverdue": "No runs waiting past their deadline.",
+          "error": "The stuck runs could not be loaded.",
+          "retry": "Try again",
+          "openRun": "Run {ref}"
+        },
         "settings": {
           "title": "Settings",
           "tabs": {
@@ -4266,6 +4291,7 @@
             "projects": "Projects and members",
             "environment": "Environment",
             "agents": "Agents",
+            "runs": "Stuck runs",
             "settings": "Settings"
           },
           "projects": {
