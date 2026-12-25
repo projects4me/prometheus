@@ -353,11 +353,17 @@ export default class BreadCrumbService extends Service {
 			linkable: true,
 			parent: 'app.workflow.index'
 		},
+		'app.workflow.runs': {
+			title: 'views.app.workflow.runsList.title',
+			icon: 'sitemap',
+			linkable: true,
+			parent: 'app.workflow.page'
+		},
 		'app.workflow.run': {
 			title: null, // Dynamic from route
 			icon: 'sitemap',
 			linkable: false,
-			parent: 'app.workflow.page'
+			parent: 'app.workflow.runs'
 		},
 		'app.role.index': {
 			title: 'global.module.plural.role',

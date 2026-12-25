@@ -122,6 +122,7 @@ export default class AclService extends Service {
         { name: 'app.workflow.index', map: 'workflow.read' },
         { name: 'app.workflow.create', map: 'workflow.create' },
         { name: 'app.workflow.page', map: 'workflow.read' },
+        { name: 'app.workflow.runs', map: 'workflow.read' },
         { name: 'app.workflow.run', map: 'workflow.read' }
     ];
 

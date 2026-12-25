@@ -1,5 +1,5 @@
 /* global server */
-import { click, fillIn, visit, waitFor } from '@ember/test-helpers';
+import { click, currentURL, fillIn, visit, waitFor } from '@ember/test-helpers';
 import steps from '../steps';
 import { chooseOption } from 'prometheus/tests/helpers/select';
 
@@ -7,6 +7,32 @@ const NODE = kind => `[data-workflow-node][data-node-kind="${kind}"]`;
 
 export const given = function () {
     return [
+        {
+            "The workflow $id has runs: $spec": () => async function (id, spec) {
+                let started = 0;
+                spec.split(',').forEach(part => {
+                    let [count, status] = part.trim().split(' ');
+                    for (let index = 0; index < Number(count); index++) {
+                        started++;
+                        server.create('workflowrun', {
+                            workflowId: String(id), entityId: '5', status, workflowVersion: 1, eventName: 'issue.created',
+                            startedAt: `2026-12-25 10:${String(started).padStart(2, '0')}:00`
+                        });
+                    }
+                });
+            }
+        },
+        {
+            "The first run of the workflow $id has $count child runs": () => async function (id, count) {
+                let parent = server.schema.workflowruns.where({ workflowId: String(id) }).models[0];
+                for (let index = 0; index < Number(count); index++) {
+                    server.create('workflowrun', {
+                        workflowId: String(id), entityId: '5', status: 'completed', parentRunId: String(parent.id),
+                        startedAt: `2026-12-25 11:0${index}:00`
+                    });
+                }
+            }
+        },
         {
             "The workflow $id has a run that took the $kind step": () => async function (id, kind) {
                 let node = server.schema.workflownodes.findBy({ workflowId: String(id), kind });
@@ -55,6 +81,25 @@ export const given = function () {
 
 export const when = function () {
     return [
+        {
+            "User filters the runs by $label": (assert) => async function (label) {
+                let option = [...document.querySelectorAll('[data-runs-filter] [role="radio"]')].find(element => element.textContent.trim() === label);
+                await click(option);
+                assert.ok(true, `User filters by ${label}`);
+            }
+        },
+        {
+            "User shows all runs": (assert) => async function () {
+                await click('[data-runs-empty-filtered] button');
+                assert.ok(true, 'User shows all runs');
+            }
+        },
+        {
+            "User clicks View all runs": (assert) => async function () {
+                await click('[data-view-all-runs]');
+                assert.ok(true, 'User opens the runs list');
+            }
+        },
         {
             "User clicks Runs on the workflow editor": (assert) => async function () {
                 await click('[data-workflow-runs]');
@@ -123,6 +168,34 @@ export const when = function () {
 
 export const then = function () {
     return [
+        {
+            "The runs list shows $count runs": (assert) => async function (count) {
+                await waitFor('[data-runs-table] [data-run]');
+                assert.dom('[data-runs-table] [data-run]').exists({ count: Number(count) });
+            }
+        },
+        {
+            "The runs URL has the status $status": (assert) => async function (status) {
+                assert.ok(currentURL().includes(`status=${status}`), `URL has status=${status}`);
+            }
+        },
+        {
+            "The runs list is empty for the filter": (assert) => async function () {
+                await waitFor('[data-runs-empty-filtered]');
+                assert.dom('[data-runs-empty-filtered]').exists();
+            }
+        },
+        {
+            "The runs list is empty": (assert) => async function () {
+                await waitFor('[data-runs-empty]');
+                assert.dom('[data-runs-empty]').exists();
+            }
+        },
+        {
+            "The runs list names the parent run": (assert) => async function () {
+                assert.dom('[data-runs-parent]').exists();
+            }
+        },
         {
             "The dry run was posted for the milestone $name": (assert) => async function (name) {
                 let milestone = server.schema.milestones.findBy({ name });

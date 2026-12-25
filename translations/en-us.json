@@ -3861,7 +3861,24 @@
           "loadFailed": "The run could not be loaded.",
           "tryAgain": "Try again"
         },
+        "runsList": {
+          "title": "Runs",
+          "filterLabel": "Filter runs by status",
+          "refresh": "Refresh",
+          "filters": { "all": "All", "active": "Active", "failed": "Failed", "completed": "Completed", "cancelled": "Cancelled" },
+          "columns": { "status": "Status", "trigger": "Trigger", "record": "Record", "startedAt": "Started", "duration": "Duration", "version": "Version" },
+          "emptyTitle": "No runs yet",
+          "emptyMessage": "Runs appear here when the workflow's trigger fires.",
+          "openEditor": "Open the editor",
+          "emptyFiltered": "No {status} runs.",
+          "showAll": "Show all runs",
+          "notFound": "This workflow was not found.",
+          "childrenOf": "Child runs of Run {ref}",
+          "backToRun": "Back to the run"
+        },
         "runs": {
+          "viewAll": "View all runs",
+          "viewAllChildren": "View child runs",
           "title": "Runs",
           "close": "Close",
           "started": "Started",

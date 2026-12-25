@@ -20,4 +20,7 @@
       <AppUi::EmptyState @icon="info-circle" @message={{t "views.app.workflow.runs.empty"}} data-no-runs />
     {{/if}}
   </:body>
+  <:footer>
+    <LinkTo @route="app.workflow.runs" @model={{@workflowId}} data-view-all-runs>{{t "views.app.workflow.runs.viewAll"}}</LinkTo>
+  </:footer>
 </AppUi::Box>
