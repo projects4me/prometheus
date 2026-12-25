@@ -1,0 +1,47 @@
+<AppUi::Box @variant="default" class="automation-runs" data-test-automation-runs {{on-insert this.load}} {{on-update @issue.id this.load}} {{on-update @refreshKey this.load}}>
+  <:header>{{t "views.app.issue.detail.automationRuns.title"}} <span data-test-automation-runs-count>({{this.count}})</span></:header>
+  <:body>
+    {{#if this.isLoading}}
+      <div class="automation-runs__skeleton" aria-busy="true" data-test-automation-runs-loading>
+        {{#each (array 1 2 3)}}
+          <span class="skeleton-line skeleton-line--medium automation-runs__skeleton-row"></span>
+        {{/each}}
+      </div>
+    {{else if this.loadFailed}}
+      <div data-test-automation-runs-error>
+        <AppUi::ErrorState @message={{t "views.app.issue.detail.automationRuns.loadFailed"}} @onRetry={{this.load}} />
+      </div>
+    {{else if this.isEmpty}}
+      <div data-test-automation-runs-empty>
+        <AppUi::EmptyState @message={{t "views.app.issue.detail.automationRuns.empty"}} />
+      </div>
+    {{else}}
+      <ul class="automation-runs__list">
+        {{#each this.rows as |row|}}
+          <li class="automation-runs__row" data-test-automation-run={{row.id}}>
+            <div class="automation-runs__main">
+              <LinkTo @route="app.workflow.page" @model={{row.workflowId}} class="automation-runs__status" data-test-automation-run-link>
+                <AppUi::Tag @variant={{run-status-variant row.status}} data-test-automation-run-status>{{t (concat "views.app.workflow.runs.statuses." row.status)}}</AppUi::Tag>
+              </LinkTo>
+              <span class="automation-runs__workflow" data-test-automation-run-workflow>{{row.workflowName}}</span>
+            </div>
+            <div class="automation-runs__meta">
+              <span title={{row.startedExact}} data-test-automation-run-started>{{date-from-now row.started}}</span>
+              {{#if row.duration}}
+                <span data-test-automation-run-duration>{{row.duration}}</span>
+              {{/if}}
+            </div>
+          </li>
+        {{/each}}
+      </ul>
+      {{#if this.moreFailed}}
+        <p class="automation-runs__error" role="alert" data-test-automation-runs-more-error>{{t "views.app.issue.detail.automationRuns.moreFailed"}}</p>
+      {{/if}}
+      {{#if this.hasMore}}
+        <div class="automation-runs__more">
+          <AppUi::Button @variant="link" @size="sm" @onClick={{this.showMore}} disabled={{this.isLoadingMore}} data-test-automation-runs-more>{{t "views.app.issue.detail.automationRuns.showMore"}}</AppUi::Button>
+        </div>
+      {{/if}}
+    {{/if}}
+  </:body>
+</AppUi::Box>

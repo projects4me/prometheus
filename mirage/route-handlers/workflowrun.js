@@ -1,5 +1,6 @@
 import getRequestData from '../helpers/parse-request';
 import applyQuery from '../helpers/apply-query';
+import sortByFields from '../helpers/model/sort-by-fields';
 
 /**
  * Walks the saved graph of a workflow from its trigger, taking the first connection of each step, as the
@@ -35,7 +36,20 @@ function simulate(schema, workflowId) {
 export function register(server) {
 	server.get('/workflowrun', (schema, request) => {
 		// Gaia does not keep simulated runs; the mock saves them only to answer with an id
-		return applyQuery(schema.workflowruns.where(run => !run.test), request);
+		let runs = applyQuery(schema.workflowruns.where(run => !run.test), request);
+		let { sort, order, page, limit } = request.queryParams;
+		if (sort) {
+			runs = sortByFields(sort, order, runs);
+		}
+		// Like Gaia: no total, only meta.links.next while more rows follow the page
+		limit = Number(limit);
+		if (limit > 0) {
+			let number = Math.max(1, Number(page) || 1);
+			let total = runs.length;
+			runs = runs.slice((number - 1) * limit, number * limit);
+			runs.meta = { links: total > number * limit ? { next: { href: `/workflowrun?page=${number + 1}` } } : {} };
+		}
+		return runs;
 	});
 
 	server.get('/workflowrun/:id', (schema, request) => {
