@@ -90,10 +90,14 @@ Gaia has no flag (agaia-5696 leaves it to Prometheus). The editor compares the d
 
 ### Publish
 1. Enabled when the user has `workflow.update` and the draft has unpublished changes or the workflow has no version. Otherwise disabled with the tooltip "No changes since version N".
-2. Click: if the workflow or graph has unsaved changes, save them first (as Save draft); a save error stops here.
-3. `store.createRecord('workflowversion', { workflowId }).save()` (`POST /workflowversion`). Gaia validates the graph (`WorkflowGraph::errors`), writes version N + 1 and sets the workflow Active in one transaction.
-4. Success: reload the workflow (`version`, `status`) and the version list; toast "Version N published"; the label shows "Version N active"; the Unpublished changes tag goes.
-5. The button shows its loading state while 2–4 run; a second click is ignored.
+2. Click: if the workflow or graph has unsaved changes, save them first (as Save draft); a save error stops here. The button shows its loading state meanwhile; a second click is ignored.
+3. The **publish dialog** (`Workflow::PublishDialog`, an `AppUi::Modal` `lg`) opens and creates a `capacityestimate` (`POST /capacityestimate { workflowId, workflowVersionId: null }`: the draft). It shows a loading line, then a verdict `AppUi::Callout` and a table of the figures (Gaia's PP-018 §6.2 example): expected runs per day, the peak hour (UTC) with its runs, each lane's percent of capacity ("No capacity" when null), each connector quota (percent and calls / limit), database writes per day (and percent); below, the estimate's **Advice** and **Notes** lists when it has any.
+   - **Fits** (success callout): the confirm button is **Publish**.
+   - **Near** (warning callout): the confirm button is **Publish anyway**, which sends `confirmLoad: true`.
+   - **Exceeds** (danger callout): no publish button; the advice says what to change. Cancel closes.
+   - **Unknown**, or a verdict the editor doesn't know, or an estimate that failed to load (info callout: "couldn't be checked"): **Publish** stays available, as Gaia fails open.
+4. Publish sends `store.createRecord('workflowversion', { workflowId }).save()` (`POST /workflowversion`). Gaia validates the graph (`WorkflowGraph::errors`), checks the load again, writes version N + 1 and sets the workflow Active in one transaction. A **409** (`capacityNearLimit`) or **422** (`capacityExceeded`) carries the estimate in the error's `meta.capacity`; the dialog then shows that estimate in the same view (the load changed since it opened) and stays open. Any other refusal closes the dialog and is shown as in [States and edge cases](#states-and-edge-cases).
+5. Success: the dialog closes, the workflow (`version`, `status`) and the version list reload; toast "Version N published"; the label shows "Version N active"; the Unpublished changes tag goes.
 
 ### Version switcher
 - Loads with the page: `store.query('workflowversion', { query: '(Workflowversion.workflowId : <id>)', sort: 'Workflowversion.number', order: 'DESC', limit: -1 })`.

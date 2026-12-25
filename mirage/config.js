@@ -69,6 +69,7 @@ import * as Runattention from './route-handlers/runattention';
 import * as Workflowdryrun from './route-handlers/workflowdryrun';
 import * as Capacitycalibration from './route-handlers/capacitycalibration';
 import * as Workflowversion from './route-handlers/workflowversion';
+import * as Capacityestimate from './route-handlers/capacityestimate';
 import * as Workflowreference from './route-handlers/workflowreference';
 import * as Workflowevent from './route-handlers/workflowevent';
 import * as Ideaplanissue from './route-handlers/ideaplanissue';
@@ -159,6 +160,7 @@ function routes() {
     Workflowdryrun.register(this);
     Capacitycalibration.register(this);
     Workflowversion.register(this);
+    Capacityestimate.register(this);
     Workflowreference.register(this, ctx);
     Workflowevent.register(this);
     Ideaplanissue.register(this, ctx);
