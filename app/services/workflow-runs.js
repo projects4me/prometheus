@@ -165,4 +165,27 @@ export default class WorkflowRunsService extends Service {
             throw error;
         }
     }
+
+    /**
+     * Starts a new run of the same workflow with the same input as a finished run: POST with replayOfRunId.
+     * Gaia answers 422 with the reason when the replay is refused: the thrown error then has `refused` true and
+     * `reason` set (`reason` is also set, possibly empty, for other failures).
+     *
+     * @method replay
+     * @param {Prometheus.Models.Workflowrun} run
+     * @return {Promise} resolves to the new workflowrun record
+     * @public
+     */
+    async replay(run) {
+        let replay = this.store.createRecord('workflowrun', { workflowId: run.workflowId, replayOfRunId: run.id });
+        try {
+            return await replay.save();
+        } catch (error) {
+            replay.unloadRecord();
+            let entries = Array.isArray(error?.errors) ? error.errors : [];
+            error.reason = entries.map(entry => entry?.detail).filter(Boolean).join('; ');
+            error.refused = entries.some(entry => String(entry?.status) === '422');
+            throw error;
+        }
+    }
 }

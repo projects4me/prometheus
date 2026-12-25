@@ -36,21 +36,21 @@ module('Unit | Adapter | docassist', function (hooks) {
       messages: ['Prompt is required', 'Doc is required'],
     });
     assert.deepEqual(plain.errors, [
-      { title: 'Unprocessable Entity', detail: 'Prompt is required' },
-      { title: 'Unprocessable Entity', detail: 'Doc is required' },
+      { status: '422', title: 'Unprocessable Entity', detail: 'Prompt is required' },
+      { status: '422', title: 'Unprocessable Entity', detail: 'Doc is required' },
     ]);
 
     let withColon = this.adapter._createErrorResponse(422, {
       status: 'ERROR',
       messages: ['Invalid input: missing docId'],
     });
-    assert.deepEqual(withColon.errors, [{ title: 'Unprocessable Entity', detail: 'Invalid input: missing docId' }]);
+    assert.deepEqual(withColon.errors, [{ status: '422', title: 'Unprocessable Entity', detail: 'Invalid input: missing docId' }]);
 
     let empty = this.adapter._createErrorResponse(422, { status: 'ERROR', messages: [] });
-    assert.deepEqual(empty.errors, []);
+    assert.deepEqual(empty.errors, [{ status: '422', title: 'Unprocessable Entity', detail: 'The request was rejected' }]);
 
     let errorField = this.adapter._createErrorResponse(422, { error: 'Unprocessable' });
-    assert.deepEqual(errorField.errors, [{ title: 'Unprocessable Entity', detail: 'Unprocessable' }]);
+    assert.deepEqual(errorField.errors, [{ status: '422', title: 'Unprocessable Entity', detail: 'Unprocessable' }]);
   });
 
   test('keeps 429 limit metadata and delegates plain 403 to the application adapter', function (assert) {

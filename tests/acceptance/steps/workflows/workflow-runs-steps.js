@@ -67,6 +67,16 @@ export const given = function () {
             }
         },
         {
+            "The workflow $id has a completed run": () => async function (id) {
+                server.create('workflowrun', { workflowId: String(id), entityId: '5', status: 'completed', eventName: 'issue.created' });
+            }
+        },
+        {
+            "The workflow $id is disabled": () => async function (id) {
+                server.schema.workflows.find(String(id)).update({ status: 'Disabled' });
+            }
+        },
+        {
             "The workflow $id has a failed run whose step ran $count times": () => async function (id, count) {
                 let node = server.schema.workflownodes.findBy({ workflowId: String(id) });
                 let run = server.create('workflowrun', { workflowId: String(id), entityId: '5', status: 'failed' });
@@ -126,6 +136,13 @@ export const when = function () {
                 await click('[data-cancel-run]');
                 await click('[data-test-confirm-prompt] [data-btn="save"]');
                 assert.ok(true, 'User cancels the run');
+            }
+        },
+        {
+            "User replays the run": (assert) => async function () {
+                await click('[data-replay-run]');
+                await click('[data-test-replay-dialog] [data-btn="save"]');
+                assert.ok(true, 'User replays the run');
             }
         },
         {
@@ -243,6 +260,28 @@ export const then = function () {
         {
             "The run page is open": (assert) => async function () {
                 assert.dom('[data-test-workflow-run-page] [data-run-facts]').exists();
+            }
+        },
+        {
+            "The run offers a replay": (assert) => async function () {
+                assert.dom('[data-replay-run]').exists();
+            }
+        },
+        {
+            "The run offers no replay": (assert) => async function () {
+                assert.dom('[data-replay-run]').doesNotExist();
+            }
+        },
+        {
+            "The run page shows a replay of the first run": (assert) => async function () {
+                assert.dom('[data-run-replay-of]').exists();
+                assert.strictEqual(server.schema.workflowruns.all().models.length, 2);
+            }
+        },
+        {
+            "The replay is refused with the reason $reason": (assert) => async function (reason) {
+                assert.dom('[data-replay-refusal]').includesText(reason);
+                assert.dom('[data-test-replay-dialog] [data-btn="save"]').doesNotExist();
             }
         },
         {

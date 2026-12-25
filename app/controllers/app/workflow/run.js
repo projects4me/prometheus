@@ -4,6 +4,7 @@
 
 import Controller from '@ember/controller';
 import { action } from '@ember/object';
+import { tracked } from '@glimmer/tracking';
 import { service } from '@ember/service';
 import RunSession from 'prometheus/utils/workflow/run-session';
 import {
@@ -69,11 +70,38 @@ export default class AppWorkflowRunController extends Controller {
     });
 
     /**
+     * Whether the replay dialog is open
+     *
+     * @property replayOpen
+     * @type Boolean
+     */
+    @tracked replayOpen = false;
+
+    /**
+     * Gaia's reason when it refused the replay, shown in place of the dialog's question
+     *
+     * @property replayRefusal
+     * @type String
+     */
+    @tracked replayRefusal = null;
+
+    /**
      * @property run
      * @type Prometheus.Models.Workflowrun
      */
     get run() {
         return this.model?.run;
+    }
+
+    /**
+     * Whether the run can be replayed: a finished stored run that is not a child run (replay its parent)
+     *
+     * @property canReplay
+     * @type Boolean
+     */
+    get canReplay() {
+        let run = this.run;
+        return Boolean(run) && !run.test && !run.parentRunId && ['completed', 'failed', 'cancelled'].includes(run.status);
     }
 
     /**
@@ -160,7 +188,7 @@ export default class AppWorkflowRunController extends Controller {
             closeLabel: 'views.app.workflow.run.keep'
         });
         if (!this.isDestroying && !this.isDestroyed && confirmed && this.runSession.canCancel && (await this.runSession.cancel())) {
-            this.toasts.show({ kind: 'success', text: this.intl.t('views.app.workflow.run.cancelled') });
+            this._toast({ kind: 'success', text: this.intl.t('views.app.workflow.run.cancelled') });
         }
     }
 
@@ -183,7 +211,62 @@ export default class AppWorkflowRunController extends Controller {
             closeLabel: 'global.form.cancel'
         });
         if (!this.isDestroying && !this.isDestroyed && confirmed && this.runSession.retryStep === step && (await this.runSession.retry())) {
-            this.toasts.show({ kind: 'success', text: this.intl.t('views.app.workflow.runs.retrying', { step: name }) });
+            this._toast({ kind: 'success', text: this.intl.t('views.app.workflow.runs.retrying', { step: name }) });
+        }
+    }
+
+    /**
+     * Opens the replay dialog
+     *
+     * @method openReplay
+     * @public
+     */
+    @action openReplay() {
+        this.replayRefusal = null;
+        this.replayOpen = true;
+    }
+
+    /**
+     * @method closeReplay
+     * @public
+     */
+    @action closeReplay() {
+        this.replayOpen = false;
+        this.replayRefusal = null;
+    }
+
+    /**
+     * Starts the replay and opens the new run. A 422 keeps the dialog open with Gaia's reason; any other
+     * failure closes it with an error toast.
+     *
+     * @method replayRun
+     * @return {Promise<Boolean>} true when the replay started, which closes the dialog
+     * @public
+     */
+    @action async replayRun() {
+        if (!this.canReplay) {
+            return false;
+        }
+        try {
+            let replay = await this.workflowRuns.replay(this.run);
+            if (this.isDestroying || this.isDestroyed) {
+                return false;
+            }
+            this.toasts.show({ kind: 'success', text: this.intl.t('views.app.workflow.run.replayStarted') });
+            this.router.transitionTo('app.workflow.run', replay.workflowId, replay.id);
+            return true;
+        } catch (error) {
+            if (this.isDestroying || this.isDestroyed) {
+                return false;
+            }
+            let reason = error?.reason || this.intl.t('views.app.workflow.run.replayFailed');
+            if (error?.refused) {
+                this.replayRefusal = reason;
+            } else {
+                this.closeReplay();
+                this.toasts.show({ kind: 'error', text: reason });
+            }
+            return false;
         }
     }
 
@@ -207,9 +290,9 @@ export default class AppWorkflowRunController extends Controller {
     @action async copyCorrelationId() {
         try {
             await navigator.clipboard.writeText(this.correlationId);
-            this.toasts.show({ kind: 'success', text: this.intl.t('views.app.workflow.run.copied') });
+            this._toast({ kind: 'success', text: this.intl.t('views.app.workflow.run.copied') });
         } catch {
-            this.toasts.show({ kind: 'error', text: this.intl.t('views.app.workflow.run.copyFailed') });
+            this._toast({ kind: 'error', text: this.intl.t('views.app.workflow.run.copyFailed') });
         }
     }
 
@@ -239,6 +322,20 @@ export default class AppWorkflowRunController extends Controller {
         }[kind] ?? 'views.app.workflow.runs.loadFailed';
         let messages = (Array.isArray(error?.errors) ? error.errors : []).map(entry => entry?.detail).filter(Boolean);
         let text = ['retry', 'cancel'].includes(kind) && messages.length ? messages.join('; ') : this.intl.t(fallback);
-        this.toasts.show({ kind: 'error', text });
+        this._toast({ kind: 'error', text });
+    }
+
+    /**
+     * Shows a toast unless the controller is already torn down: a request finishing after the page was
+     * destroyed must not look up a service on a dead owner.
+     *
+     * @method _toast
+     * @param {Object} toast
+     * @private
+     */
+    _toast(toast) {
+        if (!this.isDestroying && !this.isDestroyed) {
+            this.toasts.show(toast);
+        }
     }
 }

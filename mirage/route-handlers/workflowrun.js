@@ -78,6 +78,28 @@ export function register(server) {
 
 	server.post('/workflowrun', (schema, request) => {
 		let attributes = getRequestData(request).attributes;
+		if (attributes.replayOfRunId) {
+			// A replay starts a stored run with the input of the first; Gaia refuses a disabled workflow with a reason
+			let original = schema.workflowruns.find(attributes.replayOfRunId);
+			if (!original) {
+				return new Response(404, {}, { status: 'ERROR', messages: ['The run to replay was not found.'] });
+			}
+			let workflow = schema.workflows.find(original.workflowId);
+			if (workflow && workflow.status === 'Disabled') {
+				return new Response(422, {}, { status: 'ERROR', messages: ['The workflow is disabled. Enable it before replaying this run.'] });
+			}
+			return schema.workflowruns.create({
+				workflowId: original.workflowId,
+				workflowVersion: workflow?.version ?? original.workflowVersion,
+				entityType: original.entityType,
+				entityId: original.entityId,
+				eventName: original.eventName,
+				inputs: original.inputs,
+				replayOfRunId: String(original.id),
+				status: 'running',
+				startedAt: new Date().toISOString().replace('T', ' ').slice(0, 19)
+			});
+		}
 		let steps = simulate(schema, attributes.workflowId);
 		return schema.workflowruns.new({
 			workflowId: attributes.workflowId,

@@ -11,6 +11,11 @@
             {{t "views.app.workflow.runs.retry"}}
           </AppUi::Button>
         {{/if}}
+        {{#if this.canReplay}}
+          <AppUi::Button @variant="secondary" @icon="play" data-replay-run @aclContext="workflow.update" @onClick={{this.openReplay}}>
+            {{t "views.app.workflow.run.replay"}}
+          </AppUi::Button>
+        {{/if}}
         {{#if this.runSession.canCancel}}
           <AppUi::Button @variant="danger" disabled={{this.runSession.isCancelling}} data-cancel-run @aclContext="workflow.update" @onClick={{this.cancelRun}}>
             {{t "views.app.workflow.run.cancel"}}
@@ -46,6 +51,8 @@
             <dd class="app-ui-key-value-list__value" data-run-trigger>
               {{#if this.run.parentRunId}}
                 <LinkTo @route="app.workflow.run" @models={{array this.model.workflowId this.run.parentRunId}} data-run-parent>{{t "views.app.workflow.run.calledBy" ref=(run-reference this.run.parentRunId)}}</LinkTo>
+              {{else if this.run.replayOfRunId}}
+                <LinkTo @route="app.workflow.run" @models={{array this.model.workflowId this.run.replayOfRunId}} data-run-replay-of>{{t "views.app.workflow.run.replayOf" ref=(run-reference this.run.replayOfRunId)}}</LinkTo>
               {{else if this.triggerLabel}}
                 {{this.triggerLabel}}
               {{else}}
@@ -112,5 +119,24 @@
         </:action>
       </AppUi::EmptyState>
     {{/if}}
+  {{/if}}
+
+  {{#if this.replayOpen}}
+    <AppUi::Modal
+      @title="views.app.workflow.run.replayTitle"
+      @titleParams={{hash ref=this.reference}}
+      @closeLabel={{if this.replayRefusal "global.form.close" "global.form.cancel"}}
+      @confirmLabel="views.app.workflow.run.replay"
+      @removeConfirmBtn={{if this.replayRefusal true false}}
+      @confirm={{this.replayRun}}
+      @onClose={{this.closeReplay}}
+      data-test-replay-dialog
+    >
+      {{#if this.replayRefusal}}
+        <AppUi::Callout @variant="danger" @title={{t "views.app.workflow.run.replayRefusedTitle"}} data-replay-refusal>{{this.replayRefusal}}</AppUi::Callout>
+      {{else}}
+        <p>{{t "views.app.workflow.run.replayConfirm" workflow=this.model.workflow.name}}</p>
+      {{/if}}
+    </AppUi::Modal>
   {{/if}}
 </section>
