@@ -1,0 +1,244 @@
+/*
+ * Projects4Me Copyright (c) 2017. Licensing : http://legal.projects4.me/LICENSE.txt. Do not remove this line
+ */
+
+import Controller from '@ember/controller';
+import { action } from '@ember/object';
+import { service } from '@ember/service';
+import RunSession from 'prometheus/utils/workflow/run-session';
+import {
+    isKnownTrigger, formatSpan, runReference, spanBetween, traceIdOf
+} from 'prometheus/utils/workflow/run-facts';
+import { kindLabelKey } from 'prometheus/utils/workflow/node-catalog';
+import { isOpenStatus } from 'prometheus/utils/workflow/run-timeline';
+
+/**
+ * The page of one run: its steps, Retry and Cancel, and the facts of the run (trigger, record, version,
+ * correlation id). The model is { workflow, run, state, workflowId }.
+ *
+ * @class AppWorkflowRunController
+ * @namespace Prometheus.Controllers
+ * @extends Ember.Controller
+ */
+export default class AppWorkflowRunController extends Controller {
+    /**
+     * @property toasts
+     * @type Ember.Service
+     * @public
+     */
+    @service toasts;
+
+    /**
+     * @property intl
+     * @type Ember.Service
+     * @public
+     */
+    @service intl;
+
+    /**
+     * @property router
+     * @type Ember.Service
+     * @public
+     */
+    @service router;
+
+    /**
+     * @property confirmPrompt
+     * @type Ember.Service
+     * @public
+     */
+    @service confirmPrompt;
+
+    /**
+     * @property workflowRuns
+     * @type Ember.Service
+     * @public
+     */
+    @service workflowRuns;
+
+    /**
+     * The shown run, its steps, the polling and the retry and cancel requests
+     *
+     * @property runSession
+     * @type RunSession
+     * @public
+     */
+    runSession = new RunSession({
+        service: this.workflowRuns,
+        onFailure: (kind, error) => this._postFailure(kind, error)
+    });
+
+    /**
+     * @property run
+     * @type Prometheus.Models.Workflowrun
+     */
+    get run() {
+        return this.model?.run;
+    }
+
+    /**
+     * "Run 3f9a1c2e": the reference Gaia's runs are named by until they are numbered
+     *
+     * @property reference
+     * @type String
+     */
+    get reference() {
+        return runReference(this.run?.id);
+    }
+
+    /**
+     * The trace id of the run, null when it was not recorded
+     *
+     * @property correlationId
+     * @type String
+     */
+    get correlationId() {
+        return traceIdOf(this.run?.traceparent);
+    }
+
+    /**
+     * The label of the trigger: the catalog's, the raw event name for an event the catalog doesn't know
+     *
+     * @property triggerLabel
+     * @type String
+     */
+    get triggerLabel() {
+        let name = this.run?.eventName;
+        return isKnownTrigger(name) ? this.intl.t(kindLabelKey(name)) : name;
+    }
+
+    /**
+     * How long the run took, or has been running
+     *
+     * @property duration
+     * @type String
+     */
+    get duration() {
+        let run = this.run;
+        let span = spanBetween(run?.startedAt, run?.finishedAt);
+        if (span === null) {
+            return '';
+        }
+        return isOpenStatus(run.status)
+            ? this.intl.t('views.app.workflow.run.runningFor', { span: formatSpan(span) })
+            : formatSpan(span);
+    }
+
+    /**
+     * The workflows the run called, with the version each ran at: [{ workflowId, number }]
+     *
+     * @property pinned
+     * @type Array
+     */
+    get pinned() {
+        try {
+            let pins = JSON.parse(this.run?.pins || '{}');
+            return Object.entries(pins ?? {})
+                .filter(([id]) => String(id) !== String(this.run?.workflowId))
+                .map(([workflowId, pin]) => ({ workflowId, number: pin?.number }))
+                .filter(pin => pin.number);
+        } catch {
+            return [];
+        }
+    }
+
+    /**
+     * Cancels the run after the user confirms
+     *
+     * @method cancelRun
+     * @public
+     */
+    @action async cancelRun() {
+        if (!this.runSession.canCancel) {
+            return;
+        }
+        let confirmed = await this.confirmPrompt.ask({
+            title: 'views.app.workflow.run.cancelTitle',
+            message: 'views.app.workflow.run.cancelConfirm',
+            messageParams: { ref: this.reference },
+            confirmLabel: 'views.app.workflow.run.cancel',
+            closeLabel: 'views.app.workflow.run.keep'
+        });
+        if (!this.isDestroying && !this.isDestroyed && confirmed && this.runSession.canCancel && (await this.runSession.cancel())) {
+            this.toasts.show({ kind: 'success', text: this.intl.t('views.app.workflow.run.cancelled') });
+        }
+    }
+
+    /**
+     * Retries the failed run from its failed step, after the user confirms
+     *
+     * @method retryRun
+     * @public
+     */
+    @action async retryRun() {
+        let step = this.runSession.retryStep;
+        if (!step) {
+            return;
+        }
+        let name = this.intl.t(kindLabelKey(step.kind));
+        let confirmed = await this.confirmPrompt.ask({
+            message: 'views.app.workflow.runs.retryConfirm',
+            messageParams: { step: name },
+            confirmLabel: 'views.app.workflow.runs.retry',
+            closeLabel: 'global.form.cancel'
+        });
+        if (!this.isDestroying && !this.isDestroyed && confirmed && this.runSession.retryStep === step && (await this.runSession.retry())) {
+            this.toasts.show({ kind: 'success', text: this.intl.t('views.app.workflow.runs.retrying', { step: name }) });
+        }
+    }
+
+    /**
+     * Opens a child run's page
+     *
+     * @method openRun
+     * @param {Prometheus.Models.Workflowrun} run
+     * @public
+     */
+    @action openRun(run) {
+        this.router.transitionTo('app.workflow.run', run.workflowId, run.id);
+    }
+
+    /**
+     * Copies the correlation id
+     *
+     * @method copyCorrelationId
+     * @public
+     */
+    @action async copyCorrelationId() {
+        try {
+            await navigator.clipboard.writeText(this.correlationId);
+            this.toasts.show({ kind: 'success', text: this.intl.t('views.app.workflow.run.copied') });
+        } catch {
+            this.toasts.show({ kind: 'error', text: this.intl.t('views.app.workflow.run.copyFailed') });
+        }
+    }
+
+    /**
+     * Reloads the page's run
+     *
+     * @method reload
+     * @public
+     */
+    @action reload() {
+        this.router.refresh();
+    }
+
+    /**
+     * Toasts a failed request: Gaia's message for a refused retry or cancel
+     *
+     * @method _postFailure
+     * @param {String} kind 'load', 'poll', 'retry' or 'cancel'
+     * @param {Error} error
+     * @private
+     */
+    _postFailure(kind, error) {
+        let fallback = {
+            retry: 'views.app.workflow.runs.retryFailed',
+            cancel: 'views.app.workflow.run.cancelFailed',
+            poll: 'views.app.workflow.runs.pollFailed'
+        }[kind] ?? 'views.app.workflow.runs.loadFailed';
+        let messages = (Array.isArray(error?.errors) ? error.errors : []).map(entry => entry?.detail).filter(Boolean);
+        let text = ['retry', 'cancel'].includes(kind) && messages.length ? messages.join('; ') : this.intl.t(fallback);
+        this.toasts.show({ kind: 'error', text });
+    }
+}

@@ -1,4 +1,5 @@
 import getRequestData from '../helpers/parse-request';
+import { Response } from 'miragejs';
 import applyQuery from '../helpers/apply-query';
 import sortByFields from '../helpers/model/sort-by-fields';
 
@@ -58,7 +59,12 @@ export function register(server) {
 
 	server.patch('/workflowrun/:id', (schema, request) => {
 		let run = schema.workflowruns.find(request.params.id);
-		run.update(getRequestData(request).attributes);
+		let attributes = getRequestData(request).attributes;
+		// Gaia refuses to cancel a run that ended in the meantime
+		if (attributes.status === 'cancelled' && !['queued', 'running', 'waiting'].includes(run.status)) {
+			return new Response(409, {}, { errors: [{ status: '409', detail: 'The run has already ended.' }] });
+		}
+		run.update(attributes);
 		// Gaia's engine picks a retried run up at once: the failed step runs again
 		if (run.status === 'running') {
 			let failed = schema.workflowrunsteps.where({ runId: String(run.id), status: 'failed' }).models.pop();

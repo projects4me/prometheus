@@ -124,7 +124,7 @@
       {{#if this.runSession.panel}}
         <div class="workflow-editor__runs">
           {{#if (eq this.runSession.panel "runs")}}
-            <Workflow::RunsBox @runs={{this.runSession.runs}} @selected={{this.runSession.shownRun}} @onSelect={{this.selectRun}} @onClose={{this.closePanel}} />
+            <Workflow::RunsBox @runs={{this.runSession.runs}} @workflowId={{this.model.workflow.id}} @onClose={{this.closePanel}} />
           {{else}}
             <Workflow::DryRunBox
               @draftGraph={{this.model.graph}}
@@ -143,19 +143,6 @@
               @onChange={{this.clearDryRun}}
               @onRun={{this.runDryRun}}
               @onClose={{this.closePanel}}
-            />
-          {{/if}}
-          {{#if (and this.runSession.shownRun (not-eq this.runSession.panel "dryrun"))}}
-            <Workflow::RunStepsBox
-              @steps={{this.runSession.runSteps}}
-              @status={{this.runSession.shownRun.status}}
-              @error={{this.runSession.shownRun.error}}
-              @test={{this.runSession.shownRun.test}}
-              @childRuns={{this.runSession.childRuns}}
-              @retryStep={{this.runSession.retryStep}}
-              @retrying={{this.runSession.isRetrying}}
-              @onRetry={{this.retryRun}}
-              @onOpenRun={{this.selectRun}}
             />
           {{/if}}
         </div>

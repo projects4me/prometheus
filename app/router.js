@@ -113,6 +113,7 @@ Router.map(function() {
       this.route('index', {path: '/'});
       this.route('create');
       this.route('page', {path: '/:workflow_id'});
+      this.route('run', {path: '/:workflow_id/run/:run_id'});
     });
     this.route('access-denied');
     this.route('role', function() {

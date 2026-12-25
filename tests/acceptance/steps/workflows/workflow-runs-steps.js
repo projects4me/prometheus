@@ -1,5 +1,5 @@
 /* global server */
-import { click, fillIn, waitFor } from '@ember/test-helpers';
+import { click, fillIn, visit, waitFor } from '@ember/test-helpers';
 import steps from '../steps';
 import { chooseOption } from 'prometheus/tests/helpers/select';
 
@@ -12,6 +12,21 @@ export const given = function () {
                 let node = server.schema.workflownodes.findBy({ workflowId: String(id), kind });
                 let run = server.create('workflowrun', { workflowId: String(id), entityId: '5' });
                 server.create('workflowrunstep', { runId: run.id, nodeId: String(node.id), sequence: 1, kind, category: 'trigger', port: 'next' });
+            }
+        },
+        {
+            "The workflow $id has a running run with trace $trace pinned to version $version": () => async function (id, trace, version) {
+                let node = server.schema.workflownodes.findBy({ workflowId: String(id) });
+                let run = server.create('workflowrun', {
+                    workflowId: String(id), entityId: '5', status: 'running', workflowVersion: Number(version),
+                    eventName: 'issue.created', traceparent: `00-${trace}-00f067aa0ba902b7-01`, startedAt: '2026-12-25 10:00:00'
+                });
+                server.create('workflowrunstep', { runId: run.id, nodeId: String(node.id), sequence: 1, kind: 'issue.created', category: 'trigger', status: 'running' });
+            }
+        },
+        {
+            "There is another workflow named $name": () => async function (name) {
+                server.create('workflow', { name, status: 'Draft' });
             }
         },
         {
@@ -44,6 +59,28 @@ export const when = function () {
             "User clicks Runs on the workflow editor": (assert) => async function () {
                 await click('[data-workflow-runs]');
                 assert.ok(true, 'User opens the runs');
+            }
+        },
+        {
+            "User opens the run page of the workflow $id": (assert) => async function (id) {
+                let run = server.schema.workflowruns.where({ workflowId: String(id) }).models[0];
+                await visit(`/app/workflow/${id}/run/${run.id}`);
+                assert.ok(true, 'User opens the run page');
+            }
+        },
+        {
+            "User opens the run page of the workflow $id under the other workflow": (assert) => async function (id) {
+                let run = server.schema.workflowruns.where({ workflowId: String(id) }).models[0];
+                let other = server.schema.workflows.all().models.find(workflow => String(workflow.id) !== String(id));
+                await visit(`/app/workflow/${other.id}/run/${run.id}`);
+                assert.ok(true, 'User opens the run under another workflow');
+            }
+        },
+        {
+            "User cancels the run": (assert) => async function () {
+                await click('[data-cancel-run]');
+                await click('[data-test-confirm-prompt] [data-btn="save"]');
+                assert.ok(true, 'User cancels the run');
             }
         },
         {
@@ -128,6 +165,44 @@ export const then = function () {
         {
             "The canvas marks the step $kind as ran": (assert) => async function (kind) {
                 assert.dom(`${NODE(kind)}.workflow-node--ran`).exists();
+            }
+        },
+        {
+            "The run page is open": (assert) => async function () {
+                assert.dom('[data-test-workflow-run-page] [data-run-facts]').exists();
+            }
+        },
+        {
+            "The run offers a cancel": (assert) => async function () {
+                assert.dom('[data-cancel-run]').exists();
+            }
+        },
+        {
+            "The run offers no cancel": (assert) => async function () {
+                assert.dom('[data-cancel-run]').doesNotExist();
+            }
+        },
+        {
+            "The correlation id is $id": (assert) => async function (id) {
+                assert.dom('[data-run-trace-id]').hasText(id);
+                assert.dom('[data-copy-correlation-id]').exists();
+            }
+        },
+        {
+            "The run has no correlation id": (assert) => async function () {
+                assert.dom('[data-run-trace-id]').doesNotExist();
+                assert.dom('[data-run-no-trace]').exists();
+            }
+        },
+        {
+            "The run version links to version $number": (assert) => async function (number) {
+                assert.dom('[data-run-version-link]').hasText(`Version ${number}`);
+                assert.ok(document.querySelector('[data-run-version-link]').getAttribute('href').includes(`version=${number}`));
+            }
+        },
+        {
+            "The run is not found": (assert) => async function () {
+                assert.dom('[data-run-not-found]').exists();
             }
         },
         {

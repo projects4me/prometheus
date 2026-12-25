@@ -1,0 +1,116 @@
+<section class="workflow-run-page" data-test-workflow-run-page>
+  {{#if (eq this.model.state "ok")}}
+    <AppUi::PageHead @backRoute="app.workflow.page" @backModels={{array this.model.workflowId}}>
+      <:title>{{t "views.app.workflow.run.title" ref=this.reference}} <AppUi::Tag @variant={{run-status-variant this.run.status}} data-run-status>{{t (concat "views.app.workflow.runs.statuses." this.run.status)}}</AppUi::Tag></:title>
+      <:meta>
+        <LinkTo @route="app.workflow.page" @model={{this.model.workflowId}} data-run-workflow>{{this.model.workflow.name}}</LinkTo>
+      </:meta>
+      <:actions>
+        {{#if this.runSession.retryStep}}
+          <AppUi::Button @variant="secondary" @icon="refresh" disabled={{this.runSession.isRetrying}} data-retry-run @aclContext="workflow.update" @onClick={{this.retryRun}}>
+            {{t "views.app.workflow.runs.retry"}}
+          </AppUi::Button>
+        {{/if}}
+        {{#if this.runSession.canCancel}}
+          <AppUi::Button @variant="danger" disabled={{this.runSession.isCancelling}} data-cancel-run @aclContext="workflow.update" @onClick={{this.cancelRun}}>
+            {{t "views.app.workflow.run.cancel"}}
+          </AppUi::Button>
+        {{/if}}
+      </:actions>
+    </AppUi::PageHead>
+
+    <div class="workflow-run-page__body">
+      <div class="workflow-run-page__main">
+        {{#if (eq this.run.status "failed")}}
+          {{#if this.run.error}}
+            <AppUi::Callout @variant="danger" data-run-error>{{this.run.error}}</AppUi::Callout>
+          {{/if}}
+        {{/if}}
+        <Workflow::RunStepsBox
+          @steps={{this.runSession.runSteps}}
+          @childRuns={{this.runSession.childRuns}}
+          @onOpenRun={{this.openRun}}
+        />
+      </div>
+
+      <AppUi::Box @variant="primary" class="workflow-run-page__facts" data-run-facts>
+        <:header>{{t "views.app.workflow.run.facts"}}</:header>
+        <:body>
+          <dl class="app-ui-key-value-list">
+            <dt class="app-ui-key-value-list__key">{{t "views.app.workflow.run.status"}}</dt>
+            <dd class="app-ui-key-value-list__value">
+              <AppUi::Tag @variant={{run-status-variant this.run.status}}>{{t (concat "views.app.workflow.runs.statuses." this.run.status)}}</AppUi::Tag>
+            </dd>
+
+            <dt class="app-ui-key-value-list__key">{{t "views.app.workflow.run.trigger"}}</dt>
+            <dd class="app-ui-key-value-list__value" data-run-trigger>
+              {{#if this.run.parentRunId}}
+                <LinkTo @route="app.workflow.run" @models={{array this.model.workflowId this.run.parentRunId}} data-run-parent>{{t "views.app.workflow.run.calledBy" ref=(run-reference this.run.parentRunId)}}</LinkTo>
+              {{else if this.triggerLabel}}
+                {{this.triggerLabel}}
+              {{else}}
+                &mdash;
+              {{/if}}
+            </dd>
+
+            <dt class="app-ui-key-value-list__key">{{t "views.app.workflow.run.record"}}</dt>
+            <dd class="app-ui-key-value-list__value" data-run-record>
+              {{#if this.model.issue}}
+                <LinkTo @route="app.project.issue.page" @models={{array (lowercase this.model.issue.projectShortcode) this.model.issue.issueNumber}} data-run-issue-link>{{this.model.issue.projectShortcode}}-{{this.model.issue.issueNumber}} {{this.model.issue.subject}}</LinkTo>
+              {{else if this.run.entityType}}
+                {{this.run.entityType}} {{this.run.entityId}}
+              {{else}}
+                &mdash;
+              {{/if}}
+            </dd>
+
+            <dt class="app-ui-key-value-list__key">{{t "views.app.workflow.run.started"}}</dt>
+            <dd class="app-ui-key-value-list__value" title={{this.run.startedAt}}>{{date-from-now this.run.startedAt}}</dd>
+
+            <dt class="app-ui-key-value-list__key">{{t "views.app.workflow.run.duration"}}</dt>
+            <dd class="app-ui-key-value-list__value" data-run-duration>{{if this.duration this.duration "—"}}</dd>
+
+            <dt class="app-ui-key-value-list__key">{{t "views.app.workflow.run.version"}}</dt>
+            <dd class="app-ui-key-value-list__value" data-run-version>
+              {{#if this.run.workflowVersion}}
+                <LinkTo @route="app.workflow.page" @model={{this.model.workflowId}} @query={{hash version=this.run.workflowVersion}} data-run-version-link>{{t "views.app.workflow.dryRun.version" number=this.run.workflowVersion}}</LinkTo>
+              {{else}}
+                &mdash;
+              {{/if}}
+              {{#each this.pinned as |pin|}}
+                <div class="workflow-run-page__pin" data-run-pin>
+                  <LinkTo @route="app.workflow.page" @model={{pin.workflowId}} @query={{hash version=pin.number}}>{{t "views.app.workflow.run.pinned" workflow=pin.workflowId number=pin.number}}</LinkTo>
+                </div>
+              {{/each}}
+            </dd>
+
+            <dt class="app-ui-key-value-list__key">{{t "views.app.workflow.run.correlationId"}}</dt>
+            <dd class="app-ui-key-value-list__value workflow-run-page__correlation" data-run-correlation>
+              {{#if this.correlationId}}
+                <code class="workflow-run-page__trace-id" data-run-trace-id>{{this.correlationId}}</code>
+                <AppUi::Button @variant="ghost" @size="sm" @iconOnly={{true}} @icon="copy" title={{t "views.app.workflow.run.copy"}} aria-label={{t "views.app.workflow.run.copy"}} data-copy-correlation-id @onClick={{this.copyCorrelationId}} />
+              {{else}}
+                <span title={{t "views.app.workflow.run.notRecorded"}} data-run-no-trace>&mdash;</span>
+              {{/if}}
+            </dd>
+          </dl>
+        </:body>
+      </AppUi::Box>
+    </div>
+  {{else}}
+    <AppUi::PageHead @backRoute="app.workflow.page" @backModels={{array this.model.workflowId}} @title={{t "views.app.workflow.run.titleFallback"}} />
+    {{#if (eq this.model.state "notFound")}}
+      <AppUi::EmptyState @icon="info-circle" @message={{t "views.app.workflow.run.notFound"}} data-run-not-found>
+        <:action>
+          <LinkTo @route="app.workflow.page" @model={{this.model.workflowId}} class="app-ui-button app-ui-button--secondary">{{t "views.app.workflow.run.backToWorkflow"}}</LinkTo>
+        </:action>
+      </AppUi::EmptyState>
+    {{else}}
+      <AppUi::EmptyState @icon="exclamation-circle" @message={{t "views.app.workflow.run.loadFailed"}} data-run-error-state>
+        <:action>
+          <AppUi::Button @variant="secondary" @onClick={{this.reload}}>{{t "views.app.workflow.run.tryAgain"}}</AppUi::Button>
+        </:action>
+      </AppUi::EmptyState>
+    {{/if}}
+  {{/if}}
+</section>

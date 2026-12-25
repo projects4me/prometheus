@@ -136,4 +136,45 @@ export default class WorkflowrunModel extends Model {
      * @public
      */
     @attr('boolean') compensated;
+
+    /**
+     * The event that started the run
+     *
+     * @property eventName
+     * @for Workflowrun
+     * @public
+     */
+    @attr('string') eventName;
+
+    /**
+     * The W3C traceparent the run's trace started with, null on runs from before it was stored
+     *
+     * @property traceparent
+     * @for Workflowrun
+     * @public
+     */
+    @attr('string') traceparent;
+
+    /**
+     * The versions of the workflows the run called, JSON text: workflowId to { id, number }
+     *
+     * @property pins
+     * @for Workflowrun
+     * @public
+     */
+    @attr('string') pins;
+
+    /**
+     * @property workflowVersionId
+     * @for Workflowrun
+     * @public
+     */
+    @attr('string') workflowVersionId;
+
+    /**
+     * @property projectId
+     * @for Workflowrun
+     * @public
+     */
+    @attr('string') projectId;
 }
