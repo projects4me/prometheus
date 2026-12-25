@@ -149,6 +149,13 @@
       {{/if}}
     {{/if}}
   </AccessControl>
+  {{#if this.showPublishDialog}}
+    <Workflow::PublishDialog
+      @workflow={{this.model.workflow}}
+      @onPublish={{this.publishVersion}}
+      @onClose={{this.closePublishDialog}}
+    />
+  {{/if}}
   {{#if this.showCompare}}
     <Workflow::CompareVersions
       @versions={{this.versions}}

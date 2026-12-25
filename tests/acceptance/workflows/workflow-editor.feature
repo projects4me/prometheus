@@ -44,6 +44,64 @@ Feature: Workflows | edit the flow of a workflow
     And The status label reads Version 1 active
     And Publish is disabled
 
+  Scenario: A workflow that fits publishes from the dialog
+
+    Given There is no pre-existing data
+    And default scenario is loaded
+    And User_1 is logged in
+    And The Draft workflow Triage starts with an issue.created trigger
+    And Gaia projects a fits load for the workflow
+    When User opens app/workflow/1
+    And User opens the publish dialog
+    Then The publish dialog shows a fits verdict
+    And The publish dialog shows the figures
+    And The publish dialog offers Publish
+    When User publishes from the dialog
+    Then The workflow 1 is at version 1 and Active
+
+  Scenario: A workflow near the limit asks to publish anyway
+
+    Given There is no pre-existing data
+    And default scenario is loaded
+    And User_1 is logged in
+    And The Draft workflow Triage starts with an issue.created trigger
+    And Gaia projects a near load for the workflow
+    When User opens app/workflow/1
+    And User opens the publish dialog
+    Then The publish dialog shows a near verdict
+    And The publish dialog offers Publish anyway
+    When User publishes from the dialog
+    Then The workflow 1 is at version 1 and Active
+    And The publish dialog is closed
+
+  Scenario: A workflow above the ceiling shows the advice and cannot be published
+
+    Given There is no pre-existing data
+    And default scenario is loaded
+    And User_1 is logged in
+    And The Draft workflow Triage starts with an issue.created trigger
+    And Gaia projects a exceeds load for the workflow
+    When User opens app/workflow/1
+    And User opens the publish dialog
+    Then The publish dialog shows a exceeds verdict
+    And The publish dialog shows the advice
+    And The publish dialog offers no publish button
+    And The workflow 1 is at version 0 and Draft
+
+  Scenario: A workflow with an unknown verdict can still be published
+
+    Given There is no pre-existing data
+    And default scenario is loaded
+    And User_1 is logged in
+    And The Draft workflow Triage starts with an issue.created trigger
+    And Gaia projects a unknown load for the workflow
+    When User opens app/workflow/1
+    And User opens the publish dialog
+    Then The publish dialog shows a unknown verdict
+    And The publish dialog offers Publish
+    When User publishes from the dialog
+    Then The workflow 1 is at version 1 and Active
+
   Scenario: Saving the draft of an Active workflow keeps it active and marks the changes
 
     Given There is no pre-existing data

@@ -75,6 +75,11 @@ export const given = function () {
             }
         },
         {
+            "Gaia projects a $verdict load for the workflow": () => async function (verdict) {
+                server.capacityVerdict = verdict;
+            }
+        },
+        {
             "Gaia refuses to publish with $message": () => async function (message) {
                 server.post('/workflowversion', () => new Response(422, {}, { status: 'ERROR', messages: [message] }));
             }
@@ -224,7 +229,20 @@ export const when = function () {
         {
             "User publishes the workflow": (assert) => async function () {
                 await click('[data-workflow-publish]');
+                await click('[data-workflow-publish-dialog] [data-btn="save"]');
                 assert.ok(true, 'User publishes the workflow');
+            }
+        },
+        {
+            "User opens the publish dialog": (assert) => async function () {
+                await click('[data-workflow-publish]');
+                assert.ok(true, 'User opens the publish dialog');
+            }
+        },
+        {
+            "User publishes from the dialog": (assert) => async function () {
+                await click('[data-workflow-publish-dialog] [data-btn="save"]');
+                assert.ok(true, 'User publishes from the dialog');
             }
         },
         {
@@ -343,6 +361,38 @@ export const then = function () {
         {
             "The status label reads $text": (assert) => async function (text) {
                 assert.dom('[data-workflow-status]').hasText(text);
+            }
+        },
+        {
+            "The publish dialog shows a $verdict verdict": (assert) => async function (verdict) {
+                assert.dom(`[data-workflow-publish-verdict="${verdict}"]`).exists();
+            }
+        },
+        {
+            "The publish dialog shows the figures": (assert) => async function () {
+                assert.dom('[data-workflow-publish-figures]').includesText('1200');
+                assert.dom('[data-workflow-publish-lane="internal"]').exists();
+                assert.dom('[data-workflow-publish-quota]').includesText('slack');
+            }
+        },
+        {
+            "The publish dialog shows the advice": (assert) => async function () {
+                assert.dom('[data-workflow-publish-advice]').includesText('Lower the trigger rate');
+            }
+        },
+        {
+            "The publish dialog offers $label": (assert) => async function (label) {
+                assert.dom('[data-workflow-publish-dialog] [data-btn="save"]').hasText(label);
+            }
+        },
+        {
+            "The publish dialog offers no publish button": (assert) => async function () {
+                assert.dom('[data-workflow-publish-dialog] [data-btn="save"]').doesNotExist();
+            }
+        },
+        {
+            "The publish dialog is closed": (assert) => async function () {
+                assert.dom('[data-workflow-publish-dialog]').doesNotExist();
             }
         },
         {

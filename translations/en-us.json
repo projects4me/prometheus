@@ -3792,6 +3792,26 @@
           "kind": "Type",
           "scope": "Projects"
         },
+        "publish": {
+          "title": "Publish workflow",
+          "loading": "Checking the load this workflow would add…",
+          "publishAnyway": "Publish anyway",
+          "verdict": {
+            "fits": "This workflow fits the system's capacity.",
+            "near": "This workflow would bring the system near its capacity limit. Publish anyway to go ahead.",
+            "exceeds": "This workflow would take the system above its capacity ceiling, so it can't be published.",
+            "unknown": "The load of this workflow couldn't be checked. You can still publish it."
+          },
+          "runsPerDay": "Expected runs per day",
+          "peakHour": "Peak hour (UTC)",
+          "peakValue": "{hour}, {runs} runs",
+          "lane": "{name} lane",
+          "noCapacity": "No capacity",
+          "quota": "{connector} quota",
+          "dbWrites": "Database writes per day",
+          "advice": "Advice",
+          "notes": "Notes"
+        },
         "editor": {
           "newTitle": "New workflow",
           "saveFirst": "Save the workflow first",

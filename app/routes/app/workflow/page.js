@@ -125,6 +125,8 @@ export default class AppWorkflowPageRoute extends App {
             UrlState.resetController(controller);
             controller.runSession.close();
             controller.dryRun.clear();
+            controller.showPublishDialog = false;
+            controller.isPublishing = false;
         }
     }
 }

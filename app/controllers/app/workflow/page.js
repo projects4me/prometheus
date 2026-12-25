@@ -711,7 +711,7 @@ export default class AppWorkflowPageController extends Controller {
     }
 
     /**
-     * Saves the draft, then publishes it as a new version of the workflow
+     * Saves the draft, then opens the publish dialog with the projected load
      *
      * @method publish
      * @public
@@ -721,6 +721,7 @@ export default class AppWorkflowPageController extends Controller {
             return;
         }
         this.isPublishing = true;
+        let ready = false;
         try {
             let { workflow, graph } = this.model;
             if (workflow.hasDirtyAttributes || graph.hasUnsavedChanges) {
@@ -730,8 +731,54 @@ export default class AppWorkflowPageController extends Controller {
                 }
             }
             this.publishErrors = [];
+            ready = true;
+        } finally {
+            if (!this.isDestroying && !this.isDestroyed) {
+                this.isPublishing = false;
+                // opened after the flag is cleared, so a quick confirm is not ignored as "already publishing"
+                this.showPublishDialog = ready;
+            }
+        }
+    }
+
+    /**
+     * Whether the publish dialog is open
+     *
+     * @property showPublishDialog
+     * @type Boolean
+     * @public
+     */
+    @tracked showPublishDialog = false;
+
+    /**
+     * Closes the publish dialog
+     *
+     * @method closePublishDialog
+     * @public
+     */
+    @action closePublishDialog() {
+        this.showPublishDialog = false;
+    }
+
+    /**
+     * Publishes the saved draft as a new version. Resolves to { refusal } with the estimate when Gaia refused
+     * the load, so the dialog shows it; to { done: true } otherwise (published, or refused for another reason
+     * that is shown on the page).
+     *
+     * @method publishVersion
+     * @param {Boolean} confirmLoad the person accepted a load near the limit
+     * @return {Promise}
+     * @public
+     */
+    @action async publishVersion(confirmLoad) {
+        if (this.isPublishing) {
+            return { done: false };
+        }
+        this.isPublishing = true;
+        try {
+            let { workflow } = this.model;
             try {
-                let version = await this.workflowVersions.publish(workflow);
+                let version = await this.workflowVersions.publish(workflow, confirmLoad);
                 this.latestVersion = version;
                 this.versionsLoaded = true;
                 this.versions = [version, ...this.versions.filter(entry => entry.id !== version.id)];
@@ -743,8 +790,13 @@ export default class AppWorkflowPageController extends Controller {
                 }
                 this._post(this.intl.t('views.app.workflow.editor.published', { version: version.number }), 'success');
             } catch (error) {
+                let estimate = this.workflowVersions.capacityRefusal(error);
+                if (estimate) {
+                    return { refusal: estimate };
+                }
                 await this._publishRefused(error);
             }
+            return { done: true };
         } finally {
             if (!this.isDestroying && !this.isDestroyed) {
                 this.isPublishing = false;

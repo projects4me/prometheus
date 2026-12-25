@@ -1,0 +1,36 @@
+// Workflow::PublishDialog (docs/ui/screens/ws/workflow.md#publish)
+.workflow-publish {
+  &__loading {
+    margin: 0;
+    color: var(--p4m-color-text-muted);
+  }
+
+  &__table {
+    width: 100%;
+    margin: var(--p4m-space-16) 0;
+    border-collapse: collapse;
+
+    th,
+    td {
+      padding: var(--p4m-space-4) var(--p4m-space-8);
+      border-bottom: 1px solid var(--p4m-color-border);
+      text-align: left;
+      overflow-wrap: anywhere;
+    }
+
+    th {
+      font-weight: var(--p4m-font-weight-medium);
+    }
+  }
+
+  &__heading {
+    margin: var(--p4m-space-16) 0 var(--p4m-space-8);
+    font-size: var(--p4m-font-size-md);
+  }
+
+  &__list {
+    margin: 0;
+    padding-left: var(--p4m-space-16);
+    overflow-wrap: anywhere;
+  }
+}

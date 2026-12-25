@@ -2,6 +2,7 @@ import { Response } from 'miragejs';
 import getRequestData from '../helpers/parse-request';
 import applyQuery from '../helpers/apply-query';
 import { draftSnapshot } from 'prometheus/utils/workflow/snapshot';
+import { estimateFor } from './capacityestimate';
 
 /**
  * Mirrors Gaia: a version is only created (POST), numbered after the latest, from the workflow's saved graph.
@@ -17,7 +18,7 @@ export function register(server) {
 	});
 
 	server.post('/workflowversion', (schema, request) => {
-		let { workflowId } = getRequestData(request).attributes;
+		let { workflowId, confirmLoad } = getRequestData(request).attributes;
 		let versions = schema.workflowversions.where({ workflowId: String(workflowId) }).models;
 		let latest = versions.reduce((top, version) => (!top || version.number > top.number ? version : top), null);
 		let nodes = schema.workflownodes.where({ workflowId: String(workflowId) }).models;
@@ -26,6 +27,14 @@ export function register(server) {
 
 		if (latest && JSON.stringify(latest.graph) === JSON.stringify(graph)) {
 			return new Response(422, {}, { status: 'ERROR', messages: [`No changes since version ${latest.number}`] });
+		}
+
+		let capacity = estimateFor(server.capacityVerdict);
+		if (capacity.verdict === 'exceeds') {
+			return new Response(422, {}, { error: 'capacityExceeded', error_description: 'This workflow would take the system above its capacity ceiling, so it is not published.', meta: { capacity } });
+		}
+		if (capacity.verdict === 'near' && confirmLoad !== true) {
+			return new Response(409, {}, { error: 'capacityNearLimit', error_description: 'This workflow would bring the system near its capacity limit. Publish again with confirmLoad: true to go ahead.', meta: { capacity } });
 		}
 
 		let number = (latest?.number ?? 0) + 1;
