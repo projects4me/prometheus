@@ -1,0 +1,53 @@
+/*
+  Integration::NewConnectionModal (app/components/integration/new-connection-modal.hbs), under its root .integration-new-connection (aprom-5895).
+*/
+.integration-new-connection {
+  .integration-new-connection__step {
+    margin: 0 0 var(--p4m-space-12);
+    color: var(--p4m-color-text-muted);
+  }
+
+  // a secret text field hides what is typed, as a password input does
+  .integration-new-connection__masked {
+    -webkit-text-security: disc;
+  }
+
+  .integration-new-connection__cards {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--p4m-space-12);
+  }
+
+  .integration-new-connection__hook {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--p4m-space-8);
+    margin-bottom: var(--p4m-space-12);
+    overflow-wrap: anywhere;
+
+    > :first-child {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+  }
+
+  @media (max-width: 860px) {
+    .integration-new-connection__cards {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 600px) {
+    .integration-new-connection__cards {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .integration-new-connection__hook {
+      flex-direction: column;
+
+      > :last-child {
+        width: 100%;
+      }
+    }
+  }
+}

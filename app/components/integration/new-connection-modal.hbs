@@ -1,0 +1,101 @@
+<AppUi::Modal
+  @size="lg"
+  @title={{this.stepTitle.key}}
+  @titleParams={{this.stepTitle.params}}
+  @closeLabel={{if (eq this.step "done") "global.form.close" "global.form.cancel"}}
+  @onClose={{@onClose}}
+  @confirmLabel={{if (eq this.step "form") "views.app.integration.new.create"}}
+  @confirm={{this.create}}
+  @dataSaveBtn="confirm-create-connection"
+  @leftLabel={{if (eq this.step "form") "views.app.integration.new.back"}}
+  @leftAction={{this.back}}
+  class="integration-new-connection"
+  data-test-new-connection
+>
+  {{#if (eq this.step "catalog")}}
+    <p class="integration-new-connection__step" data-test-new-connection-step>{{t "views.app.integration.new.step.catalog"}}</p>
+    {{#if (eq @catalogState "error")}}
+      <AppUi::EmptyState @icon="exclamation-triangle" @message={{t "views.app.integration.new.catalogError"}} data-test-connectors-error>
+        <:action>
+          <AppUi::Button @variant="default" @size="sm" @onClick={{@onRetry}}>{{t "views.app.workspace.settings.integrations.retry"}}</AppUi::Button>
+        </:action>
+      </AppUi::EmptyState>
+    {{else if (eq @catalogState "loading")}}
+      <div aria-busy="true" data-test-connectors-loading><AppUi::Skeleton::ListView /></div>
+    {{else if this.catalogEmpty}}
+      <AppUi::EmptyState @icon="plug" @message={{t "views.app.integration.new.catalogEmpty"}} data-test-connectors-empty />
+    {{else}}
+      <div class="integration-new-connection__cards">
+        {{#each this.offered as |connector|}}
+          <Integration::ConnectorCard @connector={{connector}} @onSelect={{this.chooseConnector}} />
+        {{/each}}
+      </div>
+    {{/if}}
+  {{else if (eq this.step "form")}}
+    <p class="integration-new-connection__step" data-test-new-connection-step>{{t "views.app.integration.new.step.form" name=this.connector.name}}</p>
+    {{#each this.errors as |message|}}
+      <AppUi::Callout @variant="danger" data-test-new-connection-error>{{message}}</AppUi::Callout>
+    {{/each}}
+    <FormFields::FieldText
+      @label={{t "views.app.integration.new.name"}}
+      @value={{this.nameState.value}}
+      @message={{this.nameState.message}}
+      @validated={{true}}
+      @required={{true}}
+      @readonly={{this.saving}}
+      @data-field="connection.name"
+    />
+    {{#each this.fields as |field|}}
+      {{#if (eq field.kind "switch")}}
+        <FormFields::FieldSwitch
+          @label={{field.label}}
+          @checkedValue={{field.state.value}}
+          @callBack={{fn this.setSwitch field}}
+          @disabled={{this.saving}}
+        />
+      {{else if (eq field.kind "textarea")}}
+        <FormFields::FieldTextArea
+          @label={{field.label}}
+          @value={{field.state.value}}
+          @message={{field.state.message}}
+          @validated={{true}}
+          @required={{field.required}}
+          @info={{if field.secret (t "views.app.integration.new.secretInfo")}}
+          @data-field={{concat "connection." (if field.secret "credentials." "config.") field.name}}
+          class={{if field.secret "integration-new-connection__masked"}}
+        />
+      {{else}}
+        <FormFields::FieldText
+          @label={{field.label}}
+          @value={{field.state.value}}
+          @message={{field.state.message}}
+          @validated={{true}}
+          @required={{field.required}}
+          @readonly={{this.saving}}
+          @type={{if field.secret "password" (if (eq field.kind "number") "number" "text")}}
+          @info={{if field.secret (t "views.app.integration.new.secretInfo")}}
+          @data-field={{concat "connection." (if field.secret "credentials." "config.") field.name}}
+        />
+      {{/if}}
+    {{/each}}
+    {{#if this.connector.requiredScopes.length}}
+      <AppUi::Callout @variant="info" data-test-required-scopes>
+        {{t "views.app.integration.new.scopes"}}
+        {{#each this.connector.requiredScopes as |scope|}}
+          <AppUi::Tag>{{scope}}</AppUi::Tag>
+        {{/each}}
+      </AppUi::Callout>
+    {{/if}}
+  {{else}}
+    <AppUi::Callout @variant="success">{{t "views.app.integration.new.done"}}</AppUi::Callout>
+    <div class="integration-new-connection__hook" data-test-webhook>
+      <FormFields::FieldText @label={{t "views.app.integration.new.hookUrl"}} @value={{this.hookUrl}} @readonly={{true}} @data-field="connection.hookUrl" data-test-webhook-url />
+      <AppUi::Button @variant="ghost" @iconOnly={{true}} aria-label={{t "views.app.integration.new.copy"}} @onClick={{fn this.copy this.hookUrl}} data-test-webhook-copy><AppUi::Icon @name="files-o" /></AppUi::Button>
+    </div>
+    <div class="integration-new-connection__hook">
+      <FormFields::FieldText @label={{t "views.app.integration.new.hookSecret"}} @value={{this.created.secret}} @readonly={{true}} @data-field="connection.hookSecret" data-test-webhook-secret />
+      <AppUi::Button @variant="ghost" @iconOnly={{true}} aria-label={{t "views.app.integration.new.copy"}} @onClick={{fn this.copy this.created.secret}}><AppUi::Icon @name="files-o" /></AppUi::Button>
+    </div>
+    <AppUi::Callout @variant="warning" data-test-webhook-warning>{{t "views.app.integration.new.hookWarning"}}</AppUi::Callout>
+  {{/if}}
+</AppUi::Modal>

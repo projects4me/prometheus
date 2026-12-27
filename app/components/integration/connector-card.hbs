@@ -1,0 +1,18 @@
+<button type="button" class="integration-connector-card" data-test-connector-card={{@connector.key}} {{on "click" (fn @onSelect @connector)}} ...attributes>
+  <span class="integration-connector-card__head">
+    <AppUi::Icon @name="plug" />
+    <span class="integration-connector-card__name">{{@connector.name}}</span>
+    <span class="integration-connector-card__version">v{{@connector.version}}</span>
+  </span>
+  <span class="integration-connector-card__tags">
+    {{#each this.capabilities as |capability|}}
+      <AppUi::Tag>{{capability}}</AppUi::Tag>
+    {{/each}}
+    {{#if this.more}}
+      <AppUi::Tag>{{t "views.app.integration.new.card.more" count=this.more}}</AppUi::Tag>
+    {{/if}}
+  </span>
+  {{#if this.authTypes}}
+    <span class="integration-connector-card__auth">{{this.authTypes}}</span>
+  {{/if}}
+</button>

@@ -1149,6 +1149,35 @@
           "status": { "active": "Active", "needs_attention": "Needs attention", "paused": "Paused", "disabled": "Disabled" },
           "circuitOpen": "Circuit open",
           "systemDisabled": "Disabled by the system after repeated failures"
+        },
+        "new": {
+          "title": {
+            "catalog": "New connection · 1 of 2 · Choose a connector",
+            "form": "New connection · 2 of 2 · {name}",
+            "done": "New connection"
+          },
+          "step": {
+            "catalog": "Pick the system to connect.",
+            "form": "Fill in the connection to {name}."
+          },
+          "card": { "more": "+{count}" },
+          "catalogError": "Couldn't load the connectors.",
+          "catalogEmpty": "No connectors are available on this installation.",
+          "back": "Back",
+          "create": "Create connection",
+          "name": "Name",
+          "required": "This field is required",
+          "secretInfo": "Stored encrypted. It is never shown again.",
+          "scopes": "Grant these on the remote side before you test:",
+          "forbidden": "Only a workspace admin can add connections.",
+          "saveFailed": "The connection could not be created. Try again.",
+          "done": "Connection created.",
+          "hookUrl": "Webhook URL",
+          "hookSecret": "Webhook secret",
+          "hookWarning": "Copy it now. It is shown only once; you can rotate it later on the connection page.",
+          "copy": "Copy",
+          "copied": "Copied",
+          "copyFailed": "Couldn't copy. Select the text and copy it by hand."
         }
       },
       "afterSaveFailed": "The record is saved, but some of its details could not be saved.",
@@ -4432,6 +4461,7 @@
             "empty": "No integrations yet. Connect GitHub, Jira or email so workflows can work with them.",
             "error": "Couldn't load the connections.",
             "retry": "Try again",
+            "new": "New connection",
             "columns": { "name": "Name", "connector": "Connector", "status": "Status", "circuit": "Circuit", "failureStreak": "Failure streak", "modified": "Modified" },
             "circuit": { "closed": "Closed", "open": "Open", "retry": "retry {when}" }
           },

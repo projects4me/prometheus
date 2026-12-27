@@ -8,5 +8,12 @@ export default Factory.extend({
         { name: 'issue.get', sideEffectClass: 'external_read', inputSchema: { properties: { number: {} } }, outputSchema: {}, businessOutcomes: [], idempotent: true }
     ],
     name: 'GitHub',
-    version: '1'
+    version: '1',
+    latest: true,
+    authTypes: () => ['github_app'],
+    configFields: () => [
+        { name: 'appId', label: 'App ID', type: 'string', required: true, secret: false },
+        { name: 'privateKey', label: 'Private key', type: 'text', required: true, secret: true }
+    ],
+    requiredScopes: () => ['contents:write', 'issues:write']
 });

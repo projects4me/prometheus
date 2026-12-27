@@ -1,0 +1,48 @@
+/*
+  Integration::ConnectorCard (app/components/integration/connector-card.hbs), under its root .integration-connector-card (aprom-5895).
+*/
+.integration-connector-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--p4m-space-8);
+  width: 100%;
+  padding: var(--p4m-space-12);
+  text-align: left;
+  color: var(--p4m-color-text);
+  background: var(--p4m-color-surface);
+  border: 1px solid var(--p4m-color-border);
+  border-radius: var(--p4m-radius-card);
+  cursor: pointer;
+
+  &:hover {
+    background: var(--p4m-color-surface-hover);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--p4m-color-brand);
+    outline-offset: var(--p4m-space-2);
+  }
+
+  .integration-connector-card__head {
+    display: flex;
+    align-items: center;
+    gap: var(--p4m-space-8);
+  }
+
+  .integration-connector-card__name {
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .integration-connector-card__version,
+  .integration-connector-card__auth {
+    color: var(--p4m-color-text-muted);
+  }
+
+  .integration-connector-card__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--p4m-space-4);
+  }
+}

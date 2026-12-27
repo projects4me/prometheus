@@ -21,6 +21,24 @@ export default class IntegrationconnectionModel extends Model {
     @attr('string') workspaceId;
 
     /**
+     * The webhook path, in the create response only (connectors with triggers); never stored by the UI
+     *
+     * @property hookUrl
+     * @for Integrationconnection
+     * @public
+     */
+    @attr('string') hookUrl;
+
+    /**
+     * The webhook secret, in the create response only
+     *
+     * @property hookSecret
+     * @for Integrationconnection
+     * @public
+     */
+    @attr('string') hookSecret;
+
+    /**
      * @property connectorKey
      * @for Integrationconnection
      * @public
