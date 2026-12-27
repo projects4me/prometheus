@@ -26,6 +26,21 @@
       </:actions>
     </AppUi::PageHead>
 
+    <AppUi::Tabs @active={{this.activeTab}} @onChange={{this.openTab}} data-test-connection-tabs>
+      <:tabs as |tabs|>
+        <tabs.tab @name="overview" data-test-connection-tab="overview">{{t "views.app.integration.connection.tabs.overview"}}</tabs.tab>
+        {{#if this.canReadDeliveries}}
+          <tabs.tab @name="deliveries" data-test-connection-tab="deliveries">{{t "views.app.integration.connection.tabs.deliveries"}}</tabs.tab>
+        {{/if}}
+        {{#if this.canReadInbox}}
+          <tabs.tab @name="inbox" data-test-connection-tab="inbox">{{t "views.app.integration.connection.tabs.inbox"}}</tabs.tab>
+        {{/if}}
+      </:tabs>
+    </AppUi::Tabs>
+
+    {{#if (not-eq this.activeTab "overview")}}
+      {{outlet}}
+    {{else}}
     <div class="integration-connection__columns">
       <div class="integration-connection__main">
         <Integration::ConnectionDetails @connection={{this.connection}} @connector={{this.model.connector}} @owner={{this.model.owner}} @canEdit={{this.canUpdate}} />
@@ -47,6 +62,7 @@
         </AppUi::Box>
       </div>
     </div>
+    {{/if}}
   </div>
 
   {{#if this.showDelete}}

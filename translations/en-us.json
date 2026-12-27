@@ -1180,6 +1180,28 @@
           "copyFailed": "Couldn't copy. Select the text and copy it by hand."
         },
         "connection": {
+          "tabs": { "overview": "Overview", "deliveries": "Deliveries", "inbox": "Inbox" },
+          "deliveries": {
+            "title": "Deliveries",
+            "filters": { "all": "All", "failed": "Failed", "ok": "OK" },
+            "columns": { "operation": "Operation", "outcome": "Outcome", "attempt": "Attempt", "http": "HTTP", "excerpt": "Excerpt", "remoteRequestId": "Remote request id", "duration": "Duration", "createdAt": "Created", "run": "Run" },
+            "ok": "OK",
+            "run": "Run {ref}",
+            "noDetails": "Nothing came back with this call.",
+            "empty": "No calls yet. Calls this connection makes show here.",
+            "emptyFailed": "No failed calls.",
+            "error": "The deliveries could not be loaded.",
+            "retry": "Try again"
+          },
+          "inbox": {
+            "title": "Inbox",
+            "filters": { "all": "All", "received": "Received", "processed": "Processed", "ignored": "Ignored" },
+            "columns": { "eventType": "Event type", "deliveryId": "Delivery id", "status": "Status", "receivedAt": "Received" },
+            "status": { "received": "Received", "processed": "Processed", "ignored": "Ignored" },
+            "empty": "No webhooks received yet. Check the setup steps on the Overview tab.",
+            "error": "The inbox could not be loaded.",
+            "retry": "Try again"
+          },
           "meta": "{connector} v{version} · in {workspace}",
           "createdBy": "created by {name}",
           "more": "More actions",
@@ -3170,6 +3192,7 @@
             },
             "modules": {
               "integrationdelivery": "Integration delivery",
+              "integrationinbox": "Integration inbox",
               "integrationconnection": "Integration connection",
               "integrationconnector": "Integration connector",
               "project": "Project",

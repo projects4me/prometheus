@@ -17,5 +17,11 @@ export default function applyQuery(collection, request) {
 	for (let [, field, list] of query.matchAll(/\w+\.(\w+) CONTAINS ((?:'[^']*',?)+)/g)) {
 		accepted[field] = (accepted[field] || []).concat(list.split(',').map(value => value.replace(/'/g, '')));
 	}
-	return collection.filter(record => Object.entries(accepted).every(([field, values]) => values.includes(String(record[field]))));
+	// `(A.f !: v)` keeps the records whose field is not v
+	let refused = {};
+	for (let [, field, value] of query.matchAll(/\w+\.(\w+) !: ([^\s)]+)/g)) {
+		refused[field] = (refused[field] || []).concat(value);
+	}
+	return collection.filter(record => Object.entries(accepted).every(([field, values]) => values.includes(String(record[field])))
+		&& Object.entries(refused).every(([field, values]) => !values.includes(String(record[field]))));
 }

@@ -1,0 +1,45 @@
+<AppUi::DataTable class="integration-delivery-log" @columns={{this.columns}} @rows={{this.entries}} @isLoading={{@isLoading}} data-test-delivery-log ...attributes>
+  <:cell as |row column|>
+    {{#if (eq column.key "operation")}}
+      <button type="button" class="integration-delivery-log__toggle" aria-expanded={{if row.isOpen "true" "false"}} data-test-delivery-toggle {{on "click" (fn this.toggle row.id)}}>
+        <AppUi::Icon @name={{if row.isOpen "caret-down" "caret-right"}} />
+        <code data-test-delivery-operation>{{row.operation}}</code>
+      </button>
+      {{#if row.isOpen}}
+        <div class="integration-delivery-log__details" data-test-delivery-details>
+          {{#if row.error}}<pre class="integration-delivery-log__block" data-test-delivery-error>{{row.error}}</pre>{{/if}}
+          {{#if row.responseExcerpt}}<pre class="integration-delivery-log__block" data-test-delivery-response>{{row.responseExcerpt}}</pre>{{/if}}
+          {{#unless (or row.error row.responseExcerpt)}}<span class="integration-connection__muted">{{t "views.app.integration.connection.deliveries.noDetails"}}</span>{{/unless}}
+        </div>
+      {{/if}}
+    {{else if (eq column.key "outcome")}}
+      <span data-test-delivery-outcome>
+        {{#if row.success}}
+          <AppUi::Tag @variant="success">{{t "views.app.integration.connection.deliveries.ok"}}</AppUi::Tag>
+        {{else}}
+          <AppUi::Tag @variant={{row.errorVariant}}>{{row.errorClass}}</AppUi::Tag>
+        {{/if}}
+        {{#if row.businessOutcome}}<AppUi::Tag>{{row.businessOutcome}}</AppUi::Tag>{{/if}}
+      </span>
+    {{else if (eq column.key "attempt")}}
+      <span data-test-delivery-attempt>{{row.attempt}}</span>
+    {{else if (eq column.key "http")}}
+      <span class={{if row.httpFailed "integration-delivery-log__failed"}} data-test-delivery-http>{{row.httpStatus}}</span>
+    {{else if (eq column.key "excerpt")}}
+      <span class="integration-delivery-log__excerpt">{{row.excerpt}}</span>
+    {{else if (eq column.key "remoteRequestId")}}
+      <code class="integration-delivery-log__id" data-test-delivery-request-id>{{row.remoteRequestId}}</code>
+    {{else if (eq column.key "duration")}}
+      <span data-test-delivery-duration>{{row.duration}}</span>
+    {{else if (eq column.key "createdAt")}}
+      {{#let (format-date-time date=row.createdAt) (format-date-time date=row.createdAt humanize=true) as |exact relative|}}<span title={{exact}} data-test-delivery-created>{{relative}}</span>{{/let}}
+    {{else if (eq column.key "run")}}
+      {{#if row.run}}
+        <LinkTo @route="app.workflow.run" @models={{array row.run.workflowId row.run.runId}} data-test-delivery-run>{{t "views.app.integration.connection.deliveries.run" ref=(run-reference row.run.runId)}}</LinkTo>
+      {{/if}}
+    {{/if}}
+  </:cell>
+  <:empty>
+    <AppUi::EmptyState @message={{@emptyMessage}} data-test-delivery-empty />
+  </:empty>
+</AppUi::DataTable>
