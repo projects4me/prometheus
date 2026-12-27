@@ -1,0 +1,29 @@
+<AppUi::Box @variant={{this.variant}} data-test-connection-health>
+  <:header>{{t "views.app.integration.connection.health.title"}}</:header>
+  <:body>
+    <dl class="app-ui-key-value-list">
+      <dt class="app-ui-key-value-list__key">{{t "views.app.integration.connection.health.status"}}</dt>
+      <dd class="app-ui-key-value-list__value">
+        <Integration::HealthBadge @status={{@connection.status}} @circuitState={{@connection.circuitState}} @disabledReason={{@connection.disabledReason}} />
+        {{#if (eq @connection.status "disabled")}}
+          <span class="integration-connection__muted" data-test-disabled-reason>
+            {{#if (eq @connection.disabledReason "circuit")}}{{t "views.app.integration.connection.health.byCircuit"}}{{else}}{{t "views.app.integration.connection.health.byUser" name=@connection.modifiedUserName}}{{/if}}{{#if @connection.disabledAt}} · {{#let (format-date-time date=@connection.disabledAt humanize=true) as |relative|}}{{relative}}{{/let}}{{/if}}
+          </span>
+        {{/if}}
+      </dd>
+      <dt class="app-ui-key-value-list__key">{{t "views.app.integration.connection.health.circuit"}}</dt>
+      <dd class="app-ui-key-value-list__value" data-test-health-circuit={{@circuit}}>
+        <AppUi::Tag @variant={{if (eq @circuit "closed") "default" "danger"}}>{{t (concat "views.app.integration.connection.health.circuitState." @circuit)}}</AppUi::Tag>
+        {{#if (not-eq @circuit "closed")}}
+          <span class="integration-connection__muted">
+            {{#if @connection.circuitOpenedAt}}{{t "views.app.integration.connection.health.since" when=(format-date-time date=@connection.circuitOpenedAt humanize=true)}} · {{/if}}{{#if @connection.circuitRetryAt}}{{#let (format-date-time date=@connection.circuitRetryAt) (format-date-time date=@connection.circuitRetryAt humanize=true) as |exact relative|}}<span title={{exact}}>{{if (eq @circuit "half-open") (t "views.app.integration.connection.health.retryingNow") (t "views.app.integration.connection.health.retries" when=relative)}}</span>{{/let}}{{/if}}
+          </span>
+        {{/if}}
+      </dd>
+      <dt class="app-ui-key-value-list__key">{{t "views.app.integration.connection.health.streak"}}</dt>
+      <dd class="app-ui-key-value-list__value {{if @connection.failureStreak "integration-connection__danger"}}" data-test-health-streak>{{or @connection.failureStreak 0}}</dd>
+      <dt class="app-ui-key-value-list__key">{{t "views.app.integration.connection.health.openings"}}</dt>
+      <dd class="app-ui-key-value-list__value" data-test-health-openings>{{or @connection.circuitOpenings 0}} <span class="integration-connection__muted">{{t "views.app.integration.connection.health.openingsNote"}}</span></dd>
+    </dl>
+  </:body>
+</AppUi::Box>

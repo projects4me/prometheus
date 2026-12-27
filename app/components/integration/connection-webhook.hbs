@@ -1,0 +1,34 @@
+<AppUi::Box @variant="warning" data-test-connection-webhook>
+  <:header>{{t "views.app.integration.connection.webhook.title"}}</:header>
+  <:body>
+    {{#if this.revealed}}
+      <div class="integration-connection__hook" data-test-webhook>
+        <FormFields::FieldText @label={{t "views.app.integration.new.hookUrl"}} @value={{this.revealed.url}} @readonly={{true}} @data-field="connection.hookUrl" data-test-webhook-url />
+        <AppUi::Button @variant="ghost" @iconOnly={{true}} aria-label={{t "views.app.integration.new.copy"}} @onClick={{fn this.copy this.revealed.url}} data-test-webhook-copy><AppUi::Icon @name="files-o" /></AppUi::Button>
+      </div>
+      <AppUi::Callout @variant="warning" data-test-webhook-warning>{{t "views.app.integration.new.hookWarning"}}</AppUi::Callout>
+      <AppUi::Button @variant="default" @size="sm" @onClick={{this.dismiss}} data-test-webhook-dismiss>{{t "global.form.close"}}</AppUi::Button>
+    {{else if this.isSet}}
+      <p data-test-webhook-set>{{t "views.app.integration.connection.webhook.set"}}</p>
+    {{else}}
+      <AppUi::Callout @variant="warning" data-test-webhook-missing>{{t "views.app.integration.connection.webhook.missing"}}</AppUi::Callout>
+    {{/if}}
+    {{#if this.events.length}}
+      <p class="integration-connection__events" data-test-webhook-events>
+        {{t "views.app.integration.connection.webhook.events"}}
+        {{#each this.events as |event|}}<AppUi::Tag>{{event}}</AppUi::Tag> {{/each}}
+      </p>
+    {{/if}}
+    {{#if this.steps.length}}
+      <p>{{t "views.app.integration.connection.webhook.steps"}}</p>
+      <ol data-test-webhook-steps>
+        {{#each this.steps as |step|}}<li>{{step}}</li>{{/each}}
+      </ol>
+    {{/if}}
+    {{#if @canRotate}}
+      <AppUi::Button @variant="default" @onClick={{this.rotate}} disabled={{this.rotating}} data-test-webhook-rotate>
+        <AppUi::Icon @name={{if this.rotating "spinner" "refresh"}} @spin={{this.rotating}} /> {{t "views.app.integration.connection.webhook.rotate"}}
+      </AppUi::Button>
+    {{/if}}
+  </:body>
+</AppUi::Box>

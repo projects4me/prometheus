@@ -96,6 +96,24 @@ export default class IntegrationconnectionModel extends Model {
     @attr('string') disabledReason;
 
     /**
+     * When the connection was disabled
+     *
+     * @property disabledAt
+     * @for Integrationconnection
+     * @public
+     */
+    @attr('string') disabledAt;
+
+    /**
+     * Whether Gaia holds a webhook secret for the connection; absent from the response counts as set
+     *
+     * @property hookSet
+     * @for Integrationconnection
+     * @public
+     */
+    @attr() hookSet;
+
+    /**
      * @property failureStreak
      * @for Integrationconnection
      * @public
@@ -110,6 +128,13 @@ export default class IntegrationconnectionModel extends Model {
      * @public
      */
     @attr('string') circuitState;
+
+    /**
+     * @property circuitOpenedAt
+     * @for Integrationconnection
+     * @public
+     */
+    @attr('string') circuitOpenedAt;
 
     /**
      * @property circuitRetryAt
@@ -145,6 +170,20 @@ export default class IntegrationconnectionModel extends Model {
      * @public
      */
     @attr('string') serviceUserId;
+
+    /**
+     * @property dateCreated
+     * @for Integrationconnection
+     * @public
+     */
+    @attr('string') dateCreated;
+
+    /**
+     * @property createdUserName
+     * @for Integrationconnection
+     * @public
+     */
+    @attr('string') createdUserName;
 
     /**
      * @property dateModified

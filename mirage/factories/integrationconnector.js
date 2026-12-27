@@ -15,5 +15,6 @@ export default Factory.extend({
         { name: 'appId', label: 'App ID', type: 'string', required: true, secret: false },
         { name: 'privateKey', label: 'Private key', type: 'text', required: true, secret: true }
     ],
+    webhookSetup: () => ['Create the webhook on the App', 'Paste the URL', 'Pick the events'],
     requiredScopes: () => ['contents:write', 'issues:write']
 });

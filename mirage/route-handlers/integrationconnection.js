@@ -24,7 +24,9 @@ export function register(server) {
 		return rows;
 	});
 
-	server.get('/integrationconnection/:id', (schema, request) => schema.integrationconnections.find(request.params.id));
+	server.get('/integrationconnection/:id', (schema, request) => {
+		return schema.integrationconnections.find(request.params.id) ?? new Response(404, {}, { status: 'ERROR', messages: ['Not found'] });
+	});
 
 	// Like Gaia: 422 with plain messages; the webhook secret comes back once, for connectors with triggers
 	server.post('/integrationconnection', function (schema, request) {
@@ -41,7 +43,8 @@ export function register(server) {
 		}
 		let record = schema.integrationconnections.create({
 			workspaceId: attributes.workspaceId, name: attributes.name, connectorKey: attributes.connectorKey,
-			connectorVersion: attributes.connectorVersion, config, status: 'active'
+			connectorVersion: attributes.connectorVersion, config, status: 'active',
+			credentials: Object.fromEntries(Object.keys(credentials).map((name) => [name, { isSet: true }]))
 		});
 		if (!(connector?.triggers ?? []).length) {
 			return record;
@@ -51,6 +54,39 @@ export function register(server) {
 		document.data.attributes.hookSecret = secret;
 		document.data.attributes.hookUrl = `/api/v1/integrationhook?connection=${record.id}&secret=${secret}`;
 		return document;
+	});
+
+	// Like Gaia: edits, status changes (a disabled connection needs a passing test first, REENABLE_NEEDS_TEST),
+	// and the rotation, where `hookSecret: null` makes a new secret that comes back once
+	server.patch('/integrationconnection/:id', function (schema, request) {
+		let { attributes } = getRequestData(request);
+		let record = schema.integrationconnections.find(request.params.id);
+		if (attributes.status === 'active' && record.status === 'disabled' && !record.testPassed) {
+			return new Response(422, {}, { status: 'ERROR', messages: ['REENABLE_NEEDS_TEST: run a passing test before you activate this connection again.'] });
+		}
+		let { hookSecret, ...rest } = attributes;
+		if (attributes.status === 'active') {
+			rest = { ...rest, failureStreak: 0, circuitState: 'closed', circuitRetryAt: null, disabledReason: null, disabledAt: null };
+		}
+		if (attributes.credentials) {
+			// the store masks the secrets: only their names and that they are set are kept
+			rest.credentials = Object.fromEntries(Object.keys({ ...(record.credentials ?? {}), ...attributes.credentials }).map((name) => [name, { isSet: true }]));
+		}
+		record.update(rest);
+		if (!('hookSecret' in attributes) || hookSecret !== null) {
+			return record;
+		}
+		record.update({ hookSet: true });
+		let secret = 'rotated-secret-456';
+		let document = this.serialize(record);
+		document.data.attributes.hookSecret = secret;
+		document.data.attributes.hookUrl = `/api/v1/integrationhook?connection=${record.id}&secret=${secret}`;
+		return document;
+	});
+
+	server.delete('/integrationconnection/:id', (schema, request) => {
+		schema.integrationconnections.find(request.params.id).destroy();
+		return new Response(204);
 	});
 
 	server.get('/integrationconnector', (schema) => schema.integrationconnectors.all());
