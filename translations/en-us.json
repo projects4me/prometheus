@@ -1144,6 +1144,13 @@
       }
     },
     "app": {
+      "integration": {
+        "health": {
+          "status": { "active": "Active", "needs_attention": "Needs attention", "paused": "Paused", "disabled": "Disabled" },
+          "circuitOpen": "Circuit open",
+          "systemDisabled": "Disabled by the system after repeated failures"
+        }
+      },
       "afterSaveFailed": "The record is saved, but some of its details could not be saved.",
       "member": "Member since ",
       "profile": "Profile",
@@ -3052,6 +3059,8 @@
             },
             "modules": {
               "integrationdelivery": "Integration delivery",
+              "integrationconnection": "Integration connection",
+              "integrationconnector": "Integration connector",
               "project": "Project",
               "issue": "Issue",
               "wiki": "Wiki",
@@ -4323,6 +4332,7 @@
             "projects": "Projects and members",
             "environment": "Environment",
             "agents": "Agents",
+            "integrations": "Integrations",
             "runs": "Stuck runs",
             "settings": "Settings"
           },
@@ -4405,6 +4415,14 @@
                 "unavailable": "Mnemosyne is unavailable. Try again later."
               }
             }
+          },
+          "integrations": {
+            "title": "Connections",
+            "empty": "No integrations yet. Connect GitHub, Jira or email so workflows can work with them.",
+            "error": "Couldn't load the connections.",
+            "retry": "Try again",
+            "columns": { "name": "Name", "connector": "Connector", "status": "Status", "circuit": "Circuit", "failureStreak": "Failure streak", "modified": "Modified" },
+            "circuit": { "closed": "Closed", "open": "Open", "retry": "retry {when}" }
           },
           "agents": {
             "loadError": "These records could not be loaded.",

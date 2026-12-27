@@ -1,0 +1,16 @@
+/*
+  Integration::HealthBadge (app/components/integration/health-badge.hbs), under its root .integration-health-badge (aprom-5894).
+*/
+.integration-health-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--p4m-space-4);
+
+  .integration-health-badge__dot {
+    flex: none;
+    width: var(--p4m-space-8);
+    height: var(--p4m-space-8);
+    border-radius: var(--p4m-radius-round);
+    background: var(--p4m-color-danger);
+  }
+}

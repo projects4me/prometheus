@@ -22,13 +22,13 @@ export default class WorkspaceHeadComponent extends Component {
     @service acl;
 
     /**
-     * The tabs the user may open, in order (each tab follows the access of its route)
+     * The tabs the user may open, in order (each tab follows the access of its route and of its own ACL context)
      *
      * @property tabs
      * @type Object[]
      */
     get tabs() {
-        return WORKSPACE_TABS.filter((tab) => this.acl.hasRouteAccess(tab.route));
+        return WORKSPACE_TABS.filter((tab) => this.acl.hasRouteAccess(tab.route) && this.acl.checkAccess(tab.acl));
     }
 
     /**

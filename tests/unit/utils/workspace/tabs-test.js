@@ -11,6 +11,7 @@ module('Unit | Utility | workspace/tabs', function () {
         assert.strictEqual(workspaceTabFor('app.workspace.settings.projects'), 'projects');
         assert.strictEqual(workspaceTabFor('app.workspace.settings.environment'), 'environment');
         assert.strictEqual(workspaceTabFor('app.workspace.settings.agents'), 'agents');
+        assert.strictEqual(workspaceTabFor('app.workspace.settings.integrations'), 'integrations');
         assert.strictEqual(workspaceTabFor('app.workspace.settings.delete'), 'settings');
     });
 
