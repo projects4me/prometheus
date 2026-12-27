@@ -66,6 +66,7 @@ const MODULES = [
     'integrationconnection',
     'integrationconnector',
     'integrationdelivery',
+    'integrationinbox',
     'workspace',
     'workspacemember',
     'workspacemilestone'

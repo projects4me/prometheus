@@ -1,0 +1,30 @@
+{{#unless (or this.model.notFound this.model.failed)}}
+  <AppUi::Box @variant="primary" @listView={{true}} @noPadding={{true}} data-test-connection-deliveries>
+    <:header>{{t "views.app.integration.connection.deliveries.title"}}</:header>
+    <:top>
+      <AppUi::ListToolbar>
+        <:search>
+          <AppUi::Segmented @options={{this.filterOptions}} @value={{this.activeFilter}} @onChange={{this.changeFilter}} data-test-delivery-filter />
+        </:search>
+      </AppUi::ListToolbar>
+    </:top>
+    <:body>
+      {{#if this.list.error}}
+        <AppUi::EmptyState @icon="exclamation-triangle" @message={{t "views.app.integration.connection.deliveries.error"}} data-test-delivery-error-state>
+          <:action>
+            <AppUi::Button @variant="default" @size="sm" @onClick={{this.retry}} data-test-delivery-retry>{{t "views.app.integration.connection.deliveries.retry"}}</AppUi::Button>
+          </:action>
+        </AppUi::EmptyState>
+      {{else}}
+        <Integration::DeliveryLog @rows={{this.rows}} @isLoading={{and this.list.isLoading (not this.rows.length)}} @emptyMessage={{this.emptyMessage}} />
+      {{/if}}
+    </:body>
+    <:bottom>
+      {{#if (or (gt this.offset 0) this.list.hasNext)}}
+        <div class="workspace-overview__footer" data-test-delivery-pager>
+          <AppUi::Pager @offset={{this.offset}} @limit={{this.pageSize}} @hasMore={{this.list.hasNext}} @count={{this.rows.length}} @onPageChange={{this.changeOffset}} />
+        </div>
+      {{/if}}
+    </:bottom>
+  </AppUi::Box>
+{{/unless}}

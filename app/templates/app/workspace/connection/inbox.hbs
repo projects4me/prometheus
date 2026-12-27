@@ -1,0 +1,45 @@
+{{#unless (or this.model.notFound this.model.failed)}}
+  <AppUi::Box @variant="info" @listView={{true}} @noPadding={{true}} data-test-connection-inbox>
+    <:header>{{t "views.app.integration.connection.inbox.title"}}</:header>
+    <:top>
+      <AppUi::ListToolbar>
+        <:search>
+          <AppUi::Segmented @options={{this.filterOptions}} @value={{this.activeFilter}} @onChange={{this.changeFilter}} data-test-inbox-filter />
+        </:search>
+      </AppUi::ListToolbar>
+    </:top>
+    <:body>
+      {{#if this.list.error}}
+        <AppUi::EmptyState @icon="exclamation-triangle" @message={{t "views.app.integration.connection.inbox.error"}} data-test-inbox-error-state>
+          <:action>
+            <AppUi::Button @variant="default" @size="sm" @onClick={{this.retry}} data-test-inbox-retry>{{t "views.app.integration.connection.inbox.retry"}}</AppUi::Button>
+          </:action>
+        </AppUi::EmptyState>
+      {{else}}
+        <AppUi::DataTable @columns={{this.columns}} @rows={{this.list.items}} @isLoading={{and this.list.isLoading (not this.list.items.length)}} data-test-inbox-table>
+          <:cell as |row column|>
+            {{#if (eq column.key "eventType")}}
+              <code data-test-inbox-event>{{row.eventType}}</code>
+            {{else if (eq column.key "deliveryId")}}
+              <code class="integration-connection__inbox-id" data-test-inbox-delivery-id>{{row.deliveryId}}</code>
+            {{else if (eq column.key "status")}}
+              <AppUi::Tag @variant={{if (eq row.status "processed") "success" (if (eq row.status "received") "info" "default")}} data-test-inbox-status>{{t (concat "views.app.integration.connection.inbox.status." row.status)}}</AppUi::Tag>
+            {{else if (eq column.key "receivedAt")}}
+              {{#let (format-date-time date=row.receivedAt) (format-date-time date=row.receivedAt humanize=true) as |exact relative|}}<span title={{exact}} data-test-inbox-received>{{relative}}</span>{{/let}}
+            {{/if}}
+          </:cell>
+          <:empty>
+            <AppUi::EmptyState @message={{t "views.app.integration.connection.inbox.empty"}} data-test-inbox-empty />
+          </:empty>
+        </AppUi::DataTable>
+      {{/if}}
+    </:body>
+    <:bottom>
+      {{#if (or (gt this.offset 0) this.list.hasNext)}}
+        <div class="workspace-overview__footer" data-test-inbox-pager>
+          <AppUi::Pager @offset={{this.offset}} @limit={{this.pageSize}} @hasMore={{this.list.hasNext}} @count={{this.list.items.length}} @onPageChange={{this.changeOffset}} />
+        </div>
+      {{/if}}
+    </:bottom>
+  </AppUi::Box>
+{{/unless}}

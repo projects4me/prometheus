@@ -42,6 +42,25 @@ export default class WorkspaceConnectionController extends AppController {
      */
     @tracked busy = false;
 
+    /**
+     * The tab of the open route: overview, deliveries or inbox
+     *
+     * @property activeTab
+     * @type String
+     */
+    get activeTab() {
+        let name = this.router.currentRouteName ?? '';
+        return ['deliveries', 'inbox'].find((tab) => name.endsWith(`.connection.${tab}`)) ?? 'overview';
+    }
+
+    get canReadDeliveries() {
+        return this.acl.checkAccess('integrationdelivery.read');
+    }
+
+    get canReadInbox() {
+        return this.hasTriggers && this.acl.checkAccess('integrationinbox.read');
+    }
+
     get connection() {
         return this.model?.connection;
     }
@@ -86,6 +105,20 @@ export default class WorkspaceConnectionController extends AppController {
 
     get canReadUsers() {
         return this.acl.checkAccess('user.read');
+    }
+
+    /**
+     * Opens a tab: its child route, keeping the page's workspace and connection
+     *
+     * @method openTab
+     * @param {String} tab overview, deliveries or inbox
+     */
+    @action
+    openTab(tab) {
+        if (tab === this.activeTab) {
+            return;
+        }
+        this.router.transitionTo(`app.workspace.connection.${tab === 'overview' ? 'index' : tab}`, this.model.workspace.shortCode, this.connection.id);
     }
 
     reset() {

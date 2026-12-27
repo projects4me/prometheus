@@ -14,6 +14,15 @@ import Model, { attr } from '@ember-data/model';
  */
 export default class IntegrationdeliveryModel extends Model {
     /**
+     * The id of the connection the call went through
+     *
+     * @property connectionId
+     * @for Integrationdelivery
+     * @public
+     */
+    @attr('string') connectionId;
+
+    /**
      * The id of the workflow run step that made the call
      *
      * @property stepId
