@@ -215,6 +215,21 @@
       @info={{t (concat this.labelKey "Info")}}
       @data-field={{concat "workflownode.config." @field.name}}
     />
+  {{else if (eq this.type "operation")}}
+    <FormFields::FieldRelate
+      @label={{t this.labelKey}}
+      @options={{this.operationOptions}}
+      @selected={{this.selectedOperation}}
+      @onchange={{this.pickOption}}
+      @relateType="relate-simple"
+      @searchField="label"
+      @searchEnabled={{true}}
+      @disabled={{@locked}}
+      @required={{@field.required}}
+      @showFieldInfo={{true}}
+      @info={{t (concat this.labelKey "Info")}}
+      @data-field={{concat "workflownode.config." @field.name}}
+    />
   {{else if (eq this.type "eventType")}}
     <FormFields::FieldRelate
       @label={{t this.labelKey}}

@@ -7,6 +7,7 @@ import { action } from '@ember/object';
 import { service } from '@ember/service';
 import { ESCALATIONS, JOIN_MODES, LOOP_MODES, MIN_JOIN_COUNT, expressionOf, isDuration, recordFieldOptions } from 'prometheus/utils/workflow/node-config';
 import { findConnector } from 'prometheus/utils/workspace/integrations';
+import { inputNamesOf, operationOf, operationsOf } from 'prometheus/utils/workflow/connector-action';
 
 /**
  * The text-like setting types; they take expressions such as `{issue.subject}` inserted from the payload picker
@@ -207,6 +208,10 @@ export default class ConfigFieldComponent extends Component {
      * @public
      */
     get inputNames() {
+        if (this.args.field.label === 'operationInputs') {
+            let operation = operationOf(this.args.connections, this.args.connectors, this.args.config);
+            return operation ? inputNamesOf(operation) : Object.keys(this.args.value ?? {});
+        }
         let id = String(this.args.config?.workflowId ?? '');
         let callable = (this.args.callables ?? []).find(entry => entry.id === id);
         return callable ? callable.inputs : Object.keys(this.args.value ?? {});
@@ -256,6 +261,27 @@ export default class ConfigFieldComponent extends Component {
         let connection = (this.args.connections ?? []).find(entry => entry.name === this.args.config?.connection);
         let connector = connection ? findConnector(this.args.connectors ?? [], connection) : null;
         return (Array.isArray(connector?.triggers) ? connector.triggers : []).map(trigger => ({ label: trigger.eventType, value: trigger.eventType }));
+    }
+
+    /**
+     * The operations the picked connection's connector declares
+     *
+     * @property operationOptions
+     * @type Array
+     * @public
+     */
+    get operationOptions() {
+        return operationsOf(this.args.connections, this.args.connectors, this.args.config?.connection)
+            .map(operation => ({ label: operation.name, value: operation.name }));
+    }
+
+    /**
+     * @property selectedOperation
+     * @type Object
+     * @public
+     */
+    get selectedOperation() {
+        return this.stored(this.operationOptions);
     }
 
     /**

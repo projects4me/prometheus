@@ -106,6 +106,7 @@ const KINDS = {
         create_wiki: NEXT,
         notify: NEXT,
         call_tool: NEXT,
+        connector_action: ['done'],
         end: []
     }
 };
@@ -119,7 +120,8 @@ const KINDS = {
  * @public
  */
 export const INTEGRATION_KINDS = {
-    trigger: ['inbound_webhook']
+    trigger: ['inbound_webhook'],
+    action: ['connector_action']
 };
 
 /**
@@ -170,24 +172,39 @@ export function hasKind(category, kind) {
 }
 
 /**
- * The output ports of a node of this kind with this config: the switch cases first, then the fixed ports
+ * The output ports of a node of this kind with this config: the switch cases first, then the fixed ports, then
+ * the business outcomes of a connector action's operation
  *
  * @method portsOf
  * @param {String} category
  * @param {String} kind
  * @param {Object} config
+ * @param {Array} outcomes the business outcomes of the operation a connector action calls
  * @return {Array}
  * @public
  */
-export function portsOf(category, kind, config = {}) {
+export function portsOf(category, kind, config = {}, outcomes = []) {
     let cases = Array.isArray(config?.cases) ? config.cases : [];
     let caseKeys = cases.map(entry => entry?.key).filter(key => typeof key === 'string' && key !== '');
-    let ports = [...caseKeys, ...(KINDS[category]?.[kind] ?? [])];
+    let ports = [...caseKeys, ...(KINDS[category]?.[kind] ?? []), ...(hasOutcomePorts(category, kind) ? outcomes : [])];
     let conditional = CONDITIONAL_PORTS[`${category}.${kind}`];
     if (conditional && isSetting(config?.[conditional.setting]) && matchesRequired(conditional.requires, config)) {
         ports.push(conditional.port);
     }
     return [...new Set(ports)];
+}
+
+/**
+ * Whether the kind has a port per business outcome of the operation it calls (the connector action)
+ *
+ * @method hasOutcomePorts
+ * @param {String} category
+ * @param {String} kind
+ * @return {Boolean}
+ * @public
+ */
+export function hasOutcomePorts(category, kind) {
+    return category === 'action' && kind === 'connector_action';
 }
 
 /**

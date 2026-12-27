@@ -13,12 +13,14 @@ import {
     isErrorPort,
     portLabelKey,
     portsOf,
+    hasOutcomePorts,
     sortOptionalPorts,
     supportsCompensation,
     supportsErrorPorts
 } from 'prometheus/utils/workflow/node-catalog';
 import { fillAgentDefaults, modelChoice } from 'prometheus/utils/workflow/agent-defaults';
 import { service } from '@ember/service';
+import { operationOf, operationsOf, outcomesOf } from 'prometheus/utils/workflow/connector-action';
 
 /**
  * The form of one workflow step: its name and the settings of its kind, edited as a draft and applied to the step
@@ -36,7 +38,7 @@ import { service } from '@ember/service';
  * @argument {Array} connections the workspace's Integrationconnection records
  * @argument {Array} connectors the Integrationconnector records
  * @argument {Boolean} locked whether the steps can't be changed
- * @argument {Function} onApply called with (node, name, config, optionalPorts); returns the port that refuses the apply, if any
+ * @argument {Function} onApply called with (node, name, config, optionalPorts, outcomes); returns the port that refuses the apply, if any
  * @argument {Function} onRemove called with (node)
  */
 export default class StepFormComponent extends Component {
@@ -218,7 +220,29 @@ export default class StepFormComponent extends Component {
      */
     get ports() {
         let { category, kind } = this.args.node ?? {};
-        return portsOf(category, kind, buildConfig(category, kind, this.config));
+        return portsOf(category, kind, buildConfig(category, kind, this.config), this.outcomes);
+    }
+
+    /**
+     * The business outcomes of the operation the draft calls, one port each. An operation the catalog can't show
+     * (a connection or connector that can't be read) keeps the outcomes the step has.
+     *
+     * @property outcomes
+     * @type Array
+     * @public
+     */
+    get outcomes() {
+        let { category, kind } = this.args.node ?? {};
+        if (!hasOutcomePorts(category, kind)) {
+            return [];
+        }
+        let operation = operationOf(this.args.connections, this.args.connectors, this.config);
+        if (operation) {
+            return outcomesOf(operation);
+        }
+        // a readable connector without the operation (none picked, or gone) has no outcomes
+        let readable = operationsOf(this.args.connections, this.args.connectors, this.config.connection).length > 0;
+        return readable ? [] : this.args.node.outcomes ?? [];
     }
 
     /**
@@ -245,6 +269,14 @@ export default class StepFormComponent extends Component {
         }
         if (name === 'connection' && this.args.node?.kind === 'inbound_webhook' && value !== this.config.connection) {
             config.eventType = '';
+        }
+        if (this.args.node?.kind === 'connector_action') {
+            if (name === 'connection' && value !== this.config.connection) {
+                config.operation = '';
+            }
+            if ((name === 'connection' || name === 'operation') && value !== this.config[name]) {
+                config.inputs = {};
+            }
         }
         if (name === 'agentId' && this.args.node?.kind === 'run_agent') {
             config = fillAgentDefaults(config, this.agentOf(this.config.agentId), this.agentOf(value));
@@ -386,7 +418,7 @@ export default class StepFormComponent extends Component {
             return;
         }
         let ports = this.optionalPorts.filter(port => (node.optionalPorts ?? []).includes(port) || (isErrorPort(port) ? this.hasErrorPorts : this.canUndo));
-        let refused = this.args.onApply(node, this.name.trim(), buildConfig(node.category, node.kind, this.config), ports);
+        let refused = this.args.onApply(node, this.name.trim(), buildConfig(node.category, node.kind, this.config), ports, this.outcomes);
         let conditional = conditionalPort(node.category, node.kind);
         let message = refused ? this.intl.t('views.app.workflow.config.removeEdgeFirst', { port: this.portLabel(refused) }) : '';
         if (!refused) {
