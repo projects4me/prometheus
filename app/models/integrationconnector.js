@@ -73,16 +73,6 @@ export default class IntegrationconnectorModel extends Model {
     @attr() requiredScopes;
 
     /**
-     * The operations the connector offers, `{ name, ... }`
-     *
-     * @property operations
-     * @type Object[]
-     * @for Integrationconnector
-     * @public
-     */
-    @attr() operations;
-
-    /**
      * The inbound triggers, `{ eventType, payloadSchema }`; none means the connection has no webhook
      *
      * @property triggers
