@@ -158,6 +158,16 @@ export default class IntegrationconnectionModel extends Model {
     @attr() limits;
 
     /**
+     * The limits this connection may override, from the resource meta: key to the value in effect, or
+     * `{ value, source, unit, default, maximum }`
+     *
+     * @property effectiveLimits
+     * @for Integrationconnection
+     * @public
+     */
+    @attr() effectiveLimits;
+
+    /**
      * @property ownerId
      * @for Integrationconnection
      * @public

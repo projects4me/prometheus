@@ -64,6 +64,19 @@ export function register(server) {
 		if (attributes.status === 'active' && record.status === 'disabled' && !record.testPassed) {
 			return new Response(422, {}, { status: 'ERROR', messages: ['REENABLE_NEEDS_TEST: run a passing test before you activate this connection again.'] });
 		}
+		if (attributes.limits) {
+			// like Gaia: a limit above its maximum is a 422, and the effective values follow the overrides
+			let effective = record.effectiveLimits ?? {};
+			for (let [key, value] of Object.entries(attributes.limits)) {
+				if (effective[key]?.maximum !== undefined && Number(value) > effective[key].maximum) {
+					return new Response(422, {}, { status: 'ERROR', messages: [`${key} must be at most ${effective[key].maximum}.`] });
+				}
+			}
+			attributes.effectiveLimits = Object.fromEntries(Object.entries(effective).map(([key, entry]) => {
+				let own = attributes.limits[key];
+				return [key, { ...entry, value: own ?? entry.default, source: own === undefined ? 'system' : 'connection' }];
+			}));
+		}
 		let { hookSecret, ...rest } = attributes;
 		if (attributes.status === 'active') {
 			rest = { ...rest, failureStreak: 0, circuitState: 'closed', circuitRetryAt: null, disabledReason: null, disabledAt: null };

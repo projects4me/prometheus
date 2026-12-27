@@ -1181,6 +1181,15 @@
         },
         "connection": {
           "tabs": { "overview": "Overview", "deliveries": "Deliveries", "inbox": "Inbox" },
+          "limits": {
+            "title": "Limits",
+            "info": "Empty inherits the value of the layer above. A value here overrides it for this connection only.",
+            "inherited": "Inherited",
+            "reset": "Reset to inherited",
+            "saved": "The limits have been saved",
+            "saveFailed": "The limits could not be saved. Please try again.",
+            "layer": { "system": "System", "workspace": "Workspace", "connection": "This connection", "workflow": "Workflow" }
+          },
           "deliveries": {
             "title": "Deliveries",
             "filters": { "all": "All", "failed": "Failed", "ok": "OK" },
@@ -3037,6 +3046,7 @@
           "default": "Default",
           "maximum": "Maximum",
           "effective": "In effect",
+          "source": "Set by",
           "unit": "Unit",
           "placeholder": "Default",
           "info": "Empty uses the default. Can be overridden by: {layers}.",

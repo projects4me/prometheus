@@ -1,0 +1,25 @@
+{{#if this.rows.length}}
+  <AppUi::Box @variant="info" data-test-connection-limits>
+    <:header>{{t "views.app.integration.connection.limits.title"}}</:header>
+    <:body>
+      <div class="settings-limits">
+        {{#each this.general as |message|}}
+          <AppUi::Callout @variant="danger" data-test-limits-error>{{message}}</AppUi::Callout>
+        {{/each}}
+        {{#each this.rows as |row|}}
+          <Settings::LimitRow @row={{row}} @onInput={{this.setValue}} @readonly={{or this.saving (not @canEdit)}}>
+            {{#if (and @canEdit (not this.saving) row.value)}}
+              <AppUi::Button @variant="default" @onClick={{fn this.reset row.name}} data-btn={{concat "reset-limit-" row.name}}>{{t "views.app.integration.connection.limits.reset"}}</AppUi::Button>
+            {{/if}}
+          </Settings::LimitRow>
+        {{/each}}
+        {{#if @canEdit}}
+          <div class="settings-limits__footer">
+            <AppUi::Button @variant="default" @onClick={{this.cancel}} data-btn="cancel-connection-limits">{{t "global.form.cancel"}}</AppUi::Button>
+            <AppUi::Button @variant="primary" @onClick={{this.save}} disabled={{not this.canSave}} data-btn="save-connection-limits">{{t "global.form.save"}}</AppUi::Button>
+          </div>
+        {{/if}}
+      </div>
+    </:body>
+  </AppUi::Box>
+{{/if}}

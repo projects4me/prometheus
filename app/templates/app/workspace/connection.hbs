@@ -48,6 +48,7 @@
         {{#if this.hasTriggers}}
           <Integration::ConnectionWebhook @connection={{this.connection}} @connector={{this.model.connector}} @canRotate={{this.canUpdate}} />
         {{/if}}
+        <Integration::ConnectionLimits @connection={{this.connection}} @canEdit={{this.canUpdate}} />
       </div>
       <div class="integration-connection__side">
         <Integration::ConnectionHealth @connection={{this.connection}} @circuit={{this.circuit}} />

@@ -1,0 +1,26 @@
+<div class="settings-limits__row" data-limit-row={{@row.name}} ...attributes>
+  <FormFields::FieldText
+    @label={{@row.label}}
+    @info={{@row.info}}
+    @placeholder={{@row.placeholder}}
+    @value={{@row.value}}
+    @data-field={{concat "limit." @row.name}}
+    @message={{@row.error}}
+    @validated={{true}}
+    @readonly={{@readonly}}
+    {{on "input" (fn @onInput @row.name)}}
+  />
+  <dl class="settings-limits__facts">
+    <dt>{{t "views.app.settings.limits.effective"}}</dt>
+    <dd data-limit-effective>{{@row.effective}} {{@row.unit}}</dd>
+    {{#if @row.source}}
+      <dt>{{t "views.app.settings.limits.source"}}</dt>
+      <dd data-limit-source>{{@row.source}}</dd>
+    {{/if}}
+    <dt>{{t "views.app.settings.limits.default"}}</dt>
+    <dd data-limit-default>{{@row.default}} {{@row.unit}}</dd>
+    <dt>{{t "views.app.settings.limits.maximum"}}</dt>
+    <dd data-limit-maximum>{{@row.maximum}} {{@row.unit}}</dd>
+  </dl>
+  {{yield}}
+</div>
