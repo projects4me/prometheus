@@ -6,8 +6,9 @@ ENV API_HOST_PRODUCTION='http://qaapi.projects4.me'
 
 WORKDIR /prometheus
 
-COPY package.json /prometheus/
-RUN npm install --no-audit --no-fund
+# Install exactly the locked versions, as CI does: npm install would resolve the newest ones on every build.
+COPY package.json package-lock.json /prometheus/
+RUN npm ci --no-audit --no-fund
 
 COPY . /prometheus
 RUN npx ember build -prod \
