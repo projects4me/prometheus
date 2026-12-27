@@ -52,6 +52,15 @@ export function buildTimeline(steps) {
 }
 
 /**
+ * The statuses of a run that is still moving
+ *
+ * @property OPEN_STATUSES
+ * @type Array
+ * @public
+ */
+export const OPEN_STATUSES = ['queued', 'running', 'waiting', 'compensating'];
+
+/**
  * Whether a run is still moving, so its steps view keeps reloading
  *
  * @method isOpenStatus
@@ -60,7 +69,7 @@ export function buildTimeline(steps) {
  * @public
  */
 export function isOpenStatus(status) {
-    return ['queued', 'running', 'waiting', 'compensating'].includes(status);
+    return OPEN_STATUSES.includes(status);
 }
 
 export const STATUS_VARIANTS = {

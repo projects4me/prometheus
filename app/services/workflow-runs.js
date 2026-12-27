@@ -4,6 +4,7 @@
 
 import Service, { service } from '@ember/service';
 import { normalizeSteps } from 'prometheus/utils/workflow/run-trace';
+import { OPEN_STATUSES } from 'prometheus/utils/workflow/run-timeline';
 
 /**
  * The run history of a workflow and its test runs, read and written through the store
@@ -76,6 +77,24 @@ export default class WorkflowRunsService extends Service {
         }
         let hasMore = result.meta?.links ? Boolean(result.meta.links.next) : runs.length >= limit;
         return { runs, hasMore, workflows };
+    }
+
+    /**
+     * The runs a record triggered that are still active (queued, running, waiting or compensating)
+     *
+     * @method loadActiveRuns
+     * @param {String} entityType e.g. 'Issue'
+     * @param {String|Number} entityId
+     * @return {Promise} resolves to an array of `{ id, workflowId }`
+     * @public
+     */
+    async loadActiveRuns(entityType, entityId) {
+        let statuses = OPEN_STATUSES.map(status => `'${status}'`).join(',');
+        let result = await this.store.query('workflowrun', {
+            query: `((Workflowrun.entityType : ${entityType}) AND (Workflowrun.entityId : ${entityId}) AND (Workflowrun.status CONTAINS ${statuses}))`,
+            limit: -1
+        });
+        return result.slice().filter(run => !run.test).map(run => ({ id: String(run.id), workflowId: run.workflowId ? String(run.workflowId) : null }));
     }
 
     /**

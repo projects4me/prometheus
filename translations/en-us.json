@@ -2149,7 +2149,11 @@
             "moreFailed": "Couldn't load more runs.",
             "showMore": "Show more",
             "runningFor": "Running for {duration}",
-            "unknownWorkflow": "Unknown workflow"
+            "unknownWorkflow": "Unknown workflow",
+            "runningTag": {
+              "one": "Automation running",
+              "many": "{count} automations running"
+            }
           },
           "linkedIssues": {
             "blockedBy": "Blocked by",
