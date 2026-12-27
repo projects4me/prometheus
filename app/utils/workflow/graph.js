@@ -3,7 +3,7 @@
  */
 
 import { tracked } from '@glimmer/tracking';
-import { allowsFanOut, conditionalPort, hasInput, isOptionalPort, portsOf, sortOptionalPorts } from './node-catalog';
+import { allowsFanOut, conditionalPort, hasInput, hasOutcomePorts, isOptionalPort, portsOf, sortOptionalPorts } from './node-catalog';
 
 let nextKey = 0;
 
@@ -24,6 +24,21 @@ export function parseConfig(text) {
         return config && typeof config === 'object' && !Array.isArray(config) ? config : {};
     } catch (e) {
         return {};
+    }
+}
+
+/**
+ * Notes the port of a saved edge as a business outcome of a connector action when it is none of the step's other
+ * ports, so the graph draws it before the catalog is consulted
+ *
+ * @method keepOutcome
+ * @param {GraphNode} node
+ * @param {String} port
+ * @private
+ */
+function keepOutcome(node, port) {
+    if (node && hasOutcomePorts(node.category, node.kind) && !node.ports.includes(port)) {
+        node.outcomes = [...node.outcomes, port];
     }
 }
 
@@ -103,6 +118,16 @@ export class GraphNode {
     @tracked optionalPorts = [];
 
     /**
+     * The business outcomes of the operation a connector action calls, one port each; the catalog gives them
+     * when the step is applied, the saved edges when the graph loads
+     *
+     * @property outcomes
+     * @type Array
+     * @public
+     */
+    @tracked outcomes = [];
+
+    /**
      * The messages of the last save that failed, empty when it saved
      *
      * @property errors
@@ -123,7 +148,7 @@ export class GraphNode {
      * @public
      */
     get ports() {
-        let base = portsOf(this.category, this.kind, this.config);
+        let base = portsOf(this.category, this.kind, this.config, this.outcomes);
         return [...base, ...sortOptionalPorts(this.optionalPorts).filter(port => !base.includes(port))];
     }
 
@@ -270,6 +295,7 @@ export default class WorkflowGraph {
             if (node && isOptionalPort(record.fromPort) && !node.optionalPorts.includes(record.fromPort)) {
                 node.optionalPorts = [...node.optionalPorts, record.fromPort];
             }
+            keepOutcome(node, record.fromPort);
         });
         graph.edges = edgeRecords
             .filter(record => byId.has(String(record.fromNodeId)) && byId.has(String(record.toNodeId)))
@@ -309,6 +335,7 @@ export default class WorkflowGraph {
                 from: byId.get(String(edge.fromNodeId)),
                 to: byId.get(String(edge.toNodeId))
             }));
+        graph.edges.forEach(edge => keepOutcome(edge.from, edge.port));
         return graph;
     }
 
@@ -350,11 +377,13 @@ export default class WorkflowGraph {
      * @param {String} name
      * @param {Object} config
      * @param {Array} optionalPorts the error and compensate ports the step keeps
+     * @param {Array} outcomes the business outcomes of the operation a connector action calls
      * @public
      */
-    updateNode(node, name, config, optionalPorts = node.optionalPorts) {
+    updateNode(node, name, config, optionalPorts = node.optionalPorts, outcomes = node.outcomes) {
         node.name = name ?? '';
         node.config = config ?? {};
+        node.outcomes = outcomes;
         node.optionalPorts = sortOptionalPorts(optionalPorts);
         node.errors = [];
         let ports = node.ports;

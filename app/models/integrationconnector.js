@@ -91,4 +91,14 @@ export default class IntegrationconnectorModel extends Model {
      * @public
      */
     @attr() triggers;
+
+    /**
+     * The operations the connector offers a workflow step, as [{ name, sideEffectClass, inputSchema, outputSchema,
+     * businessOutcomes, idempotent }]
+     *
+     * @property operations
+     * @for Integrationconnector
+     * @public
+     */
+    @attr() operations;
 }

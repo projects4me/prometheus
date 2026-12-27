@@ -2,7 +2,7 @@
   <h4 class="workflow-run-step__title">
     <button type="button" class="workflow-run-step__toggle" aria-expanded={{if this.isOpen "true" "false"}} data-step-toggle {{on "click" this.toggle}}>
       <AppUi::Icon @name={{if this.isOpen "caret-down" "caret-right"}} />
-      {{@step.sequence}}. {{t (kind-label @step.kind)}}
+      {{@step.sequence}}. {{t (kind-label @step.kind)}}{{#if this.connectorLabel}} <small data-step-connector>{{this.connectorLabel}}</small>{{/if}}
     </button>
     <small data-step-status>{{@step.status}}</small>
     {{#if @step.port}}<small data-step-port>&rarr; {{@step.port}}</small>{{/if}}

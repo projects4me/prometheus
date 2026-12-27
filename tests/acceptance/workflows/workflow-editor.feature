@@ -558,3 +558,42 @@ Feature: Workflows | edit the flow of a workflow
     And The Draft workflow Triage starts with an issue.created trigger
     When User opens app/workflow/1
     Then The palette has no Integrations group
+
+  Scenario: An integration flow adds a connector action, wires its outcome ports and saves
+
+    Given There is no pre-existing data
+    And default scenario is loaded
+    And User_1 is logged in
+    And The integration_flow workflow Sync has a connection Main of the GitHub connector
+    When User opens app/workflow/1
+    Then The palette has the connector_action step in the Integrations group
+    When User adds a connector_action step from the palette
+    And User picks Main as the connection
+    And User picks issue.create as the operation
+    Then The step shows the outputs done, created, duplicate
+    When User applies the step
+    And User adds a end step from the palette
+    And User connects the created port of the connector_action step to the end step
+    And User saves the workflow
+    Then The connector_action step of workflow 1 has the config {"connection":"Main","operation":"issue.create"}
+    And The workflow 1 has the connections connector_action created end
+
+  Scenario: Changing the operation removes the outcome ports it no longer has
+
+    Given There is no pre-existing data
+    And default scenario is loaded
+    And User_1 is logged in
+    And The integration_flow workflow Sync has a connection Main of the GitHub connector
+    When User opens app/workflow/1
+    And User adds a connector_action step from the palette
+    And User picks Main as the connection
+    And User picks issue.create as the operation
+    And User applies the step
+    And User adds a end step from the palette
+    And User connects the duplicate port of the connector_action step to the end step
+    And User selects the connector_action step
+    And User picks issue.get as the operation
+    Then The step shows the outputs done
+    When User applies the step
+    And User saves the workflow
+    Then The workflow 1 has no connections
