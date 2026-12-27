@@ -68,3 +68,5 @@ The visual baseline in [`../baseline/`](../baseline/README.md) stays. Images her
 | [Workflows](ws/workflows.md) | `app.workflow.index` | restyle | [desktop](ws/img/workflows-desktop.png) · [phone](ws/img/workflows-phone.png) |
 | [Workflow editor](ws/workflow.md) | `app.workflow.page` | layout change | [desktop](ws/img/workflow-desktop.png) · [phone](ws/img/workflow-phone.png) |
 | [Workflow run](ws/workflow-run.md) | **NEW route** | new screen (from existing parts) | [desktop](ws/img/workflow-run-desktop.png) · [phone](ws/img/workflow-run-phone.png) |
+| [Integrations](ws/integrations.md) | **NEW route** `app.workspace.settings.integrations` | new screen (from existing parts) | none yet |
+| [Integration connection](ws/integration-connection.md) | **NEW route** `app.workspace.connection` | new screen (from existing parts) | none yet |
