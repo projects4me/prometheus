@@ -22,6 +22,7 @@
  * - `inputMap`: name => expression for the inputs the called workflow declares, kept as an object;
  * - `workflow`: the id of the workflow a step runs;
  * - `connection`: the name of a connection of the workflow's workspace, as Gaia stores it;
+ * - `operation`: an operation the connection's connector declares;
  * - `eventType`: an event type the connection's connector declares as a trigger;
  * - `loopMode`: how a loop runs its items, one of LOOP_MODES;
  * - `conditions`: a list of { field, operator, value };
@@ -210,7 +211,12 @@ const FIELDS = {
         ],
         create_wiki: [field('title', 'text', true), field('body', 'longText'), field('ownerId', 'user')],
         notify: [field('userId', 'user', true), field('message', 'longText', true)],
-        call_tool: [field('toolId', 'text', true)]
+        call_tool: [field('toolId', 'text', true)],
+        connector_action: [
+            field('connection', 'connection', true),
+            field('operation', 'operation', true),
+            field('inputs', 'inputMap', false, 'operationInputs')
+        ]
     }
 };
 

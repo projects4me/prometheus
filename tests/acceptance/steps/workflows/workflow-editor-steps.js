@@ -145,6 +145,13 @@ export const when = function () {
             }
         },
         {
+            "User selects the $kind step": (assert) => async function (kind) {
+                await triggerEvent(`${NODE(kind)} [data-node-header]`, 'pointerdown', { button: 0, clientX: 0, clientY: 0 });
+                await triggerEvent('[data-canvas-viewport]', 'pointerup', { button: 0, clientX: 0, clientY: 0 });
+                assert.ok(true, `User selects the ${kind} step`);
+            }
+        },
+        {
             "User selects the connection from the $port port": (assert) => async function (port) {
                 await click(`[data-edge-port="${port}"]`);
                 assert.ok(true, 'User selects the connection');
@@ -316,9 +323,15 @@ export const then = function () {
             }
         },
         {
+            "The palette has the $kind step in the Integrations group": (assert) => async function (kind) {
+                assert.dom(`[data-palette-category="integrations"] [data-palette-kind="${kind}"]`).exists();
+            }
+        },
+        {
             "The palette has no Integrations group": (assert) => async function () {
                 assert.dom('[data-palette-category="integrations"]').doesNotExist();
                 assert.dom('[data-palette-kind="inbound_webhook"]').doesNotExist();
+                assert.dom('[data-palette-kind="connector_action"]').doesNotExist();
             }
         },
         {

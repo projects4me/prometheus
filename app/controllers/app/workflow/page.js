@@ -614,17 +614,18 @@ export default class AppWorkflowPageController extends Controller {
      * @param {String} name
      * @param {Object} config
      * @param {Array} optionalPorts the error and compensate ports the step keeps
+     * @param {Array} outcomes the business outcomes of the operation a connector action calls
      * @return {String} the port that still has an edge though its setting is cleared, which refuses the apply
      * @public
      */
-    @action applyNode(node, name, config, optionalPorts) {
+    @action applyNode(node, name, config, optionalPorts, outcomes) {
         this.dryRun.clear();
         if (this.isGraphLocked) {
             return undefined;
         }
         let refused = this.model.graph.refusedPort(node, config, optionalPorts);
         if (!refused) {
-            this.model.graph.updateNode(node, name, config, optionalPorts);
+            this.model.graph.updateNode(node, name, config, optionalPorts, outcomes);
         }
         return refused;
     }

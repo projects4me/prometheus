@@ -28,6 +28,21 @@ export default class WorkflowRunStepComponent extends Component {
     @service acl;
 
     /**
+     * What a connector action step called, as `connection · operation`: the operation the step recorded when it
+     * called, the connection when the step's inputs name it
+     *
+     * @property connectorLabel
+     * @type String
+     */
+    get connectorLabel() {
+        let { kind, inputs, outputs } = this.args.step ?? {};
+        if (kind !== 'connector_action') {
+            return '';
+        }
+        return [inputs?.connection, outputs?.connector?.operation ?? inputs?.operation].filter(Boolean).join(' · ');
+    }
+
+    /**
      * Whether the user picked the open state; null follows the default (open for a failed step)
      *
      * @property picked
