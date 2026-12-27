@@ -32,6 +32,9 @@
             {{t (concat "views.app.issue.lists.priority." this.issue.priority)}}
           </span>
           <Issue::BlockedByLabel @issue={{this.issue}} @refreshKey={{this.linksVersion}} />
+          <AccessControl @aclContext="workflowrun.read">
+            <Issue::AutomationRunningTag @runs={{@activeRuns}} />
+          </AccessControl>
         {{/unless}}
       </:meta>
       <:actions>

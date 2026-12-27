@@ -61,13 +61,22 @@ module("Unit | Controller | app/project/issue/page workflow runs", function (hoo
       configurable: true,
     });
     Object.defineProperty(controller, "acl", {
-      value: { hasRouteAccess: (name) => canOpenWorkflow && name === "app.workflow.page" },
+      value: { hasRouteAccess: (name) => canOpenWorkflow && name === "app.workflow.page", checkAccess: () => true },
+      configurable: true,
+    });
+    let activeReads = [];
+    Object.defineProperty(controller, "workflowRuns", {
+      value: {
+        loadActiveRuns(type, id) {
+          return new Promise((resolve) => activeReads.push({ type, id, resolve }));
+        },
+      },
       configurable: true,
     });
     controller.issue = issue;
     controller.activities = {};
     controller.registerHermesIntents("p1");
-    return { controller, issue, queries, transitions, runReads };
+    return { controller, issue, queries, transitions, runReads, activeReads };
   }
 
   function finished(runId, meta) {
@@ -192,5 +201,57 @@ module("Unit | Controller | app/project/issue/page workflow runs", function (hoo
     socket.simulateConnect();
     await tick();
     assert.strictEqual(queries.length, 1, "no read once the page left the issue");
+  });
+
+  function started(runId, meta) {
+    return { ...finished(runId, meta), eventName: "workflow.run.started" };
+  }
+
+  test("the active runs of the issue are read on load and again after a reconnect", async function (assert) {
+    let { controller, activeReads } = setup(this.owner);
+    assert.deepEqual([activeReads[0].type, activeReads[0].id], ["Issue", "i1"], "read for the open issue");
+    activeReads[0].resolve([{ id: "r1", workflowId: "w1" }]);
+    await tick();
+    assert.deepEqual(controller.activeRuns, [{ id: "r1", workflowId: "w1" }]);
+    let socket = this.owner.lookup("service:hermes").socket;
+    socket.connected = false;
+    socket.simulateConnect();
+    await tick();
+    assert.strictEqual(activeReads.length, 2, "read again after the reconnect");
+    activeReads[1].resolve([]);
+    await tick();
+    assert.deepEqual(controller.activeRuns, [], "a run that ended meanwhile is gone");
+  });
+
+  test("a started run on the open issue is added and its finish removes it", async function (assert) {
+    let { controller, activeReads } = setup(this.owner);
+    activeReads[0].resolve([]);
+    await tick();
+    emitDomainEvent(this.owner, started("r1", { workflowId: "w1", status: "running", entityType: "issue", entityId: "i1" }));
+    emitDomainEvent(this.owner, started("r1", { workflowId: "w1", status: "running", entityType: "issue", entityId: "i1" }));
+    emitDomainEvent(this.owner, started("r2", { workflowId: "w1", status: "running", entityType: "issue", entityId: "i2" }));
+    await tick();
+    assert.deepEqual(controller.activeRuns, [{ id: "r1", workflowId: "w1" }], "once, and not another issue's run");
+    emitDomainEvent(this.owner, finished("r1", { workflowId: "w1", status: "completed", entityType: "issue", entityId: "i1" }));
+    await tick();
+    assert.deepEqual(controller.activeRuns, []);
+  });
+
+  test("a run that finished while the read was in flight is not listed", async function (assert) {
+    let { controller, activeReads } = setup(this.owner);
+    emitDomainEvent(this.owner, finished("r1", { workflowId: "w1", status: "completed", entityType: "issue", entityId: "i1" }));
+    await tick();
+    activeReads[0].resolve([{ id: "r1", workflowId: "w1" }]);
+    await tick();
+    assert.deepEqual(controller.activeRuns, []);
+  });
+
+  test("a test run does not show the tag", async function (assert) {
+    let { controller, activeReads } = setup(this.owner);
+    activeReads[0].resolve([]);
+    await tick();
+    emitDomainEvent(this.owner, started("r1", { workflowId: "w1", status: "running", test: true, entityType: "issue", entityId: "i1" }));
+    await tick();
+    assert.deepEqual(controller.activeRuns, []);
   });
 });

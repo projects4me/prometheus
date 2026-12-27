@@ -1,0 +1,14 @@
+{{#if this.runs.length}}
+  <span class="automation-running-tag" data-test-automation-running>
+    <AppUi::Tag @variant="primary" class="automation-running-tag__tag">
+      <AppUi::Icon @name="spinner" @spin={{true}} />
+      {{#if this.single}}
+        <LinkTo @route="app.workflow.run" @models={{array this.single.workflowId this.single.id}} data-test-automation-running-link>{{t "views.app.issue.detail.automationRuns.runningTag.one"}}</LinkTo>
+      {{else if this.one}}
+        <span data-test-automation-running-link>{{t "views.app.issue.detail.automationRuns.runningTag.one"}}</span>
+      {{else}}
+        <button type="button" class="automation-running-tag__link" {{on "click" this.showBox}} data-test-automation-running-link>{{t "views.app.issue.detail.automationRuns.runningTag.many" count=this.runs.length}}</button>
+      {{/if}}
+    </AppUi::Tag>
+  </span>
+{{/if}}
