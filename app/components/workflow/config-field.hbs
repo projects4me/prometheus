@@ -190,7 +190,37 @@
       @label={{t this.labelKey}}
       @options={{this.callableOptions}}
       @selected={{this.selectedCallable}}
-      @onchange={{this.pickCallable}}
+      @onchange={{this.pickOption}}
+      @relateType="relate-simple"
+      @searchField="label"
+      @searchEnabled={{true}}
+      @disabled={{@locked}}
+      @required={{@field.required}}
+      @showFieldInfo={{true}}
+      @info={{t (concat this.labelKey "Info")}}
+      @data-field={{concat "workflownode.config." @field.name}}
+    />
+  {{else if (eq this.type "connection")}}
+    <FormFields::FieldRelate
+      @label={{t this.labelKey}}
+      @options={{this.connectionOptions}}
+      @selected={{this.selectedConnection}}
+      @onchange={{this.pickOption}}
+      @relateType="relate-simple"
+      @searchField="label"
+      @searchEnabled={{true}}
+      @disabled={{@locked}}
+      @required={{@field.required}}
+      @showFieldInfo={{true}}
+      @info={{t (concat this.labelKey "Info")}}
+      @data-field={{concat "workflownode.config." @field.name}}
+    />
+  {{else if (eq this.type "eventType")}}
+    <FormFields::FieldRelate
+      @label={{t this.labelKey}}
+      @options={{this.eventTypeOptions}}
+      @selected={{this.selectedEventType}}
+      @onchange={{this.pickOption}}
       @relateType="relate-simple"
       @searchField="label"
       @searchEnabled={{true}}

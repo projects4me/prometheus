@@ -3760,7 +3760,8 @@
           "flow": "Flow",
           "actor": "Actors",
           "timer": "Timer",
-          "action": "Actions"
+          "action": "Actions",
+          "integrations": "Integrations"
         },
         "kinds": {
           "issue_created": "Issue created",
@@ -3774,6 +3775,7 @@
           "milestone_completed": "Milestone completed",
           "schedule": "Schedule",
           "called": "Called by a workflow",
+          "inbound_webhook": "Inbound webhook",
           "filter": "Filter",
           "switch": "Switch",
           "parallel_split": "Parallel split",
@@ -4165,6 +4167,10 @@
           "namesInvalid": "Use letters, digits and _, each name once",
           "workflowId": "Workflow",
           "workflowIdInfo": "The workflow to run. It must start with Called by a workflow and be active; the run uses its version active when this run started.",
+          "connection": "Connection",
+          "connectionInfo": "The connection of this workspace that receives the webhook.",
+          "eventType": "Event type",
+          "eventTypeInfo": "The event of the connection's connector that starts the workflow.",
           "workflowGone": "Workflow {id} (not available)",
           "subProcessInputs": "Inputs",
           "subProcessInputsInfo": "What the called workflow gets. Use expressions such as '{issue.id}'.",

@@ -32,4 +32,13 @@ export default class IntegrationconnectorModel extends Model {
      * @public
      */
     @attr('string') version;
+
+    /**
+     * The events the connector can start a workflow with, as [{ eventType, payloadSchema }]
+     *
+     * @property triggers
+     * @for Integrationconnector
+     * @public
+     */
+    @attr() triggers;
 }

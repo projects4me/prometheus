@@ -33,6 +33,8 @@ import { service } from '@ember/service';
  * @argument {Array} users the user options, as [{ label, value }]
  * @argument {Array} agents the Agent records
  * @argument {Array} callables the workflows a step can call, as [{ id, name, inputs, outputs }]
+ * @argument {Array} connections the workspace's Integrationconnection records
+ * @argument {Array} connectors the Integrationconnector records
  * @argument {Boolean} locked whether the steps can't be changed
  * @argument {Function} onApply called with (node, name, config, optionalPorts); returns the port that refuses the apply, if any
  * @argument {Function} onRemove called with (node)
@@ -240,6 +242,9 @@ export default class StepFormComponent extends Component {
         let config = { ...this.config, [name]: value };
         if (name === 'workflowId' && this.args.node?.kind === 'sub_process' && value !== this.config.workflowId) {
             config.inputs = {};
+        }
+        if (name === 'connection' && this.args.node?.kind === 'inbound_webhook' && value !== this.config.connection) {
+            config.eventType = '';
         }
         if (name === 'agentId' && this.args.node?.kind === 'run_agent') {
             config = fillAgentDefaults(config, this.agentOf(this.config.agentId), this.agentOf(value));

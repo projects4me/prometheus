@@ -29,6 +29,15 @@ export const given = function () {
             }
         },
         {
+            "The $kind workflow $name has a connection $connection of the GitHub connector": () => async function (kind, name, connection) {
+                let workspace = server.create('workspace', { name: 'Team', shortCode: 'TEAM' });
+                let workflow = server.create('workflow', { name, status: 'Draft', kind, workspaceId: workspace.id });
+                server.create('workflownode', { workflowId: workflow.id, category: 'trigger', kind: 'issue.created' });
+                server.create('integrationconnector', { key: 'github', name: 'GitHub', version: '1' });
+                server.create('integrationconnection', { workspaceId: workspace.id, name: connection });
+            }
+        },
+        {
             "The Active workflow $name is called with the inputs $inputs": () => async function (name, inputs) {
                 let workflow = server.create('workflow', { name, status: 'Active', version: 1 });
                 let graph = { nodes: [{ category: 'trigger', kind: 'called', config: { inputs: inputs.split(', ') } }], edges: [] };
@@ -299,6 +308,17 @@ export const then = function () {
                 assert.dom('[data-palette-kind]').doesNotExist();
                 assert.dom('[data-workflow-save]').doesNotExist();
                 assert.dom('[data-workflow-publish]').doesNotExist();
+            }
+        },
+        {
+            "The palette has the Integrations group": (assert) => async function () {
+                assert.dom('[data-palette-category="integrations"] [data-palette-kind="inbound_webhook"]').exists();
+            }
+        },
+        {
+            "The palette has no Integrations group": (assert) => async function () {
+                assert.dom('[data-palette-category="integrations"]').doesNotExist();
+                assert.dom('[data-palette-kind="inbound_webhook"]').doesNotExist();
             }
         },
         {

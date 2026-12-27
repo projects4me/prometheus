@@ -97,7 +97,7 @@
 
       <div class="workflow-editor__layout">
         {{#unless this.viewedVersion}}
-          <Workflow::NodePalette @disabled={{this.isGraphLocked}} @onAdd={{this.addNode}} />
+          <Workflow::NodePalette @workflowKind={{this.model.workflow.kind}} @disabled={{this.isGraphLocked}} @onAdd={{this.addNode}} />
         {{/unless}}
         <Workflow::FlowCanvas
           @graph={{this.shownGraph}}
@@ -117,6 +117,8 @@
           @users={{this.users}}
           @agents={{this.model.catalog.agents}}
           @callables={{this.model.catalog.callables}}
+          @connections={{this.model.catalog.connections}}
+          @connectors={{this.model.catalog.connectors}}
           @onApply={{this.applyNode}}
           @onRemove={{this.removeNode}}
         />
