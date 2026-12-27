@@ -32,6 +32,17 @@ export default class IntegrationConnectionAdminService extends Service {
     }
 
     /**
+     * @method saveLimits
+     * @param {Integrationconnection} record
+     * @param {Object} limits key to the override; a key left out inherits
+     * @return {Promise}
+     */
+    saveLimits(record, limits) {
+        record.limits = limits;
+        return this.persist(record);
+    }
+
+    /**
      * @method setStatus
      * @param {Integrationconnection} record
      * @param {String} status active, paused or disabled

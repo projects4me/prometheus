@@ -6,26 +6,7 @@
         <:header>{{group.label}}</:header>
         <:body>
           {{#each group.rows as |row|}}
-            <div class="settings-limits__row" data-limit-row={{row.name}}>
-              <FormFields::FieldText
-                @label={{row.name}}
-                @info={{row.info}}
-                @placeholder={{t "views.app.settings.limits.placeholder"}}
-                @value={{row.value}}
-                @data-field={{concat "limit." row.name}}
-                @message={{row.error}}
-                @validated={{true}}
-                {{on "input" (fn this.setValue row.name)}}
-              />
-              <dl class="settings-limits__facts">
-                <dt>{{t "views.app.settings.limits.effective"}}</dt>
-                <dd data-limit-effective>{{row.effective}} {{row.unit}}</dd>
-                <dt>{{t "views.app.settings.limits.default"}}</dt>
-                <dd data-limit-default>{{row.default}} {{row.unit}}</dd>
-                <dt>{{t "views.app.settings.limits.maximum"}}</dt>
-                <dd data-limit-maximum>{{row.maximum}} {{row.unit}}</dd>
-              </dl>
-            </div>
+            <Settings::LimitRow @row={{row}} @onInput={{this.setValue}} />
           {{/each}}
         </:body>
       </AppUi::Box>

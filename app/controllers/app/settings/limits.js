@@ -86,6 +86,8 @@ export default class AppSettingsLimitsController extends PrometheusCreateControl
 
             (byArea[area] ??= []).push({
                 name: record.name,
+                label: record.name,
+                placeholder: this.intl.t('views.app.settings.limits.placeholder'),
                 value: this.draft[record.name] ?? '',
                 unit: limit.unit,
                 default: limit.default,
