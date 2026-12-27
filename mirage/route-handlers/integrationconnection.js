@@ -89,5 +89,30 @@ export function register(server) {
 		return new Response(204);
 	});
 
+	// Like Gaia: a test is created queued and a job fills in the result later; a test for an unknown connection is 422
+	server.post('/integrationconnectiontest', (schema, request) => {
+		let { attributes } = getRequestData(request);
+		if (!schema.integrationconnections.find(attributes.connectionId)) {
+			return new Response(422, {}, { status: 'ERROR', messages: ['connectionId must be the id of an existing integration connection'] });
+		}
+		return schema.integrationconnectiontests.create({
+			connectionId: attributes.connectionId, status: 'queued', message: null, missingScopes: null, finishedAt: null,
+			dateCreated: new Date().toISOString()
+		});
+	});
+
+	server.get('/integrationconnectiontest', (schema, request) => {
+		let rows = applyQuery(schema.integrationconnectiontests.all(), request);
+		let { sort, order, limit } = request.queryParams;
+		if (sort) {
+			rows = sortByFields(sort, order, rows);
+		}
+		return Number(limit) > 0 ? rows.slice(0, Number(limit)) : rows;
+	});
+
+	server.get('/integrationconnectiontest/:id', (schema, request) => {
+		return schema.integrationconnectiontests.find(request.params.id) ?? new Response(404, {}, { status: 'ERROR', messages: ['Not found'] });
+	});
+
 	server.get('/integrationconnector', (schema) => schema.integrationconnectors.all());
 }

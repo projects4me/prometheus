@@ -133,6 +133,18 @@ export default class WorkspaceConnectionController extends AppController {
         }
     }
 
+    /**
+     * A test finished: the connection and its health are Gaia's to say now (a pass makes a needs_attention connection
+     * active), so the record is read again.
+     *
+     * @method testFinished
+     * @return {Promise}
+     */
+    @action
+    async testFinished() {
+        await this.integrationConnectionAdmin.refresh(this.connection);
+    }
+
     @action
     openDelete() {
         this.showDelete = true;

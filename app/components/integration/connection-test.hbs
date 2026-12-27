@@ -1,0 +1,36 @@
+<AppUi::Box data-test-connection-test>
+  <:header>{{t "views.app.integration.connection.test.title"}}</:header>
+  <:body>
+    <p class="integration-connection__muted">{{t "views.app.integration.connection.test.note"}}</p>
+    <div role="status" aria-live="polite">
+    {{#if this.waiting}}
+      <p data-test-test-running><AppUi::Icon @name="spinner" @spin={{true}} aria-hidden="true" /> {{t "views.app.integration.connection.test.running"}}</p>
+      {{#if this.isSlow}}
+        <AppUi::Callout @variant="info" data-test-test-slow>{{t "views.app.integration.connection.test.slow"}}</AppUi::Callout>
+      {{/if}}
+    {{else if this.gaveUp}}
+      <AppUi::Callout @variant="warning" data-test-test-gave-up>{{t "views.app.integration.connection.test.gaveUp"}}</AppUi::Callout>
+    {{else if this.result}}
+      <div data-test-test-result={{this.result}}>
+        <AppUi::Callout @variant={{if (eq this.result "passed") "success" "danger"}}>
+          <strong>{{t (concat "views.app.integration.connection.test." this.result)}}</strong>
+          {{#if this.test.message}}<span data-test-test-message> {{this.test.message}}</span>{{/if}}
+        </AppUi::Callout>
+        {{#if this.scopes.length}}
+          <p>{{t "views.app.integration.connection.test.missingScopes"}}</p>
+          <ul data-test-test-scopes>
+            {{#each this.scopes as |scope|}}<li>{{scope}}</li>{{/each}}
+          </ul>
+        {{/if}}
+      </div>
+    {{/if}}
+    </div>
+    {{#if @canTest}}
+      <div class="integration-connection__actions">
+        <AppUi::Button @variant="default" @onClick={{this.start}} disabled={{this.waiting}} aria-busy={{if this.waiting "true"}} data-test-test-start>
+          {{t "views.app.integration.connection.test.action"}}
+        </AppUi::Button>
+      </div>
+    {{/if}}
+  </:body>
+</AppUi::Box>
