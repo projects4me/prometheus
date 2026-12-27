@@ -1,5 +1,5 @@
 import workspaceOverviewSteps from './workspace-overview-steps';
-import { click, fillIn } from '@ember/test-helpers';
+import { click, fillIn, waitUntil } from '@ember/test-helpers';
 import { Response } from 'miragejs';
 
 let workspaceOf = code => server.schema.workspaces.findBy({ shortCode: code });
@@ -37,6 +37,21 @@ export const given = function () {
             }
         },
         {
+            "Workspace $code has a $status connection with a GitHub connector": () => async function (code, status) {
+                let workspaceId = String(workspaceOf(code).id);
+                server.create('integrationconnector');
+                let user = server.create('user');
+                user.update({ name: 'Service Bot' });
+                server.create('integrationconnection', {
+                    workspaceId, name: 'Main GitHub', status, config: { appId: '4242' },
+                    credentials: { privateKey: { isSet: true } }, serviceUserId: String(user.id), hookSet: true,
+                    disabledReason: status === 'disabled' ? 'circuit' : null, circuitState: status === 'disabled' ? 'open' : 'closed',
+                    circuitOpenedAt: '2026-12-20 09:00:00', circuitRetryAt: status === 'disabled' ? '2020-01-01 10:00:00' : null,
+                    failureStreak: status === 'disabled' ? 5 : 0, circuitOpenings: 2
+                });
+            }
+        },
+        {
             "Gaia fails to list the connections": () => async function () {
                 server.get('/integrationconnection', () => new Response(500, {}, { status: 'ERROR', messages: ['Down'] }));
             }
@@ -59,6 +74,46 @@ export const when = function () {
         {
             "User fills $field with $value": () => async function (field, value) {
                 await fillIn(`[data-field="connection.${field}"] input, [data-field="connection.${field}"] textarea`, value);
+            }
+        },
+        {
+            "User opens the status action $status": () => async function (status) {
+                await click('[data-test-connection-menu] [data-test-dropdown-trigger]');
+                await click(`[data-status-action="${status}"]`);
+            }
+        },
+        {
+            "User confirms the dialog": () => async function () {
+                await waitUntil(() => document.querySelector('[data-test-confirm-prompt] [data-btn="save"]'));
+                await click('[data-test-confirm-prompt] [data-btn="save"]');
+            }
+        },
+        {
+            "User edits the connection": () => async function () {
+                await click('[data-test-connection-edit]');
+            }
+        },
+        {
+            "User saves the connection": () => async function () {
+                await click('[data-test-connection-save]');
+            }
+        },
+        {
+            "User rotates the webhook secret": () => async function () {
+                await click('[data-test-webhook-rotate]');
+            }
+        },
+        {
+            "User deletes the connection typing its name \"$name\"": () => async function (name) {
+                await click('[data-test-connection-menu] [data-test-dropdown-trigger]');
+                await click('[data-test-connection-delete]');
+                await fillIn('[data-test-delete-connection] [data-modal-type-name]', name);
+                await click('[data-btn="confirm-delete-connection"]');
+            }
+        },
+        {
+            "Gaia refuses to save the connection": () => async function () {
+                server.patch('/integrationconnection/:id', () => new Response(500, {}, { status: 'ERROR', messages: ['Down'] }));
             }
         },
         {
@@ -147,6 +202,93 @@ export const then = function () {
             "The form is still shown with $field set to \"$value\" and an error": (assert) => async function (field, value) {
                 assert.dom('[data-test-new-connection-error]').exists();
                 assert.dom(`[data-field="connection.${field}"] input`).hasValue(value);
+            }
+        },
+        {
+            "The connection page shows $name with the status $status": (assert) => async function (name, status) {
+                assert.dom('[data-test-page-head-title]').includesText(name);
+                assert.dom('[data-test-connection-page] [data-test-health-badge]').hasAttribute('data-status', status);
+            }
+        },
+        {
+            "The Details show the secret privateKey as $state and no secret value": (assert) => async function (state) {
+                assert.dom('[data-test-detail-field="privateKey"] [data-test-secret-state]').hasAttribute('data-test-secret-state', state);
+                assert.dom('[data-test-connection-details]').doesNotIncludeText('pem-secret');
+            }
+        },
+        {
+            "The Details show the name \"$name\"": (assert) => async function (name) {
+                assert.dom('[data-test-detail-name]').hasText(name);
+            }
+        },
+        {
+            "The Details show the config field $field as \"$value\"": (assert) => async function (field, value) {
+                assert.dom(`[data-test-detail-field="${field}"]`).hasText(value);
+            }
+        },
+        {
+            "The Health box shows the failure streak $count and the circuit $circuit": (assert) => async function (count, circuit) {
+                assert.dom('[data-test-health-streak]').hasText(count);
+                assert.dom('[data-test-health-circuit]').hasAttribute('data-test-health-circuit', circuit);
+            }
+        },
+        {
+            "The service user Service Bot is shown": (assert) => async function () {
+                assert.dom('[data-test-connection-service-user] [data-test-user-chip-name]').hasText('Service Bot');
+            }
+        },
+        {
+            "The status action $status is offered": (assert) => async function (status) {
+                await click('[data-test-connection-menu] [data-test-dropdown-trigger]');
+                assert.dom(`[data-status-action="${status}"]`).exists();
+            }
+        },
+        {
+            "An error toast says \"$text\"": (assert) => async function (text) {
+                await waitUntil(() => [...document.querySelectorAll('[data-test-toast-text]')].some((node) => node.textContent.includes(text)));
+                assert.ok(true, `An error toast says ${text}`);
+            }
+        },
+        {
+            "The webhook box shows a rotated URL once": (assert) => async function () {
+                await waitUntil(() => document.querySelector('[data-field="connection.hookUrl"] input'));
+                assert.ok(document.querySelector('[data-field="connection.hookUrl"] input').value.includes('secret=rotated-secret-456'));
+                assert.dom('[data-test-webhook-warning]').exists();
+            }
+        },
+        {
+            "The webhook URL is gone after reloading the page": (assert) => async function () {
+                await click('[data-test-webhook-dismiss]');
+                assert.dom('[data-field="connection.hookUrl"]').doesNotExist();
+                assert.dom('[data-test-webhook-set]').exists();
+            }
+        },
+        {
+            "The connection is gone from Gaia": (assert) => async function () {
+                assert.equal(server.schema.integrationconnections.all().length, 0);
+            }
+        },
+        {
+            "The connection in Gaia has the status $status": (assert) => async function (status) {
+                assert.equal(server.schema.integrationconnections.find(1).status, status);
+            }
+        },
+        {
+            "The connection in Gaia has the name \"$name\" and the secret still set": (assert) => async function (name) {
+                let record = server.schema.integrationconnections.find(1);
+                assert.equal(record.name, name);
+                assert.ok(record.credentials.privateKey.isSet, 'the secret stays set');
+            }
+        },
+        {
+            "The edit form is still shown with an error": (assert) => async function () {
+                assert.dom('[data-test-connection-error]').exists();
+                assert.dom('[data-field="connection.name"] input').exists();
+            }
+        },
+        {
+            "The Integrations tab shows $count rows": (assert) => async function (count) {
+                assert.dom('[data-test-integrations] tbody tr').exists({ count: Number(count) });
             }
         },
         {

@@ -1,0 +1,67 @@
+/*
+  The connection page (app/templates/app/workspace/connection.hbs) and its boxes, under .integration-connection (aprom-5896).
+*/
+.integration-connection {
+  display: flex;
+  flex-direction: column;
+  gap: var(--p4m-space-16);
+
+  .integration-connection__columns {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 340px;
+    gap: var(--p4m-space-16);
+    align-items: start;
+  }
+
+  .integration-connection__main,
+  .integration-connection__side {
+    display: flex;
+    flex-direction: column;
+    gap: var(--p4m-space-16);
+    min-width: 0;
+  }
+
+  .integration-connection__actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--p4m-space-8);
+    margin-top: var(--p4m-space-16);
+  }
+
+  .integration-connection__hook {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--p4m-space-8);
+    margin-bottom: var(--p4m-space-12);
+    overflow-wrap: anywhere;
+
+    > :first-child {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+  }
+
+  .integration-connection__muted {
+    color: var(--p4m-color-text-muted);
+    font-size: var(--p4m-font-size-sm);
+  }
+
+  .integration-connection__danger {
+    color: var(--p4m-color-danger);
+  }
+
+  // phone and tablet: one column, Health first
+  @media (max-width: 1180px) {
+    .integration-connection__columns {
+      display: flex;
+      flex-direction: column-reverse;
+    }
+  }
+}
+
+.integration-connection__events {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--p4m-space-1, 4px);
+}

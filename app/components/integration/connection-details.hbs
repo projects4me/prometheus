@@ -1,0 +1,87 @@
+<AppUi::Box @variant="primary" data-test-connection-details>
+  <:header>{{t "views.app.integration.connection.details.title"}}</:header>
+  <:tools>
+    {{#if (and this.canEdit (not this.editing))}}
+      <AppUi::Button @variant="default" @size="sm" @onClick={{this.edit}} data-test-connection-edit><AppUi::Icon @name="pencil" /> {{t "views.app.integration.connection.details.edit"}}</AppUi::Button>
+    {{/if}}
+  </:tools>
+  <:body>
+    {{#if this.editing}}
+      {{#each this.errors as |message|}}
+        <AppUi::Callout @variant="danger" data-test-connection-error>{{message}}</AppUi::Callout>
+      {{/each}}
+      <FormFields::FieldText
+        @label={{t "views.app.integration.new.name"}}
+        @value={{this.nameState.value}}
+        @message={{this.nameState.message}}
+        @validated={{true}}
+        @required={{true}}
+        @readonly={{this.saving}}
+        @data-field="connection.name"
+      />
+      {{#each this.fields as |field|}}
+        {{#if (eq field.kind "switch")}}
+          <FormFields::FieldSwitch @label={{field.label}} @checkedValue={{field.state.value}} @callBack={{fn this.setSwitch field}} @disabled={{this.saving}} />
+        {{else if (eq field.kind "textarea")}}
+          <FormFields::FieldTextArea
+            @label={{field.label}}
+            @value={{field.state.value}}
+            @message={{field.state.message}}
+            @validated={{true}}
+            @required={{and field.required (not field.secret)}}
+            @readonly={{this.saving}}
+            @info={{if field.secret (t "views.app.integration.connection.details.secretKeep")}}
+            @data-field={{concat "connection." (if field.secret "credentials." "config.") field.name}}
+          />
+        {{else}}
+          <FormFields::FieldText
+            @label={{field.label}}
+            @value={{field.state.value}}
+            @message={{field.state.message}}
+            @validated={{true}}
+            @required={{and field.required (not field.secret)}}
+            @readonly={{this.saving}}
+            @type={{if field.secret "password" (if (eq field.kind "number") "number" "text")}}
+            @info={{if field.secret (t "views.app.integration.connection.details.secretKeep")}}
+            @data-field={{concat "connection." (if field.secret "credentials." "config.") field.name}}
+          />
+        {{/if}}
+      {{/each}}
+      <div class="integration-connection__actions">
+        <AppUi::Button @variant="default" @onClick={{this.cancel}} disabled={{this.saving}} data-test-connection-cancel>{{t "global.form.cancel"}}</AppUi::Button>
+        <AppUi::Button @variant="primary" @onClick={{this.save}} disabled={{this.saving}} data-test-connection-save>{{#if this.saving}}<AppUi::Icon @name="spinner" @spin={{true}} /> {{/if}}{{t "global.form.save"}}</AppUi::Button>
+      </div>
+    {{else}}
+      <dl class="app-ui-key-value-list">
+        <dt class="app-ui-key-value-list__key">{{t "views.app.integration.new.name"}}</dt>
+        <dd class="app-ui-key-value-list__value" data-test-detail-name>{{@connection.name}}</dd>
+        <dt class="app-ui-key-value-list__key">{{t "views.app.integration.connection.details.connector"}}</dt>
+        <dd class="app-ui-key-value-list__value" data-test-detail-connector>{{if @connector (concat @connector.name " v" @connector.version) @connection.connectorKey}}</dd>
+        {{#if @owner}}
+          <dt class="app-ui-key-value-list__key">{{t "views.app.integration.connection.details.owner"}}</dt>
+          <dd class="app-ui-key-value-list__value"><AppUi::UserChip @user={{@owner}} @size="s" /></dd>
+        {{/if}}
+        {{#each this.rows as |field|}}
+          <dt class="app-ui-key-value-list__key">{{field.label}}</dt>
+          <dd class="app-ui-key-value-list__value" data-test-detail-field={{field.name}}>
+            {{#if field.secret}}
+              {{#if field.isSet}}
+                <AppUi::Tag data-test-secret-state="set">{{t "views.app.integration.connection.details.set"}}</AppUi::Tag>
+              {{else}}
+                <AppUi::Tag @variant="warning" data-test-secret-state="not-set">{{t "views.app.integration.connection.details.notSet"}}</AppUi::Tag>
+              {{/if}}
+            {{else}}
+              {{field.value}}
+            {{/if}}
+          </dd>
+        {{/each}}
+        {{#if @connection.dateModified}}
+          <dt class="app-ui-key-value-list__key">{{t "views.app.integration.connection.details.modified"}}</dt>
+          <dd class="app-ui-key-value-list__value">
+            {{#let (format-date-time date=@connection.dateModified) (format-date-time date=@connection.dateModified humanize=true) as |exact relative|}}<span title={{exact}}>{{relative}}</span>{{/let}}{{#if @connection.modifiedUserName}} · {{@connection.modifiedUserName}}{{/if}}
+          </dd>
+        {{/if}}
+      </dl>
+    {{/if}}
+  </:body>
+</AppUi::Box>

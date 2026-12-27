@@ -24,7 +24,7 @@
         <AppUi::DataTable @columns={{this.columns}} @rows={{this.rows}}>
           <:cell as |row column|>
             {{#if (eq column.key "name")}}
-              <span data-test-connection-name>{{row.connection.name}}</span>
+              <LinkTo @route="app.workspace.connection" @models={{array this.model.workspace.shortCode row.connection.id}} data-test-connection-name>{{row.connection.name}}</LinkTo>
             {{else if (eq column.key "connector")}}
               <span data-test-connection-connector>
                 {{#if row.connector}}

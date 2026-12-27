@@ -88,3 +88,88 @@ Feature: Workspace | Integrations
     And User fills credentials.privateKey with pem-secret
     And User creates the connection
     Then The form is still shown with name set to "Kept name" and an error
+
+  Scenario: The connection page shows details, health and the service user
+
+    Given Workspace ENG exists with 0 projects
+    And Workspace ENG has a disabled connection with a GitHub connector
+    When User navigates to app/workspace/ENG/connection/1
+    Then The connection page shows Main GitHub with the status disabled
+    And The Details show the name "Main GitHub"
+    And The Details show the config field appId as "4242"
+    And The Details show the secret privateKey as set and no secret value
+    And The Health box shows the failure streak 5 and the circuit half-open
+    And The service user Service Bot is shown
+
+  Scenario: Editing keeps a secret that is left empty
+
+    Given Workspace ENG exists with 0 projects
+    And Workspace ENG has a active connection with a GitHub connector
+    When User navigates to app/workspace/ENG/connection/1
+    And User edits the connection
+    And User fills name with Renamed GitHub
+    And User saves the connection
+    Then The Details show the name "Renamed GitHub"
+    And The Details show the secret privateKey as set and no secret value
+    And The connection in Gaia has the name "Renamed GitHub" and the secret still set
+
+  Scenario: A failed save rolls back and keeps the form
+
+    Given Workspace ENG exists with 0 projects
+    And Workspace ENG has a active connection with a GitHub connector
+    And Gaia refuses to save the connection
+    When User navigates to app/workspace/ENG/connection/1
+    And User edits the connection
+    And User fills name with Lost name
+    And User saves the connection
+    Then The edit form is still shown with an error
+    And The connection in Gaia has the name "Main GitHub" and the secret still set
+
+  Scenario: Pause and activate change the status
+
+    Given Workspace ENG exists with 0 projects
+    And Workspace ENG has a active connection with a GitHub connector
+    When User navigates to app/workspace/ENG/connection/1
+    And User opens the status action paused
+    Then The connection page shows Main GitHub with the status paused
+    And The connection in Gaia has the status paused
+    When User opens the status action active
+    Then The connection page shows Main GitHub with the status active
+
+  Scenario: Disable asks for a confirmation
+
+    Given Workspace ENG exists with 0 projects
+    And Workspace ENG has a needs_attention connection with a GitHub connector
+    When User navigates to app/workspace/ENG/connection/1
+    And User opens the status action disabled
+    And User confirms the dialog
+    Then The connection page shows Main GitHub with the status disabled
+    And The connection in Gaia has the status disabled
+
+  Scenario: Gaia refuses to activate a disabled connection until a test passed
+
+    Given Workspace ENG exists with 0 projects
+    And Workspace ENG has a disabled connection with a GitHub connector
+    When User navigates to app/workspace/ENG/connection/1
+    And User opens the status action active
+    Then An error toast says "run a passing test"
+    And The connection page shows Main GitHub with the status disabled
+
+  Scenario: Rotating the webhook secret shows the new URL once
+
+    Given Workspace ENG exists with 0 projects
+    And Workspace ENG has a active connection with a GitHub connector
+    When User navigates to app/workspace/ENG/connection/1
+    And User rotates the webhook secret
+    And User confirms the dialog
+    Then The webhook box shows a rotated URL once
+    And The webhook URL is gone after reloading the page
+
+  Scenario: Deleting a connection needs its name and returns to the Integrations tab
+
+    Given Workspace ENG exists with 0 projects
+    And Workspace ENG has a paused connection with a GitHub connector
+    When User navigates to app/workspace/ENG/connection/1
+    And User deletes the connection typing its name "Main GitHub"
+    Then The connection is gone from Gaia
+    And The Integrations tab shows 0 rows

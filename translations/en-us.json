@@ -1178,6 +1178,75 @@
           "copy": "Copy",
           "copied": "Copied",
           "copyFailed": "Couldn't copy. Select the text and copy it by hand."
+        },
+        "connection": {
+          "meta": "{connector} v{version} · in {workspace}",
+          "createdBy": "created by {name}",
+          "more": "More actions",
+          "forbidden": "Only a workspace admin can change connections.",
+          "saveFailed": "The connection could not be saved. Try again.",
+          "statusFailed": "The status could not be changed. Try again.",
+          "deleted": "Connection deleted.",
+          "deleteFailed": "The connection could not be deleted. Try again.",
+          "disableConfirm": "Disable {name}? Workflows that use it fail their connector steps until it is activated again.",
+          "actions": {
+            "active": "Activate",
+            "paused": "Pause",
+            "disabled": "Disable"
+          },
+          "done": {
+            "active": "Activated.",
+            "paused": "Paused. No calls go out until you activate it.",
+            "disabled": "Disabled."
+          },
+          "details": {
+            "title": "Details",
+            "edit": "Edit",
+            "connector": "Connector",
+            "owner": "Owner",
+            "modified": "Modified",
+            "set": "Set",
+            "notSet": "Not set",
+            "secretKeep": "Set. Leave empty to keep the stored secret."
+          },
+          "health": {
+            "title": "Health",
+            "status": "Status",
+            "circuit": "Circuit",
+            "streak": "Failure streak",
+            "openings": "Openings",
+            "openingsNote": "times the circuit opened since the last reset",
+            "byCircuit": "by the system after repeated failures",
+            "byUser": "by {name}",
+            "since": "since {when}",
+            "retries": "retries {when}",
+            "retryingNow": "retrying now",
+            "circuitState": {
+              "closed": "Closed",
+              "open": "Open",
+              "half-open": "Half-open"
+            }
+          },
+          "serviceUser": {
+            "title": "Service user",
+            "note": "Changes this connection makes in Projects4Me are attributed to this user. Its rights come from its roles and memberships."
+          },
+          "webhook": {
+            "title": "Webhook",
+            "set": "A webhook URL is set. It is not shown again.",
+            "missing": "This connection has no webhook secret yet. Rotate the secret to get a URL.",
+            "events": "Events it accepts:",
+            "steps": "Set it up on the remote side:",
+            "rotate": "Rotate secret",
+            "rotateAction": "Rotate",
+            "rotateConfirm": "Rotate the webhook secret? The current URL stops working at once; deliveries are refused until you paste the new URL on {name}.",
+            "rotateFailed": "The secret could not be rotated. Try again."
+          },
+          "delete": {
+            "action": "Delete connection",
+            "title": "Delete connection?",
+            "text": "Workflows that use it stop working, and its service user is deactivated."
+          }
         }
       },
       "afterSaveFailed": "The record is saved, but some of its details could not be saved.",

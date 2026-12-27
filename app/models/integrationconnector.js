@@ -91,4 +91,13 @@ export default class IntegrationconnectorModel extends Model {
      * @public
      */
     @attr() operations;
+
+    /**
+     * The numbered remote-side steps to set up the webhook, as strings (connectors with triggers)
+     *
+     * @property webhookSetup
+     * @for Integrationconnector
+     * @public
+     */
+    @attr() webhookSetup;
 }

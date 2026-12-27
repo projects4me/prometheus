@@ -1,0 +1,65 @@
+{{#if this.model.notFound}}
+  <Errors::404/>
+{{else if this.model.failed}}
+  <Errors::500/>
+{{else}}
+  <div class="integration-connection" data-test-connection-page>
+    <AppUi::PageHead @title={{this.connection.name}} @backRoute="app.workspace.settings.integrations" @backModels={{array this.model.workspace.shortCode}}>
+      <:title>{{this.connection.name}} <Integration::HealthBadge @status={{this.connection.status}} @circuitState={{this.connection.circuitState}} @disabledReason={{this.connection.disabledReason}} /></:title>
+      <:meta>
+        <span data-test-connection-meta>{{t "views.app.integration.connection.meta" connector=this.connectorName version=this.connectorVersion workspace=this.model.workspace.name}}{{#if this.connection.createdUserName}} · {{t "views.app.integration.connection.createdBy" name=this.connection.createdUserName}}{{/if}}</span>
+      </:meta>
+      <:actions>
+        {{#if this.hasMenu}}
+          <AppUi::Dropdown @align="end" @title={{t "views.app.integration.connection.more"}} data-test-connection-menu>
+            <:button><AppUi::Icon @name="ellipsis-v" /></:button>
+            <:content as |close|>
+              {{#each this.statusItems as |status|}}
+                <button type="button" data-status-action={{status}} {{on "click" (fn this.setStatus status)}} {{on "click" close}}>{{t (concat "views.app.integration.connection.actions." status)}}</button>
+              {{/each}}
+              {{#if this.canDelete}}
+                <button type="button" class="integration-connection__danger" data-test-connection-delete {{on "click" this.openDelete}} {{on "click" close}}>{{t "views.app.integration.connection.delete.action"}}</button>
+              {{/if}}
+            </:content>
+          </AppUi::Dropdown>
+        {{/if}}
+      </:actions>
+    </AppUi::PageHead>
+
+    <div class="integration-connection__columns">
+      <div class="integration-connection__main">
+        <Integration::ConnectionDetails @connection={{this.connection}} @connector={{this.model.connector}} @owner={{this.model.owner}} @canEdit={{this.canUpdate}} />
+        {{#if this.hasTriggers}}
+          <Integration::ConnectionWebhook @connection={{this.connection}} @connector={{this.model.connector}} @canRotate={{this.canUpdate}} />
+        {{/if}}
+      </div>
+      <div class="integration-connection__side">
+        <Integration::ConnectionHealth @connection={{this.connection}} @circuit={{this.circuit}} />
+        <AppUi::Box data-test-connection-service-user>
+          <:header>{{t "views.app.integration.connection.serviceUser.title"}}</:header>
+          <:body>
+            {{#if this.model.serviceUser}}
+              <AppUi::UserChip @user={{this.model.serviceUser}} @linked={{this.canReadUsers}} />
+            {{/if}}
+            <p class="integration-connection__muted">{{t "views.app.integration.connection.serviceUser.note"}}</p>
+          </:body>
+        </AppUi::Box>
+      </div>
+    </div>
+  </div>
+
+  {{#if this.showDelete}}
+    <AppUi::Modal
+      @title="views.app.integration.connection.delete.title"
+      @tone="danger"
+      @text="views.app.integration.connection.delete.text"
+      @typeName={{this.connection.name}}
+      @closeLabel="global.form.cancel"
+      @confirmLabel="views.app.integration.connection.delete.action"
+      @confirm={{this.remove}}
+      @onClose={{this.closeDelete}}
+      @dataSaveBtn="confirm-delete-connection"
+      data-test-delete-connection
+    />
+  {{/if}}
+{{/if}}
