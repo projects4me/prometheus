@@ -6,6 +6,11 @@
         <span class="workspace-settings__muted" data-test-integrations-count>({{this.rows.length}}{{if this.list.hasNext "+"}})</span>
       {{/if}}
     </:header>
+    <:tools>
+      {{#if this.canCreate}}
+        <AppUi::Button @variant="primary" @size="sm" @onClick={{this.openNew}} data-test-new-connection-button><AppUi::Icon @name="plus" /> {{t "views.app.workspace.settings.integrations.new"}}</AppUi::Button>
+      {{/if}}
+    </:tools>
     <:body>
       {{#if this.list.error}}
         <AppUi::EmptyState @icon="exclamation-triangle" @message={{t "views.app.workspace.settings.integrations.error"}} data-test-integrations-error>
@@ -50,7 +55,13 @@
             {{/if}}
           </:cell>
           <:empty>
-            <AppUi::EmptyState @icon="plug" @message={{t "views.app.workspace.settings.integrations.empty"}} data-test-integrations-empty />
+            <AppUi::EmptyState @icon="plug" @message={{t "views.app.workspace.settings.integrations.empty"}} data-test-integrations-empty>
+              <:action>
+                {{#if this.canCreate}}
+                  <AppUi::Button @variant="primary" @size="sm" @onClick={{this.openNew}}>{{t "views.app.workspace.settings.integrations.new"}}</AppUi::Button>
+                {{/if}}
+              </:action>
+            </AppUi::EmptyState>
           </:empty>
         </AppUi::DataTable>
       {{/if}}
@@ -64,3 +75,13 @@
     </:bottom>
   </AppUi::Box>
 </div>
+{{#if this.showNew}}
+  <Integration::NewConnectionModal
+    @workspaceId={{this.model.workspace.id}}
+    @connectors={{this.connectors}}
+    @catalogState={{this.connectorsState}}
+    @onRetry={{this.loadConnectors}}
+    @onCreated={{this.load}}
+    @onClose={{this.closeNew}}
+  />
+{{/if}}

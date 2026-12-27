@@ -34,9 +34,59 @@ export default class IntegrationconnectorModel extends Model {
     @attr('string') version;
 
     /**
-     * The events the connector can start a workflow with, as [{ eventType, payloadSchema }]
+     * Whether this is the newest version of the connector's key
+     *
+     * @property latest
+     * @for Integrationconnector
+     * @public
+     */
+    @attr('boolean') latest;
+
+    /**
+     * The auth types the connector supports
+     *
+     * @property authTypes
+     * @type String[]
+     * @for Integrationconnector
+     * @public
+     */
+    @attr() authTypes;
+
+    /**
+     * The fields of the connection form, `{ name, label, type, required, secret }`, in the connector's order
+     *
+     * @property configFields
+     * @type Object[]
+     * @for Integrationconnector
+     * @public
+     */
+    @attr() configFields;
+
+    /**
+     * The scopes to grant on the remote side
+     *
+     * @property requiredScopes
+     * @type String[]
+     * @for Integrationconnector
+     * @public
+     */
+    @attr() requiredScopes;
+
+    /**
+     * The operations the connector offers, `{ name, ... }`
+     *
+     * @property operations
+     * @type Object[]
+     * @for Integrationconnector
+     * @public
+     */
+    @attr() operations;
+
+    /**
+     * The inbound triggers, `{ eventType, payloadSchema }`; none means the connection has no webhook
      *
      * @property triggers
+     * @type Object[]
      * @for Integrationconnector
      * @public
      */

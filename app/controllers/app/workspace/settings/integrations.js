@@ -27,6 +27,7 @@ export const SEARCH_PARAMS = {
 export default class WorkspaceSettingsIntegrationsController extends AppController {
     @service store;
     @service intl;
+    @service acl;
 
     queryParams = ['page'];
     page = 1;
@@ -38,6 +39,22 @@ export default class WorkspaceSettingsIntegrationsController extends AppControll
      * @type Object[]
      */
     @tracked connectors = [];
+
+    /**
+     * Where the catalog is: `loading`, `ready` or `error`
+     *
+     * @property connectorsState
+     * @type String
+     */
+    @tracked connectorsState = 'loading';
+
+    /**
+     * Whether the New connection modal is open
+     *
+     * @property showNew
+     * @type Boolean
+     */
+    @tracked showNew = false;
 
     pageSize = INTEGRATIONS_PAGE_SIZE;
 
@@ -52,6 +69,16 @@ export default class WorkspaceSettingsIntegrationsController extends AppControll
             buildRequest: (values) => buildConnectionsRequest(this.model?.workspace?.id, values)
         });
         this.urlState.onChange(() => this.load());
+    }
+
+    /**
+     * Whether the user may add a connection
+     *
+     * @property canCreate
+     * @type Boolean
+     */
+    get canCreate() {
+        return this.acl.checkAccess('integrationconnection.create');
     }
 
     get currentPage() {
@@ -107,6 +134,8 @@ export default class WorkspaceSettingsIntegrationsController extends AppControll
     stop() {
         this.list.reset();
         this.connectors = [];
+        this.connectorsState = 'loading';
+        this.showNew = false;
     }
 
     @action
@@ -118,20 +147,37 @@ export default class WorkspaceSettingsIntegrationsController extends AppControll
     }
 
     /**
-     * Loads the connector catalog once per visit. A failure leaves it empty.
+     * Loads the connector catalog (again on retry). A failure leaves it empty and flags the state, so the New
+     * connection modal can offer a retry.
      *
      * @method loadConnectors
      * @return {Promise}
      */
+    @action
     async loadConnectors() {
+        this.connectorsState = 'loading';
         try {
-            let records = await this.store.findAll('integrationconnector');
+            let records = await this.store.findAll('integrationconnector', { reload: true });
             if (!isDestroying(this) && !isDestroyed(this)) {
                 this.connectors = records.slice();
+                this.connectorsState = 'ready';
             }
         } catch {
             // the rows fall back to the connector key
+            if (!isDestroying(this) && !isDestroyed(this)) {
+                this.connectorsState = 'error';
+            }
         }
+    }
+
+    @action
+    openNew() {
+        this.showNew = true;
+    }
+
+    @action
+    closeNew() {
+        this.showNew = false;
     }
 
     @action
