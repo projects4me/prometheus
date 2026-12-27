@@ -1227,6 +1227,19 @@
               "half-open": "Half-open"
             }
           },
+          "test": {
+            "title": "Test connection",
+            "note": "Checks the credentials and the scopes against the remote system. It changes nothing there.",
+            "action": "Test connection",
+            "running": "Testing the connection…",
+            "slow": "Still working. The remote system is slow to answer.",
+            "gaveUp": "The result will show here when you come back.",
+            "passed": "Passed.",
+            "failed": "Failed.",
+            "missingScopes": "Missing scopes:",
+            "startFailed": "The test could not be started. Try again.",
+            "loadFailed": "The test result could not be loaded. Try again."
+          },
           "serviceUser": {
             "title": "Service user",
             "note": "Changes this connection makes in Projects4Me are attributed to this user. Its rights come from its roles and memberships."

@@ -29,6 +29,7 @@
     <div class="integration-connection__columns">
       <div class="integration-connection__main">
         <Integration::ConnectionDetails @connection={{this.connection}} @connector={{this.model.connector}} @owner={{this.model.owner}} @canEdit={{this.canUpdate}} />
+        <Integration::ConnectionTest @connection={{this.connection}} @canTest={{this.canUpdate}} @onResult={{this.testFinished}} />
         {{#if this.hasTriggers}}
           <Integration::ConnectionWebhook @connection={{this.connection}} @connector={{this.model.connector}} @canRotate={{this.canUpdate}} />
         {{/if}}
