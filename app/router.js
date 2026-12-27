@@ -33,6 +33,7 @@ Router.map(function() {
             this.route('projects');
             this.route('environment');
             this.route('agents');
+            this.route('integrations');
             this.route('delete');
         });
     });

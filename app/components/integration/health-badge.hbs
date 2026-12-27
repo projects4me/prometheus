@@ -1,0 +1,10 @@
+<span class="integration-health-badge" data-test-health-badge data-status={{this.status}} ...attributes>
+  {{#if this.systemDisabled}}
+    <AppUi::Tag @variant={{this.variant}} {{tooltip (t "views.app.integration.health.systemDisabled")}}>{{t (concat "views.app.integration.health.status." this.status)}}</AppUi::Tag>
+  {{else}}
+    <AppUi::Tag @variant={{this.variant}}>{{t (concat "views.app.integration.health.status." this.status)}}</AppUi::Tag>
+  {{/if}}
+  {{#if this.circuitOpen}}
+    <span class="integration-health-badge__dot" role="img" aria-label={{t "views.app.integration.health.circuitOpen"}} {{tooltip (t "views.app.integration.health.circuitOpen")}} data-test-health-circuit-open></span>
+  {{/if}}
+</span>

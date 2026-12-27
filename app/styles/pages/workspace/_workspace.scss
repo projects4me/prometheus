@@ -66,6 +66,10 @@
     color: var(--p4m-color-text-muted);
   }
 
+  &__danger {
+    color: var(--p4m-color-danger);
+  }
+
   &__members {
     display: flex;
     flex-direction: column;

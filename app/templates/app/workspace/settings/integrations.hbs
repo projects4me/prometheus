@@ -1,0 +1,66 @@
+<div class="workspace-settings__column workspace-settings-integrations" data-test-integrations>
+  <AppUi::Box @variant="primary" @listView={{true}} @noPadding={{true}}>
+    <:header>
+      {{t "views.app.workspace.settings.integrations.title"}}
+      {{#if this.rows.length}}
+        <span class="workspace-settings__muted" data-test-integrations-count>({{this.rows.length}}{{if this.list.hasNext "+"}})</span>
+      {{/if}}
+    </:header>
+    <:body>
+      {{#if this.list.error}}
+        <AppUi::EmptyState @icon="exclamation-triangle" @message={{t "views.app.workspace.settings.integrations.error"}} data-test-integrations-error>
+          <:action>
+            <AppUi::Button @variant="default" @size="sm" @onClick={{this.retry}} data-test-integrations-retry>{{t "views.app.workspace.settings.integrations.retry"}}</AppUi::Button>
+          </:action>
+        </AppUi::EmptyState>
+      {{else if (and this.list.isLoading (not this.rows.length))}}
+        <div aria-busy="true" data-test-integrations-loading><AppUi::Skeleton::ListView /></div>
+      {{else}}
+        <AppUi::DataTable @columns={{this.columns}} @rows={{this.rows}}>
+          <:cell as |row column|>
+            {{#if (eq column.key "name")}}
+              <span data-test-connection-name>{{row.connection.name}}</span>
+            {{else if (eq column.key "connector")}}
+              <span data-test-connection-connector>
+                {{#if row.connector}}
+                  {{row.connector.name}} <span class="workspace-settings__muted">v{{row.connector.version}}</span>
+                {{else}}
+                  {{row.connection.connectorKey}}
+                {{/if}}
+              </span>
+            {{else if (eq column.key "status")}}
+              <Integration::HealthBadge @status={{row.connection.status}} @circuitState={{row.connection.circuitState}} @disabledReason={{row.connection.disabledReason}} />
+            {{else if (eq column.key "circuit")}}
+              <span data-test-connection-circuit>
+                {{#if (eq row.connection.circuitState "open")}}
+                  <AppUi::Tag @variant="danger">{{t "views.app.workspace.settings.integrations.circuit.open"}}</AppUi::Tag>
+                  {{#if row.connection.circuitRetryAt}}
+                    {{#let (format-date-time date=row.connection.circuitRetryAt) (format-date-time date=row.connection.circuitRetryAt humanize=true) as |exact relative|}}<span class="workspace-settings__muted" title={{exact}}>{{t "views.app.workspace.settings.integrations.circuit.retry" when=relative}}</span>{{/let}}
+                  {{/if}}
+                {{else}}
+                  <AppUi::Tag>{{t "views.app.workspace.settings.integrations.circuit.closed"}}</AppUi::Tag>
+                {{/if}}
+              </span>
+            {{else if (eq column.key "failureStreak")}}
+              <span class={{if row.connection.failureStreak "workspace-settings__danger" "workspace-settings__muted"}} data-test-connection-streak>{{or row.connection.failureStreak 0}}</span>
+            {{else if (eq column.key "modified")}}
+              {{#if row.connection.dateModified}}
+                {{#let (format-date-time date=row.connection.dateModified) (format-date-time date=row.connection.dateModified humanize=true) as |exact relative|}}<span title={{if row.connection.modifiedUserName (concat exact " · " row.connection.modifiedUserName) exact}}>{{relative}}</span>{{/let}}
+              {{/if}}
+            {{/if}}
+          </:cell>
+          <:empty>
+            <AppUi::EmptyState @icon="plug" @message={{t "views.app.workspace.settings.integrations.empty"}} data-test-integrations-empty />
+          </:empty>
+        </AppUi::DataTable>
+      {{/if}}
+    </:body>
+    <:bottom>
+      {{#if (or (gt this.offset 0) this.list.hasNext)}}
+        <div class="workspace-overview__footer" data-test-integrations-pager>
+          <AppUi::Pager @offset={{this.offset}} @limit={{this.pageSize}} @hasMore={{this.list.hasNext}} @count={{this.rows.length}} @onPageChange={{this.changeOffset}} />
+        </div>
+      {{/if}}
+    </:bottom>
+  </AppUi::Box>
+</div>

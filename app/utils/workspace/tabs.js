@@ -3,7 +3,7 @@
  */
 
 /**
- * The tabs of the workspace pages, in order, with the route each opens. The Settings tab is the delete route.
+ * The tabs of the workspace pages, in order, with the route each opens and, for a tab that needs one, the extra ACL context. The Settings tab is the delete route.
  *
  * @property WORKSPACE_TABS
  * @type Object[]
@@ -13,6 +13,7 @@ export const WORKSPACE_TABS = [
     { name: 'projects', route: 'app.workspace.settings.projects' },
     { name: 'environment', route: 'app.workspace.settings.environment' },
     { name: 'agents', route: 'app.workspace.settings.agents' },
+    { name: 'integrations', route: 'app.workspace.settings.integrations', acl: 'integrationconnection.read' },
     { name: 'runs', route: 'app.workspace.runs' },
     { name: 'settings', route: 'app.workspace.settings.delete' }
 ];
