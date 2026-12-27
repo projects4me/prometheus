@@ -534,3 +534,27 @@ Feature: Workflows | edit the flow of a workflow
     And User applies the step
     And User saves the workflow
     Then The loop_over step of workflow 1 has the config {"mode":"parallel","maxParallel":"3"}
+
+  Scenario: An integration flow adds an inbound webhook trigger with a connection and an event type
+
+    Given There is no pre-existing data
+    And default scenario is loaded
+    And User_1 is logged in
+    And The integration_flow workflow Sync has a connection Main of the GitHub connector
+    When User opens app/workflow/1
+    Then The palette has the Integrations group
+    When User adds a inbound_webhook step from the palette
+    And User picks Main as the connection
+    And User picks push as the eventType
+    And User applies the step
+    And User saves the workflow
+    Then The inbound_webhook step of workflow 1 has the config {"connection":"Main","eventType":"push"}
+
+  Scenario: A business workflow has no Integrations group
+
+    Given There is no pre-existing data
+    And default scenario is loaded
+    And User_1 is logged in
+    And The Draft workflow Triage starts with an issue.created trigger
+    When User opens app/workflow/1
+    Then The palette has no Integrations group

@@ -6,6 +6,7 @@ import Component from '@glimmer/component';
 import { action } from '@ember/object';
 import { service } from '@ember/service';
 import { ESCALATIONS, JOIN_MODES, LOOP_MODES, MIN_JOIN_COUNT, expressionOf, isDuration, recordFieldOptions } from 'prometheus/utils/workflow/node-config';
+import { findConnector } from 'prometheus/utils/workspace/integrations';
 
 /**
  * The text-like setting types; they take expressions such as `{issue.subject}` inserted from the payload picker
@@ -30,6 +31,8 @@ const TEXT_TYPES = ['text', 'longText', 'issuetype'];
  * @argument {Array} users the user options
  * @argument {Array} agents the Agent records
  * @argument {Array} callables the workflows a step can call, as [{ id, name, inputs, outputs }]
+ * @argument {Array} connections the workspace's Integrationconnection records
+ * @argument {Array} connectors the Integrationconnector records
  * @argument {Object} config the step's draft, for settings that depend on another
  * @argument {String} error the message of a refused value, shown on the field
  * @argument {String} placeholder the hint an empty text setting shows
@@ -221,11 +224,68 @@ export default class ConfigFieldComponent extends Component {
     }
 
     /**
-     * @method pickCallable
+     * The workspace's connections by name, as select options
+     *
+     * @property connectionOptions
+     * @type Array
+     * @public
+     */
+    get connectionOptions() {
+        return (this.args.connections ?? []).map(connection => ({ label: connection.name, value: connection.name }));
+    }
+
+    /**
+     * The picked connection: its option, or, for one that is gone, its name as a stand-in
+     *
+     * @property selectedConnection
+     * @type Object
+     * @public
+     */
+    get selectedConnection() {
+        return this.stored(this.connectionOptions);
+    }
+
+    /**
+     * The event types the picked connection's connector declares as triggers
+     *
+     * @property eventTypeOptions
+     * @type Array
+     * @public
+     */
+    get eventTypeOptions() {
+        let connection = (this.args.connections ?? []).find(entry => entry.name === this.args.config?.connection);
+        let connector = connection ? findConnector(this.args.connectors ?? [], connection) : null;
+        return (Array.isArray(connector?.triggers) ? connector.triggers : []).map(trigger => ({ label: trigger.eventType, value: trigger.eventType }));
+    }
+
+    /**
+     * @property selectedEventType
+     * @type Object
+     * @public
+     */
+    get selectedEventType() {
+        return this.stored(this.eventTypeOptions);
+    }
+
+    /**
+     * The option of the stored value, or the value itself as a stand-in when it is not among the options
+     *
+     * @method stored
+     * @param {Array} options
+     * @return {Object}
+     * @private
+     */
+    stored(options) {
+        let value = String(this.args.value ?? '');
+        return value === '' ? null : options.find(option => option.value === value) ?? { label: value, value };
+    }
+
+    /**
+     * @method pickOption
      * @param {Object} option
      * @public
      */
-    @action pickCallable(option) {
+    @action pickOption(option) {
         this.change(option?.value ?? '');
     }
 

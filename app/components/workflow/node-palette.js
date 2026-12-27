@@ -4,11 +4,15 @@
 
 import Component from '@glimmer/component';
 import { action } from '@ember/object';
-import { CATEGORIES, CATEGORY_ICONS, NODE_DRAG_TYPE, kindsOf, kindLabelKey } from 'prometheus/utils/workflow/node-catalog';
+import { CATEGORIES, CATEGORY_ICONS, NODE_DRAG_TYPE, INTEGRATION_FLOW, INTEGRATION_KINDS, isIntegrationKind, kindsOf, kindLabelKey } from 'prometheus/utils/workflow/node-catalog';
 
 /**
  * The node palette of the workflow editor: the kinds of each category, to drag onto the canvas or click to
  * add under the other nodes.
+ *
+ * An integration flow also gets an Integrations group with the kinds only it can use.
+ *
+ * @argument {String} workflowKind `business` or `integration_flow`
  *
  * @class WorkflowNodePaletteComponent
  * @namespace Prometheus.Components
@@ -23,11 +27,30 @@ export default class WorkflowNodePaletteComponent extends Component {
      * @public
      */
     get groups() {
-        return CATEGORIES.map(category => ({
+        let groups = CATEGORIES.map(category => ({
             category,
             icon: CATEGORY_ICONS[category],
-            kinds: kindsOf(category).map(kind => ({ kind, labelKey: kindLabelKey(kind) }))
+            kinds: kindsOf(category).filter(kind => !isIntegrationKind(category, kind)).map(kind => this.item(kind))
         }));
+        if (this.args.workflowKind === INTEGRATION_FLOW) {
+            groups.push({
+                group: 'integrations',
+                icon: 'plug',
+                kinds: Object.entries(INTEGRATION_KINDS).flatMap(([category, kinds]) => kinds.map(kind => this.item(kind, category)))
+            });
+        }
+        return groups;
+    }
+
+    /**
+     * @method item
+     * @param {String} kind
+     * @param {String} category the item's own category, when the group is not its category
+     * @return {Object}
+     * @private
+     */
+    item(kind, category) {
+        return { kind, category, labelKey: kindLabelKey(kind) };
     }
 
     /**

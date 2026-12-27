@@ -75,7 +75,8 @@ const KINDS = {
         'time.logged': NEXT,
         'milestone.completed': NEXT,
         'schedule': NEXT,
-        'called': NEXT
+        'called': NEXT,
+        'inbound_webhook': NEXT
     },
     condition: {
         filter: ['pass', 'fail'],
@@ -108,6 +109,40 @@ const KINDS = {
         end: []
     }
 };
+
+/**
+ * The kinds only an integration flow can use, by category; the palette offers them in the Integrations group
+ * instead of their own category's, and not at all in a business workflow
+ *
+ * @property INTEGRATION_KINDS
+ * @type Object
+ * @public
+ */
+export const INTEGRATION_KINDS = {
+    trigger: ['inbound_webhook']
+};
+
+/**
+ * The kind of workflow that may use the integration kinds
+ *
+ * @property INTEGRATION_FLOW
+ * @type String
+ * @public
+ */
+export const INTEGRATION_FLOW = 'integration_flow';
+
+/**
+ * Whether the kind is one only an integration flow can use
+ *
+ * @method isIntegrationKind
+ * @param {String} category
+ * @param {String} kind
+ * @return {Boolean}
+ * @public
+ */
+export function isIntegrationKind(category, kind) {
+    return (INTEGRATION_KINDS[category] ?? []).includes(kind);
+}
 
 /**
  * The kinds of a category, in catalog order

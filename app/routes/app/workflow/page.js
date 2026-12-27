@@ -6,6 +6,7 @@
 import App from 'prometheus/routes/app';
 import { service } from '@ember/service';
 import UrlState from 'prometheus/utils/state/url-state';
+import { INTEGRATION_FLOW } from 'prometheus/utils/workflow/node-catalog';
 import { WORKFLOW_PARAMS } from 'prometheus/controllers/app/workflow/page';
 
 /**
@@ -73,6 +74,9 @@ export default class AppWorkflowPageRoute extends App {
                 this.loadProjects(),
                 this.workflowCatalog.load(params.workflow_id)
             ]);
+            if (workflow.kind === INTEGRATION_FLOW) {
+                Object.assign(catalog, await this.workflowCatalog.loadIntegrations(workflow.workspaceId));
+            }
             return { workflow, graph, projects, catalog };
         } catch (error) {
             this.errorManager.handleError(error, { moduleName: 'workflow' });

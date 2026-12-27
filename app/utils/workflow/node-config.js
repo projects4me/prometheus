@@ -21,6 +21,8 @@
  * - `outputMap`: name => expression, drawn as rows `{ name, value }` in the draft and saved as an object;
  * - `inputMap`: name => expression for the inputs the called workflow declares, kept as an object;
  * - `workflow`: the id of the workflow a step runs;
+ * - `connection`: the name of a connection of the workflow's workspace, as Gaia stores it;
+ * - `eventType`: an event type the connection's connector declares as a trigger;
  * - `loopMode`: how a loop runs its items, one of LOOP_MODES;
  * - `conditions`: a list of { field, operator, value };
  * - `cases`: a list of { key, conditions }, one output port per case.
@@ -150,7 +152,8 @@ const field = (name, type, required = false, label) => (label ? { name, type, re
 const FIELDS = {
     trigger: {
         schedule: [field('cron', 'cron', true)],
-        called: [field('inputs', 'nameList', false, 'calledInputs'), field('outputs', 'outputMap', false, 'calledOutputs')]
+        called: [field('inputs', 'nameList', false, 'calledInputs'), field('outputs', 'outputMap', false, 'calledOutputs')],
+        inbound_webhook: [field('connection', 'connection', true), field('eventType', 'eventType', true)]
     },
     condition: {
         filter: [field('conditions', 'conditions', true)],

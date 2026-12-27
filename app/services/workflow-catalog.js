@@ -110,6 +110,46 @@ export default class WorkflowCatalogService extends Service {
     }
 
     /**
+     * The connections of the workspace and the connectors they use, for the inbound webhook trigger of an
+     * integration flow. A list the user may not read loads as empty.
+     *
+     * @method loadIntegrations
+     * @param {String} workspaceId
+     * @return {Promise} resolves to { connections, connectors }
+     * @public
+     */
+    async loadIntegrations(workspaceId) {
+        if (!/^\d+$/.test(String(workspaceId ?? ''))) {
+            return { connections: [], connectors: [] };
+        }
+        let [connections, connectors] = await Promise.all([
+            this._readList(() => this.store.query('integrationconnection', {
+                query: `(Integrationconnection.workspaceId : ${workspaceId})`,
+                sort: 'Integrationconnection.name',
+                order: 'ASC',
+                limit: -1
+            })),
+            this._readList(() => this.store.findAll('integrationconnector'))
+        ]);
+        return { connections, connectors };
+    }
+
+    /**
+     * @method _readList
+     * @param {Function} read
+     * @return {Promise} resolves to the records, or an empty list when they could not be read
+     * @private
+     */
+    async _readList(read) {
+        try {
+            return (await read()).slice();
+        } catch (error) {
+            Logger.debug('WorkflowCatalogService: the integrations could not be read', error);
+            return [];
+        }
+    }
+
+    /**
      * @method _loadEvents
      * @return {Promise} resolves to the Workflowevent records, or null when they could not be read
      * @private
