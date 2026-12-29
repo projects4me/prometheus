@@ -127,6 +127,16 @@ export const when = function () {
 export const then = function () {
     return [
         {
+            "The edit form shows the config field $field as \"$value\"": (assert) => async function (field, value) {
+                assert.dom(`[data-field="connection.config.${field}"] input, [data-field="connection.config.${field}"] textarea`).hasValue(value);
+            }
+        },
+        {
+            "The edit form secret $field is empty": (assert) => async function (field) {
+                assert.dom(`[data-field="connection.credentials.${field}"] input, [data-field="connection.credentials.${field}"] textarea`).hasValue('');
+            }
+        },
+        {
             "The Integrations tab is listed": (assert) => async function () {
                 assert.dom('[data-test-workspace-tabs] [data-tab="integrations"]').exists();
             }

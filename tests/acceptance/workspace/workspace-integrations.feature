@@ -113,6 +113,15 @@ Feature: Workspace | Integrations
     And The Details show the secret privateKey as set and no secret value
     And The connection in Gaia has the name "Renamed GitHub" and the secret still set
 
+  Scenario: The edit form shows the stored config that Gaia sends as text
+
+    Given Workspace ENG exists with 0 projects
+    And Workspace ENG has a active connection with a GitHub connector
+    When User navigates to app/workspace/ENG/connection/1
+    And User edits the connection
+    Then The edit form shows the config field appId as "4242"
+    And The edit form secret privateKey is empty
+
   Scenario: A failed save rolls back and keeps the form
 
     Given Workspace ENG exists with 0 projects
