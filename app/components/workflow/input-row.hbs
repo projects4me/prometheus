@@ -35,12 +35,24 @@
         @onChange={{@onChange}}
       />
     </Workflow::OptionLoader>
-  {{else if (eq this.mode "custom")}}
-    <p class="workflow-step-form__hint" data-input-custom>
-      <AppUi::Icon @name="info-circle" />
-      {{t "views.app.workflow.config.inputCustom"}}
-      <code>{{this.customJson}}</code>
-    </p>
+    {{#unless @locked}}
+      <AppUi::Button @variant="ghost" @size="sm" data-edit-as-expression={{@property.name}} @onClick={{this.editAsExpression}}>
+        {{t "views.app.workflow.config.editAsExpression"}}
+      </AppUi::Button>
+    {{/unless}}
+  {{else if (eq this.mode "expression")}}
+    <div data-input-expression={{@property.name}}>
+      <Workflow::ExpressionEditor
+        @value={{this.tree}}
+        @fields={{this.expressionFields}}
+        @label={{@property.title}}
+        @info={{@property.description}}
+        @onChange={{this.changeTree}}
+      />
+      {{#if @error}}
+        <p class="workflow-value-map__error" data-input-error>{{@error}}</p>
+      {{/if}}
+    </div>
   {{else}}
     <Workflow::OptionLoader @connection={{@connection}} @operation={{@operation}} @property={{@property}} @inputs={{@inputs}} @locked={{@locked}} as |remote|>
       {{#let (find-by "value" this.fixedValue remote.options) as |picked|}}

@@ -632,6 +632,29 @@ export const then = function () {
             }
         },
         {
+            "User writes a concat of the field $path and the text $text in the $name input": (assert) => async function (path, text, name) {
+                let row = `[data-input-row="${name}"]`;
+                let node = at => `${row} [data-test-expression-node="${at}"]`;
+                let pick = async (at, menu, entry) => {
+                    await click(`${node(at)} > .workflow-expression-node__row [data-test-${menu}-menu] [data-test-dropdown-trigger]`);
+                    await click(`${node(at)} > .workflow-expression-node__row [data-test-${menu}-menu] ${entry}`);
+                };
+                await pick('', 'expression-form', '[data-test-expression-form="call"]');
+                await pick('', 'expression-function', '[data-test-expression-function="concat"]');
+                await pick('concat[0]', 'expression-form', '[data-test-expression-form="field"]');
+                await chooseOption(`${node('concat[0].field')}`, path);
+                await click(`${node('concat')} > .workflow-expression-node__slots > [data-test-expression-add]`);
+                await fillIn(`${node('concat[1]')} [data-test-expression-literal="string"]`, text);
+                assert.ok(true, `User writes the expression of ${name}`);
+            }
+        },
+        {
+            "User edits the $name input as an expression": (assert) => async function (name) {
+                await click(`[data-edit-as-expression="${name}"]`);
+                assert.ok(true, `User opens ${name} in the expression editor`);
+            }
+        },
+        {
             "The $name input shows the message $message": (assert) => async function (name, message) {
                 assert.dom(`[data-input-row="${name}"]`).includesText(message);
             }

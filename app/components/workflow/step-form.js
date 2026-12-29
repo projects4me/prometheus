@@ -20,7 +20,8 @@ import {
 } from 'prometheus/utils/workflow/node-catalog';
 import { fillAgentDefaults, modelChoice } from 'prometheus/utils/workflow/agent-defaults';
 import { service } from '@ember/service';
-import { isCustomExpression, isExpression, treeError } from 'prometheus/utils/workflow/value-map';
+import { inputErrorsOf } from 'prometheus/utils/workflow/input-errors';
+import { isExpression, treeError } from 'prometheus/utils/workflow/value-map';
 import { missingInputsOf, operationOf, operationsOf, outcomesOf } from 'prometheus/utils/workflow/connector-action';
 
 /**
@@ -113,6 +114,44 @@ export default class StepFormComponent extends Component {
      * @public
      */
     @tracked fieldErrors = {};
+
+    /**
+     * The inputs edited since the step was loaded; Gaia's refusal of an old value is no longer shown on them
+     *
+     * @property editedInputs
+     * @type Array
+     * @public
+     */
+    @tracked editedInputs = [];
+
+    /**
+     * The refusals the edits were made against; a new refusal shows again
+     *
+     * @property editedAgainst
+     * @public
+     */
+    editedAgainst = this.args.node?.errors;
+
+    editedSince(input) {
+        return this.editedAgainst === this.args.node?.errors && this.editedInputs.includes(input);
+    }
+
+    /**
+     * The field errors to show: the last Apply's, with Gaia's refusals of the saved step placed on their inputs
+     *
+     * @property shownErrors
+     * @type Object
+     * @public
+     */
+    get shownErrors() {
+        let refused = Object.fromEntries(
+            Object.entries(inputErrorsOf(this.args.node?.errors)).filter(([input]) => !this.editedSince(input))
+        );
+        if (!Object.keys(refused).length) {
+            return this.fieldErrors;
+        }
+        return { ...this.fieldErrors, inputs: { ...refused, ...(this.fieldErrors.inputs ?? {}) } };
+    }
 
     /**
      * The settings the kind takes
@@ -283,6 +322,16 @@ export default class StepFormComponent extends Component {
         if (name === 'agentId' && this.args.node?.kind === 'run_agent') {
             config = fillAgentDefaults(config, this.agentOf(this.config.agentId), this.agentOf(value));
         }
+        if (name === 'inputs') {
+            let before = this.config.inputs ?? {};
+            let after = value ?? {};
+            let changed = [...new Set([...Object.keys(before), ...Object.keys(after)])].filter(
+                input => JSON.stringify(before[input]) !== JSON.stringify(after[input])
+            );
+            let same = this.editedAgainst === this.args.node?.errors;
+            this.editedAgainst = this.args.node?.errors;
+            this.editedInputs = [...new Set([...(same ? this.editedInputs : []), ...changed])];
+        }
         this.config = config;
         if (name === 'inputs' && this.fieldErrors.inputs) {
             let missing = this.connectorInputErrors().inputs ?? {};
@@ -308,7 +357,7 @@ export default class StepFormComponent extends Component {
         let missing = missingInputsOf(operation, this.config.inputs);
         let errors = Object.fromEntries(missing.map(name => [name, this.intl.t('views.app.workflow.config.inputRequired')]));
         Object.entries(this.config.inputs ?? {}).forEach(([name, value]) => {
-            let refused = isExpression(value) && !isCustomExpression(value) ? treeError(value) : null;
+            let refused = isExpression(value) ? treeError(value) : null;
             if (refused) {
                 errors[name] = refused;
             }

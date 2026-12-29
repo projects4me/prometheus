@@ -14,7 +14,7 @@ const PATH_VALUE = /^\{([^{}\s]+)\}$/;
 /**
  * One input of a connector action: its title, required marker and description, and a switch between taking the
  * value from a field of the trigger (saved as `{path}`), typing a fixed value and mapping values (saved as a
- * `valueMap` expression).
+ * `valueMap` expression) or writing an expression of the transform language (saved as `{ expr: tree }`).
  *
  * @class InputRow
  * @namespace Prometheus.Components.Workflow
@@ -23,6 +23,7 @@ const PATH_VALUE = /^\{([^{}\s]+)\}$/;
  * @argument {Object} property { name, title, description, type, required }, from the operation's input schema
  * @argument {String} value the saved value
  * @argument {Array} payloadFields the trigger's payload paths, as [{ path, type }]
+ * @argument {Array} variables the names of the values earlier transform steps compute, read as `vars.<name>`
  * @argument {String} error the message of a required input left empty
  * @argument {Array} issuetypes the Issuetype records a value map's our side picks from
  * @argument {Integrationconnection} connection the step's connection, for the remote choices
@@ -44,7 +45,7 @@ export default class InputRowComponent extends Component {
     @tracked picked = null;
 
     /**
-     * `map` for a saved value map, `custom` for an expression the table can't read, `field` for a saved `{path}`, else `fixed`
+     * `map` for a saved value map, `expression` for any other expression (or when it was picked), `field` for a saved `{path}`, else `fixed`
      *
      * @property mode
      * @type String
@@ -55,7 +56,7 @@ export default class InputRowComponent extends Component {
             return this.picked;
         }
         if (isExpression(this.args.value)) {
-            return isCustomExpression(this.args.value) ? 'custom' : 'map';
+            return isCustomExpression(this.args.value) ? 'expression' : 'map';
         }
         return PATH_VALUE.test(String(this.args.value ?? '')) ? 'field' : 'fixed';
     }
@@ -66,7 +67,7 @@ export default class InputRowComponent extends Component {
      * @public
      */
     get modeOptions() {
-        return ['field', 'fixed', 'map'].map(value => ({ value, label: this.intl.t(`views.app.workflow.config.inputMode_${value}`) }));
+        return ['field', 'fixed', 'map', 'expression'].map(value => ({ value, label: this.intl.t(`views.app.workflow.config.inputMode_${value}`) }));
     }
 
     /**
@@ -114,14 +115,25 @@ export default class InputRowComponent extends Component {
     }
 
     /**
-     * The JSON of an expression the table can't read, shown as it is kept
+     * The expression tree of the saved value, for the editor; none while no expression is saved
      *
-     * @property customJson
-     * @type String
+     * @property tree
+     * @type *
      * @public
      */
-    get customJson() {
-        return JSON.stringify(this.args.value?.expr ?? null);
+    get tree() {
+        return isExpression(this.args.value) ? this.args.value.expr : null;
+    }
+
+    /**
+     * The payload paths, and the step values (`vars.*`) when the flow has them, the expression may read
+     *
+     * @property expressionFields
+     * @type Array
+     * @public
+     */
+    get expressionFields() {
+        return [...(this.args.payloadFields ?? []).map(({ path }) => path), ...(this.args.variables ?? []).map(name => `vars.${name}`)];
     }
 
     /**
@@ -144,6 +156,27 @@ export default class InputRowComponent extends Component {
         }
         this.picked = mode;
         this.args.onChange('');
+    }
+
+    /**
+     * Opens the tree of a value map in the expression editor, as it is
+     *
+     * @method editAsExpression
+     * @public
+     */
+    @action editAsExpression() {
+        if (!this.args.locked) {
+            this.picked = 'expression';
+        }
+    }
+
+    /**
+     * @method changeTree
+     * @param {*} tree
+     * @public
+     */
+    @action changeTree(tree) {
+        this.args.onChange({ expr: tree });
     }
 
     /**
