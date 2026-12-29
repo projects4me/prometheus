@@ -35,6 +35,38 @@ export default class IntegrationconnectionSerializer extends ApplicationSerializ
             };
         }
 
+        if (resourceHash?.attributes) {
+            let attributes = { ...resourceHash.attributes };
+            if ('config' in attributes) {
+                attributes.config = this.parseObject(attributes.config, {});
+            }
+            if ('limits' in attributes) {
+                attributes.limits = this.parseObject(attributes.limits, null);
+            }
+            resourceHash = { ...resourceHash, attributes };
+        }
+
         return super.normalize(modelClass, resourceHash);
+    }
+
+    /**
+     * Gaia sends `config` and `limits` as JSON text. Only the top level is parsed, so a value such as "123" stays text.
+     *
+     * @method parseObject
+     * @param {String|Object|null} value
+     * @param {Object|null} fallback What empty or invalid text becomes
+     * @return {Object|null}
+     * @private
+     */
+    parseObject(value, fallback) {
+        let parsed = value;
+        if (typeof value === 'string') {
+            try {
+                parsed = JSON.parse(value);
+            } catch {
+                return fallback;
+            }
+        }
+        return parsed !== null && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : fallback;
     }
 }
