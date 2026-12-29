@@ -659,6 +659,58 @@ Feature: Workflows | edit the flow of a workflow
     And User saves the workflow
     Then The connector_action step of workflow 1 has the config {"connection":"Main","operation":"create_issue","inputs":{"project":"TEAM","issuetype":{"expr":{"valueMap":[{"field":"issue.typeId"},{"object":{"11":"10004"}},"10002"]}}}}
 
+  Scenario: A connector action input is written as an expression and reopens in Expression mode
+
+    Given There is no pre-existing data
+    And default scenario is loaded
+    And User_1 is logged in
+    And The integration_flow workflow Sync has a connection Main of the GitHub connector
+    When User opens app/workflow/1
+    And User adds a connector_action step from the palette
+    And User picks Main as the connection
+    And User picks issue.create as the operation
+    And User switches the title input to the expression mode
+    And User writes a concat of the field issue.subject and the text ! in the title input
+    And User applies the step
+    And User saves the workflow
+    Then The connector_action step of workflow 1 has the config {"connection":"Main","operation":"issue.create","inputs":{"title":{"expr":{"concat":[{"field":"issue.subject"},"!"]}}}}
+    When User selects the connector_action step
+    Then The title input is in the expression mode
+
+  Scenario: A value map is edited as an expression and stays in Expression mode
+
+    Given There is no pre-existing data
+    And default scenario is loaded
+    And User_1 is logged in
+    And There is a system issue type named Bug with the id 11
+    And The integration_flow workflow Sync has a connection Main of the Jira connector with remote choices
+    When User opens app/workflow/1
+    And User adds a connector_action step from the palette
+    And User picks Main as the connection
+    And User picks create_issue as the operation
+    And User picks the choice Team project for the fixed value of the project input
+    And User switches the issuetype input to the map mode
+    And User maps the issuetype input from the source field issue.typeId
+    And User edits the issuetype input as an expression
+    Then The issuetype input is in the expression mode
+
+  Scenario: A refusal of an expression input is shown on that input
+
+    Given There is no pre-existing data
+    And default scenario is loaded
+    And User_1 is logged in
+    And The integration_flow workflow Sync has a connection Main of the GitHub connector
+    And Gaia refuses new steps with config.inputs.title.expr.concat[0]: field issue.subject is not in the payload
+    When User opens app/workflow/1
+    And User adds a connector_action step from the palette
+    And User picks Main as the connection
+    And User picks issue.create as the operation
+    And User switches the title input to the expression mode
+    And User writes a concat of the field issue.subject and the text ! in the title input
+    And User applies the step
+    And User saves the workflow
+    Then The title input shows the message config.inputs.title.expr.concat[0]: field issue.subject is not in the payload
+
   Scenario: A failed load of the choices shows the error and loads them on retry
 
     Given There is no pre-existing data
