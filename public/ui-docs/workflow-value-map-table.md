@@ -13,6 +13,7 @@ of fewer than two rows is written as an `{ "object": … }` node).
 | `@value` | object | none | The saved `{ expr }` tree, read once when the table is created |
 | `@payloadFields` | array | `[]` | The trigger's payload paths, as `[{ path, type }]` |
 | `@issuetypes` | array | `[]` | The Issuetype records our side picks from when the source is the issue type (stored by id, shown by name) |
+| `@remoteOptions` | array | none | The choices the connector loaded for their side, as `[{ value, label }]`; they replace the schema enum, an empty list included |
 | `@locked` | boolean | `false` | Shows the table without letting it change |
 
 ## Blocks

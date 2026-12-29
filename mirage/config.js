@@ -67,6 +67,7 @@ import * as Workflowrun from './route-handlers/workflowrun';
 import * as Integrationdelivery from './route-handlers/integrationdelivery';
 import * as Integrationinbox from './route-handlers/integrationinbox';
 import * as Integrationconnection from './route-handlers/integrationconnection';
+import * as Integrationoptionlist from './route-handlers/integrationoptionlist';
 import * as Runattention from './route-handlers/runattention';
 import * as Workflowdryrun from './route-handlers/workflowdryrun';
 import * as Capacitycalibration from './route-handlers/capacitycalibration';
@@ -159,6 +160,7 @@ function routes() {
     Workflowrun.register(this, ctx);
     Integrationdelivery.register(this, ctx);
     Integrationconnection.register(this);
+    Integrationoptionlist.register(this);
     Integrationinbox.register(this);
     Runattention.register(this);
     Workflowdryrun.register(this);

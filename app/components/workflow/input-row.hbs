@@ -24,14 +24,17 @@
       @data-field={{this.dataField}}
     />
   {{else if (eq this.mode "map")}}
-    <Workflow::ValueMapTable
-      @property={{@property}}
-      @value={{@value}}
-      @payloadFields={{@payloadFields}}
-      @issuetypes={{@issuetypes}}
-      @locked={{@locked}}
-      @onChange={{@onChange}}
-    />
+    <Workflow::OptionLoader @connection={{@connection}} @operation={{@operation}} @property={{@property}} @inputs={{@inputs}} @locked={{@locked}} as |remote|>
+      <Workflow::ValueMapTable
+        @property={{@property}}
+        @value={{@value}}
+        @payloadFields={{@payloadFields}}
+        @issuetypes={{@issuetypes}}
+        @remoteOptions={{if (eq remote.status "ready") remote.options}}
+        @locked={{@locked}}
+        @onChange={{@onChange}}
+      />
+    </Workflow::OptionLoader>
   {{else if (eq this.mode "custom")}}
     <p class="workflow-step-form__hint" data-input-custom>
       <AppUi::Icon @name="info-circle" />
@@ -39,16 +42,39 @@
       <code>{{this.customJson}}</code>
     </p>
   {{else}}
-    <FormFields::FieldText
-      @label={{@property.title}}
-      @value={{this.fixedValue}}
-      @readonly={{@locked}}
-      @required={{@property.required}}
-      @validated={{if @error true false}}
-      @message={{@error}}
-      @showFieldInfo={{true}}
-      @info={{@property.description}}
-      @data-field={{this.dataField}}
-    />
+    <Workflow::OptionLoader @connection={{@connection}} @operation={{@operation}} @property={{@property}} @inputs={{@inputs}} @locked={{@locked}} as |remote|>
+      {{#let (find-by "value" this.fixedValue remote.options) as |picked|}}
+      {{#if (and (eq remote.status "ready") (or picked (not this.fixedValue)))}}
+        <FormFields::FieldRelate
+          @label={{@property.title}}
+          @options={{remote.options}}
+          @selected={{picked}}
+          @onchange={{this.pickFixed}}
+          @relateType="relate-simple"
+          @searchField="label"
+          @searchEnabled={{true}}
+          @disabled={{@locked}}
+          @required={{@property.required}}
+          @validated={{if @error true false}}
+          @message={{@error}}
+          @showFieldInfo={{true}}
+          @info={{@property.description}}
+          @data-field={{this.dataField}}
+        />
+      {{else}}
+        <FormFields::FieldText
+          @label={{@property.title}}
+          @value={{this.fixedValue}}
+          @readonly={{@locked}}
+          @required={{@property.required}}
+          @validated={{if @error true false}}
+          @message={{@error}}
+          @showFieldInfo={{true}}
+          @info={{@property.description}}
+          @data-field={{this.dataField}}
+        />
+      {{/if}}
+      {{/let}}
+    </Workflow::OptionLoader>
   {{/if}}
 </div>
