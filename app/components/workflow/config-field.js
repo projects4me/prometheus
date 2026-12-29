@@ -372,6 +372,27 @@ export default class ConfigFieldComponent extends Component {
     }
 
     /**
+     * @method pickRowTree
+     * @param {Function} set the row's setter
+     * @param {*} tree the edited expression tree
+     * @public
+     */
+    @action pickRowTree(set, tree) {
+        set('expr', tree);
+    }
+
+    /**
+     * The payload paths, and the computed values (`vars.*`), an expression may read
+     *
+     * @property expressionPaths
+     * @type Array
+     * @public
+     */
+    get expressionPaths() {
+        return (this.args.payloadFields ?? []).map(({ path }) => path);
+    }
+
+    /**
      * @method pickRowValue
      * @param {Function} set the row's setter
      * @param {Event} event

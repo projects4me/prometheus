@@ -107,6 +107,7 @@ const KINDS = {
         notify: NEXT,
         call_tool: NEXT,
         connector_action: ['done'],
+        transform: NEXT,
         end: []
     }
 };
