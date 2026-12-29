@@ -1214,6 +1214,7 @@
           "meta": "{connector} v{version} · in {workspace}",
           "createdBy": "created by {name}",
           "more": "More actions",
+          "newFlow": "New flow",
           "forbidden": "Only a workspace admin can change connections.",
           "saveFailed": "The connection could not be saved. Try again.",
           "statusFailed": "The status could not be changed. Try again.",

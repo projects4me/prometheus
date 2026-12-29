@@ -18,7 +18,7 @@ export default class AppWorkflowCreateController extends PageController {
      * @type Array
      * @public
      */
-    queryParams = [...Object.keys(WORKFLOW_PARAMS), 'workspace'];
+    queryParams = [...Object.keys(WORKFLOW_PARAMS), 'workspace', 'kind', 'connection'];
 
     /**
      * The `workspace` query param: the workspace the new workflow belongs to
@@ -28,6 +28,24 @@ export default class AppWorkflowCreateController extends PageController {
      * @public
      */
     @tracked workspace = null;
+
+    /**
+     * The `kind` query param: `integration_flow` presets the new workflow's kind
+     *
+     * @property kind
+     * @type String
+     * @public
+     */
+    @tracked kind = null;
+
+    /**
+     * The `connection` query param: the name of the connection an integration flow starts from
+     *
+     * @property connection
+     * @type String
+     * @public
+     */
+    @tracked connection = null;
 
     /**
      * @method afterSave

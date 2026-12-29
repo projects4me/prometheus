@@ -69,6 +69,16 @@ export default class WorkspaceConnectionController extends AppController {
         return this.acl.checkAccess('integrationconnection.update');
     }
 
+    /**
+     * Whether the New flow action shows: building integration flows needs workflow.create and workspace.update
+     *
+     * @property canCreateFlow
+     * @type Boolean
+     */
+    get canCreateFlow() {
+        return this.acl.checkAccess('workflow.create') && this.acl.checkAccess('workspace.update');
+    }
+
     get canDelete() {
         return this.acl.checkAccess('integrationconnection.delete');
     }

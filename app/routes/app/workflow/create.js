@@ -6,6 +6,7 @@
 import { service } from '@ember/service';
 import PageRoute from './page';
 import WorkflowGraph from 'prometheus/utils/workflow/graph';
+import { findConnector } from 'prometheus/utils/workspace/integrations';
 
 /**
  * The editor of a new workflow, a Draft with an empty graph; it shares the page template
@@ -43,13 +44,46 @@ export default class AppWorkflowCreateRoute extends PageRoute {
         Logger.debug('AppWorkflowCreateRoute::model');
         try {
             let [projects, catalog] = await Promise.all([this.loadProjects(), this.workflowCatalog.load()]);
+            let workspaceId = params?.workspace || this.trackedProject.getProject()?.workspaceId || null;
+            let kind = params?.kind === 'integration_flow' && this.acl.checkAccess('workspace.update') ? 'integration_flow' : null;
             let workflow = this.store.createRecord('workflow', {
                 status: 'Draft',
-                workspaceId: params?.workspace || this.trackedProject.getProject()?.workspaceId || null
+                workspaceId,
+                ...(kind ? { kind } : {})
             });
-            return { workflow, graph: new WorkflowGraph(), projects, catalog };
+            let graph = new WorkflowGraph();
+            if (kind && params?.connection) {
+                try {
+                    await this.startWithTrigger(graph, workspaceId, params.connection);
+                } catch (error) {
+                    // The preset is optional: the editor still opens with an empty graph
+                    Logger.debug('AppWorkflowCreateRoute::startWithTrigger failed', error);
+                }
+            }
+            return { workflow, graph, projects, catalog };
         } catch (error) {
             this.errorManager.handleError(error, { moduleName: 'workflow' });
+        }
+    }
+
+    /**
+     * Starts the graph with an inbound webhook trigger for a connection of the workspace whose connector declares
+     * triggers, leaving the event type for the user to pick. Any other connection leaves the graph empty.
+     *
+     * @method startWithTrigger
+     * @param {WorkflowGraph} graph
+     * @param {String} workspaceId
+     * @param {String} name the connection's name
+     * @returns {Promise}
+     * @private
+     */
+    async startWithTrigger(graph, workspaceId, name) {
+        let { connections, connectors } = await this.workflowCatalog.loadIntegrations(workspaceId);
+        let connection = connections.find(entry => entry.name === name);
+        let connector = connection ? findConnector(connectors, connection) : null;
+        if (Array.isArray(connector?.triggers) && connector.triggers.length > 0) {
+            let node = graph.addNode('trigger', 'inbound_webhook', 40, 40);
+            graph.updateNode(node, '', { connection: connection.name, eventType: '' });
         }
     }
 
@@ -79,6 +113,8 @@ export default class AppWorkflowCreateRoute extends PageRoute {
         let workflow = controller.model?.workflow;
         if (isExiting) {
             controller.workspace = null;
+            controller.kind = null;
+            controller.connection = null;
         }
         if (isExiting && workflow?.isNew && !workflow.isSaving) {
             workflow.unloadRecord();

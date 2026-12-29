@@ -10,6 +10,9 @@
         <span data-test-connection-meta>{{t "views.app.integration.connection.meta" connector=this.connectorName version=this.connectorVersion workspace=this.model.workspace.name}}{{#if this.connection.createdUserName}} · {{t "views.app.integration.connection.createdBy" name=this.connection.createdUserName}}{{/if}}</span>
       </:meta>
       <:actions>
+        {{#if this.canCreateFlow}}
+          <LinkTo @route="app.workflow.create" @query={{hash kind="integration_flow" workspace=this.model.workspace.id connection=this.connection.name}} class="app-ui-button app-ui-button--default app-ui-button--sm" data-test-connection-new-flow><AppUi::Icon @name="plus" /> {{t "views.app.integration.connection.newFlow"}}</LinkTo>
+        {{/if}}
         {{#if this.hasMenu}}
           <AppUi::Dropdown @align="end" @title={{t "views.app.integration.connection.more"}} data-test-connection-menu>
             <:button><AppUi::Icon @name="ellipsis-v" /></:button>
