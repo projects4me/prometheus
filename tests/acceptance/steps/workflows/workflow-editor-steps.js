@@ -291,6 +291,37 @@ export const when = function () {
             }
         },
         {
+            "There is a system issue type named $name with the id $id": () => async function (name, id) {
+                server.create('issuetype', { id, name, system: '1' });
+            }
+        },
+        {
+            "User maps the $name input from the source field $path": (assert) => async function (name, path) {
+                await chooseOption(`[data-value-map="${name}"] [data-field="workflownode.config.inputs.${name}.source"]`, path);
+                assert.ok(true, `User picks ${path} as the source of ${name}`);
+            }
+        },
+        {
+            "User adds the row $index of the $name map for the issue type $ours with the value $theirs": (assert) => async function (index, name, ours, theirs) {
+                await click(`[data-value-map="${name}"] [data-add="mapping-row"]`);
+                let row = `[data-value-map="${name}"] [data-mapping-row="${index}"]`;
+                await chooseOption(`${row} [data-field="workflownode.config.inputs.${name}.from"]`, ours);
+                await fillIn(`${row} [data-field="workflownode.config.inputs.${name}.to"] input`, theirs);
+                assert.ok(true, `User maps ${ours} to ${theirs}`);
+            }
+        },
+        {
+            "User types $text as the default of the $name map": (assert) => async function (text, name) {
+                await fillIn(`[data-value-map="${name}"] [data-field="workflownode.config.inputs.${name}.default"] input`, text);
+                assert.ok(true, `User types ${text} as the default`);
+            }
+        },
+        {
+            "The $name map shows $count rows": (assert) => async function (name, count) {
+                assert.dom(`[data-value-map="${name}"] [data-mapping-row]`).exists({ count: Number(count) });
+            }
+        },
+        {
             "User applies the step": (assert) => async function () {
                 await click('[data-apply-step]');
                 assert.ok(true, 'User applies the step');

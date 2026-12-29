@@ -20,6 +20,7 @@ import {
 } from 'prometheus/utils/workflow/node-catalog';
 import { fillAgentDefaults, modelChoice } from 'prometheus/utils/workflow/agent-defaults';
 import { service } from '@ember/service';
+import { isCustomExpression, isExpression, treeError } from 'prometheus/utils/workflow/value-map';
 import { missingInputsOf, operationOf, operationsOf, outcomesOf } from 'prometheus/utils/workflow/connector-action';
 
 /**
@@ -37,6 +38,7 @@ import { missingInputsOf, operationOf, operationsOf, outcomesOf } from 'promethe
  * @argument {Array} callables the workflows a step can call, as [{ id, name, inputs, outputs }]
  * @argument {Array} connections the workspace's Integrationconnection records
  * @argument {Array} connectors the Integrationconnector records
+ * @argument {Array} issuetypes the Issuetype records a value map picks from
  * @argument {Boolean} locked whether the steps can't be changed
  * @argument {Function} onApply called with (node, name, config, optionalPorts, outcomes); returns the port that refuses the apply, if any
  * @argument {Function} onRemove called with (node)
@@ -304,7 +306,14 @@ export default class StepFormComponent extends Component {
         }
         let operation = operationOf(this.args.connections, this.args.connectors, this.config);
         let missing = missingInputsOf(operation, this.config.inputs);
-        return missing.length ? { inputs: Object.fromEntries(missing.map(name => [name, this.intl.t('views.app.workflow.config.inputRequired')])) } : {};
+        let errors = Object.fromEntries(missing.map(name => [name, this.intl.t('views.app.workflow.config.inputRequired')]));
+        Object.entries(this.config.inputs ?? {}).forEach(([name, value]) => {
+            let refused = isExpression(value) && !isCustomExpression(value) ? treeError(value) : null;
+            if (refused) {
+                errors[name] = refused;
+            }
+        });
+        return Object.keys(errors).length ? { inputs: errors } : {};
     }
 
     /**

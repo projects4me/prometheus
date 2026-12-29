@@ -51,6 +51,16 @@ export const ENTRIES = [
         doc: 'app-ui-dotted-add-button.md'
     },
     {
+        name: 'value-map-table',
+        label: 'Value map table',
+        group: 'Actions',
+        status: 'experimental',
+        summary: 'Workflow::ValueMapTable, the rows that turn a trigger value into the remote system\'s value for a connector action input.',
+        usedIn: [{ label: 'Workflow editor', route: 'app.workflow' }],
+        demo: 'developer/demos/value-map-table',
+        doc: 'workflow-value-map-table.md'
+    },
+    {
         name: 'segmented',
         label: 'Segmented',
         group: 'Actions',

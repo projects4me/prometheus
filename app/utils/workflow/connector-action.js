@@ -63,7 +63,7 @@ export function inputNamesOf(operation) {
  *
  * @method inputsOf
  * @param {Object} operation
- * @return {Array} [{ name, title, description, type, required, hasOptions, dependsOn }]
+ * @return {Array} [{ name, title, description, type, required, hasOptions, choices, dependsOn }]
  * @public
  */
 export function inputsOf(operation) {
@@ -79,6 +79,7 @@ export function inputsOf(operation) {
             type: property.type ?? 'string',
             required: required.includes(name) || property.required === true,
             hasOptions: Boolean(options),
+            choices: Array.isArray(property.enum) ? property.enum.map(String) : [],
             dependsOn: options?.dependsOn ?? null
         };
     });

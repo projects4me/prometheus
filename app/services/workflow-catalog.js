@@ -115,23 +115,44 @@ export default class WorkflowCatalogService extends Service {
      *
      * @method loadIntegrations
      * @param {String} workspaceId
-     * @return {Promise} resolves to { connections, connectors }
+     * @return {Promise} resolves to { connections, connectors, issuetypes }
      * @public
      */
     async loadIntegrations(workspaceId) {
         if (!/^(\d+|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i.test(String(workspaceId ?? ''))) {
-            return { connections: [], connectors: [] };
+            return { connections: [], connectors: [], issuetypes: [] };
         }
-        let [connections, connectors] = await Promise.all([
+        let [connections, connectors, issuetypes] = await Promise.all([
             this._readList(() => this.store.query('integrationconnection', {
                 query: `(Integrationconnection.workspaceId : ${workspaceId})`,
                 sort: 'Integrationconnection.name',
                 order: 'ASC',
                 limit: -1
             })),
-            this._readList(() => this.store.findAll('integrationconnector'))
+            this._readList(() => this.store.findAll('integrationconnector')),
+            this._loadIssuetypes(workspaceId)
         ]);
-        return { connections, connectors };
+        return { connections, connectors, issuetypes };
+    }
+
+    /**
+     * The issue types a value map can pick from: the system types and the types of the workspace's projects,
+     * each once
+     *
+     * @method _loadIssuetypes
+     * @param {String} workspaceId
+     * @return {Promise} resolves to the Issuetype records
+     * @private
+     */
+    async _loadIssuetypes(workspaceId) {
+        let [system, projects] = await Promise.all([
+            this._readList(() => this.store.query('issuetype', { query: '(Issuetype.system : 1)', sort: 'Issuetype.name', order: 'ASC', limit: -1 })),
+            this._readList(() => this.store.query('project', { query: `(Project.workspaceId : ${workspaceId})`, rels: 'issuetypes', limit: -1 }))
+        ]);
+        let types = new Map(system.map(type => [String(type.id), type]));
+        let lists = await Promise.all(projects.map(project => this._readList(async () => (await project.issuetypes) ?? [])));
+        lists.flat().forEach(type => types.set(String(type.id), type));
+        return [...types.values()];
     }
 
     /**

@@ -613,6 +613,31 @@ Feature: Workflows | edit the flow of a workflow
     Then The summary input is in the field mode
     And The description input is in the fixed mode
 
+  Scenario: A connector action maps issue types to their values, saves the table and shows the rows again
+
+    Given There is no pre-existing data
+    And default scenario is loaded
+    And User_1 is logged in
+    And There is a system issue type named Bug with the id 11
+    And There is a system issue type named Task with the id 12
+    And The integration_flow workflow Sync has a connection Main of the Jira connector
+    When User opens app/workflow/1
+    And User adds a connector_action step from the palette
+    And User picks Main as the connection
+    And User picks create_issue as the operation
+    And User types Broken build as the fixed value of the summary input
+    And User switches the description input to the map mode
+    And User maps the description input from the source field issue.typeId
+    And User adds the row 0 of the description map for the issue type Bug with the value 10004
+    And User adds the row 1 of the description map for the issue type Task with the value 10002
+    And User types 10001 as the default of the description map
+    And User applies the step
+    And User saves the workflow
+    Then The connector_action step of workflow 1 has the config {"connection":"Main","operation":"create_issue","inputs":{"summary":"Broken build","description":{"expr":{"valueMap":[{"field":"issue.typeId"},{"11":"10004","12":"10002"},"10001"]}}}}
+    When User selects the connector_action step
+    Then The description input is in the map mode
+    And The description map shows 2 rows
+
   Scenario: Changing the operation removes the outcome ports it no longer has
 
     Given There is no pre-existing data
