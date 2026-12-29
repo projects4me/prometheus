@@ -1,0 +1,16 @@
+<Developer::EntryHeader @entry={{@entry}} />
+<Developer::Entry @onReset={{this.reset}}>
+  <:demo as |log|>
+    <h4>A concat of fields and text</h4>
+    <Workflow::ExpressionEditor @label="Title" @info="What the title is made of." @value={{this.value}} @fields={{this.fields}} @onChange={{fn this.change log "value"}} />
+    <h4>A wrong argument type</h4>
+    <Workflow::ExpressionEditor @value={{this.wrong}} @fields={{this.fields}} @onChange={{fn this.change log "wrong"}} />
+  </:demo>
+  <:controls>
+    <p>Tab through the controls; Enter opens a menu, the arrow keys move in it and Escape closes it.</p>
+    <pre>{{this.json}}</pre>
+  </:controls>
+  <:docs>
+    <Developer::Docs @doc="workflow-expression-editor.md" />
+  </:docs>
+</Developer::Entry>

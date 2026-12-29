@@ -6,6 +6,14 @@
 
 Edits one expression tree of the transform language (Gaia: Transform D-002) in a workflow step: a connector action input in mode Expression, or an output row of the transform step ([Workflow editor](../screens/ws/workflow.md#transform-step)). The tree is the stored form; the editor never stores text that it parses.
 
+## Built so far
+
+aprom-5939 built `Workflow::ExpressionEditor` and `Workflow::ExpressionNode` for literals, fields and function calls (ui-docs page `public/ui-docs/workflow-expression-editor.md`, Component Library entry "Expression editor"). Where it differs from this spec, until the next issues:
+- The literal type menu has **Whole number** and **Decimal** apart (the language types them apart: `12` and `{"decimal": "12.50"}`), so a decimal-only parameter is never given an integer by accident.
+- The catalog has no parameter names or descriptions yet, so slots read "Argument 1" with the type in the tooltip and a muted type hint, and picker entries show the signature instead of a description.
+- `@catalog` defaults to the library's catalog (`utils/transform/catalog.js`); `@onChange` is called with `(tree, valid)`.
+- Lists and objects show as read-only JSON; the preview, collapsing below three levels, the tree summary line and the phone bottom sheet are not built yet (aprom-5940 and later).
+
 ## Components
 
 | Component | Where it will be | Built from |

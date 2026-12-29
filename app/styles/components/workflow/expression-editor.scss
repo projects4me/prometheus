@@ -1,0 +1,174 @@
+// Expression editor (app/components/workflow/expression-editor.hbs, expression-node.hbs): one transform expression
+// tree as nested nodes (docs/ui/components/expression-editor.md). Each level of arguments is indented with a left
+// rule; every node keeps a reserved message line so an error never moves the layout.
+
+.workflow-expression-editor {
+  display: flex;
+  flex-direction: column;
+  gap: var(--p4m-space-8);
+  min-width: 0;
+}
+
+.workflow-expression-editor__label {
+  display: flex;
+  align-items: center;
+  gap: var(--p4m-space-4);
+  color: var(--p4m-color-text);
+  font-size: var(--p4m-font-size-sm);
+  font-weight: var(--p4m-font-weight-medium);
+}
+
+.workflow-expression-editor__info,
+.workflow-expression-node__info {
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--p4m-color-text-muted);
+  cursor: help;
+}
+
+.workflow-expression-node {
+  display: flex;
+  flex-direction: column;
+  gap: var(--p4m-space-2);
+  min-width: 0;
+}
+
+.workflow-expression-node__row {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--p4m-space-8);
+  min-width: 0;
+}
+
+.workflow-expression-node__control {
+  flex: 1 1 auto;
+  min-width: 0;
+
+  // The node's own message line replaces the fields' lines.
+  .field-text__message,
+  .field-select__message {
+    display: none;
+  }
+}
+
+.workflow-expression-node__literal,
+.workflow-expression-node__call {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--p4m-space-8);
+  min-width: 0;
+
+  > .form-field {
+    flex: 1 1 var(--p4m-space-200);
+    min-width: 0;
+  }
+}
+
+.workflow-expression-node__function-name {
+  font-family: var(--p4m-font-family-mono);
+}
+
+.workflow-expression-node__muted {
+  color: var(--p4m-color-text-muted);
+  font-size: var(--p4m-font-size-sm);
+  overflow-wrap: anywhere;
+}
+
+.workflow-expression-node__other {
+  display: block;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.workflow-expression-node__message {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--p4m-space-4);
+  min-height: var(--p4m-space-18);
+  color: var(--p4m-color-danger);
+  font-size: var(--p4m-font-size-sm);
+  overflow-wrap: anywhere;
+}
+
+.workflow-expression-node.is-invalid > .workflow-expression-node__row .workflow-expression-node__control {
+  .field-text__input,
+  .app-ui-dropdown__trigger {
+    border-color: var(--p4m-color-danger);
+  }
+}
+
+.workflow-expression-node__slots {
+  display: flex;
+  flex-direction: column;
+  gap: var(--p4m-space-6);
+  margin-left: var(--p4m-space-12);
+  padding-left: var(--p4m-space-12);
+  border-left: 2px solid var(--p4m-color-border);
+}
+
+.workflow-expression-node__slot {
+  display: flex;
+  flex-direction: column;
+  gap: var(--p4m-space-4);
+  min-width: 0;
+}
+
+.workflow-expression-node__slot-label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--p4m-space-4);
+  font-size: var(--p4m-font-size-sm);
+  font-weight: var(--p4m-font-weight-medium);
+}
+
+.workflow-expression-node__add {
+  align-self: flex-start;
+}
+
+// The function picker sits in the dropdown menu as one block: a search field, then the groups.
+.workflow-expression-node .workflow-expression-node__picker {
+  display: block;
+  padding: var(--p4m-space-4) 0;
+  white-space: normal;
+}
+
+.workflow-expression-node__picker > .form-field {
+  padding: 0 var(--p4m-space-12);
+}
+
+.workflow-expression-node__group-label {
+  margin: var(--p4m-space-8) 0 var(--p4m-space-2);
+  padding: 0 var(--p4m-space-12);
+  color: var(--p4m-color-text-muted);
+  font-size: var(--p4m-font-size-xs);
+  font-weight: var(--p4m-font-weight-bold);
+  text-transform: uppercase;
+}
+
+.workflow-expression-node__function-item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: 100%;
+  min-height: var(--p4m-tap);
+  padding: var(--p4m-space-6) var(--p4m-space-12);
+  border: none;
+  background: none;
+  color: var(--p4m-color-text);
+  text-align: left;
+  cursor: pointer;
+
+  &:hover,
+  &:focus {
+    background-color: var(--p4m-color-surface-hover);
+    outline: none;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--p4m-color-brand);
+    outline-offset: calc(-1 * var(--p4m-space-2));
+  }
+}

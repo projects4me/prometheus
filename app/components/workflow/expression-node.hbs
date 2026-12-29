@@ -1,0 +1,128 @@
+<div class="workflow-expression-node {{if this.error 'is-invalid'}}" data-test-expression-node={{this.errorPath}} data-expression-form={{this.form}}>
+  <div class="workflow-expression-node__row">
+    <AppUi::Dropdown @title={{this.formLabel}} class="workflow-expression-node__form" data-test-expression-form-menu>
+      <:button>
+        <AppUi::Icon @name={{this.formIcon}} />
+      </:button>
+      <:content as |close|>
+        {{#each this.forms as |entry|}}
+          <button type="button" class="workflow-expression-node__menu-item {{if entry.current 'is-selected'}}" aria-pressed={{if entry.current "true" "false"}} data-test-expression-form={{entry.form}} {{on "click" (fn this.pickForm close entry.form)}}>
+            <AppUi::Icon @name={{entry.icon}} />
+            {{entry.label}}
+          </button>
+        {{/each}}
+      </:content>
+    </AppUi::Dropdown>
+
+    <div class="workflow-expression-node__control">
+      {{#if this.isLiteral}}
+        <div class="workflow-expression-node__literal">
+          <AppUi::Dropdown @title={{t "components.expressionEditor.typeMenu" type=this.literalTypeLabel}} class="workflow-expression-node__type" data-test-expression-type-menu>
+            <:button>{{this.literalTypeLabel}}</:button>
+            <:content as |close|>
+              {{#each this.literalTypes as |entry|}}
+                <button type="button" class="workflow-expression-node__menu-item {{if entry.current 'is-selected'}}" aria-pressed={{if entry.current "true" "false"}} data-test-expression-type={{entry.type}} {{on "click" (fn this.pickLiteralType close entry.type)}}>
+                  {{entry.label}}
+                </button>
+              {{/each}}
+            </:content>
+          </AppUi::Dropdown>
+          {{#if (eq this.read.type "string")}}
+            <FormFields::FieldText @value={{this.literalText}} @onInput={{this.inputText}} @placeholder={{t "components.expressionEditor.textPlaceholder"}} aria-label={{or @label (t "components.expressionEditor.value")}} data-test-expression-literal="string" />
+          {{else if (eq this.read.type "integer")}}
+            <FormFields::FieldText @type="number" @value={{this.literalText}} @onInput={{this.inputInteger}} aria-label={{or @label (t "components.expressionEditor.value")}} data-test-expression-literal="integer" />
+          {{else if (eq this.read.type "decimal")}}
+            <FormFields::FieldText @value={{this.literalText}} @onInput={{this.inputDecimal}} @placeholder={{t "components.expressionEditor.decimalPlaceholder"}} inputmode="decimal" aria-label={{or @label (t "components.expressionEditor.value")}} data-test-expression-literal="decimal" />
+          {{else if (eq this.read.type "boolean")}}
+            <FormFields::FieldSwitch @label={{t "components.expressionEditor.yes"}} @checkedValue={{this.read.value}} @callBack={{this.toggleBoolean}} data-test-expression-literal="boolean" />
+          {{else}}
+            <span class="workflow-expression-node__muted" data-test-expression-literal="null">{{t "components.expressionEditor.nothing"}}</span>
+          {{/if}}
+        </div>
+      {{else if this.isField}}
+        <FormFields::FieldRelate
+          @placeholder={{t "components.expressionEditor.fieldPick"}}
+          @options={{this.fieldOptions}}
+          @selected={{this.selectedField}}
+          @onchange={{this.pickField}}
+          @relateType="relate-simple"
+          @searchField="label"
+          @searchEnabled={{true}}
+          @data-field="expression.field"
+        />
+      {{else if this.isCall}}
+        <div class="workflow-expression-node__call">
+          <AppUi::Dropdown @title={{t "components.expressionEditor.functionMenu"}} class="workflow-expression-node__function" data-test-expression-function-menu>
+            <:button><span class="workflow-expression-node__function-name">{{this.functionLabel}}</span></:button>
+            <:content as |close|>
+              <div class="workflow-expression-node__picker">
+                <FormFields::FieldText @value={{this.search}} @onInput={{this.searchFunctions}} @placeholder={{t "components.expressionEditor.functionSearch"}} aria-label={{t "components.expressionEditor.functionSearch"}} data-test-expression-function-search />
+                {{#each this.pickerGroups as |group|}}
+                  <div class="workflow-expression-node__group" data-test-expression-function-group={{group.name}}>
+                    <h5 class="workflow-expression-node__group-label">{{group.label}}</h5>
+                    {{#each group.functions as |entry|}}
+                      <button type="button" class="workflow-expression-node__menu-item workflow-expression-node__function-item" data-test-expression-function={{entry.name}} {{on "click" (fn this.pickFunction close entry.name)}}>
+                        <span class="workflow-expression-node__function-name">{{entry.name}}</span>
+                        <span class="workflow-expression-node__muted">{{entry.signature}}</span>
+                      </button>
+                    {{/each}}
+                  </div>
+                {{else}}
+                  <p class="workflow-expression-node__muted">{{t "components.expressionEditor.noFunctions"}}</p>
+                {{/each}}
+              </div>
+            </:content>
+          </AppUi::Dropdown>
+          {{#if this.signature}}
+            <span class="workflow-expression-node__muted workflow-expression-node__signature" data-test-expression-signature>{{this.signature}}</span>
+          {{/if}}
+        </div>
+      {{else}}
+        <code class="workflow-expression-node__other" data-test-expression-other>{{this.otherText}}</code>
+      {{/if}}
+    </div>
+  </div>
+
+  <span class="workflow-expression-node__message" role={{if this.error "alert"}} aria-live="polite" data-test-expression-error>
+    {{#if this.error}}
+      <AppUi::Icon @name="warning" />
+      <span>{{this.error}}</span>
+    {{/if}}
+  </span>
+
+  {{#if (or this.slots.length this.addLabel)}}
+    <div class="workflow-expression-node__slots">
+      {{#each this.slots key="index" as |slot|}}
+        <div class="workflow-expression-node__slot" data-test-expression-slot={{slot.index}}>
+          <div class="workflow-expression-node__slot-label">
+            <span>{{slot.label}}</span>
+            <button type="button" class="workflow-expression-node__info" aria-label={{slot.typeHint}} {{tooltip slot.typeHint}}>
+              <AppUi::Icon @name="info-circle" />
+            </button>
+            <span class="workflow-expression-node__muted">{{slot.type}}</span>
+            {{#if slot.removable}}
+              <AppUi::Button @variant="ghost" @size="sm" @iconOnly={{true}} @icon="times" title={{slot.removeLabel}} aria-label={{slot.removeLabel}} data-test-expression-remove={{slot.index}} @onClick={{fn this.removeArgument slot.path}} />
+            {{/if}}
+          </div>
+          <Workflow::ExpressionNode
+            @value={{slot.value}}
+            @path={{slot.path}}
+            @base={{slot.base}}
+            @expects={{slot.type}}
+            @label={{slot.label}}
+            @fields={{@fields}}
+            @catalog={{@catalog}}
+            @errors={{@errors}}
+            @onReplace={{@onReplace}}
+            @onInsert={{@onInsert}}
+            @onRemove={{@onRemove}}
+            @onInvalid={{@onInvalid}}
+          />
+        </div>
+      {{/each}}
+      {{#if this.addLabel}}
+        <AppUi::Button @variant="link" @size="sm" @icon="plus" class="workflow-expression-node__add" data-test-expression-add @onClick={{this.addArgument}}>{{this.addLabel}}</AppUi::Button>
+      {{/if}}
+    </div>
+  {{/if}}
+</div>

@@ -1069,6 +1069,52 @@
     },
     "banner": {
       "close": "Close message"
+    },
+    "expressionEditor": {
+      "decimalPlaceholder": "12.50",
+      "formMenu": "Kind of value: {form}",
+      "forms": {
+        "literal": "Value",
+        "field": "Field",
+        "call": "Function",
+        "other": "List or object"
+      },
+      "typeMenu": "Type of value: {type}",
+      "types": {
+        "string": "Text",
+        "integer": "Whole number",
+        "decimal": "Decimal",
+        "boolean": "Yes/no",
+        "null": "Nothing"
+      },
+      "value": "Value",
+      "yes": "Yes",
+      "textPlaceholder": "Text",
+      "nothing": "Nothing (null)",
+      "fieldPick": "Choose a field",
+      "functionMenu": "Choose a function",
+      "functionPick": "Choose a function",
+      "functionSearch": "Search functions",
+      "noFunctions": "No function matches",
+      "argument": "Argument {number}",
+      "argumentType": "Takes {type}",
+      "addArgument": "Add argument {number} ({type})",
+      "removeArgument": "Remove argument {number}",
+      "groups": {
+        "compare": "Compare",
+        "dates": "Dates",
+        "lists": "Lists",
+        "logic": "Logic",
+        "mapping": "Mapping",
+        "numbers": "Numbers",
+        "strings": "Text",
+        "text": "Rich text"
+      },
+      "errors": {
+        "required": "Required",
+        "unknownField": "Unknown field",
+        "wholeNumber": "Enter a whole number"
+      }
     }
   },
   "views": {
