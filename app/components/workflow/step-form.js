@@ -20,7 +20,7 @@ import {
 } from 'prometheus/utils/workflow/node-catalog';
 import { fillAgentDefaults, modelChoice } from 'prometheus/utils/workflow/agent-defaults';
 import { service } from '@ember/service';
-import { operationOf, operationsOf, outcomesOf } from 'prometheus/utils/workflow/connector-action';
+import { missingInputsOf, operationOf, operationsOf, outcomesOf } from 'prometheus/utils/workflow/connector-action';
 
 /**
  * The form of one workflow step: its name and the settings of its kind, edited as a draft and applied to the step
@@ -282,9 +282,29 @@ export default class StepFormComponent extends Component {
             config = fillAgentDefaults(config, this.agentOf(this.config.agentId), this.agentOf(value));
         }
         this.config = config;
-        if (this.fieldErrors[name]) {
+        if (name === 'inputs' && this.fieldErrors.inputs) {
+            let missing = this.connectorInputErrors().inputs ?? {};
+            let left = Object.fromEntries(Object.entries(this.fieldErrors.inputs).filter(([input]) => missing[input]));
+            this.fieldErrors = { ...this.fieldErrors, inputs: Object.keys(left).length ? left : undefined };
+        } else if (this.fieldErrors[name]) {
             this.fieldErrors = { ...this.fieldErrors, [name]: undefined };
         }
+    }
+
+    /**
+     * The required inputs of a connector action's operation that are still empty, by input name
+     *
+     * @method connectorInputErrors
+     * @return {Object} { inputs: { name: message } }, or empty
+     * @private
+     */
+    connectorInputErrors() {
+        if (this.args.node?.kind !== 'connector_action') {
+            return {};
+        }
+        let operation = operationOf(this.args.connections, this.args.connectors, this.config);
+        let missing = missingInputsOf(operation, this.config.inputs);
+        return missing.length ? { inputs: Object.fromEntries(missing.map(name => [name, this.intl.t('views.app.workflow.config.inputRequired')])) } : {};
     }
 
     /**
@@ -412,7 +432,7 @@ export default class StepFormComponent extends Component {
      */
     @action apply() {
         let { node } = this.args;
-        let errors = { ...this.durationErrors(), ...(this.hasErrorPorts ? this.retryErrors() : {}) };
+        let errors = { ...this.durationErrors(), ...this.connectorInputErrors(), ...(this.hasErrorPorts ? this.retryErrors() : {}) };
         if (Object.keys(errors).length) {
             this.fieldErrors = errors;
             return;

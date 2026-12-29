@@ -581,13 +581,37 @@ Feature: Workflows | edit the flow of a workflow
     When User adds a connector_action step from the palette
     And User picks Main as the connection
     And User picks issue.create as the operation
+    And User types Broken build as the fixed value of the title input
     Then The step shows the outputs done, created, duplicate
     When User applies the step
     And User adds a end step from the palette
     And User connects the created port of the connector_action step to the end step
     And User saves the workflow
-    Then The connector_action step of workflow 1 has the config {"connection":"Main","operation":"issue.create"}
+    Then The connector_action step of workflow 1 has the config {"connection":"Main","operation":"issue.create","inputs":{"title":"Broken build"}}
     And The workflow 1 has the connections connector_action created end
+
+  Scenario: A connector action fills its inputs from a field or a fixed value and reopens in the same modes
+
+    Given There is no pre-existing data
+    And default scenario is loaded
+    And User_1 is logged in
+    And The integration_flow workflow Sync has a connection Main of the Jira connector
+    When User opens app/workflow/1
+    And User adds a connector_action step from the palette
+    And User picks Main as the connection
+    And User picks create_issue as the operation
+    Then The summary input is marked required
+    When User applies the step
+    Then The summary input shows the message Required
+    When User switches the summary input to the field mode
+    And User maps the summary input from the field issue.subject
+    And User types Created by a flow as the fixed value of the description input
+    And User applies the step
+    And User saves the workflow
+    Then The connector_action step of workflow 1 has the config {"connection":"Main","operation":"create_issue","inputs":{"summary":"{issue.subject}","description":"Created by a flow"}}
+    When User selects the connector_action step
+    Then The summary input is in the field mode
+    And The description input is in the fixed mode
 
   Scenario: Changing the operation removes the outcome ports it no longer has
 
@@ -599,11 +623,13 @@ Feature: Workflows | edit the flow of a workflow
     And User adds a connector_action step from the palette
     And User picks Main as the connection
     And User picks issue.create as the operation
+    And User types Broken build as the fixed value of the title input
     And User applies the step
     And User adds a end step from the palette
     And User connects the duplicate port of the connector_action step to the end step
     And User selects the connector_action step
     And User picks issue.get as the operation
+    And User types 7 as the fixed value of the number input
     Then The step shows the outputs done
     When User applies the step
     And User saves the workflow

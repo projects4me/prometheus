@@ -39,6 +39,34 @@ export const given = function () {
             }
         },
         {
+            "The $kind workflow $name has a connection $connection of the Jira connector": () => async function (kind, name, connection) {
+                let workspace = server.create('workspace', { id: TEAM_WORKSPACE, name: 'Team', shortCode: 'TEAM' });
+                let workflow = server.create('workflow', { name, status: 'Draft', kind, workspaceId: workspace.id });
+                server.create('workflownode', { workflowId: workflow.id, category: 'trigger', kind: 'issue.created' });
+                server.create('integrationconnector', {
+                    key: 'jira',
+                    name: 'Jira',
+                    version: '1',
+                    operations: [{
+                        name: 'create_issue',
+                        sideEffectClass: 'external_write',
+                        inputSchema: {
+                            type: 'object',
+                            required: ['summary'],
+                            properties: {
+                                summary: { type: 'string', title: 'Summary', description: 'The issue summary' },
+                                description: { type: 'string', title: 'Description', description: 'The issue text' }
+                            }
+                        },
+                        outputSchema: {},
+                        businessOutcomes: ['created'],
+                        idempotent: false
+                    }]
+                });
+                server.create('integrationconnection', { workspaceId: workspace.id, name: connection, connectorKey: 'jira', connectorVersion: '1' });
+            }
+        },
+        {
             "The workspace Team has a connection $connection of the GitHub connector": () => async function (connection) {
                 server.create('workspace', { id: TEAM_WORKSPACE, name: 'Team', shortCode: 'TEAM' });
                 server.create('integrationconnector', { key: 'github', name: 'GitHub', version: '1' });
@@ -242,6 +270,24 @@ export const when = function () {
             "User types $text in the $name input of the sub-process": (assert) => async function (text, name) {
                 await fillIn(`[data-field="workflownode.config.inputs.${name}"] input`, text);
                 assert.ok(true, `User types in the ${name} input`);
+            }
+        },
+        {
+            "User switches the $name input to the $mode mode": (assert) => async function (name, mode) {
+                await click(`[data-input-row="${name}"] [data-segmented-value="${mode}"]`);
+                assert.ok(true, `User picks ${mode} for ${name}`);
+            }
+        },
+        {
+            "User maps the $name input from the field $path": (assert) => async function (name, path) {
+                await chooseOption(`[data-input-row="${name}"] [data-field="workflownode.config.inputs.${name}"]`, path);
+                assert.ok(true, `User picks ${path} for ${name}`);
+            }
+        },
+        {
+            "User types $text as the fixed value of the $name input": (assert) => async function (text, name) {
+                await fillIn(`[data-input-row="${name}"] [data-field="workflownode.config.inputs.${name}"] input`, text);
+                assert.ok(true, `User types ${text} for ${name}`);
             }
         },
         {
@@ -477,6 +523,21 @@ export const then = function () {
                 let workflow = server.schema.workflows.findBy({ name });
                 assert.ok(workflow, 'the workflow exists');
                 assert.strictEqual(workflow.status, 'Draft');
+            }
+        },
+        {
+            "The $name input is marked required": (assert) => async function (name) {
+                assert.dom(`[data-input-row="${name}"] .field-text__required, [data-input-row="${name}"] .field-select__required`).exists();
+            }
+        },
+        {
+            "The $name input shows the message $message": (assert) => async function (name, message) {
+                assert.dom(`[data-input-row="${name}"]`).includesText(message);
+            }
+        },
+        {
+            "The $name input is in the $mode mode": (assert) => async function (name, mode) {
+                assert.dom(`[data-input-row="${name}"] [data-segmented-value="${mode}"]`).hasAttribute('aria-checked', 'true');
             }
         },
         {

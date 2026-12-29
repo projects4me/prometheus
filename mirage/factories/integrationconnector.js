@@ -4,8 +4,8 @@ export default Factory.extend({
     key: 'github',
     triggers: () => [{ eventType: 'push', payloadSchema: {} }, { eventType: 'pull_request', payloadSchema: {} }],
     operations: () => [
-        { name: 'issue.create', sideEffectClass: 'external_write', inputSchema: { properties: { title: {}, body: {} } }, outputSchema: {}, businessOutcomes: ['created', 'duplicate'], idempotent: false },
-        { name: 'issue.get', sideEffectClass: 'external_read', inputSchema: { properties: { number: {} } }, outputSchema: {}, businessOutcomes: [], idempotent: true }
+        { name: 'issue.create', sideEffectClass: 'external_write', inputSchema: { type: 'object', required: ['title'], properties: { title: { type: 'string', title: 'Title', description: 'The issue title' }, body: { type: 'string', title: 'Body', description: 'The issue text' } } }, outputSchema: {}, businessOutcomes: ['created', 'duplicate'], idempotent: false },
+        { name: 'issue.get', sideEffectClass: 'external_read', inputSchema: { type: 'object', required: ['number'], properties: { number: { type: 'integer', title: 'Number', description: 'The issue number' } } }, outputSchema: {}, businessOutcomes: [], idempotent: true }
     ],
     name: 'GitHub',
     version: '1',

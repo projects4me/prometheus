@@ -1,0 +1,39 @@
+<div class="workflow-input-row" data-input-row={{@property.name}}>
+  <AppUi::Segmented
+    @label={{t "views.app.workflow.config.inputModeLabel"}}
+    @options={{this.modeOptions}}
+    @value={{this.mode}}
+    @onChange={{this.pickMode}}
+    data-field={{concat this.dataField ".mode"}}
+  />
+  {{#if (eq this.mode "field")}}
+    <FormFields::FieldRelate
+      @label={{@property.title}}
+      @options={{this.pathOptions}}
+      @selected={{this.selectedPath}}
+      @onchange={{this.pickPath}}
+      @relateType="relate-simple"
+      @searchField="label"
+      @searchEnabled={{true}}
+      @disabled={{@locked}}
+      @required={{@property.required}}
+      @validated={{if @error true false}}
+      @message={{@error}}
+      @showFieldInfo={{true}}
+      @info={{@property.description}}
+      @data-field={{this.dataField}}
+    />
+  {{else}}
+    <FormFields::FieldText
+      @label={{@property.title}}
+      @value={{this.fixedValue}}
+      @readonly={{@locked}}
+      @required={{@property.required}}
+      @validated={{if @error true false}}
+      @message={{@error}}
+      @showFieldInfo={{true}}
+      @info={{@property.description}}
+      @data-field={{this.dataField}}
+    />
+  {{/if}}
+</div>
