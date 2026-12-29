@@ -14,6 +14,7 @@ import {
     portLabelKey,
     portsOf,
     hasOutcomePorts,
+    INTEGRATION_FLOW,
     sortOptionalPorts,
     supportsCompensation,
     supportsErrorPorts
@@ -40,6 +41,8 @@ import { missingInputsOf, operationOf, operationsOf, outcomesOf } from 'promethe
  * @argument {Array} connections the workspace's Integrationconnection records
  * @argument {Array} connectors the Integrationconnector records
  * @argument {Array} issuetypes the Issuetype records a value map picks from
+ * @argument {Array} projects the workspace's projects with their issue types, as [{ id, name, issuetypes }]
+ * @argument {String} workflowKind the kind of the workflow the step belongs to
  * @argument {Boolean} locked whether the steps can't be changed
  * @argument {Function} onApply called with (node, name, config, optionalPorts, outcomes); returns the port that refuses the apply, if any
  * @argument {Function} onRemove called with (node)
@@ -162,7 +165,10 @@ export default class StepFormComponent extends Component {
      */
     get fields() {
         let { category, kind } = this.args.node ?? {};
+        let scoped = category === 'action' && kind === 'create_issue' && this.args.workflowKind === INTEGRATION_FLOW;
         return configFields(category, kind)
+            .filter(({ name }) => scoped || name !== 'projectId')
+            .map(item => (!scoped ? item : item.name === 'projectId' ? { ...item, required: true } : item.name === 'typeId' ? { ...item, type: 'projectIssuetype' } : item))
             .filter(({ name }) => category !== 'flow' || kind !== 'join' || name !== 'count' || this.config.mode === 'n')
             .filter(({ name }) => kind !== 'user_task' || userTaskKeeps(name, this.config))
             .filter(({ name }) => kind !== 'loop_over' || name !== 'maxParallel' || this.config.mode === 'parallel');
@@ -319,6 +325,13 @@ export default class StepFormComponent extends Component {
                 config.inputs = {};
             }
         }
+        if (name === 'projectId' && this.args.node?.kind === 'create_issue' && String(value ?? '') !== String(this.config.projectId ?? '')) {
+            let project = (this.args.projects ?? []).find(entry => String(entry.id) === String(value ?? ''));
+            let isExpression = String(config.typeId ?? '').includes('{');
+            if (!isExpression && !(project?.issuetypes ?? []).some(type => String(type.id) === String(config.typeId ?? ''))) {
+                config.typeId = '';
+            }
+        }
         if (name === 'agentId' && this.args.node?.kind === 'run_agent') {
             config = fillAgentDefaults(config, this.agentOf(this.config.agentId), this.agentOf(value));
         }
@@ -448,6 +461,9 @@ export default class StepFormComponent extends Component {
             errors.count = this.intl.t('views.app.workflow.config.countInvalid');
         }
         let { kind } = this.args.node ?? {};
+        if (this.fields.some(({ name, required }) => name === 'projectId' && required) && String(this.config.projectId ?? '').trim() === '') {
+            errors.projectId = this.intl.t('views.app.workflow.config.projectRequired');
+        }
         if (kind === 'called') {
             ['inputs', 'outputs'].filter(name => invalidNames(this.config[name])).forEach(name => {
                 errors[name] = this.intl.t('views.app.workflow.config.namesInvalid');

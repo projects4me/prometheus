@@ -115,14 +115,14 @@ export default class WorkflowCatalogService extends Service {
      *
      * @method loadIntegrations
      * @param {String} workspaceId
-     * @return {Promise} resolves to { connections, connectors, issuetypes }
+     * @return {Promise} resolves to { connections, connectors, issuetypes, projects }, the projects as [{ id, name, issuetypes: [{ id, name }] }]
      * @public
      */
     async loadIntegrations(workspaceId) {
         if (!/^(\d+|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i.test(String(workspaceId ?? ''))) {
-            return { connections: [], connectors: [], issuetypes: [] };
+            return { connections: [], connectors: [], issuetypes: [], projects: [] };
         }
-        let [connections, connectors, issuetypes] = await Promise.all([
+        let [connections, connectors, { issuetypes, projects }] = await Promise.all([
             this._readList(() => this.store.query('integrationconnection', {
                 query: `(Integrationconnection.workspaceId : ${workspaceId})`,
                 sort: 'Integrationconnection.name',
@@ -132,16 +132,16 @@ export default class WorkflowCatalogService extends Service {
             this._readList(() => this.store.findAll('integrationconnector')),
             this._loadIssuetypes(workspaceId)
         ]);
-        return { connections, connectors, issuetypes };
+        return { connections, connectors, issuetypes, projects };
     }
 
     /**
-     * The issue types a value map can pick from: the system types and the types of the workspace's projects,
-     * each once
+     * The issue types a value map can pick from (the system types and the types of the workspace's projects, each
+     * once) and the workspace's projects with the types each supports
      *
      * @method _loadIssuetypes
      * @param {String} workspaceId
-     * @return {Promise} resolves to the Issuetype records
+     * @return {Promise} resolves to { issuetypes, projects }
      * @private
      */
     async _loadIssuetypes(workspaceId) {
@@ -152,7 +152,14 @@ export default class WorkflowCatalogService extends Service {
         let types = new Map(system.map(type => [String(type.id), type]));
         let lists = await Promise.all(projects.map(project => this._readList(async () => (await project.issuetypes) ?? [])));
         lists.flat().forEach(type => types.set(String(type.id), type));
-        return [...types.values()];
+        return {
+            issuetypes: [...types.values()],
+            projects: projects.map((project, index) => ({
+                id: String(project.id),
+                name: project.name,
+                issuetypes: lists[index].map(type => ({ id: String(type.id), name: type.name }))
+            }))
+        };
     }
 
     /**

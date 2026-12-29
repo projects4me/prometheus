@@ -32,6 +32,7 @@ const TEXT_TYPES = ['text', 'longText', 'issuetype'];
  * @argument {Array} users the user options
  * @argument {Array} agents the Agent records
  * @argument {Array} callables the workflows a step can call, as [{ id, name, inputs, outputs }]
+ * @argument {Array} projects the workspace's projects with their issue types, as [{ id, name, issuetypes }]
  * @argument {Array} connections the workspace's Integrationconnection records
  * @argument {Array} connectors the Integrationconnector records
  * @argument {Object} config the step's draft, for settings that depend on another
@@ -316,6 +317,47 @@ export default class ConfigFieldComponent extends Component {
      */
     get selectedOperation() {
         return this.stored(this.operationOptions);
+    }
+
+    /**
+     * The workspace's projects, as select options
+     *
+     * @property projectOptions
+     * @type Array
+     * @public
+     */
+    get projectOptions() {
+        return (this.args.projects ?? []).map(project => ({ label: project.name, value: String(project.id) }));
+    }
+
+    /**
+     * @property selectedProject
+     * @type Object
+     * @public
+     */
+    get selectedProject() {
+        return this.stored(this.projectOptions);
+    }
+
+    /**
+     * The issue types the picked project supports, as select options; none until a project is picked
+     *
+     * @property projectTypeOptions
+     * @type Array
+     * @public
+     */
+    get projectTypeOptions() {
+        let project = (this.args.projects ?? []).find(entry => String(entry.id) === String(this.args.config?.projectId ?? ''));
+        return (project?.issuetypes ?? []).map(type => ({ label: type.name, value: String(type.id) }));
+    }
+
+    /**
+     * @property selectedProjectType
+     * @type Object
+     * @public
+     */
+    get selectedProjectType() {
+        return this.stored(this.projectTypeOptions);
     }
 
     /**
