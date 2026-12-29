@@ -25,6 +25,9 @@ const PATH_VALUE = /^\{([^{}\s]+)\}$/;
  * @argument {Array} payloadFields the trigger's payload paths, as [{ path, type }]
  * @argument {String} error the message of a required input left empty
  * @argument {Array} issuetypes the Issuetype records a value map's our side picks from
+ * @argument {Integrationconnection} connection the step's connection, for the remote choices
+ * @argument {String} operation the step's operation name
+ * @argument {Object} inputs the step's inputs, the remote choices' context is read from
  * @argument {Boolean} locked
  * @argument {Function} onChange called with the new value
  */
@@ -141,6 +144,15 @@ export default class InputRowComponent extends Component {
         }
         this.picked = mode;
         this.args.onChange('');
+    }
+
+    /**
+     * @method pickFixed
+     * @param {Object} option
+     * @public
+     */
+    @action pickFixed(option) {
+        this.args.onChange(option?.value ?? '');
     }
 
     /**

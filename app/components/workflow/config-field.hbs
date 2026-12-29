@@ -333,6 +333,9 @@
         @value={{get @value property.name}}
         @payloadFields={{@payloadFields}}
         @issuetypes={{@issuetypes}}
+        @connection={{this.pickedConnection}}
+        @operation={{@config.operation}}
+        @inputs={{@value}}
         @error={{get @error property.name}}
         @locked={{@locked}}
         @onChange={{fn this.setInput property.name}}

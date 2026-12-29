@@ -27,6 +27,8 @@ const STATUS = /(^|\.)(status|issuestatus)$/i;
  * @argument {Object} value the saved `{ expr }` tree
  * @argument {Array} payloadFields the trigger's payload paths, as [{ path, type }]
  * @argument {Array} issuetypes the Issuetype records our side picks from when the source is the issue type
+ * @argument {Array} remoteOptions their side's choices from the connection, as [{ label, value }]; when given they
+ *   replace the schema's enum
  * @argument {Boolean} locked
  * @argument {Function} onChange called with the new tree, or '' while no source is picked
  */
@@ -87,6 +89,9 @@ export default class ValueMapTableComponent extends Component {
      * @public
      */
     get theirOptions() {
+        if (this.args.remoteOptions) {
+            return this.args.remoteOptions;
+        }
         return (this.args.property?.choices ?? []).map(value => ({ label: value, value }));
     }
 

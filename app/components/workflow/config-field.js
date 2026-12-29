@@ -263,6 +263,17 @@ export default class ConfigFieldComponent extends Component {
     }
 
     /**
+     * The picked Integrationconnection record, if it still exists
+     *
+     * @property pickedConnection
+     * @type Integrationconnection
+     * @public
+     */
+    get pickedConnection() {
+        return (this.args.connections ?? []).find(entry => entry.name === this.args.config?.connection);
+    }
+
+    /**
      * The picked connection: its option, or, for one that is gone, its name as a stand-in
      *
      * @property selectedConnection

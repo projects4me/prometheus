@@ -1,0 +1,43 @@
+<div class="workflow-option-loader" data-option-loader={{@property.name}} data-option-state={{this.status}}
+  {{run-when-changed this.sync this.requestKey}}>
+  {{yield (hash
+    status=this.status
+    options=this.options
+    message=this.message
+    missing=this.missing
+    slow=this.slow
+    truncated=this.truncated
+    refresh=this.refresh
+  )}}
+  <div role="status" aria-live="polite">
+    {{#if (eq this.status "missing")}}
+      <p class="workflow-step-form__hint" data-option-missing>
+        <AppUi::Icon @name="info-circle" />
+        {{t "views.app.workflow.config.optionsMissing" names=this.missingNames}}
+      </p>
+    {{else if (eq this.status "loading")}}
+      <p class="workflow-step-form__hint" data-option-loading>
+        <AppUi::Icon @name="spinner" @spin={{true}} aria-hidden="true" />
+        {{t "views.app.workflow.config.optionsLoading"}}
+      </p>
+      {{#if this.slow}}
+        <AppUi::Callout @variant="info" data-option-slow>{{t "views.app.workflow.config.optionsSlow"}}</AppUi::Callout>
+      {{/if}}
+    {{else if (eq this.status "failed")}}
+      <AppUi::Callout @variant="danger" data-option-failed>
+        {{this.message}}
+        <AppUi::Button @variant="default" @onClick={{this.refresh}} data-option-retry>{{t "views.app.workflow.config.optionsRetry"}}</AppUi::Button>
+      </AppUi::Callout>
+    {{else if (eq this.status "ready")}}
+      {{#if this.truncated}}
+        <p class="workflow-step-form__hint" data-option-truncated>
+          <AppUi::Icon @name="info-circle" />
+          {{t "views.app.workflow.config.optionsTruncated"}}
+        </p>
+      {{/if}}
+      {{#unless @locked}}
+        <AppUi::Button @variant="default" @onClick={{this.refresh}} data-option-refresh>{{t "views.app.workflow.config.optionsRefresh"}}</AppUi::Button>
+      {{/unless}}
+    {{/if}}
+  </div>
+</div>

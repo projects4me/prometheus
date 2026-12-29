@@ -67,6 +67,39 @@ export const given = function () {
             }
         },
         {
+            "The $kind workflow $name has a connection $connection of the Jira connector with remote choices": () => async function (kind, name, connection) {
+                let workspace = server.create('workspace', { id: TEAM_WORKSPACE, name: 'Team', shortCode: 'TEAM' });
+                let workflow = server.create('workflow', { name, status: 'Draft', kind, workspaceId: workspace.id });
+                server.create('workflownode', { workflowId: workflow.id, category: 'trigger', kind: 'issue.created' });
+                server.create('integrationconnector', {
+                    key: 'jira',
+                    name: 'Jira',
+                    version: '1',
+                    operations: [{
+                        name: 'create_issue',
+                        sideEffectClass: 'external_write',
+                        inputSchema: {
+                            type: 'object',
+                            required: ['project'],
+                            properties: {
+                                project: { type: 'string', title: 'Project', description: 'The Jira project', 'x-options': { dependsOn: [] } },
+                                issuetype: { type: 'string', title: 'Issue type', description: 'The Jira issue type', 'x-options': { dependsOn: ['project'] } }
+                            }
+                        },
+                        outputSchema: {},
+                        businessOutcomes: ['created'],
+                        idempotent: false
+                    }]
+                });
+                server.create('integrationconnection', { workspaceId: workspace.id, name: connection, connectorKey: 'jira', connectorVersion: '1' });
+            }
+        },
+        {
+            "The connection answers the next $count option list requests with an error": () => async function (count) {
+                server.optionListFailures = Number(count);
+            }
+        },
+        {
             "The workspace Team has a connection $connection of the GitHub connector": () => async function (connection) {
                 server.create('workspace', { id: TEAM_WORKSPACE, name: 'Team', shortCode: 'TEAM' });
                 server.create('integrationconnector', { key: 'github', name: 'GitHub', version: '1' });
@@ -282,6 +315,33 @@ export const when = function () {
             "User maps the $name input from the field $path": (assert) => async function (name, path) {
                 await chooseOption(`[data-input-row="${name}"] [data-field="workflownode.config.inputs.${name}"]`, path);
                 assert.ok(true, `User picks ${path} for ${name}`);
+            }
+        },
+        {
+            "User picks the choice $label for the fixed value of the $name input": (assert) => async function (label, name) {
+                await chooseOption(`[data-input-row="${name}"] [data-field="workflownode.config.inputs.${name}"]`, label);
+                assert.ok(true, `User picks ${label} for ${name}`);
+            }
+        },
+        {
+            "User picks the choice $label as the default of the $name map": (assert) => async function (label, name) {
+                await chooseOption(`[data-value-map="${name}"] [data-field="workflownode.config.inputs.${name}.default"]`, label);
+                assert.ok(true, `User picks ${label} as the default`);
+            }
+        },
+        {
+            "User retries the choices of the $name input": (assert) => async function (name) {
+                await click(`[data-input-row="${name}"] [data-option-retry]`);
+                assert.ok(true, `User retries ${name}`);
+            }
+        },
+        {
+            "User adds the row $index of the $name map for the issue type $ours with the choice $theirs": (assert) => async function (index, name, ours, theirs) {
+                await click(`[data-value-map="${name}"] [data-add="mapping-row"]`);
+                let row = `[data-value-map="${name}"] [data-mapping-row="${index}"]`;
+                await chooseOption(`${row} [data-field="workflownode.config.inputs.${name}.from"]`, ours);
+                await chooseOption(`${row} [data-field="workflownode.config.inputs.${name}.to"]`, theirs);
+                assert.ok(true, `User maps ${ours} to the choice ${theirs}`);
             }
         },
         {
@@ -559,6 +619,16 @@ export const then = function () {
         {
             "The $name input is marked required": (assert) => async function (name) {
                 assert.dom(`[data-input-row="${name}"] .field-text__required, [data-input-row="${name}"] .field-select__required`).exists();
+            }
+        },
+        {
+            "The $name input asks to pick $other first": (assert) => async function (name, other) {
+                assert.dom(`[data-input-row="${name}"] [data-option-missing]`).includesText(other);
+            }
+        },
+        {
+            "The $name input shows the error $message": (assert) => async function (name, message) {
+                assert.dom(`[data-input-row="${name}"] [data-option-failed]`).includesText(message);
             }
         },
         {

@@ -638,6 +638,45 @@ Feature: Workflows | edit the flow of a workflow
     Then The description input is in the map mode
     And The description map shows 2 rows
 
+  Scenario: A connector action fills a fixed value and a value map from the connection's choices
+
+    Given There is no pre-existing data
+    And default scenario is loaded
+    And User_1 is logged in
+    And There is a system issue type named Bug with the id 11
+    And The integration_flow workflow Sync has a connection Main of the Jira connector with remote choices
+    When User opens app/workflow/1
+    And User adds a connector_action step from the palette
+    And User picks Main as the connection
+    And User picks create_issue as the operation
+    Then The issuetype input asks to pick project first
+    When User picks the choice Team project for the fixed value of the project input
+    And User switches the issuetype input to the map mode
+    And User maps the issuetype input from the source field issue.typeId
+    And User adds the row 0 of the issuetype map for the issue type Bug with the choice Bug
+    And User picks the choice Task as the default of the issuetype map
+    And User applies the step
+    And User saves the workflow
+    Then The connector_action step of workflow 1 has the config {"connection":"Main","operation":"create_issue","inputs":{"project":"TEAM","issuetype":{"expr":{"valueMap":[{"field":"issue.typeId"},{"object":{"11":"10004"}},"10002"]}}}}
+
+  Scenario: A failed load of the choices shows the error and loads them on retry
+
+    Given There is no pre-existing data
+    And default scenario is loaded
+    And User_1 is logged in
+    And The integration_flow workflow Sync has a connection Main of the Jira connector with remote choices
+    And The connection answers the next 1 option list requests with an error
+    When User opens app/workflow/1
+    And User adds a connector_action step from the palette
+    And User picks Main as the connection
+    And User picks create_issue as the operation
+    Then The project input shows the error The connector refused the request
+    When User retries the choices of the project input
+    And User picks the choice Operations for the fixed value of the project input
+    And User applies the step
+    And User saves the workflow
+    Then The connector_action step of workflow 1 has the config {"connection":"Main","operation":"create_issue","inputs":{"project":"OPS"}}
+
   Scenario: Changing the operation removes the outcome ports it no longer has
 
     Given There is no pre-existing data
