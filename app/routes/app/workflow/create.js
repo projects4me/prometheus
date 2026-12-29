@@ -3,6 +3,7 @@
  */
 
 /* global Logger */
+import { service } from '@ember/service';
 import PageRoute from './page';
 import WorkflowGraph from 'prometheus/utils/workflow/graph';
 
@@ -23,16 +24,29 @@ export default class AppWorkflowCreateRoute extends PageRoute {
     templateName = 'app/workflow/page';
 
     /**
+     * The workspace of the selected project, where a new workflow starts when no `workspace` query param is given
+     *
+     * @property trackedProject
+     * @type Ember.Service
+     * @public
+     */
+    @service trackedProject;
+
+    /**
      * A new workflow with an empty graph
      *
      * @method model
+     * @param {Object} params the `workspace` query param picks the workspace the workflow belongs to
      * @returns {Promise}
      */
-    async model() {
+    async model(params) {
         Logger.debug('AppWorkflowCreateRoute::model');
         try {
             let [projects, catalog] = await Promise.all([this.loadProjects(), this.workflowCatalog.load()]);
-            let workflow = this.store.createRecord('workflow', { status: 'Draft' });
+            let workflow = this.store.createRecord('workflow', {
+                status: 'Draft',
+                workspaceId: params?.workspace || this.trackedProject.getProject()?.workspaceId || null
+            });
             return { workflow, graph: new WorkflowGraph(), projects, catalog };
         } catch (error) {
             this.errorManager.handleError(error, { moduleName: 'workflow' });
@@ -50,6 +64,7 @@ export default class AppWorkflowCreateRoute extends PageRoute {
     setupController(controller, model) {
         controller.model = model;
         controller.selectedNode = null;
+        controller.loadIntegrations();
     }
 
     /**
@@ -62,6 +77,9 @@ export default class AppWorkflowCreateRoute extends PageRoute {
      */
     resetController(controller, isExiting) {
         let workflow = controller.model?.workflow;
+        if (isExiting) {
+            controller.workspace = null;
+        }
         if (isExiting && workflow?.isNew && !workflow.isSaving) {
             workflow.unloadRecord();
         }

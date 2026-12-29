@@ -157,6 +157,13 @@ export default class AppWorkflowPageController extends Controller {
     @service workflowVersions;
 
     /**
+     * @property workflowCatalog
+     * @type Ember.Service
+     * @public
+     */
+    @service workflowCatalog;
+
+    /**
      * @property queryParams
      * @type Array
      * @public
@@ -573,6 +580,34 @@ export default class AppWorkflowPageController extends Controller {
      */
     @action clearDryRun() {
         this.dryRun.clear();
+    }
+
+    /**
+     * Loads the workspace's connections and connectors into the catalog the properties box reads, when the
+     * workflow is an integration flow. The latest call wins: a slower, older answer is dropped.
+     *
+     * @method loadIntegrations
+     * @public
+     */
+    @action async loadIntegrations() {
+        let model = this.model;
+        let workflow = model?.workflow;
+        if (!workflow || workflow.kind !== 'integration_flow') {
+            return;
+        }
+        let call = (this._integrationsCall ?? 0) + 1;
+        this._integrationsCall = call;
+        let loaded;
+        try {
+            loaded = await this.workflowCatalog.loadIntegrations(workflow.workspaceId);
+        } catch (error) {
+            console.error('Loading the integrations failed', error);
+            return;
+        }
+        if (this.isDestroying || this.isDestroyed || call !== this._integrationsCall || this.model !== model) {
+            return;
+        }
+        this.model = { ...model, catalog: { ...model.catalog, ...loaded } };
     }
 
     /**

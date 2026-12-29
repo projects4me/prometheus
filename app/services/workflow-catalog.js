@@ -119,7 +119,7 @@ export default class WorkflowCatalogService extends Service {
      * @public
      */
     async loadIntegrations(workspaceId) {
-        if (!/^\d+$/.test(String(workspaceId ?? ''))) {
+        if (!/^(\d+|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i.test(String(workspaceId ?? ''))) {
             return { connections: [], connectors: [] };
         }
         let [connections, connectors] = await Promise.all([

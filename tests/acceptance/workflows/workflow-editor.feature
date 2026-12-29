@@ -550,6 +550,17 @@ Feature: Workflows | edit the flow of a workflow
     And User saves the workflow
     Then The inbound_webhook step of workflow 1 has the config {"connection":"Main","eventType":"push"}
 
+  Scenario: A new integration flow offers the connections of its workspace
+
+    Given There is no pre-existing data
+    And default scenario is loaded
+    And User_1 is logged in
+    And The workspace Team has a connection Main of the GitHub connector
+    When User opens app/workflow/create?workspace=3f2c9a7e-5b1d-4e8a-9c46-1d7b2a8e4f10
+    And User chooses Integration flow as the workflow type
+    And User adds a inbound_webhook step from the palette
+    And User picks Main as the connection
+
   Scenario: A business workflow has no Integrations group
 
     Given There is no pre-existing data

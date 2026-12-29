@@ -48,7 +48,11 @@ export default class WorkflowHeaderBoxComponent extends Component {
     @action
     changeKind(option) {
         if (option) {
+            let changed = this.args.workflow.kind !== option.value;
             this.args.workflow.kind = option.value;
+            if (changed) {
+                this.args.onKindChange?.();
+            }
         }
     }
 
