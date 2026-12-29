@@ -7,10 +7,11 @@ import { tracked } from '@glimmer/tracking';
 import { action } from '@ember/object';
 
 const CONCAT = { concat: [{ field: 'issue.subject' }, ' (', { field: 'issue.number' }, ')'] };
+const TABLE = { valueMap: [{ field: 'issue.status' }, { open: 'Opened', closed: 'Closed' }, 'Unknown'] };
 const WRONG = { concat: ['Done: ', true] };
 
 /**
- * The Workflow::ExpressionEditor demo of the Component Library: a valid tree and one with a wrong argument type.
+ * The Workflow::ExpressionEditor demo of the Component Library: a valid tree, one with a value table (an object) and one with a wrong argument type.
  *
  * @class DeveloperDemosExpressionEditorComponent
  * @namespace Prometheus.Components.Developer.Demos
@@ -20,6 +21,7 @@ export default class DeveloperDemosExpressionEditorComponent extends Component {
     fields = ['issue.subject', 'issue.number', 'issue.status', 'issue.estimate', 'vars.title'];
 
     @tracked value = CONCAT;
+    @tracked table = TABLE;
     @tracked wrong = WRONG;
 
     /**
@@ -53,6 +55,7 @@ export default class DeveloperDemosExpressionEditorComponent extends Component {
     @action
     reset() {
         this.value = CONCAT;
+        this.table = TABLE;
         this.wrong = WRONG;
     }
 }

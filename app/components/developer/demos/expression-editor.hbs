@@ -3,6 +3,8 @@
   <:demo as |log|>
     <h4>A concat of fields and text</h4>
     <Workflow::ExpressionEditor @label="Title" @info="What the title is made of." @value={{this.value}} @fields={{this.fields}} @onChange={{fn this.change log "value"}} />
+    <h4>An object table and the preview</h4>
+    <Workflow::ExpressionEditor @value={{this.table}} @fields={{this.fields}} @onChange={{fn this.change log "table"}} />
     <h4>A wrong argument type</h4>
     <Workflow::ExpressionEditor @value={{this.wrong}} @fields={{this.fields}} @onChange={{fn this.change log "wrong"}} />
   </:demo>

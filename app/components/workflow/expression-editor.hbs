@@ -22,6 +22,8 @@
     @onReplace={{this.replace}}
     @onInsert={{this.insert}}
     @onRemove={{this.remove}}
+    @onRename={{this.rename}}
     @onInvalid={{this.invalid}}
   />
+  <Workflow::ExpressionPreview @sample={{this.sample}} @sampleInvalid={{this.sampleInvalid}} @outcome={{this.outcome}} @onSample={{this.editSample}} />
 </div>

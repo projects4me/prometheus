@@ -172,3 +172,32 @@
     outline-offset: calc(-1 * var(--p4m-space-2));
   }
 }
+
+// The preview under the tree: the sample, then the result.
+.workflow-expression-preview {
+  min-width: 0;
+}
+
+.workflow-expression-preview__result {
+  display: flex;
+  flex-direction: column;
+  gap: var(--p4m-space-4);
+  margin: var(--p4m-space-8) 0;
+  min-width: 0;
+}
+
+.workflow-expression-preview__heading {
+  margin: 0;
+  font-size: var(--p4m-font-size-sm);
+  font-weight: var(--p4m-font-weight-medium);
+}
+
+.workflow-expression-preview__value {
+  margin: 0;
+  padding: var(--p4m-space-8);
+  border: 1px solid var(--p4m-color-border);
+  border-radius: var(--p4m-radius-control);
+  font-family: var(--p4m-font-family-mono);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}

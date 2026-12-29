@@ -77,6 +77,8 @@
             <span class="workflow-expression-node__muted workflow-expression-node__signature" data-test-expression-signature>{{this.signature}}</span>
           {{/if}}
         </div>
+      {{else if (or this.isList this.isObject)}}
+        <span class="workflow-expression-node__muted" data-test-expression-collection>{{t (concat "components.expressionEditor.forms." this.form)}}</span>
       {{else}}
         <code class="workflow-expression-node__other" data-test-expression-other>{{this.otherText}}</code>
       {{/if}}
@@ -99,11 +101,16 @@
             <button type="button" class="workflow-expression-node__info" aria-label={{slot.typeHint}} {{tooltip slot.typeHint}}>
               <AppUi::Icon @name="info-circle" />
             </button>
-            <span class="workflow-expression-node__muted">{{slot.type}}</span>
+            {{#unless (or this.isList this.isObject)}}
+              <span class="workflow-expression-node__muted">{{slot.type}}</span>
+            {{/unless}}
             {{#if slot.removable}}
               <AppUi::Button @variant="ghost" @size="sm" @iconOnly={{true}} @icon="times" title={{slot.removeLabel}} aria-label={{slot.removeLabel}} data-test-expression-remove={{slot.index}} @onClick={{fn this.removeArgument slot.path}} />
             {{/if}}
           </div>
+          {{#if this.isObject}}
+            <FormFields::FieldText @value={{readonly slot.key}} @placeholder={{t "components.expressionEditor.keyPlaceholder"}} aria-label={{t "components.expressionEditor.key"}} data-test-expression-key={{slot.index}} {{on "change" (fn this.renameKey slot.key)}} />
+          {{/if}}
           <Workflow::ExpressionNode
             @value={{slot.value}}
             @path={{slot.path}}
@@ -116,6 +123,7 @@
             @onReplace={{@onReplace}}
             @onInsert={{@onInsert}}
             @onRemove={{@onRemove}}
+            @onRename={{@onRename}}
             @onInvalid={{@onInvalid}}
           />
         </div>

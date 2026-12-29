@@ -159,7 +159,7 @@ export const ENTRIES = [
         label: 'Expression editor',
         group: 'Forms',
         status: 'experimental',
-        summary: 'Workflow::ExpressionEditor, one transform expression tree as nested nodes: typed values, fields and function calls with a slot per argument, the error at its node.',
+        summary: 'Workflow::ExpressionEditor, one transform expression tree as nested nodes: typed values, fields, function calls, lists and objects, the error at its node, and a live preview against an editable sample.',
         usedIn: [],
         demo: 'developer/demos/expression-editor',
         doc: 'workflow-expression-editor.md'

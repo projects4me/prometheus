@@ -12,7 +12,9 @@ aprom-5939 built `Workflow::ExpressionEditor` and `Workflow::ExpressionNode` for
 - The literal type menu has **Whole number** and **Decimal** apart (the language types them apart: `12` and `{"decimal": "12.50"}`), so a decimal-only parameter is never given an integer by accident.
 - The catalog has no parameter names or descriptions yet, so slots read "Argument 1" with the type in the tooltip and a muted type hint, and picker entries show the signature instead of a description.
 - `@catalog` defaults to the library's catalog (`utils/transform/catalog.js`); `@onChange` is called with `(tree, valid)`.
-- Lists and objects show as read-only JSON; the preview, collapsing below three levels, the tree summary line and the phone bottom sheet are not built yet (aprom-5940 and later).
+- aprom-5940 added the **List** and **Object** forms (rows with "Add item" / "Add key" and a remove button; an object row has a key input that is written on change, an empty or taken key is refused with a message and the row keeps its key) and the preview (`Workflow::ExpressionPreview` in an `AppUi::Accordion` section, closed by default). A single-key object is written `{"object": {...}}` (Transform D-002), so its node's JSON path gains `.object` while it has one key.
+- The preview evaluates on every valid change (no 400 ms delay, evaluation is local and cheap); the sample is the `@sample` object or the `@fields` paths with empty values. An evaluation error shows at its node and in the result.
+- Collapsing below three levels, the tree summary line, the 200-line result limit and the phone bottom sheet are not built yet.
 
 ## Components
 

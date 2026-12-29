@@ -29,7 +29,7 @@ Build screens only from these. If a screen needs something none of them does, as
 
 | Card | Prometheus component(s) | Phase 4 change |
 |---|---|---|
-| [Expression editor](expression-editor.md) | `Workflow::ExpressionEditor`, `Workflow::ExpressionNode`, `Workflow::ExpressionPreview` | New (editor and node built; preview to come) |
+| [Expression editor](expression-editor.md) | `Workflow::ExpressionEditor`, `Workflow::ExpressionNode`, `Workflow::ExpressionPreview` | New (editor, node and preview built) |
 | [Text field](text-field.md) | `FormFields::FieldText` | Restyle |
 | [Language select](language.md) | `AppUi::Language` | None |
 | [Masked input](masked-input.md) | `FormFields::FieldText @mask` | Restyle |

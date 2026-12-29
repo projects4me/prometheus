@@ -173,4 +173,62 @@ module('Integration | Component | workflow/expression-editor', function (hooks) 
         await click(`${node('concat')} > .workflow-expression-node__row [data-test-expression-function="upper"]`);
         assert.deepEqual(this.value, { upper: ['a'] }, 'the first argument still fits and is kept');
     });
+
+    test('it builds a valueMap call with an object table and previews it against the sample', async function (assert) {
+        this.set('fields', ['issue.status']);
+        await render(template);
+        await pick('', 'expression-form', '[data-test-expression-form="call"]');
+        await pick('', 'expression-function', '[data-test-expression-function="valueMap"]');
+        assert.true(this.value.valueMap.length >= 2);
+
+        await pick('valueMap[0]', 'expression-form', '[data-test-expression-form="field"]');
+        await chooseField('valueMap[0].field', 'issue.status');
+        await pick('valueMap[1]', 'expression-form', '[data-test-expression-form="object"]');
+        assert.deepEqual(this.value.valueMap[1], {});
+
+        await click(`${node('valueMap[1]')} > .workflow-expression-node__slots > [data-test-expression-add]`);
+        assert.deepEqual(this.value.valueMap[1], { object: { key: '' } });
+        await fillIn(`${node('valueMap[1].object')} [data-test-expression-key="0"]`, 'open');
+        await fillIn(`${node('valueMap[1].object.open')} [data-test-expression-literal="string"]`, 'Opened');
+        await click(`${node('valueMap[1].object')} > .workflow-expression-node__slots > [data-test-expression-add]`);
+        // two keys are written as a plain object, so the node's path loses ".object"
+        await fillIn(`${node('valueMap[1]')} [data-test-expression-key="1"]`, 'open');
+        assert.dom(`${node('valueMap[1]')} > [data-test-expression-error]`).includesText('already used');
+        assert.dom(`${node('valueMap[1]')} [data-test-expression-key="1"]`).hasValue('key');
+        await fillIn(`${node('valueMap[1]')} [data-test-expression-key="1"]`, 'closed');
+        await fillIn(`${node('valueMap[1].closed')} [data-test-expression-literal="string"]`, 'Closed');
+        assert.deepEqual(this.value.valueMap[1], { open: 'Opened', closed: 'Closed' });
+
+        await click(`${node('valueMap[1]')} [data-test-expression-remove="0"]`);
+        assert.deepEqual(this.value.valueMap[1], { object: { closed: 'Closed' } });
+    });
+
+    test('the preview follows the sample and keeps the last result while the sample is not JSON', async function (assert) {
+        this.set('value', { concat: [{ field: 'issue.subject' }, ' / ', { field: 'issue.number' }] });
+        await render(template);
+        await click('[data-accordion-toggle-section="preview"]');
+        assert.dom('[data-test-expression-sample]').hasValue('{\n  "issue": {\n    "subject": "",\n    "number": ""\n  }\n}');
+        assert.dom('[data-test-expression-result-value]').includesText('" / "');
+
+        await fillIn('[data-test-expression-sample]', '{"issue": {"subject": "Hello"}}');
+        assert.dom('[data-test-expression-result-value]').includesText('Hello / ');
+        await fillIn('[data-test-expression-sample]', '{"issue": {"subject": "Bye", "number": 7}}');
+        assert.dom('[data-test-expression-result-value]').includesText('Bye / 7');
+
+        await fillIn('[data-test-expression-sample]', '{"issue": ');
+        assert.dom('[data-test-expression-result-value]').includesText('Bye / 7', 'the last result stays');
+        assert.dom('[data-test-expression-preview]').includesText('Not valid JSON');
+        assert.dom('[data-test-expression-preview-note]').includesText("Gaia's dry run");
+    });
+
+    test('an error found while evaluating shows at its node', async function (assert) {
+        this.set('value', { toDecimal: [{ field: 'issue.number' }] });
+        await render(template);
+        await click('[data-accordion-toggle-section="preview"]');
+        await fillIn('[data-test-expression-sample]', '{"issue": {"number": "12.5"}}');
+        assert.dom('[data-test-expression-result-value]').exists();
+        await fillIn('[data-test-expression-sample]', '{"issue": {"number": "abc"}}');
+        assert.dom('[data-test-expression-result-error]').exists();
+        assert.dom('[data-test-expression-error] span').exists('the message is on a node');
+    });
 });

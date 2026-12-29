@@ -6,6 +6,7 @@ import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { action } from '@ember/object';
 import { inject as service } from '@ember/service';
+import { typesOverlap } from 'prometheus/utils/transform/types';
 import {
     NODE_FORMS,
     argumentPath,
@@ -25,7 +26,10 @@ const WHOLE_NUMBER = /^-?\d+$/;
  * control of its form: a typed literal input, a field picker, or a function picker with one slot per argument,
  * each slot a nested node. It changes nothing itself: every edit goes up as @onReplace, @onInsert or @onRemove with
  * the editor path of the node it is on. Its only own state is a form chosen before it can be written (a function
- * not picked yet) and a number being typed that isn't one yet.
+ * not picked yet), a number being typed that isn't one yet and an object key that can't be written.
+ *
+ * A list has one slot per item and an object one slot per key, with the key as a text input; an editor path step is
+ * an index in a call or a list and a key in an object.
  *
  * @class ExpressionNode
  * @namespace Prometheus.Components.Workflow
@@ -42,6 +46,7 @@ const WHOLE_NUMBER = /^-?\d+$/;
  * @argument {Function} onReplace called with (path, node)
  * @argument {Function} onInsert called with (path, node)
  * @argument {Function} onRemove called with (path)
+ * @argument {Function} onRename called with (path, from, to) to rename a key of the object at the path
  * @argument {Function} onInvalid called when a number being typed can't be written to the tree
  */
 export default class ExpressionNodeComponent extends Component {
@@ -72,6 +77,14 @@ export default class ExpressionNodeComponent extends Component {
      * @type String
      */
     @tracked search = '';
+
+    /**
+     * Why an object key typed in a row could not be written, until the next edit
+     *
+     * @property keyError
+     * @type String
+     */
+    @tracked keyError = '';
 
     /**
      * @property read
@@ -111,6 +124,14 @@ export default class ExpressionNodeComponent extends Component {
         return this.form === NODE_FORMS.CALL;
     }
 
+    get isList() {
+        return this.form === NODE_FORMS.LIST;
+    }
+
+    get isObject() {
+        return this.form === NODE_FORMS.OBJECT;
+    }
+
     get isOther() {
         return this.form === NODE_FORMS.OTHER;
     }
@@ -132,7 +153,7 @@ export default class ExpressionNodeComponent extends Component {
      * @type String
      */
     get error() {
-        return this.draftError || (this.args.errors ?? {})[this.errorPath] || '';
+        return this.draftError || this.keyError || (this.args.errors ?? {})[this.errorPath] || '';
     }
 
     /**
@@ -149,6 +170,13 @@ export default class ExpressionNodeComponent extends Component {
         if (this.functionGroups.length) {
             forms.push({ form: NODE_FORMS.CALL, icon: 'code' });
         }
+        let expects = this.args.expects ?? 'any';
+        if (typesOverlap('list', expects) || this.isList) {
+            forms.push({ form: NODE_FORMS.LIST, icon: 'list-ul' });
+        }
+        if (typesOverlap('object', expects) || this.isObject) {
+            forms.push({ form: NODE_FORMS.OBJECT, icon: 'cubes' });
+        }
         return forms.map((entry) => ({
             ...entry,
             label: this.intl.t(`components.expressionEditor.forms.${entry.form}`),
@@ -161,7 +189,7 @@ export default class ExpressionNodeComponent extends Component {
      * @type String
      */
     get formIcon() {
-        return { literal: 'font', field: 'tag', call: 'code' }[this.form] ?? 'bars';
+        return { literal: 'font', field: 'tag', call: 'code', list: 'list-ul', object: 'cubes' }[this.form] ?? 'bars';
     }
 
     /**
@@ -305,25 +333,35 @@ export default class ExpressionNodeComponent extends Component {
     }
 
     /**
-     * One slot per argument: `{ index, path, base, type, label, typeHint, removeLabel, removable }`
+     * One slot per argument of a call, item of a list or key of an object: `{ index, key, value, path, base, type,
+     * label, typeHint, removeLabel, removable }`; `key` is set for an object's
      *
      * @property slots
      * @type Array
      */
     get slots() {
-        if (this.read.form !== NODE_FORMS.CALL || this.choosingFunction) {
+        if (this.choosingFunction) {
             return [];
         }
+        switch (this.read.form) {
+            case NODE_FORMS.CALL:
+                return this.callSlots();
+            case NODE_FORMS.LIST:
+                return this.read.items.map((value, index) => this.itemSlot(value, index, index));
+            case NODE_FORMS.OBJECT:
+                return Object.keys(this.read.entries).map((key, index) => this.itemSlot(this.read.entries[key], index, key));
+        }
+        return [];
+    }
+
+    callSlots() {
         let definition = this.definition;
         let { args } = this.read;
         return args.map((value, index) => {
             let type = definition ? definition.paramType(index) : 'any';
             let number = index + 1;
             return {
-                index,
-                value,
-                path: [...(this.args.path ?? []), index],
-                base: argumentPath(this.errorPath, index),
+                ...this.slotOf(value, index, index),
                 type,
                 label: this.intl.t('components.expressionEditor.argument', { number }),
                 typeHint: this.intl.t('components.expressionEditor.argumentType', { type }),
@@ -331,6 +369,30 @@ export default class ExpressionNodeComponent extends Component {
                 removable: Boolean(definition) && this.canRemove(definition, args.length, index)
             };
         });
+    }
+
+    itemSlot(value, index, step) {
+        let isObject = this.read.form === NODE_FORMS.OBJECT;
+        let name = isObject ? step : index + 1;
+        return {
+            ...this.slotOf(value, index, step),
+            key: isObject ? step : null,
+            type: 'any',
+            label: this.intl.t(`components.expressionEditor.${isObject ? 'valueOf' : 'item'}`, { name }),
+            typeHint: this.intl.t('components.expressionEditor.argumentType', { type: 'any' }),
+            removeLabel: this.intl.t(`components.expressionEditor.${isObject ? 'removeKey' : 'removeItem'}`, { name }),
+            removable: true
+        };
+    }
+
+    slotOf(value, index, step) {
+        return {
+            index,
+            key: null,
+            value,
+            path: [...(this.args.path ?? []), step],
+            base: argumentPath(this.errorPath, step)
+        };
     }
 
     canRemove(definition, count, index) {
@@ -347,6 +409,12 @@ export default class ExpressionNodeComponent extends Component {
      * @type String
      */
     get addLabel() {
+        if (this.isList) {
+            return this.intl.t('components.expressionEditor.addItem');
+        }
+        if (this.isObject) {
+            return this.intl.t('components.expressionEditor.addKey');
+        }
         let definition = this.definition;
         if (!definition || this.choosingFunction) {
             return null;
@@ -363,7 +431,7 @@ export default class ExpressionNodeComponent extends Component {
 
     /**
      * @property otherText
-     * @type String a list or object node, which this editor shows but doesn't edit
+     * @type String an `object` node that holds no object, which the language refuses; shown, not edited
      */
     get otherText() {
         return JSON.stringify(this.args.value);
@@ -371,6 +439,7 @@ export default class ExpressionNodeComponent extends Component {
 
     replace(node) {
         this.draft = null;
+        this.keyError = '';
         this.choosing = null;
         this.args.onReplace(this.args.path ?? [], node);
     }
@@ -396,6 +465,10 @@ export default class ExpressionNodeComponent extends Component {
             this.replace(emptyNodeFor(this.args.expects));
         } else if (form === NODE_FORMS.FIELD) {
             this.replace({ field: '' });
+        } else if (form === NODE_FORMS.LIST) {
+            this.replace([]);
+        } else if (form === NODE_FORMS.OBJECT) {
+            this.replace({});
         }
     }
 
@@ -486,8 +559,49 @@ export default class ExpressionNodeComponent extends Component {
      * @method addArgument
      */
     @action addArgument() {
-        let count = this.read.args.length;
-        this.args.onInsert([...(this.args.path ?? []), count], emptyNodeFor(this.definition.paramType(count)));
+        let path = this.args.path ?? [];
+        this.keyError = '';
+        if (this.isList) {
+            this.args.onInsert([...path, this.read.items.length], emptyNodeFor('any'));
+        } else if (this.isObject) {
+            this.args.onInsert([...path, this.newKey()], emptyNodeFor('any'));
+        } else {
+            let count = this.read.args.length;
+            this.args.onInsert([...path, count], emptyNodeFor(this.definition.paramType(count)));
+        }
+    }
+
+    /**
+     * Writes the key typed in a row of an object; an empty or taken key is refused with a message and the row keeps
+     * the key it had
+     *
+     * @method renameKey
+     * @param {String} from
+     * @param {Event} event
+     */
+    @action renameKey(from, event) {
+        let to = event.target.value.trim();
+        if (to === from) {
+            event.target.value = from;
+            return;
+        }
+        let message = to.trim() === '' ? 'required' : Object.keys(this.read.entries).includes(to) ? 'duplicateKey' : '';
+        if (message) {
+            event.target.value = from;
+            this.keyError = this.intl.t(`components.expressionEditor.errors.${message}`);
+            return;
+        }
+        this.keyError = '';
+        this.args.onRename(this.args.path ?? [], from, to);
+    }
+
+    newKey() {
+        let taken = Object.keys(this.read.entries);
+        let name = 'key';
+        for (let number = 2; taken.includes(name); number++) {
+            name = `key${number}`;
+        }
+        return name;
     }
 
     /**
@@ -495,6 +609,7 @@ export default class ExpressionNodeComponent extends Component {
      * @param {Number[]} path
      */
     @action removeArgument(path) {
+        this.keyError = '';
         this.args.onRemove(path);
     }
 }
