@@ -356,6 +356,68 @@ Retry from failed step:
 - A 422 (the run isn't failed any more, the chain budget refuses it) shows Gaia's message in an error toast and reloads the run.
 - Out of scope here: retry from any step (canvas doc §5). Replay with the same input, step detail, the trace link and the stuck-runs list are specified in [Workflow run](workflow-run.md).
 
+### Connector action inputs
+Gaia contract: the connector catalog's input schema (Integrations), Transform D-002 (expression tree), D-013 (value map), Workflows D-019 (transform step). Integrations admin UI doc §4 and §5 (step level), Workflow canvas doc §2. Not built yet; each part has its own issue (aprom-5936 inputs, aprom-5939 expression editor).
+
+An action step kind `connector_action` (category Actions, palette label from the connector's action title). Its form: Name, **Connection** (`FormFields::FieldRelate`, the workspace's connections of that connector), then **Inputs**, then the usual outputs and Apply / Remove.
+
+#### Inputs
+One row per property of the action's input schema, in schema order, inside one `Workflow::InputMapping` list (built from `Workflow::MappingList`, see [New components](#new-components-for-approval-connector-mapping)). Each row has:
+- the **title** as the row label, a **required marker** when the schema lists it as required, and an info icon whose tooltip is the property's `description` (house rule: help is an info icon, never text under the field);
+- a **mode** control, `AppUi::Segmented` with `@label` "Value from": From a field · Fixed value · Map values · Expression;
+- the mode's control (below).
+
+| Mode | Control | Saved as |
+|---|---|---|
+| **From a field** | `FormFields::FieldRelate` (relate-simple, searchable): the trigger's payload fields from `workflowCatalog`, plus `vars.<name>` from earlier transform steps (see [Transform step](#transform-step)) | `{ "path": "<field path>" }` |
+| **Fixed value** | by the property's type: `FormFields::FieldText` (string), `FormFields::FieldText @type="number"`, `FormFields::FieldSwitch` (boolean). When the property has remote choices: `FormFields::FieldRelate` of the choices (the stored value is the choice's id) | the literal |
+| **Map values** | the [value map](#value-maps) | `{ "expr": <valueMap tree> }` |
+| **Expression** | the [expression editor](../../components/expression-editor.md) | `{ "expr": <tree> }` |
+
+- Default mode is From a field when the property's name matches a payload field, else Fixed value. Switching mode keeps the old value in the row until Apply, so switching back restores it; Apply saves only the active mode.
+- Required rows with no value show the field's validation message ("Required") on blur and on Apply (first invalid focused); Gaia's publish errors show at the row (has-errors state) and as the node's has-errors state.
+- A schema property of an object or list type that no mode can fill offers Expression only.
+
+#### Value maps
+Mode **Map values** (`Workflow::ValueMapTable`):
+1. **Source field**: `FormFields::FieldRelate` as in From a field.
+2. **Rows**: our value → their value, with remove, and "Add row" ([Dotted add button](../../components/dotted-add-button.md)).
+   - *Our side* is a picker by the source field's kind: issue type → `FormFields::FieldRelate` of `Issuetype` records (stored by **id**, shown by name); priority → `FormFields::FieldRelate` of the priority options; status → `FormFields::FieldRelate` of the project statuses; any other field → `FormFields::FieldText`.
+   - *Their side* is the property's remote choices when it has them (`FormFields::FieldRelate`, with the states below), else `FormFields::FieldText`.
+3. **Default**: the value when no row matches (same control as their side), with "Nothing (leave unset)" as an option. `@info`: "Used when the record's value matches none of the rows."
+- A value used in two rows is refused ("Already mapped"). Saved as the valueMap tree of Transform D-013: `{ "expr": { "fn": "valueMap", "args": [<source>, <pairs>, <default>] } }`; the building issue takes the exact node names from Gaia's catalog.
+- On phones the rows stack: our value above their value, remove at the top right (44px).
+
+#### Remote choices states
+A property with choices loads them through Gaia from the connection (the same path as Test connection). The choice control (Fixed value and the value-map's their side) shows one of:
+| State | Shows |
+|---|---|
+| Loading | the control disabled with `AppUi::Loader` inline; after **5 s** the hint "Still loading…"; stops at **60 s** and becomes Failed with "Timed out" |
+| Loaded | the options; **Refresh** (icon button, `refresh`, tooltip "Reload the choices") beside the control re-queries and keeps the value if it is still offered |
+| Failed | `AppUi::ErrorState` inline with Gaia's message and **Retry** |
+| Empty | "No choices found" with Refresh |
+| Waiting on another field | the control disabled, hint "Pick a <field title> first" (e.g. "Pick a project first"), when the property's choices depend on another property; changing that field clears the dependent value and reloads the choices |
+- A saved value that is not among the choices (deleted remotely) stays shown as its saved value in the has-errors state; it is not dropped silently.
+- Choices are cached per connection, property and parent value while the editor is open; Refresh bypasses the cache. Leaving the page stops pending loads.
+
+#### Transform step
+Gaia contract: Workflows D-019. A step kind `transform`, category Actions, palette label **Transform**, one port `done`.
+- Form: **Outputs**, rows of an **output name** (`FormFields::FieldText`, letters, digits and `_`, unique: "Use letters, digits and _") and an **expression** ([expression editor](../../components/expression-editor.md)), remove, "Add output". At least one row.
+- Later steps see each output as `vars.<name>` in their field pickers (From a field, value-map source, expression editor field slots), listed under a group "Variables" with the producing step's name. Only steps that come before on every path to the step are offered; deleting or renaming an output flags the steps that read it (has-errors with "Unknown variable vars.<name>").
+- Summary on the node: "Sets <name>, <name>" (truncated with a tooltip).
+- The preview of each row's expression uses the same sample as the editor ([Sample and preview](../../components/expression-editor.md#sample-and-preview)).
+
+#### New components for approval (connector mapping)
+Design-system §13 R1 and §17: these need the reviewer's approval before their issues are built.
+| # | What | Built from |
+|---|---|---|
+| 11 | `Workflow::InputMapping`: one row per schema property (label, required marker, info tooltip, mode, control) | `Workflow::MappingList` per-row block, `AppUi::Segmented`, `FormFields::*` |
+| 12 | `Workflow::ValueMapTable`: source field, our/their rows, default, "Add row" | `Workflow::MappingList`, `FormFields::FieldRelate`, `FormFields::FieldText`, Dotted add button |
+| 13 | `Workflow::RemoteChoices` wrapper: the loading, failed, empty and waiting states with Refresh around a `FormFields::FieldRelate` | `FormFields::FieldRelate`, `AppUi::Loader`, `AppUi::ErrorState`, `AppUi::Button` |
+| 14 | `Workflow::ExpressionEditor` (root), `Workflow::ExpressionNode` (one tree node) and `Workflow::ExpressionPreview` (sample and preview panel) | specified in [Expression editor](../../components/expression-editor.md); `FormFields::*`, `AppUi::Dropdown`, `AppUi::Accordion`, `AppUi::Callout` |
+
+Edge cases: a connector action whose catalog version changed keeps rows for properties that still exist and lists dropped ones in a warning `AppUi::Callout` "These inputs no longer exist: …" with a remove button; a connection that was disabled or deleted shows the Connection field in has-errors and the choices in Failed.
+
 ### New components for approval
 Design-system §13 R1 and §17: everything below is built from documented components, but these are new components, variants or options and need the reviewer's approval before their issues are built.
 
@@ -371,6 +433,7 @@ Design-system §13 R1 and §17: everything below is built from documented compon
 | 8 | `Workflow::DryRunBox` replacing `Workflow::TestRunBox` | new domain component (Box, FieldRelate, Accordion, Callout, key–value list) | dry run |
 | 9 | The user-task callout on the issue page | composition of `AppUi::Callout` + `FormFields::*` (needs the Gaia contract above) | user task |
 | 10 | Compare versions dialog: two `FormFields::FieldRelate`, a change list of Added / Removed / Changed rows (`AppUi::Tag` + accordion with a key–value list) | new composition in `AppUi::Modal @size=lg` | [Compare versions](#compare-versions) |
+| 11–14 | Connector input mapping, value map table, remote choices and the expression editor | new domain components | see [Connector action inputs](#new-components-for-approval-connector-mapping) |
 
 ## Change from today
 - Header box becomes the page head; Save becomes Save draft + Publish; the Status select is replaced by the status label's menu (Disable / Activate) and Publish; Runs and Test run header buttons become the Test run and Recent runs boxes on the right.
