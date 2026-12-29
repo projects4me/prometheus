@@ -7,12 +7,14 @@ import { action } from '@ember/object';
 import { service } from '@ember/service';
 import { tracked } from '@glimmer/tracking';
 import { expressionOf } from 'prometheus/utils/workflow/node-config';
+import { isCustomExpression, isExpression } from 'prometheus/utils/workflow/value-map';
 
 const PATH_VALUE = /^\{([^{}\s]+)\}$/;
 
 /**
  * One input of a connector action: its title, required marker and description, and a switch between taking the
- * value from a field of the trigger (saved as `{path}`) and typing a fixed value.
+ * value from a field of the trigger (saved as `{path}`), typing a fixed value and mapping values (saved as a
+ * `valueMap` expression).
  *
  * @class InputRow
  * @namespace Prometheus.Components.Workflow
@@ -22,6 +24,7 @@ const PATH_VALUE = /^\{([^{}\s]+)\}$/;
  * @argument {String} value the saved value
  * @argument {Array} payloadFields the trigger's payload paths, as [{ path, type }]
  * @argument {String} error the message of a required input left empty
+ * @argument {Array} issuetypes the Issuetype records a value map's our side picks from
  * @argument {Boolean} locked
  * @argument {Function} onChange called with the new value
  */
@@ -38,14 +41,20 @@ export default class InputRowComponent extends Component {
     @tracked picked = null;
 
     /**
-     * `field` for a saved `{path}`, else `fixed`
+     * `map` for a saved value map, `custom` for an expression the table can't read, `field` for a saved `{path}`, else `fixed`
      *
      * @property mode
      * @type String
      * @public
      */
     get mode() {
-        return this.picked ?? (PATH_VALUE.test(String(this.args.value ?? '')) ? 'field' : 'fixed');
+        if (this.picked) {
+            return this.picked;
+        }
+        if (isExpression(this.args.value)) {
+            return isCustomExpression(this.args.value) ? 'custom' : 'map';
+        }
+        return PATH_VALUE.test(String(this.args.value ?? '')) ? 'field' : 'fixed';
     }
 
     /**
@@ -54,7 +63,7 @@ export default class InputRowComponent extends Component {
      * @public
      */
     get modeOptions() {
-        return ['field', 'fixed'].map(value => ({ value, label: this.intl.t(`views.app.workflow.config.inputMode_${value}`) }));
+        return ['field', 'fixed', 'map'].map(value => ({ value, label: this.intl.t(`views.app.workflow.config.inputMode_${value}`) }));
     }
 
     /**
@@ -74,7 +83,7 @@ export default class InputRowComponent extends Component {
      * @public
      */
     get selectedPath() {
-        let path = PATH_VALUE.exec(String(this.args.value ?? ''))?.[1];
+        let path = isExpression(this.args.value) ? null : PATH_VALUE.exec(String(this.args.value ?? ''))?.[1];
         return path ? this.pathOptions.find(option => option.value === path) ?? { label: path, value: path } : null;
     }
 
@@ -86,7 +95,7 @@ export default class InputRowComponent extends Component {
      * @public
      */
     get fixedValue() {
-        let value = String(this.args.value ?? '');
+        let value = isExpression(this.args.value) ? '' : String(this.args.value ?? '');
         return PATH_VALUE.test(value) ? '' : value;
     }
 
@@ -99,6 +108,17 @@ export default class InputRowComponent extends Component {
      */
     set fixedValue(value) {
         this.args.onChange(value);
+    }
+
+    /**
+     * The JSON of an expression the table can't read, shown as it is kept
+     *
+     * @property customJson
+     * @type String
+     * @public
+     */
+    get customJson() {
+        return JSON.stringify(this.args.value?.expr ?? null);
     }
 
     /**

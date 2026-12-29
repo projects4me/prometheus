@@ -1,0 +1,17 @@
+{
+  "name": "Workflow::ValueMapTable",
+  "component": "workflow/value-map-table",
+  "doc": "workflow-value-map-table.md",
+  "description": "The table of a connector action input that maps values: a source field, rows of our value and their value, and a default.",
+  "arguments": {
+    "property": { "type": "object", "required": true, "description": "The input: { name, choices }; choices (the schema's enum) make their side a dropdown" },
+    "value": { "type": "object", "required": false, "description": "The saved { expr } tree; read once when the table is created" },
+    "payloadFields": { "type": "array", "required": false, "description": "The trigger's payload paths, as [{ path, type }]" },
+    "issuetypes": { "type": "array", "required": false, "description": "The Issuetype records our side picks from when the source is the issue type" },
+    "locked": { "type": "boolean", "required": false, "description": "Shows the table without letting it change" }
+  },
+  "events": {
+    "onChange": { "payload": [{ "name": "value", "type": "object" }], "description": "Called with the { expr } valueMap tree, or an empty string while no source field is picked" }
+  },
+  "blocks": {}
+}

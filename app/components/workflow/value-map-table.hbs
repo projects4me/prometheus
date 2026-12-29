@@ -1,0 +1,95 @@
+<div class="workflow-value-map" data-value-map={{@property.name}}>
+  <FormFields::FieldRelate
+    @label={{t "views.app.workflow.config.valueMapSource"}}
+    @options={{this.sourceOptions}}
+    @selected={{this.sourceSelected}}
+    @onchange={{this.pickSource}}
+    @relateType="relate-simple"
+    @searchField="label"
+    @searchEnabled={{true}}
+    @disabled={{@locked}}
+    @data-field={{concat "workflownode.config.inputs." @property.name ".source"}}
+  />
+  <Workflow::MappingList
+    @rows={{this.entries}}
+    @newRow={{this.newRow}}
+    @name={{@property.name}}
+    @addLabel={{t "views.app.workflow.config.valueMapAdd"}}
+    @removeLabel={{t "views.app.workflow.config.valueMapRemove"}}
+    @locked={{@locked}}
+    @onChange={{this.changeRows}}
+  as |row set|>
+    <div class="workflow-value-map__pair">
+      {{#if this.ourOptions.length}}
+        <FormFields::FieldRelate
+          @label={{t "views.app.workflow.config.valueMapOurs"}}
+          @options={{this.ourOptions}}
+          @selected={{row.ours}}
+          @onchange={{fn this.setSide set "from"}}
+          @relateType="relate-simple"
+          @searchField="label"
+          @searchEnabled={{true}}
+          @disabled={{@locked}}
+          @data-field={{concat "workflownode.config.inputs." @property.name ".from"}}
+        />
+      {{else}}
+        <FormFields::FieldText
+          @label={{t "views.app.workflow.config.valueMapOurs"}}
+          @value={{row.from}}
+          @onInput={{fn this.setSide set "from"}}
+          @readonly={{@locked}}
+          @data-field={{concat "workflownode.config.inputs." @property.name ".from"}}
+        />
+      {{/if}}
+      {{#if this.theirOptions.length}}
+        <FormFields::FieldRelate
+          @label={{t "views.app.workflow.config.valueMapTheirs"}}
+          @options={{this.theirOptions}}
+          @selected={{row.theirs}}
+          @onchange={{fn this.setSide set "to"}}
+          @relateType="relate-simple"
+          @searchField="label"
+          @searchEnabled={{true}}
+          @disabled={{@locked}}
+          @data-field={{concat "workflownode.config.inputs." @property.name ".to"}}
+        />
+      {{else}}
+        <FormFields::FieldText
+          @label={{t "views.app.workflow.config.valueMapTheirs"}}
+          @value={{row.to}}
+          @onInput={{fn this.setSide set "to"}}
+          @readonly={{@locked}}
+          @data-field={{concat "workflownode.config.inputs." @property.name ".to"}}
+        />
+      {{/if}}
+    </div>
+  </Workflow::MappingList>
+  {{#if this.theirOptions.length}}
+    <FormFields::FieldRelate
+      @label={{t "views.app.workflow.config.valueMapDefault"}}
+      @options={{this.theirOptions}}
+      @selected={{this.fallbackSelected}}
+      @onchange={{this.pickFallback}}
+      @relateType="relate-simple"
+      @searchField="label"
+      @searchEnabled={{true}}
+      @disabled={{@locked}}
+      @showFieldInfo={{true}}
+      @info={{t "views.app.workflow.config.valueMapDefaultInfo"}}
+      @data-field={{concat "workflownode.config.inputs." @property.name ".default"}}
+    />
+  {{else}}
+    <FormFields::FieldText
+      @label={{t "views.app.workflow.config.valueMapDefault"}}
+      @value={{this.fallback}}
+      @onInput={{this.pickFallback}}
+      @readonly={{@locked}}
+      @showFieldInfo={{true}}
+      @info={{t "views.app.workflow.config.valueMapDefaultInfo"}}
+      @data-field={{concat "workflownode.config.inputs." @property.name ".default"}}
+    />
+  {{/if}}
+  {{#if this.error}}
+    <p class="workflow-value-map__error" data-value-map-error>{{this.error}}</p>
+  {{/if}}
+</div>

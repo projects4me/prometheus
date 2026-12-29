@@ -19,11 +19,16 @@ module('Unit | Utility | workflow/connector-action', function () {
 
     test('inputsOf returns title, description, type, required and options of each property', function (assert) {
         let [summary, project, site] = inputsOf(operation);
-        assert.deepEqual(summary, { name: 'summary', title: 'Summary', description: 'The summary', type: 'string', required: true, hasOptions: false, dependsOn: null });
+        assert.deepEqual(summary, { name: 'summary', title: 'Summary', description: 'The summary', type: 'string', required: true, hasOptions: false, choices: [], dependsOn: null });
         assert.strictEqual(project.title, 'project', 'the title falls back to the name');
         assert.true(project.hasOptions);
         assert.strictEqual(project.dependsOn, 'site');
         assert.false(site.required);
+    });
+
+    test('inputsOf reads the enum of a property as its choices', function (assert) {
+        let [kind] = inputsOf({ inputSchema: { properties: { kind: { enum: ['Bug', 5] } } } });
+        assert.deepEqual(kind.choices, ['Bug', '5']);
     });
 
     test('missingInputsOf lists the required inputs left empty', function (assert) {

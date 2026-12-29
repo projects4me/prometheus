@@ -16,3 +16,29 @@
   flex: 1 1 auto;
   min-width: 0;
 }
+
+// Value map table (app/components/workflow/value-map-table.hbs): source, rows of our and their value, default.
+
+.workflow-value-map {
+  display: flex;
+  flex-direction: column;
+  gap: var(--p4m-space-10);
+}
+
+.workflow-value-map__pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--p4m-space-10);
+}
+
+.workflow-value-map__error {
+  margin: 0;
+  color: var(--p4m-color-danger);
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 600px) {
+  .workflow-value-map__pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

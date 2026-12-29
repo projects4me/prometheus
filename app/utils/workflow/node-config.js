@@ -34,6 +34,7 @@
  */
 
 import { supportsErrorPorts } from './node-catalog';
+import { isExpression as isExpressionTree } from './value-map';
 
 /**
  * The operators a filter or switch condition may use
@@ -429,7 +430,7 @@ export function buildConfig(category, kind, draft = {}) {
                 : value;
         } else if (type === 'inputMap' || type === 'connectorInputs') {
             value = value && typeof value === 'object'
-                ? Object.fromEntries(Object.entries(value).map(([key, entry]) => [key, String(entry ?? '').trim()]).filter(([, entry]) => entry !== ''))
+                ? Object.fromEntries(Object.entries(value).map(([key, entry]) => [key, isExpressionTree(entry) ? entry : String(entry ?? '').trim()]).filter(([, entry]) => entry !== ''))
                 : value;
         } else if (type === 'formFields') {
             value = Array.isArray(value)

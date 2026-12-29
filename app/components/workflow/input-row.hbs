@@ -23,6 +23,21 @@
       @info={{@property.description}}
       @data-field={{this.dataField}}
     />
+  {{else if (eq this.mode "map")}}
+    <Workflow::ValueMapTable
+      @property={{@property}}
+      @value={{@value}}
+      @payloadFields={{@payloadFields}}
+      @issuetypes={{@issuetypes}}
+      @locked={{@locked}}
+      @onChange={{@onChange}}
+    />
+  {{else if (eq this.mode "custom")}}
+    <p class="workflow-step-form__hint" data-input-custom>
+      <AppUi::Icon @name="info-circle" />
+      {{t "views.app.workflow.config.inputCustom"}}
+      <code>{{this.customJson}}</code>
+    </p>
   {{else}}
     <FormFields::FieldText
       @label={{@property.title}}

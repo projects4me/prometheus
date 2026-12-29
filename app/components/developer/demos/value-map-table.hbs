@@ -1,0 +1,24 @@
+<Developer::EntryHeader @entry={{@entry}} />
+<Developer::Entry @onReset={{this.reset}}>
+  <:demo as |log|>
+    {{#each (array this.run) as |run|}}
+      <div data-demo-value-map-table data-run={{run}}>
+        <Workflow::ValueMapTable
+          @property={{this.property}}
+          @value={{this.value}}
+          @payloadFields={{this.payloadFields}}
+          @issuetypes={{this.issuetypes}}
+          @onChange={{fn this.change log}}
+        />
+      </div>
+    {{/each}}
+    <h4>Saved as</h4>
+    <pre data-demo-value-map-json>{{this.json}}</pre>
+  </:demo>
+  <:controls>
+    <p>Our value is picked from the issue types when the source is the issue type; their value is typed, or picked when the input's schema has an enum.</p>
+  </:controls>
+  <:docs>
+    <Developer::Docs @doc="workflow-value-map-table.md" />
+  </:docs>
+</Developer::Entry>
