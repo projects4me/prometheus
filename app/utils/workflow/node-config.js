@@ -216,6 +216,7 @@ const FIELDS = {
         create_issue: [
             field('subject', 'text', true),
             field('description', 'longText'),
+            field('projectId', 'project'),
             field('typeId', 'issuetype'),
             field('priority', 'text'),
             field('ownerId', 'user'),

@@ -245,6 +245,38 @@
       @info={{t (concat this.labelKey "Info")}}
       @data-field={{concat "workflownode.config." @field.name}}
     />
+  {{else if (eq this.type "project")}}
+    <FormFields::FieldRelate
+      @label={{t this.labelKey}}
+      @options={{this.projectOptions}}
+      @selected={{this.selectedProject}}
+      @onchange={{this.pickOption}}
+      @relateType="relate-simple"
+      @searchField="label"
+      @searchEnabled={{true}}
+      @disabled={{@locked}}
+      @required={{@field.required}}
+      @message={{@error}}
+      @validated={{if @error true false}}
+      @showFieldInfo={{true}}
+      @info={{t (concat this.labelKey "Info")}}
+      @data-field={{concat "workflownode.config." @field.name}}
+    />
+  {{else if (eq this.type "projectIssuetype")}}
+    <FormFields::FieldRelate
+      @label={{t this.labelKey}}
+      @options={{this.projectTypeOptions}}
+      @selected={{this.selectedProjectType}}
+      @onchange={{this.pickOption}}
+      @relateType="relate-simple"
+      @searchField="label"
+      @searchEnabled={{true}}
+      @disabled={{@locked}}
+      @required={{@field.required}}
+      @showFieldInfo={{true}}
+      @info={{t (concat this.labelKey "Info")}}
+      @data-field={{concat "workflownode.config." @field.name}}
+    />
   {{else if (eq this.type "loopMode")}}
     <AppUi::Segmented
       @label={{t this.labelKey}}
