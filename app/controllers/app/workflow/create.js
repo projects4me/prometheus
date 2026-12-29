@@ -2,7 +2,8 @@
  * Projects4Me Copyright (c) 2017. Licensing : http://legal.projects4.me/LICENSE.txt. Do not remove this line
  */
 
-import PageController from './page';
+import { tracked } from '@glimmer/tracking';
+import PageController, { WORKFLOW_PARAMS } from './page';
 
 /**
  * The editor of a new workflow; once saved, the editor moves to the workflow's page
@@ -12,6 +13,22 @@ import PageController from './page';
  * @extends AppWorkflowPageController
  */
 export default class AppWorkflowCreateController extends PageController {
+    /**
+     * @property queryParams
+     * @type Array
+     * @public
+     */
+    queryParams = [...Object.keys(WORKFLOW_PARAMS), 'workspace'];
+
+    /**
+     * The `workspace` query param: the workspace the new workflow belongs to
+     *
+     * @property workspace
+     * @type String
+     * @public
+     */
+    @tracked workspace = null;
+
     /**
      * @method afterSave
      * @param {Prometheus.Models.Workflow} workflow

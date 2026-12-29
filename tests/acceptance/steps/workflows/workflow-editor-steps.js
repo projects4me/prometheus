@@ -5,6 +5,7 @@ import steps from '../steps';
 import { chooseOption } from 'prometheus/tests/helpers/select';
 import { draftSnapshot } from 'prometheus/utils/workflow/snapshot';
 
+const TEAM_WORKSPACE = '3f2c9a7e-5b1d-4e8a-9c46-1d7b2a8e4f10';
 const CONFIG = name => `[data-field="workflownode.config.${name}"]`;
 
 const NODE = kind => `[data-workflow-node][data-node-kind="${kind}"]`;
@@ -30,11 +31,18 @@ export const given = function () {
         },
         {
             "The $kind workflow $name has a connection $connection of the GitHub connector": () => async function (kind, name, connection) {
-                let workspace = server.create('workspace', { name: 'Team', shortCode: 'TEAM' });
+                let workspace = server.create('workspace', { id: TEAM_WORKSPACE, name: 'Team', shortCode: 'TEAM' });
                 let workflow = server.create('workflow', { name, status: 'Draft', kind, workspaceId: workspace.id });
                 server.create('workflownode', { workflowId: workflow.id, category: 'trigger', kind: 'issue.created' });
                 server.create('integrationconnector', { key: 'github', name: 'GitHub', version: '1' });
                 server.create('integrationconnection', { workspaceId: workspace.id, name: connection });
+            }
+        },
+        {
+            "The workspace Team has a connection $connection of the GitHub connector": () => async function (connection) {
+                server.create('workspace', { id: TEAM_WORKSPACE, name: 'Team', shortCode: 'TEAM' });
+                server.create('integrationconnector', { key: 'github', name: 'GitHub', version: '1' });
+                server.create('integrationconnection', { workspaceId: TEAM_WORKSPACE, name: connection });
             }
         },
         {
