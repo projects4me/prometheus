@@ -71,9 +71,18 @@ function walk(node, base, visit) {
   let path = errorPath(base, node);
   visit(node, path);
   let read = readNode(node);
-  if (read.form === NODE_FORMS.CALL) {
-    read.args.forEach((argument, index) =>
-      walk(argument, argumentPath(path, index), visit),
+  let children = {
+    [NODE_FORMS.CALL]: read.args,
+    [NODE_FORMS.LIST]: read.items,
+    [NODE_FORMS.OBJECT]: read.entries,
+  }[read.form];
+  if (Array.isArray(children)) {
+    children.forEach((child, index) =>
+      walk(child, argumentPath(path, index), visit),
     );
+  } else if (children) {
+    for (let key of Object.keys(children)) {
+      walk(children[key], argumentPath(path, key), visit);
+    }
   }
 }

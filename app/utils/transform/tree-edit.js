@@ -28,6 +28,8 @@ export const NODE_FORMS = Object.freeze({
   LITERAL: 'literal',
   FIELD: 'field',
   CALL: 'call',
+  LIST: 'list',
+  OBJECT: 'object',
   OTHER: 'other',
 });
 
@@ -50,7 +52,9 @@ export const LITERAL_TYPES = Object.freeze([
  * - literal: `{ form, type, value }`, with `type` one of LITERAL_TYPES (a decimal's value is its digits);
  * - field: `{ form, path }`;
  * - call: `{ form, name, args }`;
- * - other (a list or an object, edited elsewhere): `{ form, value }`.
+ * - list: `{ form, items }`;
+ * - object: `{ form, entries }`, the values by key (a single key is written `{"object": {...}}`, Transform D-002);
+ * - other (an `object` that holds no object, which the language refuses): `{ form, value }`.
  *
  * @method readNode
  * @param {*} node
@@ -58,14 +62,24 @@ export const LITERAL_TYPES = Object.freeze([
  */
 export function readNode(node) {
   if (Array.isArray(node)) {
-    return { form: NODE_FORMS.OTHER, value: node };
+    return { form: NODE_FORMS.LIST, items: node };
   }
   if (isPlainObject(node)) {
     let keys = Object.keys(node);
-    if (keys.length !== 1 || keys[0] === 'object') {
-      return { form: NODE_FORMS.OTHER, value: node };
+    if (keys.length !== 1) {
+      return { form: NODE_FORMS.OBJECT, entries: node };
     }
     let [key] = keys;
+    if (key === 'object') {
+      let held = node.object;
+      if (isPlainObject(held)) {
+        return { form: NODE_FORMS.OBJECT, entries: held };
+      }
+
+      return Array.isArray(held) && held.length === 0
+        ? { form: NODE_FORMS.OBJECT, entries: {} }
+        : { form: NODE_FORMS.OTHER, value: node };
+    }
     if (key === 'field') {
       return { form: NODE_FORMS.FIELD, path: node.field };
     }
@@ -98,6 +112,12 @@ export function writeNode(read) {
       return { [read.name]: [...read.args] };
     case NODE_FORMS.LITERAL:
       return read.type === 'decimal' ? { decimal: read.value } : read.value;
+    case NODE_FORMS.LIST:
+      return [...read.items];
+    case NODE_FORMS.OBJECT:
+      return Object.keys(read.entries).length === 1
+        ? { object: { ...read.entries } }
+        : { ...read.entries };
   }
 
   return read.value;
@@ -259,39 +279,73 @@ export function argumentPath(callPath, index) {
   return childPath(callPath, index);
 }
 
-function argumentsOf(node) {
+/**
+ * The children of a call (its arguments), a list (its items) or an object (its values by key); an editor
+ * path step is an index in the first two and a key in an object.
+ */
+function containerOf(node) {
   let read = readNode(node);
-  if (read.form !== NODE_FORMS.CALL) {
-    throw new Error('Only a function call has arguments');
+  switch (read.form) {
+    case NODE_FORMS.CALL:
+      return read.args;
+    case NODE_FORMS.LIST:
+      return read.items;
+    case NODE_FORMS.OBJECT:
+      return read.entries;
+  }
+  throw new Error('Only a call, a list or an object has children');
+}
+
+function writeContainer(node, container) {
+  let read = readNode(node);
+  switch (read.form) {
+    case NODE_FORMS.CALL:
+      return writeNode({ ...read, args: container });
+    case NODE_FORMS.LIST:
+      return writeNode({ ...read, items: container });
   }
 
-  return read;
+  return writeNode({ ...read, entries: container });
+}
+
+function copyOf(container) {
+  return Array.isArray(container) ? [...container] : { ...container };
+}
+
+// A key such as "__proto__" must stay a key of the object
+function setChild(container, step, value) {
+  if (Array.isArray(container)) {
+    container[step] = value;
+  } else {
+    Object.defineProperty(container, step, {
+      value,
+      enumerable: true,
+      writable: true,
+      configurable: true,
+    });
+  }
 }
 
 /**
  * @method nodeAt
  * @param {*} tree
- * @param {Number[]} path
+ * @param {Array<Number|String>} path
  * @return {*} The node at the path
  */
 export function nodeAt(tree, path) {
-  return path.reduce((node, index) => argumentsOf(node).args[index], tree);
+  return path.reduce((node, step) => containerOf(node)[step], tree);
 }
 
-function editArguments(tree, path, edit) {
+function editChildren(tree, path, edit) {
+  let container = copyOf(containerOf(tree));
   if (path.length === 0) {
-    let read = argumentsOf(tree);
-    let args = [...read.args];
-    edit(args);
-
-    return writeNode({ ...read, args });
+    edit(container);
+  } else {
+    let [step, ...rest] = path;
+    setChild(container, step, editChildren(container[step], rest, edit));
   }
-  let [index, ...rest] = path;
-  let read = argumentsOf(tree);
-  let args = [...read.args];
-  args[index] = editArguments(args[index], rest, edit);
 
-  return writeNode({ ...read, args });
+  return writeContainer(tree, container);
 }
 
 function parentOf(path) {
@@ -307,7 +361,7 @@ function parentOf(path) {
  *
  * @method replaceAt
  * @param {*} tree
- * @param {Number[]} path
+ * @param {Array<Number|String>} path
  * @param {*} node
  * @return {*} The new tree
  */
@@ -317,26 +371,30 @@ export function replaceAt(tree, path, node) {
   }
   let [parent, index] = parentOf(path);
 
-  return editArguments(tree, parent, (args) => {
-    args[index] = node;
+  return editChildren(tree, parent, (children) => {
+    setChild(children, index, node);
   });
 }
 
 /**
- * Inserts a node before the argument at a path (at the end when the index is
- * the argument count).
+ * Inserts a node before the argument or item at a path (at the end when the index is
+ * the count), or adds it under a key of an object.
  *
  * @method insertAt
  * @param {*} tree
- * @param {Number[]} path
+ * @param {Array<Number|String>} path
  * @param {*} node
  * @return {*} The new tree
  */
 export function insertAt(tree, path, node) {
   let [parent, index] = parentOf(path);
 
-  return editArguments(tree, parent, (args) => {
-    args.splice(index, 0, node);
+  return editChildren(tree, parent, (children) => {
+    if (Array.isArray(children)) {
+      children.splice(index, 0, node);
+    } else {
+      setChild(children, index, node);
+    }
   });
 }
 
@@ -345,13 +403,42 @@ export function insertAt(tree, path, node) {
  *
  * @method removeAt
  * @param {*} tree
- * @param {Number[]} path
+ * @param {Array<Number|String>} path
  * @return {*} The new tree
  */
 export function removeAt(tree, path) {
   let [parent, index] = parentOf(path);
 
-  return editArguments(tree, parent, (args) => {
-    args.splice(index, 1);
+  return editChildren(tree, parent, (children) => {
+    if (Array.isArray(children)) {
+      children.splice(index, 1);
+    } else {
+      delete children[index];
+    }
+  });
+}
+
+/**
+ * Renames a key of the object at a path, keeping its place among the keys.
+ *
+ * @method renameKey
+ * @param {*} tree
+ * @param {Array<Number|String>} path The object's editor path
+ * @param {String} from
+ * @param {String} to
+ * @return {*} The new tree
+ */
+export function renameKey(tree, path, from, to) {
+  return editChildren(tree, path, (entries) => {
+    let pairs = Object.keys(entries).map((key) => [
+      key === from ? to : key,
+      entries[key],
+    ]);
+    for (let key of Object.keys(entries)) {
+      delete entries[key];
+    }
+    for (let [key, value] of pairs) {
+      setChild(entries, key, value);
+    }
   });
 }

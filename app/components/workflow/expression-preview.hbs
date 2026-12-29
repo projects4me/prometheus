@@ -1,0 +1,30 @@
+<div class="workflow-expression-preview" data-test-expression-preview>
+  <AppUi::Accordion @sections={{hash preview=true}}>
+    <:title>{{t "components.expressionEditor.preview.title"}}</:title>
+    <:content>
+      <FormFields::FieldTextArea
+        @label={{t "components.expressionEditor.preview.sample"}}
+        @info={{t "components.expressionEditor.preview.sampleInfo"}}
+        @value={{@sample}}
+        @validated={{true}}
+        @message={{if @sampleInvalid (t "components.expressionEditor.preview.notJson")}}
+        {{on "input" this.inputSample}}
+        data-test-expression-sample
+      />
+      <div class="workflow-expression-preview__result" aria-live="polite" data-test-expression-result>
+        <h5 class="workflow-expression-preview__heading">{{t "components.expressionEditor.preview.result"}}</h5>
+        {{#if @outcome}}
+          {{#if @outcome.ok}}
+            <span class="workflow-expression-node__muted" data-test-expression-result-type>{{t "components.expressionEditor.preview.type" type=@outcome.type}}</span>
+            <pre class="workflow-expression-preview__value" data-test-expression-result-value>{{@outcome.text}}</pre>
+          {{else}}
+            <AppUi::Callout @variant="danger" data-test-expression-result-error>{{this.errorText}}</AppUi::Callout>
+          {{/if}}
+        {{else}}
+          <p class="workflow-expression-node__muted">{{t "components.expressionEditor.preview.invalid"}}</p>
+        {{/if}}
+      </div>
+      <p class="workflow-expression-node__muted" data-test-expression-preview-note>{{t "components.expressionEditor.preview.note"}}</p>
+    </:content>
+  </AppUi::Accordion>
+</div>

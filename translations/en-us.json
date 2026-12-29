@@ -1077,6 +1077,8 @@
         "literal": "Value",
         "field": "Field",
         "call": "Function",
+        "list": "List",
+        "object": "Object",
         "other": "List or object"
       },
       "typeMenu": "Type of value: {type}",
@@ -1100,6 +1102,26 @@
       "argumentType": "Takes {type}",
       "addArgument": "Add argument {number} ({type})",
       "removeArgument": "Remove argument {number}",
+      "item": "Item {name}",
+      "removeItem": "Remove item {name}",
+      "addItem": "Add item",
+      "valueOf": "Value of {name}",
+      "removeKey": "Remove key {name}",
+      "addKey": "Add key",
+      "key": "Key",
+      "keyPlaceholder": "Key",
+      "preview": {
+        "title": "Preview",
+        "sample": "Sample",
+        "sampleInfo": "The values the fields have in the preview, as JSON.",
+        "notJson": "Not valid JSON",
+        "result": "Result",
+        "type": "Type: {type}",
+        "error": "{code} at {path}",
+        "errorRoot": "{code}",
+        "invalid": "Fix the errors in the tree to see its result.",
+        "note": "This is a preview. Gaia's dry run is the authoritative result."
+      },
       "groups": {
         "compare": "Compare",
         "dates": "Dates",
@@ -1113,7 +1135,8 @@
       "errors": {
         "required": "Required",
         "unknownField": "Unknown field",
-        "wholeNumber": "Enter a whole number"
+        "wholeNumber": "Enter a whole number",
+        "duplicateKey": "This key is already used"
       }
     }
   },

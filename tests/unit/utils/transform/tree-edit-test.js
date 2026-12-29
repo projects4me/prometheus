@@ -11,6 +11,7 @@ import {
   nodeAt,
   readNode,
   removeAt,
+  renameKey,
   replaceAt,
   writeNode,
 } from 'prometheus/utils/transform/tree-edit';
@@ -42,8 +43,9 @@ module('Unit | Utility | transform/tree-edit', function () {
       type: 'decimal',
       value: '1.5',
     });
-    assert.strictEqual(readNode([1]).form, NODE_FORMS.OTHER);
-    assert.strictEqual(readNode({ object: {} }).form, NODE_FORMS.OTHER);
+    assert.strictEqual(readNode([1]).form, NODE_FORMS.LIST);
+    assert.strictEqual(readNode({ object: {} }).form, NODE_FORMS.OBJECT);
+    assert.strictEqual(readNode({ object: 5 }).form, NODE_FORMS.OTHER);
     assert.deepEqual(readNode(CONCAT).args, CONCAT.concat);
   });
 
@@ -76,7 +78,7 @@ module('Unit | Utility | transform/tree-edit', function () {
       ')',
     ]);
     assert.throws(() => removeAt(tree, []), /no parent/);
-    assert.throws(() => replaceAt('text', [0], 'x'), /Only a function call/);
+    assert.throws(() => replaceAt('text', [0], 'x'), /Only a call, a list or an object/);
   });
 
   test('empty nodes and offers follow the parameter type', function (assert) {
@@ -175,5 +177,24 @@ module('Unit | Utility | transform/tree-errors', function () {
       treeErrors({ field: 'issue.any' }).valid,
       'with no field list any path is accepted',
     );
+  });
+
+  test('lists and objects are edited by index and key, a single key written wrapped', function (assert) {
+    let tree = { concat: [[1, 'a'], { a: 1, b: { object: { c: 2 } } }] };
+    assert.deepEqual(insertAt(tree, [0, 2], 'x').concat[0], [1, 'a', 'x']);
+    assert.deepEqual(removeAt(tree, [0, 0]).concat[0], ['a']);
+    assert.deepEqual(replaceAt(tree, [1, 'a'], 5).concat[1], { a: 5, b: { object: { c: 2 } } });
+    assert.deepEqual(insertAt(tree, [1, 'd'], null).concat[1].d, null);
+    assert.deepEqual(removeAt(tree, [1, 'a']).concat[1], { object: { b: { object: { c: 2 } } } });
+    assert.deepEqual(Object.keys(renameKey(tree, [1], 'a', 'z').concat[1]), ['z', 'b']);
+    assert.deepEqual(nodeAt(tree, [1, 'b', 'c']), 2);
+    assert.deepEqual(tree.concat[0], [1, 'a'], 'the tree is not changed');
+    assert.deepEqual(writeNode(readNode({ object: { a: 1, b: 2 } })), { a: 1, b: 2 });
+  });
+
+  test('treeErrors reaches the nodes of lists and objects', function (assert) {
+    let { nodePaths } = treeErrors({ concat: [[{ field: 'a.b' }], { x: 1, y: 2 }] }, { catalog });
+    assert.true(nodePaths.has('concat[0][0].field'));
+    assert.true(nodePaths.has('concat[1].y'));
   });
 });

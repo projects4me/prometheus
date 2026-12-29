@@ -7,6 +7,7 @@
     "value": { "type": "any", "required": false, "description": "The expression tree (JSON); none is the null literal" },
     "fields": { "type": "array", "required": false, "description": "The field paths a field node may pick, as strings or objects with path and label" },
     "catalog": { "type": "object", "required": false, "description": "The TransformCatalog the function picker and checks use; the library's catalog when not given" },
+    "sample": { "type": "object", "required": false, "description": "The sample object the preview starts from; the @fields paths, empty, when not given" },
     "errors": { "type": "object", "required": false, "description": "Gaia's validation messages keyed by JSON path" },
     "label": { "type": "string", "required": false, "description": "The label above the tree" },
     "info": { "type": "string", "required": false, "description": "The label's tooltip" }
