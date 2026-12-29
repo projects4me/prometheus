@@ -20,6 +20,7 @@
  * - `nameList`: a list of names, drawn as rows `{ name }` in the draft and saved as a list of strings;
  * - `outputMap`: name => expression, drawn as rows `{ name, value }` in the draft and saved as an object;
  * - `inputMap`: name => expression for the inputs the called workflow declares, kept as an object;
+ * - `connectorInputs`: name => value for the inputs of a connector action's operation, each a fixed value or `{path}`;
  * - `workflow`: the id of the workflow a step runs;
  * - `connection`: the name of a connection of the workflow's workspace, as Gaia stores it;
  * - `operation`: an operation the connection's connector declares;
@@ -215,7 +216,7 @@ const FIELDS = {
         connector_action: [
             field('connection', 'connection', true),
             field('operation', 'operation', true),
-            field('inputs', 'inputMap', false, 'operationInputs')
+            field('inputs', 'connectorInputs', false, 'operationInputs')
         ]
     }
 };
@@ -426,7 +427,7 @@ export function buildConfig(category, kind, draft = {}) {
             value = Array.isArray(value)
                 ? Object.fromEntries(value.map(row => [String(row?.name ?? '').trim(), String(row?.value ?? '').trim()]).filter(([key]) => key !== ''))
                 : value;
-        } else if (type === 'inputMap') {
+        } else if (type === 'inputMap' || type === 'connectorInputs') {
             value = value && typeof value === 'object'
                 ? Object.fromEntries(Object.entries(value).map(([key, entry]) => [key, String(entry ?? '').trim()]).filter(([, entry]) => entry !== ''))
                 : value;

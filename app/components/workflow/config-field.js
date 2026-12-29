@@ -7,7 +7,7 @@ import { action } from '@ember/object';
 import { service } from '@ember/service';
 import { ESCALATIONS, JOIN_MODES, LOOP_MODES, MIN_JOIN_COUNT, expressionOf, isDuration, recordFieldOptions } from 'prometheus/utils/workflow/node-config';
 import { findConnector } from 'prometheus/utils/workspace/integrations';
-import { inputNamesOf, operationOf, operationsOf } from 'prometheus/utils/workflow/connector-action';
+import { inputNamesOf, inputsOf, operationOf, operationsOf } from 'prometheus/utils/workflow/connector-action';
 
 /**
  * The text-like setting types; they take expressions such as `{issue.subject}` inserted from the payload picker
@@ -215,6 +215,29 @@ export default class ConfigFieldComponent extends Component {
         let id = String(this.args.config?.workflowId ?? '');
         let callable = (this.args.callables ?? []).find(entry => entry.id === id);
         return callable ? callable.inputs : Object.keys(this.args.value ?? {});
+    }
+
+    /**
+     * The picked operation's input properties; empty while no operation is picked
+     *
+     * @property operationInputs
+     * @type Array
+     * @public
+     */
+    get operationInputs() {
+        return inputsOf(operationOf(this.args.connections, this.args.connectors, this.args.config));
+    }
+
+    /**
+     * Sets one input of a connector action
+     *
+     * @method setInput
+     * @param {String} name
+     * @param {String} value
+     * @public
+     */
+    @action setInput(name, value) {
+        this.change({ ...(this.args.value ?? {}), [name]: value });
     }
 
     /**

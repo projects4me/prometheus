@@ -59,6 +59,47 @@ export function inputNamesOf(operation) {
 }
 
 /**
+ * The input properties of an operation, in schema order, with what the editor needs to draw a row for each
+ *
+ * @method inputsOf
+ * @param {Object} operation
+ * @return {Array} [{ name, title, description, type, required, hasOptions, dependsOn }]
+ * @public
+ */
+export function inputsOf(operation) {
+    let schema = operation?.inputSchema ?? {};
+    let required = Array.isArray(schema.required) ? schema.required : [];
+    return inputNamesOf(operation).map(name => {
+        let property = schema.properties[name] ?? {};
+        let options = property['x-options'];
+        return {
+            name,
+            title: property.title || name,
+            description: property.description ?? '',
+            type: property.type ?? 'string',
+            required: required.includes(name) || property.required === true,
+            hasOptions: Boolean(options),
+            dependsOn: options?.dependsOn ?? null
+        };
+    });
+}
+
+/**
+ * The names of the required inputs of an operation that a step's inputs leave empty
+ *
+ * @method missingInputsOf
+ * @param {Object} operation
+ * @param {Object} values the step's inputs, name => value
+ * @return {Array}
+ * @public
+ */
+export function missingInputsOf(operation, values = {}) {
+    return inputsOf(operation)
+        .filter(({ name, required }) => required && String(values?.[name] ?? '').trim() === '')
+        .map(({ name }) => name);
+}
+
+/**
  * The business outcomes an operation declares, one output port each
  *
  * @method outcomesOf

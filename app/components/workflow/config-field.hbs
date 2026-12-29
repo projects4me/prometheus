@@ -320,5 +320,27 @@
       @locked={{@locked}}
       @onChange={{this.change}}
     />
+  {{else if (eq this.type "connectorInputs")}}
+    <h4 class="workflow-config-field__heading">
+      {{t this.labelKey}}
+      <button type="button" class="field-select__info" aria-label={{t (concat this.labelKey "Info")}} {{tooltip (t (concat this.labelKey "Info"))}}>
+        <AppUi::Icon @name="info-circle" />
+      </button>
+    </h4>
+    {{#each this.operationInputs key="name" as |property|}}
+      <Workflow::InputRow
+        @property={{property}}
+        @value={{get @value property.name}}
+        @payloadFields={{@payloadFields}}
+        @error={{get @error property.name}}
+        @locked={{@locked}}
+        @onChange={{fn this.setInput property.name}}
+      />
+    {{else}}
+      <p class="workflow-step-form__hint" data-step-no-inputs>
+        <AppUi::Icon @name="info-circle" />
+        {{t "views.app.workflow.config.noOperationInputs"}}
+      </p>
+    {{/each}}
   {{/if}}
 </div>
