@@ -1,0 +1,27 @@
+<div class="workflow-expression-editor" data-test-expression-editor>
+  {{#if @label}}
+    <div class="workflow-expression-editor__label">
+      <span>{{@label}}</span>
+      {{#if @info}}
+        <button type="button" class="workflow-expression-editor__info" aria-label={{@info}} {{tooltip @info}}>
+          <AppUi::Icon @name="info-circle" />
+        </button>
+      {{/if}}
+    </div>
+  {{/if}}
+  {{#each this.otherErrors as |error|}}
+    <AppUi::Callout @variant="danger" data-test-expression-error-other>{{error.message}}</AppUi::Callout>
+  {{/each}}
+  <Workflow::ExpressionNode
+    @value={{this.tree}}
+    @path={{this.rootPath}}
+    @base=""
+    @fields={{this.fieldOptions}}
+    @catalog={{this.catalog}}
+    @errors={{this.errors}}
+    @onReplace={{this.replace}}
+    @onInsert={{this.insert}}
+    @onRemove={{this.remove}}
+    @onInvalid={{this.invalid}}
+  />
+</div>

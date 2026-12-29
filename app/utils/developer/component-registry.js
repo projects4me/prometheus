@@ -145,6 +145,16 @@ export const ENTRIES = [
         variants: ['Single', 'Multiple']
     },
     {
+        name: 'expression-editor',
+        label: 'Expression editor',
+        group: 'Forms',
+        status: 'experimental',
+        summary: 'Workflow::ExpressionEditor, one transform expression tree as nested nodes: typed values, fields and function calls with a slot per argument, the error at its node.',
+        usedIn: [],
+        demo: 'developer/demos/expression-editor',
+        doc: 'workflow-expression-editor.md'
+    },
+    {
         name: 'modal',
         label: 'Modal',
         group: 'Overlays',

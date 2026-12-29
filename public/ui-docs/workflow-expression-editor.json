@@ -1,0 +1,18 @@
+{
+  "name": "Workflow::ExpressionEditor",
+  "component": "workflow/expression-editor",
+  "doc": "workflow-expression-editor.md",
+  "description": "Edits one transform expression tree as nested nodes: typed literals, field references and function calls with a slot per argument, checked on every change with the error at its node.",
+  "arguments": {
+    "value": { "type": "any", "required": false, "description": "The expression tree (JSON); none is the null literal" },
+    "fields": { "type": "array", "required": false, "description": "The field paths a field node may pick, as strings or objects with path and label" },
+    "catalog": { "type": "object", "required": false, "description": "The TransformCatalog the function picker and checks use; the library's catalog when not given" },
+    "errors": { "type": "object", "required": false, "description": "Gaia's validation messages keyed by JSON path" },
+    "label": { "type": "string", "required": false, "description": "The label above the tree" },
+    "info": { "type": "string", "required": false, "description": "The label's tooltip" }
+  },
+  "events": {
+    "onChange": { "payload": [{ "name": "tree", "type": "any" }, { "name": "valid", "type": "boolean" }], "description": "Called after every edit with the whole new tree and whether it passes the checks" }
+  },
+  "blocks": {}
+}
