@@ -5,7 +5,7 @@
 import Component from '@glimmer/component';
 import { action } from '@ember/object';
 import { tracked } from '@glimmer/tracking';
-import { RETRY_KEYS, buildConfig, configFields, isBranchCount, isDuration, invalidNames, isPositiveWhole, toDraft, userTaskKeeps } from 'prometheus/utils/workflow/node-config';
+import { RETRY_KEYS, buildConfig, configFields, isBranchCount, isDuration, invalidNames, isPositiveWhole, toDraft, userTaskKeeps, VARIABLE_PATTERN } from 'prometheus/utils/workflow/node-config';
 import {
     COMPENSATE_PORT,
     ERROR_PORTS,
@@ -452,6 +452,22 @@ export default class StepFormComponent extends Component {
             ['inputs', 'outputs'].filter(name => invalidNames(this.config[name])).forEach(name => {
                 errors[name] = this.intl.t('views.app.workflow.config.namesInvalid');
             });
+        }
+        if (kind === 'transform') {
+            let rows = this.config.outputs ?? [];
+            if (!rows.some(row => String(row?.name ?? '').trim() !== '')) {
+                errors.outputs = this.intl.t('views.app.workflow.config.transformOutputsRequired');
+            } else if (invalidNames(rows, VARIABLE_PATTERN)) {
+                errors.outputs = this.intl.t('views.app.workflow.config.variableNamesInvalid');
+            } else {
+                let refused = rows
+                    .filter(row => String(row?.name ?? '').trim() !== '')
+                    .map(row => (isExpression({ expr: row.expr }) ? treeError({ expr: row.expr }) : this.intl.t('views.app.workflow.config.transformExpressionRequired')))
+                    .find(Boolean);
+                if (refused) {
+                    errors.outputs = refused;
+                }
+            }
         }
         if (kind === 'loop_over' && this.config.mode === 'parallel' && String(this.config.maxParallel ?? '').trim() !== '' && !isPositiveWhole(this.config.maxParallel)) {
             errors.maxParallel = this.intl.t('views.app.workflow.config.maxParallelInvalid');

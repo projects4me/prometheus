@@ -19,6 +19,7 @@
  * - `users`: a list of user ids;
  * - `nameList`: a list of names, drawn as rows `{ name }` in the draft and saved as a list of strings;
  * - `outputMap`: name => expression, drawn as rows `{ name, value }` in the draft and saved as an object;
+ * - `transformOutputs`: name => `{ expr: tree }`, drawn as rows `{ name, expr }` in the draft and saved as an object;
  * - `inputMap`: name => expression for the inputs the called workflow declares, kept as an object;
  * - `connectorInputs`: name => value for the inputs of a connector action's operation, each a fixed value or `{path}`;
  * - `workflow`: the id of the workflow a step runs;
@@ -143,6 +144,15 @@ export const LOOP_MODES = ['sequential', 'parallel'];
  */
 export const NAME_PATTERN = /^\w+$/;
 
+/**
+ * The names of the values a transform step computes: letters, digits and underscores, not starting with a digit
+ *
+ * @property VARIABLE_PATTERN
+ * @type RegExp
+ * @public
+ */
+export const VARIABLE_PATTERN = /^[A-Za-z_]\w*$/;
+
 const field = (name, type, required = false, label) => (label ? { name, type, required, label } : { name, type, required });
 
 /**
@@ -218,7 +228,8 @@ const FIELDS = {
             field('connection', 'connection', true),
             field('operation', 'operation', true),
             field('inputs', 'connectorInputs', false, 'operationInputs')
-        ]
+        ],
+        transform: [field('outputs', 'transformOutputs', true, 'transformOutputs')]
     }
 };
 
@@ -380,6 +391,9 @@ export function toDraft(category, kind, config = {}) {
     configFields(category, kind).forEach(({ name, type }) => {
         if (type === 'nameList') {
             draft[name] = (Array.isArray(draft[name]) ? draft[name] : []).map(entry => ({ name: String(entry) }));
+        } else if (type === 'transformOutputs') {
+            let map = draft[name] && typeof draft[name] === 'object' && !Array.isArray(draft[name]) ? draft[name] : {};
+            draft[name] = Object.entries(map).map(([key, value]) => ({ name: key, expr: value?.expr ?? null }));
         } else if (type === 'outputMap') {
             let map = draft[name] && typeof draft[name] === 'object' && !Array.isArray(draft[name]) ? draft[name] : {};
             draft[name] = Object.entries(map).map(([key, value]) => ({ name: key, value: String(value ?? '') }));
@@ -393,12 +407,13 @@ export function toDraft(category, kind, config = {}) {
  *
  * @method invalidNames
  * @param {Array} rows [{ name }]
+ * @param {RegExp} pattern the form a name must have
  * @return {Boolean}
  * @public
  */
-export function invalidNames(rows) {
+export function invalidNames(rows, pattern = NAME_PATTERN) {
     let names = (Array.isArray(rows) ? rows : []).map(row => String(row?.name ?? '').trim()).filter(name => name !== '');
-    return names.some(name => !NAME_PATTERN.test(name)) || new Set(names).size !== names.length;
+    return names.some(name => !pattern.test(name)) || new Set(names).size !== names.length;
 }
 
 /**
@@ -424,6 +439,10 @@ export function buildConfig(category, kind, draft = {}) {
         }
         if (type === 'nameList') {
             value = Array.isArray(value) ? value.map(row => String(row?.name ?? '').trim()).filter(isSet) : value;
+        } else if (type === 'transformOutputs') {
+            value = Array.isArray(value)
+                ? Object.fromEntries(value.map(row => [String(row?.name ?? '').trim(), { expr: row?.expr ?? null }]).filter(([key]) => key !== ''))
+                : value;
         } else if (type === 'outputMap') {
             value = Array.isArray(value)
                 ? Object.fromEntries(value.map(row => [String(row?.name ?? '').trim(), String(row?.value ?? '').trim()]).filter(([key]) => key !== ''))
@@ -520,10 +539,38 @@ export function recordFieldOptions(payloadFields = []) {
     let options = [];
     payloadFields.forEach(({ path }) => {
         let parts = String(path).split('.');
-        if (parts.length === 2 && !seen.has(parts[1])) {
+        if (parts[0] !== 'vars' && parts.length === 2 && !seen.has(parts[1])) {
             seen.add(parts[1]);
             options.push({ label: parts[1], value: parts[1] });
         }
     });
     return options;
+}
+
+/**
+ * The names of the values the transform steps of a graph compute, in graph order and without repeats
+ *
+ * @method variableNames
+ * @param {Array} nodes the graph's nodes
+ * @return {Array}
+ * @public
+ */
+export function variableNames(nodes = []) {
+    let names = nodes
+        .filter(node => node.category === 'action' && node.kind === 'transform')
+        .flatMap(node => Object.keys(node.config?.outputs ?? {}));
+    return [...new Set(names)];
+}
+
+/**
+ * The payload paths a later step may read: the trigger's, then `vars.<name>` for each computed value
+ *
+ * @method withVariables
+ * @param {Array} payloadFields the trigger's payload paths, as [{ path, type }]
+ * @param {Array} names the computed values' names
+ * @return {Array}
+ * @public
+ */
+export function withVariables(payloadFields = [], names = []) {
+    return [...payloadFields, ...names.map(name => ({ path: `vars.${name}`, type: 'any' }))];
 }

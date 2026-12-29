@@ -1,6 +1,6 @@
 import { module, test } from 'qunit';
 import WorkflowGraph from 'prometheus/utils/workflow/graph';
-import { actorPaths, buildConfig, configFields, isBranchCount, isDuration, isExpression, isPositiveWhole, triggerFields } from 'prometheus/utils/workflow/node-config';
+import { actorPaths, buildConfig, configFields, isBranchCount, isDuration, isExpression, isPositiveWhole, invalidNames, toDraft, triggerFields, variableNames, VARIABLE_PATTERN, withVariables } from 'prometheus/utils/workflow/node-config';
 
 module('Unit | Utility | workflow node config', function () {
   test('lists the settings of each kind', function (assert) {
@@ -124,5 +124,27 @@ module('Unit | Utility | workflow retry override config', function () {
     assert.false(isPositiveWhole('0'));
     assert.false(isPositiveWhole('1.5'));
     assert.false(isPositiveWhole('-2'));
+  });
+});
+
+module('Unit | Utility | workflow transform step config', function () {
+  const outputs = { x: { expr: { concat: [{ field: 'issue.subject' }, '!'] } }, y: { expr: 3 } };
+
+  test('outputs are rows in the draft and an object of expressions when saved', function (assert) {
+    let draft = toDraft('action', 'transform', { outputs });
+    assert.deepEqual(draft.outputs.map(row => row.name), ['x', 'y']);
+    assert.deepEqual(buildConfig('action', 'transform', draft), { outputs });
+  });
+
+  test('names start with a letter or underscore', function (assert) {
+    assert.false(invalidNames([{ name: 'a_1' }, { name: '_b' }], VARIABLE_PATTERN));
+    assert.true(invalidNames([{ name: '1a' }], VARIABLE_PATTERN));
+    assert.true(invalidNames([{ name: 'a' }, { name: 'a' }], VARIABLE_PATTERN), 'twice');
+  });
+
+  test('later steps see the computed values as vars paths', function (assert) {
+    let nodes = [{ category: 'action', kind: 'transform', config: { outputs } }, { category: 'action', kind: 'notify', config: {} }];
+    assert.deepEqual(variableNames(nodes), ['x', 'y']);
+    assert.deepEqual(withVariables([{ path: 'issue.id', type: 'string' }], ['x']).map(field => field.path), ['issue.id', 'vars.x']);
   });
 });

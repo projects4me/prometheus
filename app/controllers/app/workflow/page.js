@@ -9,7 +9,7 @@ import { cached, tracked } from '@glimmer/tracking';
 import { bounds } from 'prometheus/utils/workflow/node-geometry';
 import RunSession from 'prometheus/utils/workflow/run-session';
 import DryRunSession from 'prometheus/utils/workflow/dry-run-session';
-import { triggerFields } from 'prometheus/utils/workflow/node-config';
+import { triggerFields, variableNames, withVariables } from 'prometheus/utils/workflow/node-config';
 import { allowsFanOut } from 'prometheus/utils/workflow/node-catalog';
 import { draftSnapshot, normaliseSnapshot } from 'prometheus/utils/workflow/snapshot';
 import WorkflowGraph from 'prometheus/utils/workflow/graph';
@@ -460,7 +460,8 @@ export default class AppWorkflowPageController extends Controller {
      * @public
      */
     get payloadFields() {
-        return triggerFields(this.model?.graph?.nodes ?? [], this.model?.catalog?.events ?? []);
+        let nodes = this.model?.graph?.nodes ?? [];
+        return withVariables(triggerFields(nodes, this.model?.catalog?.events ?? []), variableNames(nodes));
     }
 
     /**

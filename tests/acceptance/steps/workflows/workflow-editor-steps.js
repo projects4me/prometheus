@@ -649,6 +649,30 @@ export const then = function () {
             }
         },
         {
+            "User adds the transform output $name with the text $text": (assert) => async function (name, text) {
+                let index = findAll('[data-mapping-list="outputs"] [data-mapping-row]').length;
+                await click('[data-mapping-list="outputs"] [data-add="mapping-row"]');
+                let row = `[data-mapping-list="outputs"] [data-mapping-row="${index}"]`;
+                await fillIn(`${row} [data-field="workflownode.config.outputs.name"] input`, name);
+                let root = `${row} [data-test-expression-node=""]`;
+                await click(`${root} [data-test-expression-type-menu] [data-test-dropdown-trigger]`);
+                await click(`${root} [data-test-expression-type-menu] [data-test-expression-type="string"]`);
+                await fillIn(`${root} [data-test-expression-literal="string"]`, text);
+                assert.ok(true, `User adds the transform output ${name}`);
+            }
+        },
+        {
+            "The $name input offers the field $path": (assert) => async function (name, path) {
+                await click(`[data-input-row="${name}"] [data-field="workflownode.config.inputs.${name}"] .ember-power-select-trigger`);
+                assert.ok(findAll('.ember-power-select-option').some(option => option.textContent.trim() === path), `${path} is offered`);
+            }
+        },
+        {
+            "The outputs show the error $message": (assert) => async function (message) {
+                assert.dom('[data-step-form]').includesText(message);
+            }
+        },
+        {
             "User edits the $name input as an expression": (assert) => async function (name) {
                 await click(`[data-edit-as-expression="${name}"]`);
                 assert.ok(true, `User opens ${name} in the expression editor`);

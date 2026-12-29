@@ -677,6 +677,50 @@ Feature: Workflows | edit the flow of a workflow
     When User selects the connector_action step
     Then The title input is in the expression mode
 
+  Scenario: A transform step computes two values that a later connector action input offers
+
+    Given There is no pre-existing data
+    And default scenario is loaded
+    And User_1 is logged in
+    And The integration_flow workflow Sync has a connection Main of the GitHub connector
+    When User opens app/workflow/1
+    And User adds a transform step from the palette
+    And User adds the transform output x with the text one
+    And User adds the transform output y with the text two
+    And User applies the step
+    And User saves the workflow
+    Then The transform step of workflow 1 has the config {"outputs":{"x":{"expr":"one"},"y":{"expr":"two"}}}
+    When User adds a connector_action step from the palette
+    And User picks Main as the connection
+    And User picks issue.create as the operation
+    And User switches the title input to the field mode
+    Then The title input offers the field vars.x
+
+  Scenario: A transform step refuses a duplicate output name
+
+    Given There is no pre-existing data
+    And default scenario is loaded
+    And User_1 is logged in
+    And The integration_flow workflow Sync has a connection Main of the GitHub connector
+    When User opens app/workflow/1
+    And User adds a transform step from the palette
+    And User adds the transform output x with the text one
+    And User adds the transform output x with the text two
+    And User applies the step
+    Then The outputs show the error each name once
+
+  Scenario: A transform step refuses an output name that is not a name
+
+    Given There is no pre-existing data
+    And default scenario is loaded
+    And User_1 is logged in
+    And The integration_flow workflow Sync has a connection Main of the GitHub connector
+    When User opens app/workflow/1
+    And User adds a transform step from the palette
+    And User adds the transform output a.b with the text one
+    And User applies the step
+    Then The outputs show the error digit
+
   Scenario: A value map is edited as an expression and stays in Expression mode
 
     Given There is no pre-existing data

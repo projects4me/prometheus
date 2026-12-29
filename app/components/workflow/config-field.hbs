@@ -312,6 +312,41 @@
     {{#if @error}}
       <span class="field-select__message" role="alert"><AppUi::Icon @name="warning" /> {{@error}}</span>
     {{/if}}
+  {{else if (eq this.type "transformOutputs")}}
+    <h4 class="workflow-config-field__heading">
+      {{t this.labelKey}}
+      <button type="button" class="field-select__info" aria-label={{t (concat this.labelKey "Info")}} {{tooltip (t (concat this.labelKey "Info"))}}>
+        <AppUi::Icon @name="info-circle" />
+      </button>
+    </h4>
+    <Workflow::MappingList
+      @name={{@field.name}}
+      @rows={{@value}}
+      @newRow={{hash name="" expr=null}}
+      @addLabel={{t (concat this.labelKey "Add")}}
+      @removeLabel={{t (concat this.labelKey "Remove")}}
+      @locked={{@locked}}
+      @onChange={{this.change}}
+      as |row set|
+    >
+      <div data-transform-output={{row.name}}>
+        <FormFields::FieldText
+          @placeholder={{t "views.app.workflow.config.mappingName"}}
+          @value={{row.name}}
+          @onInput={{fn this.pickRowName set}}
+          @readonly={{@locked}}
+          @data-field={{concat "workflownode.config." @field.name ".name"}}
+        />
+        <Workflow::ExpressionEditor
+          @value={{row.expr}}
+          @fields={{this.expressionPaths}}
+          @onChange={{fn this.pickRowTree set}}
+        />
+      </div>
+    </Workflow::MappingList>
+    {{#if @error}}
+      <span class="field-select__message" role="alert"><AppUi::Icon @name="warning" /> {{@error}}</span>
+    {{/if}}
   {{else if (eq this.type "cases")}}
     <h4 class="workflow-config-field__heading">{{t this.labelKey}}</h4>
     <Workflow::CaseList
