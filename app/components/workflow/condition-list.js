@@ -5,7 +5,7 @@
 import Component from '@glimmer/component';
 import { action } from '@ember/object';
 import { service } from '@ember/service';
-import { OPERATORS, VALUELESS_OPERATORS } from 'prometheus/utils/workflow/node-config';
+import { OPERATORS, VALUELESS_OPERATORS, fieldChoice } from 'prometheus/utils/workflow/node-config';
 
 /**
  * The filter builder: a list of conditions over the trigger's payload, each a field, an operator and a value. Every
@@ -53,7 +53,7 @@ export default class ConditionListComponent extends Component {
      * @public
      */
     get fieldOptions() {
-        return (this.args.payloadFields ?? []).map(({ path }) => ({ label: path, value: path }));
+        return (this.args.payloadFields ?? []).map(fieldChoice);
     }
 
     /**

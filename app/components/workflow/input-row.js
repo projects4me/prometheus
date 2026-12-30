@@ -6,7 +6,7 @@ import Component from '@glimmer/component';
 import { action } from '@ember/object';
 import { service } from '@ember/service';
 import { tracked } from '@glimmer/tracking';
-import { expressionOf } from 'prometheus/utils/workflow/node-config';
+import { expressionOf, fieldChoice } from 'prometheus/utils/workflow/node-config';
 import { isCustomExpression, isExpression } from 'prometheus/utils/workflow/value-map';
 
 const PATH_VALUE = /^\{([^{}\s]+)\}$/;
@@ -76,7 +76,7 @@ export default class InputRowComponent extends Component {
      * @public
      */
     get pathOptions() {
-        return (this.args.payloadFields ?? []).map(({ path }) => ({ label: path, value: path }));
+        return (this.args.payloadFields ?? []).map(fieldChoice);
     }
 
     /**

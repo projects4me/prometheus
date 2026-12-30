@@ -9,7 +9,7 @@ import { cached, tracked } from '@glimmer/tracking';
 import { bounds } from 'prometheus/utils/workflow/node-geometry';
 import RunSession from 'prometheus/utils/workflow/run-session';
 import DryRunSession from 'prometheus/utils/workflow/dry-run-session';
-import { webhookFields } from 'prometheus/utils/workflow/webhook-fields';
+import { customFieldRequests, webhookFields } from 'prometheus/utils/workflow/webhook-fields';
 import { defaultsFor, fillEmpty, mappingSource } from 'prometheus/utils/workflow/default-mapping';
 import { triggerFields, variableNames, withVariables } from 'prometheus/utils/workflow/node-config';
 import { allowsFanOut } from 'prometheus/utils/workflow/node-catalog';
@@ -164,6 +164,15 @@ export default class AppWorkflowPageController extends Controller {
      * @public
      */
     @service workflowCatalog;
+
+    /**
+     * The custom fields of the webhook triggers' connections
+     *
+     * @property integrationFieldList
+     * @type Service
+     * @public
+     */
+    @service integrationFieldList;
 
     /**
      * @property queryParams
@@ -464,8 +473,22 @@ export default class AppWorkflowPageController extends Controller {
     get payloadFields() {
         let nodes = this.model?.graph?.nodes ?? [];
         let catalog = this.model?.catalog ?? {};
-        let fields = [...triggerFields(nodes, catalog.events ?? []), ...webhookFields(nodes, catalog.connections ?? [], catalog.connectors ?? [])];
+        let fields = [...triggerFields(nodes, catalog.events ?? []), ...webhookFields(nodes, catalog.connections ?? [], catalog.connectors ?? [], this.integrationFieldList.fieldsByKey)];
         return withVariables(fields, variableNames(nodes));
+    }
+
+    /**
+     * The state of the custom field list of the selected webhook trigger (`loading`, `slow`, `ready`, `failed` and its
+     * message), or null when its connector lists none
+     *
+     * @property customFieldsState
+     * @type Object|null
+     * @public
+     */
+    get customFieldsState() {
+        let catalog = this.model?.catalog ?? {};
+        let [request] = customFieldRequests(this.selectedNode ? [this.selectedNode] : [], catalog.connections ?? [], catalog.connectors ?? []);
+        return request ? (this.integrationFieldList.states[request.key] ?? null) : null;
     }
 
     /**

@@ -9,6 +9,7 @@ import { service } from '@ember/service';
 import { tracked } from '@glimmer/tracking';
 import Format from 'prometheus/utils/data/format';
 import { buildValueMap, duplicateFrom, readValueMap, treeError } from 'prometheus/utils/workflow/value-map';
+import { fieldChoice } from 'prometheus/utils/workflow/node-config';
 
 const ISSUE_TYPE = /^issue\.(type|typeId|issuetype|issuetypeId)$/i;
 const PRIORITY = /(^|\.)priority$/i;
@@ -101,7 +102,7 @@ export default class ValueMapTableComponent extends Component {
      * @public
      */
     get sourceOptions() {
-        return (this.args.payloadFields ?? []).map(({ path }) => ({ label: path, value: path }));
+        return (this.args.payloadFields ?? []).map(fieldChoice);
     }
 
     /**

@@ -586,6 +586,37 @@ Feature: Workflows | edit the flow of a workflow
     And User adds a create_issue step from the palette
     Then The step form has no Apply default mapping button
 
+  Scenario: A condition picks a custom field the connection lists, by its title
+
+    Given There is no pre-existing data
+    And default scenario is loaded
+    And User_1 is logged in
+    And The integration_flow workflow Sync has a webhook trigger for issue.created on the connection Main of the Jira connector
+    And The Jira connector lists the custom field Application at issue.fields.customfield_10042.value
+    When User opens app/workflow/1
+    And User adds a filter step from the palette
+    And User adds the condition on the field titled Application equals Billing
+    And User applies the step
+    And User saves the workflow
+    Then The filter step of workflow 1 has the config {"conditions":[{"field":"event.issue.fields.customfield_10042.value","operator":"equals","value":"Billing"}]}
+
+  Scenario: A failed custom field list keeps the schema fields and shows the error at the trigger
+
+    Given There is no pre-existing data
+    And default scenario is loaded
+    And User_1 is logged in
+    And The integration_flow workflow Sync has a webhook trigger for issue.created on the connection Main of the Jira connector
+    And The Jira connector lists the custom field Application at issue.fields.customfield_10042.value
+    And The connection answers the next 1 custom field list requests with an error
+    When User opens app/workflow/1
+    And User selects the inbound_webhook step
+    Then The trigger custom fields error is The connector refused the request
+    When User adds a filter step from the palette
+    And User adds the condition event.issue.key equals SUP-1
+    And User applies the step
+    And User saves the workflow
+    Then The filter step of workflow 1 has the config {"conditions":[{"field":"event.issue.key","operator":"equals","value":"SUP-1"}]}
+
   Scenario: A new integration flow offers the connections of its workspace
 
     Given There is no pre-existing data

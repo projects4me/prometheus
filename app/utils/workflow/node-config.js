@@ -316,6 +316,18 @@ export function actorPaths(payloadFields = []) {
 }
 
 /**
+ * The picker choice of a payload field: its path, led by its title when the connector gave it one
+ *
+ * @method fieldChoice
+ * @param {Object} field `{ path, title? }`
+ * @return {Object} `{ label, value }`
+ * @public
+ */
+export function fieldChoice({ path, title }) {
+    return { label: title ? `${title} (${path})` : path, value: path };
+}
+
+/**
  * Whether a config value counts as set: Gaia treats null and '' as missing
  *
  * @method isSet

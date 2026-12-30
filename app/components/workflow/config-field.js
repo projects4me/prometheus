@@ -5,7 +5,7 @@
 import Component from '@glimmer/component';
 import { action } from '@ember/object';
 import { service } from '@ember/service';
-import { ESCALATIONS, JOIN_MODES, LOOP_MODES, MIN_JOIN_COUNT, expressionOf, isDuration, recordFieldOptions } from 'prometheus/utils/workflow/node-config';
+import { ESCALATIONS, JOIN_MODES, LOOP_MODES, MIN_JOIN_COUNT, expressionOf, isDuration, recordFieldOptions, fieldChoice } from 'prometheus/utils/workflow/node-config';
 import { findConnector } from 'prometheus/utils/workspace/integrations';
 import { inputNamesOf, inputsOf, operationOf, operationsOf } from 'prometheus/utils/workflow/connector-action';
 
@@ -138,7 +138,7 @@ export default class ConfigFieldComponent extends Component {
      * @public
      */
     get pathOptions() {
-        return (this.args.payloadFields ?? []).map(({ path }) => ({ label: path, value: path }));
+        return (this.args.payloadFields ?? []).map(fieldChoice);
     }
 
     /**

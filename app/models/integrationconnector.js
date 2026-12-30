@@ -100,4 +100,14 @@ export default class IntegrationconnectorModel extends Model {
      * @public
      */
     @attr() webhookSetup;
+
+    /**
+     * Whether the connector lists the custom fields of its triggers' payloads for a connection (read through an
+     * integrationfieldlist)
+     *
+     * @property customFields
+     * @for Integrationconnector
+     * @public
+     */
+    @attr('boolean') customFields;
 }
