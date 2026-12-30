@@ -5,7 +5,7 @@ import { Response } from 'miragejs';
  * Gaia's integrationfieldlist: a request is created `pending` and the job fills in the fields later, so the first
  * re-read of a row is `done` with the fields in `server.customFields` (path, title, type; paths relative to the
  * payload), or `failed` while `server.fieldListFailures` counts down. `fields` is sent as JSON text, as Gaia keeps it
- * in a text column.
+ * in a text column. While `server.fieldListReadStatus` is set, a re-read answers with that HTTP status.
  */
 export function register(server) {
 	server.post('/integrationfieldlist', (schema, request) => {
@@ -23,6 +23,9 @@ export function register(server) {
 		let row = schema.integrationfieldlists.find(request.params.id);
 		if (!row) {
 			return new Response(404, {}, { status: 'ERROR', messages: ['Not found'] });
+		}
+		if (server.fieldListReadStatus) {
+			return new Response(server.fieldListReadStatus, {}, { errors: [{ status: String(server.fieldListReadStatus), detail: 'The read failed' }] });
 		}
 		if (row.status === 'pending') {
 			if (server.fieldListFailures > 0) {

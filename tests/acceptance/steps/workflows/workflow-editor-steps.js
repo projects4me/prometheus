@@ -115,6 +115,11 @@ export const given = function () {
             }
         },
         {
+            "Gaia answers every custom field list read with the status $status": () => async function (status) {
+                server.fieldListReadStatus = Number(status);
+            }
+        },
+        {
             "User adds the condition on the field titled $title $operator $value": (assert) => async function (title, operator, value) {
                 await click('[data-add-condition]');
                 // the title and path label has parentheses, which the choose helper would read as a selector

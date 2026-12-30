@@ -4430,6 +4430,7 @@
           "customFieldsSlow": "Still working. The connection is slow to answer.",
           "customFieldsFailed": "The custom fields could not be loaded.",
           "customFieldsGaveUp": "The connection did not answer in time.",
+          "customFieldsReadFailed": "Gaia could not read the custom field list: {message}",
           "customFieldsFailedNote": "The custom fields of the connection are not offered: {message}",
           "optionsRetry": "Retry",
           "optionsRefresh": "Refresh choices",
