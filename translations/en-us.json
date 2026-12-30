@@ -4287,6 +4287,10 @@
           "label": "Undo step",
           "info": "When a later step fails the run, undo what this step did: the steps on its compensate output run, newest first, before the run fails."
         },
+        "defaultMapping": {
+          "apply": "Apply default mapping",
+          "filled": "{count, plural, =0 {Nothing to fill: every field is set} one {Filled # field} other {Filled # fields}}"
+        },
         "properties": {
           "title": "Properties",
           "remove": "Delete step",

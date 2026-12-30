@@ -550,6 +550,42 @@ Feature: Workflows | edit the flow of a workflow
     And User saves the workflow
     Then The inbound_webhook step of workflow 1 has the config {"connection":"Main","eventType":"push"}
 
+  Scenario: A new step is pre-filled from the connector's default mappings
+
+    Given There is no pre-existing data
+    And default scenario is loaded
+    And User_1 is logged in
+    And The integration_flow workflow Sync has a webhook trigger for issue.created on the connection Main of the Jira connector
+    When User opens app/workflow/1
+    And User adds a create_issue step from the palette
+    And User applies the step
+    And User saves the workflow
+    Then The create_issue step of workflow 1 has the config {"subject":"{{event.issue.fields.summary}}","description":"{{event.issue.key}}","priority":{"expr":{"map":"event.issue.key","cases":{"HIGH":"High"}}}}
+
+  Scenario: Apply default mapping fills the empty fields of an existing step and keeps the set ones
+
+    Given There is no pre-existing data
+    And default scenario is loaded
+    And User_1 is logged in
+    And The integration_flow workflow Sync has a webhook trigger for issue.created on the connection Main of the Jira connector
+    And The workflow Sync has a create_issue step with the subject Mine
+    When User opens app/workflow/1
+    And User selects the create_issue step
+    And User applies the default mapping
+    And User applies the step
+    And User saves the workflow
+    Then The create_issue step of workflow 1 has the config {"subject":"Mine","projectId":"1","description":"{{event.issue.key}}","priority":{"expr":{"map":"event.issue.key","cases":{"HIGH":"High"}}}}
+
+  Scenario: A connector without default mappings has no Apply default mapping button
+
+    Given There is no pre-existing data
+    And default scenario is loaded
+    And User_1 is logged in
+    And The integration_flow workflow Sync has a connection Main of the GitHub connector
+    When User opens app/workflow/1
+    And User adds a create_issue step from the palette
+    Then The step form has no Apply default mapping button
+
   Scenario: A new integration flow offers the connections of its workspace
 
     Given There is no pre-existing data

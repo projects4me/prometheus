@@ -10,6 +10,7 @@ import { bounds } from 'prometheus/utils/workflow/node-geometry';
 import RunSession from 'prometheus/utils/workflow/run-session';
 import DryRunSession from 'prometheus/utils/workflow/dry-run-session';
 import { webhookFields } from 'prometheus/utils/workflow/webhook-fields';
+import { defaultsFor, fillEmpty, mappingSource } from 'prometheus/utils/workflow/default-mapping';
 import { triggerFields, variableNames, withVariables } from 'prometheus/utils/workflow/node-config';
 import { allowsFanOut } from 'prometheus/utils/workflow/node-catalog';
 import { draftSnapshot, normaliseSnapshot } from 'prometheus/utils/workflow/snapshot';
@@ -468,6 +469,18 @@ export default class AppWorkflowPageController extends Controller {
     }
 
     /**
+     * Where the step defaults come from: the default mappings of the workflow's webhook trigger and its record type
+     *
+     * @property mappingSource
+     * @type Object
+     * @public
+     */
+    get mappingSource() {
+        let catalog = this.model?.catalog ?? {};
+        return mappingSource(this.model?.graph?.nodes ?? [], catalog.connections ?? [], catalog.connectors ?? [], this.dryRunEntityType);
+    }
+
+    /**
      * The users the actor pickers list
      *
      * @property users
@@ -642,7 +655,14 @@ export default class AppWorkflowPageController extends Controller {
             let box = bounds(graph.nodes);
             point = box ? { x: box.minX, y: box.maxY + ADD_GAP } : { x: ADD_GAP, y: ADD_GAP };
         }
-        this.selectedNode = graph.addNode(category, kind, point.x, point.y);
+        let node = graph.addNode(category, kind, point.x, point.y);
+        let catalog = this.model?.catalog ?? {};
+        let defaults = defaultsFor(this.mappingSource, kind, node.config, catalog.connections, catalog.connectors);
+        let { config, count } = fillEmpty(node.config, defaults);
+        if (count) {
+            graph.updateNode(node, node.name, config);
+        }
+        this.selectedNode = node;
     }
 
     /**
