@@ -53,19 +53,91 @@ export function schemaLeaves(schema, prefix) {
 }
 
 /**
- * The payload paths of the inbound webhook triggers of a graph, without repeats
+ * The key a connection's custom field list is stored by
+ *
+ * @method customFieldKey
+ * @param {String} connectionId
+ * @param {String} eventType
+ * @return {String}
+ * @public
+ */
+export function customFieldKey(connectionId, eventType) {
+  return JSON.stringify([String(connectionId), eventType]);
+}
+
+/**
+ * The inbound webhook triggers of a graph with their connection and connector's trigger
+ *
+ * @method webhookTriggers
+ * @param {Array} nodes
+ * @param {Array} connections
+ * @param {Array} connectors
+ * @return {Array} [{ connection, connector, trigger, eventType }]
+ * @private
+ */
+function webhookTriggers(nodes, connections, connectors) {
+  return nodes
+    .filter(
+      (node) => node.category === 'trigger' && node.kind === 'inbound_webhook',
+    )
+    .map((node) => {
+      let connection = connections.find(
+        (entry) => entry.name === node.config?.connection,
+      );
+      let connector = connection ? findConnector(connectors, connection) : null;
+      let eventType = node.config?.eventType;
+      let trigger = (
+        Array.isArray(connector?.triggers) ? connector.triggers : []
+      ).find((entry) => entry.eventType === eventType);
+      return { connection, connector, trigger, eventType };
+    });
+}
+
+/**
+ * The custom field lists the graph's webhook triggers ask Gaia for: one per connection and event type whose
+ * connector lists custom fields
+ *
+ * @method customFieldRequests
+ * @param {Array} nodes the graph's nodes
+ * @param {Array} connections the workspace's Integrationconnection records
+ * @param {Array} connectors the connector catalog
+ * @return {Array} [{ key, connection, eventType }]
+ * @public
+ */
+export function customFieldRequests(nodes = [], connections = [], connectors = []) {
+  let seen = new Set();
+  return webhookTriggers(nodes, connections, connectors)
+    .filter(
+      ({ connection, connector, trigger }) =>
+        connection && connector?.customFields === true && trigger,
+    )
+    .map(({ connection, eventType }) => ({
+      key: customFieldKey(connection.id, eventType),
+      connection,
+      eventType,
+    }))
+    .filter(({ key }) => !seen.has(key) && seen.add(key));
+}
+
+/**
+ * The payload paths of the inbound webhook triggers of a graph, without repeats: the run inputs, the leaves of the
+ * payload schemas, then the connection's custom fields (with their title) under `event.`
  *
  * @method webhookFields
  * @param {Array} nodes the graph's nodes
  * @param {Array} connections the workspace's Integrationconnection records
  * @param {Array} connectors the connector catalog
- * @return {Array} [{ path, type }]
+ * @param {Object} customFields the loaded custom fields by customFieldKey: [{ path, title, type }]
+ * @return {Array} [{ path, type, title? }]
  * @public
  */
-export function webhookFields(nodes = [], connections = [], connectors = []) {
-  let triggers = nodes.filter(
-    (node) => node.category === 'trigger' && node.kind === 'inbound_webhook',
-  );
+export function webhookFields(
+  nodes = [],
+  connections = [],
+  connectors = [],
+  customFields = {},
+) {
+  let triggers = webhookTriggers(nodes, connections, connectors);
   if (triggers.length === 0) {
     return [];
   }
@@ -78,17 +150,20 @@ export function webhookFields(nodes = [], connections = [], connectors = []) {
     }
   };
   RUN_INPUTS.forEach(add);
-  triggers.forEach((node) => {
-    let connection = connections.find(
-      (entry) => entry.name === node.config?.connection,
-    );
-    let connector = connection ? findConnector(connectors, connection) : null;
-    let trigger = (
-      Array.isArray(connector?.triggers) ? connector.triggers : []
-    ).find((entry) => entry.eventType === node.config?.eventType);
+  triggers.forEach(({ trigger }) => {
     if (trigger?.payloadSchema) {
       schemaLeaves(trigger.payloadSchema, 'event').forEach(add);
     }
+  });
+  triggers.forEach(({ connection, eventType }) => {
+    let listed = connection
+      ? customFields[customFieldKey(connection.id, eventType)]
+      : null;
+    (Array.isArray(listed) ? listed : []).forEach(({ path, title, type }) => {
+      if (typeof path === 'string' && path !== '') {
+        add({ path: `event.${path}`, type: type ?? 'any', title });
+      }
+    });
   });
   return fields;
 }

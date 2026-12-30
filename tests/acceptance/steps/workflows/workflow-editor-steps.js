@@ -2,7 +2,7 @@
 import { click, currentURL, fillIn, find, findAll, triggerEvent } from '@ember/test-helpers';
 import { Response } from 'miragejs';
 import steps from '../steps';
-import { chooseOption } from 'prometheus/tests/helpers/select';
+import { chooseOption, findSelectOption, openSelect } from 'prometheus/tests/helpers/select';
 import { draftSnapshot } from 'prometheus/utils/workflow/snapshot';
 
 const TEAM_WORKSPACE = '3f2c9a7e-5b1d-4e8a-9c46-1d7b2a8e4f10';
@@ -101,6 +101,29 @@ export const given = function () {
                 server.create('workflownode', { workflowId: workflow.id, category: 'trigger', kind: 'inbound_webhook', config: JSON.stringify({ connection, eventType: event }) });
                 server.create('integrationconnector', { key: 'jira', name: 'Jira', version: '1' });
                 server.create('integrationconnection', { workspaceId: workspace.id, name: connection, connectorKey: 'jira', connectorVersion: '1' });
+            }
+        },
+        {
+            "The Jira connector lists the custom field $title at $path": () => async function (title, path) {
+                server.schema.integrationconnectors.findBy({ key: 'jira' }).update({ customFields: true });
+                server.customFields = [{ path, title, type: 'string' }];
+            }
+        },
+        {
+            "The connection answers the next $count custom field list requests with an error": () => async function (count) {
+                server.fieldListFailures = Number(count);
+            }
+        },
+        {
+            "User adds the condition on the field titled $title $operator $value": (assert) => async function (title, operator, value) {
+                await click('[data-add-condition]');
+                // the title and path label has parentheses, which the choose helper would read as a selector
+                await openSelect('[data-condition="0"] [data-field="workflownode.condition.field"]');
+                let option = findSelectOption(new RegExp(`^${title} \\(`));
+                assert.ok(option, `the field picker offers ${title}`);
+                await click(option);
+                await chooseOption('[data-condition="0"] [data-field="workflownode.condition.operator"]', operator);
+                await fillIn('[data-condition="0"] [data-field="workflownode.condition.value"] input', value);
             }
         },
         {
@@ -746,6 +769,11 @@ export const then = function () {
                 let node = nodeKinds(id).find(record => record.kind === kind);
                 assert.ok(node, `the ${kind} step is saved`);
                 assert.deepEqual(JSON.parse(node.config || '{}'), JSON.parse(json));
+            }
+        },
+        {
+            "The trigger custom fields error is $message": (assert) => async function (message) {
+                assert.ok(find('[data-custom-fields-failed]')?.textContent.includes(message), 'the error is shown');
             }
         },
         {

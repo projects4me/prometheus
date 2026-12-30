@@ -1,4 +1,9 @@
 <section class="workflow-editor" data-workflow-editor>
+  <Workflow::CustomFieldLoader
+    @nodes={{this.model.graph.nodes}}
+    @connections={{this.model.catalog.connections}}
+    @connectors={{this.model.catalog.connectors}}
+  />
   <AccessControl @aclContext="workflow.read">
     {{#if this.model.workflow}}
       <AppUi::PageHead @backRoute="app.workflow.index" @backLabel={{t "global.module.plural.workflow"}} data-workflow-header>
@@ -115,6 +120,7 @@
           @node={{this.selectedNode}}
           @locked={{this.isGraphLocked}}
           @payloadFields={{this.payloadFields}}
+          @customFieldsState={{this.customFieldsState}}
           @mappingSource={{this.mappingSource}}
           @users={{this.users}}
           @agents={{this.model.catalog.agents}}

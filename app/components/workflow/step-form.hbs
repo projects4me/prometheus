@@ -31,6 +31,25 @@
       {{t "views.app.workflow.properties.noSettings"}}
     </p>
   {{/each}}
+  {{#if @customFieldsState}}
+    <div role="status" aria-live="polite" data-custom-fields={{@customFieldsState.status}}>
+      {{#if (eq @customFieldsState.status "failed")}}
+        <AppUi::Callout @variant="warning" data-custom-fields-failed>
+          {{t "views.app.workflow.config.customFieldsFailedNote" message=@customFieldsState.message}}
+        </AppUi::Callout>
+      {{else if (eq @customFieldsState.status "slow")}}
+        <p class="workflow-step-form__hint" data-custom-fields-slow>
+          <AppUi::Icon @name="spinner" @spin={{true}} aria-hidden="true" />
+          {{t "views.app.workflow.config.customFieldsSlow"}}
+        </p>
+      {{else if (eq @customFieldsState.status "loading")}}
+        <p class="workflow-step-form__hint" data-custom-fields-loading>
+          <AppUi::Icon @name="spinner" @spin={{true}} aria-hidden="true" />
+          {{t "views.app.workflow.config.customFieldsLoading"}}
+        </p>
+      {{/if}}
+    </div>
+  {{/if}}
   {{#if this.hasDefaults}}
     <div class="workflow-step-form__actions" data-default-mapping>
       <AppUi::Button @variant="default" @size="sm" disabled={{@locked}} data-apply-default-mapping @onClick={{this.applyDefaults}}>

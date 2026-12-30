@@ -1,5 +1,7 @@
 import { module, test } from 'qunit';
 import {
+  customFieldKey,
+  customFieldRequests,
   schemaLeaves,
   webhookFields,
 } from 'prometheus/utils/workflow/webhook-fields';
@@ -100,6 +102,58 @@ module('Unit | Utility | workflow webhook fields', function () {
         connections,
         connectors,
       ),
+      [],
+    );
+  });
+
+  test('offers the connection custom fields under event. with their title, after the schema fields, without repeats', function (assert) {
+    let nodes = trigger({ connection: 'Jira', eventType: 'issue.created' });
+    let listed = {
+      [customFieldKey('7', 'issue.created')]: [
+        {
+          path: 'issue.fields.customfield_10042.value',
+          title: 'Application',
+          type: 'string',
+        },
+        { path: 'issue.key', title: 'Key again', type: 'string' },
+        { path: 'issue.fields.customfield_10042.value', title: 'Twice' },
+      ],
+    };
+    let fields = webhookFields(
+      nodes,
+      [{ id: '7', name: 'Jira', connectorKey: 'jira', connectorVersion: 1 }],
+      connectors,
+      listed,
+    );
+    let paths = fields.map((f) => f.path);
+    assert.strictEqual(paths.filter((p) => p === 'event.issue.key').length, 1);
+    assert.deepEqual(paths.slice(-1), ['event.issue.fields.customfield_10042.value']);
+    assert.deepEqual(fields.at(-1), {
+      path: 'event.issue.fields.customfield_10042.value',
+      type: 'string',
+      title: 'Application',
+    });
+    assert.strictEqual(fields.length, 8);
+    assert.strictEqual(
+      webhookFields(nodes, [{ id: '7', name: 'Jira', connectorKey: 'jira', connectorVersion: 1 }], connectors, {}).length,
+      7,
+      'no list loaded leaves the static fields',
+    );
+  });
+
+  test('asks for one custom field list per connection and event type of a connector that lists them', function (assert) {
+    let connection = { id: '7', name: 'Jira', connectorKey: 'jira', connectorVersion: 1 };
+    let nodes = [
+      ...trigger({ connection: 'Jira', eventType: 'issue.created' }),
+      ...trigger({ connection: 'Jira', eventType: 'issue.created' }),
+    ];
+    assert.deepEqual(customFieldRequests(nodes, [connection], connectors), []);
+    let listing = [{ ...connectors[0], customFields: true }];
+    let requests = customFieldRequests(nodes, [connection], listing);
+    assert.strictEqual(requests.length, 1);
+    assert.strictEqual(requests[0].key, customFieldKey('7', 'issue.created'));
+    assert.deepEqual(
+      customFieldRequests(trigger({ connection: 'Jira', eventType: '' }), [connection], listing),
       [],
     );
   });
