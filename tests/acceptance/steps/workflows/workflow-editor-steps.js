@@ -95,6 +95,21 @@ export const given = function () {
             }
         },
         {
+            "The $kind workflow $name has a webhook trigger for $event on the connection $connection of the Jira connector": () => async function (kind, name, event, connection) {
+                let workspace = server.create('workspace', { id: TEAM_WORKSPACE, name: 'Team', shortCode: 'TEAM' });
+                let workflow = server.create('workflow', { name, status: 'Draft', kind, workspaceId: workspace.id });
+                server.create('workflownode', { workflowId: workflow.id, category: 'trigger', kind: 'inbound_webhook', config: JSON.stringify({ connection, eventType: event }) });
+                server.create('integrationconnector', { key: 'jira', name: 'Jira', version: '1' });
+                server.create('integrationconnection', { workspaceId: workspace.id, name: connection, connectorKey: 'jira', connectorVersion: '1' });
+            }
+        },
+        {
+            "The workflow $name has a create_issue step with the subject $subject": () => async function (name, subject) {
+                let workflow = server.schema.workflows.findBy({ name });
+                server.create('workflownode', { workflowId: workflow.id, category: 'action', kind: 'create_issue', config: JSON.stringify({ subject, projectId: "1" }) });
+            }
+        },
+        {
             "The connection answers the next $count option list requests with an error": () => async function (count) {
                 server.optionListFailures = Number(count);
             }
@@ -382,6 +397,12 @@ export const when = function () {
             }
         },
         {
+            "User applies the default mapping": (assert) => async function () {
+                await click('[data-apply-default-mapping]');
+                assert.strictEqual(find('[data-default-mapping-result]')?.textContent.trim(), 'Filled 2 fields');
+            }
+        },
+        {
             "User applies the step": (assert) => async function () {
                 await click('[data-apply-step]');
                 assert.ok(true, 'User applies the step');
@@ -429,6 +450,12 @@ export const when = function () {
 
 export const then = function () {
     return [
+        {
+            "The step form has no Apply default mapping button": (assert) => async function () {
+                assert.ok(find('[data-step-form]'), 'the step form is open');
+                assert.notOk(find('[data-apply-default-mapping]'), 'no button without defaults');
+            }
+        },
         {
             "The workflow $id allows workflow triggers and has the limit $limit": (assert) => async function (id, limit) {
                 let workflow = server.schema.workflows.find(id);

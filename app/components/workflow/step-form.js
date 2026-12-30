@@ -23,6 +23,7 @@ import { fillAgentDefaults, modelChoice } from 'prometheus/utils/workflow/agent-
 import { service } from '@ember/service';
 import { inputErrorsOf } from 'prometheus/utils/workflow/input-errors';
 import { isExpression, treeError } from 'prometheus/utils/workflow/value-map';
+import { defaultsFor, fillEmpty } from 'prometheus/utils/workflow/default-mapping';
 import { missingInputsOf, operationOf, operationsOf, outcomesOf } from 'prometheus/utils/workflow/connector-action';
 
 /**
@@ -34,6 +35,7 @@ import { missingInputsOf, operationOf, operationsOf, outcomesOf } from 'promethe
  * @extends Component
  *
  * @argument {GraphNode} node the step
+ * @argument {Object} mappingSource where the default mappings come from, `{ mappings, recordType }`
  * @argument {Array} payloadFields the trigger's payload paths, as [{ path, type }]
  * @argument {Array} users the user options, as [{ label, value }]
  * @argument {Array} agents the Agent records
@@ -310,6 +312,7 @@ export default class StepFormComponent extends Component {
      * @public
      */
     @action changeSetting(name, value) {
+        this.filledCount = null;
         let config = { ...this.config, [name]: value };
         if (name === 'workflowId' && this.args.node?.kind === 'sub_process' && value !== this.config.workflowId) {
             config.inputs = {};
@@ -323,6 +326,10 @@ export default class StepFormComponent extends Component {
             }
             if ((name === 'connection' || name === 'operation') && value !== this.config[name]) {
                 config.inputs = {};
+            }
+            if (name === 'operation' && value !== this.config.operation) {
+                let defaults = defaultsFor(this.args.mappingSource, 'connector_action', config, this.args.connections, this.args.connectors);
+                config = fillEmpty(config, defaults).config;
             }
         }
         if (name === 'projectId' && this.args.node?.kind === 'create_issue' && String(value ?? '') !== String(this.config.projectId ?? '')) {
@@ -353,6 +360,62 @@ export default class StepFormComponent extends Component {
         } else if (this.fieldErrors[name]) {
             this.fieldErrors = { ...this.fieldErrors, [name]: undefined };
         }
+    }
+
+    /**
+     * How many fields the last Apply default mapping filled; null before it ran
+     *
+     * @property filledCount
+     * @type Number
+     * @public
+     */
+    @tracked filledCount = null;
+
+    /**
+     * The connector's default mappings for this step, for the kinds that take them
+     *
+     * @property defaults
+     * @type Object
+     * @public
+     */
+    get defaults() {
+        let { kind } = this.args.node ?? {};
+        if (kind !== 'create_issue' && kind !== 'connector_action') {
+            return {};
+        }
+        return defaultsFor(this.args.mappingSource, kind, this.config, this.args.connections, this.args.connectors);
+    }
+
+    /**
+     * @property hasDefaults
+     * @type Boolean
+     * @public
+     */
+    get hasDefaults() {
+        return Object.keys(this.defaults).length > 0;
+    }
+
+    /**
+     * What the feedback next to Apply default mapping says
+     *
+     * @property filledMessage
+     * @type String
+     * @public
+     */
+    get filledMessage() {
+        return this.filledCount === null ? '' : this.intl.t('views.app.workflow.defaultMapping.filled', { count: this.filledCount });
+    }
+
+    /**
+     * Fills the step's empty fields from the connector's default mappings, in the draft; Apply then stores them
+     *
+     * @method applyDefaults
+     * @public
+     */
+    @action applyDefaults() {
+        let { config, count } = fillEmpty(this.config, this.defaults);
+        this.config = config;
+        this.filledCount = count;
     }
 
     /**

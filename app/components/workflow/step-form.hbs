@@ -31,6 +31,16 @@
       {{t "views.app.workflow.properties.noSettings"}}
     </p>
   {{/each}}
+  {{#if this.hasDefaults}}
+    <div class="workflow-step-form__actions" data-default-mapping>
+      <AppUi::Button @variant="default" @size="sm" disabled={{@locked}} data-apply-default-mapping @onClick={{this.applyDefaults}}>
+        {{t "views.app.workflow.defaultMapping.apply"}}
+      </AppUi::Button>
+      {{#if this.filledMessage}}
+        <span class="workflow-step-form__hint" role="status" data-default-mapping-result>{{this.filledMessage}}</span>
+      {{/if}}
+    </div>
+  {{/if}}
   {{#if this.hasErrorPorts}}
     <FormFields::FieldMultiSelect
       @label={{t "views.app.workflow.errorOutputs.label"}}

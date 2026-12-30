@@ -5,7 +5,7 @@ export default Factory.extend({
     triggers: () => [
         { eventType: 'push', payloadSchema: {} },
         { eventType: 'pull_request', payloadSchema: {} },
-        { eventType: 'issue.created', payloadSchema: { type: 'object', properties: { issue: { type: 'object', properties: { key: { type: 'string' }, fields: { type: 'object', properties: { summary: { type: 'string' } } } } } } } }
+        { eventType: 'issue.created', defaultMappings: { create_issue: { subject: '{{event.issue.fields.summary}}', description: '{{event.issue.key}}', priority: { expr: { map: 'event.issue.key', cases: { HIGH: 'High' } } } } }, payloadSchema: { type: 'object', properties: { issue: { type: 'object', properties: { key: { type: 'string' }, fields: { type: 'object', properties: { summary: { type: 'string' } } } } } } } }
     ],
     operations: () => [
         { name: 'issue.create', sideEffectClass: 'external_write', inputSchema: { type: 'object', required: ['title'], properties: { title: { type: 'string', title: 'Title', description: 'The issue title' }, body: { type: 'string', title: 'Body', description: 'The issue text' } } }, outputSchema: {}, businessOutcomes: ['created', 'duplicate'], idempotent: false },
