@@ -119,29 +119,34 @@ export default class IntegrationFieldListService extends Service {
 
     async #poll(record, key, stale) {
         let waited = 0;
+        let readError = null;
         while (record.status === 'pending') {
             if (stale()) {
                 return;
             }
             if (waited >= TEST_GIVE_UP_AFTER) {
-                throw new Error(this.intl.t('views.app.workflow.config.customFieldsGaveUp'));
+                let giveUp = readError ? this.intl.t('views.app.workflow.config.customFieldsReadFailed', { message: readError }) : this.intl.t('views.app.workflow.config.customFieldsGaveUp');
+                throw new Error(giveUp);
             }
             await this.delay(TEST_POLL_INTERVAL);
             waited += TEST_POLL_INTERVAL;
             if (stale()) {
                 return;
             }
-            if (waited >= TEST_SLOW_AFTER && this.states[key]?.status === 'loading') {
+            if (waited >= TEST_SLOW_AFTER && !readError && this.states[key]?.status === 'loading') {
                 this.#set(key, { ...this.states[key], status: 'slow' });
             }
             try {
                 await record.reload();
+                readError = null;
             } catch (error) {
-                let status = Number(error?.errors?.[0]?.status);
+                // ForbiddenError carries statusCode only, no errors[0].status
+                let status = Number(error?.errors?.[0]?.status ?? error?.statusCode);
                 if (status === 403 || status === 404) {
                     throw new Error(firstMessage(error) ?? this.intl.t('views.app.workflow.config.customFieldsFailed'));
                 }
-                // any other failed read is tried again until the time is up
+                // any other failed read is tried again until the time is up; the latest error is kept to show then
+                readError = firstMessage(error) ?? this.intl.t('views.app.workflow.config.customFieldsFailed');
             }
         }
     }

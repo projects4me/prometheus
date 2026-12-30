@@ -617,6 +617,30 @@ Feature: Workflows | edit the flow of a workflow
     And User saves the workflow
     Then The filter step of workflow 1 has the config {"conditions":[{"field":"event.issue.key","operator":"equals","value":"SUP-1"}]}
 
+  Scenario: A custom field list that Gaia cannot read shows the read error, not a timeout
+
+    Given There is no pre-existing data
+    And default scenario is loaded
+    And User_1 is logged in
+    And The integration_flow workflow Sync has a webhook trigger for issue.created on the connection Main of the Jira connector
+    And The Jira connector lists the custom field Application at issue.fields.customfield_10042.value
+    And Gaia answers every custom field list read with the status 500
+    When User opens app/workflow/1
+    And User selects the inbound_webhook step
+    Then The trigger custom fields error is Gaia could not read the custom field list:
+
+  Scenario: A custom field list read that is refused with 403 fails at once
+
+    Given There is no pre-existing data
+    And default scenario is loaded
+    And User_1 is logged in
+    And The integration_flow workflow Sync has a webhook trigger for issue.created on the connection Main of the Jira connector
+    And The Jira connector lists the custom field Application at issue.fields.customfield_10042.value
+    And Gaia answers every custom field list read with the status 403
+    When User opens app/workflow/1
+    And User selects the inbound_webhook step
+    Then The trigger custom fields error is The custom fields could not be loaded.
+
   Scenario: A new integration flow offers the connections of its workspace
 
     Given There is no pre-existing data
