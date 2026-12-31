@@ -28,6 +28,80 @@ export default class WorkflowRunStepComponent extends Component {
     @service acl;
 
     /**
+     * @property intl
+     * @type Ember.Service
+     * @public
+     */
+    @service intl;
+
+    /**
+     * What a switch or filter step compared, from the outputs Gaia records: the groups of conditions (one per
+     * switch case, one for a filter) with field, operator, expected and actual and whether each held, and the
+     * result (the case taken, or passed/stopped). Null for other kinds and for runs recorded before Gaia kept it.
+     *
+     * @property comparison
+     * @type Object
+     */
+    get comparison() {
+        let { kind, outputs } = this.args.step ?? {};
+        if (!outputs || typeof outputs !== 'object') {
+            return null;
+        }
+        if (kind === 'switch' && Array.isArray(outputs.cases)) {
+            return {
+                groups: outputs.cases.map(entry => ({
+                    title: entry.label || entry.port,
+                    matched: Boolean(entry.matched),
+                    conditions: this._conditions(entry.conditions)
+                })),
+                port: outputs.port ?? null
+            };
+        }
+        if (kind === 'filter' && Array.isArray(outputs.conditions)) {
+            return {
+                groups: [{ title: '', conditions: this._conditions(outputs.conditions) }],
+                passed: outputs.passed === true,
+                hasResult: typeof outputs.passed === 'boolean',
+                port: outputs.port ?? null,
+                isFilter: true
+            };
+        }
+        return null;
+    }
+
+    /**
+     * @method _conditions
+     * @param {Array} list
+     * @return {Array} rows of { field, operator, expected, actual, held }
+     * @private
+     */
+    _conditions(list) {
+        return (Array.isArray(list) ? list : []).map(entry => {
+            let key = `views.app.workflow.operators.${entry.operator}`;
+            return {
+                field: entry.field,
+                operator: this.intl.exists(key) ? this.intl.t(key) : entry.operator,
+                expected: this._text(entry.expected),
+                actual: this._text(entry.actual),
+                held: Boolean(entry.held)
+            };
+        });
+    }
+
+    /**
+     * @method _text
+     * @param {*} value
+     * @return {String}
+     * @private
+     */
+    _text(value) {
+        if (value === null || value === undefined) {
+            return '—';
+        }
+        return typeof value === 'object' ? JSON.stringify(value) : String(value);
+    }
+
+    /**
      * What a connector action step called, as `connection · operation`: the operation the step recorded when it
      * called, the connection when the step's inputs name it
      *

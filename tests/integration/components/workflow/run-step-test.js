@@ -104,4 +104,43 @@ module('Integration | Component | workflow/run-step', function (hooks) {
         assert.dom('[data-step-deliveries-failed]').doesNotExist();
         assert.dom('[data-delivery-operation]').hasText('createTicket');
     });
+
+    test('a switch step lists what each case compared and the case taken', async function (assert) {
+        this.step = {
+            ...this.step, kind: 'switch', port: 'default',
+            outputs: {
+                cases: [{ port: 'prom', label: 'Prometheus', matched: false, conditions: [
+                    { field: 'event.issue.project', operator: 'equals', expected: 'Prometheus', actual: 'Gaia', held: false }
+                ] }],
+                port: 'default'
+            }
+        };
+        await render(hbs`<Workflow::RunStep @step={{this.step}} />`);
+        await click('[data-step-toggle]');
+
+        assert.dom('[data-comparison-condition]').includesText('Not held').includesText('equals');
+        assert.dom('[data-comparison-expected]').hasText('Prometheus');
+        assert.dom('[data-comparison-actual]').hasText('Gaia');
+        assert.dom('[data-comparison-result]').includesText('default');
+    });
+
+    test('a filter step shows passed or stopped', async function (assert) {
+        this.step = {
+            ...this.step, kind: 'filter',
+            outputs: { conditions: [{ field: 'a', operator: 'equals', expected: 1, actual: 1, held: true }], passed: true, port: 'pass' }
+        };
+        await render(hbs`<Workflow::RunStep @step={{this.step}} />`);
+        await click('[data-step-toggle]');
+
+        assert.dom('[data-comparison-condition][data-held="true"]').includesText('Held');
+        assert.dom('[data-comparison-result]').includesText('Passed');
+    });
+
+    test('a step recorded without comparisons shows nothing extra', async function (assert) {
+        this.step = { ...this.step, kind: 'switch', outputs: { port: 'default' } };
+        await render(hbs`<Workflow::RunStep @step={{this.step}} />`);
+        await click('[data-step-toggle]');
+
+        assert.dom('[data-step-comparison]').doesNotExist();
+    });
 });

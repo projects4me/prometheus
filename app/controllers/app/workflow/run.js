@@ -78,6 +78,33 @@ export default class AppWorkflowRunController extends Controller {
     });
 
     /**
+     * Whether the trigger data box is open; it starts collapsed
+     *
+     * @property triggerDataOpen
+     * @type Boolean
+     */
+    @tracked triggerDataOpen = false;
+
+    /**
+     * Whether the run has trigger data to show
+     *
+     * @property hasTriggerData
+     * @type Boolean
+     */
+    get hasTriggerData() {
+        let inputs = this.run?.inputs;
+        return Boolean(inputs) && typeof inputs === 'object' && Object.keys(inputs).length > 0;
+    }
+
+    /**
+     * @method toggleTriggerData
+     * @public
+     */
+    @action toggleTriggerData() {
+        this.triggerDataOpen = !this.triggerDataOpen;
+    }
+
+    /**
      * Whether the replay dialog is open
      *
      * @property replayOpen

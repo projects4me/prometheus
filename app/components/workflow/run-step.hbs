@@ -41,6 +41,36 @@
   <div class="workflow-run-step__detail" data-step-detail>
   <h5 class="workflow-run-step__heading">{{t "views.app.workflow.runs.inputs"}}</h5>
   <div class="workflow-run-step__data" data-step-inputs><Workflow::DataTree @value={{@step.inputs}} /></div>
+  {{#if this.comparison}}
+    <div class="workflow-run-step__comparison" data-step-comparison>
+      <h5 class="workflow-run-step__heading">{{t "views.app.workflow.runs.compared"}}</h5>
+      {{#each this.comparison.groups as |group|}}
+        <div class="workflow-run-step__group" data-comparison-group>
+          {{#if group.title}}
+            <p class="workflow-run-step__note" data-comparison-case>{{group.title}}{{#if group.matched}} <small>({{t "views.app.workflow.runs.caseMatched"}})</small>{{/if}}</p>
+          {{/if}}
+          <ul class="workflow-run-step__conditions">
+            {{#each group.conditions as |condition|}}
+              <li data-comparison-condition data-held={{if condition.held "true" "false"}}>
+                <AppUi::Icon @name={{if condition.held "check-circle" "times-circle"}} />
+                <span class="workflow-run-step__held">{{if condition.held (t "views.app.workflow.runs.held") (t "views.app.workflow.runs.notHeld")}}</span>
+                <code>{{condition.field}}</code> {{condition.operator}}
+                {{t "views.app.workflow.runs.expected"}} <code data-comparison-expected>{{condition.expected}}</code>,
+                {{t "views.app.workflow.runs.actual"}} <code data-comparison-actual>{{condition.actual}}</code>
+              </li>
+            {{/each}}
+          </ul>
+        </div>
+      {{/each}}
+      {{#if this.comparison.isFilter}}
+        {{#if this.comparison.hasResult}}
+          <p class="workflow-run-step__note" data-comparison-result>{{if this.comparison.passed (t "views.app.workflow.runs.filterPassed") (t "views.app.workflow.runs.filterStopped")}}</p>
+        {{/if}}
+      {{else if this.comparison.port}}
+        <p class="workflow-run-step__note" data-comparison-result>{{t "views.app.workflow.runs.caseTaken" port=this.comparison.port}}</p>
+      {{/if}}
+    </div>
+  {{/if}}
   <h5 class="workflow-run-step__heading">{{t "views.app.workflow.runs.outputs"}}</h5>
   <div class="workflow-run-step__data" data-step-outputs><Workflow::DataTree @value={{@step.outputs}} /></div>
   {{#if this.canReadDeliveries}}
