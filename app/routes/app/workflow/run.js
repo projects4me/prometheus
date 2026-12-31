@@ -94,6 +94,7 @@ export default class AppWorkflowRunRoute extends App {
      */
     setupController(controller, model) {
         controller.model = model;
+        controller.triggerDataOpen = false;
         controller.runSession.close();
         if (model.run) {
             controller.runSession.selectRun(model.run);

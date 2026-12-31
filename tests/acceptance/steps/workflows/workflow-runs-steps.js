@@ -51,6 +51,31 @@ export const given = function () {
             }
         },
         {
+            "The workflow $id has a run with trigger inputs $inputs as $form": () => async function (id, inputs, form) {
+                let node = server.schema.workflownodes.findBy({ workflowId: String(id) });
+                let run = server.create('workflowrun', {
+                    workflowId: String(id), entityId: '5', status: 'completed', eventName: 'issue.created',
+                    inputs: form === 'text' ? inputs : JSON.parse(inputs)
+                });
+                server.create('workflowrunstep', { runId: run.id, nodeId: String(node.id), sequence: 1, kind: 'issue.created', category: 'trigger', status: 'completed' });
+            }
+        },
+        {
+            "The workflow $id has a run whose switch took default": () => async function (id) {
+                let node = server.schema.workflownodes.findBy({ workflowId: String(id) });
+                let run = server.create('workflowrun', { workflowId: String(id), entityId: '5', status: 'completed', eventName: 'issue.created' });
+                server.create('workflowrunstep', {
+                    runId: run.id, nodeId: String(node.id), sequence: 1, kind: 'switch', category: 'logic', status: 'completed', port: 'default',
+                    outputs: {
+                        cases: [{ port: 'prom', label: 'Prometheus', matched: false, conditions: [
+                            { field: 'event.issue.project', operator: 'equals', expected: 'Prometheus', actual: 'Gaia', held: false }
+                        ] }],
+                        port: 'default'
+                    }
+                });
+            }
+        },
+        {
             "There is another workflow named $name": () => async function (name) {
                 server.create('workflow', { name, status: 'Draft' });
             }
@@ -91,6 +116,16 @@ export const given = function () {
 
 export const when = function () {
     return [
+        {
+            "User toggles the trigger data": () => async function () {
+                await click('[data-toggle-trigger-data]');
+            }
+        },
+        {
+            "User toggles the first step of the run": () => async function () {
+                await click('[data-step-toggle]');
+            }
+        },
         {
             "User filters the runs by $label": (assert) => async function (label) {
                 let option = [...document.querySelectorAll('[data-runs-filter] [role="radio"]')].find(element => element.textContent.trim() === label);
@@ -255,6 +290,25 @@ export const then = function () {
         {
             "The canvas marks the step $kind as ran": (assert) => async function (kind) {
                 assert.dom(`${NODE(kind)}.workflow-node--ran`).exists();
+            }
+        },
+        {
+            "The trigger data is collapsed": (assert) => async function () {
+                assert.dom('[data-run-trigger-data]').exists();
+                assert.dom('[data-run-trigger-tree]').doesNotExist();
+            }
+        },
+        {
+            "The trigger data shows $text": (assert) => async function (text) {
+                assert.dom('[data-run-trigger-tree]').includesText(text);
+            }
+        },
+        {
+            "The step shows that $field was $actual but expected $expected and did not hold": (assert) => async function (field, actual, expected) {
+                assert.dom('[data-comparison-condition][data-held="false"]').includesText(field).includesText('Not held');
+                assert.dom('[data-comparison-actual]').hasText(actual);
+                assert.dom('[data-comparison-expected]').hasText(expected);
+                assert.dom('[data-comparison-result]').includesText('default');
             }
         },
         {

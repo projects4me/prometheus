@@ -276,3 +276,37 @@ Feature: Workflows | runs and dry run on the editor
     When User opens the run page of the workflow 1
     And User replays the run
     Then The replay is refused with the reason The workflow is disabled
+
+  Scenario: The trigger data of a run is collapsed and opens on demand
+
+    Given There is no pre-existing data
+    And default scenario is loaded
+    And User_1 is logged in
+    And The Draft workflow Triage starts with an issue.created trigger
+    And The workflow 1 has a run with trigger inputs {"event":{"issue":{"key":"AGA-12"}}} as object
+    When User opens the run page of the workflow 1
+    Then The trigger data is collapsed
+    When User toggles the trigger data
+    Then The trigger data shows AGA-12
+
+  Scenario: Trigger data sent as JSON text renders the same
+
+    Given There is no pre-existing data
+    And default scenario is loaded
+    And User_1 is logged in
+    And The Draft workflow Triage starts with an issue.created trigger
+    And The workflow 1 has a run with trigger inputs {"event":{"issue":{"key":"AGA-12"}}} as text
+    When User opens the run page of the workflow 1
+    And User toggles the trigger data
+    Then The trigger data shows AGA-12
+
+  Scenario: A switch that took default shows what it compared
+
+    Given There is no pre-existing data
+    And default scenario is loaded
+    And User_1 is logged in
+    And The Draft workflow Triage starts with an issue.created trigger
+    And The workflow 1 has a run whose switch took default
+    When User opens the run page of the workflow 1
+    And User toggles the first step of the run
+    Then The step shows that event.issue.project was Gaia but expected Prometheus and did not hold

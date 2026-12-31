@@ -52,6 +52,17 @@
 }
 
 .workflow-run-step {
+  &__conditions {
+    margin: var(--p4m-space-4) 0;
+    padding: 0;
+    list-style: none;
+    overflow-wrap: anywhere;
+  }
+
+  &__held {
+    font-weight: var(--p4m-font-weight-section);
+  }
+
   &__note {
     margin: var(--p4m-space-4) 0;
     color: var(--p4m-color-text-muted);

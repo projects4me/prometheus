@@ -36,6 +36,23 @@
           @childRuns={{this.runSession.childRuns}}
           @onOpenRun={{this.openRun}}
         />
+        <AppUi::Box @variant="primary" @collapsed={{not this.triggerDataOpen}} data-run-trigger-data>
+          <:header>{{t "views.app.workflow.run.triggerData"}}</:header>
+          <:tools>
+            <AppUi::Button @variant="ghost" @size="sm" @icon={{if this.triggerDataOpen "caret-down" "caret-right"}} aria-expanded={{if this.triggerDataOpen "true" "false"}} data-toggle-trigger-data @onClick={{this.toggleTriggerData}}>
+              {{if this.triggerDataOpen (t "views.app.workflow.run.hide") (t "views.app.workflow.run.show")}}
+            </AppUi::Button>
+          </:tools>
+          <:body>
+            {{#if this.triggerDataOpen}}
+              {{#if this.hasTriggerData}}
+                <div data-run-trigger-tree><Workflow::DataTree @value={{this.run.inputs}} /></div>
+              {{else}}
+                <p class="workflow-run-step__note" data-run-no-trigger-data>{{t "views.app.workflow.run.noTriggerData"}}</p>
+              {{/if}}
+            {{/if}}
+          </:body>
+        </AppUi::Box>
       </div>
 
       <AppUi::Box @variant="primary" class="workflow-run-page__facts" data-run-facts>
