@@ -22,7 +22,7 @@
     <div class="workflow-value-map__pair">
       {{#if this.ourOptions.length}}
         <FormFields::FieldRelate
-          @label={{t "views.app.workflow.config.valueMapOurs"}}
+          @label={{this.fromLabel}}
           @options={{this.ourOptions}}
           @selected={{row.ours}}
           @onchange={{fn this.setSide set "from"}}
@@ -34,7 +34,7 @@
         />
       {{else}}
         <FormFields::FieldText
-          @label={{t "views.app.workflow.config.valueMapOurs"}}
+          @label={{this.fromLabel}}
           @value={{row.from}}
           @onInput={{fn this.setSide set "from"}}
           @readonly={{@locked}}
@@ -43,7 +43,7 @@
       {{/if}}
       {{#if this.theirOptions.length}}
         <FormFields::FieldRelate
-          @label={{t "views.app.workflow.config.valueMapTheirs"}}
+          @label={{this.toLabel}}
           @options={{this.theirOptions}}
           @selected={{row.theirs}}
           @onchange={{fn this.setSide set "to"}}
@@ -55,7 +55,7 @@
         />
       {{else}}
         <FormFields::FieldText
-          @label={{t "views.app.workflow.config.valueMapTheirs"}}
+          @label={{this.toLabel}}
           @value={{row.to}}
           @onInput={{fn this.setSide set "to"}}
           @readonly={{@locked}}
