@@ -4,7 +4,7 @@
 
 import { module, test } from 'qunit';
 import { setupRenderingTest } from 'ember-qunit';
-import { render, click } from '@ember/test-helpers';
+import { render, click, fillIn } from '@ember/test-helpers';
 import { hbs } from 'ember-cli-htmlbars';
 import { selectChoose } from 'ember-power-select/test-support';
 
@@ -14,9 +14,11 @@ module('Integration | Component | workflow/step-form create_issue', function (ho
     hooks.beforeEach(function () {
         this.set('node', { key: 'n1', name: '', category: 'action', kind: 'create_issue', config: { subject: 'x' }, optionalPorts: [] });
         this.set('projects', [
-            { id: '1', name: 'Alpha', issuetypes: [{ id: '11', name: 'Bug' }] },
-            { id: '2', name: 'Beta', issuetypes: [{ id: '12', name: 'Task' }] }
+            { id: '1', name: 'Alpha', issuetypes: [{ id: '11', name: 'Bug' }], issuestatuses: [{ id: '21', name: 'In Progress' }], members: ['7'] },
+            { id: '2', name: 'Beta', issuetypes: [{ id: '12', name: 'Task' }], issuestatuses: [], members: [] }
         ]);
+        this.set('users', [{ label: 'Ann', value: '7' }, { label: 'Bob', value: '8' }]);
+        this.set('payloadFields', [{ path: 'event.issue.fields.priority.name', type: 'string' }]);
         this.set('applied', []);
         this.set('onApply', (node, name, config) => {
             this.applied.push(config);
@@ -25,7 +27,7 @@ module('Integration | Component | workflow/step-form create_issue', function (ho
         this.set('workflowKind', 'integration_flow');
     });
 
-    const template = hbs`<Workflow::StepForm @node={{this.node}} @projects={{this.projects}} @workflowKind={{this.workflowKind}} @onApply={{this.onApply}} @onRemove={{this.onRemove}} />`;
+    const template = hbs`<Workflow::StepForm @node={{this.node}} @projects={{this.projects}} @users={{this.users}} @payloadFields={{this.payloadFields}} @workflowKind={{this.workflowKind}} @onApply={{this.onApply}} @onRemove={{this.onRemove}} />`;
 
     test('an integration flow requires a project and refuses an apply without one', async function (assert) {
         await render(template);
@@ -62,5 +64,28 @@ module('Integration | Component | workflow/step-form create_issue', function (ho
         await selectChoose('[data-config-field="projectId"]', 'Beta');
         await click('[data-apply-step]');
         assert.deepEqual(this.applied[0], { subject: 'x', projectId: '2', typeId: '11' });
+    });
+
+    test('an integration flow maps the priority and saves the valueMap tree', async function (assert) {
+        this.set('node', { ...this.node, config: { subject: 'x', projectId: '1' } });
+        await render(template);
+        await click('[data-config-field="priority"] [data-field="workflownode.config.priority.mode"] [data-segmented-value="map"]');
+        await selectChoose('[data-config-field="priority"] [data-value-map]', 'event.issue.fields.priority.name');
+        await click('[data-config-field="priority"] [data-add="mapping-row"]');
+        await fillIn('[data-config-field="priority"] [data-field="workflownode.config.inputs.priority.from"] input', 'High');
+        await selectChoose('[data-config-field="priority"] [data-mapping-row="0"]', 'Critical');
+        await click('[data-apply-step]');
+        assert.deepEqual(this.applied[0].priority, { expr: { valueMap: [{ field: 'event.issue.fields.priority.name' }, { object: { High: 'critical' } }] } });
+    });
+
+    test('a saved valueMap opens in Map values mode and a record workflow has no mode switch', async function (assert) {
+        let tree = { expr: { valueMap: [{ field: 'event.issue.fields.priority.name' }, { object: { High: 'critical' } }] } };
+        this.set('node', { ...this.node, config: { subject: 'x', projectId: '1', priority: tree } });
+        await render(template);
+        assert.dom('[data-config-field="priority"] [data-value-map]').exists();
+        assert.dom('[data-config-field="status"]').doesNotExist();
+        this.set('workflowKind', 'record');
+        await render(template);
+        assert.dom('[data-config-field="priority"] [data-value-map]').doesNotExist();
     });
 });

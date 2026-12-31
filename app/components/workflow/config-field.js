@@ -5,6 +5,8 @@
 import Component from '@glimmer/component';
 import { action } from '@ember/object';
 import { service } from '@ember/service';
+import { tracked } from '@glimmer/tracking';
+import { readValueMap } from 'prometheus/utils/workflow/value-map';
 import { ESCALATIONS, JOIN_MODES, LOOP_MODES, MIN_JOIN_COUNT, expressionOf, isDuration, recordFieldOptions, fieldChoice } from 'prometheus/utils/workflow/node-config';
 import { findConnector } from 'prometheus/utils/workspace/integrations';
 import { inputNamesOf, inputsOf, operationOf, operationsOf } from 'prometheus/utils/workflow/connector-action';
@@ -16,6 +18,8 @@ import { inputNamesOf, inputsOf, operationOf, operationsOf } from 'prometheus/ut
  * @type Array
  * @private
  */
+const PRIORITIES = ['blocker', 'critical', 'high', 'medium', 'low'];
+
 const TEXT_TYPES = ['text', 'longText', 'issuetype'];
 
 /**
@@ -49,6 +53,114 @@ const JOIN_LABEL_KEYS = {
 
 export default class ConfigFieldComponent extends Component {
     @service intl;
+
+    /**
+     * The mode the user switched to; until then the saved value decides
+     *
+     * @property picked
+     * @type String
+     * @private
+     */
+    @tracked picked = null;
+
+    /**
+     * `map` for a saved value map, else `pick`; only a mappable setting has a mode
+     *
+     * @property mode
+     * @type String
+     * @public
+     */
+    get mode() {
+        return this.picked ?? (readValueMap(this.args.value) ? 'map' : 'pick');
+    }
+
+    /**
+     * @property isMap
+     * @type Boolean
+     * @public
+     */
+    get isMap() {
+        return Boolean(this.args.field.mappable) && this.mode === 'map';
+    }
+
+    /**
+     * @property modeOptions
+     * @type Array
+     * @public
+     */
+    get modeOptions() {
+        return ['pick', 'map'].map(value => ({ value, label: this.intl.t(`views.app.workflow.config.settingMode_${value}`) }));
+    }
+
+    /**
+     * The project the step creates its issue in, when it is a picked one and not an expression
+     *
+     * @property project
+     * @type Object
+     * @private
+     */
+    get project() {
+        return (this.args.projects ?? []).find(entry => String(entry.id) === String(this.args.config?.projectId ?? ''));
+    }
+
+    /**
+     * The right column of the value map: what the setting takes, from the step's project; empty (free text) while the
+     * project is unset or an expression
+     *
+     * @property mapToOptions
+     * @type Array
+     * @public
+     */
+    get mapToOptions() {
+        let name = this.args.field.name;
+        if (name === 'priority') {
+            return PRIORITIES.map(value => ({ value, label: this.intl.t(`views.app.issue.lists.priority.${value}`) }));
+        }
+        let project = this.project;
+        if (!project) {
+            return null;
+        }
+        if (name === 'typeId') {
+            return (project.issuetypes ?? []).map(type => ({ label: type.name, value: String(type.id) }));
+        }
+        let members = (project.members ?? []).map(String);
+        return (this.args.users ?? []).filter(user => members.includes(String(user.value))).map(user => ({ label: user.label, value: String(user.value) }));
+    }
+
+    /**
+     * The left column is typed: the event's values are not ours to list
+     *
+     * @property noOptions
+     * @type Array
+     * @public
+     */
+    noOptions = [];
+
+    /**
+     * Whether the right column needs a project to list from: the priorities don't
+     *
+     * @property needsProject
+     * @type Boolean
+     * @public
+     */
+    get needsProject() {
+        return this.args.field.name !== 'priority' && !this.project;
+    }
+
+    /**
+     * Switching modes clears the setting
+     *
+     * @method pickMode
+     * @param {String} mode
+     * @public
+     */
+    @action pickMode(mode) {
+        if (this.args.locked || mode === this.mode) {
+            return;
+        }
+        this.picked = mode;
+        this.args.onChange(this.args.field.name, '');
+    }
 
     /**
      * The message of a duration setting: the refused apply's error, else the format error of the typed value
