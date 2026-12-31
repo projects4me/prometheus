@@ -9,6 +9,10 @@
     "payloadFields": { "type": "array", "required": false, "description": "The trigger's payload paths, as [{ path, type }]" },
     "issuetypes": { "type": "array", "required": false, "description": "The Issuetype records our side picks from when the source is the issue type" },
     "remoteOptions": { "type": "array", "required": false, "description": "The choices the connector loaded for their side, as [{ value, label }]; they replace the schema's enum, an empty list included" },
+    "fromOptions": { "type": "array", "required": false, "description": "The choices of the left column, as [{ value, label }]; none = detected from the source field, else free text" },
+    "toOptions": { "type": "array", "required": false, "description": "The choices of the right column and the Default, as [{ value, label }]; they replace remoteOptions and the schema's enum" },
+    "fromTitle": { "type": "string", "required": false, "description": "The left column's heading, default \"Our value\"" },
+    "toTitle": { "type": "string", "required": false, "description": "The right column's heading, default \"Their value\"" },
     "locked": { "type": "boolean", "required": false, "description": "Shows the table without letting it change" }
   },
   "events": {

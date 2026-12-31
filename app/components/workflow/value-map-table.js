@@ -30,6 +30,12 @@ const STATUS = /(^|\.)(status|issuestatus)$/i;
  * @argument {Array} issuetypes the Issuetype records our side picks from when the source is the issue type
  * @argument {Array} remoteOptions their side's choices from the connection, as [{ label, value }]; when given they
  *   replace the schema's enum
+ * @argument {Array} fromOptions the choices of the left column, as [{ label, value }]; none = detected from the
+ *   source field, or free text
+ * @argument {Array} toOptions the choices of the right column and the default, as [{ label, value }] (issue types,
+ *   priorities, statuses, members); none = their side's choices as above
+ * @argument {String} fromTitle the left column's heading, default "Our value"
+ * @argument {String} toTitle the right column's heading, default "Their value"
  * @argument {Boolean} locked
  * @argument {Function} onChange called with the new tree, or '' while no source is picked
  */
@@ -72,6 +78,9 @@ export default class ValueMapTableComponent extends Component {
      * @public
      */
     get ourOptions() {
+        if (this.args.fromOptions) {
+            return this.args.fromOptions;
+        }
         if (this.kind === 'issuetype') {
             return (this.args.issuetypes ?? []).map(type => ({ label: type.name, value: String(type.id) }));
         }
@@ -90,10 +99,35 @@ export default class ValueMapTableComponent extends Component {
      * @public
      */
     get theirOptions() {
+        if (this.args.toOptions) {
+            return this.args.toOptions;
+        }
         if (this.args.remoteOptions) {
             return this.args.remoteOptions;
         }
         return (this.args.property?.choices ?? []).map(value => ({ label: value, value }));
+    }
+
+    /**
+     * The left column's heading
+     *
+     * @property fromLabel
+     * @type String
+     * @public
+     */
+    get fromLabel() {
+        return this.args.fromTitle || this.intl.t('views.app.workflow.config.valueMapOurs');
+    }
+
+    /**
+     * The right column's heading
+     *
+     * @property toLabel
+     * @type String
+     * @public
+     */
+    get toLabel() {
+        return this.args.toTitle || this.intl.t('views.app.workflow.config.valueMapTheirs');
     }
 
     /**
@@ -166,7 +200,7 @@ export default class ValueMapTableComponent extends Component {
 
     #selected(options, value) {
         let text = String(value ?? '');
-        return text === '' ? null : options.find(option => option.value === text) ?? { label: text, value: text };
+        return text === '' ? null : options.find(option => String(option.value) === text) ?? { label: text, value: text };
     }
 
     #textOf(entry) {
@@ -189,8 +223,8 @@ export default class ValueMapTableComponent extends Component {
         if (!this.args.locked) {
             let changed = (option?.value ?? '') !== this.source;
             this.source = option?.value ?? '';
-            if (changed) {
-                // our values belong to the old field's kind
+            if (changed && !this.args.fromOptions) {
+                // our values belong to the old field's kind (caller-given choices don't depend on it)
                 this.rows = this.rows.map(row => ({ ...row, from: '' }));
             }
             this.#emit();

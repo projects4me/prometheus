@@ -14,6 +14,10 @@ of fewer than two rows is written as an `{ "object": … }` node).
 | `@payloadFields` | array | `[]` | The trigger's payload paths, as `[{ path, type }]` |
 | `@issuetypes` | array | `[]` | The Issuetype records our side picks from when the source is the issue type (stored by id, shown by name) |
 | `@remoteOptions` | array | none | The choices the connector loaded for their side, as `[{ value, label }]`; they replace the schema enum, an empty list included |
+| `@fromOptions` | array | none | The choices of the left column, as `[{ value, label }]`; none = detected from the source field, else free text |
+| `@toOptions` | array | none | The choices of the right column and the Default, as `[{ value, label }]` (issue types, priorities, statuses, members); the picked option's value is stored, an id for records. Replaces `@remoteOptions` and the schema enum |
+| `@fromTitle` | string | "Our value" | The left column's heading |
+| `@toTitle` | string | "Their value" | The right column's heading |
 | `@locked` | boolean | `false` | Shows the table without letting it change |
 
 ## Blocks
