@@ -27,6 +27,15 @@ import { defaultsFor, fillEmpty } from 'prometheus/utils/workflow/default-mappin
 import { missingInputsOf, operationOf, operationsOf, outcomesOf } from 'prometheus/utils/workflow/connector-action';
 
 /**
+ * The settings of an integration flow's Create issue step that can map values from the event
+ *
+ * @property MAPPABLE_SETTINGS
+ * @type Array
+ * @private
+ */
+const MAPPABLE_SETTINGS = ['priority', 'assigneeId'];
+
+/**
  * The form of one workflow step: its name and the settings of its kind, edited as a draft and applied to the step
  * with Apply. The page is rendered once per step, so switching steps starts a fresh draft.
  *
@@ -170,7 +179,7 @@ export default class StepFormComponent extends Component {
         let scoped = category === 'action' && kind === 'create_issue' && this.args.workflowKind === INTEGRATION_FLOW;
         return configFields(category, kind)
             .filter(({ name }) => scoped || name !== 'projectId')
-            .map(item => (!scoped ? item : item.name === 'projectId' ? { ...item, required: true } : item.name === 'typeId' ? { ...item, type: 'projectIssuetype' } : item))
+            .map(item => (!scoped ? item : item.name === 'projectId' ? { ...item, required: true } : item.name === 'typeId' ? { ...item, type: 'projectIssuetype', mappable: true } : MAPPABLE_SETTINGS.includes(item.name) ? { ...item, mappable: true } : item))
             .filter(({ name }) => category !== 'flow' || kind !== 'join' || name !== 'count' || this.config.mode === 'n')
             .filter(({ name }) => kind !== 'user_task' || userTaskKeeps(name, this.config))
             .filter(({ name }) => kind !== 'loop_over' || name !== 'maxParallel' || this.config.mode === 'parallel');
@@ -334,7 +343,7 @@ export default class StepFormComponent extends Component {
         }
         if (name === 'projectId' && this.args.node?.kind === 'create_issue' && String(value ?? '') !== String(this.config.projectId ?? '')) {
             let project = (this.args.projects ?? []).find(entry => String(entry.id) === String(value ?? ''));
-            let isExpression = String(config.typeId ?? '').includes('{');
+            let isExpression = (typeof config.typeId === 'object' && config.typeId !== null) || String(config.typeId ?? '').includes('{');
             if (!isExpression && !(project?.issuetypes ?? []).some(type => String(type.id) === String(config.typeId ?? ''))) {
                 config.typeId = '';
             }

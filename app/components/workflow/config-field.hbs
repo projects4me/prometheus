@@ -1,5 +1,36 @@
 <div class="workflow-config-field" data-config-field={{@field.name}}>
-  {{#if this.isText}}
+  {{#if @field.mappable}}
+    <AppUi::Segmented
+      @label={{t "views.app.workflow.config.inputModeLabel"}}
+      @options={{this.modeOptions}}
+      @value={{this.mode}}
+      @onChange={{this.pickMode}}
+      data-field={{concat "workflownode.config." @field.name ".mode"}}
+    />
+  {{/if}}
+  {{#if this.isMap}}
+    <div data-setting-map={{@field.name}}>
+      <h4 class="workflow-config-field__heading">
+        {{t this.labelKey}}
+        {{#if this.needsProject}}
+          <button type="button" class="field-select__info" data-map-needs-project aria-label={{t "views.app.workflow.config.mapPickProject"}} {{tooltip (t "views.app.workflow.config.mapPickProject")}}>
+            <AppUi::Icon @name="info-circle" />
+          </button>
+        {{/if}}
+      </h4>
+      <Workflow::ValueMapTable
+        @property={{hash name=@field.name title=(t this.labelKey)}}
+        @value={{@value}}
+        @payloadFields={{@payloadFields}}
+        @fromOptions={{this.noOptions}}
+        @toOptions={{this.mapToOptions}}
+        @fromTitle={{t "views.app.workflow.config.valueMapTheirs"}}
+        @toTitle={{t "views.app.workflow.config.valueMapOurs"}}
+        @locked={{@locked}}
+        @onChange={{this.change}}
+      />
+    </div>
+  {{else if this.isText}}
     {{#if (eq this.type "longText")}}
       <FormFields::FieldTextArea
         @label={{t this.labelKey}}

@@ -115,7 +115,7 @@ export default class WorkflowCatalogService extends Service {
      *
      * @method loadIntegrations
      * @param {String} workspaceId
-     * @return {Promise} resolves to { connections, connectors, issuetypes, projects }, the projects as [{ id, name, issuetypes: [{ id, name }] }]
+     * @return {Promise} resolves to { connections, connectors, issuetypes, projects }, the projects as [{ id, name, issuetypes: [{ id, name }], issuestatuses: [{ id, name }], members: [userId] }]
      * @public
      */
     async loadIntegrations(workspaceId) {
@@ -147,17 +147,21 @@ export default class WorkflowCatalogService extends Service {
     async _loadIssuetypes(workspaceId) {
         let [system, projects] = await Promise.all([
             this._readList(() => this.store.query('issuetype', { query: '(Issuetype.system : 1)', sort: 'Issuetype.name', order: 'ASC', limit: -1 })),
-            this._readList(() => this.store.query('project', { query: `(Project.workspaceId : ${workspaceId})`, rels: 'issuetypes', limit: -1 }))
+            this._readList(() => this.store.query('project', { query: `(Project.workspaceId : ${workspaceId})`, rels: 'issuetypes,issuestatuses,members', limit: -1 }))
         ]);
         let types = new Map(system.map(type => [String(type.id), type]));
         let lists = await Promise.all(projects.map(project => this._readList(async () => (await project.issuetypes) ?? [])));
         lists.flat().forEach(type => types.set(String(type.id), type));
+        let statuses = await Promise.all(projects.map(project => this._readList(async () => (await project.issuestatuses) ?? [])));
+        let members = await Promise.all(projects.map(project => this._readList(async () => (await project.members) ?? [])));
         return {
             issuetypes: [...types.values()],
             projects: projects.map((project, index) => ({
                 id: String(project.id),
                 name: project.name,
-                issuetypes: lists[index].map(type => ({ id: String(type.id), name: type.name }))
+                issuetypes: lists[index].map(type => ({ id: String(type.id), name: type.name })),
+                issuestatuses: statuses[index].map(status => ({ id: String(status.id), name: status.name })),
+                members: members[index].map(member => String(member.id))
             }))
         };
     }
