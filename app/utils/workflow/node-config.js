@@ -218,7 +218,8 @@ const FIELDS = {
             field('description', 'longText'),
             field('projectId', 'project'),
             field('typeId', 'issuetype'),
-            field('priority', 'text'),
+            field('priority', 'issuepriority'),
+            field('status', 'issuestatus', false, 'issueStatus'),
             field('ownerId', 'user'),
             field('assigneeId', 'user')
         ],

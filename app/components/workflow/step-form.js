@@ -33,7 +33,7 @@ import { missingInputsOf, operationOf, operationsOf, outcomesOf } from 'promethe
  * @type Array
  * @private
  */
-const MAPPABLE_SETTINGS = ['priority', 'assigneeId'];
+const MAPPABLE_SETTINGS = ['priority', 'status', 'assigneeId'];
 
 /**
  * The form of one workflow step: its name and the settings of its kind, edited as a draft and applied to the step
@@ -52,6 +52,7 @@ const MAPPABLE_SETTINGS = ['priority', 'assigneeId'];
  * @argument {Array} connections the workspace's Integrationconnection records
  * @argument {Array} connectors the Integrationconnector records
  * @argument {Array} issuetypes the Issuetype records a value map picks from
+ * @argument {Array} priorities Gaia's issue priorities, as [{ id, label }]
  * @argument {Array} projects the workspace's projects with their issue types, as [{ id, name, issuetypes }]
  * @argument {String} workflowKind the kind of the workflow the step belongs to
  * @argument {Boolean} locked whether the steps can't be changed
@@ -178,8 +179,8 @@ export default class StepFormComponent extends Component {
         let { category, kind } = this.args.node ?? {};
         let scoped = category === 'action' && kind === 'create_issue' && this.args.workflowKind === INTEGRATION_FLOW;
         return configFields(category, kind)
-            .filter(({ name }) => scoped || name !== 'projectId')
-            .map(item => (!scoped ? item : item.name === 'projectId' ? { ...item, required: true } : item.name === 'typeId' ? { ...item, type: 'projectIssuetype', mappable: true } : MAPPABLE_SETTINGS.includes(item.name) ? { ...item, mappable: true } : item))
+            .filter(({ name }) => scoped || (name !== 'projectId' && !(kind === 'create_issue' && name === 'status')))
+            .map(item => (!scoped ? item : item.name === 'projectId' ? { ...item, required: true } : item.name === 'typeId' ? { ...item, type: 'projectIssuetype', mappable: true } : item.name === 'status' ? { ...item, type: 'projectIssuestatus', mappable: true } : MAPPABLE_SETTINGS.includes(item.name) ? { ...item, mappable: true } : item))
             .filter(({ name }) => category !== 'flow' || kind !== 'join' || name !== 'count' || this.config.mode === 'n')
             .filter(({ name }) => kind !== 'user_task' || userTaskKeeps(name, this.config))
             .filter(({ name }) => kind !== 'loop_over' || name !== 'maxParallel' || this.config.mode === 'parallel');
@@ -346,6 +347,10 @@ export default class StepFormComponent extends Component {
             let isExpression = (typeof config.typeId === 'object' && config.typeId !== null) || String(config.typeId ?? '').includes('{');
             if (!isExpression && !(project?.issuetypes ?? []).some(type => String(type.id) === String(config.typeId ?? ''))) {
                 config.typeId = '';
+            }
+            let statusIsExpression = (typeof config.status === 'object' && config.status !== null) || String(config.status ?? '').includes('{');
+            if (!statusIsExpression && !(project?.issuestatuses ?? []).some(status => String(status.id) === String(config.status ?? ''))) {
+                config.status = '';
             }
         }
         if (name === 'agentId' && this.args.node?.kind === 'run_agent') {
