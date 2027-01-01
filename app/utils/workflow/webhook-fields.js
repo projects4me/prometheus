@@ -22,7 +22,7 @@ const RUN_INPUTS = [
  * @method schemaLeaves
  * @param {Object} schema
  * @param {String} prefix
- * @return {Array} [{ path, type }]
+ * @return {Array} [{ path, type, options? }] options: { operation, field } when the connector lists the field's remote choices
  * @public
  */
 export function schemaLeaves(schema, prefix) {
@@ -33,16 +33,20 @@ export function schemaLeaves(schema, prefix) {
     typeof properties === 'object' &&
     Object.keys(properties).length > 0;
   if (!hasProperties) {
-    return prefix
-      ? [
-          {
-            path: prefix,
-            type: Array.isArray(schema?.type)
-              ? schema.type[0]
-              : (schema?.type ?? 'any'),
-          },
-        ]
-      : [];
+    if (!prefix) {
+      return [];
+    }
+    let leaf = {
+      path: prefix,
+      type: Array.isArray(schema?.type)
+        ? schema.type[0]
+        : (schema?.type ?? 'any'),
+    };
+    let marker = schema?.['x-options'];
+    if (marker?.operation && marker?.field) {
+      leaf.options = { operation: marker.operation, field: marker.field };
+    }
+    return [leaf];
   }
   // names that are not plain path segments (a dot, a space) can't be addressed by a path: skip them
   return Object.entries(properties)

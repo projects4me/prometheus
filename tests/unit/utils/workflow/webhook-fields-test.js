@@ -56,6 +56,14 @@ module('Unit | Utility | workflow webhook fields', function () {
         'event.meta',
       ],
     );
+    assert.deepEqual(
+      schemaLeaves(
+        { properties: { type: { type: 'string', 'x-options': { operation: 'issue.create', field: 'issuetype' } } } },
+        'event',
+      ),
+      [{ path: 'event.type', type: 'string', options: { operation: 'issue.create', field: 'issuetype' } }],
+      'the remote choices marker is kept on the leaf',
+    );
     assert.deepEqual(schemaLeaves({}, 'event'), [
       { path: 'event', type: 'any' },
     ]);
