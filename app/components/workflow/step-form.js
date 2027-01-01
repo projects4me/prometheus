@@ -5,7 +5,7 @@
 import Component from '@glimmer/component';
 import { action } from '@ember/object';
 import { tracked } from '@glimmer/tracking';
-import { RETRY_KEYS, buildConfig, configFields, isBranchCount, isDuration, invalidNames, isPositiveWhole, toDraft, userTaskKeeps, VARIABLE_PATTERN } from 'prometheus/utils/workflow/node-config';
+import { RETRY_KEYS, buildConfig, configFields, isBranchCount, isDuration, invalidNames, isPositiveWhole, toDraft, userTaskKeeps, lookupOf, VARIABLE_PATTERN } from 'prometheus/utils/workflow/node-config';
 import {
     COMPENSATE_PORT,
     ERROR_PORTS,
@@ -54,6 +54,7 @@ const MAPPABLE_SETTINGS = ['priority', 'status', 'assigneeId'];
  * @argument {Array} issuetypes the Issuetype records a value map picks from
  * @argument {Array} priorities Gaia's issue priorities, as [{ id, label }]
  * @argument {Array} projects the workspace's projects with their issue types, as [{ id, name, issuetypes }]
+ * @argument {Array} scope the ids of the projects the workflow is scoped to; none means every project
  * @argument {String} workflowKind the kind of the workflow the step belongs to
  * @argument {Boolean} locked whether the steps can't be changed
  * @argument {Function} onApply called with (node, name, config, optionalPorts, outcomes); returns the port that refuses the apply, if any
@@ -181,6 +182,7 @@ export default class StepFormComponent extends Component {
         return configFields(category, kind)
             .filter(({ name }) => scoped || (name !== 'projectId' && !(kind === 'create_issue' && name === 'status')))
             .map(item => (!scoped ? item : item.name === 'projectId' ? { ...item, required: true } : item.name === 'typeId' ? { ...item, type: 'projectIssuetype', mappable: true } : item.name === 'status' ? { ...item, type: 'projectIssuestatus', mappable: true } : MAPPABLE_SETTINGS.includes(item.name) ? { ...item, mappable: true } : item))
+            .map(item => (kind === 'set_field' && item.name === 'value' && lookupOf(this.config.field) ? { ...item, type: 'lookupValue', lookup: lookupOf(this.config.field), mappable: this.args.workflowKind === INTEGRATION_FLOW } : item))
             .filter(({ name }) => category !== 'flow' || kind !== 'join' || name !== 'count' || this.config.mode === 'n')
             .filter(({ name }) => kind !== 'user_task' || userTaskKeeps(name, this.config))
             .filter(({ name }) => kind !== 'loop_over' || name !== 'maxParallel' || this.config.mode === 'parallel');
@@ -324,6 +326,9 @@ export default class StepFormComponent extends Component {
     @action changeSetting(name, value) {
         this.filledCount = null;
         let config = { ...this.config, [name]: value };
+        if (name === 'field' && this.args.node?.kind === 'set_field' && value !== this.config.field) {
+            config.value = '';
+        }
         if (name === 'workflowId' && this.args.node?.kind === 'sub_process' && value !== this.config.workflowId) {
             config.inputs = {};
         }

@@ -112,6 +112,9 @@ export default class ConfigFieldComponent extends Component {
      */
     get mapToOptions() {
         let name = this.args.field.name;
+        if (this.args.field.type === 'lookupValue') {
+            return this.lookupOptions;
+        }
         if (name === 'priority') {
             return this.priorityOptions;
         }
@@ -127,6 +130,94 @@ export default class ConfigFieldComponent extends Component {
         }
         let members = (project.members ?? []).map(String);
         return (this.args.users ?? []).filter(user => members.includes(String(user.value))).map(user => ({ label: user.label, value: String(user.value) }));
+    }
+
+    /**
+     * The projects the workflow is scoped to; every project when it has no scope
+     *
+     * @property scopeProjects
+     * @type Array
+     * @public
+     */
+    get scopeProjects() {
+        let scope = (this.args.scope ?? []).map(String);
+        let projects = this.args.projects ?? [];
+        return scope.length ? projects.filter(entry => scope.includes(String(entry.id))) : projects;
+    }
+
+    /**
+     * The scope projects' entries of one list (types or milestones) as options, each once; with several projects each
+     * is labelled by its project
+     *
+     * @method scopeEntries
+     * @param {String} key the project's list
+     * @return {Array}
+     * @private
+     */
+    scopeEntries(key) {
+        let several = this.scopeProjects.length > 1;
+        let seen = new Map();
+        this.scopeProjects.forEach(project => {
+            (project[key] ?? []).forEach(entry => {
+                let id = String(entry.id);
+                if (!seen.has(id)) {
+                    seen.set(id, { value: id, label: several ? `${entry.name} (${project.name})` : entry.name });
+                }
+            });
+        });
+        return [...seen.values()];
+    }
+
+    /**
+     * What a set_field step's value takes, for the lookup its field names
+     *
+     * @property lookupOptions
+     * @type Array
+     * @public
+     */
+    get lookupOptions() {
+        let lookup = this.args.field.lookup;
+        if (lookup === 'priority') {
+            return this.priorityOptions;
+        }
+        if (lookup === 'typeId') {
+            return this.scopeEntries('issuetypes');
+        }
+        if (lookup === 'milestoneId') {
+            return this.scopeEntries('milestones');
+        }
+        let members = new Set(this.scopeProjects.flatMap(project => (project.members ?? []).map(String)));
+        return (this.args.users ?? []).filter(user => members.has(String(user.value))).map(user => ({ label: user.label, value: String(user.value) }));
+    }
+
+    /**
+     * The distinct status names of the scope projects (their own and the global ones); a status is saved by name
+     *
+     * @property statusNameOptions
+     * @type Array
+     * @public
+     */
+    get statusNameOptions() {
+        let names = [...new Set(this.scopeProjects.flatMap(project => (project.issuestatuses ?? []).map(status => status.name)))];
+        return names.map(name => ({ label: name, value: name }));
+    }
+
+    /**
+     * @property selectedLookup
+     * @type Object
+     * @public
+     */
+    get selectedLookup() {
+        return this.stored(this.lookupOptions);
+    }
+
+    /**
+     * @property selectedStatusName
+     * @type Object
+     * @public
+     */
+    get selectedStatusName() {
+        return this.stored(this.statusNameOptions);
     }
 
     /**
@@ -201,7 +292,7 @@ export default class ConfigFieldComponent extends Component {
      * @public
      */
     get needsProject() {
-        return this.args.field.name !== 'priority' && !this.project;
+        return this.args.field.type !== 'lookupValue' && this.args.field.name !== 'priority' && !this.project;
     }
 
     /**

@@ -147,3 +147,56 @@ module('Integration | Component | workflow/step-form create_issue', function (ho
         assert.dom('[data-lookup-template-warning]').doesNotExist();
     });
 });
+
+module('Integration | Component | workflow/step-form set_field and set_status', function (hooks) {
+    setupRenderingTest(hooks);
+
+    hooks.beforeEach(function () {
+        this.set('node', { key: 'n1', name: '', category: 'action', kind: 'set_field', config: { field: 'priority' }, optionalPorts: [] });
+        this.set('projects', [
+            { id: '1', name: 'Alpha', issuetypes: [], issuestatuses: [{ id: '21', name: 'Open' }, { id: '22', name: 'Done' }], members: ['7'], milestones: [{ id: '31', name: 'M1' }] },
+            { id: '2', name: 'Beta', issuetypes: [], issuestatuses: [{ id: '23', name: 'Open' }], members: ['8'], milestones: [{ id: '32', name: 'M2' }] }
+        ]);
+        this.set('scope', ['1']);
+        this.set('users', [{ label: 'Ann', value: '7' }, { label: 'Bob', value: '8' }]);
+        this.set('payloadFields', [{ path: 'priority', type: 'string' }, { path: 'milestoneId', type: 'string' }, { path: 'subject', type: 'string' }]);
+        this.set('priorities', ['high', 'low'].map(id => ({ id, label: id })));
+        this.set('applied', []);
+        this.set('onApply', (node, name, config) => this.applied.push(config));
+        this.set('onRemove', () => {});
+    });
+
+    const template = hbs`<Workflow::StepForm @node={{this.node}} @projects={{this.projects}} @scope={{this.scope}} @priorities={{this.priorities}} @users={{this.users}} @payloadFields={{this.payloadFields}} @workflowKind="record" @onApply={{this.onApply}} @onRemove={{this.onRemove}} />`;
+
+    test('field priority shows the priority picker and saves the key', async function (assert) {
+        await render(template);
+        await selectChoose('[data-config-field="value"]', 'High');
+        await click('[data-apply-step]');
+        assert.deepEqual(this.applied[0], { field: 'priority', value: 'high' });
+    });
+
+    test('field milestoneId lists the scope project milestones', async function (assert) {
+        this.set('node', { ...this.node, config: { field: 'milestoneId', value: '31' } });
+        await render(template);
+        assert.dom('[data-config-field="value"]').includesText('M1');
+        await selectChoose('[data-config-field="value"]', 'M1');
+        await click('[data-apply-step]');
+        assert.deepEqual(this.applied[0], { field: 'milestoneId', value: '31' });
+    });
+
+    test('a non-lookup field shows text', async function (assert) {
+        this.set('node', { ...this.node, config: { field: 'subject', value: 'x' } });
+        await render(template);
+        assert.dom('[data-config-field="value"] input').hasValue('x');
+    });
+
+    test('set_status lists distinct status names and saves the name', async function (assert) {
+        this.set('scope', []);
+        this.set('node', { key: 'n1', name: '', category: 'action', kind: 'set_status', config: { status: 'Done' }, optionalPorts: [] });
+        await render(template);
+        assert.dom('[data-config-field="status"]').includesText('Done', 'the saved value shows');
+        await selectChoose('[data-config-field="status"]', 'Open');
+        await click('[data-apply-step]');
+        assert.deepEqual(this.applied[0], { status: 'Open' });
+    });
+});
