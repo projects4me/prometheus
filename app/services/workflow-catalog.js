@@ -62,7 +62,7 @@ export default class WorkflowCatalogService extends Service {
      *
      * @method load
      * @param {String} workflowId the workflow being edited, left out of the workflows a step can call
-     * @return {Promise} resolves to { events, agents, callables }
+     * @return {Promise} resolves to { events, agents, callables, priorities }
      * @public
      */
     load(workflowId) {
@@ -74,11 +74,26 @@ export default class WorkflowCatalogService extends Service {
                 return events ?? [];
             });
         }
-        return Promise.all([this._events, this._loadAgents(), this._loadCallables(workflowId)]).then(([events, agents, callables]) => ({
+        return Promise.all([this._events, this._loadAgents(), this._loadCallables(workflowId), this._loadPriorities()]).then(([events, agents, callables, priorities]) => ({
             events,
             agents,
-            callables
+            callables,
+            priorities
         }));
+    }
+
+    /**
+     * Gaia's issue priorities, which a Create issue step picks from
+     *
+     * @method _loadPriorities
+     * @return {Promise} resolves to [{ id, label }] in Gaia's order; empty when they could not be read
+     * @private
+     */
+    async _loadPriorities() {
+        let priorities = await this._readList(() => this.store.findAll('issuepriority', { reload: true }));
+        return priorities
+            .sort((a, b) => Number(a.sortOrder) - Number(b.sortOrder))
+            .map(priority => ({ id: String(priority.id), label: priority.label }));
     }
 
     /**
@@ -145,8 +160,9 @@ export default class WorkflowCatalogService extends Service {
      * @private
      */
     async _loadIssuetypes(workspaceId) {
-        let [system, projects] = await Promise.all([
+        let [system, globalStatuses, projects] = await Promise.all([
             this._readList(() => this.store.query('issuetype', { query: '(Issuetype.system : 1)', sort: 'Issuetype.name', order: 'ASC', limit: -1 })),
+            this._readList(() => this.store.query('issuestatus', { query: '(Issuestatus.system : 1)', sort: 'Issuestatus.sortOrder', order: 'ASC', limit: -1 })),
             this._readList(() => this.store.query('project', { query: `(Project.workspaceId : ${workspaceId})`, rels: 'issuetypes,issuestatuses,members', limit: -1 }))
         ]);
         let types = new Map(system.map(type => [String(type.id), type]));
@@ -160,7 +176,7 @@ export default class WorkflowCatalogService extends Service {
                 id: String(project.id),
                 name: project.name,
                 issuetypes: lists[index].map(type => ({ id: String(type.id), name: type.name })),
-                issuestatuses: statuses[index].map(status => ({ id: String(status.id), name: status.name })),
+                issuestatuses: [...new Map([...globalStatuses, ...statuses[index]].map(status => [String(status.id), { id: String(status.id), name: status.name }])).values()],
                 members: members[index].map(member => String(member.id))
             }))
         };

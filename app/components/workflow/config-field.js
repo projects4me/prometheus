@@ -18,8 +18,6 @@ import { inputNamesOf, inputsOf, operationOf, operationsOf } from 'prometheus/ut
  * @type Array
  * @private
  */
-const PRIORITIES = ['blocker', 'critical', 'high', 'medium', 'low'];
-
 const TEXT_TYPES = ['text', 'longText', 'issuetype'];
 
 /**
@@ -36,7 +34,8 @@ const TEXT_TYPES = ['text', 'longText', 'issuetype'];
  * @argument {Array} users the user options
  * @argument {Array} agents the Agent records
  * @argument {Array} callables the workflows a step can call, as [{ id, name, inputs, outputs }]
- * @argument {Array} projects the workspace's projects with their issue types, as [{ id, name, issuetypes }]
+ * @argument {Array} projects the workspace's projects with their issue types and statuses, as [{ id, name, issuetypes, issuestatuses }]
+ * @argument {Array} priorities Gaia's issue priorities, as [{ id, label }]
  * @argument {Array} connections the workspace's Integrationconnection records
  * @argument {Array} connectors the Integrationconnector records
  * @argument {Object} config the step's draft, for settings that depend on another
@@ -114,17 +113,75 @@ export default class ConfigFieldComponent extends Component {
     get mapToOptions() {
         let name = this.args.field.name;
         if (name === 'priority') {
-            return PRIORITIES.map(value => ({ value, label: this.intl.t(`views.app.issue.lists.priority.${value}`) }));
+            return this.priorityOptions;
         }
         let project = this.project;
         if (!project) {
             return null;
+        }
+        if (name === 'status') {
+            return this.projectStatusOptions;
         }
         if (name === 'typeId') {
             return (project.issuetypes ?? []).map(type => ({ label: type.name, value: String(type.id) }));
         }
         let members = (project.members ?? []).map(String);
         return (this.args.users ?? []).filter(user => members.includes(String(user.value))).map(user => ({ label: user.label, value: String(user.value) }));
+    }
+
+    /**
+     * Gaia's issue priorities as select options, labelled from the translation list when it has the key
+     *
+     * @property priorityOptions
+     * @type Array
+     * @public
+     */
+    get priorityOptions() {
+        return (this.args.priorities ?? []).map(priority => {
+            let key = `views.app.issue.lists.priority.${priority.id}`;
+            return { value: String(priority.id), label: this.intl.exists(key) ? this.intl.t(key) : priority.label };
+        });
+    }
+
+    /**
+     * The statuses the picked project offers (its own and the global ones), as select options; none until a project is picked
+     *
+     * @property projectStatusOptions
+     * @type Array
+     * @public
+     */
+    get projectStatusOptions() {
+        return (this.project?.issuestatuses ?? []).map(status => ({ label: status.name, value: String(status.id) }));
+    }
+
+    /**
+     * @property selectedPriority
+     * @type Object
+     * @public
+     */
+    get selectedPriority() {
+        return this.stored(this.priorityOptions);
+    }
+
+    /**
+     * @property selectedProjectStatus
+     * @type Object
+     * @public
+     */
+    get selectedProjectStatus() {
+        return this.stored(this.projectStatusOptions);
+    }
+
+    /**
+     * Whether a lookup setting holds a raw template string such as `{event.issue.fields.priority.name}`, which Gaia
+     * refuses because it is not one of the setting's values
+     *
+     * @property hasRawTemplate
+     * @type Boolean
+     * @public
+     */
+    get hasRawTemplate() {
+        return typeof this.args.value === 'string' && /\{[^}]*\}/.test(this.args.value);
     }
 
     /**
@@ -490,6 +547,9 @@ export default class ConfigFieldComponent extends Component {
      * @private
      */
     stored(options) {
+        if (this.args.value && typeof this.args.value === 'object') {
+            return null;
+        }
         let value = String(this.args.value ?? '');
         return value === '' ? null : options.find(option => option.value === value) ?? { label: value, value };
     }

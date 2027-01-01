@@ -388,6 +388,11 @@ Mode **Map values** (`Workflow::ValueMapTable`):
 - A value used in two rows is refused ("Already mapped"). Saved as the valueMap tree of Transform D-013: `{ "expr": { "fn": "valueMap", "args": [<source>, <pairs>, <default>] } }`; the building issue takes the exact node names from Gaia's catalog.
 - On phones the rows stack: our value above their value, remove at the top right (44px).
 
+#### Create issue: Priority and Status
+- **Priority** (every flow): Pick is a `FormFields::FieldRelate` of Gaia's priorities (the `issuepriority` list, stored by key, labelled from `views.app.issue.lists.priority.<key>` with Gaia's label as the fallback). There is no free text and no expression; an event's values go through Map values (integration flows), whose right column is the same list.
+- **Status** (integration flows only, after Project): Pick is a `FormFields::FieldRelate` of the chosen project's statuses plus the global ones, stored by id; empty leaves Gaia's default status. Map values has the same statuses as its right column. While the project is unset or an expression, the info-icon tooltip says "Pick a project to choose from a list."
+- **Warning:** a saved step whose Priority or Status is a raw template string such as `{event.issue.fields.priority.name}` shows an `AppUi::Callout` (variant warning) under the field: Gaia refuses values that aren't its own, so pick one from the list or use Map values.
+
 #### Remote choices states
 A property with choices loads them through Gaia from the connection (the same path as Test connection). The choice control (Fixed value and the value-map's their side) shows one of:
 | State | Shows |

@@ -13,6 +13,7 @@ import * as Dashboard from './route-handlers/dashboard';
 import * as Issue from './route-handlers/issue';
 import * as Search from './route-handlers/search';
 import * as Issuestatus from './route-handlers/issuestatus';
+import * as Issuepriority from './route-handlers/issuepriority';
 import * as Issuetype from './route-handlers/issuetype';
 import * as Membership from './route-handlers/membership';
 import * as Userrole from './route-handlers/userrole';
@@ -108,6 +109,7 @@ function routes() {
     Issue.register(this, ctx);
     Search.register(this, ctx);
     Issuestatus.register(this, ctx);
+    Issuepriority.register(this, ctx);
     Issuetype.register(this, ctx);
     Membership.register(this, ctx);
     Userrole.register(this, ctx);
