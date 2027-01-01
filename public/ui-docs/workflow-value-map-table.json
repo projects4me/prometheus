@@ -7,6 +7,7 @@
     "property": { "type": "object", "required": true, "description": "The input: { name, choices }; choices (the schema's enum) make their side a dropdown" },
     "value": { "type": "object", "required": false, "description": "The saved { expr } tree; read once when the table is created" },
     "payloadFields": { "type": "array", "required": false, "description": "The trigger's payload paths, as [{ path, type }]" },
+    "connection": { "type": "object", "required": false, "description": "The Integrationconnection record; with it, a source field that carries a remote choices marker lists its values in the left column" },
     "issuetypes": { "type": "array", "required": false, "description": "The Issuetype records our side picks from when the source is the issue type" },
     "remoteOptions": { "type": "array", "required": false, "description": "The choices the connector loaded for their side, as [{ value, label }]; they replace the schema's enum, an empty list included" },
     "fromOptions": { "type": "array", "required": false, "description": "The choices of the left column, as [{ value, label }]; none = detected from the source field, else free text" },

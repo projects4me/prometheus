@@ -1,3 +1,4 @@
+<Workflow::OptionLoader @connection={{@connection}} @operation={{this.marker.operation}} @property={{this.markerProperty}} @locked={{@locked}} as |remote|>
 <div class="workflow-value-map" data-value-map={{@property.name}}>
   <FormFields::FieldRelate
     @label={{t "views.app.workflow.config.valueMapSource"}}
@@ -20,11 +21,12 @@
     @onChange={{this.changeRows}}
   as |row set|>
     <div class="workflow-value-map__pair">
-      {{#if this.ourOptions.length}}
+      {{#let (if this.marker (if (eq remote.status "ready") remote.options (array)) this.ourOptions) as |fromOptions|}}
+      {{#if fromOptions.length}}
         <FormFields::FieldRelate
           @label={{this.fromLabel}}
-          @options={{this.ourOptions}}
-          @selected={{row.ours}}
+          @options={{fromOptions}}
+          @selected={{or (find-by "value" row.from fromOptions) row.ours}}
           @onchange={{fn this.setSide set "from"}}
           @relateType="relate-simple"
           @searchField="label"
@@ -41,6 +43,7 @@
           @data-field={{concat "workflownode.config.inputs." @property.name ".from"}}
         />
       {{/if}}
+      {{/let}}
       {{#if this.theirOptions.length}}
         <FormFields::FieldRelate
           @label={{this.toLabel}}
@@ -93,3 +96,4 @@
     <p class="workflow-value-map__error" data-value-map-error>{{this.error}}</p>
   {{/if}}
 </div>
+</Workflow::OptionLoader>

@@ -276,7 +276,7 @@ export default class ConfigFieldComponent extends Component {
     }
 
     /**
-     * The left column is typed: the event's values are not ours to list
+     * The left column is typed unless the source field lists remote choices: the event's values are not ours to list
      *
      * @property noOptions
      * @type Array

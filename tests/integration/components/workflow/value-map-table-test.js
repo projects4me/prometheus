@@ -5,6 +5,7 @@
 import { module, test } from 'qunit';
 import { setupRenderingTest } from 'ember-qunit';
 import { fillIn, render } from '@ember/test-helpers';
+import Service from '@ember/service';
 import { hbs } from 'ember-cli-htmlbars';
 import { readValueMap } from 'prometheus/utils/workflow/value-map';
 
@@ -56,5 +57,32 @@ module('Integration | Component | workflow/value-map-table', function (hooks) {
         await render(hbs`<Workflow::ValueMapTable @property={{this.property}} @value={{this.value}} @payloadFields={{this.payloadFields}} @toOptions={{this.toOptions}} @onChange={{this.onChange}} />`);
         await fillIn('[data-mapping-row="0"] [data-field$=".from"] input', 'Urgent');
         assert.deepEqual(readValueMap(trees.at(-1)).rows, [{ from: 'Urgent', to: 'critical' }]);
+    });
+
+    test('a source field with a remote choices marker lists its values in the left column', async function (assert) {
+        this.set('connection', { id: '1' });
+        this.set('marked', [{ path: 'event.issue.fields.issuetype.name', type: 'string', options: { operation: 'issue.create', field: 'issuetype' } }]);
+        this.set('value', { expr: { valueMap: [{ field: 'event.issue.fields.issuetype.name' }, { object: { Story: 'critical' } }] } });
+        this.owner.register('service:integration-option-list', class extends Service {
+            async load() {
+                return { options: [{ label: 'Bug', value: 'Bug' }, { label: 'Task', value: 'Task' }], truncated: false };
+            }
+        });
+        await render(hbs`<Workflow::ValueMapTable @property={{this.property}} @value={{this.value}} @payloadFields={{this.marked}} @connection={{this.connection}} @toOptions={{this.toOptions}} @onChange={{this.onChange}} />`);
+        assert.dom('[data-mapping-row="0"] [data-field$=".from"]').exists();
+        assert.dom('[data-mapping-row="0"] [data-field$=".from"] input[type="text"]').doesNotExist('a picker, not free text');
+        assert.dom('[data-mapping-row="0"]').includesText('Story', 'a saved value the list lacks shows as it is');
+    });
+    test('a failed option list leaves the left column as free text', async function (assert) {
+        this.set('connection', { id: '1' });
+        this.set('marked', [{ path: 'event.issue.fields.issuetype.name', type: 'string', options: { operation: 'issue.create', field: 'issuetype' } }]);
+        this.set('value', { expr: { valueMap: [{ field: 'event.issue.fields.issuetype.name' }, { object: { Story: 'critical' } }] } });
+        this.owner.register('service:integration-option-list', class extends Service {
+            async load() {
+                throw new Error('nope');
+            }
+        });
+        await render(hbs`<Workflow::ValueMapTable @property={{this.property}} @value={{this.value}} @payloadFields={{this.marked}} @connection={{this.connection}} @toOptions={{this.toOptions}} @onChange={{this.onChange}} />`);
+        assert.dom('[data-mapping-row="0"] [data-field$=".from"] input').exists('still typeable');
     });
 });

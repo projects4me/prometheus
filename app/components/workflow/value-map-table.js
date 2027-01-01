@@ -27,6 +27,8 @@ const STATUS = /(^|\.)(status|issuestatus)$/i;
  * @argument {Object} property the input: { name, title, choices }
  * @argument {Object} value the saved `{ expr }` tree
  * @argument {Array} payloadFields the trigger's payload paths, as [{ path, type }]
+ * @argument {Object} connection the Integrationconnection record; with it, a source field that carries a remote choices
+ *   marker (`options: { operation, field }`) lists its values in the left column
  * @argument {Array} issuetypes the Issuetype records our side picks from when the source is the issue type
  * @argument {Array} remoteOptions their side's choices from the connection, as [{ label, value }]; when given they
  *   replace the schema's enum
@@ -68,6 +70,29 @@ export default class ValueMapTableComponent extends Component {
             return 'issuetype';
         }
         return PRIORITY.test(this.source) ? 'priority' : STATUS.test(this.source) ? 'status' : 'text';
+    }
+
+    /**
+     * The remote choices marker of the picked source field, if the connector lists its values
+     *
+     * @property marker
+     * @type Object
+     * @public
+     */
+    get marker() {
+        let field = (this.args.payloadFields ?? []).find(entry => entry.path === this.source);
+        return this.args.connection && field?.options ? field.options : null;
+    }
+
+    /**
+     * The property the option loader reads the marker's field as
+     *
+     * @property markerProperty
+     * @type Object
+     * @public
+     */
+    get markerProperty() {
+        return this.marker ? { name: this.marker.field, hasOptions: true } : null;
     }
 
     /**
