@@ -130,7 +130,7 @@ export default class WorkflowCatalogService extends Service {
      *
      * @method loadIntegrations
      * @param {String} workspaceId
-     * @return {Promise} resolves to { connections, connectors, issuetypes, projects }, the projects as [{ id, name, issuetypes: [{ id, name }], issuestatuses: [{ id, name }], members: [userId] }]
+     * @return {Promise} resolves to { connections, connectors, issuetypes, projects }, the projects as [{ id, name, issuetypes: [{ id, name }], issuestatuses: [{ id, name }], members: [userId], milestones: [{ id, name }] }]
      * @public
      */
     async loadIntegrations(workspaceId) {
@@ -163,13 +163,14 @@ export default class WorkflowCatalogService extends Service {
         let [system, globalStatuses, projects] = await Promise.all([
             this._readList(() => this.store.query('issuetype', { query: '(Issuetype.system : 1)', sort: 'Issuetype.name', order: 'ASC', limit: -1 })),
             this._readList(() => this.store.query('issuestatus', { query: '(Issuestatus.system : 1)', sort: 'Issuestatus.sortOrder', order: 'ASC', limit: -1 })),
-            this._readList(() => this.store.query('project', { query: `(Project.workspaceId : ${workspaceId})`, rels: 'issuetypes,issuestatuses,members', limit: -1 }))
+            this._readList(() => this.store.query('project', { query: `(Project.workspaceId : ${workspaceId})`, rels: 'issuetypes,issuestatuses,members,milestones', limit: -1 }))
         ]);
         let types = new Map(system.map(type => [String(type.id), type]));
         let lists = await Promise.all(projects.map(project => this._readList(async () => (await project.issuetypes) ?? [])));
         lists.flat().forEach(type => types.set(String(type.id), type));
         let statuses = await Promise.all(projects.map(project => this._readList(async () => (await project.issuestatuses) ?? [])));
         let members = await Promise.all(projects.map(project => this._readList(async () => (await project.members) ?? [])));
+        let milestones = await Promise.all(projects.map(project => this._readList(async () => (await project.milestones) ?? [])));
         return {
             issuetypes: [...types.values()],
             projects: projects.map((project, index) => ({
@@ -177,7 +178,8 @@ export default class WorkflowCatalogService extends Service {
                 name: project.name,
                 issuetypes: lists[index].map(type => ({ id: String(type.id), name: type.name })),
                 issuestatuses: [...new Map([...globalStatuses, ...statuses[index]].map(status => [String(status.id), { id: String(status.id), name: status.name }])).values()],
-                members: members[index].map(member => String(member.id))
+                members: members[index].map(member => String(member.id)),
+                milestones: milestones[index].map(milestone => ({ id: String(milestone.id), name: milestone.name }))
             }))
         };
     }

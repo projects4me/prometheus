@@ -1090,6 +1090,17 @@ export default class AppWorkflowPageController extends Controller {
     }
 
     /**
+     * The ids of the projects the workflow is scoped to; none means every project
+     *
+     * @property scopeIds
+     * @type Array
+     * @public
+     */
+    get scopeIds() {
+        return this._scopeIds();
+    }
+
+    /**
      * The project ids in the workflow's scope
      *
      * @method _scopeIds

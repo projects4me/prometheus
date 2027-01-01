@@ -348,6 +348,26 @@
         {{t "views.app.workflow.config.lookupTemplateWarning" setting=(t this.labelKey)}}
       </AppUi::Callout>
     {{/if}}
+  {{else if (or (eq this.type "lookupValue") (eq this.type "statusName"))}}
+    <FormFields::FieldRelate
+      @label={{t this.labelKey}}
+      @options={{if (eq this.type "statusName") this.statusNameOptions this.lookupOptions}}
+      @selected={{if (eq this.type "statusName") this.selectedStatusName this.selectedLookup}}
+      @onchange={{this.pickOption}}
+      @relateType="relate-simple"
+      @searchField="label"
+      @searchEnabled={{true}}
+      @disabled={{@locked}}
+      @required={{@field.required}}
+      @showFieldInfo={{true}}
+      @info={{t (concat this.labelKey "Info")}}
+      @data-field={{concat "workflownode.config." @field.name}}
+    />
+    {{#if this.hasRawTemplate}}
+      <AppUi::Callout @variant="warning" data-lookup-template-warning={{@field.name}}>
+        {{t "views.app.workflow.config.lookupTemplateWarning" setting=(t this.labelKey)}}
+      </AppUi::Callout>
+    {{/if}}
   {{else if (eq this.type "loopMode")}}
     <AppUi::Segmented
       @label={{t this.labelKey}}

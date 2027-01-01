@@ -393,6 +393,10 @@ Mode **Map values** (`Workflow::ValueMapTable`):
 - **Status** (integration flows only, after Project): Pick is a `FormFields::FieldRelate` of the chosen project's statuses plus the global ones, stored by id; empty leaves Gaia's default status. Map values has the same statuses as its right column. While the project is unset or an expression, the info-icon tooltip says "Pick a project to choose from a list."
 - **Warning:** a saved step whose Priority or Status is a raw template string such as `{event.issue.fields.priority.name}` shows an `AppUi::Callout` (variant warning) under the field: Gaia refuses values that aren't its own, so pick one from the list or use Map values.
 
+#### Set field: Value and Set status: Status
+- **Value** follows the chosen **Field** (changing the field clears the value). When the field is `priority`, `typeId`, `milestoneId` or `owner` the value is a `FormFields::FieldRelate`: Gaia's priorities (stored by key), the issue types, the milestones or the members of the workflow's scope projects (stored by id; with several scope projects each entry is labelled "Name (Project)"; no scope means every project). In integration flows Pick / Map values applies, with the same list as the right column. Any other field keeps the `FormFields::FieldText`. Expression mode is out of scope.
+- **Status** (Set status) is a `FormFields::FieldRelate` of the distinct status names of the scope projects plus the global statuses, saved by **name** (Gaia matches it per project).
+
 #### Remote choices states
 A property with choices loads them through Gaia from the connection (the same path as Test connection). The choice control (Fixed value and the value-map's their side) shows one of:
 | State | Shows |

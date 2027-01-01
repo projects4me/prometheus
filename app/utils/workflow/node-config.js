@@ -156,6 +156,28 @@ export const VARIABLE_PATTERN = /^[A-Za-z_]\w*$/;
 const field = (name, type, required = false, label) => (label ? { name, type, required, label } : { name, type, required });
 
 /**
+ * The record fields whose value is one of a list, by the last segment of the field's path
+ *
+ * @property LOOKUP_FIELDS
+ * @type Array
+ * @public
+ */
+export const LOOKUP_FIELDS = ['priority', 'typeId', 'milestoneId', 'owner'];
+
+/**
+ * The lookup a set_field step's field takes its value from, or null for a field that takes free text
+ *
+ * @method lookupOf
+ * @param {String} path the picked field
+ * @return {String|null} `priority`, `typeId`, `milestoneId` or `owner`
+ * @public
+ */
+export function lookupOf(path) {
+    let name = String(path ?? '').split('.').pop();
+    return LOOKUP_FIELDS.includes(name) ? name : null;
+}
+
+/**
  * The config fields of each kind, by category. Trigger events take none; the schedule takes its cron.
  *
  * @property FIELDS
@@ -211,7 +233,7 @@ const FIELDS = {
     action: {
         assign: [field('assigneeId', 'user', true)],
         set_field: [field('field', 'field', true), field('value', 'text', true)],
-        set_status: [field('status', 'text', true)],
+        set_status: [field('status', 'statusName', true)],
         add_comment: [field('body', 'longText', true), field('ownerId', 'user')],
         create_issue: [
             field('subject', 'text', true),
